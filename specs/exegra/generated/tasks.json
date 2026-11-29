@@ -11,26 +11,11 @@
       "unevaluated-claim": 42,
       "unknown": 179,
       "validation": 0,
-      "violated-claim": 1
+      "violated-claim": 0
     },
-    "total": 933
+    "total": 932
   },
   "tasks": [
-    {
-      "detail": "Evidence \"extracted:evidence:timer-delays-computed-in-simulation:5263cce86de2\" (recorded result: fail) contradicts the claim. Contradicting evidence: extracted:evidence:timer-delays-computed-in-simulation:5263cce86de2.",
-      "entities": [
-        "timer-delays-computed-in-simulation",
-        "extracted:evidence:timer-delays-computed-in-simulation:5263cce86de2"
-      ],
-      "id": "claim:timer-delays-computed-in-simulation:violated",
-      "severity": "high",
-      "source": {
-        "column": 5,
-        "line": 20349
-      },
-      "title": "Claim \"timer-delays-computed-in-simulation\" is violated",
-      "type": "violated-claim"
-    },
     {
       "detail": "No modules are declared. Planned: WG-4671. Not built yet; its claims stay not evaluated until recorded evidence supports them.",
       "entities": [

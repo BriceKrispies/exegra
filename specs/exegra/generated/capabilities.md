@@ -30,6 +30,5 @@ its status.
 | Claims inconclusive | 22 |
 | Claims not-evaluated | 42 |
 | Claims proved | 142 |
-| Claims supported | 230 |
+| Claims supported | 231 |
 | Claims verified | 59 |
-| Claims violated | 1 |
