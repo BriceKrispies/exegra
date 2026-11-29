@@ -755,7 +755,8 @@ def engineInput (m : Model) (sc : String) (faultsOverride : Option (List Value))
     match entV? m ev with
     | some e => if e.kind != "event" then throw s!"Scenario \"{sc}\" step {i} delivers \"{jsText ev}\", which is not an event."
     | none => throw s!"Scenario \"{sc}\" step {i} delivers \"{jsText ev}\", which is not an event."
-    pure (obj [("at", mem st "at"), ("event", ev), ("payload", orElse (mem st "payload") (.obj 0 []))])
+    let base := [("at", mem st "at"), ("event", ev), ("payload", orElse (mem st "payload") (.obj 0 []))]
+    pure (obj (if hasMem st "target" then base ++ [("target", mem st "target")] else base))
   for f in faultDecls do
     if mem f "kind" matches .str "inject-event" then
       let ev := mem f "event"

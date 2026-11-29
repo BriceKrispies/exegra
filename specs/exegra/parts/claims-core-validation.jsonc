@@ -827,6 +827,19 @@
       "evaluate": {
         "method": "external-evidence"
       }
+    },
+    {
+      "id": "scenario-steps-target-instances",
+      "kind": "structural",
+      "statement": "A scenario step may name the instance it is delivered to (target: behavior and instance), and validation refuses a target whose behavior the scenario does not run, an index outside a counted behavior's instances, and an instance of the wrong kind (an index for a counted behavior, a key for a keyed one); a step with no target whose event a keyed behavior of the scenario handles, with no route to that behavior and no population creating its instances, is a warning, since it reaches no instance.",
+      "subjects": [
+        "validator"
+      ],
+      "assumptions": [],
+      "rationale": "A step aimed at one instance was expressible in the engine input but refused in a specification, and a broadcast step to a keyed behavior with no instance silently reached nothing (its request then ended with outcome error); both were met while modelling another project's write path and an HTTP exchange.",
+      "evaluate": {
+        "method": "external-evidence"
+      }
     }
   ]
 }

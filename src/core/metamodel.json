@@ -490,7 +490,7 @@
         "description": { "type": "text", "label": "Description" },
         "tags": { "type": "list", "items": { "type": "string" }, "label": "Tags", "doc": "Labels for the scenario. generated-coverage marks a scenario that exegra cover-machines generated to exercise a transition or guard outcome the other scenarios leave out (docs/coverage.md)." },
         "behaviors": { "type": "list", "items": { "type": "ref", "ref": ["behavior"] }, "required": true, "label": "Behaviors" },
-        "steps": { "type": "list", "required": true, "label": "Input events", "items": { "type": "object", "fields": { "at": { "type": "number", "required": true }, "event": { "type": "ref", "ref": ["event"], "required": true }, "payload": { "type": "map" }, "note": { "type": "text" } } } },
+        "steps": { "type": "list", "required": true, "label": "Input events", "items": { "type": "object", "fields": { "at": { "type": "number", "required": true }, "event": { "type": "ref", "ref": ["event"], "required": true }, "payload": { "type": "map" }, "note": { "type": "text" }, "target": { "type": "object", "label": "Target instance", "doc": "The one instance the step is delivered to: {behavior, instance}, an index for a counted behavior, a key for a keyed one.", "fields": { "behavior": { "type": "ref", "ref": ["behavior"], "required": true }, "instance": { "type": "any", "required": true } } } } } },
         "faults": { "type": "list", "items": { "type": "ref", "ref": ["fault"] }, "label": "Active faults" },
         "maxSteps": { "type": "number", "label": "Step limit" },
         "faultModel": { "type": "ref", "ref": ["faultModel"], "label": "Fault model", "doc": "The fault model this scenario's injected faults are drawn from." },
