@@ -14,6 +14,10 @@
   "fixtures/queueing/pool-flood": {
    "kind": "undecoded",
    "error": "unknown kind"
+  },
+  "fixtures/resources/wake-barge": {
+   "kind": "outOfFragment",
+   "reason": "wake handoff on resources is outside the behaviour calculus (docs/simulation.md, Wake handoff)"
   }
  }
 }

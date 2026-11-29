@@ -595,10 +595,18 @@ def engineInputV2 (m : Model) (sc : String) (sdata : Value) (v1behaviors : List 
         ("reserved", orElse (mem c "reserved") (numV 0)), ("limit", nullOr (mem c "limit")),
         ("queueBound", nullOr (mem c "queueBound")),
         ("maxWait", ← opt (mem c "maxWait") s!"{r.id}.{jsText (mem c "id")}.maxWait")])
-    pure (obj [("id", .str r.id), ("kind", orElse (mem d "kind") (.str "pool")), ("capacity", mem d "capacity"),
+    -- `handoff.wake`, a distribution with a duration unit, lowered as a link's latency is; written
+    -- only when declared, so a resource without it lowers as before.
+    let wake ← match mem (mem d "handoff") "wake" with
+      | .undef => pure none
+      | w => lowerSpecDistribution w unit s!"{r.id}.handoff.wake"
+    let handoff := match wake with
+      | some w => [("handoff", obj [("wake", w)])]
+      | none => []
+    pure (obj ([("id", .str r.id), ("kind", orElse (mem d "kind") (.str "pool")), ("capacity", mem d "capacity"),
       ("discipline", orElse (mem d "discipline") (.str "fifo")), ("queueBound", nullOr (mem d "queueBound")),
       ("overflow", orElse (mem d "overflow") (.str "refuse")), ("demandFactor", demandFactor),
-      ("classes", .arr 0 classes)])
+      ("classes", .arr 0 classes)] ++ handoff))
   let links ← (byKind m "link").mapM fun l => do
     let d := l.data
     let latency ← lowerSpecDistribution (mem d "latency") unit s!"{l.id}.latency"

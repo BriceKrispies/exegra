@@ -503,6 +503,8 @@ pub struct Resource {
     pub classes: Vec<Class>,
     /// One strict FIFO queue (a `collapse-classes` fault).
     pub strict: bool,
+    /// Wake handoff (`handoff.wake`): the wake-up delay; `None` for immediate handoff.
+    pub wake: Option<Dist>,
 }
 
 #[derive(Clone, Debug)]
@@ -1271,6 +1273,19 @@ fn decode_resource(v: &Value, i: usize) -> R<Resource> {
             max_wait: None,
         }],
     };
+    let wake = match field(o, "handoff") {
+        Value::Undefined | Value::Null => None,
+        Value::Object(h) => match field(h, "wake") {
+            Value::Undefined | Value::Null => None,
+            w => {
+                if by_priority {
+                    return Err(format!("{what}: \"handoff.wake\" needs discipline fifo."));
+                }
+                Some(decode_dist(&w, &format!("{what}.handoff.wake"))?)
+            }
+        },
+        _ => return Err(format!("{what}: malformed \"handoff\".")),
+    };
     Ok(Resource {
         id: id.into(),
         kind,
@@ -1281,6 +1296,7 @@ fn decode_resource(v: &Value, i: usize) -> R<Resource> {
         demand_factor,
         classes,
         strict: false,
+        wake,
     })
 }
 
@@ -2332,6 +2348,8 @@ pub struct Req {
     since: u64,
     kind: ReqKind,
     info: Rc<ReqInfo>,
+    /// Wake handoff: woken, its wake step pending.
+    waking: bool,
 }
 
 #[derive(Clone, Debug)]
@@ -2359,6 +2377,11 @@ pub enum EntryKind {
         served: u64,
     },
     WaitTimeout {
+        res: Id,
+        request: u64,
+    },
+    /// Wake handoff: the woken waiter `request` tries again.
+    Wake {
         res: Id,
         request: u64,
     },
@@ -2678,6 +2701,14 @@ fn grant_loop(d: &Resource, s: &mut RState) -> Vec<(Req, u64)> {
     out
 }
 
+/// Wake handoff: the oldest waiting request not being woken, when the free units not promised to
+/// the requests being woken cover it.
+fn next_to_wake(s: &RState) -> Option<Req> {
+    let r = s.waiting.iter().find(|r| !r.waking)?;
+    let waking: u64 = s.waiting.iter().filter(|r| r.waking).map(|r| r.units).sum();
+    (r.units + waking <= s.capacity.saturating_sub(held_all(&s.holds))).then(|| r.clone())
+}
+
 fn consume(owner: &str, c: usize, mut n: u64, hs: Vec<Hold>) -> Vec<Hold> {
     let mut out = Vec::new();
     for mut h in hs {
@@ -2867,6 +2898,7 @@ enum Kind {
     ClientTimeout,
     LinkDone,
     FaultEdge,
+    Wake,
 }
 
 impl Kind {
@@ -2880,6 +2912,7 @@ impl Kind {
             Kind::ClientTimeout => "client-timeout",
             Kind::LinkDone => "link-done",
             Kind::FaultEdge => "fault-edge",
+            Kind::Wake => "wake",
         }
     }
 }
@@ -3854,6 +3887,7 @@ impl<'a> Sim<'a> {
                         since: time,
                         kind: *kind,
                         info: Rc::new(info),
+                        waking: false,
                     };
                     let mw = d.class_at(ci).and_then(|c| c.max_wait);
                     w.ops.push((res.clone(), Op::Req(r, mw)));
@@ -4074,85 +4108,19 @@ impl<'a> Sim<'a> {
         );
     }
 
+    /// Delete the `wait-timeout` and `wake` entries of a request leaving the queue.
     fn remove_timeout(q: &mut Vec<Sh<Entry>>, res: &str, rid: u64) {
-        q.retain(|e| {
-            !matches!(&e.kind, EntryKind::WaitTimeout { res: r, request } if r == res && *request == rid)
+        q.retain(|e| match &e.kind {
+            EntryKind::WaitTimeout { res: r, request } | EntryKind::Wake { res: r, request } => {
+                !(r == res && *request == rid)
+            }
+            _ => true,
         });
     }
 
-    /// Settle one resource: releases, enqueues, grants, bounds.
-    fn settle_one(&self, res: &Id, ops: &[&Op], w: &mut Work) -> R<()> {
-        let Some(d) = self.input.resource(res) else {
-            return Ok(());
-        };
-        let Some(mut s) = w.next.resource_mut(res).map(std::mem::take) else {
-            return Ok(());
-        };
+    /// Grant outcomes become entries and records, in grant order.
+    fn apply_grants(&self, res: &Id, d: &Resource, grants: Vec<(Req, u64)>, w: &mut Work) -> R<()> {
         let now = w.next.time;
-        for op in ops {
-            if let Op::Release(owner, c, n) = op {
-                let held = held_by(&s.holds, owner, *c);
-                if held < *n {
-                    return Err(format!(
-                        "Instance \"{owner}\" releases {n} units of \"{res}\" class \"{}\" but holds {held}.",
-                        d.class_id(*c)
-                    ));
-                }
-                s.holds = consume(owner, *c, *n, std::mem::take(&mut s.holds));
-                w.recs.push(ResRecord {
-                    resource: res.into(),
-                    class: d.class_id(*c),
-                    request: None,
-                    action: "released",
-                    at: now,
-                    waited: None,
-                    served: None,
-                    reason: None,
-                    units: Some(*n),
-                });
-            }
-        }
-        for op in ops {
-            if let Op::Req(r, mw) = op {
-                let mut r = r.clone();
-                r.id = w.seq;
-                w.seq += 1;
-                s.waiting.push(r.clone());
-                if let Some(mw) = mw {
-                    if now + mw >= TWO53 {
-                        return Err("Value time exceeds 2^53.".into());
-                    }
-                    let seq = w.seq;
-                    w.seq += 1;
-                    insert_entry(
-                        &mut w.next.pending,
-                        Entry {
-                            seq,
-                            time: now + mw,
-                            scheduled_at: now + mw,
-                            event: Id::default(),
-                            payload: Value::Null,
-                            source: Src::Resource(res.into(), r.id, "wait-timeout"),
-                            kind: EntryKind::WaitTimeout {
-                                res: res.into(),
-                                request: r.id,
-                            },
-                            target: None,
-                            sender: None,
-                            routes: None,
-                            first: None,
-                            timer: None,
-                            copy_of: None,
-                        },
-                    );
-                }
-                w.recs.push(res_rec(res, d, &r, "enqueued", now));
-            }
-        }
-        let de = eff_decl(&self.faults, &w.next.active, d);
-        let grants = grant_loop(&de, &mut s);
-        // The state is written once, after the grants and bounds below.
-        w.next.resource(res).ok_or("no resource")?;
         for (r, occ) in grants {
             let waited = now - r.since;
             Self::remove_timeout(&mut w.next.pending, res, r.id);
@@ -4241,6 +4209,141 @@ impl<'a> Sim<'a> {
             let mut rec = res_rec(res, d, &r, "granted", now);
             rec.waited = Some(waited);
             w.recs.push(rec);
+        }
+        Ok(())
+    }
+
+    /// Settle one resource: releases, enqueues, grants, bounds.
+    fn settle_one(&self, res: &Id, ops: &[&Op], w: &mut Work) -> R<()> {
+        let Some(d) = self.input.resource(res) else {
+            return Ok(());
+        };
+        let Some(mut s) = w.next.resource_mut(res).map(std::mem::take) else {
+            return Ok(());
+        };
+        let now = w.next.time;
+        for op in ops {
+            if let Op::Release(owner, c, n) = op {
+                let held = held_by(&s.holds, owner, *c);
+                if held < *n {
+                    return Err(format!(
+                        "Instance \"{owner}\" releases {n} units of \"{res}\" class \"{}\" but holds {held}.",
+                        d.class_id(*c)
+                    ));
+                }
+                s.holds = consume(owner, *c, *n, std::mem::take(&mut s.holds));
+                w.recs.push(ResRecord {
+                    resource: res.into(),
+                    class: d.class_id(*c),
+                    request: None,
+                    action: "released",
+                    at: now,
+                    waited: None,
+                    served: None,
+                    reason: None,
+                    units: Some(*n),
+                });
+            }
+        }
+        let mut fresh: Vec<u64> = Vec::new();
+        for op in ops {
+            if let Op::Req(r, mw) = op {
+                let mut r = r.clone();
+                r.id = w.seq;
+                fresh.push(r.id);
+                w.seq += 1;
+                s.waiting.push(r.clone());
+                if let Some(mw) = mw {
+                    if now + mw >= TWO53 {
+                        return Err("Value time exceeds 2^53.".into());
+                    }
+                    let seq = w.seq;
+                    w.seq += 1;
+                    insert_entry(
+                        &mut w.next.pending,
+                        Entry {
+                            seq,
+                            time: now + mw,
+                            scheduled_at: now + mw,
+                            event: Id::default(),
+                            payload: Value::Null,
+                            source: Src::Resource(res.into(), r.id, "wait-timeout"),
+                            kind: EntryKind::WaitTimeout {
+                                res: res.into(),
+                                request: r.id,
+                            },
+                            target: None,
+                            sender: None,
+                            routes: None,
+                            first: None,
+                            timer: None,
+                            copy_of: None,
+                        },
+                    );
+                }
+                w.recs.push(res_rec(res, d, &r, "enqueued", now));
+            }
+        }
+        let de = eff_decl(&self.faults, &w.next.active, d);
+        // The state is written once, after the grants and bounds below.
+        w.next.resource(res).ok_or("no resource")?;
+        match &d.wake {
+            None => {
+                let grants = grant_loop(&de, &mut s);
+                self.apply_grants(res, d, grants, w)?;
+            }
+            Some(wd) => {
+                // Wake handoff: only this step's requests may take free units (barging) ...
+                let (old, new): (Vec<Req>, Vec<Req>) =
+                    std::mem::take(&mut s.waiting).into_iter().partition(|r| !fresh.contains(&r.id));
+                s.waiting = new;
+                let grants = grant_loop(&de, &mut s);
+                let mut waiting = old;
+                waiting.append(&mut s.waiting);
+                s.waiting = waiting;
+                self.apply_grants(res, d, grants, w)?;
+                // ... and free units wake the oldest sleepers, each after a drawn wake-up delay.
+                for _ in 0..s.waiting.len() {
+                    let Some(r) = next_to_wake(&s) else { break };
+                    if let Some(x) = s.waiting.iter_mut().find(|x| x.id == r.id) {
+                        x.waking = true;
+                    }
+                    let dd = sample(
+                        self.input.scenario.seed,
+                        &mut w.next.streams,
+                        &format!("wake:{res}"),
+                        wd,
+                        &mut w.draws,
+                    );
+                    if now + dd >= TWO53 {
+                        return Err("Value time exceeds 2^53.".into());
+                    }
+                    let seq = w.seq;
+                    w.seq += 1;
+                    insert_entry(
+                        &mut w.next.pending,
+                        Entry {
+                            seq,
+                            time: now + dd,
+                            scheduled_at: now + dd,
+                            event: Id::default(),
+                            payload: Value::Null,
+                            source: Src::Resource(res.into(), r.id, "wake"),
+                            kind: EntryKind::Wake {
+                                res: res.into(),
+                                request: r.id,
+                            },
+                            target: None,
+                            sender: None,
+                            routes: None,
+                            first: None,
+                            timer: None,
+                            copy_of: None,
+                        },
+                    );
+                    w.recs.push(res_rec(res, d, &r, "woken", now));
+                }
+            }
         }
         let removed = bounds(&de, &mut s.waiting);
         if let Some(st) = w.next.resource_mut(res) {
@@ -4415,6 +4518,8 @@ impl<'a> Sim<'a> {
                 if let Some(s) = next.resource_mut(&res) {
                     s.waiting.retain(|w| w.id != request);
                 }
+                // A request timed out while being woken leaves no wake step behind.
+                Self::remove_timeout(&mut next.pending, &res, request);
                 let waited = next.time - r.since;
                 let mut w = work(next, self.seq);
                 if let Some(ev) = &r.info.refused {
@@ -4445,6 +4550,65 @@ impl<'a> Sim<'a> {
                     w,
                     None,
                     vec![rec],
+                )
+            }
+            EntryKind::Wake { res, request } => {
+                let found = self.input.resource(&res).zip(next.resource(&res).cloned());
+                let Some((d, mut s)) = found else {
+                    return StepResult::Committed(
+                        Box::new(blank(index, &head, Kind::Wake, self.snap(&next))),
+                        next,
+                        self.seq,
+                        None,
+                    );
+                };
+                let Some(pos) = s.waiting.iter().position(|r| r.id == request) else {
+                    return StepResult::Committed(
+                        Box::new(blank(index, &head, Kind::Wake, self.snap(&next))),
+                        next,
+                        self.seq,
+                        None,
+                    );
+                };
+                let de = eff_decl(&self.faults, &next.active, d);
+                let mut r = s.waiting.remove(pos);
+                r.waking = false;
+                let granted = fits(&de, &s, &r);
+                let mut pre = Vec::new();
+                let mut grants = Vec::new();
+                if granted {
+                    s.holds.push(Hold {
+                        owner: r.owner.clone(),
+                        cls: r.cls,
+                        units: r.units,
+                        req: (r.kind == ReqKind::Use).then_some(r.id),
+                    });
+                    let occ = held_all(&s.holds) + s.waiting.len() as u64;
+                    grants.push((r, occ));
+                } else {
+                    pre.push(res_rec(&res, d, &r, "requeued", next.time));
+                    s.waiting.push(r);
+                }
+                if let Some(st) = next.resource_mut(&res) {
+                    *st = s;
+                }
+                let mut w = work(next, self.seq);
+                if let Err(msg) = self.apply_grants(&res, d, grants, &mut w) {
+                    let mut st = blank(index, &head, Kind::Wake, self.snap(&self.conf));
+                    st.error = Some(msg);
+                    return StepResult::Failed(Box::new(st));
+                }
+                self.finish(
+                    &head,
+                    Kind::Wake,
+                    Vec::new(),
+                    Vec::new(),
+                    Vec::new(),
+                    Vec::new(),
+                    &[res.as_str()],
+                    w,
+                    None,
+                    pre,
                 )
             }
             EntryKind::FaultEdge { fault, on } => {
@@ -5539,6 +5703,8 @@ fn in_fragment(i: &Input) -> bool {
             .any(|b| b.id == id && matches!(b.instances, Instances::Keyed { .. }))
     };
     i.workloads.is_empty()
+        // Wake handoff is outside the calculus (formal/Exegra/Elab.lean, `preCheck`).
+        && i.resources.iter().all(|r| r.wake.is_none())
         && i.scenario.steps.iter().all(|st| match &st.target {
             Some((bn, _)) => !keyed(bn),
             None => true,
@@ -5761,6 +5927,12 @@ fn entry_fields(mut o: Obj, e: &Entry) -> Obj {
         EntryKind::WaitTimeout { res, request } => {
             o = o
                 .put("kind", s("wait-timeout"))
+                .put("resource", s(res))
+                .put("request", n(*request));
+        }
+        EntryKind::Wake { res, request } => {
+            o = o
+                .put("kind", s("wake"))
                 .put("resource", s(res))
                 .put("request", n(*request));
         }

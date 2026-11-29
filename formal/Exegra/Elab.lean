@@ -603,6 +603,7 @@ def occOf : Occurrence → Core.Behav.Occ
 decisions on ids and variable names. -/
 def preCheck (i : Input) : E Unit := do
   unless i.workloads.isEmpty do throw (.outOfFragment "workloads")
+  unless i.wakes.isEmpty do throw (.outOfFragment "wake handoff on resources")
   -- a scenario step addressed to an instance of a keyed behaviour names a key, not a slot
   for st in i.scenario.steps do
     if let some (bn, _) := st.target then

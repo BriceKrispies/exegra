@@ -952,6 +952,43 @@
       "evaluate": {
         "method": "external-evidence"
       }
+    },
+    {
+      "id": "wake-handoff-lets-running-requesters-barge",
+      "kind": "invariant",
+      "statement": "On a resource with handoff wake, a release grants nothing by itself: it leaves the units free and schedules one wake step per sleeping waiter that the free units not promised to waking waiters cover, oldest first, each after a delay drawn from the stream wake:<resource>; a request made in a step is granted in that step whenever it fits, even while older requests sleep or are being woken; at its wake step a waiter is granted if it then fits and otherwise moves to the end of the queue and sleeps; held units never exceed capacity or a class limit; and a request removed from the queue by a timeout, a bound or a shed leaves no wake step behind.",
+      "rationale": "Lock handoff decides contention: measured on Strata's commit path (crates/contention-lab in the strata repository), a lock that hands a released unit straight to the next waiter (immediate handoff) predicted 99% of 1000 concurrent writers failing every retry against 31% measured, and modelling std::sync::Mutex's wake-up delay with barging brought the prediction within a few points up to 128 writers. Negative twins: an engine mutant that grants a release to the oldest waiter at once, or that does not let a running requester take free units, or that requeues a losing waiter at the front, must fail the tests that name this claim.",
+      "subjects": [
+        "resource-model",
+        "simulation-engine",
+        "formal-semantics"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "wake-handoff-reproduces-measured-lock-contention",
+      "kind": "measured",
+      "statement": "A model of a commit path that retries a lost revision race (a tenant lock with handoff wake, its wake-up delay measured in the real runs, and per-call costs recorded from real runs at 2 and 4 writers) predicts, for held-out real runs of 16 to 128 concurrent writers in a burst and 16 to 64 kept in flight, the fraction of requests that exhaust their retries within 5 percentage points and the lock acquisitions per commit within 15%.",
+      "rationale": "The acceptance test of wake handoff against the real world, using the measurements of Strata's contention lab (crates/contention-lab/results in the strata repository). Latency is deliberately not the metric: with the lock saturated it is fixed by the serialized cost per commit whatever the model gets wrong. Negative twin: the same model with immediate handoff must miss the failure fractions by more than the tolerance. Not evaluated until recorded evidence exists.",
+      "subjects": [
+        "resource-model",
+        "performance-metrics",
+        "metric-claims"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code",
+        "seeded-streams-independent"
+      ],
+      "evaluate": {
+        "method": "external-evidence"
+      }
     }
   ]
 }
