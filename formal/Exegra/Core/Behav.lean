@@ -1,5 +1,6 @@
 import Exegra.Core.LTS
 import Exegra.Resource
+import Exegra.Number
 
 /-
 The instantaneous behaviour calculus (docs/foundations.md, M2; docs/assessment/2026-11-26/plan-M2.md,
@@ -548,7 +549,8 @@ inductive BOp where
   | arith (op : AOp) (τ : ATy)
   | lt | le | eq | ne
   | and | or | imp
-  /-- `+` on two strings (format 2's string concatenation, Expr.lean:344-347). -/
+  /-- `+` on a string and a string or a number (format 2's string concatenation, Expr.lean): a
+  number is written as JavaScript writes it. -/
   | concat
   deriving DecidableEq, Repr
 
@@ -685,7 +687,7 @@ def BOp.ty? (op : BOp) (a b : Ty) : Option Ty :=
   | .lt | .le => if a.isInt && b.isInt then some .bool else none
   | .eq | .ne => if a.comparable b then some .bool else none
   | .and | .or | .imp => if a == .bool && b == .bool then some .bool else none
-  | .concat => if a == .str && b == .str then some .str else none
+  | .concat => if (a == .str && (b == .str || b.isInt)) || (a.isInt && b == .str) then some .str else none
 
 def Expr.ty? {S : Sig} {me : Fin S.machines} : Expr S me → Option Ty
   | .val v => if v.fits v.ty then some v.ty else none
@@ -868,6 +870,12 @@ def Val.equiv : Val → Val → Bool
   | .eq, a, b => if Val.sameSort a b.ty then .ok (.bool (a.equiv b)) else .error .sort
   | .ne, a, b => if Val.sameSort a b.ty then .ok (.bool (!a.equiv b)) else .error .sort
   | .concat, .str x, .str y => .ok (.str (x ++ y))
+  | .concat, .str x, y => match y.num? with
+    | some q => .ok (.str (x ++ Exegra.Num.jsNumberToString q))
+    | none => .error .sort
+  | .concat, x, .str y => match x.num? with
+    | some q => .ok (.str (Exegra.Num.jsNumberToString q ++ y))
+    | none => .error .sort
   | _, _, _ => .error .sort
 
 /-- Evaluation. `and`, `or` and `imp` short-circuit: the right operand is not evaluated, and so
@@ -5436,7 +5444,7 @@ theorem BOp.apply_arith_fits {op : AOp} {σ : ATy} {x y v : Val}
     · cases h
 
 theorem BOp.apply_concat_fits {x y v : Val} (h : BOp.apply .concat x y = .ok v) : v.fits .str = true := by
-  cases x <;> cases y <;> simp only [BOp.apply] at h
+  cases x <;> cases y <;> simp only [BOp.apply, Val.num?] at h
   all_goals first
     | (cases h; rfl)
     | cases h
@@ -6282,6 +6290,22 @@ theorem BOp.apply_arith_ne_sort {op : AOp} {τ : ATy} {x y : Val} {a b : Rat} (h
     · exact ratApply_ne (by decide) (by decide) (by decide)
     · intro h; cases h
 
+/-- A string joined with a string or a number of a numeric sort is never a sort error. -/
+theorem BOp.apply_concat_ne_sort {x y : Val} {a b : Ty}
+    (hc : ((a == .str && (b == .str || b.isInt)) || (a.isInt && b == .str)) = true)
+    (hx : x.fits a = true) (hy : y.fits b = true) : BOp.apply .concat x y ≠ .error .sort := by
+  simp only [Bool.or_eq_true, Bool.and_eq_true, beq_iff_eq] at hc
+  rcases hc with ⟨rfl, hb⟩ | ⟨ha, rfl⟩
+  · obtain ⟨s, rfl⟩ := Val.str_of_fits hx
+    rcases hb with rfl | hb
+    · obtain ⟨t, rfl⟩ := Val.str_of_fits hy
+      simp [BOp.apply]
+    · obtain ⟨q, hq⟩ := Val.num_of_fits hy hb
+      cases y <;> simp_all [BOp.apply, Val.num?]
+  · obtain ⟨t, rfl⟩ := Val.str_of_fits hy
+    obtain ⟨q, hq⟩ := Val.num_of_fits hx ha
+    cases x <;> simp_all [BOp.apply, Val.num?]
+
 theorem BOp.apply_lt_ne_sort {x y : Val} {a b : Rat} (hx : x.num? = some a) (hy : y.num? = some b) :
     BOp.apply .lt x y ≠ .error .sort := by
   cases x <;> cases y <;> simp_all [BOp.apply, Val.num?]
@@ -6551,13 +6575,9 @@ theorem Expr.eval_ne_sort {S : Sig} {me : Fin S.machines} {cx : Ctx} (hcx : cx.T
       case concat =>
         split at hty
         · rename_i hc
-          simp only [Bool.and_eq_true, beq_iff_eq] at hc
-          obtain ⟨rfl, rfl⟩ := hc
           split
           · rename_i x y hx hy
-            obtain ⟨s1, rfl⟩ := Val.str_of_fits (fa hx)
-            obtain ⟨s2, rfl⟩ := Val.str_of_fits (fb hy)
-            simp only [BOp.apply]; intro h; cases h
+            exact BOp.apply_concat_ne_sort hc (fa hx) (fb hy)
           all_goals (intro h; injection h with h; subst h; first | exact iha ‹_› | exact ihb ‹_›)
         · cases hty
       -- `and`, `or`, `imp`: both operands Booleans

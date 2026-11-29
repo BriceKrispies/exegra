@@ -237,7 +237,8 @@ export function evalExpr(ast, resolve, types = UNTYPED) {
       const b = evalExpr(ast.b, resolve, types);
       if (op === '==') return valueEquals(a, b);
       if (op === '!=') return !valueEquals(a, b);
-      if (op === '+' && typeof a === 'string' && typeof b === 'string') return a + b;
+      // A string joined with a string or a number: the number as JavaScript writes it.
+      if (op === '+' && (typeof a === 'string' || typeof b === 'string') && ['string', 'number'].includes(typeof a) && ['string', 'number'].includes(typeof b)) return String(a) + String(b);
       requireType(a, 'number', op);
       requireType(b, 'number', op);
       const ty = staticType(ast, types);

@@ -532,7 +532,14 @@ def effectV2 (fx : Value) (unit what : String) : L Value := do
   if isEmit && !isTimer && hasMem out "after" then out ← low "after" (mem out "after") out
   if isTimer && hasMem out "after" then
     let a := mem out "after"
-    out ← low "after" (if isObj a && hasMem a "expr" then mem a "simulate" else a) out
+    if isObj a && hasMem a "expr" && !hasMem a "simulate" then
+      -- A delay computed in the simulation: the expression counts `unit`s, `scale` base units each.
+      let some u := (mem a "unit").asString?
+        | throw s!"{what}.after: a computed delay with no \"simulate\" needs a \"unit\" (ns, us, ms, s, min or h)."
+      let scale ← durationIn (.str s!"1 {u}") unit s!"{what}.after.unit"
+      out := setMem out "after" (obj [("expr", mem a "expr"), ("scale", numV scale)])
+    else
+      out ← low "after" (if isObj a && hasMem a "expr" then mem a "simulate" else a) out
   if hasMem out "size" then
     match mem out "size" with
     | .obj .. | .arr .. | .null => out ← low "size" (mem out "size") out

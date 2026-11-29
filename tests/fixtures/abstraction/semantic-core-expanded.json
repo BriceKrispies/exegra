@@ -8303,6 +8303,41 @@
    }
   },
   {
+   "key": "lts-foundation->formal-semantics:imports",
+   "from": "lts-foundation",
+   "to": "formal-semantics",
+   "kind": "imports",
+   "class": "static",
+   "lifted": true,
+   "witnesses": [
+    "extracted:imports:formal/Exegra/Core/Behav.lean=>formal/Exegra/Number.lean"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:formal/Exegra/Core/Behav.lean=>formal/Exegra/Number.lean"
+    ],
+    "reads": [],
+    "query": {
+     "from": "lts-foundation",
+     "to": "formal-semantics",
+     "kind": "imports"
+    }
+   }
+  },
+  {
    "key": "lts-foundation->resource-model:imports",
    "from": "lts-foundation",
    "to": "resource-model",
@@ -16652,6 +16687,7 @@
     "extracted:imports:formal/Exegra/Api/Boundary.lean=>formal/Exegra/BoundaryExplore.lean",
     "extracted:imports:formal/Exegra/Api/Engine.lean=>formal/Exegra/Impl/Refinement.lean",
     "extracted:imports:formal/Exegra/Api/Structure.lean=>formal/Exegra/Multiscale.lean",
+    "extracted:imports:formal/Exegra/Core/Behav.lean=>formal/Exegra/Number.lean",
     "extracted:imports:formal/Exegra/Format2.lean=>formal/Exegra/Expr.lean",
     "extracted:imports:formal/Exegra/Format2.lean=>formal/Exegra/Input.lean",
     "extracted:imports:formal/Exegra/Format2.lean=>formal/Exegra/Trace.lean",
@@ -16851,6 +16887,7 @@
   },
   "lts-foundation": {
    "out": [
+    "extracted:imports:formal/Exegra/Core/Behav.lean=>formal/Exegra/Number.lean",
     "extracted:imports:formal/Exegra/Core/Behav.lean=>formal/Exegra/Resource.lean",
     "extracted:imports:formal/Exegra/Core/BehavExec.lean=>formal/Exegra/Random.lean",
     "extracted:imports:formal/Exegra/Core/Search.lean=>formal/Exegra/Search.lean",
@@ -19592,6 +19629,7 @@
       "extracted:imports:formal/Exegra/Api/Boundary.lean=>formal/Exegra/BoundaryExplore.lean",
       "extracted:imports:formal/Exegra/Api/Engine.lean=>formal/Exegra/Impl/Refinement.lean",
       "extracted:imports:formal/Exegra/Api/Structure.lean=>formal/Exegra/Multiscale.lean",
+      "extracted:imports:formal/Exegra/Core/Behav.lean=>formal/Exegra/Number.lean",
       "extracted:imports:formal/Exegra/Format2.lean=>formal/Exegra/Expr.lean",
       "extracted:imports:formal/Exegra/Format2.lean=>formal/Exegra/Input.lean",
       "extracted:imports:formal/Exegra/Format2.lean=>formal/Exegra/Trace.lean",
@@ -20165,6 +20203,7 @@
      "kind": "imports",
      "contract": null,
      "witnesses": [
+      "extracted:imports:formal/Exegra/Core/Behav.lean=>formal/Exegra/Number.lean",
       "extracted:imports:formal/Exegra/Core/Behav.lean=>formal/Exegra/Resource.lean",
       "extracted:imports:formal/Exegra/Core/BehavExec.lean=>formal/Exegra/Random.lean",
       "extracted:imports:formal/Exegra/Core/Search.lean=>formal/Exegra/Search.lean",

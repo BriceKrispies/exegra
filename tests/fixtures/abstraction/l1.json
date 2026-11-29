@@ -3940,6 +3940,7 @@
    "extracted:imports:formal/Exegra/BoundaryExplore.lean=>formal/Exegra/Boundary.lean",
    "extracted:imports:formal/Exegra/BoundaryExplore.lean=>formal/Exegra/ProveB.lean",
    "extracted:imports:formal/Exegra/Core/Behav.lean=>formal/Exegra/Core/LTS.lean",
+   "extracted:imports:formal/Exegra/Core/Behav.lean=>formal/Exegra/Number.lean",
    "extracted:imports:formal/Exegra/Core/Behav.lean=>formal/Exegra/Resource.lean",
    "extracted:imports:formal/Exegra/Core/BehavCheck.lean=>formal/Exegra/Core/BehavExec.lean",
    "extracted:imports:formal/Exegra/Core/BehavExamples.lean=>formal/Exegra/Core/BehavExec.lean",
