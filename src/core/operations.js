@@ -577,7 +577,10 @@ export class Tx {
         indent = (/^[ \t]*/.exec(t.slice(als))?.[0] ?? '') + '  ';
       }
     }
-    app.items.push({ text: indent + JSON.stringify(value, null, 2).split('\n').join('\n' + indent) });
+    // insertInArray's layout: one line when every item already there is on one line.
+    const itemText = (/** @type {number} */ i) => this.#windows.get(`${section}\u0000${i}`)?.text ?? t.slice(items[i].offset, items[i].offset + items[i].length);
+    const oneLine = items.every((_, i) => !itemText(i).includes('\n')) && app.items.every((it) => !it.text.includes('\n'));
+    app.items.push({ text: indent + (oneLine ? JSON.stringify(value) : JSON.stringify(value, null, 2).split('\n').join('\n' + indent)) });
     return len;
   }
 

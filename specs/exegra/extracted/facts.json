@@ -3759,7 +3759,7 @@
   {
    "path": "src/core/operations.js",
    "language": "js",
-   "digest": "sha256:0a2324dfd5c7c41eaaa9126ab1e6e633aba46c8b9f833142c72ba24058aa0815",
+   "digest": "sha256:f39831e06d825673502f4b3563b1309274eca75f47e394efdcb0199c607d9ff2",
    "imports": [
     {
      "spec": "jsonc-parser",
@@ -6628,7 +6628,7 @@
    "claim": "navigation-facts-are-inspectable",
    "ref": "tests/browser/mobile.spec.js#a phone walks the levels of the self-specification by touch and inspects a derived edge and a block",
    "file": "tests/browser/mobile.spec.js",
-   "line": 586
+   "line": 587
   },
   {
    "claim": "navigation-level-claims-at-cut",
