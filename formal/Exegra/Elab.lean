@@ -448,6 +448,8 @@ def elabExpr (cx : Ctx) : Core.Behav.Ty → Ast → E (Core.Behav.Expr S me)
       pure (.bin .le eb ea)
     | .add =>
       if cx.hint a == some .str || cx.hint b == some .str then do
+        -- A string joined with a string or a number (`BOp.ty?` of `concat`); an operand whose sort the
+        -- context does not give is read as a string.
         pure (.bin .concat (← elabExpr cx .str a) (← elabExpr cx .str b))
       else do pure (.bin (.arith .add (cx.aty (.bin op a b))) (← elabExpr cx num a) (← elabExpr cx num b))
     | .sub => do pure (.bin (.arith .sub (cx.aty (.bin op a b))) (← elabExpr cx num a) (← elabExpr cx num b))
@@ -504,6 +506,9 @@ def elabEffect (cx : Ctx) (what : String) (ti ei : Nat) : Effect → E (Core.Beh
     pure ((if reply then .reply (evIdx cx.input ev) a pl' else .emit (evIdx cx.input ev) a pl'), d)
   | .timer name after ev pl =>
     if !cx.input.isEvent ev then .error (.illTyped s!"{what} emits {ev}, which is not an event") else do
+    let after ← match after with
+      | .dist d => pure d
+      | .expr .. => throw (.outOfFragment "a timer delay computed from an expression")
     let pl' ← elabPayload me cx pl what
     let (a, d) := afterOf after
     pure (.timer (strId name) a (evIdx cx.input ev) pl', d)

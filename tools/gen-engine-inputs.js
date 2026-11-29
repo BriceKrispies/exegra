@@ -844,7 +844,22 @@ function generateLinkInput(r, cov) {
   if (r.chance(0.03)) { send.after = 1; count(cov, 'v2 emit via after'); }
   /** @type {any[]} */
   const sndEffects = [{ set: 'n', to: 'n + 1' }, send];
-  if (r.chance(0.7)) { sndEffects.push({ timer: 'tm', after: r.chance(0.5) ? 20 + r.int(200) : distribution(r, cov, 'v2 timer after'), emit: 'tick', payload: { from: '"timer"', n: 'n' } }); count(cov, 'v2 timer set'); }
+  if (r.chance(0.7)) {
+    // A fixed, drawn or computed delay; a computed one is a whole number of `scale` base units (or an error).
+    const kind = r.pick(['fixed', 'dist', 'expr']);
+    /** @type {any} */
+    let after = kind === 'fixed' ? 20 + r.int(200) : kind === 'dist' ? distribution(r, cov, 'v2 timer after') : null;
+    if (kind === 'expr') {
+      const src = r.pick(['n * 10', '(n + 1) * 7', 'event.n + 5', '20', 'n * n + 1', ...(r.chance(0.15) ? ['0 - n - 1', 'n / 3', '"x"', '1 == 1', 'nope'] : [])]);
+      after = { expr: src, ...(r.chance(0.7) ? { scale: r.pick([1, 3, 1000]) } : {}) };
+      count(cov, 'v2 timer computed delay');
+    }
+    // The payload joins strings with numbers, as a request id does.
+    const from = r.pick(['"timer"', '"t#" + n', 'n + "#" + time', '"a" + "b"']);
+    if (from !== '"timer"') count(cov, 'v2 string join');
+    sndEffects.push({ timer: 'tm', after, emit: 'tick', payload: { from, n: 'n' } });
+    count(cov, 'v2 timer set');
+  }
   const rcvInst = r.pick([undefined, { count: 1 + r.int(3) }, { key: 'label', max: 2 }]);
   const behaviors = [
     { id: 'snd', subject: 'c-a', initial: 'idle', states: ['idle'], variables: [{ name: 'n', initial: 0 }, { name: 'acks', initial: 0 }],
@@ -1051,7 +1066,12 @@ export function generateCalculusInput(r, cov = {}) {
         if (k <= 1) effects.push({ set: 'n', to: intExpr(b) });
         else if (k === 2) { effects.push({ set: 'n', to: { sample: dist() } }); count(cov, 'calculus sample'); }
         else if (k === 3) effects.push({ set: 'flag', to: boolExpr(b) });
-        else if (k === 4) effects.push({ set: 'label', to: r.chance(0.5) ? `'${r.pick(['a', 'b'])}'` : "label + 'x'" });
+        else if (k === 4) {
+          // A string, or a string joined with a string or a number (a request id).
+          const to = r.pick([`'${r.pick(['a', 'b'])}'`, "label + 'x'", "label + n", "n + '#' + label", "'r' + (n * 2)"]);
+          if (/n/.test(to.replace('label', ''))) count(cov, 'calculus string join with a number');
+          effects.push({ set: 'label', to });
+        }
         else if (k <= 6) {
           const fx = { emit: r.pick(events), after: r.chance(0.3) ? dist() : r.int(4), payload: { v: intExpr(b) } };
           if (r.chance(0.2)) { /** @type {any} */ (fx).target = 'reply'; count(cov, 'calculus reply'); }

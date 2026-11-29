@@ -136,6 +136,8 @@ export function validateModel(model, opts = {}) {
       const text = path.join('.');
       if (path.length === 1) {
         if (path[0] === 'time') continue;
+        // The firing machine's instance (its index, or its key), as the engine resolves it.
+        if (path[0] === 'instance' && scope.behavior) continue;
         if (scope.behavior && varsOf(scope.behavior).has(path[0])) continue;
         report('error', 'expr.reference', entity, `Expression "${src}": "${text}" is not a variable in scope.`, sub);
       } else if (path.length === 2 && path[0] === 'event') {
@@ -158,20 +160,25 @@ export function validateModel(model, opts = {}) {
   };
 
   /**
-   * A timer delay read at run time, {expr, simulate} (docs/model-and-format.md, "User interface, third set"):
-   * only on an implementation-level machine; expr is an expression of a number over the machine's variables,
-   * time and the event's payload, which generated code evaluates when the timer is set; simulate is the delay
-   * the simulator uses (a number, a duration or a distribution), since a simulated run has no such value.
+   * A computed timer delay (docs/model-and-format.md, "Timer delays read at run time"): {expr, unit}, an
+   * expression of a whole number of `unit`s over the machine's variables, time and the event's payload, which
+   * the simulator and generated code both evaluate when the timer is set; or {expr, simulate}, on an
+   * implementation-level machine only, whose expression reads a value a simulated run does not have, so the
+   * simulator uses simulate (a number, a duration or a distribution) instead.
    * @param {any} fx @param {Entity} t @param {Entity} b @param {any} scope @param {(string|number)[]} sub
    */
   const checkTimerDelay = (fx, t, b, scope, sub) => {
     const at = [...sub, 'after'];
     const a = fx.after;
-    const extra = Object.keys(a).filter((k) => k !== 'expr' && k !== 'simulate');
-    if (extra.length) report('error', 'effect.after', t, `A timer delay read at run time is {expr, simulate}; ${extra.join(', ')} ${extra.length > 1 ? 'are' : 'is'} not part of it.`, at);
-    if (b.data.level !== 'implementation') report('error', 'effect.after', t, `Timer "${fx.timer}" reads its delay at run time, which only an implementation-level machine may do; behavior "${b.id}" is not one.`, at);
-    const sim = a.simulate;
-    if (!((typeof sim === 'number' && sim >= 0) || typeof sim === 'string' || (sim && typeof sim === 'object' && !Array.isArray(sim)))) report('error', 'effect.after', t, `Timer "${fx.timer}" reads its delay at run time and needs "simulate", the delay a simulated run uses (a non-negative number, a duration or a distribution).`, at);
+    const extra = Object.keys(a).filter((k) => k !== 'expr' && k !== 'simulate' && k !== 'unit');
+    if (extra.length) report('error', 'effect.after', t, `A computed timer delay is {expr, unit} or {expr, simulate}; ${extra.join(', ')} ${extra.length > 1 ? 'are' : 'is'} not part of it.`, at);
+    if ('simulate' in a) {
+      if (b.data.level !== 'implementation') report('error', 'effect.after', t, `Timer "${fx.timer}" reads its delay at run time with a simulated stand-in, which only an implementation-level machine may do; behavior "${b.id}" is not one (give the delay a "unit" and no "simulate" to have the simulator compute it).`, at);
+      const sim = a.simulate;
+      if (!((typeof sim === 'number' && sim >= 0) || typeof sim === 'string' || (sim && typeof sim === 'object' && !Array.isArray(sim)))) report('error', 'effect.after', t, `The "simulate" of timer "${fx.timer}" is the delay a simulated run uses: a non-negative number, a duration or a distribution.`, [...at, 'simulate']);
+    } else if (!['ns', 'us', 'ms', 's', 'min', 'h'].includes(a.unit)) {
+      report('error', 'effect.after', t, `Timer "${fx.timer}" computes its delay and needs "unit", the unit its expression counts (ns, us, ms, s, min or h), or "simulate", the delay a simulated run uses instead.`, [...at, 'unit']);
+    }
     if (typeof a.expr !== 'string') { report('error', 'effect.after', t, `The run-time delay of timer "${fx.timer}" is an expression (a string).`, [...at, 'expr']); return; }
     checkExpr(a.expr, t, [...at, 'expr'], scope);
     const parsed = parseExpr(a.expr);
