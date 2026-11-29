@@ -2533,7 +2533,7 @@
     {
       "id": "prove-accepts-deep-state-lists",
       "kind": "invariant",
-      "statement": "prove writes a proof file whose list of visited states Lean elaborates however deep its state terms are: the definition of the list raises Lean's recursion depth, so a scenario's claim is not refused for the shape of its states (tests/fixtures/deep-states: a lease-and-log protocol with delayed appends, 42 reachable states).",
+      "statement": "prove writes a proof file whose list of visited states Lean elaborates however many and however deep its state terms are: the definition of the list lifts Lean recursion depth and heartbeat limits, so a scenario claim is not refused for the shape or the number of its states (tests/fixtures/deep-states: a lease-and-log protocol with a delayed append and a delayed lease, 110 reachable states); and when Lean refuses a proof file, prove reports its error lines.",
       "subjects": [
         "exhaustive-explorer"
       ],
