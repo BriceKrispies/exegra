@@ -13796,6 +13796,41 @@
    }
   },
   {
+   "key": "module:formal/Exegra/Core/Behav.lean->module:formal/Exegra/Number.lean:imports",
+   "from": "module:formal/Exegra/Core/Behav.lean",
+   "to": "module:formal/Exegra/Number.lean",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:formal/Exegra/Core/Behav.lean=>formal/Exegra/Number.lean"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:formal/Exegra/Core/Behav.lean=>formal/Exegra/Number.lean"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:formal/Exegra/Core/Behav.lean",
+     "to": "module:formal/Exegra/Number.lean",
+     "kind": "imports"
+    }
+   }
+  },
+  {
    "key": "module:formal/Exegra/Core/Behav.lean->module:formal/Exegra/Resource.lean:imports",
    "from": "module:formal/Exegra/Core/Behav.lean",
    "to": "module:formal/Exegra/Resource.lean",
@@ -38259,6 +38294,7 @@
   "module:formal/Exegra/Core/Behav.lean": {
    "out": [
     "extracted:imports:formal/Exegra/Core/Behav.lean=>formal/Exegra/Core/LTS.lean",
+    "extracted:imports:formal/Exegra/Core/Behav.lean=>formal/Exegra/Number.lean",
     "extracted:imports:formal/Exegra/Core/Behav.lean=>formal/Exegra/Resource.lean"
    ],
    "in": [
@@ -38619,6 +38655,7 @@
    "out": [],
    "in": [
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Number.lean",
+    "extracted:imports:formal/Exegra/Core/Behav.lean=>formal/Exegra/Number.lean",
     "extracted:imports:formal/Exegra/Value.lean=>formal/Exegra/Number.lean"
    ]
   },
@@ -44681,6 +44718,7 @@
      "contract": null,
      "witnesses": [
       "extracted:imports:formal/Exegra/Core/Behav.lean=>formal/Exegra/Core/LTS.lean",
+      "extracted:imports:formal/Exegra/Core/Behav.lean=>formal/Exegra/Number.lean",
       "extracted:imports:formal/Exegra/Core/Behav.lean=>formal/Exegra/Resource.lean"
      ],
      "events": [],
@@ -45807,6 +45845,7 @@
      "contract": null,
      "witnesses": [
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/Number.lean",
+      "extracted:imports:formal/Exegra/Core/Behav.lean=>formal/Exegra/Number.lean",
       "extracted:imports:formal/Exegra/Value.lean=>formal/Exegra/Number.lean"
      ],
      "events": [],

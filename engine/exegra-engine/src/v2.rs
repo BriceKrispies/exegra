@@ -240,7 +240,7 @@ pub enum Effect {
     },
     Timer {
         name: String,
-        after: Dist,
+        after: DelayIn,
         event: String,
         payload: JsObject,
     },
@@ -254,6 +254,19 @@ pub enum SizeIn {
     None,
     Expr(String),
     Dist(Dist),
+}
+
+/// The delay of a timer: a distribution, or an expression of a whole number times `scale`.
+#[derive(Clone, Debug)]
+pub enum DelayIn {
+    Dist(Dist),
+    Expr(String, u64),
+}
+
+impl DelayIn {
+    fn draws(&self) -> bool {
+        matches!(self, DelayIn::Dist(d) if d.draws())
+    }
 }
 
 /// A link (WG-4729).
@@ -840,7 +853,14 @@ fn decode_effect(v: &Value, what: &str) -> R<Effect> {
     }
     if fx.contains_key("timer") {
         let name = string(fx, "timer", what)?;
-        let after = decode_dist(field(fx, "after"), &format!("{what}.after"))?;
+        let after = match field(fx, "after") {
+            Value::Object(a) if a.contains_key("expr") => {
+                let src = string(a, "expr", &format!("{what}.after"))?;
+                let scale = int_or(a, "scale", &format!("{what}.after.scale"), 1, TWO32 - 1, 1)?;
+                DelayIn::Expr(src, scale)
+            }
+            x => DelayIn::Dist(decode_dist(x, &format!("{what}.after"))?),
+        };
         let event = string(fx, "emit", what)?;
         let payload = payload_obj(fx, what)?;
         return Ok(Effect::Timer {
@@ -3115,6 +3135,28 @@ fn send_msg(i: &Input, l: &Link, fan: bool, k: &str, m: Msg, now: u64, w: &mut W
 }
 
 /// The size of a message: an integer in `[0, 2^40)`.
+/// A computed timer delay: the expression's value, a whole number of at least 0, times `scale`.
+fn delay_of(name: &str, v: &Value, scale: u64) -> R<u64> {
+    match v {
+        Value::Number(x) if x.fract() == 0.0 && *x >= 0.0 => {
+            let d = (*x as u128) * (scale as u128);
+            if d < TWO53 as u128 {
+                Ok(d as u64)
+            } else {
+                Err(format!("Delay of timer \"{name}\" is 2^53 base units or more."))
+            }
+        }
+        Value::Number(_) => Err(format!(
+            "Delay of timer \"{name}\" must be a whole number of at least 0, got {}.",
+            v.to_json()
+        )),
+        _ => Err(format!(
+            "Delay of timer \"{name}\" must be a whole number of at least 0, got {}.",
+            v.type_name()
+        )),
+    }
+}
+
 fn size_of(event: &str, v: &Value) -> R<u64> {
     match v {
         Value::Number(x) if x.fract() == 0.0 && *x >= 0.0 && *x < 1099511627776.0 => Ok(*x as u64),
@@ -4018,7 +4060,14 @@ impl<'a> Sim<'a> {
                     }
                     let mut streams = w.next.streams.clone();
                     let mut drs = Vec::new();
-                    let delay = sample(seed, &mut streams, &site.after, after, &mut drs);
+                    // ORDER: the delay (drawn, or its expression evaluated) comes before the payload.
+                    let delay = match after {
+                        DelayIn::Dist(d) => sample(seed, &mut streams, &site.after, d, &mut drs),
+                        DelayIn::Expr(src, scale) => {
+                            let v = self.eval(src, &w.next, start, mk, inst, &head.payload, time)?;
+                            delay_of(name, &v, *scale)?
+                        }
+                    };
                     let at = w.next.time + delay;
                     if at >= TWO53 {
                         return Err("Value time exceeds 2^53.".into());
@@ -5724,6 +5773,20 @@ fn in_fragment(i: &Input) -> bool {
     i.workloads.is_empty()
         // Wake handoff is outside the calculus (formal/Exegra/Elab.lean, `preCheck`).
         && i.resources.iter().all(|r| r.wake.is_none())
+        // So is a timer delay computed from an expression (Elab.lean, the timer effect).
+        && i.behaviors.iter().all(|b| {
+            b.transitions.iter().all(|t| {
+                t.effects.iter().all(|e| {
+                    !matches!(
+                        e,
+                        Effect::Timer {
+                            after: DelayIn::Expr(..),
+                            ..
+                        }
+                    )
+                })
+            })
+        })
         && i.scenario.steps.iter().all(|st| match &st.target {
             Some((bn, _)) => !keyed(bn),
             None => true,

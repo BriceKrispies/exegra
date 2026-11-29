@@ -442,6 +442,9 @@ def msgOf (I : Info) (view : Conf) (mk : String) (inst payload : Value) (time : 
 /-- The expression sources of a format-2 effect, in evaluation order. -/
 def effSrcs : Effect → List String
   | .set _ (some (.str src)) => [src]
+  | .timer _ (.expr src _) _ pl => src :: pl.filterMap fun (_, v) => match v with
+    | .str src => some src
+    | _ => none
   | .emit _ _ pl _ | .timer _ _ _ pl | .request _ _ _ _ _ _ _ pl => pl.filterMap fun (_, v) => match v with
     | .str src => some src
     | _ => none

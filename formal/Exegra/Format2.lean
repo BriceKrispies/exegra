@@ -86,6 +86,17 @@ inductive SizeIn where
   | dist (d : Dist)
   deriving Inhabited
 
+/-- The delay of a timer: a distribution, or `{expr, scale}`, an expression of a whole number
+evaluated when the timer is set, times `scale` base units. -/
+inductive DelayIn where
+  | dist (d : Dist)
+  | expr (src : String) (scale : Nat)
+  deriving Inhabited
+
+def DelayIn.draws : DelayIn → Bool
+  | .dist d => d.draws
+  | .expr .. => false
+
 inductive Effect where
   | set (varName : String) (to : Option Value)
   | sample (varName : String) (d : Dist)
@@ -98,7 +109,7 @@ inductive Effect where
   | send (event : String) (size : SizeIn) (payload : List (String × Value)) (reply : Bool)
       (via : String) (fanout : Bool)
   /-- `{timer, after, emit, payload}`: (re)set a named timer of the firing instance. -/
-  | timer (name : String) (after : Dist) (event : String) (payload : List (String × Value))
+  | timer (name : String) (after : DelayIn) (event : String) (payload : List (String × Value))
   | cancel (name : String)
   | malformed
   deriving Inhabited
@@ -381,7 +392,14 @@ def effect (v : Value) (what : String) : R Effect :=
       pure (.send event size payload reply via fanout)
     else if objHas fx "timer" then do
       let name ← string fx "timer" what
-      let after ← dist (field fx "after") s!"{what}.after"
+      let after ← match field fx "after" with
+        | .obj _ a =>
+          if objHas a "expr" then do
+            let src ← string a "expr" s!"{what}.after"
+            let scale ← intOr a "scale" s!"{what}.after.scale" 1 (two32 - 1) 1
+            pure (DelayIn.expr src scale)
+          else (dist (field fx "after") s!"{what}.after").map .dist
+        | x => (dist x s!"{what}.after").map .dist
       let event ← string fx "emit" what
       let payload ← payloadObj fx what
       pure (.timer name after event payload)
@@ -1442,6 +1460,17 @@ def sizeOf (event : String) (v : Value) : Except String Nat :=
     if Num.isInteger x && x ≥ 0 && x < 1099511627776 then .ok x.floor.toNat else .error (err (Json.write v))
   | _ => .error (err v.typeName)
 
+/-- A computed timer delay: the expression's value, a whole number of at least 0, times `scale`. -/
+def delayOf (name : String) (v : Value) (scale : Nat) : Except String Nat :=
+  let err (x : String) := s!"Delay of timer \"{name}\" must be a whole number of at least 0, got {x}."
+  match v with
+  | .num x =>
+    if Num.isInteger x && x ≥ 0 then
+      let d := x.floor.toNat * scale
+      if d < two53 then .ok d else .error s!"Delay of timer \"{name}\" is 2^53 base units or more."
+    else .error (err (Json.write v))
+  | _ => .error (err v.typeName)
+
 def runEffects (env : Env) (start : Conf) (head : Entry) (w : Winner) :
     Nat → List Effect → FireState → List SetRecord → List EmitRecord →
     Except String (FireState × List SetRecord × List EmitRecord)
@@ -1568,7 +1597,15 @@ def runEffects (env : Env) (start : Conf) (head : Entry) (w : Winner) :
           | .ok (s, ems) => runEffects env start head w (k + 1) rest s sets (emits ++ ems)
     | .timer name after event entries =>
       if !env.input.isEvent event then .error s!"Effect emits \"{event}\", which is not an event." else
-      let (delay, drs, streams) := sample env.input.scenario.seed s.next.streams s!"after:{site}" after
+      -- ORDER: the delay (drawn, or its expression evaluated) comes before the payload.
+      let delayed : Except String (Nat × List Draw × List (String × Nat)) := match after with
+        | .dist d => .ok (sample env.input.scenario.seed s.next.streams s!"after:{site}" d)
+        | .expr src scale => do
+          let v ← evalIn env src s.next start w.key w.inst head.payload time
+          pure (← delayOf name v scale, [], s.next.streams)
+      match delayed with
+      | .error e => .error e
+      | .ok (delay, drs, streams) =>
       let atTime := s.next.time + delay
       if atTime ≥ two53 then .error "Value time exceeds 2^53." else
       match evalEntries env s.next start w.key w.inst head.payload time entries [] s.nid with

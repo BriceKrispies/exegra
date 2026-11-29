@@ -593,7 +593,7 @@
   {
    "path": "engine/exegra-engine/src/expr.rs",
    "language": "rust",
-   "digest": "sha256:641ca7c0deea1cbd74499c906953a0c8182f2f690c304556f227a6b9f2e40854",
+   "digest": "sha256:57a39ba61da9bd30a2495fb362784e0e1d545a66d7fa7b0b00643ceed616c680",
    "imports": [
     {
      "spec": "std::fmt",
@@ -705,7 +705,7 @@
   {
    "path": "engine/exegra-engine/src/v2.rs",
    "language": "rust",
-   "digest": "sha256:7503ed15d31da5f2740bfdf599b510fcf3464cc3df328b9f5cfcfd47c859a046",
+   "digest": "sha256:c171b1f1d178431ffef86fa754144f1c14596a0caebc8e15b03ec71c31e1c070",
    "imports": [
     {
      "spec": "std::cell::RefCell",
@@ -1408,7 +1408,7 @@
   {
    "path": "formal/Exegra/Core/Behav.lean",
    "language": "lean",
-   "digest": "sha256:ebdf7898b4cd668225d4150ba489126c69ad5b62d9c03a83590b120d8441543f",
+   "digest": "sha256:25116fb6a4233aa55a839d4ff746dd7294a3cad98714cb3a5d3505540d631d62",
    "imports": [
     {
      "spec": "Exegra.Core.LTS",
@@ -1420,6 +1420,12 @@
      "spec": "Exegra.Resource",
      "how": "import",
      "resolved": "formal/Exegra/Resource.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Number",
+     "how": "import",
+     "resolved": "formal/Exegra/Number.lean",
      "external": false
     }
    ]
@@ -1638,7 +1644,7 @@
   {
    "path": "formal/Exegra/Elab.lean",
    "language": "lean",
-   "digest": "sha256:017bd98d3c150fcad570b097db6c9a55a4a32135e4eaec3006653da657c449a4",
+   "digest": "sha256:80ffbd6f3055ddf1e85660265712b5fd661efe8f98210d1a7742fdda64533017",
    "imports": [
     {
      "spec": "Exegra.Format2",
@@ -1657,7 +1663,7 @@
   {
    "path": "formal/Exegra/Expr.lean",
    "language": "lean",
-   "digest": "sha256:886acb31462f005dda767118dd41673c51b914324c5c396f4e82d8e60eaaf0ee",
+   "digest": "sha256:816d9abac18a844d9255c11c2a7c3a3ed17b42c3db62012489e6d42ed6d92ac5",
    "imports": [
     {
      "spec": "Exegra.Value",
@@ -1670,7 +1676,7 @@
   {
    "path": "formal/Exegra/Format2.lean",
    "language": "lean",
-   "digest": "sha256:d3d72bd919938f03e03c6dd2d56efca117cc80de2152bbe202c81e8605eaed2e",
+   "digest": "sha256:0366fd5655ab407152a9cd8f4a1963bf39ba16d7a0030538139a0109ab72b34f",
    "imports": [
     {
      "spec": "Exegra.Expr",
@@ -1713,7 +1719,7 @@
   {
    "path": "formal/Exegra/Format2B.lean",
    "language": "lean",
-   "digest": "sha256:c5e0a4c5b9db455bce479ca094002bd91ed28af4b32976dfac67e5c7cac59d65",
+   "digest": "sha256:4a07f3b1af2ac971e367d2f5888acf65b77108450069cd5a108690af062c8e38",
    "imports": [
     {
      "spec": "Exegra.Elab",
@@ -1906,7 +1912,7 @@
   {
    "path": "formal/Exegra/Lower/Input.lean",
    "language": "lean",
-   "digest": "sha256:90a74ca46d0849b380929294f8657ff88ed343b1cf10eda3f6cdbaced8d3c7aa",
+   "digest": "sha256:bd66fb5a34fc699a2ab64fdbc2bad244a818b3fc64c22a4802d371cc0d7d1f18",
    "imports": [
     {
      "spec": "Exegra.Model",
@@ -2973,7 +2979,7 @@
   {
    "path": "src/core/expr.js",
    "language": "js",
-   "digest": "sha256:72dc3135daab8370b10de2358ba8e4492a0872df4aec1184ee95f5d5aa6c026f",
+   "digest": "sha256:e51f9392d028e89ae9ba33dae0c6735b6bc3d46391a301c36824806578b194a5",
    "imports": []
   },
   {
@@ -4363,7 +4369,7 @@
   {
    "path": "src/core/validate.js",
    "language": "js",
-   "digest": "sha256:b2c11cbb4eed43be289148a01031738b2968d5aa8137f48966619fad11494cbc",
+   "digest": "sha256:9c63f7c83839dbcceb638082d3a62e5abd7f024195cf8cdb230b5abac512dd51",
    "imports": [
     {
      "spec": "./expr.js",
@@ -5598,7 +5604,7 @@
   {
    "path": "tools/gen-engine-inputs.js",
    "language": "js",
-   "digest": "sha256:990c5110357602df6a8c2f6028609265d0842b206762770558f6b10d0e0eb1f3",
+   "digest": "sha256:019960bebc2ddb9f6d24023504a849415b0a41256cf6a727262ceea2e141d102",
    "imports": [
     {
      "spec": "node:fs",
@@ -7769,6 +7775,30 @@
    "ref": "tests/core/composition.test.js#simulate runs a region at another level from the command line and refuses an unknown abstraction",
    "file": "tests/core/composition.test.js",
    "line": 402
+  },
+  {
+   "claim": "timer-delays-computed-in-simulation",
+   "ref": "tests/core/computed-delay.test.js#a computed delay doubles the backoff between retries in base units",
+   "file": "tests/core/computed-delay.test.js",
+   "line": 37
+  },
+  {
+   "claim": "timer-delays-computed-in-simulation",
+   "ref": "tests/core/computed-delay.test.js#a computed delay that is not a whole number of at least 0 is an error of the step",
+   "file": "tests/core/computed-delay.test.js",
+   "line": 50
+  },
+  {
+   "claim": "timer-delays-computed-in-simulation",
+   "ref": "tests/core/computed-delay.test.js#validation: a computed delay needs a unit, and simulate stays on implementation-level machines",
+   "file": "tests/core/computed-delay.test.js",
+   "line": 61
+  },
+  {
+   "claim": "strings-join-numbers",
+   "ref": "tests/core/computed-delay.test.js#a string joined with a number gives the request id in the calculus",
+   "file": "tests/core/computed-delay.test.js",
+   "line": 70
   },
   {
    "claim": "concordance-results-are-evidence",
