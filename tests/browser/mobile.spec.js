@@ -553,7 +553,7 @@ test('panels open beside the scene on a tablet and the desktop shows explorer sc
   await desk.close();
 });
 
-// On a phone, the Requests section of the simulator panel lists the request, the refused write and the retry of write-with-stale-base-hash, with jump targets of at least 44 px and no horizontal scroll.
+// On a phone, the Requests section of the simulator panel lists every contract hop of write-with-stale-base-hash (the refused write and the overwrite), with jump targets of at least 44 px and no horizontal scroll.
 // @evidence trace-contract-conformance
 test('the simulator shows the request log of contract events on a phone', { tag: ['@phone', '@full'] }, async ({ page }) => {
   await open(page, 'exegra');
@@ -562,14 +562,15 @@ test('the simulator shows the request log of contract events on a phone', { tag:
   await page.waitForFunction(() => !!(/** @type {any} */ (window).__exegra.session.sim.simulation));
   await ex(page, `session.simRunToEnd();`);
 
-  // The Requests section reads like a request log: a request, a refused write and a second request (the user's overwrite).
+  // The Requests section reads like a request log, hop by hop: each write is the session's request, the persistence
+  // client's HTTP request and the answer (the overwrite also the session's answer); the first write is refused, the second accepted.
   const requests = page.getByTestId('sim-requests');
   await requests.scrollIntoViewIfNeeded();
   await expect(requests).toContainText('→ POST /__exegra/write');
   await expect(requests).toContainText('← refused conflict {current: "h1", requestId: 1}');
   await expect(requests).toContainText('← ok {ok: true, hash: "9b2f1c0e", requestId: 2}');
-  await expect(requests.locator('li')).toHaveCount(4);
-  await expect(page.getByTestId('sim-checks')).toContainText('4 contract events fit their contracts and every response answers a request');
+  await expect(requests.locator('li')).toHaveCount(7);
+  await expect(page.getByTestId('sim-checks')).toContainText('7 contract events fit their contracts and every response answers a request');
 
   // Every line is a jump target of at least 44 px, and the page does not scroll sideways.
   for (const btn of await requests.locator('button').all()) {
