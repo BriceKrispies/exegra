@@ -25,11 +25,11 @@ its status.
 | Relationships | 354 |
 | Behaviors | 42 |
 | Scenarios | 36 |
-| Claims | 490 |
+| Claims | 493 |
 | Claims shown established | 24 |
 | Claims inconclusive | 22 |
 | Claims not-evaluated | 42 |
 | Claims proved | 142 |
-| Claims supported | 221 |
+| Claims supported | 226 |
 | Claims verified | 59 |
-| Claims violated | 4 |
+| Claims violated | 2 |
