@@ -295,6 +295,8 @@ export function leanProofFile(plan, explored) {
   const cert = Array.isArray(explored.certificate) ? explored.certificate : null;
   const certified = plan.claims.filter((c, i) => !c.temporal && !c.live && explored.results[i]?.verdict === 'holds');
   if (certified.length && cert) {
+    // A long list of deep state terms exceeds Lean's default recursion depth when it is elaborated.
+    lines.push('set_option maxRecDepth 100000 in');
     lines.push('/-- The states the explorer visited: every reachable state of the scenario, one per line. -/');
     lines.push('def visited : List Core.Behav.State := [');
     cert.forEach((st, i) => lines.push(`  ${st}${i + 1 < cert.length ? ',' : ''}`));
