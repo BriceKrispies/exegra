@@ -13,12 +13,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { REPO_ROOT } from '../../tools/conformance.js';
 import { initEngine, runEngineText } from '../../src/core/engine.js';
+import { generateInputsV2 } from '../../tools/gen-engine-inputs.js';
 
-const FIXTURE = path.join(REPO_ROOT, 'tests', 'fixtures', 'resources', 'wake-barge.json');
-
-/** @returns {any} */
-function fixture() {
-  return JSON.parse(fs.readFileSync(FIXTURE, 'utf8'));
+/** @param {string} [name] @returns {any} */
+function fixture(name = 'wake-barge') {
+  return JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'tests', 'fixtures', 'resources', `${name}.json`), 'utf8'));
 }
 
 /** @param {any} input @returns {any} */
@@ -93,4 +92,70 @@ test('wake handoff needs fifo discipline', () => {
   input.resources[0].discipline = 'priority';
   initEngine();
   assert.throws(() => runEngineText(JSON.stringify(input)), /resources\[0\]: "handoff\.wake" needs discipline fifo\./);
+});
+
+// A release while a woken waiter has not yet run wakes nobody else: the units are promised to it.
+// @evidence wake-handoff-lets-running-requesters-barge
+test('a release while a wake is pending wakes nobody: the free units are promised to the woken waiter', () => {
+  const input = fixture();
+  input.resources[0].handoff = { wake: { kind: 'fixed', value: 150 } };
+  const trace = run(input);
+  // worker 1 is woken at 100 for 250; worker 3 barges at 120 and releases at 220.
+  const actions = lockActions(trace);
+  assert.ok(actions.includes('released@220') && !actions.includes('woken@220'), 'the release at 220 wakes no one');
+  assert.deepEqual(grants(trace), [[0, 0], [3, 120], [1, 250], [2, 500]]);
+});
+
+// A woken request that a bound removes leaves its promise to the next sleeper in the same step (the
+// wake-ups come after the bounds); the lock is never left free with sleepers and nothing pending.
+// @evidence wake-handoff-lets-running-requesters-barge
+test('a woken waiter removed by a bound passes the wake-up on, with no lost wake-up', () => {
+  const trace = run(fixture('wake-bound-removal'));
+  assert.equal(trace.outcome, 'quiescent');
+  const actions = lockActions(trace);
+  assert.ok(actions.includes('refused@20') && actions.includes('woken@20'), 'the bound at 20 refuses the woken request and wakes the next');
+  assert.ok(actions.includes('granted@70'), 'the next sleeper is granted at its wake step');
+  assert.equal(trace.final.resources.lock.waiting.length, 0);
+});
+
+// A waiter its class limit blocks is not woken until it fits; the limited resource does not spin.
+// @evidence wake-handoff-lets-running-requesters-barge
+test('a waiter blocked by its class limit is woken only once it fits', () => {
+  const trace = run(fixture('wake-class-limit'));
+  assert.equal(trace.outcome, 'quiescent');
+  assert.equal(trace.steps.filter((/** @type {any} */ st) => st.kind === 'wake').length, 1);
+  assert.deepEqual(lockActions(trace).filter((a) => a.startsWith('woken')), ['woken@100']);
+});
+
+// A drawn wake-up delay comes from the stream wake:<resource>, one draw per wake-up, and a seed
+// reproduces the run.
+// @evidence wake-handoff-lets-running-requesters-barge
+test('drawn wake-up delays come from the stream wake:<resource> and are reproducible', () => {
+  const input = fixture();
+  input.resources[0].handoff = { wake: { kind: 'uniform', lo: 0, hi: 100 } };
+  const a = run(input);
+  const b = run(input);
+  assert.deepEqual(a.steps, b.steps);
+  const woken = lockActions(a).filter((x) => x.startsWith('woken')).length;
+  const draws = a.steps.flatMap((/** @type {any} */ st) => st.draws ?? []).filter((/** @type {any} */ d) => d.stream === 'wake:lock');
+  assert.equal(draws.length, woken, 'one draw per wake-up');
+  for (const st of a.steps.filter((/** @type {any} */ st) => st.kind === 'wake')) assert.ok(st.time >= 100);
+});
+
+// Across generated inputs with wake handoff, no run is held up by wake steps: none reaches its step
+// limit while wake steps are most of what it took.
+// @evidence wake-handoff-lets-running-requesters-barge
+test('generated inputs with wake handoff never spin on wake steps', () => {
+  const { inputs } = generateInputsV2(4741, 300);
+  let withWake = 0;
+  for (const input of inputs) {
+    if (!(input.resources ?? []).some((/** @type {any} */ r) => r.handoff)) continue;
+    let trace;
+    try { trace = run(input); } catch { continue; }
+    if (!trace.steps) continue;
+    withWake++;
+    const wakes = trace.steps.filter((/** @type {any} */ st) => st.kind === 'wake').length;
+    assert.ok(!(trace.outcome === 'step-limit' && 2 * wakes > trace.steps.length), `an input spins on wake steps (${wakes} of ${trace.steps.length})`);
+  }
+  assert.ok(withWake > 20, `the generator produced ${withWake} inputs with wake handoff`);
 });

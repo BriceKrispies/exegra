@@ -1,0 +1,193 @@
+{
+ "format": "exegra-sim-input",
+ "version": 2,
+ "time": {
+  "unit": "us",
+  "perSecond": 1000000
+ },
+ "events": [
+  {
+   "id": "gx"
+  },
+  {
+   "id": "gy"
+  },
+  {
+   "id": "got"
+  },
+  {
+   "id": "rel"
+  },
+  {
+   "id": "no"
+  }
+ ],
+ "behaviors": [
+  {
+   "id": "w",
+   "initial": "idle",
+   "states": [
+    "idle"
+   ],
+   "variables": [],
+   "instances": {
+    "count": 3
+   },
+   "transitions": [
+    {
+     "id": "tx",
+     "from": "idle",
+     "to": "idle",
+     "on": "gx",
+     "guard": null,
+     "faultOnly": false,
+     "effects": [
+      {
+       "acquire": "lock",
+       "class": "x",
+       "then": "got",
+       "refused": "no"
+      }
+     ]
+    },
+    {
+     "id": "ty",
+     "from": "idle",
+     "to": "idle",
+     "on": "gy",
+     "guard": null,
+     "faultOnly": false,
+     "effects": [
+      {
+       "acquire": "lock",
+       "class": "y",
+       "then": "got",
+       "refused": "no"
+      }
+     ]
+    },
+    {
+     "id": "got",
+     "from": "idle",
+     "to": "idle",
+     "on": "got",
+     "guard": null,
+     "faultOnly": false,
+     "effects": []
+    },
+    {
+     "id": "no",
+     "from": "idle",
+     "to": "idle",
+     "on": "no",
+     "guard": null,
+     "faultOnly": false,
+     "effects": []
+    },
+    {
+     "id": "rel",
+     "from": "idle",
+     "to": "idle",
+     "on": "rel",
+     "guard": null,
+     "faultOnly": false,
+     "effects": [
+      {
+       "release": "lock",
+       "class": "y"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "faults": [
+  {
+   "id": "col",
+   "kind": "collapse-classes",
+   "resource": "lock",
+   "window": {
+    "at": 0,
+    "until": 20
+   }
+  }
+ ],
+ "routes": [],
+ "resources": [
+  {
+   "id": "lock",
+   "kind": "pool",
+   "capacity": 1,
+   "discipline": "fifo",
+   "queueBound": null,
+   "overflow": "refuse",
+   "demandFactor": null,
+   "classes": [
+    {
+     "id": "x",
+     "priority": 0,
+     "reserved": 0,
+     "limit": null,
+     "queueBound": 0,
+     "maxWait": null
+    },
+    {
+     "id": "y",
+     "priority": 0,
+     "reserved": 0,
+     "limit": null,
+     "queueBound": null,
+     "maxWait": null
+    }
+   ],
+   "handoff": {
+    "wake": {
+     "kind": "fixed",
+     "value": 50
+    }
+   }
+  }
+ ],
+ "scenario": {
+  "id": "s",
+  "steps": [
+   {
+    "at": 0,
+    "event": "gy",
+    "target": {
+     "behavior": "w",
+     "instance": 0
+    }
+   },
+   {
+    "at": 1,
+    "event": "gx",
+    "target": {
+     "behavior": "w",
+     "instance": 1
+    }
+   },
+   {
+    "at": 2,
+    "event": "gy",
+    "target": {
+     "behavior": "w",
+     "instance": 2
+    }
+   },
+   {
+    "at": 10,
+    "event": "rel",
+    "target": {
+     "behavior": "w",
+     "instance": 0
+    }
+   }
+  ],
+  "faults": [
+   "col"
+  ],
+  "stepLimit": 200,
+  "seed": "1"
+ }
+}

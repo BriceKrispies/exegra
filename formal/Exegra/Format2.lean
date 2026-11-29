@@ -1778,33 +1778,37 @@ def settleOne (env : Env) (res : String) (ops : List Op) (st : Settle) : Except 
       st := { st with conf := st.conf.setResource res s2 }
       st ← applyGrants env res d outs st
       pure s2
-    | some wd => do
-      -- wake handoff: only this step's requests may take free units (barging) ...
+    | some _ => do
+      -- wake handoff: only this step's requests may take free units (barging)
       let (s2, outs) := Res.bargeLoop de fresh s
       st := { st with conf := st.conf.setResource res s2 }
       st ← applyGrants env res d outs st
-      -- ... and free units wake the oldest sleepers, each after a drawn wake-up delay
-      let mut s3 := s2
-      for _ in List.range s2.waiting.length do
-        match Res.nextToWake s3 with
-        | none => break
-        | some r =>
-          s3 := Res.markWaking s3 r.id
-          let (dd, drs, streams) := sample env.input.scenario.seed st.conf.streams s!"wake:{res}" wd
-          if now + dd ≥ two53 then throw "Value time exceeds 2^53."
-          let e : Entry :=
-            { seq := st.seq, time := now + dd, scheduledAt := now + dd, event := "", payload := .null,
-              source := .resource res r.id "wake", kind := .wake res r.id,
-              target := none, sender := none, routes := none }
-          st := { st with conf := { st.conf with pending := insertE st.conf.pending e, streams },
-                          seq := st.seq + 1, draws := st.draws ++ drs,
-                          recs := st.recs ++ [resRec res d r "woken" now] }
-      st := { st with conf := st.conf.setResource res s3 }
-      pure s3
+      pure s2
   -- 4. bounds
   let (ws, removed) := Res.bounds de s2.waiting
   st := { st with conf := st.conf.setResource res { s2 with waiting := ws } }
-  pure (applyRemoved res d removed st)
+  st := applyRemoved res d removed st
+  -- 5. wake handoff, after the bounds so that no promise goes to a request a bound removes: free
+  -- units wake the waiters the grant loop would serve, each after a drawn wake-up delay
+  match env.input.wake? res with
+  | none => pure st
+  | some wd => do
+    let mut s3 : RState String ReqInfo := { s2 with waiting := ws }
+    for _ in List.range ws.length do
+      match Res.nextToWake de s3 with
+      | none => break
+      | some r =>
+        s3 := Res.markWaking s3 r.id
+        let (dd, drs, streams) := sample env.input.scenario.seed st.conf.streams s!"wake:{res}" wd
+        if now + dd ≥ two53 then throw "Value time exceeds 2^53."
+        let e : Entry :=
+          { seq := st.seq, time := now + dd, scheduledAt := now + dd, event := "", payload := .null,
+            source := .resource res r.id "wake", kind := .wake res r.id,
+            target := none, sender := none, routes := none }
+        st := { st with conf := { st.conf with pending := insertE st.conf.pending e, streams },
+                        seq := st.seq + 1, draws := st.draws ++ drs,
+                        recs := st.recs ++ [resRec res d r "woken" now] }
+    pure { st with conf := st.conf.setResource res s3 }
 
 /-- Settle every resource the step touched, in input order. -/
 def settle (env : Env) (ops : List (String × Op)) (touched : List String) (st : Settle) :

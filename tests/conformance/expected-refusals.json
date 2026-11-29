@@ -18,6 +18,14 @@
   "fixtures/resources/wake-barge": {
    "kind": "outOfFragment",
    "reason": "wake handoff on resources is outside the behaviour calculus (docs/simulation.md, Wake handoff)"
+  },
+  "fixtures/resources/wake-bound-removal": {
+   "kind": "outOfFragment",
+   "reason": "wake handoff on resources is outside the behaviour calculus (docs/simulation.md, Wake handoff)"
+  },
+  "fixtures/resources/wake-class-limit": {
+   "kind": "outOfFragment",
+   "reason": "wake handoff on resources is outside the behaviour calculus (docs/simulation.md, Wake handoff)"
   }
  }
 }

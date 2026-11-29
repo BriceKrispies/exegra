@@ -348,16 +348,20 @@ and sleeps again. This is how a lock whose release only wakes a sleeper (a futex
 behaves: the woken thread needs time to run, and a thread already running takes the lock first.
 -/
 
-/-- Units of the waiting requests that have been woken and not yet tried again. -/
-def wakingUnits {κ α} (ws : List (Req κ α)) : Nat :=
-  (ws.filter (·.waking)).foldl (fun acc r => acc + r.units) 0
+/-- The units promised to the waiting requests being woken, as holdings of their classes. -/
+def promised {κ α} (ws : List (Req κ α)) : List (Hold κ) :=
+  (ws.filter (·.waking)).map fun r => { owner := r.owner, cls := r.cls, units := r.units, req := none }
 
-/-- The next waiter to wake: the oldest waiting request that is not being woken, when the free
-units not promised to the requests already being woken cover it. -/
-def nextToWake {κ α} (s : RState κ α) : Option (Req κ α) :=
-  match s.waiting.find? (fun r => !r.waking) with
-  | some r => if r.units + wakingUnits s.waiting ≤ s.capacity - heldAll s.holds then some r else none
-  | none => none
+/-- The view in which wake-ups are decided: the units promised to the requests being woken count
+as held, and only the requests not being woken wait. -/
+def wakeView {κ α} (s : RState κ α) : RState κ α :=
+  { s with holds := s.holds ++ promised s.waiting, waiting := s.waiting.filter (fun r => !r.waking) }
+
+/-- The next waiter to wake: the request the grant loop would serve next in the wake view, so a
+waiter is woken only when it fits once every promise is kept (class limits, units reserved for
+other classes and capacity alike), and never in a way the immediate handoff would not grant. -/
+def nextToWake {κ α} (d : ResourceDecl) (s : RState κ α) : Option (Req κ α) :=
+  pick d (wakeView s)
 
 /-- Mark request `rid` as being woken. -/
 def markWaking {κ α} (s : RState κ α) (rid : Nat) : RState κ α :=
@@ -413,6 +417,12 @@ theorem wakeOne_ok {κ α} (d : ResourceDecl) (s : RState κ α) (rid : Nat)
     · rename_i hf
       exact grantOne_ok hr hf
     · exact h
+
+/-- A waiter is woken only if it fits with every promise to the waiters already being woken kept:
+the waking rule never wakes a request that its wake step could not grant unless a running
+requester takes the units first. -/
+theorem nextToWake_fits {κ α} {d : ResourceDecl} {s : RState κ α} {r : Req κ α}
+    (h : nextToWake d s = some r) : fits d (wakeView s) r = true := pick_fits h
 
 /-- Marking a waiter as being woken keeps the held-units invariant. -/
 theorem markWaking_ok {κ α} (d : ResourceDecl) (s : RState κ α) (rid : Nat)
