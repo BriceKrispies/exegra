@@ -88,12 +88,17 @@ function writeKernelModule(plan, claims, log) {
   log(`prove: checking formal/${rel.replace(/\\/g, '/')} (kernel only)`);
   const check = spawnSync('lake', ['env', 'lean', rel], { ...SPAWN, cwd: FORMAL });
   const output = `${check.stdout}${check.stderr}`;
-  if (check.status !== 0 || /:\d+:\d+: error/.test(output)) throw new ProveError('prove.check-failed', `Lean did not accept formal/${rel}:\n${tail(output, 30)}`);
+  if (check.status !== 0 || /:\d+:\d+: error/.test(output)) throw new ProveError('prove.check-failed', `Lean did not accept formal/${rel}:\n${leanErrors(output)}`);
   return { written: true, file: `formal/${rel.replace(/\\/g, '/')}`, module: name, theorems: held.map((c) => `${name}.${c.claimId.replace(/-/g, '_')}`) };
 }
 
 /** @param {string} text @param {number} n */
 const tail = (text, n) => text.split(/\r?\n/).filter(Boolean).slice(-n).join('\n');
+/** What Lean said when it refused a file: its error lines first (the output ends with the axiom report). @param {string} text */
+const leanErrors = (text) => {
+  const errors = text.split(/\r?\n/).filter((l) => /:\d+:\d+: error/.test(l));
+  return errors.length ? errors.slice(0, 10).join('\n') : tail(text, 30);
+};
 
 /**
  * Prove the state-invariant claims of one scenario.
@@ -156,7 +161,7 @@ export function proveScenario(model, scenarioId, opts = {}) {
   const checkMs = Date.now() - t1;
   const output = `${check.stdout}${check.stderr}`;
   if (check.status !== 0 || /:\d+:\d+: error/.test(output)) {
-    throw new ProveError('prove.check-failed', `Lean did not accept formal/${rel}:\n${tail(output, 30)}`);
+    throw new ProveError('prove.check-failed', `Lean did not accept formal/${rel}:\n${leanErrors(output)}`);
   }
   const axioms = parseAxioms(output);
   for (const c of plan.claims) {

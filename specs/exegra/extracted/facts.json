@@ -3968,7 +3968,7 @@
   {
    "path": "src/core/proof-export.js",
    "language": "js",
-   "digest": "sha256:6cb411545c87ab1cdc9604fb2231280ec1252b77b894cf79e41530fef86c2970",
+   "digest": "sha256:1086b23d2c734d9a03fbaa0f554295f341568dbcf78c33066320e27db7921eb7",
    "imports": [
     {
      "spec": "./engine.js",
@@ -5980,7 +5980,7 @@
   {
    "path": "tools/prove.js",
    "language": "js",
-   "digest": "sha256:23633963003d5f079095910b2dc159fa0eb61f43bf2edb652815ddd83eae2cbb",
+   "digest": "sha256:9eb605c65b1859392f3c95a92e135e29ac23dc524472ec5f4b845bf0dbe655c4",
    "imports": [
     {
      "spec": "node:fs",
