@@ -415,6 +415,7 @@
         "queueBound": { "type": "number", "label": "Queue bound" },
         "overflow": { "type": "enum", "values": ["refuse", "drop", "shed-oldest"], "label": "Overflow" },
         "demandFactor": { "type": "any", "label": "Demand factor", "doc": "A step table [[n, num, den], ...] or {usl: {alpha, beta}} with exact decimals." },
+        "handoff": { "type": "any", "label": "Handoff", "doc": "How released units reach waiting requests: absent for immediate handoff, or {wake: <distribution with a duration unit>} for wake handoff (fifo only): a release wakes the oldest sleeping waiter after a drawn wake-up delay, and requests made while units are free take them first (docs/simulation.md, Resources)." },
         "classes": { "type": "list", "label": "Request classes", "items": { "type": "map" } },
         "source": { "type": "map", "label": "Source", "doc": "Where the number comes from: {kind: requirement | measurement | assumed | to-be-measured, ref?, date?}." }
       }

@@ -94,6 +94,8 @@ structure Req (κ α : Type) where
   since : Nat
   kind : ReqKind
   info : α
+  /-- Wake handoff: the request has been woken and its wake step is pending. -/
+  waking : Bool := false
   deriving DecidableEq, Repr, Hashable
 
 structure Hold (κ : Type) where
@@ -335,6 +337,86 @@ theorem consume_ok {κ α} [BEq κ] {d : ResourceDecl} {s : RState κ α} (owner
 theorem endService_ok {κ α} {d : ResourceDecl} {s : RState κ α} (rid : Nat)
     (h : HeldOk d s) : HeldOk d { s with holds := endService rid s.holds } :=
   release_ok _ (sumUnits_filter _ _ _) (fun _ => sumUnits_filter _ _ _) h
+
+/-! ## Wake handoff (`handoff.wake`)
+
+A resource with wake handoff does not hand released units to its waiters. A request made in a step
+may take free units at once (`bargeLoop`: the grant loop over that step's requests only), ahead of
+older requests, which sleep; a release wakes the oldest sleeping waiter (`nextToWake`), and at its
+wake step (`wakeOne`) that waiter is granted if it fits, or else goes back to the end of the queue
+and sleeps again. This is how a lock whose release only wakes a sleeper (a futex-based mutex)
+behaves: the woken thread needs time to run, and a thread already running takes the lock first.
+-/
+
+/-- Units of the waiting requests that have been woken and not yet tried again. -/
+def wakingUnits {κ α} (ws : List (Req κ α)) : Nat :=
+  (ws.filter (·.waking)).foldl (fun acc r => acc + r.units) 0
+
+/-- The next waiter to wake: the oldest waiting request that is not being woken, when the free
+units not promised to the requests already being woken cover it. -/
+def nextToWake {κ α} (s : RState κ α) : Option (Req κ α) :=
+  match s.waiting.find? (fun r => !r.waking) with
+  | some r => if r.units + wakingUnits s.waiting ≤ s.capacity - heldAll s.holds then some r else none
+  | none => none
+
+/-- Mark request `rid` as being woken. -/
+def markWaking {κ α} (s : RState κ α) (rid : Nat) : RState κ α :=
+  { s with waiting := s.waiting.map fun r => if r.id == rid then { r with waking := true } else r }
+
+/-- Barging: the grant loop over the waiting requests whose ids are in `fresh` (the requests made
+in this step), in their order; the others keep waiting, ahead of the fresh ones that are not
+granted. -/
+def bargeLoop {κ α} (d : ResourceDecl) (fresh : List Nat) (s : RState κ α) :
+    RState κ α × List (Out κ α) :=
+  let old := s.waiting.filter (fun r => !fresh.contains r.id)
+  let new := s.waiting.filter (fun r => fresh.contains r.id)
+  let (s', outs) := grantLoop d new.length { s with waiting := new } []
+  ({ s' with waiting := old ++ s'.waiting }, outs)
+
+/-- What the wake step of a request did. -/
+inductive WakeOut (κ α : Type) where
+  | granted (r : Req κ α) (occupancy : Nat)
+  | requeued (r : Req κ α)
+  | gone
+
+/-- The wake step of request `rid`: granted if it fits, otherwise back to the end of the queue,
+asleep. A request no longer waiting (it cannot be, since every removal deletes its wake entry)
+changes nothing. -/
+def wakeOne {κ α} (d : ResourceDecl) (s : RState κ α) (rid : Nat) : RState κ α × WakeOut κ α :=
+  match s.waiting.find? (·.id == rid) with
+  | none => (s, .gone)
+  | some r =>
+    let r := { r with waking := false }
+    let rest : RState κ α := { s with waiting := s.waiting.filter (·.id != rid) }
+    if fits d rest r then
+      let s' := grantOne rest r
+      (s', .granted r (heldAll s'.holds + s'.waiting.length))
+    else ({ rest with waiting := rest.waiting ++ [r] }, .requeued r)
+
+/-- Barging keeps the held-units invariant. -/
+theorem bargeLoop_ok {κ α} (d : ResourceDecl) (fresh : List Nat) (s : RState κ α)
+    (h : HeldOk d s) : HeldOk d (bargeLoop d fresh s).1 := by
+  have h' : HeldOk d ({ s with waiting := s.waiting.filter (fun r => fresh.contains r.id) } : RState κ α) := h
+  have := grantLoop_ok d (s.waiting.filter (fun r => fresh.contains r.id)).length _ [] h'
+  exact this
+
+/-- A wake step keeps the held-units invariant. -/
+theorem wakeOne_ok {κ α} (d : ResourceDecl) (s : RState κ α) (rid : Nat)
+    (h : HeldOk d s) : HeldOk d (wakeOne d s rid).1 := by
+  unfold wakeOne
+  split
+  · exact h
+  · rename_i r _
+    have hr : HeldOk d ({ s with waiting := s.waiting.filter (·.id != rid) } : RState κ α) := h
+    dsimp only
+    split
+    · rename_i hf
+      exact grantOne_ok hr hf
+    · exact h
+
+/-- Marking a waiter as being woken keeps the held-units invariant. -/
+theorem markWaking_ok {κ α} (d : ResourceDecl) (s : RState κ α) (rid : Nat)
+    (h : HeldOk d s) : HeldOk d (markWaking s rid) := h
 
 /-! ## Bounds -/
 

@@ -705,7 +705,7 @@
   {
    "path": "engine/exegra-engine/src/v2.rs",
    "language": "rust",
-   "digest": "sha256:d6622cb5cfd2916cbfe2400b111a94e53725b96d7f550e13b7e5d6a10d9ce7d1",
+   "digest": "sha256:86e93f899ba8d727b33959e7bd42e61b99c984c111dd2f604e1b33d876086302",
    "imports": [
     {
      "spec": "std::cell::RefCell",
@@ -1638,7 +1638,7 @@
   {
    "path": "formal/Exegra/Elab.lean",
    "language": "lean",
-   "digest": "sha256:351a4f49f486e33bbbf294205c8f1e4f016c7d7650e3fec7bf167b54bca596aa",
+   "digest": "sha256:017bd98d3c150fcad570b097db6c9a55a4a32135e4eaec3006653da657c449a4",
    "imports": [
     {
      "spec": "Exegra.Format2",
@@ -1670,7 +1670,7 @@
   {
    "path": "formal/Exegra/Format2.lean",
    "language": "lean",
-   "digest": "sha256:8998ce8dceaa966cef7642cc30a75deb9fa3337fdb5d64c1aca9042d61665ed8",
+   "digest": "sha256:20b64d3dbe4ad5e54730828a04151ef6397b33dd9a1b63e0b833351bd82d0e43",
    "imports": [
     {
      "spec": "Exegra.Expr",
@@ -1906,7 +1906,7 @@
   {
    "path": "formal/Exegra/Lower/Input.lean",
    "language": "lean",
-   "digest": "sha256:e26a3b059f3f996ccf734f3b2b13c15ce27e269ed46b1c101a1f300edf168750",
+   "digest": "sha256:2715f36171c86bd85724d8de4a878d572eb3211fab99c4a95ab66ec49344069b",
    "imports": [
     {
      "spec": "Exegra.Model",
@@ -2083,7 +2083,7 @@
   {
    "path": "formal/Exegra/Resource.lean",
    "language": "lean",
-   "digest": "sha256:808a9a84cde95605d8604c222d9671e1a6cbec785fbb3e40d0a4de8ce2d297fb",
+   "digest": "sha256:c2d2e52ca65f7e58bc984faf64c76e808de5d8ce855b3b9307bbbbcbc963aa79",
    "imports": []
   },
   {
@@ -3728,7 +3728,7 @@
   {
    "path": "src/core/metamodel.json",
    "language": "json",
-   "digest": "sha256:d424e191ac4e4685efe84f10c384bdbeaefc40f80144a2f20f0538d55099cb24",
+   "digest": "sha256:c4fcc476689f6d39e0d0a1cb64b5ab7cf2c08736f2d322a0de5a1d79f0228b7a",
    "imports": []
   },
   {
@@ -5598,7 +5598,7 @@
   {
    "path": "tools/gen-engine-inputs.js",
    "language": "js",
-   "digest": "sha256:0bfa307896429849f6bb9c155af21f769dbc7803efcbcf0d9b785af91a34afd8",
+   "digest": "sha256:990c5110357602df6a8c2f6028609265d0842b206762770558f6b10d0e0eb1f3",
    "imports": [
     {
      "spec": "node:fs",
@@ -11303,6 +11303,30 @@
    "ref": "tests/core/verify-batching.test.js#the validate command reports the reference that names no test and only that one",
    "file": "tests/core/verify-batching.test.js",
    "line": 135
+  },
+  {
+   "claim": "wake-handoff-lets-running-requesters-barge",
+   "ref": "tests/core/wake-handoff.test.js#wake handoff: a running requester barges past a woken waiter, which requeues at the end",
+   "file": "tests/core/wake-handoff.test.js",
+   "line": 44
+  },
+  {
+   "claim": "wake-handoff-lets-running-requesters-barge",
+   "ref": "tests/core/wake-handoff.test.js#immediate handoff grants the oldest waiter at the release, with no wake step",
+   "file": "tests/core/wake-handoff.test.js",
+   "line": 62
+  },
+  {
+   "claim": "wake-handoff-lets-running-requesters-barge",
+   "ref": "tests/core/wake-handoff.test.js#a waiter removed while being woken leaves no wake step behind",
+   "file": "tests/core/wake-handoff.test.js",
+   "line": 72
+  },
+  {
+   "claim": "wake-handoff-lets-running-requesters-barge",
+   "ref": "tests/core/wake-handoff.test.js#wake handoff needs fifo discipline",
+   "file": "tests/core/wake-handoff.test.js",
+   "line": 90
   },
   {
    "claim": "persistence-confined-to-workspace",

@@ -463,6 +463,11 @@ export function generateInputV2(r, cov = {}) {
       overflow: r.pick(['refuse', 'drop', 'shed-oldest']), demandFactor, classes,
     };
     count(cov, `v2 resource ${res.discipline} ${res.overflow}`);
+    // Wake handoff (fifo only): a release wakes a sleeper after a drawn delay; requests barge.
+    if (res.discipline === 'fifo' && r.chance(0.4)) {
+      /** @type {any} */ (res).handoff = { wake: r.chance(0.5) ? { kind: 'fixed', value: r.int(4) } : { kind: 'uniform', lo: 0, hi: 1 + r.int(5) } };
+      count(cov, 'v2 handoff wake');
+    }
     resources.push(res);
   }
   if (resources.length) input.resources = resources;
@@ -578,6 +583,10 @@ function generateResourceInput(r, cov) {
       demandFactor: r.pick([null, null, [[0, 1, 1], [2, 3, 2]], { usl: { alpha: [1, 10], beta: [1, 100] } }]), classes,
     };
     count(cov, `v2 focused resource ${res.discipline} ${res.overflow}`);
+    if (res.discipline === 'fifo' && r.chance(0.4)) {
+      /** @type {any} */ (res).handoff = { wake: r.chance(0.5) ? { kind: 'fixed', value: r.int(4) } : { kind: 'uniform', lo: 0, hi: 1 + r.int(5) } };
+      count(cov, 'v2 focused handoff wake');
+    }
     return res;
   });
   const events = ['req', 'done', 'no', 'got', 'tick'];

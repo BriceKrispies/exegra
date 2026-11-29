@@ -272,6 +272,8 @@ structure Input where
   /-- `metrics.series.bucket`. -/
   series : Option Nat := none
   requests : List ReqClassIn := []
+  /-- The resources with wake handoff (`handoff.wake`), each with its wake-up delay. -/
+  wakes : List (String × Dist) := []
   deriving Inhabited
 
 /-- Whether the run reports measured outputs. -/
@@ -521,7 +523,7 @@ def route (v : Value) (i : Nat) : R RouteIn := do
   let resource ← optStr o "resource" what
   pure { event, behavior, rby := by_, field, resource }
 
-def resource (v : Value) (i : Nat) : R ResourceDecl := do
+def resource (v : Value) (i : Nat) : R (ResourceDecl × Option Dist) := do
   let what := s!"resources[{i}]"
   let o ← object v what
   let id ← string o "id" what
@@ -583,7 +585,16 @@ def resource (v : Value) (i : Nat) : R ResourceDecl := do
         pure { id := cid, priority, reserved, limit, queueBound := qb, maxWait : ClassDecl }) (c :: cs)
     | _ => pure [{ id := "default", priority := 0, reserved := 0, limit := none, queueBound := none,
                    maxWait := none }]
-  pure { id, kind, capacity, byPriority, queueBound, overflow, demandFactor, classes }
+  let wake ← match field o "handoff" with
+    | .undef | .null => pure none
+    | .obj _ h =>
+      match field h "wake" with
+      | .undef | .null => pure none
+      | w => do
+        if byPriority then throw s!"{what}: \"handoff.wake\" needs discipline fifo."
+        pure (some (← dist w s!"{what}.handoff.wake"))
+    | _ => throw s!"{what}: malformed \"handoff\"."
+  pure ({ id, kind, capacity, byPriority, queueBound, overflow, demandFactor, classes }, wake)
 
 /-- A natural number written as a JSON number or as a decimal string, in `[0, hi]`. -/
 def bigNat (v : Value) (path : String) (hi : Nat) : R Nat :=
@@ -823,7 +834,9 @@ def input (root : List (String × Value)) : R Input := do
   let behaviors ← mapIdx (fun i b => behavior b i) (← array root "behaviors" "input")
   let faults ← mapIdx (fun i f => fault f i) (← array root "faults" "input")
   let routes ← mapIdx (fun i r => route r i) (arrayOrEmpty root "routes")
-  let resources ← mapIdx (fun i r => resource r i) (arrayOrEmpty root "resources")
+  let declared ← mapIdx (fun i r => resource r i) (arrayOrEmpty root "resources")
+  let resources := declared.map (·.1)
+  let wakes := declared.filterMap fun (d, w) => w.map (d.id, ·)
   let links ← mapIdx (fun i l => link l i) (arrayOrEmpty root "links")
   let workloads ← mapIdx (fun i w => workload w i) (arrayOrEmpty root "workloads")
   let unitExp ← unitExp (field root "unitExponential")
@@ -856,7 +869,7 @@ def input (root : List (String × Value)) : R Input := do
   let stopAt ← optInt sc "stopAt" "scenario.stopAt" 0 (two53 - 1)
   let output := ((field sc "output").asString?).getD "trace"
   pure { unit, perSecond, behaviors, events, faults, routes, resources, links, workloads, unitExp, metrics,
-         series, requests,
+         series, requests, wakes,
          scenario := { id, steps, faults := faultIds, stepLimit, seed, horizon, warmup, stopAt, output } }
 
 end Decode
@@ -874,6 +887,9 @@ def Input.isEvent (i : Input) (id : String) : Bool :=
 def Input.fault? (i : Input) (id : String) : Option FaultIn := i.faults.find? (·.id == id)
 
 def Input.resource? (i : Input) (id : String) : Option ResourceDecl := i.resources.find? (·.id == id)
+
+/-- The wake-up delay of a resource with wake handoff; `none` for immediate handoff. -/
+def Input.wake? (i : Input) (id : String) : Option Dist := (i.wakes.find? (·.1 == id)).map (·.2)
 
 def Input.route? (i : Input) (ev b : String) : Option RouteIn :=
   i.routes.find? fun r => r.event == ev && r.behavior == b
@@ -931,6 +947,8 @@ inductive EntryKind where
   | event
   | serviceDone (res : String) (r : Req String ReqInfo) (waited served : Nat)
   | waitTimeout (res : String) (request : Nat)
+  /-- Wake handoff: the woken waiter `request` of resource `res` tries again. -/
+  | wake (res : String) (request : Nat)
   /-- A closed client gives up on its request `n`. -/
   | clientTimeout (workload : String) (client : Nat) (n : Nat)
   /-- The transfer of message `msg` on queue `key` of link `link` ends. -/
@@ -1092,13 +1110,14 @@ structure Ignored2 where
   deriving Inhabited
 
 inductive Kind2 where
-  | deliver | drop | delay | serviceDone | waitTimeout | clientTimeout | linkDone | faultEdge
+  | deliver | drop | delay | serviceDone | waitTimeout | clientTimeout | linkDone | faultEdge | wake
   deriving Inhabited, DecidableEq
 
 def Kind2.name : Kind2 → String
   | .deliver => "deliver" | .drop => "drop" | .delay => "delay"
   | .serviceDone => "service-done" | .waitTimeout => "wait-timeout"
   | .clientTimeout => "client-timeout" | .linkDone => "link-done" | .faultEdge => "fault-edge"
+  | .wake => "wake"
 
 structure Step2 where
   index : Nat
@@ -1643,9 +1662,11 @@ structure Settle where
 
 def ceilDiv (a b : Nat) : Nat := (a + b - 1) / b
 
+/-- Delete the `wait-timeout` and `wake` entries of a request leaving the queue. -/
 def removeTimeout (res : String) (rid : Nat) (q : List Entry) : List Entry :=
   q.filter fun e => match e.kind with
     | .waitTimeout r i => !(r == res && i == rid)
+    | .wake r i => !(r == res && i == rid)
     | _ => true
 
 def classId (d : ResourceDecl) (c : Nat) : String := ((d.classAt? c).map (·.id)).getD "default"
@@ -1734,9 +1755,11 @@ def settleOne (env : Env) (res : String) (ops : List Op) (st : Settle) : Except 
       s := { s with holds := Res.consume owner c n s.holds }
       st := { st with recs := st.recs ++ [{ resource := res, cls := classId d c, request := none, action := "released", atTime := now, waited := none, served := none, reason := none, units := some n }] }
   -- 2. enqueues, in creation order
+  let mut fresh : List Nat := []
   for op in ops do
     if let .req r maxWait := op then
       let r := { r with id := st.seq }
+      fresh := fresh ++ [r.id]
       st := { st with seq := st.seq + 1 }
       s := { s with waiting := s.waiting ++ [r] }
       if let some mw := maxWait then
@@ -1749,9 +1772,35 @@ def settleOne (env : Env) (res : String) (ops : List Op) (st : Settle) : Except 
       st := { st with recs := st.recs ++ [resRec res d r "enqueued" now] }
   -- 3. grants, under the acting faults
   let de := effDecl env.faults st.conf.active d
-  let (s2, outs) := Res.grantLoop de s.waiting.length s []
-  st := { st with conf := st.conf.setResource res s2 }
-  st ← applyGrants env res d outs st
+  let s2 ← match env.input.wake? res with
+    | none => do
+      let (s2, outs) := Res.grantLoop de s.waiting.length s []
+      st := { st with conf := st.conf.setResource res s2 }
+      st ← applyGrants env res d outs st
+      pure s2
+    | some wd => do
+      -- wake handoff: only this step's requests may take free units (barging) ...
+      let (s2, outs) := Res.bargeLoop de fresh s
+      st := { st with conf := st.conf.setResource res s2 }
+      st ← applyGrants env res d outs st
+      -- ... and free units wake the oldest sleepers, each after a drawn wake-up delay
+      let mut s3 := s2
+      for _ in List.range s2.waiting.length do
+        match Res.nextToWake s3 with
+        | none => break
+        | some r =>
+          s3 := Res.markWaking s3 r.id
+          let (dd, drs, streams) := sample env.input.scenario.seed st.conf.streams s!"wake:{res}" wd
+          if now + dd ≥ two53 then throw "Value time exceeds 2^53."
+          let e : Entry :=
+            { seq := st.seq, time := now + dd, scheduledAt := now + dd, event := "", payload := .null,
+              source := .resource res r.id "wake", kind := .wake res r.id,
+              target := none, sender := none, routes := none }
+          st := { st with conf := { st.conf with pending := insertE st.conf.pending e, streams },
+                          seq := st.seq + 1, draws := st.draws ++ drs,
+                          recs := st.recs ++ [resRec res d r "woken" now] }
+      st := { st with conf := st.conf.setResource res s3 }
+      pure s3
   -- 4. bounds
   let (ws, removed) := Res.bounds de s2.waiting
   st := { st with conf := st.conf.setResource res { s2 with waiting := ws } }
@@ -2270,6 +2319,8 @@ def stepHead (env : Env) (c : Config) (next : Conf) (nid : Nat) (head : Entry) :
       | none => .committed (blank c.taken head .waitTimeout next) { c with conf := next, nid, taken := c.taken + 1 }
       | some r =>
         let next := next.setResource res { s with waiting := s.waiting.filter (·.id != rid) }
+        -- a request timed out while being woken leaves no wake step behind
+        let next := { next with pending := removeTimeout res rid next.pending }
         let st : Settle := { conf := next, seq := c.seq, nid, draws := [], recs := [] }
         let waited := next.time - r.since
         let st := match r.info.refused with
@@ -2278,6 +2329,22 @@ def stepHead (env : Env) (c : Config) (next : Conf) (nid : Nat) (head : Entry) :
         finish env c head .waitTimeout [] [] [] [] [] [res] st c.attempts
           [{ resRec res d r "timed-out" next.time with waited := some waited, reason := some "timeout" }]
     | _, _ => .committed (blank c.taken head .waitTimeout next) { c with conf := next, nid, taken := c.taken + 1 }
+  | .wake res rid =>
+    match env.input.resource? res, next.resource? res with
+    | some d, some s =>
+      let de := effDecl env.faults next.active d
+      let (s', out) := Res.wakeOne de s rid
+      let next := next.setResource res s'
+      let st : Settle := { conf := next, seq := c.seq, nid, draws := [], recs := [] }
+      match out with
+      | .gone => .committed (blank c.taken head .wake next) { c with conf := next, nid, taken := c.taken + 1 }
+      | .granted r occ =>
+        match applyGrants env res d [.granted r occ] st with
+        | .error msg => .failed { blank c.taken head .wake c.conf with error := some msg }
+        | .ok st => finish env c head .wake [] [] [] [] [] [res] st c.attempts []
+      | .requeued r =>
+        finish env c head .wake [] [] [] [] [] [res] st c.attempts [resRec res d r "requeued" next.time]
+    | _, _ => .committed (blank c.taken head .wake next) { c with conf := next, nid, taken := c.taken + 1 }
   | .event =>
     let ev := head.event
     -- Routes are decided when the entry is first taken as head (ORDER: before drop and delay).
@@ -2874,6 +2941,7 @@ def entryFields (e : Entry) : List (String × Value) :=
    | .event => []
    | .serviceDone r q _ _ => [("kind", s "service-done"), ("resource", s r), ("request", n q.id)]
    | .waitTimeout r q => [("kind", s "wait-timeout"), ("resource", s r), ("request", n q)]
+   | .wake r q => [("kind", s "wake"), ("resource", s r), ("request", n q)]
    | .clientTimeout w k q => [("kind", s "client-timeout"), ("workload", s w), ("client", n k), ("request", n q)]
    | .linkDone l k m => [("kind", s "link-done"), ("link", s l), ("queue", s k), ("message", n m)]
    | .faultEdge f on => [("kind", s "fault-edge"), ("fault", s f), ("edge", s (if on then "at" else "until"))]) ++
