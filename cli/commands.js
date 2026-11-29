@@ -1220,6 +1220,24 @@ export const COMMANDS = {
         try { at = behaviorsAtLevels(model, id, levels, faults); } catch (err) { throw new CliError('simulate.level', /** @type {Error} */ (err).message); }
         trace = runEngine(inputWith(model, id, at.behaviors, at.faults));
       } else trace = runTrace(model, id, faults);
+      // A scenario whose output is metrics has a trace with no steps: report what it measured.
+      if (!Array.isArray(trace.steps)) {
+        return {
+          result: {
+            scenarioId: id,
+            faults: trace.faults,
+            outcome: trace.outcome,
+            stepCount: trace.stepsTaken,
+            final: trace.final,
+            metrics: trace.metrics,
+            cut: scenarioCut(model, id),
+            ...(at ? { atLevels: at } : {}),
+            checks: [],
+            diagnostics: [{ severity: 'info', code: 'simulate.metrics-only', message: `Scenario "${id}" outputs metrics, so its trace holds no steps: the claims and contract checks over steps need a scenario with output "trace".`, entityId: id }],
+          },
+          semanticHash: project.semanticHash,
+        };
+      }
       const env = environmentReport(model, id, trace, at?.behaviors);
       /** @type {Record<string, any>} */
       const result = {
@@ -1320,7 +1338,7 @@ export const COMMANDS = {
   trace: {
     usage: 'trace <scenarioId> [--faults a,b] [--out <file>]',
     summary: 'The complete trace of a scenario. With --out, the trace is written as stable JSON to that file.',
-    options: { faults: { type: 'string' }, out: { type: 'string' } },
+    options: { faults: { type: 'string' }, out: { type: 'string' }, ...INLINE_OPTIONS },
     run: async (ctx) => {
       const { project } = await loadProject(ctx);
       const model = requireModel(project);
@@ -1330,7 +1348,7 @@ export const COMMANDS = {
       const target = path.resolve(process.cwd(), ctx.values.out);
       fs.mkdirSync(path.dirname(target), { recursive: true });
       fs.writeFileSync(target, `${stableStringify(trace, 2)}\n`, 'utf8');
-      return { result: { written: target, stepCount: trace.steps.length }, semanticHash: project.semanticHash };
+      return { result: { written: target, stepCount: Array.isArray(trace.steps) ? trace.steps.length : /** @type {any} */ (trace).stepsTaken }, semanticHash: project.semanticHash };
     },
   },
 

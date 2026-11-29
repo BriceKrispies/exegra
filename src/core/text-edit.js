@@ -20,7 +20,9 @@ export function insertInArray(text, array, index, value) {
     return /^[ \t]*/.exec(text.slice(ls))?.[0] ?? '';
   };
   const indent = (items.length ? indentOf(items[0].offset) : null) ?? lineIndentOf(array.offset) + '  ';
-  const body = JSON.stringify(value, null, 2).split('\n').join(eol + indent);
+  // The new item takes the layout of the items already there: one line each, or indented lines.
+  const oneLine = items.length > 0 && items.every((it) => !text.slice(it.offset, it.offset + it.length).includes('\n'));
+  const body = oneLine ? JSON.stringify(value) : JSON.stringify(value, null, 2).split('\n').join(eol + indent);
   if (!items.length) {
     const closing = array.offset + array.length - 1;
     return text.slice(0, array.offset + 1) + eol + indent + body + eol + lineIndentOf(array.offset) + text.slice(closing);

@@ -33,7 +33,7 @@ const SPEC = JSON.stringify({
 const facts = (/** @type {any[]} */ evidence, /** @type {any[]} */ evidenceProblems = []) => ({ format: 'exegra-extracted-facts/1', provenance: 'extracted', extractor: { id: 'x', version: '2' }, files: [], evidence, ...(evidenceProblems.length ? { evidenceProblems } : {}) });
 
 // @evidence test-evidence-derived-from-markers
-test('the extractor reads a marker above a test as its title, a marker with a pattern as that pattern, and one with an empty pattern as the whole file', () => {
+test('the extractor reads a marker above a test as its title and a marker with a pattern as that pattern and one with an empty pattern as the whole file', () => {
   const text = [
     "import { test } from 'node:test';",
     '// @evidence c1 c2',
@@ -57,7 +57,7 @@ test('the extractor reads a marker above a test as its title, a marker with a pa
 });
 
 // @evidence test-evidence-derived-from-markers
-test('the model derives one test evidence per marked claim and reference, which a claim reads like a declared one', () => {
+test('the model derives one test evidence per marked claim and reference that a claim reads like a declared one', () => {
   const project = new Project({ name: 'markers', specText: SPEC, extracted: facts([
     { claim: 'c1', ref: 'tests/core/x.test.js#does one thing', file: 'tests/core/x.test.js', line: 2 },
     { claim: 'c1', ref: 'tests/core/x.test.js#does one thing', file: 'tests/core/x.test.js', line: 9 },
@@ -82,7 +82,7 @@ test('the model derives one test evidence per marked claim and reference, which 
 });
 
 // @evidence test-evidence-derived-from-markers
-test('validation refuses a declared test evidence that duplicates a derived one, a marker naming no claim, a marker it cannot read and a tested claim with no subjects, and keeps contradicting evidence', () => {
+test('validation refuses a declared test evidence that duplicates a derived one or names no claim or cannot be read and a tested claim with no subjects and keeps contradicting evidence', () => {
   const declared = JSON.parse(SPEC);
   declared.claims.push({ id: 'c5', kind: 'invariant', statement: 'Five.', evaluate: { method: 'external-evidence' } });
   declared.evidence = [
@@ -107,7 +107,7 @@ test('validation refuses a declared test evidence that duplicates a derived one,
 });
 
 // @evidence test-evidence-derived-from-markers
-test('the self-specification declares no test evidence: every one is derived from a marker, and every marker names a claim', () => {
+test('the self-specification declares no test evidence: every one is derived from a marker and every marker names a claim', () => {
   const stored = JSON.parse(fs.readFileSync(path.join(ROOT, FACTS_PATH), 'utf8'));
   assert.deepEqual(stored.evidence, testEvidence(ROOT).evidence, 'the fact file records the markers of the tree');
   const { model } = analyzeSpec(readSpecFile(path.join(ROOT, 'specs/exegra/spec.jsonc')));
@@ -120,7 +120,7 @@ test('the self-specification declares no test evidence: every one is derived fro
 });
 
 // @evidence claim-subjects-derived-from-parameters
-test('a claim that declares no subjects takes the entities its evaluation parameters name, and the removed declarations still equal them', () => {
+test('a claim that declares no subjects takes the entities its evaluation parameters name and the removed declarations still equal them', () => {
   const doc = JSON.parse(SPEC);
   doc.components.push({ id: 'b', name: 'B', category: 'logical', purpose: 'B.' }, { id: 'store', name: 'Store', category: 'storage', purpose: 'S.' });
   doc.claims.push({ id: 'c3', kind: 'structural', statement: 'A never reaches B.', evaluate: { method: 'no-relationship', from: 'a', to: ['b', 'store'] } });

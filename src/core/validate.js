@@ -598,8 +598,41 @@ export function validateModel(model, opts = {}) {
     const bs = Array.isArray(s.data.behaviors) ? s.data.behaviors : [];
     if (!bs.length && !(Array.isArray(s.data.pools) && s.data.pools.length)) report('error', 'scenario.empty', s, 'A scenario needs at least one behavior or quota pool.', ['behaviors']);
     if (new Set(bs).size !== bs.length) report('error', 'scenario.duplicate-behavior', s, 'A behavior is listed twice.', ['behaviors']);
+    const routes = Array.isArray(s.data.routes) ? s.data.routes : [];
+    const populations = (Array.isArray(s.data.workloads) ? s.data.workloads : [])
+      .map((/** @type {string} */ w) => get(w)).filter((/** @type {any} */ w) => w && w.data.kind === 'population').map((/** @type {any} */ w) => w.data.behavior);
     (Array.isArray(s.data.steps) ? s.data.steps : []).forEach((/** @type {any} */ st, /** @type {number} */ i) => {
       if (st && typeof st.at === 'number' && st.at < 0) report('error', 'scenario.step-time', s, 'Step time "at" must not be negative.', ['steps', i]);
+      if (!st || typeof st !== 'object') return;
+      const target = st.target;
+      if (target && typeof target === 'object') {
+        // A step aimed at one instance: its behavior must run in the scenario and the instance must exist.
+        const b = get(target.behavior);
+        if (!b || b.kind !== 'behavior' || !bs.includes(target.behavior)) {
+          report('error', 'scenario.step-target', s, `Step ${i} targets behavior "${target.behavior}", which the scenario does not run.`, ['steps', i, 'target', 'behavior']);
+          return;
+        }
+        const inst = b.data.instances;
+        const keyed = inst && typeof inst === 'object' && typeof inst.key === 'string';
+        const count = inst && typeof inst === 'object' && Number.isInteger(inst.count) ? inst.count : keyed ? null : 1;
+        if (keyed) {
+          if (typeof target.instance !== 'string' && typeof target.instance !== 'number') report('error', 'scenario.step-target', s, `Step ${i} targets keyed behavior "${b.id}", whose instance is a key (a string or a number).`, ['steps', i, 'target', 'instance']);
+        } else if (!Number.isInteger(target.instance) || target.instance < 0 || target.instance >= /** @type {number} */ (count)) {
+          report('error', 'scenario.step-target', s, `Step ${i} targets instance ${JSON.stringify(target.instance)} of "${b.id}", which has instances 0 to ${/** @type {number} */ (count) - 1}.`, ['steps', i, 'target', 'instance']);
+        }
+        return;
+      }
+      // A broadcast step reaches only the instances of a keyed behavior that exist when it is delivered.
+      for (const bid of bs) {
+        const b = get(bid);
+        const inst = b?.data?.instances;
+        if (!(inst && typeof inst === 'object' && typeof inst.key === 'string')) continue;
+        const handles = (Array.isArray(b.data.transitions) ? b.data.transitions : []).some((/** @type {any} */ t) => t && t.on === st.event);
+        if (!handles) continue;
+        const routed = routes.some((/** @type {any} */ r) => r && r.behavior === bid);
+        if (routed || populations.includes(bid)) continue;
+        report('warning', 'scenario.step-reaches-no-instance', s, `Step ${i} delivers "${st.event}" to keyed behavior "${bid}", which has no route and no population creating its instances, so it reaches no instance; route it (by key), or give the step a target.`, ['steps', i]);
+      }
     });
     if (s.data.maxSteps !== undefined && !(Number.isInteger(s.data.maxSteps) && s.data.maxSteps > 0)) report('error', 'scenario.max-steps', s, '"maxSteps" must be a positive integer.', ['maxSteps']);
   }

@@ -1151,6 +1151,32 @@
       "evaluate": {
         "method": "external-evidence"
       }
+    },
+    {
+      "id": "cli-runs-metrics-scenarios",
+      "kind": "structural",
+      "statement": "simulate and trace run a scenario whose output is metrics, whose trace holds no steps: simulate reports its outcome, the number of steps taken, the final configuration and the measured outputs, and says that the claims and contract checks over steps need a scenario with a trace; trace returns that trace, or writes it with --out and reports the steps taken; trace takes --spec and --product like the other read-only commands.",
+      "subjects": [
+        "agent-cli"
+      ],
+      "assumptions": [],
+      "rationale": "Found while modelling a performance scenario of another project (Strata) from the command line: simulate failed with an internal error on a metrics scenario, and trace refused --spec.",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "inserted-items-keep-array-layout",
+      "kind": "structural",
+      "statement": "An item that an operation inserts into an array of a specification is written in the layout of that array's items: on one line when every item already in the array is on one line, and indented over several lines otherwise; no other item's text changes.",
+      "subjects": [
+        "agent-cli"
+      ],
+      "assumptions": [],
+      "rationale": "A specification kept with one item per line (another project's, Strata's, whose tools read its parts line by line) received multi-line items from apply, which then had to be reformatted by hand.",
+      "evaluate": {
+        "method": "external-evidence"
+      }
     }
   ]
 }

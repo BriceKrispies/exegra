@@ -88,7 +88,7 @@
   {
    "path": "cli/commands.js",
    "language": "js",
-   "digest": "sha256:456323d3f9c4a79e76d9421a20dcd1643390484860889c7bf3f96c3db838c6b5",
+   "digest": "sha256:90e386ef16a3d5c7294445645cde12c048eb873c3b15b6964e364f119d587409",
    "imports": [
     {
      "spec": "node:crypto",
@@ -1906,7 +1906,7 @@
   {
    "path": "formal/Exegra/Lower/Input.lean",
    "language": "lean",
-   "digest": "sha256:2715f36171c86bd85724d8de4a878d572eb3211fab99c4a95ab66ec49344069b",
+   "digest": "sha256:90a74ca46d0849b380929294f8657ff88ed343b1cf10eda3f6cdbaced8d3c7aa",
    "imports": [
     {
      "spec": "Exegra.Model",
@@ -3728,7 +3728,7 @@
   {
    "path": "src/core/metamodel.json",
    "language": "json",
-   "digest": "sha256:c4fcc476689f6d39e0d0a1cb64b5ab7cf2c08736f2d322a0de5a1d79f0228b7a",
+   "digest": "sha256:632bb3ec4128b21ca24a34bb236135799dd532d8197bef8e7be7898d5c8c61a5",
    "imports": []
   },
   {
@@ -3759,7 +3759,7 @@
   {
    "path": "src/core/operations.js",
    "language": "js",
-   "digest": "sha256:0a2324dfd5c7c41eaaa9126ab1e6e633aba46c8b9f833142c72ba24058aa0815",
+   "digest": "sha256:f39831e06d825673502f4b3563b1309274eca75f47e394efdcb0199c607d9ff2",
    "imports": [
     {
      "spec": "jsonc-parser",
@@ -4275,7 +4275,7 @@
   {
    "path": "src/core/text-edit.js",
    "language": "js",
-   "digest": "sha256:4f35116b20e6390be554676b2aec153a8d7b9905820cc5d164a3cea1770de5a1",
+   "digest": "sha256:a044ce19efe85f66af206913613c1ef90d0eab78669b83c542ba9cdf6cc48211",
    "imports": []
   },
   {
@@ -4363,7 +4363,7 @@
   {
    "path": "src/core/validate.js",
    "language": "js",
-   "digest": "sha256:ee1e7f1f527deec5f9281e9a7d44cdf0dac6523db31cea0c808f8cc3015a1c43",
+   "digest": "sha256:b2c11cbb4eed43be289148a01031738b2968d5aa8137f48966619fad11494cbc",
    "imports": [
     {
      "spec": "./expr.js",
@@ -6628,7 +6628,7 @@
    "claim": "navigation-facts-are-inspectable",
    "ref": "tests/browser/mobile.spec.js#a phone walks the levels of the self-specification by touch and inspects a derived edge and a block",
    "file": "tests/browser/mobile.spec.js",
-   "line": 586
+   "line": 587
   },
   {
    "claim": "navigation-level-claims-at-cut",
@@ -7009,6 +7009,18 @@
    "line": 333
   },
   {
+   "claim": "inserted-items-keep-array-layout",
+   "ref": "tests/core/array-layout.test.js#an item inserted among one-line items is written on one line",
+   "file": "tests/core/array-layout.test.js",
+   "line": 15
+  },
+  {
+   "claim": "inserted-items-keep-array-layout",
+   "ref": "tests/core/array-layout.test.js#an item inserted among multi-line items is indented over several lines",
+   "file": "tests/core/array-layout.test.js",
+   "line": 23
+  },
+  {
    "claim": "batched-transaction-equals-per-operation",
    "ref": "tests/core/batched-transactions.test.js#batched transactions equal per-operation re-derivation on a hand-written JSONC specification",
    "file": "tests/core/batched-transactions.test.js",
@@ -7283,6 +7295,18 @@
    "ref": "tests/core/claims.test.js#negatives: malformed negatives are validation errors and follow renames",
    "file": "tests/core/claims.test.js",
    "line": 542
+  },
+  {
+   "claim": "cli-runs-metrics-scenarios",
+   "ref": "tests/core/cli-metrics-scenario.test.js#simulate reports the measured outputs of a scenario whose output is metrics",
+   "file": "tests/core/cli-metrics-scenario.test.js",
+   "line": 14
+  },
+  {
+   "claim": "cli-runs-metrics-scenarios",
+   "ref": "tests/core/cli-metrics-scenario.test.js#trace takes --spec and writes a metrics trace",
+   "file": "tests/core/cli-metrics-scenario.test.js",
+   "line": 27
   },
   {
    "claim": "cli-registers-projects-from-scripts",
@@ -8192,31 +8216,31 @@
   },
   {
    "claim": "test-evidence-derived-from-markers",
-   "ref": "tests/core/derived-evidence.test.js#the extractor reads a marker above a test as its title, a marker with a pattern as that pattern, and one with an empty pattern as the whole file",
+   "ref": "tests/core/derived-evidence.test.js#the extractor reads a marker above a test as its title and a marker with a pattern as that pattern and one with an empty pattern as the whole file",
    "file": "tests/core/derived-evidence.test.js",
    "line": 35
   },
   {
    "claim": "test-evidence-derived-from-markers",
-   "ref": "tests/core/derived-evidence.test.js#the model derives one test evidence per marked claim and reference, which a claim reads like a declared one",
+   "ref": "tests/core/derived-evidence.test.js#the model derives one test evidence per marked claim and reference that a claim reads like a declared one",
    "file": "tests/core/derived-evidence.test.js",
    "line": 59
   },
   {
    "claim": "test-evidence-derived-from-markers",
-   "ref": "tests/core/derived-evidence.test.js#validation refuses a declared test evidence that duplicates a derived one, a marker naming no claim, a marker it cannot read and a tested claim with no subjects, and keeps contradicting evidence",
+   "ref": "tests/core/derived-evidence.test.js#validation refuses a declared test evidence that duplicates a derived one or names no claim or cannot be read and a tested claim with no subjects and keeps contradicting evidence",
    "file": "tests/core/derived-evidence.test.js",
    "line": 84
   },
   {
    "claim": "test-evidence-derived-from-markers",
-   "ref": "tests/core/derived-evidence.test.js#the self-specification declares no test evidence: every one is derived from a marker, and every marker names a claim",
+   "ref": "tests/core/derived-evidence.test.js#the self-specification declares no test evidence: every one is derived from a marker and every marker names a claim",
    "file": "tests/core/derived-evidence.test.js",
    "line": 109
   },
   {
    "claim": "claim-subjects-derived-from-parameters",
-   "ref": "tests/core/derived-evidence.test.js#a claim that declares no subjects takes the entities its evaluation parameters name, and the removed declarations still equal them",
+   "ref": "tests/core/derived-evidence.test.js#a claim that declares no subjects takes the entities its evaluation parameters name and the removed declarations still equal them",
    "file": "tests/core/derived-evidence.test.js",
    "line": 122
   },
@@ -10543,6 +10567,24 @@
    "line": 79
   },
   {
+   "claim": "scenario-steps-target-instances",
+   "ref": "tests/core/scenario-step-target.test.js#a step target names a running behavior and an instance it has",
+   "file": "tests/core/scenario-step-target.test.js",
+   "line": 30
+  },
+  {
+   "claim": "scenario-steps-target-instances",
+   "ref": "tests/core/scenario-step-target.test.js#a broadcast step that reaches no keyed instance is a warning",
+   "file": "tests/core/scenario-step-target.test.js",
+   "line": 40
+  },
+  {
+   "claim": "scenario-steps-target-instances",
+   "ref": "tests/core/scenario-step-target.test.js#a targeted step is delivered to its instance only",
+   "file": "tests/core/scenario-step-target.test.js",
+   "line": 47
+  },
+  {
    "claim": "set-tuple-nested-types-rules",
    "ref": "tests/core/set-tuple-types.test.js#a specification with sets and tuple variants and maps of maps validates and has no readiness gap",
    "file": "tests/core/set-tuple-types.test.js",
@@ -11306,13 +11348,13 @@
   },
   {
    "claim": "wake-handoff-lets-running-requesters-barge",
-   "ref": "tests/core/wake-handoff.test.js#wake handoff: a running requester barges past a woken waiter, which requeues at the end",
+   "ref": "tests/core/wake-handoff.test.js#wake handoff: a running requester barges past a woken waiter that then requeues at the end",
    "file": "tests/core/wake-handoff.test.js",
    "line": 43
   },
   {
    "claim": "wake-handoff-lets-running-requesters-barge",
-   "ref": "tests/core/wake-handoff.test.js#immediate handoff grants the oldest waiter at the release, with no wake step",
+   "ref": "tests/core/wake-handoff.test.js#immediate handoff grants the oldest waiter at the release with no wake step",
    "file": "tests/core/wake-handoff.test.js",
    "line": 61
   },
@@ -11336,7 +11378,7 @@
   },
   {
    "claim": "wake-handoff-lets-running-requesters-barge",
-   "ref": "tests/core/wake-handoff.test.js#a woken waiter removed by a bound passes the wake-up on, with no lost wake-up",
+   "ref": "tests/core/wake-handoff.test.js#a woken waiter removed by a bound passes the wake-up on with no lost wake-up",
    "file": "tests/core/wake-handoff.test.js",
    "line": 111
   },
@@ -11348,7 +11390,7 @@
   },
   {
    "claim": "wake-handoff-lets-running-requesters-barge",
-   "ref": "tests/core/wake-handoff.test.js#drawn wake-up delays come from the stream wake:<resource> and are reproducible",
+   "ref": "tests/core/wake-handoff.test.js#drawn wake-up delays come from the stream wake:lock and are reproducible",
    "file": "tests/core/wake-handoff.test.js",
    "line": 132
   },
