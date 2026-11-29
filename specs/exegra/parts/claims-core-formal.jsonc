@@ -2529,6 +2529,19 @@
           "Exegra.Multiscale.alpha"
         ]
       }
+    },
+    {
+      "id": "prove-accepts-deep-state-lists",
+      "kind": "invariant",
+      "statement": "prove writes a proof file whose list of visited states Lean elaborates however many and however deep its state terms are: the definition of the list lifts Lean recursion depth and heartbeat limits, so a scenario claim is not refused for the shape or the number of its states (tests/fixtures/deep-states: a lease-and-log protocol with a delayed append and a delayed lease, 110 reachable states); and when Lean refuses a proof file, prove reports its error lines.",
+      "subjects": [
+        "exhaustive-explorer"
+      ],
+      "assumptions": [],
+      "rationale": "Proving a claim of another project's write protocol failed inside Lean with 'maximum recursion depth has been reached' on the list of visited states, though the explorer had found the claim to hold.",
+      "evaluate": {
+        "method": "external-evidence"
+      }
     }
   ]
 }

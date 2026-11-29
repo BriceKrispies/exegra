@@ -1,0 +1,1233 @@
+{
+ "exegra": "0.1",
+ "system": {
+  "id": "deep-states",
+  "name": "Deep states"
+ },
+ "components": [
+  {
+   "id": "runtime",
+   "name": "Runtime",
+   "category": "computational"
+  }
+ ],
+ "events": [
+  {
+   "id": "twr-takeover",
+   "name": "A writer takes over the tenant",
+   "payload": [
+    {
+     "name": "writer",
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "id": "twr-lease-granted",
+   "name": "A lease is granted",
+   "payload": [
+    {
+     "name": "epoch",
+     "type": "u32"
+    },
+    {
+     "name": "writer",
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "id": "twr-intent",
+   "name": "An intent reaches the tenant's writer"
+  },
+  {
+   "id": "twr-decided",
+   "name": "The writer decided an intent",
+   "payload": [
+    {
+     "name": "writer",
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "id": "twr-append",
+   "name": "The writer appends a batch",
+   "payload": [
+    {
+     "name": "epoch",
+     "type": "u32"
+    },
+    {
+     "name": "writer",
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "id": "twr-appended",
+   "name": "The log made the batch durable",
+   "payload": [
+    {
+     "name": "writer",
+     "type": "string"
+    },
+    {
+     "name": "seq",
+     "type": "u32"
+    }
+   ]
+  },
+  {
+   "id": "twr-fenced",
+   "name": "The log refused a superseded writer's append",
+   "payload": [
+    {
+     "name": "writer",
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "id": "twr-replied",
+   "name": "The writer replied to the batch",
+   "payload": [
+    {
+     "name": "writer",
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "id": "twr-route",
+   "name": "An intent is sent to the lease holder",
+   "description": "The tenant's router sends an intent to the writer that holds the lease (TWR-011): only that writer decides it.",
+   "payload": [
+    {
+     "name": "writer",
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "id": "twr-recover",
+   "name": "A new writer asks for the log",
+   "description": "A writer that has taken the lease rebuilds the tenant's state by folding the log before it decides anything.",
+   "payload": [
+    {
+     "name": "writer",
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "id": "twr-log-state",
+   "name": "The log's entries, folded",
+   "description": "The state a fold over the log gives, abstracted to the number of entries it holds.",
+   "payload": [
+    {
+     "name": "writer",
+     "type": "string"
+    },
+    {
+     "name": "length",
+     "type": "u32"
+    }
+   ]
+  },
+  {
+   "id": "twr-log-lease",
+   "name": "The log is told of a new lease",
+   "description": "The lease authority tells the tenant's log the new epoch first; the log refuses appends of older epochs from then on.",
+   "payload": [
+    {
+     "name": "epoch",
+     "type": "u32"
+    }
+   ]
+  },
+  {
+   "id": "twr-log-fenced",
+   "name": "The log has the new lease",
+   "description": "The log acknowledges a new epoch; only then is the new writer granted the lease.",
+   "payload": [
+    {
+     "name": "epoch",
+     "type": "u32"
+    }
+   ]
+  },
+  {
+   "id": "twr-durable",
+   "name": "An entry becomes durable",
+   "description": "The log's append of an entry reaches durable storage.",
+   "payload": [
+    {
+     "name": "writer",
+     "type": "string"
+    },
+    {
+     "name": "seq",
+     "type": "u32"
+    }
+   ]
+  }
+ ],
+ "behaviors": [
+  {
+   "id": "twr-lease-flow",
+   "name": "Write leases of one tenant",
+   "subject": "runtime",
+   "initial": "tq-open",
+   "description": "Grants the tenant's write lease with an epoch that rises on every grant (D-11).",
+   "variables": [
+    {
+     "name": "epoch",
+     "type": "number",
+     "initial": 0
+    },
+    {
+     "name": "holder",
+     "type": "string",
+     "initial": ""
+    }
+   ],
+   "states": [
+    {
+     "id": "tq-open",
+     "name": "Open"
+    }
+   ],
+   "transitions": [
+    {
+     "id": "tq-grant-early",
+     "from": "tq-open",
+     "to": "tq-open",
+     "on": "twr-takeover",
+     "faultOnly": true,
+     "effects": [
+      {
+       "set": "epoch",
+       "to": "epoch + 1"
+      },
+      {
+       "set": "holder",
+       "to": "event.writer"
+      },
+      {
+       "emit": "twr-log-lease",
+       "payload": {
+        "epoch": "epoch"
+       }
+      },
+      {
+       "emit": "twr-lease-granted",
+       "payload": {
+        "epoch": "epoch",
+        "writer": "event.writer"
+       }
+      }
+     ]
+    },
+    {
+     "id": "tq-grant",
+     "from": "tq-open",
+     "to": "tq-open",
+     "on": "twr-takeover",
+     "effects": [
+      {
+       "set": "epoch",
+       "to": "epoch + 1"
+      },
+      {
+       "set": "holder",
+       "to": "event.writer"
+      },
+      {
+       "emit": "twr-log-lease",
+       "payload": {
+        "epoch": "epoch"
+       }
+      }
+     ]
+    },
+    {
+     "id": "tq-fenced",
+     "from": "tq-open",
+     "to": "tq-open",
+     "on": "twr-log-fenced",
+     "guard": "event.epoch == epoch",
+     "effects": [
+      {
+       "emit": "twr-lease-granted",
+       "payload": {
+        "epoch": "epoch",
+        "writer": "holder"
+       }
+      }
+     ]
+    },
+    {
+     "id": "tq-route",
+     "from": "tq-open",
+     "to": "tq-open",
+     "on": "twr-intent",
+     "guard": "holder != ''",
+     "effects": [
+      {
+       "emit": "twr-route",
+       "payload": {
+        "writer": "holder"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "twr-log-flow",
+   "name": "The log of one tenant",
+   "subject": "runtime",
+   "initial": "tl-open",
+   "description": "Accepts an append only under the current lease; an accepted append is durable one tick later (D-PERF-2).",
+   "variables": [
+    {
+     "name": "epoch",
+     "type": "number",
+     "initial": 0
+    },
+    {
+     "name": "length",
+     "type": "number",
+     "initial": 0
+    },
+    {
+     "name": "lastEntryEpoch",
+     "type": "number",
+     "initial": 0
+    },
+    {
+     "name": "durableA",
+     "type": "number",
+     "initial": 0
+    },
+    {
+     "name": "durableB",
+     "type": "number",
+     "initial": 0
+    }
+   ],
+   "states": [
+    {
+     "id": "tl-open",
+     "name": "Open"
+    }
+   ],
+   "transitions": [
+    {
+     "id": "tl-forget",
+     "from": "tl-open",
+     "to": "tl-open",
+     "on": "twr-log-lease",
+     "guard": "event.epoch > 1",
+     "faultOnly": true,
+     "effects": [
+      {
+       "set": "epoch",
+       "to": "event.epoch"
+      },
+      {
+       "set": "length",
+       "to": "0"
+      },
+      {
+       "emit": "twr-log-fenced",
+       "payload": {
+        "epoch": "event.epoch"
+       }
+      }
+     ]
+    },
+    {
+     "id": "tl-grant",
+     "from": "tl-open",
+     "to": "tl-open",
+     "on": "twr-log-lease",
+     "effects": [
+      {
+       "set": "epoch",
+       "to": "event.epoch"
+      },
+      {
+       "emit": "twr-log-fenced",
+       "payload": {
+        "epoch": "event.epoch"
+       }
+      }
+     ]
+    },
+    {
+     "id": "tl-accept-stale",
+     "from": "tl-open",
+     "to": "tl-open",
+     "on": "twr-append",
+     "guard": "event.epoch != epoch",
+     "faultOnly": true,
+     "effects": [
+      {
+       "set": "length",
+       "to": "length + 1"
+      },
+      {
+       "set": "lastEntryEpoch",
+       "to": "event.epoch"
+      },
+      {
+       "emit": "twr-durable",
+       "after": 1,
+       "payload": {
+        "writer": "event.writer",
+        "seq": "length"
+       }
+      }
+     ]
+    },
+    {
+     "id": "tl-accept",
+     "from": "tl-open",
+     "to": "tl-open",
+     "on": "twr-append",
+     "guard": "event.epoch == epoch",
+     "effects": [
+      {
+       "set": "length",
+       "to": "length + 1"
+      },
+      {
+       "set": "lastEntryEpoch",
+       "to": "event.epoch"
+      },
+      {
+       "emit": "twr-durable",
+       "after": 1,
+       "payload": {
+        "writer": "event.writer",
+        "seq": "length"
+       }
+      }
+     ]
+    },
+    {
+     "id": "tl-fence",
+     "from": "tl-open",
+     "to": "tl-open",
+     "on": "twr-append",
+     "guard": "event.epoch != epoch",
+     "effects": [
+      {
+       "emit": "twr-fenced",
+       "payload": {
+        "writer": "event.writer"
+       }
+      }
+     ]
+    },
+    {
+     "id": "tl-durable-a",
+     "from": "tl-open",
+     "to": "tl-open",
+     "on": "twr-durable",
+     "guard": "event.writer == 'a'",
+     "effects": [
+      {
+       "set": "durableA",
+       "to": "durableA + 1"
+      },
+      {
+       "emit": "twr-appended",
+       "payload": {
+        "writer": "event.writer",
+        "seq": "event.seq"
+       }
+      }
+     ]
+    },
+    {
+     "id": "tl-durable-b",
+     "from": "tl-open",
+     "to": "tl-open",
+     "on": "twr-durable",
+     "guard": "event.writer == 'b'",
+     "effects": [
+      {
+       "set": "durableB",
+       "to": "durableB + 1"
+      },
+      {
+       "emit": "twr-appended",
+       "payload": {
+        "writer": "event.writer",
+        "seq": "event.seq"
+       }
+      }
+     ]
+    },
+    {
+     "id": "tl-recover",
+     "from": "tl-open",
+     "to": "tl-open",
+     "on": "twr-recover",
+     "effects": [
+      {
+       "emit": "twr-log-state",
+       "payload": {
+        "writer": "event.writer",
+        "length": "length"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "twr-writer-a-flow",
+   "name": "Writer A of one tenant",
+   "subject": "runtime",
+   "initial": "twa-standby",
+   "description": "A writer that, once it holds the lease, decides intents in order, appends each and replies once it is durable (D-PERF-1).",
+   "variables": [
+    {
+     "name": "epoch",
+     "type": "number",
+     "initial": 0
+    },
+    {
+     "name": "replied",
+     "type": "number",
+     "initial": 0
+    },
+    {
+     "name": "acked",
+     "type": "number",
+     "initial": 0
+    },
+    {
+     "name": "base",
+     "type": "number",
+     "initial": 0
+    },
+    {
+     "name": "queued",
+     "type": "number",
+     "initial": 0
+    },
+    {
+     "name": "recovered",
+     "type": "boolean",
+     "initial": false
+    }
+   ],
+   "states": [
+    {
+     "id": "twa-standby",
+     "name": "Standby"
+    },
+    {
+     "id": "twa-recovering",
+     "name": "Folding the log"
+    },
+    {
+     "id": "twa-ready",
+     "name": "Ready"
+    },
+    {
+     "id": "twa-deciding",
+     "name": "Deciding"
+    },
+    {
+     "id": "twa-appending",
+     "name": "Appending"
+    },
+    {
+     "id": "twa-fenced",
+     "name": "Fenced"
+    }
+   ],
+   "transitions": [
+    {
+     "id": "twa-skip-recovery",
+     "from": "twa-standby",
+     "to": "twa-ready",
+     "on": "twr-lease-granted",
+     "guard": "event.writer == 'a'",
+     "faultOnly": true,
+     "effects": [
+      {
+       "set": "epoch",
+       "to": "event.epoch"
+      },
+      {
+       "set": "recovered",
+       "to": "true"
+      }
+     ]
+    },
+    {
+     "id": "twa-grant",
+     "from": "twa-standby",
+     "to": "twa-recovering",
+     "on": "twr-lease-granted",
+     "guard": "event.writer == 'a'",
+     "effects": [
+      {
+       "set": "epoch",
+       "to": "event.epoch"
+      },
+      {
+       "emit": "twr-recover",
+       "payload": {
+        "writer": "'a'"
+       }
+      }
+     ]
+    },
+    {
+     "id": "twa-recovered-more",
+     "from": "twa-recovering",
+     "to": "twa-deciding",
+     "on": "twr-log-state",
+     "guard": "event.writer == 'a' && queued > 0",
+     "effects": [
+      {
+       "set": "base",
+       "to": "event.length"
+      },
+      {
+       "set": "recovered",
+       "to": "true"
+      },
+      {
+       "set": "queued",
+       "to": "queued - 1"
+      },
+      {
+       "emit": "twr-decided",
+       "after": 1,
+       "payload": {
+        "writer": "'a'"
+       }
+      }
+     ]
+    },
+    {
+     "id": "twa-recovered",
+     "from": "twa-recovering",
+     "to": "twa-ready",
+     "on": "twr-log-state",
+     "guard": "event.writer == 'a' && queued == 0",
+     "effects": [
+      {
+       "set": "base",
+       "to": "event.length"
+      },
+      {
+       "set": "recovered",
+       "to": "true"
+      }
+     ]
+    },
+    {
+     "id": "twa-decide",
+     "from": "twa-ready",
+     "to": "twa-deciding",
+     "on": "twr-route",
+     "guard": "event.writer == 'a'",
+     "effects": [
+      {
+       "emit": "twr-decided",
+       "after": 1,
+       "payload": {
+        "writer": "'a'"
+       }
+      }
+     ]
+    },
+    {
+     "id": "twa-queue-standby",
+     "from": "twa-standby",
+     "to": "twa-standby",
+     "on": "twr-route",
+     "guard": "event.writer == 'a'",
+     "effects": [
+      {
+       "set": "queued",
+       "to": "queued + 1"
+      }
+     ]
+    },
+    {
+     "id": "twa-queue-recovering",
+     "from": "twa-recovering",
+     "to": "twa-recovering",
+     "on": "twr-route",
+     "guard": "event.writer == 'a'",
+     "effects": [
+      {
+       "set": "queued",
+       "to": "queued + 1"
+      }
+     ]
+    },
+    {
+     "id": "twa-queue-deciding",
+     "from": "twa-deciding",
+     "to": "twa-deciding",
+     "on": "twr-route",
+     "guard": "event.writer == 'a'",
+     "effects": [
+      {
+       "set": "queued",
+       "to": "queued + 1"
+      }
+     ]
+    },
+    {
+     "id": "twa-queue-appending",
+     "from": "twa-appending",
+     "to": "twa-appending",
+     "on": "twr-route",
+     "guard": "event.writer == 'a'",
+     "effects": [
+      {
+       "set": "queued",
+       "to": "queued + 1"
+      }
+     ]
+    },
+    {
+     "id": "twa-reply-early",
+     "from": "twa-deciding",
+     "to": "twa-appending",
+     "on": "twr-decided",
+     "guard": "event.writer == 'a'",
+     "faultOnly": true,
+     "effects": [
+      {
+       "set": "replied",
+       "to": "replied + 1"
+      },
+      {
+       "emit": "twr-replied",
+       "payload": {
+        "writer": "'a'"
+       }
+      },
+      {
+       "emit": "twr-append",
+       "payload": {
+        "epoch": "epoch",
+        "writer": "'a'"
+       }
+      }
+     ]
+    },
+    {
+     "id": "twa-append",
+     "from": "twa-deciding",
+     "to": "twa-appending",
+     "on": "twr-decided",
+     "guard": "event.writer == 'a'",
+     "effects": [
+      {
+       "emit": "twr-append",
+       "payload": {
+        "epoch": "epoch",
+        "writer": "'a'"
+       }
+      }
+     ]
+    },
+    {
+     "id": "twa-acked-more",
+     "from": "twa-appending",
+     "to": "twa-deciding",
+     "on": "twr-appended",
+     "guard": "event.writer == 'a' && queued > 0",
+     "effects": [
+      {
+       "set": "acked",
+       "to": "acked + 1"
+      },
+      {
+       "set": "replied",
+       "to": "replied + 1"
+      },
+      {
+       "emit": "twr-replied",
+       "payload": {
+        "writer": "'a'"
+       }
+      },
+      {
+       "set": "queued",
+       "to": "queued - 1"
+      },
+      {
+       "emit": "twr-decided",
+       "after": 1,
+       "payload": {
+        "writer": "'a'"
+       }
+      }
+     ]
+    },
+    {
+     "id": "twa-acked",
+     "from": "twa-appending",
+     "to": "twa-ready",
+     "on": "twr-appended",
+     "guard": "event.writer == 'a' && queued == 0",
+     "effects": [
+      {
+       "set": "acked",
+       "to": "acked + 1"
+      },
+      {
+       "set": "replied",
+       "to": "replied + 1"
+      },
+      {
+       "emit": "twr-replied",
+       "payload": {
+        "writer": "'a'"
+       }
+      }
+     ]
+    },
+    {
+     "id": "twa-refused",
+     "from": "twa-appending",
+     "to": "twa-fenced",
+     "on": "twr-fenced",
+     "guard": "event.writer == 'a'",
+     "effects": []
+    }
+   ]
+  },
+  {
+   "id": "twr-writer-b-flow",
+   "name": "Writer B of one tenant",
+   "subject": "runtime",
+   "initial": "twb-standby",
+   "description": "A writer that, once it holds the lease, decides intents in order, appends each and replies once it is durable (D-PERF-1).",
+   "variables": [
+    {
+     "name": "epoch",
+     "type": "number",
+     "initial": 0
+    },
+    {
+     "name": "replied",
+     "type": "number",
+     "initial": 0
+    },
+    {
+     "name": "acked",
+     "type": "number",
+     "initial": 0
+    },
+    {
+     "name": "base",
+     "type": "number",
+     "initial": 0
+    },
+    {
+     "name": "queued",
+     "type": "number",
+     "initial": 0
+    },
+    {
+     "name": "recovered",
+     "type": "boolean",
+     "initial": false
+    }
+   ],
+   "states": [
+    {
+     "id": "twb-standby",
+     "name": "Standby"
+    },
+    {
+     "id": "twb-recovering",
+     "name": "Folding the log"
+    },
+    {
+     "id": "twb-ready",
+     "name": "Ready"
+    },
+    {
+     "id": "twb-deciding",
+     "name": "Deciding"
+    },
+    {
+     "id": "twb-appending",
+     "name": "Appending"
+    },
+    {
+     "id": "twb-fenced",
+     "name": "Fenced"
+    }
+   ],
+   "transitions": [
+    {
+     "id": "twb-skip-recovery",
+     "from": "twb-standby",
+     "to": "twb-ready",
+     "on": "twr-lease-granted",
+     "guard": "event.writer == 'b'",
+     "faultOnly": true,
+     "effects": [
+      {
+       "set": "epoch",
+       "to": "event.epoch"
+      },
+      {
+       "set": "recovered",
+       "to": "true"
+      }
+     ]
+    },
+    {
+     "id": "twb-grant",
+     "from": "twb-standby",
+     "to": "twb-recovering",
+     "on": "twr-lease-granted",
+     "guard": "event.writer == 'b'",
+     "effects": [
+      {
+       "set": "epoch",
+       "to": "event.epoch"
+      },
+      {
+       "emit": "twr-recover",
+       "payload": {
+        "writer": "'b'"
+       }
+      }
+     ]
+    },
+    {
+     "id": "twb-recovered-more",
+     "from": "twb-recovering",
+     "to": "twb-deciding",
+     "on": "twr-log-state",
+     "guard": "event.writer == 'b' && queued > 0",
+     "effects": [
+      {
+       "set": "base",
+       "to": "event.length"
+      },
+      {
+       "set": "recovered",
+       "to": "true"
+      },
+      {
+       "set": "queued",
+       "to": "queued - 1"
+      },
+      {
+       "emit": "twr-decided",
+       "after": 1,
+       "payload": {
+        "writer": "'b'"
+       }
+      }
+     ]
+    },
+    {
+     "id": "twb-recovered",
+     "from": "twb-recovering",
+     "to": "twb-ready",
+     "on": "twr-log-state",
+     "guard": "event.writer == 'b' && queued == 0",
+     "effects": [
+      {
+       "set": "base",
+       "to": "event.length"
+      },
+      {
+       "set": "recovered",
+       "to": "true"
+      }
+     ]
+    },
+    {
+     "id": "twb-decide",
+     "from": "twb-ready",
+     "to": "twb-deciding",
+     "on": "twr-route",
+     "guard": "event.writer == 'b'",
+     "effects": [
+      {
+       "emit": "twr-decided",
+       "after": 1,
+       "payload": {
+        "writer": "'b'"
+       }
+      }
+     ]
+    },
+    {
+     "id": "twb-queue-standby",
+     "from": "twb-standby",
+     "to": "twb-standby",
+     "on": "twr-route",
+     "guard": "event.writer == 'b'",
+     "effects": [
+      {
+       "set": "queued",
+       "to": "queued + 1"
+      }
+     ]
+    },
+    {
+     "id": "twb-queue-recovering",
+     "from": "twb-recovering",
+     "to": "twb-recovering",
+     "on": "twr-route",
+     "guard": "event.writer == 'b'",
+     "effects": [
+      {
+       "set": "queued",
+       "to": "queued + 1"
+      }
+     ]
+    },
+    {
+     "id": "twb-queue-deciding",
+     "from": "twb-deciding",
+     "to": "twb-deciding",
+     "on": "twr-route",
+     "guard": "event.writer == 'b'",
+     "effects": [
+      {
+       "set": "queued",
+       "to": "queued + 1"
+      }
+     ]
+    },
+    {
+     "id": "twb-queue-appending",
+     "from": "twb-appending",
+     "to": "twb-appending",
+     "on": "twr-route",
+     "guard": "event.writer == 'b'",
+     "effects": [
+      {
+       "set": "queued",
+       "to": "queued + 1"
+      }
+     ]
+    },
+    {
+     "id": "twb-reply-early",
+     "from": "twb-deciding",
+     "to": "twb-appending",
+     "on": "twr-decided",
+     "guard": "event.writer == 'b'",
+     "faultOnly": true,
+     "effects": [
+      {
+       "set": "replied",
+       "to": "replied + 1"
+      },
+      {
+       "emit": "twr-replied",
+       "payload": {
+        "writer": "'b'"
+       }
+      },
+      {
+       "emit": "twr-append",
+       "payload": {
+        "epoch": "epoch",
+        "writer": "'b'"
+       }
+      }
+     ]
+    },
+    {
+     "id": "twb-append",
+     "from": "twb-deciding",
+     "to": "twb-appending",
+     "on": "twr-decided",
+     "guard": "event.writer == 'b'",
+     "effects": [
+      {
+       "emit": "twr-append",
+       "payload": {
+        "epoch": "epoch",
+        "writer": "'b'"
+       }
+      }
+     ]
+    },
+    {
+     "id": "twb-acked-more",
+     "from": "twb-appending",
+     "to": "twb-deciding",
+     "on": "twr-appended",
+     "guard": "event.writer == 'b' && queued > 0",
+     "effects": [
+      {
+       "set": "acked",
+       "to": "acked + 1"
+      },
+      {
+       "set": "replied",
+       "to": "replied + 1"
+      },
+      {
+       "emit": "twr-replied",
+       "payload": {
+        "writer": "'b'"
+       }
+      },
+      {
+       "set": "queued",
+       "to": "queued - 1"
+      },
+      {
+       "emit": "twr-decided",
+       "after": 1,
+       "payload": {
+        "writer": "'b'"
+       }
+      }
+     ]
+    },
+    {
+     "id": "twb-acked",
+     "from": "twb-appending",
+     "to": "twb-ready",
+     "on": "twr-appended",
+     "guard": "event.writer == 'b' && queued == 0",
+     "effects": [
+      {
+       "set": "acked",
+       "to": "acked + 1"
+      },
+      {
+       "set": "replied",
+       "to": "replied + 1"
+      },
+      {
+       "emit": "twr-replied",
+       "payload": {
+        "writer": "'b'"
+       }
+      }
+     ]
+    },
+    {
+     "id": "twb-refused",
+     "from": "twb-appending",
+     "to": "twb-fenced",
+     "on": "twr-fenced",
+     "guard": "event.writer == 'b'",
+     "effects": []
+    }
+   ]
+  }
+ ],
+ "faults": [
+  {
+   "id": "twr-append-stalled",
+   "name": "A writer stalls before its append reaches the log",
+   "kind": "delay-event",
+   "event": "twr-append",
+   "by": 10,
+   "occurrence": 1,
+   "description": "The writer is paused long enough for another writer to take over (fm-worker-stalls)."
+  },
+  {
+   "id": "defect-twr-grant-before-fence",
+   "name": "The new writer is granted before the log is fenced",
+   "kind": "enable-transition",
+   "transition": "tq-grant-early",
+   "description": "A lease handover that tells the new writer before the log knows the new epoch, so a stale append can reach the log after the new writer has folded it (TWR-001)."
+  },
+  {
+   "id": "twr-log-learns-late",
+   "name": "The log learns of the new lease late",
+   "kind": "delay-event",
+   "event": "twr-log-lease",
+   "by": 12,
+   "occurrence": 2,
+   "description": "The message that tells the log of the second lease is slow (a stalled or partitioned log process)."
+  }
+ ],
+ "scenarios": [
+  {
+   "id": "twr-stale-writer-log-late",
+   "name": "A stalled writer resumes while the log learns of the takeover late",
+   "description": "As twr-stale-writer, and the log learns of B's lease 12 ticks late: B's intent waits for the handover, and A's stalled append reaches the log before it is fenced.",
+   "behaviors": [
+    "twr-lease-flow",
+    "twr-log-flow",
+    "twr-writer-a-flow",
+    "twr-writer-b-flow"
+   ],
+   "faults": [
+    "twr-append-stalled",
+    "twr-log-learns-late"
+   ],
+   "steps": [
+    {
+     "at": 0,
+     "event": "twr-takeover",
+     "payload": {
+      "writer": "a"
+     }
+    },
+    {
+     "at": 2,
+     "event": "twr-intent"
+    },
+    {
+     "at": 5,
+     "event": "twr-takeover",
+     "payload": {
+      "writer": "b"
+     }
+    },
+    {
+     "at": 7,
+     "event": "twr-intent"
+    }
+   ]
+  }
+ ],
+ "claims": [
+  {
+   "id": "m-twr-stale-writer-cannot-append",
+   "kind": "invariant",
+   "statement": "In the write-protocol scenarios, once the writer that takes over has folded the log, every entry the log accepts carries that writer's epoch: no append of the superseded writer lands after the fold.",
+   "evaluate": {
+    "method": "state-invariant",
+    "scenarios": [
+     "twr-stale-writer-log-late"
+    ],
+    "expr": "!twr-writer-b-flow.recovered || twr-log-flow.length == twr-writer-b-flow.base || twr-log-flow.lastEntryEpoch == twr-writer-b-flow.epoch",
+    "negatives": [
+     {
+      "scenario": "twr-stale-writer-log-late",
+      "faults": [
+       "defect-twr-grant-before-fence"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}
