@@ -1,0 +1,25 @@
+// A scenario whose output is metrics: requests arrive at 100 per second and each holds one of two
+// CPU cores for 2 ms. tests/core/cli-metrics-scenario.test.js runs it with simulate and trace.
+{
+  "exegra": "0.1",
+  "system": { "id": "metrics-scenario", "name": "Metrics scenario" },
+  "components": [{ "id": "server", "name": "Server", "category": "computational" }],
+  "events": [
+    { "id": "request", "name": "Request", "payload": [{ "name": "request", "type": "string" }] },
+    { "id": "served", "name": "Served", "payload": [{ "name": "request", "type": "string" }] }
+  ],
+  "resources": [{ "id": "cpu", "kind": "cpu", "capacity": 2, "discipline": "fifo", "source": { "kind": "assumed" } }],
+  "behaviors": [
+    { "id": "server-flow", "name": "Server", "subject": "server", "initial": "up", "states": [{ "id": "up", "name": "Up" }],
+      "transitions": [
+        { "id": "serve", "from": "up", "to": "up", "on": "request",
+          "effects": [{ "use": "cpu", "demand": { "constant": "2 ms" }, "then": "served", "payload": { "request": "event.request" } }] }
+      ] }
+  ],
+  "workloads": [{ "id": "steady", "kind": "open", "event": "request", "process": "constant", "rate": "100/s", "source": { "kind": "assumed" } }],
+  "requestClasses": [{ "id": "service", "start": { "event": "request" }, "key": "request", "ends": [{ "event": "served", "outcome": "ok" }] }],
+  "scenarios": [
+    { "id": "steady-metrics", "name": "Steady load, metrics", "behaviors": ["server-flow"], "workloads": ["steady"], "seed": "1",
+      "timeUnit": "us", "horizon": "1 s", "output": "metrics" }
+  ]
+}

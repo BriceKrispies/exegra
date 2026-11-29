@@ -41,7 +41,7 @@ function lockActions(trace) {
 
 // A release wakes and grants nothing; the request made at 120 takes the free lock ahead of the woken waiter, which requeues at its wake step behind worker 2.
 // @evidence wake-handoff-lets-running-requesters-barge
-test('wake handoff: a running requester barges past a woken waiter, which requeues at the end', () => {
+test('wake handoff: a running requester barges past a woken waiter that then requeues at the end', () => {
   const trace = run(fixture());
   assert.equal(trace.outcome, 'quiescent');
   assert.equal(trace.semantics, 'legacy', 'wake handoff runs on the legacy interpreter (outside the calculus)');
@@ -59,7 +59,7 @@ test('wake handoff: a running requester barges past a woken waiter, which requeu
 
 // The same input with immediate handoff serves the workers in arrival order with no wake step.
 // @evidence wake-handoff-lets-running-requesters-barge
-test('immediate handoff grants the oldest waiter at the release, with no wake step', () => {
+test('immediate handoff grants the oldest waiter at the release with no wake step', () => {
   const input = fixture();
   delete input.resources[0].handoff;
   const trace = run(input);
@@ -109,7 +109,7 @@ test('a release while a wake is pending wakes nobody: the free units are promise
 // A woken request that a bound removes leaves its promise to the next sleeper in the same step (the
 // wake-ups come after the bounds); the lock is never left free with sleepers and nothing pending.
 // @evidence wake-handoff-lets-running-requesters-barge
-test('a woken waiter removed by a bound passes the wake-up on, with no lost wake-up', () => {
+test('a woken waiter removed by a bound passes the wake-up on with no lost wake-up', () => {
   const trace = run(fixture('wake-bound-removal'));
   assert.equal(trace.outcome, 'quiescent');
   const actions = lockActions(trace);
@@ -130,7 +130,7 @@ test('a waiter blocked by its class limit is woken only once it fits', () => {
 // A drawn wake-up delay comes from the stream wake:<resource>, one draw per wake-up, and a seed
 // reproduces the run.
 // @evidence wake-handoff-lets-running-requesters-barge
-test('drawn wake-up delays come from the stream wake:<resource> and are reproducible', () => {
+test('drawn wake-up delays come from the stream wake:lock and are reproducible', () => {
   const input = fixture();
   input.resources[0].handoff = { wake: { kind: 'uniform', lo: 0, hi: 100 } };
   const a = run(input);
