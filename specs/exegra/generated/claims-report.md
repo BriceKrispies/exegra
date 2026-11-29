@@ -15,9 +15,9 @@ Verified means checked by Exegra against this model revision within the stated s
 | supported | 0 |
 | model-holds | 0 |
 | asserted | 0 |
-| violated | 0 |
-| inconclusive | 24 |
-| not-evaluated | 407 |
+| violated | 4 |
+| inconclusive | 19 |
+| not-evaluated | 408 |
 | total | 490 |
 
 ## Check and grounding
@@ -499,7 +499,7 @@ The semantic hash of a model depends only on its schema version, its vocabulary 
 - Grounding: bound: States a property of the Lean definitions "Exegra.Model.Model.semanticHash".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Model.Model.semanticHash_presentation" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Model.Model.semanticHash_presentation" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -529,7 +529,7 @@ Reordering the members of objects, at every depth, in the vocabulary and in the 
 - Grounding: bound: States a property of the Lean definitions "Exegra.Hash.semanticHash".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Hash.semanticHash_key_order" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Hash.semanticHash_key_order" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -559,7 +559,7 @@ The semantic hash that runs (Exegra.Hash.semanticHash': keys converted once for 
 - Grounding: bound: States a property of the Lean definitions "Exegra.Hash.semanticHash'", "Exegra.Hash.semanticHash".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Hash.semanticHash'_eq" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Hash.semanticHash'_eq" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -865,7 +865,7 @@ For a program of derived relations that the Lean stratification check wf accepts
 - Grounding: bound: States a property of the Lean definitions "Exegra.Integrity.Least", "Exegra.Integrity.solve", "Exegra.Integrity.wf".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Integrity.least_eq_table" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Integrity.least_eq_table" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -890,7 +890,7 @@ A rule that the Lean checker eval accepts over the solved table of a stratified 
 - Grounding: bound: States a property of the Lean definitions "Exegra.Integrity.Least", "Exegra.Integrity.eval", "Exegra.Integrity.solve".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Integrity.holds_of_eval" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Integrity.holds_of_eval" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -947,7 +947,7 @@ The JavaScript relation tables equal the tables of the Lean checker and the rela
 - Grounding: not-applicable: The status rests on evidence outside the model.
 - Evaluator: exegra.evidence/0.1
 - Scope: No model evaluation was performed. This rests on 5 evidence entities (extracted:evidence:integrity-relations-agree-with-lean-and-nemo:77415c46d12f, extracted:evidence:integrity-relations-agree-with-lean-and-nemo:14f31abbd1c4, extracted:evidence:integrity-relations-agree-with-lean-and-nemo:e0fbe21dec46, extracted:evidence:integrity-relations-agree-with-lean-and-nemo:b72a162196f5, extracted:evidence:integrity-relations-agree-with-lean-and-nemo:81e6cd5f1795), of which 0 have a recorded execution result; the rest is author-entered.
-- Explanation: Stale: the recorded results of "extracted:evidence:integrity-relations-agree-with-lean-and-nemo:77415c46d12f", "extracted:evidence:integrity-relations-agree-with-lean-and-nemo:14f31abbd1c4", "extracted:evidence:integrity-relations-agree-with-lean-and-nemo:e0fbe21dec46", "extracted:evidence:integrity-relations-agree-with-lean-and-nemo:b72a162196f5" and "extracted:evidence:integrity-relations-agree-with-lean-and-nemo:81e6cd5f1795" were recorded on another tree than the current one (the stamp differs or is missing), so they establish nothing now; run exegra verify to record them again.
+- Explanation: Stale: the recorded results of "extracted:evidence:integrity-relations-agree-with-lean-and-nemo:77415c46d12f", "extracted:evidence:integrity-relations-agree-with-lean-and-nemo:14f31abbd1c4" and "extracted:evidence:integrity-relations-agree-with-lean-and-nemo:e0fbe21dec46" were recorded on another tree than the current one (the stamp differs or is missing), so they establish nothing now; run exegra verify to record them again.
 
 **Holds only if**
 
@@ -1482,12 +1482,12 @@ A claim that declares no subjects has as subjects the entities its evaluation pa
 
 - Kind: invariant
 - Method: external-evidence
-- **Status**: Inconclusive
+- **Status**: Violated
 - Check: evidence: The status comes from attached evidence that is not a test.
 - Grounding: not-applicable: The status rests on evidence outside the model.
 - Evaluator: exegra.evidence/0.1
-- Scope: No model evaluation was performed. This rests on 1 evidence entity (extracted:evidence:claim-subjects-derived-from-parameters:dcb8f660c9c7), of which 0 have a recorded execution result; the rest is author-entered.
-- Explanation: Only test evidence ("extracted:evidence:claim-subjects-derived-from-parameters:dcb8f660c9c7") is attached and no result of running it is recorded, so Exegra cannot tell whether the test passes.
+- Scope: No model evaluation was performed. This rests on 1 evidence entity (extracted:evidence:claim-subjects-derived-from-parameters:dcb8f660c9c7), of which 1 has a recorded execution result; the rest is author-entered.
+- Explanation: Evidence "extracted:evidence:claim-subjects-derived-from-parameters:dcb8f660c9c7" (recorded result: fail) contradicts the claim.
 
 **Holds only if**
 
@@ -1496,13 +1496,14 @@ A claim that declares no subjects has as subjects the entities its evaluation pa
 
 **Counterexample**
 
-None.
+- Summary: Contradicting evidence: extracted:evidence:claim-subjects-derived-from-parameters:dcb8f660c9c7.
+- Entities: `extracted:evidence:claim-subjects-derived-from-parameters:dcb8f660c9c7`
 
 **Evidence**
 
 | Id | Kind | Ref | Supports | Recorded |
 | --- | --- | --- | --- | --- |
-| extracted:evidence:claim-subjects-derived-from-parameters:dcb8f660c9c7 | test | tests/core/derived-evidence.test.js#a claim that declares no subjects takes the entities its evaluation parameters name, and the removed declarations still equal them | supports | none |
+| extracted:evidence:claim-subjects-derived-from-parameters:dcb8f660c9c7 | test | tests/core/derived-evidence.test.js#a claim that declares no subjects takes the entities its evaluation parameters name, and the removed declarations still equal them | supports | fail |
 
 ## core-independent-of-ui
 
@@ -1878,7 +1879,7 @@ In a derived model whose diagnostics contain no reference diagnostic (ref.unreso
 - Grounding: bound: States a property of the Lean definitions "Exegra.Model.derive".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Model.derive_refs_resolve" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Model.derive_refs_resolve" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -1908,7 +1909,7 @@ Model derivation at the Lean call boundary (model.derive) answers every argument
 - Grounding: bound: States a property of the Lean definitions "Exegra.Api.call".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Api.call_model_derive_total" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Api.call_model_derive_total" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -2906,7 +2907,7 @@ Parallel composition of components is commutative up to isomorphism: compose A B
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Comp.Iso", "Exegra.Core.Comp.compose".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.Comp.compose_comm" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.Comp.compose_comm" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -2931,7 +2932,7 @@ Parallel composition of components is associative up to isomorphism: compose (co
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Comp.Iso", "Exegra.Core.Comp.compose".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.Comp.compose_assoc" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.Comp.compose_assoc" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -2956,7 +2957,7 @@ A sequence is a trace of compose A B exactly when its labels lie in the union of
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Comp.Traces", "Exegra.Core.Comp.compose", "Exegra.Core.restrict".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.Comp.traces_compose" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.Comp.traces_compose" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -2981,7 +2982,7 @@ For prefix-closed assumptions and guarantees, if M1 satisfies (A1, G1), M2 satis
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Comp.Sat", "Exegra.Core.Comp.NonCircular", "Exegra.Core.Comp.compose".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.Comp.ag_compose" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.Comp.ag_compose" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -3006,7 +3007,7 @@ Without the non-circularity condition circular assume-guarantee reasoning is uns
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Comp.Sat", "Exegra.Core.Comp.NonCircular", "Exegra.Core.Comp.compose".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.Comp.ag_circular_unsound" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.Comp.ag_circular_unsound" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -3031,7 +3032,7 @@ If the discharge graph of assumptions is acyclic, every assumption is implied by
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.DischargeGraph.Acyclic".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.discharge_sound" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.discharge_sound" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -3056,7 +3057,7 @@ A stuttering simulation of spec by impl through abs makes every observable finit
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.LTS.Simulates", "Exegra.Core.LTS.ObsTraces".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.LTS.refines_traces" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.LTS.refines_traces" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -3081,7 +3082,7 @@ A stuttering simulation of spec by impl through abs makes every invariant P of s
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.LTS.Simulates", "Exegra.Core.LTS.Invariant".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.LTS.refines_safety" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.LTS.refines_safety" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -3106,7 +3107,7 @@ Given a stuttering simulation, no infinite stuttering of weakly fair implementat
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.LTS.Simulates", "Exegra.Core.LTS.NoInfiniteStutter", "Exegra.Core.LTS.MapsFair", "Exegra.Core.LTS.Run.map", "Exegra.Core.LTS.Run.WeakFair".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.LTS.refines_liveness" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.LTS.refines_liveness" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -3159,7 +3160,7 @@ A relationship that declares a contract has the events that cross it typed by th
 - Grounding: not-applicable: The status rests on evidence outside the model.
 - Evaluator: exegra.evidence/0.1
 - Scope: No model evaluation was performed. This rests on 3 evidence entities (extracted:evidence:boundary-contracts-typed:2b6720b7e7b4, extracted:evidence:boundary-contracts-typed:9736f7d5720f, extracted:evidence:boundary-contracts-typed:7fed1ffa0e7f), of which 0 have a recorded execution result; the rest is author-entered.
-- Explanation: Stale: the recorded results of "extracted:evidence:boundary-contracts-typed:2b6720b7e7b4" and "extracted:evidence:boundary-contracts-typed:9736f7d5720f" were recorded on another tree than the current one (the stamp differs or is missing), so they establish nothing now; run exegra verify to record them again.
+- Explanation: Stale: the recorded results of "extracted:evidence:boundary-contracts-typed:2b6720b7e7b4", "extracted:evidence:boundary-contracts-typed:9736f7d5720f" and "extracted:evidence:boundary-contracts-typed:7fed1ffa0e7f" were recorded on another tree than the current one (the stamp differs or is missing), so they establish nothing now; run exegra verify to record them again.
 
 **Holds only if**
 
@@ -3423,12 +3424,12 @@ The Lean definitions of the structural abstraction semantics (structure.derive, 
 
 - Kind: invariant
 - Method: external-evidence
-- **Status**: Inconclusive
+- **Status**: Not evaluated
 - Check: evidence: The status comes from attached evidence that is not a test.
 - Grounding: not-applicable: The status rests on evidence outside the model.
 - Evaluator: exegra.evidence/0.1
 - Scope: No model evaluation was performed. This rests on 2 evidence entities (extracted:evidence:structure-lean-agrees-with-derivation:cb8632f05694, extracted:evidence:structure-lean-agrees-with-derivation:a9e81e89a090), of which 0 have a recorded execution result; the rest is author-entered.
-- Explanation: Only test evidence ("extracted:evidence:structure-lean-agrees-with-derivation:cb8632f05694" and "extracted:evidence:structure-lean-agrees-with-derivation:a9e81e89a090") is attached and no result of running it is recorded, so Exegra cannot tell whether the test passes.
+- Explanation: Stale: the recorded results of "extracted:evidence:structure-lean-agrees-with-derivation:cb8632f05694" and "extracted:evidence:structure-lean-agrees-with-derivation:a9e81e89a090" were recorded on another tree than the current one (the stamp differs or is missing), so they establish nothing now; run exegra verify to record them again.
 
 **Holds only if**
 
@@ -3532,12 +3533,12 @@ On a simulated trace, every contract event's payload values fit the declared typ
 
 - Kind: invariant
 - Method: external-evidence
-- **Status**: Not evaluated
+- **Status**: Violated
 - Check: evidence: The status comes from attached evidence that is not a test.
 - Grounding: not-applicable: The status rests on evidence outside the model.
 - Evaluator: exegra.evidence/0.1
-- Scope: No model evaluation was performed. This rests on 3 evidence entities (extracted:evidence:trace-contract-conformance:7adfce6f2c07, extracted:evidence:trace-contract-conformance:e3ab3e2e6914, extracted:evidence:trace-contract-conformance:a1d45e54c9ed), of which 0 have a recorded execution result; the rest is author-entered.
-- Explanation: Stale: the recorded results of "extracted:evidence:trace-contract-conformance:7adfce6f2c07", "extracted:evidence:trace-contract-conformance:e3ab3e2e6914" and "extracted:evidence:trace-contract-conformance:a1d45e54c9ed" were recorded on another tree than the current one (the stamp differs or is missing), so they establish nothing now; run exegra verify to record them again.
+- Scope: No model evaluation was performed. This rests on 3 evidence entities (extracted:evidence:trace-contract-conformance:7adfce6f2c07, extracted:evidence:trace-contract-conformance:e3ab3e2e6914, extracted:evidence:trace-contract-conformance:a1d45e54c9ed), of which 1 has a recorded execution result; the rest is author-entered.
+- Explanation: Evidence "extracted:evidence:trace-contract-conformance:7adfce6f2c07" (recorded result: fail) contradicts the claim.
 
 **Holds only if**
 
@@ -3547,13 +3548,14 @@ On a simulated trace, every contract event's payload values fit the declared typ
 
 **Counterexample**
 
-None.
+- Summary: Contradicting evidence: extracted:evidence:trace-contract-conformance:7adfce6f2c07.
+- Entities: `extracted:evidence:trace-contract-conformance:7adfce6f2c07`
 
 **Evidence**
 
 | Id | Kind | Ref | Supports | Recorded |
 | --- | --- | --- | --- | --- |
-| extracted:evidence:trace-contract-conformance:7adfce6f2c07 | test | tests/browser/mobile.spec.js#the simulator shows the request log of contract events on a phone | supports | none |
+| extracted:evidence:trace-contract-conformance:7adfce6f2c07 | test | tests/browser/mobile.spec.js#the simulator shows the request log of contract events on a phone | supports | fail |
 | extracted:evidence:trace-contract-conformance:e3ab3e2e6914 | test | tests/core/contract-trace.test.js#simulate checks values error codes and request response pairing | supports | none |
 | extracted:evidence:trace-contract-conformance:a1d45e54c9ed | test | tests/core/contract-trace.test.js#the request log renders contract events with binding and outcome | supports | none |
 
@@ -3961,12 +3963,12 @@ A lean-theorem claim is proved only when Lean reports a kernel-checked theorem t
 
 - Kind: structural
 - Method: external-evidence
-- **Status**: Not evaluated
+- **Status**: Inconclusive
 - Check: evidence: The status comes from attached evidence that is not a test.
 - Grounding: not-applicable: The status rests on evidence outside the model.
 - Evaluator: exegra.evidence/0.1
 - Scope: No model evaluation was performed. This rests on 1 evidence entity (extracted:evidence:lean-theorem-method-refuses-unsound-proofs:c5204d8fccb1), of which 0 have a recorded execution result; the rest is author-entered.
-- Explanation: Stale: the recorded result of "extracted:evidence:lean-theorem-method-refuses-unsound-proofs:c5204d8fccb1" was recorded on another tree than the current one (the stamp differs or is missing), so it establishes nothing now; run exegra verify to record it again.
+- Explanation: Only test evidence ("extracted:evidence:lean-theorem-method-refuses-unsound-proofs:c5204d8fccb1") is attached and no result of running it counts (it did not run), so Exegra cannot tell whether the test passes.
 
 **Holds only if**
 
@@ -4140,7 +4142,7 @@ Status.le is a decidable partial order on statuses: reflexive, transitive and an
 - Grounding: bound: States a property of the Lean definitions "Exegra.Verdict.Status.le".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Verdict.Status.le_antisymm" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Verdict.Status.le_antisymm" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -4165,7 +4167,7 @@ The strength of the status of a conjunction is the meet of the strengths of its 
 - Grounding: bound: States a property of the Lean definitions "Exegra.Verdict.status", "Exegra.Verdict.Strength.meetAll".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Verdict.status_conj" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Verdict.status_conj" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -4190,7 +4192,7 @@ A fact that contradicts a claim never raises its status: Contradicts f c implies
 - Grounding: bound: States a property of the Lean definitions "Exegra.Verdict.status", "Exegra.Verdict.Contradicts".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Verdict.contradict_lowers" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Verdict.contradict_lowers" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -4215,7 +4217,7 @@ Reading every fact as stale never raises a status: status c (fs.map markStale) <
 - Grounding: bound: States a property of the Lean definitions "Exegra.Verdict.status", "Exegra.Verdict.markStale".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Verdict.stale_never_raises" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Verdict.stale_never_raises" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -4240,7 +4242,7 @@ A claim one of whose assumptions is refuted by the facts is undecided: a in c.as
 - Grounding: bound: States a property of the Lean definitions "Exegra.Verdict.status", "Exegra.Verdict.assumptionRefuted", "Exegra.Verdict.Claim.assumptions".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Verdict.refuted_assumption_undecided" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Verdict.refuted_assumption_undecided" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -4265,7 +4267,7 @@ A status is shown established exactly when its strength is proved, it is fresh a
 - Grounding: bound: States a property of the Lean definitions "Exegra.Verdict.shownEstablished", "Exegra.Verdict.status".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Verdict.established_iff" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Verdict.established_iff" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -4290,7 +4292,7 @@ The strength of a status is at most the join of maxStrength over the kinds of th
 - Grounding: bound: States a property of the Lean definitions "Exegra.Verdict.status", "Exegra.Verdict.bound", "Exegra.Verdict.usedFacts".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Verdict.strength_le_kind" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Verdict.strength_le_kind" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -4315,7 +4317,7 @@ A move from an old status to a new one is a regression exactly when the claim wa
 - Grounding: bound: States a property of the Lean definitions "Exegra.Verdict.isRegression", "Exegra.Verdict.Status.le".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Verdict.regression_iff" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Verdict.regression_iff" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -4340,7 +4342,7 @@ A claim the change itself changes is among the claims it re-marks.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Impact.impacted".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Impact.changed_claim_impacted" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Impact.changed_claim_impacted" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -4365,7 +4367,7 @@ A claim that depends directly on a changed node of the dependency graph is among
 - Grounding: bound: States a property of the Lean definitions "Exegra.Impact.impacted".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Impact.direct_dependency_impacted" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Impact.direct_dependency_impacted" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -4390,7 +4392,7 @@ A change of a theorem that keeps its statement hash, its axioms and its about se
 - Grounding: bound: States a property of the Lean definitions "Exegra.Impact.weakening".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Impact.proof_only_not_weakened" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Impact.proof_only_not_weakened" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -4415,7 +4417,7 @@ A change of a theorem's statement hash with no superseding implication is a weak
 - Grounding: bound: States a property of the Lean definitions "Exegra.Impact.weakening".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Impact.statement_change_weakens" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Impact.statement_change_weakens" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -6030,12 +6032,12 @@ Every declared abstraction a refines-composition claim of the self-specification
 
 - Kind: invariant
 - Method: external-evidence
-- **Status**: Inconclusive
+- **Status**: Not evaluated
 - Check: evidence: The status comes from attached evidence that is not a test.
 - Grounding: not-applicable: The status rests on evidence outside the model.
 - Evaluator: exegra.evidence/0.1
 - Scope: No model evaluation was performed. This rests on 3 evidence entities (extracted:evidence:declared-abstractions-refined-over-interleavings:e76f5375733d, extracted:evidence:declared-abstractions-refined-over-interleavings:70f8594aab98, extracted:evidence:declared-abstractions-refined-over-interleavings:42e4834df6ff), of which 0 have a recorded execution result; the rest is author-entered.
-- Explanation: Only test evidence ("extracted:evidence:declared-abstractions-refined-over-interleavings:e76f5375733d", "extracted:evidence:declared-abstractions-refined-over-interleavings:70f8594aab98" and "extracted:evidence:declared-abstractions-refined-over-interleavings:42e4834df6ff") is attached and no result of running it is recorded, so Exegra cannot tell whether the test passes.
+- Explanation: Stale: the recorded results of "extracted:evidence:declared-abstractions-refined-over-interleavings:e76f5375733d", "extracted:evidence:declared-abstractions-refined-over-interleavings:70f8594aab98" and "extracted:evidence:declared-abstractions-refined-over-interleavings:42e4834df6ff" were recorded on another tree than the current one (the stamp differs or is missing), so they establish nothing now; run exegra verify to record them again.
 
 **Holds only if**
 
@@ -6060,12 +6062,12 @@ On a resource with handoff wake, a release grants nothing by itself: after the b
 
 - Kind: invariant
 - Method: external-evidence
-- **Status**: Inconclusive
+- **Status**: Violated
 - Check: evidence: The status comes from attached evidence that is not a test.
 - Grounding: not-applicable: The status rests on evidence outside the model.
 - Evaluator: exegra.evidence/0.1
-- Scope: No model evaluation was performed. This rests on 9 evidence entities (extracted:evidence:wake-handoff-lets-running-requesters-barge:35c4c6bfbbac, extracted:evidence:wake-handoff-lets-running-requesters-barge:3a932e9084e5, extracted:evidence:wake-handoff-lets-running-requesters-barge:acee1e60711a, extracted:evidence:wake-handoff-lets-running-requesters-barge:fe2d5b575edf, extracted:evidence:wake-handoff-lets-running-requesters-barge:818cf4608a6f, extracted:evidence:wake-handoff-lets-running-requesters-barge:cc7a5fcb928f, extracted:evidence:wake-handoff-lets-running-requesters-barge:4ef11deadb73, extracted:evidence:wake-handoff-lets-running-requesters-barge:0791d524600d, extracted:evidence:wake-handoff-lets-running-requesters-barge:07a0b996f52a), of which 0 have a recorded execution result; the rest is author-entered.
-- Explanation: Only test evidence ("extracted:evidence:wake-handoff-lets-running-requesters-barge:35c4c6bfbbac", "extracted:evidence:wake-handoff-lets-running-requesters-barge:3a932e9084e5", "extracted:evidence:wake-handoff-lets-running-requesters-barge:acee1e60711a", "extracted:evidence:wake-handoff-lets-running-requesters-barge:fe2d5b575edf", "extracted:evidence:wake-handoff-lets-running-requesters-barge:818cf4608a6f", "extracted:evidence:wake-handoff-lets-running-requesters-barge:cc7a5fcb928f", "extracted:evidence:wake-handoff-lets-running-requesters-barge:4ef11deadb73", "extracted:evidence:wake-handoff-lets-running-requesters-barge:0791d524600d" and "extracted:evidence:wake-handoff-lets-running-requesters-barge:07a0b996f52a") is attached and no result of running it is recorded, so Exegra cannot tell whether the test passes.
+- Scope: No model evaluation was performed. This rests on 9 evidence entities (extracted:evidence:wake-handoff-lets-running-requesters-barge:35c4c6bfbbac, extracted:evidence:wake-handoff-lets-running-requesters-barge:3a932e9084e5, extracted:evidence:wake-handoff-lets-running-requesters-barge:acee1e60711a, extracted:evidence:wake-handoff-lets-running-requesters-barge:fe2d5b575edf, extracted:evidence:wake-handoff-lets-running-requesters-barge:818cf4608a6f, extracted:evidence:wake-handoff-lets-running-requesters-barge:cc7a5fcb928f, extracted:evidence:wake-handoff-lets-running-requesters-barge:4ef11deadb73, extracted:evidence:wake-handoff-lets-running-requesters-barge:0791d524600d, extracted:evidence:wake-handoff-lets-running-requesters-barge:07a0b996f52a), of which 2 have a recorded execution result; the rest is author-entered.
+- Explanation: Evidence "extracted:evidence:wake-handoff-lets-running-requesters-barge:35c4c6bfbbac" (recorded result: fail) and evidence "extracted:evidence:wake-handoff-lets-running-requesters-barge:3a932e9084e5" (recorded result: fail) contradict the claim.
 
 **Holds only if**
 
@@ -6074,14 +6076,15 @@ On a resource with handoff wake, a release grants nothing by itself: after the b
 
 **Counterexample**
 
-None.
+- Summary: Contradicting evidence: extracted:evidence:wake-handoff-lets-running-requesters-barge:35c4c6bfbbac, extracted:evidence:wake-handoff-lets-running-requesters-barge:3a932e9084e5.
+- Entities: `extracted:evidence:wake-handoff-lets-running-requesters-barge:35c4c6bfbbac`, `extracted:evidence:wake-handoff-lets-running-requesters-barge:3a932e9084e5`
 
 **Evidence**
 
 | Id | Kind | Ref | Supports | Recorded |
 | --- | --- | --- | --- | --- |
-| extracted:evidence:wake-handoff-lets-running-requesters-barge:35c4c6bfbbac | test | tests/core/wake-handoff.test.js#wake handoff: a running requester barges past a woken waiter, which requeues at the end | supports | none |
-| extracted:evidence:wake-handoff-lets-running-requesters-barge:3a932e9084e5 | test | tests/core/wake-handoff.test.js#immediate handoff grants the oldest waiter at the release, with no wake step | supports | none |
+| extracted:evidence:wake-handoff-lets-running-requesters-barge:35c4c6bfbbac | test | tests/core/wake-handoff.test.js#wake handoff: a running requester barges past a woken waiter, which requeues at the end | supports | fail |
+| extracted:evidence:wake-handoff-lets-running-requesters-barge:3a932e9084e5 | test | tests/core/wake-handoff.test.js#immediate handoff grants the oldest waiter at the release, with no wake step | supports | fail |
 | extracted:evidence:wake-handoff-lets-running-requesters-barge:acee1e60711a | test | tests/core/wake-handoff.test.js#a waiter removed while being woken leaves no wake step behind | supports | none |
 | extracted:evidence:wake-handoff-lets-running-requesters-barge:fe2d5b575edf | test | tests/core/wake-handoff.test.js#wake handoff needs fifo discipline | supports | none |
 | extracted:evidence:wake-handoff-lets-running-requesters-barge:818cf4608a6f | test | tests/core/wake-handoff.test.js#a release while a wake is pending wakes nobody: the free units are promised to the woken waiter | supports | none |
@@ -6317,7 +6320,7 @@ Every run of an engine input that the engine elaborates into the behaviour calcu
 - Grounding: bound: States a property of the Lean definitions "Exegra.V2.runInput".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.V2.runB_terminates" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.V2.runB_terminates" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -6347,7 +6350,7 @@ The engine the JavaScript shell calls (engine.run at the Lean call boundary) is 
 - Grounding: bound: States a property of the Lean definitions "Exegra.runAny", "Exegra.Api.call".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Api.runAny_eq_parse_call" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Api.runAny_eq_parse_call" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -6377,7 +6380,7 @@ No two functions registered at the Lean call boundary share a name, so a name se
 - Grounding: bound: States a property of the Lean definitions "Exegra.Api.registry".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Api.registry_names_nodup" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Api.registry_names_nodup" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -6430,7 +6433,7 @@ An inductive invariant that implies P proves that P holds in every reachable sta
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.LTS.Invariant", "Exegra.Core.LTS.Inductive".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.LTS.safe_of_inductive" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.LTS.safe_of_inductive" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -6455,7 +6458,7 @@ For every depth k there is a guarded-command program in which a property holds i
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.LTS.BoundedInvariant", "Exegra.Core.LTS.Invariant".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.Examples.bounded_not_unbounded" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.Examples.bounded_not_unbounded" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -6480,7 +6483,7 @@ A labelled transition system with no initial state has every predicate as an inv
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.LTS.Invariant", "Exegra.Core.LTS.NonVacuous".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.LTS.invariant_of_no_init" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.LTS.invariant_of_no_init" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -6505,7 +6508,7 @@ When the generic search reports holds on a search system that covers a labelled 
 - Grounding: bound: States a property of the Lean definitions "Exegra.Gen.search", "Exegra.Core.LTS.Invariant".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.LTS.invariant_of_search" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.LTS.invariant_of_search" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -6530,7 +6533,7 @@ The guarded-command counter with guard n < L and effect n := n + 1 never exceeds
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Prog.lts".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.Examples.counter_le" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.Examples.counter_le" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -6555,7 +6558,7 @@ In the behaviour calculus, when the winners of a step are on distinct machines a
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.phase2".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.phase2_perm" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.phase2_perm" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -6580,7 +6583,7 @@ In the behaviour calculus, two machines reacting to one event at time 0, a setti
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.Sys.lts", "Exegra.Core.Behav.Examples.f4AB", "Exegra.Core.LTS.Invariant".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.Examples.f4_ab_safe" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.Examples.f4_ab_safe" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -6605,7 +6608,7 @@ In the behaviour calculus, the same two machines listed b first also keep y = 0 
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.Sys.lts", "Exegra.Core.Behav.Examples.f4BA", "Exegra.Core.LTS.Invariant".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.Examples.f4_ba_safe" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.Examples.f4_ba_safe" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -6630,7 +6633,7 @@ In the calculus's model of today's next-configuration rule (deliverNext, whose p
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.deliverNext", "Exegra.Core.Behav.Examples.f4AB", "Exegra.Core.Behav.Examples.f4BA".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.Examples.f4_next_reads_differ" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.Examples.f4_next_reads_differ" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -6655,7 +6658,7 @@ In the behaviour calculus a delivery whose guard divides by zero leads to the er
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.Sys.lts", "Exegra.Core.LTS.Invariant".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.Examples.divZero_counterexample" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.Examples.divZero_counterexample" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -6708,7 +6711,7 @@ The engine the application runs (Exegra.Impl.runAnyValue, registered as engine.r
 - Grounding: bound: States a property of the Lean definitions "Exegra.Impl.runAnyValue", "Exegra.runAnyValue".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Impl.runAnyValue_eq" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Impl.runAnyValue_eq" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -6738,7 +6741,7 @@ A call of engine.run at the Lean call boundary computes the definition of the se
 - Grounding: bound: States a property of the Lean definitions "Exegra.Api.call", "Exegra.runAnyValue".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Api.call_engine_run_spec" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Api.call_engine_run_spec" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -6768,7 +6771,7 @@ The in-place JSON writer the engine writes traces with (Exegra.Impl.JsonOut.writ
 - Grounding: bound: States a property of the Lean definitions "Exegra.Impl.JsonOut.write'", "Exegra.Json.write".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Impl.JsonOut.write'_eq" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Impl.JsonOut.write'_eq" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -6794,7 +6797,7 @@ A call of hash.semantic at the Lean call boundary returns the definition of the 
 - Grounding: bound: States a property of the Lean definitions "Exegra.Api.call", "Exegra.Hash.semanticHash".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Api.call_hash_semantic" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Api.call_hash_semantic" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -6824,7 +6827,7 @@ In the behaviour calculus, under every fault mask, firing the winners a step com
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.deliverAt", "Exegra.Core.Behav.deliverWith", "Exegra.Core.Behav.phase2".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.deliver_perm" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.deliver_perm" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -6849,7 +6852,7 @@ The winners a step of the behaviour calculus computes are on distinct machines, 
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.winners".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.winners_nodup" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.winners_nodup" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -6874,7 +6877,7 @@ In the behaviour calculus, from an initial configuration of the shape of its sig
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.Sys.lts", "Exegra.Core.Behav.Cfg.Shaped", "Exegra.Core.Behav.State.Shaped", "Exegra.Core.LTS.Invariant".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.shaped_invariant" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.shaped_invariant" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -6899,7 +6902,7 @@ In the behaviour calculus, from a shaped initial configuration no step from a re
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.deliver", "Exegra.Core.Behav.Sys.lts", "Exegra.Core.Behav.Cfg.Shaped".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.shape_unreachable" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.shape_unreachable" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -6924,7 +6927,7 @@ In the behaviour calculus, when the static sort of an expression is defined, eve
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.Expr.eval", "Exegra.Core.Behav.Val.fits", "Exegra.Core.Behav.Ctx.Typed".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.Expr.eval_fits" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.Expr.eval_fits" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -6949,7 +6952,7 @@ In the behaviour calculus an arithmetic node is checked against its declared int
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.Expr.eval", "Exegra.Core.Behav.Examples.u8Guard".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.Examples.u8_overflow" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.Examples.u8_overflow" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -6974,7 +6977,7 @@ In the behaviour calculus % is the truncated remainder, as format 2 computes it:
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.BOp.apply".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.Examples.mod_truncates" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.Examples.mod_truncates" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -6999,7 +7002,7 @@ In the behaviour calculus the fault mask chosen in the initial state is kept by 
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.Sys.lts", "Exegra.Core.Behav.State.mask".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.mask_const" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.mask_const" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -7024,7 +7027,7 @@ In the behaviour calculus, from an initial configuration at time 0 whose pending
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.Sys.lts", "Exegra.Core.Behav.Cfg.TimeOK", "Exegra.Core.Behav.Sys.TimesOK".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.time_invariant" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.time_invariant" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -7049,7 +7052,7 @@ In the behaviour calculus, when the initial queue is sorted by time, the queue o
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.Sys.lts", "Exegra.Core.Behav.Cfg.Sorted".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.sorted_invariant" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.sorted_invariant" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -7074,7 +7077,7 @@ In the behaviour calculus no step of a well-formed system fails with the error s
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.deliver", "Exegra.Core.Behav.Sys.lts", "Exegra.Core.Behav.Sys.WF".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.sort_unreachable" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.sort_unreachable" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -7099,7 +7102,7 @@ Every step the executable scheduler of the behaviour calculus commits is a step 
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.Exec.step", "Exegra.Core.Behav.Sys.lts".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.Exec.step_sound" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.Exec.step_sound" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -7124,7 +7127,7 @@ When the executable scheduler of the behaviour calculus fails a step, the calcul
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.Exec.step", "Exegra.Core.Behav.Sys.lts".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.Exec.step_failed" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.Exec.step_failed" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -7149,7 +7152,7 @@ When the executable scheduler of the behaviour calculus is idle on a state whose
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.Exec.step", "Exegra.Core.Behav.Sys.lts", "Exegra.Core.Behav.Cfg.Sorted".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.Exec.idle_deadlocked" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.Exec.idle_deadlocked" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -7174,7 +7177,7 @@ When the executable scheduler of the behaviour calculus stops at stopAt on a sta
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.Exec.step", "Exegra.Core.Behav.Sys.lts", "Exegra.Core.Behav.Cfg.Sorted".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.Exec.stopped_deadlocked" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.Exec.stopped_deadlocked" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -7199,7 +7202,7 @@ Every state of a run of the executable scheduler of the behaviour calculus from 
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.Exec.run", "Exegra.Core.Behav.Sys.lts".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.run_reach" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.run_reach" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -7224,7 +7227,7 @@ Every step of the behaviour calculus's transition system, with its label, is pro
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.Exec.successors", "Exegra.Core.Behav.Sys.lts".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.successors_complete" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.successors_complete" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -7249,7 +7252,7 @@ Every successor the behaviour calculus's successor function produces is a step o
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.Exec.successors", "Exegra.Core.Behav.Sys.lts".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.successors_sound" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.successors_sound" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -7274,7 +7277,7 @@ When the generic search reports holds on the behaviour calculus's search system,
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.Exec.gen", "Exegra.Core.Behav.Sys.lts", "Exegra.Gen.search", "Exegra.Core.LTS.Invariant".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.Exec.holds_invariant" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.Exec.holds_invariant" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -7299,7 +7302,7 @@ When the generic search reports a counterexample on the behaviour calculus's sea
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.Exec.gen", "Exegra.Core.Behav.Sys.lts", "Exegra.Gen.search", "Exegra.Core.LTS.Invariant".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.Exec.cex_refutes" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.Exec.cex_refutes" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -7324,7 +7327,7 @@ In the behaviour calculus a transition that sets a timer and then cancels it lea
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.deliverAt", "Exegra.Core.Behav.Examples.onZero".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.Examples.timer_then_cancel" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.Examples.timer_then_cancel" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -7349,7 +7352,7 @@ In the behaviour calculus a drop fault with occurrence 2 drops exactly the secon
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.Exec.run", "Exegra.Core.Behav.Examples.dropSys".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.Examples.drop_second_delivery" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.Examples.drop_second_delivery" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -7374,7 +7377,7 @@ The executable scheduler of the behaviour calculus commits the same machines for
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.Exec.step", "Exegra.Core.Behav.Examples.f4AB", "Exegra.Core.Behav.Examples.f4BA".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.Examples.f4_exec_same_machines" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.Examples.f4_exec_same_machines" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -7399,7 +7402,7 @@ In the behaviour calculus, for a well-formed system the executable delivery of a
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.deliver".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.deliver_iff_step" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.deliver_iff_step" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -7424,7 +7427,7 @@ In the behaviour calculus, two configurations that differ only by a permutation 
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.State.Approx".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.pending_perm_bisim" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.pending_perm_bisim" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -7449,7 +7452,7 @@ In the behaviour calculus, a step that delivers an entry addressed to machine i 
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.Label.entry".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.target_only" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.target_only" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -7474,7 +7477,7 @@ In the behaviour calculus, phase 2 with winners on distinct machines equals a pa
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.phase2", "Exegra.Core.Behav.fireOne".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.phase2_eq_par" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.phase2_eq_par" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -7499,7 +7502,7 @@ Every draw of a well-formed distribution through the SplitMix streams of Random.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.Dist.sample", "Exegra.Core.Behav.Dist.support".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.sample_mem_support" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.sample_mem_support" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -7524,7 +7527,7 @@ When no support has more values than the cap, the capped successor function of t
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.Exec.successorsUpTo", "Exegra.Core.Behav.Exec.successors".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.successorsUpTo_eq" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.successorsUpTo_eq" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -7549,7 +7552,7 @@ A one-machine counter with guard n < L, effect n := n + 1 and an emit of its own
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.Examples.ctrSys", "Exegra.Core.Behav.Sys.lts".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.Examples.ctr_le" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.Examples.ctr_le" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -7574,7 +7577,7 @@ A system whose only randomness is a two-outcome choice keeps an invariant that h
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.Examples.chSys", "Exegra.Core.Behav.Sys.lts".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.Examples.choice_safe" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.Examples.choice_safe" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -7599,7 +7602,7 @@ For the two-outcome choice system, an invariant that fails for one outcome is re
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.Examples.chSys", "Exegra.Core.Behav.Sys.lts".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.Examples.choice_unsafe" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.Examples.choice_unsafe" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -7624,7 +7627,7 @@ In the behaviour calculus, when phase 2 succeeds for two orders of the same winn
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.phase2".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.phase2_perm_emitted" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.phase2_perm_emitted" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -7649,7 +7652,7 @@ The search system of the behaviour calculus (Exec.gen) contains every initial st
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.Exec.gen", "Exegra.Core.Behav.Sys.lts".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.Exec.covers" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.Exec.covers" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -7674,7 +7677,7 @@ Every initial node and every successor of the search system of the behaviour cal
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.Exec.gen", "Exegra.Core.Behav.Sys.lts".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.Exec.sound" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.Exec.sound" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -7699,7 +7702,7 @@ For every permutation of the machine indices and every property that does not de
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.Sys.rename", "Exegra.Core.Behav.State.rename", "Exegra.Core.Behav.Sys.lts".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.invariant_rename" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.invariant_rename" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -7724,7 +7727,7 @@ Every format-2 engine input the elaborator accepts elaborates to a well-formed b
 - Grounding: bound: States a property of the Lean definitions "Exegra.V2.Elab.elab", "Exegra.Core.Behav.Sys.WF".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.V2.Elab.elab_wf" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.V2.Elab.elab_wf" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -7749,7 +7752,7 @@ For a format-2 input the elaborator accepts, every state of a run of the calculu
 - Grounding: bound: States a property of the Lean definitions "Exegra.V2.Elab.elab", "Exegra.Core.Behav.Exec.run", "Exegra.Core.Behav.Sys.lts".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.V2.runB_reach" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.V2.runB_reach" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -7774,7 +7777,7 @@ A holds result of the calculus explorer, which it returns only on an empty front
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.exploreB", "Exegra.Core.Behav.Sys.lts".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.explore_holds_invariant" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.explore_holds_invariant" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -7799,7 +7802,7 @@ A counterexample of the calculus explorer refutes the invariant and replays thro
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.exploreB", "Exegra.Core.Behav.Sys.lts".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.explore_cex_real" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.explore_cex_real" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -7824,7 +7827,7 @@ On every finite run of the calculus ending in a deadlocked state, the monitor of
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.monitor", "Exegra.Core.Behav.FinSat".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.monitor_sound" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.monitor_sound" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -7849,7 +7852,7 @@ Two instances of a worker and a monitor reading worker.sum.x + worker.count.busy
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.Examples.aggLast", "Exegra.Core.Behav.Sys.lts".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.Examples.agg_last_safe" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.Examples.agg_last_safe" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -7874,7 +7877,7 @@ In the behaviour calculus a request carries its sender and a reply to it is deli
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.Examples.rSys", "Exegra.Core.Behav.Exec.run".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.Examples.reply_reaches_requester" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.Examples.reply_reaches_requester" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -7899,7 +7902,7 @@ An engine input the elaborator accepts elaborates to a well-formed calculus syst
 - Grounding: bound: States a property of the Lean definitions "Exegra.V2.Elab.elab", "Exegra.Core.Behav.Sys.WF".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.V2.Elab.elab_check" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.V2.Elab.elab_check" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -7924,7 +7927,7 @@ A holds result of the temporal check over the calculus covers every reachable no
 - Grounding: bound: States a property of the Lean definitions "Exegra.V2.ProveB.tcheckB", "Exegra.V2.ProveB.tsysB".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.V2.ProveB.tcheckB_holds" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.V2.ProveB.tcheckB_holds" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -7949,7 +7952,7 @@ A counterexample of the temporal check over the calculus is a path of the produc
 - Grounding: bound: States a property of the Lean definitions "Exegra.V2.ProveB.tcheckB", "Exegra.V2.ProveB.tsysB".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.V2.ProveB.tcheckB_cex" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.V2.ProveB.tcheckB_cex" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -7974,7 +7977,7 @@ A holds verdict of a generated proof file proves, with no bound, that every reac
 - Grounding: bound: States a property of the Lean definitions "Exegra.V2.ProveB.verdictOf", "Exegra.Core.Behav.Sys.lts".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.V2.ProveB.verdictOf_holds" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.V2.ProveB.verdictOf_holds" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -7999,7 +8002,7 @@ The list-based breadth-first search returns exactly the result of the hash-set s
 - Grounding: bound: States a property of the Lean definitions "Exegra.Gen.search", "Exegra.Gen.searchL".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Gen.search_eq_searchL" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Gen.search_eq_searchL" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -8024,7 +8027,7 @@ A counterexample of the list-based search on the calculus refutes the invariant 
 - Grounding: bound: States a property of the Lean definitions "Exegra.Gen.searchL", "Exegra.Core.Behav.Sys.lts".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.Exec.cex_refutesL" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.Exec.cex_refutesL" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -8049,7 +8052,7 @@ For k ≥ 1, a k-inductive predicate of a labelled transition system (it holds w
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.LTS.KInductive", "Exegra.Core.LTS.Invariant".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.LTS.kInduction_sound" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.LTS.kInduction_sound" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -8074,7 +8077,7 @@ The example system kSys (0 ⇄ 1 reachable, 2 → 3 → 3 unreachable) has a pro
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.LTS.Inductive", "Exegra.Core.Examples.kSys".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.Examples.kSys_not_inductive" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.Examples.kSys_not_inductive" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -8099,7 +8102,7 @@ The property never in state 3 of kSys is 2-inductive.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.LTS.KInductive", "Exegra.Core.Examples.kSys".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.Examples.kSys_kInductive" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.Examples.kSys_kInductive" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -8124,7 +8127,7 @@ The property never in state 3 of kSys is an invariant, obtained from kInduction_
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.LTS.Invariant", "Exegra.Core.Examples.kSys".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.Examples.kSys_invariant" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.Examples.kSys_invariant" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -8149,7 +8152,7 @@ A run that is strongly fair to a set of actions is weakly fair to it.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.LTS.Run.StrongFair", "Exegra.Core.LTS.Run.WeakFair".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.LTS.Run.strongFair_weakFair" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.LTS.Run.strongFair_weakFair" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -8174,7 +8177,7 @@ A reachable state with a cycle back to itself (a path of at least one step, stut
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.LTS.EvAlways", "Exegra.Core.LTS.Run.WeakFair".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.LTS.lasso_refutes" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.LTS.lasso_refutes" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -8199,7 +8202,7 @@ A reachable state with a weakly fair cycle back to itself all of whose states vi
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.LTS.InfOften", "Exegra.Core.LTS.Run.WeakFair".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.LTS.lasso_refutes_GF" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.LTS.lasso_refutes_GF" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -8224,7 +8227,7 @@ Given a ranking V and a helpful action h s at each reachable state violating P t
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.LTS.InfOften", "Exegra.Core.LTS.Run.WeakFair".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.LTS.response_of_ranking" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.LTS.response_of_ranking" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -8249,7 +8252,7 @@ The ranking rule without the helpful-action condition (a fair action enabled at 
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.LTS.InfOften", "Exegra.Core.LTS.Run.WeakFair".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.LTS.ranking_without_helpful_unsound" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.LTS.ranking_without_helpful_unsound" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -8274,7 +8277,7 @@ The blinker of modelchecking F4 (off → on by turn-on, on → off by turn-off) 
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.LTS.blinker", "Exegra.Core.LTS.EvAlways".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.LTS.blinker_not_FG_on" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.LTS.blinker_not_FG_on" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -8299,7 +8302,7 @@ The blinker is on infinitely often in every run weakly fair to turn-on.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.LTS.blinker", "Exegra.Core.LTS.InfOften".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.LTS.blinker_GF_on" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.LTS.blinker_GF_on" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -8324,7 +8327,7 @@ A candidate lasso accepted by checkLasso satisfies the hypotheses of lasso_refut
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.checkLasso", "Exegra.Core.Behav.pathEnd".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.checkLasso_sound" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.checkLasso_sound" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -8349,7 +8352,7 @@ A lasso result of the lasso search over the states of Exec.gen sys satisfies the
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.lassoSearch", "Exegra.Core.Behav.pathEnd".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.lassoSearch_sound" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.lassoSearch_sound" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -8374,7 +8377,7 @@ A ranking certificate accepted by checkRanking (a closed list of states, a ranki
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.checkRanking", "Exegra.Core.LTS.InfOften".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.checkRanking_sound" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.checkRanking_sound" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -8399,7 +8402,7 @@ When the ranking search succeeds, every weakly fair run of the calculus system s
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.rankProves", "Exegra.Core.LTS.InfOften".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.rankProves_sound" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.rankProves_sound" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -8424,7 +8427,7 @@ A run of the calculus scheduler classified quiescent, from a reachable state of 
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.Exec.run", "Exegra.Core.LTS.Deadlocked".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.run_quiescent_deadlocked" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.run_quiescent_deadlocked" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -8449,7 +8452,7 @@ A closed-set certificate of an invariant claim accepted by checkClosed over the 
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.LTS.checkClosed", "Exegra.Core.Behav.Exec.enum".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.V2.ProveLive.invariant_of_certificate" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.V2.ProveLive.invariant_of_certificate" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -8474,7 +8477,7 @@ A proved verdict of a GF liveness claim on an input text means every run of its 
 - Grounding: bound: States a property of the Lean definitions "Exegra.V2.ProveLive.liveVerdictOf", "Exegra.Core.LTS.InfOften".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.V2.ProveLive.liveVerdictOf_proved" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.V2.ProveLive.liveVerdictOf_proved" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -8499,7 +8502,7 @@ A violated verdict of a GF liveness claim on an input text means not every weakl
 - Grounding: bound: States a property of the Lean definitions "Exegra.V2.ProveLive.liveVerdictOf", "Exegra.Core.LTS.InfOften".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.V2.ProveLive.liveVerdictOf_violated_GF" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.V2.ProveLive.liveVerdictOf_violated_GF" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -8524,7 +8527,7 @@ A violated verdict of an FG liveness claim on an input text means not every weak
 - Grounding: bound: States a property of the Lean definitions "Exegra.V2.ProveLive.liveVerdictOf", "Exegra.Core.LTS.EvAlways".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.V2.ProveLive.liveVerdictOf_violated_FG" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.V2.ProveLive.liveVerdictOf_violated_FG" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -8549,7 +8552,7 @@ A closed-set certificate checked over a calculus system written out as a Lean te
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.LTS.checkClosed", "Exegra.Core.Behav.claimTrue".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.invariant_of_kernel_certificate" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.invariant_of_kernel_certificate" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -8742,7 +8745,7 @@ In the behaviour calculus, every grant settling makes leaves the held units of t
 - Grounding: bound: States a property of the Lean definitions "Exegra.Res.grantLoop", "Exegra.Core.Behav.enqueuesOf", "Exegra.Core.Behav.releasesOf", "Exegra.Core.Behav.effDecl".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.grant_within_limits" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.grant_within_limits" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -8767,7 +8770,7 @@ For every system of the behaviour calculus whose faults never lower a capacity o
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.WorldOk", "Exegra.Core.Behav.Sys.lts", "Exegra.Core.Behav.Sys.NoLowering".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.heldOk_invariant" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Core.Behav.heldOk_invariant" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -8792,7 +8795,7 @@ Hiding events internal to a composite never changes its trace over its boundary 
 - Grounding: bound: States a property of the Lean definitions "Exegra.Boundary.hide", "Exegra.Boundary.onto".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Boundary.onto_hide_disjoint" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Boundary.onto_hide_disjoint" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -8817,7 +8820,7 @@ Hiding composes: hiding one set of events and then another hides their union.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Boundary.hide".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Boundary.hide_hide" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Boundary.hide_hide" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -8842,7 +8845,7 @@ Agreement of boundary traces, the refinement the refinement check decides, is tr
 - Grounding: bound: States a property of the Lean definitions "Exegra.Boundary.Agrees".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Boundary.Agrees.trans" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Boundary.Agrees.trans" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -8867,7 +8870,7 @@ Agreement of boundary traces is preserved by hiding more events.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Boundary.Agrees".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Boundary.Agrees.hide_more" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Boundary.Agrees.hide_more" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -8892,7 +8895,7 @@ The comparison of two boundary traces finds no mismatch exactly when they are re
 - Grounding: bound: States a property of the Lean definitions "Exegra.Boundary.zipCheck", "Exegra.Boundary.Rel2".
 - Evaluator: lean.kernel/4.35.0
 - Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
-- Explanation: Stale: the recorded Lean check of "Exegra.Boundary.zipCheck_none_iff" ran on formal/ sources with hash 05d68f6511bd, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
+- Explanation: Stale: the recorded Lean check of "Exegra.Boundary.zipCheck_none_iff" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -8915,9 +8918,9 @@ The comparison of two boundary traces up to the order of independent steps is so
 - **Status**: Not evaluated
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Boundary.commMatch_sound", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Boundary.commMatch", "Exegra.Boundary.Rel2".
-- Evaluator: lean.kernel
-- Scope: Nothing was checked: there is no recorded Lean check for this claim.
-- Explanation: Lean has not checked "Exegra.Boundary.commMatch_sound": run "exegra verify" (or "exegra claims" where Lean is installed) to record the check.
+- Evaluator: lean.kernel/4.35.0
+- Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
+- Explanation: Stale: the recorded Lean check of "Exegra.Boundary.commMatch_sound" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -8940,9 +8943,9 @@ Every pair of boundary traces the comparison as sequences relates is matched by 
 - **Status**: Not evaluated
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Boundary.commMatch_of_rel2", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Boundary.commMatch", "Exegra.Boundary.Rel2".
-- Evaluator: lean.kernel
-- Scope: Nothing was checked: there is no recorded Lean check for this claim.
-- Explanation: Lean has not checked "Exegra.Boundary.commMatch_of_rel2": run "exegra verify" (or "exegra claims" where Lean is installed) to record the check.
+- Evaluator: lean.kernel/4.35.0
+- Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
+- Explanation: Stale: the recorded Lean check of "Exegra.Boundary.commMatch_of_rel2" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -8965,9 +8968,9 @@ The certificate of the refinement explorer is sound: when its search of the prod
 - **Status**: Not evaluated
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Boundary.explore_holds", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Boundary.explore", "Exegra.Boundary.Rel2".
-- Evaluator: lean.kernel
-- Scope: Nothing was checked: there is no recorded Lean check for this claim.
-- Explanation: Lean has not checked "Exegra.Boundary.explore_holds": run "exegra verify" (or "exegra claims" where Lean is installed) to record the check.
+- Evaluator: lean.kernel/4.35.0
+- Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
+- Explanation: Stale: the recorded Lean check of "Exegra.Boundary.explore_holds" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -8990,9 +8993,9 @@ On the behaviour calculus, a certificate of the refinement explorer covers every
 - **Status**: Not evaluated
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Boundary.exploreB_holds", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Boundary.exploreB", "Exegra.Boundary.calcLts", "Exegra.Boundary.maskCompat".
-- Evaluator: lean.kernel
-- Scope: Nothing was checked: there is no recorded Lean check for this claim.
-- Explanation: Lean has not checked "Exegra.Boundary.exploreB_holds": run "exegra verify" (or "exegra claims" where Lean is installed) to record the check.
+- Evaluator: lean.kernel/4.35.0
+- Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
+- Explanation: Stale: the recorded Lean check of "Exegra.Boundary.exploreB_holds" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -9015,9 +9018,9 @@ For an antichain cut, the abstraction map sends an element to the block among it
 - **Status**: Not evaluated
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Multiscale.p1_alpha_unique", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Multiscale.alpha", "Exegra.Multiscale.Antichain", "Exegra.Multiscale.Hier.ancs".
-- Evaluator: lean.kernel
-- Scope: Nothing was checked: there is no recorded Lean check for this claim.
-- Explanation: Lean has not checked "Exegra.Multiscale.p1_alpha_unique": run "exegra verify" (or "exegra claims" where Lean is installed) to record the check.
+- Evaluator: lean.kernel/4.35.0
+- Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
+- Explanation: Stale: the recorded Lean check of "Exegra.Multiscale.p1_alpha_unique" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -9040,9 +9043,9 @@ The abstraction map is total: it always sends an element to one of its ancestors
 - **Status**: Not evaluated
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Multiscale.p1_alpha_total", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Multiscale.alpha", "Exegra.Multiscale.Hier.ancs".
-- Evaluator: lean.kernel
-- Scope: Nothing was checked: there is no recorded Lean check for this claim.
-- Explanation: Lean has not checked "Exegra.Multiscale.p1_alpha_total": run "exegra verify" (or "exegra claims" where Lean is installed) to record the check.
+- Evaluator: lean.kernel/4.35.0
+- Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
+- Explanation: Stale: the recorded Lean check of "Exegra.Multiscale.p1_alpha_total" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -9065,9 +9068,9 @@ Cut refinement composes: for a cut C finer than an antichain cut C', an element 
 - **Status**: Not evaluated
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Multiscale.p2_cut_compose", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Multiscale.alpha", "Exegra.Multiscale.Refines", "Exegra.Multiscale.Below", "Exegra.Multiscale.Antichain".
-- Evaluator: lean.kernel
-- Scope: Nothing was checked: there is no recorded Lean check for this claim.
-- Explanation: Lean has not checked "Exegra.Multiscale.p2_cut_compose": run "exegra verify" (or "exegra claims" where Lean is installed) to record the check.
+- Evaluator: lean.kernel/4.35.0
+- Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
+- Explanation: Stale: the recorded Lean check of "Exegra.Multiscale.p2_cut_compose" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -9090,9 +9093,9 @@ Lifting is functorial: the witnesses at a coarser cut C' of an interaction, with
 - **Status**: Not evaluated
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Multiscale.p3_lift_functorial", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Multiscale.witnesses", "Exegra.Multiscale.alpha".
-- Evaluator: lean.kernel
-- Scope: Nothing was checked: there is no recorded Lean check for this claim.
-- Explanation: Lean has not checked "Exegra.Multiscale.p3_lift_functorial": run "exegra verify" (or "exegra claims" where Lean is installed) to record the check.
+- Evaluator: lean.kernel/4.35.0
+- Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
+- Explanation: Stale: the recorded Lean check of "Exegra.Multiscale.p3_lift_functorial" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -9115,9 +9118,9 @@ Summaries in a commutative monoid are additive over a disjoint split of the witn
 - **Status**: Not evaluated
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Multiscale.p3_summary_hom", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Multiscale.summary".
-- Evaluator: lean.kernel
-- Scope: Nothing was checked: there is no recorded Lean check for this claim.
-- Explanation: Lean has not checked "Exegra.Multiscale.p3_summary_hom": run "exegra verify" (or "exegra claims" where Lean is installed) to record the check.
+- Evaluator: lean.kernel/4.35.0
+- Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
+- Explanation: Stale: the recorded Lean check of "Exegra.Multiscale.p3_summary_hom" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -9140,9 +9143,9 @@ Kind coarsening composes with lifting: a fact witnesses an interaction of kind k
 - **Status**: Not evaluated
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Multiscale.p3_coarsen_union", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Multiscale.witnesses".
-- Evaluator: lean.kernel
-- Scope: Nothing was checked: there is no recorded Lean check for this claim.
-- Explanation: Lean has not checked "Exegra.Multiscale.p3_coarsen_union": run "exegra verify" (or "exegra claims" where Lean is installed) to record the check.
+- Evaluator: lean.kernel/4.35.0
+- Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
+- Explanation: Stale: the recorded Lean check of "Exegra.Multiscale.p3_coarsen_union" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -9165,9 +9168,9 @@ Absence transfers downward: when no interaction between blocks X and Y has a kin
 - **Status**: Not evaluated
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Multiscale.p4_absence_class", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Multiscale.witnesses", "Exegra.Multiscale.alpha".
-- Evaluator: lean.kernel
-- Scope: Nothing was checked: there is no recorded Lean check for this claim.
-- Explanation: Lean has not checked "Exegra.Multiscale.p4_absence_class": run "exegra verify" (or "exegra claims" where Lean is installed) to record the check.
+- Evaluator: lean.kernel/4.35.0
+- Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
+- Explanation: Stale: the recorded Lean check of "Exegra.Multiscale.p4_absence_class" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -9190,9 +9193,9 @@ The derived interface of a block is a function of its boundary alone: two cuts (
 - **Status**: Not evaluated
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Multiscale.p5_boundary_determines_interface", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Multiscale.interface", "Exegra.Multiscale.out", "Exegra.Multiscale.inn".
-- Evaluator: lean.kernel
-- Scope: Nothing was checked: there is no recorded Lean check for this claim.
-- Explanation: Lean has not checked "Exegra.Multiscale.p5_boundary_determines_interface": run "exegra verify" (or "exegra claims" where Lean is installed) to record the check.
+- Evaluator: lean.kernel/4.35.0
+- Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
+- Explanation: Stale: the recorded Lean check of "Exegra.Multiscale.p5_boundary_determines_interface" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -9215,9 +9218,9 @@ Boundaries compose with cut refinement: the outgoing boundary of a block at C' i
 - **Status**: Not evaluated
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Multiscale.p5_boundary_compose", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Multiscale.out", "Exegra.Multiscale.alpha".
-- Evaluator: lean.kernel
-- Scope: Nothing was checked: there is no recorded Lean check for this claim.
-- Explanation: Lean has not checked "Exegra.Multiscale.p5_boundary_compose": run "exegra verify" (or "exegra claims" where Lean is installed) to record the check.
+- Evaluator: lean.kernel/4.35.0
+- Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
+- Explanation: Stale: the recorded Lean check of "Exegra.Multiscale.p5_boundary_compose" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -9240,9 +9243,9 @@ Reachability transfers upward: a base path from a to b gives a path in the quoti
 - **Status**: Not evaluated
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Multiscale.p6_reach_up", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Multiscale.Qrel", "Exegra.Multiscale.Edge", "Exegra.Multiscale.alpha".
-- Evaluator: lean.kernel
-- Scope: Nothing was checked: there is no recorded Lean check for this claim.
-- Explanation: Lean has not checked "Exegra.Multiscale.p6_reach_up": run "exegra verify" (or "exegra claims" where Lean is installed) to record the check.
+- Evaluator: lean.kernel/4.35.0
+- Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
+- Explanation: Stale: the recorded Lean check of "Exegra.Multiscale.p6_reach_up" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -9265,9 +9268,9 @@ Acyclicity transfers as layering: when the quotient has no cycle, every base cyc
 - **Status**: Not evaluated
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Multiscale.p6_acyclic_down", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Multiscale.Qrel", "Exegra.Multiscale.Edge", "Exegra.Multiscale.alpha".
-- Evaluator: lean.kernel
-- Scope: Nothing was checked: there is no recorded Lean check for this claim.
-- Explanation: Lean has not checked "Exegra.Multiscale.p6_acyclic_down": run "exegra verify" (or "exegra claims" where Lean is installed) to record the check.
+- Evaluator: lean.kernel/4.35.0
+- Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
+- Explanation: Stale: the recorded Lean check of "Exegra.Multiscale.p6_acyclic_down" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -9290,9 +9293,9 @@ The converse of reachability transfer fails: there is a hierarchy, cut and fact 
 - **Status**: Not evaluated
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Multiscale.p6_spurious_path", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Multiscale.Qrel", "Exegra.Multiscale.Edge", "Exegra.Multiscale.alpha".
-- Evaluator: lean.kernel
-- Scope: Nothing was checked: there is no recorded Lean check for this claim.
-- Explanation: Lean has not checked "Exegra.Multiscale.p6_spurious_path": run "exegra verify" (or "exegra claims" where Lean is installed) to record the check.
+- Evaluator: lean.kernel/4.35.0
+- Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
+- Explanation: Stale: the recorded Lean check of "Exegra.Multiscale.p6_spurious_path" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -9315,9 +9318,9 @@ Decompose-then-recompose is the identity on the fact base: a fact is in the base
 - **Status**: Not evaluated
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Multiscale.p7_recover", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Multiscale.fibre", "Exegra.Multiscale.witnesses", "Exegra.Multiscale.alpha".
-- Evaluator: lean.kernel
-- Scope: Nothing was checked: there is no recorded Lean check for this claim.
-- Explanation: Lean has not checked "Exegra.Multiscale.p7_recover": run "exegra verify" (or "exegra claims" where Lean is installed) to record the check.
+- Evaluator: lean.kernel/4.35.0
+- Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
+- Explanation: Stale: the recorded Lean check of "Exegra.Multiscale.p7_recover" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -9340,9 +9343,9 @@ Incremental re-derivation equals full re-derivation: recomputing only the intera
 - **Status**: Not evaluated
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Multiscale.p13_incremental_list", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Multiscale.incr", "Exegra.Multiscale.witnesses", "Exegra.Multiscale.alpha".
-- Evaluator: lean.kernel
-- Scope: Nothing was checked: there is no recorded Lean check for this claim.
-- Explanation: Lean has not checked "Exegra.Multiscale.p13_incremental_list": run "exegra verify" (or "exegra claims" where Lean is installed) to record the check.
+- Evaluator: lean.kernel/4.35.0
+- Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
+- Explanation: Stale: the recorded Lean check of "Exegra.Multiscale.p13_incremental_list" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -9365,9 +9368,9 @@ Incremental re-derivation of fibres equals full re-derivation: recomputing only 
 - **Status**: Not evaluated
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Multiscale.p13_incremental_fibre_list", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Multiscale.incrFibre", "Exegra.Multiscale.fibre", "Exegra.Multiscale.alpha".
-- Evaluator: lean.kernel
-- Scope: Nothing was checked: there is no recorded Lean check for this claim.
-- Explanation: Lean has not checked "Exegra.Multiscale.p13_incremental_fibre_list": run "exegra verify" (or "exegra claims" where Lean is installed) to record the check.
+- Evaluator: lean.kernel/4.35.0
+- Scope: Nothing was checked against the current sources: the recorded Lean check is stale.
+- Explanation: Stale: the recorded Lean check of "Exegra.Multiscale.p13_incremental_fibre_list" ran on formal/ sources with hash 1a262aa6f31b, not on the current ones (cc06f1b847aa); run "exegra verify" where Lean is installed to check it again.
 
 **Holds only if**
 
@@ -11878,12 +11881,12 @@ The application imports no file of a browser test's scratch project (specs/zz-te
 
 - Kind: invariant
 - Method: external-evidence
-- **Status**: Inconclusive
+- **Status**: Not evaluated
 - Check: evidence: The status comes from attached evidence that is not a test.
 - Grounding: not-applicable: The status rests on evidence outside the model.
 - Evaluator: exegra.evidence/0.1
 - Scope: No model evaluation was performed. This rests on 1 evidence entity (extracted:evidence:scratch-projects-outside-app-glob:0a6543335bd4), of which 0 have a recorded execution result; the rest is author-entered.
-- Explanation: Only test evidence ("extracted:evidence:scratch-projects-outside-app-glob:0a6543335bd4") is attached and no result of running it is recorded, so Exegra cannot tell whether the test passes.
+- Explanation: Stale: the recorded result of "extracted:evidence:scratch-projects-outside-app-glob:0a6543335bd4" was recorded on another tree than the current one (the stamp differs or is missing), so it establishes nothing now; run exegra verify to record it again.
 
 **Holds only if**
 
@@ -13636,12 +13639,12 @@ A test names the claims it evidences with an @evidence marker that the extractor
 
 - Kind: invariant
 - Method: external-evidence
-- **Status**: Inconclusive
+- **Status**: Violated
 - Check: evidence: The status comes from attached evidence that is not a test.
 - Grounding: not-applicable: The status rests on evidence outside the model.
 - Evaluator: exegra.evidence/0.1
-- Scope: No model evaluation was performed. This rests on 4 evidence entities (extracted:evidence:test-evidence-derived-from-markers:ffa130bb9939, extracted:evidence:test-evidence-derived-from-markers:cea7d1de9eac, extracted:evidence:test-evidence-derived-from-markers:192cc5676a7b, extracted:evidence:test-evidence-derived-from-markers:a345b2021325), of which 0 have a recorded execution result; the rest is author-entered.
-- Explanation: Only test evidence ("extracted:evidence:test-evidence-derived-from-markers:ffa130bb9939", "extracted:evidence:test-evidence-derived-from-markers:cea7d1de9eac", "extracted:evidence:test-evidence-derived-from-markers:192cc5676a7b" and "extracted:evidence:test-evidence-derived-from-markers:a345b2021325") is attached and no result of running it is recorded, so Exegra cannot tell whether the test passes.
+- Scope: No model evaluation was performed. This rests on 4 evidence entities (extracted:evidence:test-evidence-derived-from-markers:ffa130bb9939, extracted:evidence:test-evidence-derived-from-markers:cea7d1de9eac, extracted:evidence:test-evidence-derived-from-markers:192cc5676a7b, extracted:evidence:test-evidence-derived-from-markers:a345b2021325), of which 4 have a recorded execution result; the rest is author-entered.
+- Explanation: Evidence "extracted:evidence:test-evidence-derived-from-markers:ffa130bb9939" (recorded result: fail) and evidence "extracted:evidence:test-evidence-derived-from-markers:cea7d1de9eac" (recorded result: fail) and evidence "extracted:evidence:test-evidence-derived-from-markers:192cc5676a7b" (recorded result: fail) and evidence "extracted:evidence:test-evidence-derived-from-markers:a345b2021325" (recorded result: fail) contradict the claim.
 
 **Holds only if**
 
@@ -13650,13 +13653,14 @@ A test names the claims it evidences with an @evidence marker that the extractor
 
 **Counterexample**
 
-None.
+- Summary: Contradicting evidence: extracted:evidence:test-evidence-derived-from-markers:ffa130bb9939, extracted:evidence:test-evidence-derived-from-markers:cea7d1de9eac, extracted:evidence:test-evidence-derived-from-markers:192cc5676a7b, extracted:evidence:test-evidence-derived-from-markers:a345b2021325.
+- Entities: `extracted:evidence:test-evidence-derived-from-markers:ffa130bb9939`, `extracted:evidence:test-evidence-derived-from-markers:cea7d1de9eac`, `extracted:evidence:test-evidence-derived-from-markers:192cc5676a7b`, `extracted:evidence:test-evidence-derived-from-markers:a345b2021325`
 
 **Evidence**
 
 | Id | Kind | Ref | Supports | Recorded |
 | --- | --- | --- | --- | --- |
-| extracted:evidence:test-evidence-derived-from-markers:ffa130bb9939 | test | tests/core/derived-evidence.test.js#the extractor reads a marker above a test as its title, a marker with a pattern as that pattern, and one with an empty pattern as the whole file | supports | none |
-| extracted:evidence:test-evidence-derived-from-markers:cea7d1de9eac | test | tests/core/derived-evidence.test.js#the model derives one test evidence per marked claim and reference, which a claim reads like a declared one | supports | none |
-| extracted:evidence:test-evidence-derived-from-markers:192cc5676a7b | test | tests/core/derived-evidence.test.js#validation refuses a declared test evidence that duplicates a derived one, a marker naming no claim, a marker it cannot read and a tested claim with no subjects, and keeps contradicting evidence | supports | none |
-| extracted:evidence:test-evidence-derived-from-markers:a345b2021325 | test | tests/core/derived-evidence.test.js#the self-specification declares no test evidence: every one is derived from a marker, and every marker names a claim | supports | none |
+| extracted:evidence:test-evidence-derived-from-markers:ffa130bb9939 | test | tests/core/derived-evidence.test.js#the extractor reads a marker above a test as its title, a marker with a pattern as that pattern, and one with an empty pattern as the whole file | supports | fail |
+| extracted:evidence:test-evidence-derived-from-markers:cea7d1de9eac | test | tests/core/derived-evidence.test.js#the model derives one test evidence per marked claim and reference, which a claim reads like a declared one | supports | fail |
+| extracted:evidence:test-evidence-derived-from-markers:192cc5676a7b | test | tests/core/derived-evidence.test.js#validation refuses a declared test evidence that duplicates a derived one, a marker naming no claim, a marker it cannot read and a tested claim with no subjects, and keeps contradicting evidence | supports | fail |
+| extracted:evidence:test-evidence-derived-from-markers:a345b2021325 | test | tests/core/derived-evidence.test.js#the self-specification declares no test evidence: every one is derived from a marker, and every marker names a claim | supports | fail |
