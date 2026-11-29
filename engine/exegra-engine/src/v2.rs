@@ -2701,12 +2701,22 @@ fn grant_loop(d: &Resource, s: &mut RState) -> Vec<(Req, u64)> {
     out
 }
 
-/// Wake handoff: the oldest waiting request not being woken, when the free units not promised to
-/// the requests being woken cover it.
-fn next_to_wake(s: &RState) -> Option<Req> {
-    let r = s.waiting.iter().find(|r| !r.waking)?;
-    let waking: u64 = s.waiting.iter().filter(|r| r.waking).map(|r| r.units).sum();
-    (r.units + waking <= s.capacity.saturating_sub(held_all(&s.holds))).then(|| r.clone())
+/// Wake handoff: the request the grant loop would serve next once the units promised to the
+/// requests being woken count as held (Resource.lean, `nextToWake`, `wakeView`).
+fn next_to_wake(d: &Resource, s: &RState) -> Option<Req> {
+    let mut holds = s.holds.clone();
+    holds.extend(s.waiting.iter().filter(|r| r.waking).map(|r| Hold {
+        owner: r.owner.clone(),
+        cls: r.cls,
+        units: r.units,
+        req: None,
+    }));
+    let view = RState {
+        capacity: s.capacity,
+        holds,
+        waiting: s.waiting.iter().filter(|r| !r.waking).cloned().collect(),
+    };
+    pick(d, &view)
 }
 
 fn consume(owner: &str, c: usize, mut n: u64, hs: Vec<Hold>) -> Vec<Hold> {
@@ -4292,8 +4302,8 @@ impl<'a> Sim<'a> {
                 let grants = grant_loop(&de, &mut s);
                 self.apply_grants(res, d, grants, w)?;
             }
-            Some(wd) => {
-                // Wake handoff: only this step's requests may take free units (barging) ...
+            Some(_) => {
+                // Wake handoff: only this step's requests may take free units (barging).
                 let (old, new): (Vec<Req>, Vec<Req>) =
                     std::mem::take(&mut s.waiting).into_iter().partition(|r| !fresh.contains(&r.id));
                 s.waiting = new;
@@ -4302,47 +4312,6 @@ impl<'a> Sim<'a> {
                 waiting.append(&mut s.waiting);
                 s.waiting = waiting;
                 self.apply_grants(res, d, grants, w)?;
-                // ... and free units wake the oldest sleepers, each after a drawn wake-up delay.
-                for _ in 0..s.waiting.len() {
-                    let Some(r) = next_to_wake(&s) else { break };
-                    if let Some(x) = s.waiting.iter_mut().find(|x| x.id == r.id) {
-                        x.waking = true;
-                    }
-                    let dd = sample(
-                        self.input.scenario.seed,
-                        &mut w.next.streams,
-                        &format!("wake:{res}"),
-                        wd,
-                        &mut w.draws,
-                    );
-                    if now + dd >= TWO53 {
-                        return Err("Value time exceeds 2^53.".into());
-                    }
-                    let seq = w.seq;
-                    w.seq += 1;
-                    insert_entry(
-                        &mut w.next.pending,
-                        Entry {
-                            seq,
-                            time: now + dd,
-                            scheduled_at: now + dd,
-                            event: Id::default(),
-                            payload: Value::Null,
-                            source: Src::Resource(res.into(), r.id, "wake"),
-                            kind: EntryKind::Wake {
-                                res: res.into(),
-                                request: r.id,
-                            },
-                            target: None,
-                            sender: None,
-                            routes: None,
-                            first: None,
-                            timer: None,
-                            copy_of: None,
-                        },
-                    );
-                    w.recs.push(res_rec(res, d, &r, "woken", now));
-                }
             }
         }
         let removed = bounds(&de, &mut s.waiting);
@@ -4375,6 +4344,56 @@ impl<'a> Sim<'a> {
             rec.waited = Some(waited);
             rec.reason = reason;
             w.recs.push(rec);
+        }
+        // Wake handoff, after the bounds so that no promise goes to a request a bound removes:
+        // free units wake the waiters the grant loop would serve, each after a drawn delay.
+        if let Some(wd) = &d.wake {
+            let Some(mut s) = w.next.resource_mut(res).map(std::mem::take) else {
+                return Ok(());
+            };
+            for _ in 0..s.waiting.len() {
+                let Some(r) = next_to_wake(&de, &s) else { break };
+                if let Some(x) = s.waiting.iter_mut().find(|x| x.id == r.id) {
+                    x.waking = true;
+                }
+                let dd = sample(
+                    self.input.scenario.seed,
+                    &mut w.next.streams,
+                    &format!("wake:{res}"),
+                    wd,
+                    &mut w.draws,
+                );
+                if now + dd >= TWO53 {
+                    return Err("Value time exceeds 2^53.".into());
+                }
+                let seq = w.seq;
+                w.seq += 1;
+                insert_entry(
+                    &mut w.next.pending,
+                    Entry {
+                        seq,
+                        time: now + dd,
+                        scheduled_at: now + dd,
+                        event: Id::default(),
+                        payload: Value::Null,
+                        source: Src::Resource(res.into(), r.id, "wake"),
+                        kind: EntryKind::Wake {
+                            res: res.into(),
+                            request: r.id,
+                        },
+                        target: None,
+                        sender: None,
+                        routes: None,
+                        first: None,
+                        timer: None,
+                        copy_of: None,
+                    },
+                );
+                w.recs.push(res_rec(res, d, &r, "woken", now));
+            }
+            if let Some(st) = w.next.resource_mut(res) {
+                *st = s;
+            }
         }
         Ok(())
     }

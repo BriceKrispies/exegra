@@ -705,7 +705,7 @@
   {
    "path": "engine/exegra-engine/src/v2.rs",
    "language": "rust",
-   "digest": "sha256:86e93f899ba8d727b33959e7bd42e61b99c984c111dd2f604e1b33d876086302",
+   "digest": "sha256:7503ed15d31da5f2740bfdf599b510fcf3464cc3df328b9f5cfcfd47c859a046",
    "imports": [
     {
      "spec": "std::cell::RefCell",
@@ -1670,7 +1670,7 @@
   {
    "path": "formal/Exegra/Format2.lean",
    "language": "lean",
-   "digest": "sha256:20b64d3dbe4ad5e54730828a04151ef6397b33dd9a1b63e0b833351bd82d0e43",
+   "digest": "sha256:d3d72bd919938f03e03c6dd2d56efca117cc80de2152bbe202c81e8605eaed2e",
    "imports": [
     {
      "spec": "Exegra.Expr",
@@ -2083,7 +2083,7 @@
   {
    "path": "formal/Exegra/Resource.lean",
    "language": "lean",
-   "digest": "sha256:c2d2e52ca65f7e58bc984faf64c76e808de5d8ce855b3b9307bbbbcbc963aa79",
+   "digest": "sha256:aadc4a0cee43f09683850191ca6dd4ce638aab01a1978363edf155402a573f83",
    "imports": []
   },
   {
@@ -11308,25 +11308,55 @@
    "claim": "wake-handoff-lets-running-requesters-barge",
    "ref": "tests/core/wake-handoff.test.js#wake handoff: a running requester barges past a woken waiter, which requeues at the end",
    "file": "tests/core/wake-handoff.test.js",
-   "line": 44
+   "line": 43
   },
   {
    "claim": "wake-handoff-lets-running-requesters-barge",
    "ref": "tests/core/wake-handoff.test.js#immediate handoff grants the oldest waiter at the release, with no wake step",
    "file": "tests/core/wake-handoff.test.js",
-   "line": 62
+   "line": 61
   },
   {
    "claim": "wake-handoff-lets-running-requesters-barge",
    "ref": "tests/core/wake-handoff.test.js#a waiter removed while being woken leaves no wake step behind",
    "file": "tests/core/wake-handoff.test.js",
-   "line": 72
+   "line": 71
   },
   {
    "claim": "wake-handoff-lets-running-requesters-barge",
    "ref": "tests/core/wake-handoff.test.js#wake handoff needs fifo discipline",
    "file": "tests/core/wake-handoff.test.js",
-   "line": 90
+   "line": 89
+  },
+  {
+   "claim": "wake-handoff-lets-running-requesters-barge",
+   "ref": "tests/core/wake-handoff.test.js#a release while a wake is pending wakes nobody: the free units are promised to the woken waiter",
+   "file": "tests/core/wake-handoff.test.js",
+   "line": 98
+  },
+  {
+   "claim": "wake-handoff-lets-running-requesters-barge",
+   "ref": "tests/core/wake-handoff.test.js#a woken waiter removed by a bound passes the wake-up on, with no lost wake-up",
+   "file": "tests/core/wake-handoff.test.js",
+   "line": 111
+  },
+  {
+   "claim": "wake-handoff-lets-running-requesters-barge",
+   "ref": "tests/core/wake-handoff.test.js#a waiter blocked by its class limit is woken only once it fits",
+   "file": "tests/core/wake-handoff.test.js",
+   "line": 122
+  },
+  {
+   "claim": "wake-handoff-lets-running-requesters-barge",
+   "ref": "tests/core/wake-handoff.test.js#drawn wake-up delays come from the stream wake:<resource> and are reproducible",
+   "file": "tests/core/wake-handoff.test.js",
+   "line": 132
+  },
+  {
+   "claim": "wake-handoff-lets-running-requesters-barge",
+   "ref": "tests/core/wake-handoff.test.js#generated inputs with wake handoff never spin on wake steps",
+   "file": "tests/core/wake-handoff.test.js",
+   "line": 147
   },
   {
    "claim": "persistence-confined-to-workspace",

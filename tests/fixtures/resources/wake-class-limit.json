@@ -1,0 +1,144 @@
+{
+ "format": "exegra-sim-input",
+ "version": 2,
+ "time": {
+  "unit": "us",
+  "perSecond": 1000000
+ },
+ "events": [
+  {
+   "id": "go"
+  },
+  {
+   "id": "got"
+  },
+  {
+   "id": "worked"
+  }
+ ],
+ "behaviors": [
+  {
+   "id": "worker",
+   "initial": "idle",
+   "states": [
+    "idle"
+   ],
+   "variables": [],
+   "instances": {
+    "count": 4
+   },
+   "transitions": [
+    {
+     "id": "take",
+     "from": "idle",
+     "to": "idle",
+     "on": "go",
+     "guard": null,
+     "faultOnly": false,
+     "effects": [
+      {
+       "acquire": "lock",
+       "then": "got",
+       "class": "a"
+      }
+     ]
+    },
+    {
+     "id": "work",
+     "from": "idle",
+     "to": "idle",
+     "on": "got",
+     "guard": null,
+     "faultOnly": false,
+     "effects": [
+      {
+       "use": "cpu",
+       "demand": {
+        "kind": "fixed",
+        "value": 100
+       },
+       "then": "worked"
+      }
+     ]
+    },
+    {
+     "id": "done",
+     "from": "idle",
+     "to": "idle",
+     "on": "worked",
+     "guard": null,
+     "faultOnly": false,
+     "effects": [
+      {
+       "release": "lock",
+       "class": "a"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "faults": [],
+ "routes": [],
+ "resources": [
+  {
+   "id": "lock",
+   "kind": "pool",
+   "capacity": 2,
+   "discipline": "fifo",
+   "queueBound": null,
+   "overflow": "refuse",
+   "demandFactor": null,
+   "classes": [
+    {
+     "id": "a",
+     "priority": 0,
+     "reserved": 0,
+     "limit": 1,
+     "queueBound": null,
+     "maxWait": null
+    }
+   ],
+   "handoff": {
+    "wake": {
+     "kind": "fixed",
+     "value": 0
+    }
+   }
+  },
+  {
+   "id": "cpu",
+   "kind": "cpu",
+   "capacity": 4,
+   "discipline": "fifo",
+   "queueBound": null,
+   "overflow": "refuse",
+   "demandFactor": null,
+   "classes": []
+  }
+ ],
+ "scenario": {
+  "id": "barge",
+  "steps": [
+   {
+    "at": 0,
+    "event": "go",
+    "target": {
+     "behavior": "worker",
+     "instance": 0
+    }
+   },
+   {
+    "at": 0,
+    "event": "go",
+    "target": {
+     "behavior": "worker",
+     "instance": 1
+    }
+   }
+  ],
+  "faults": [],
+  "stepLimit": 200,
+  "seed": "1"
+ }
+}
