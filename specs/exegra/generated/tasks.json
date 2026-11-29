@@ -11,41 +11,11 @@
       "unevaluated-claim": 42,
       "unknown": 179,
       "validation": 0,
-      "violated-claim": 2
+      "violated-claim": 0
     },
-    "total": 928
+    "total": 926
   },
   "tasks": [
-    {
-      "detail": "Evidence \"extracted:evidence:batched-transaction-equals-per-operation:bee1328c5721\" (recorded result: fail) contradicts the claim. Contradicting evidence: extracted:evidence:batched-transaction-equals-per-operation:bee1328c5721.",
-      "entities": [
-        "batched-transaction-equals-per-operation",
-        "extracted:evidence:batched-transaction-equals-per-operation:bee1328c5721"
-      ],
-      "id": "claim:batched-transaction-equals-per-operation:violated",
-      "severity": "high",
-      "source": {
-        "column": 5,
-        "line": 17911
-      },
-      "title": "Claim \"batched-transaction-equals-per-operation\" is violated",
-      "type": "violated-claim"
-    },
-    {
-      "detail": "Evidence \"extracted:evidence:trace-contract-conformance:7adfce6f2c07\" (recorded result: fail) contradicts the claim. Contradicting evidence: extracted:evidence:trace-contract-conformance:7adfce6f2c07.",
-      "entities": [
-        "trace-contract-conformance",
-        "extracted:evidence:trace-contract-conformance:7adfce6f2c07"
-      ],
-      "id": "claim:trace-contract-conformance:violated",
-      "severity": "high",
-      "source": {
-        "column": 5,
-        "line": 18692
-      },
-      "title": "Claim \"trace-contract-conformance\" is violated",
-      "type": "violated-claim"
-    },
     {
       "detail": "No modules are declared. Planned: WG-4671. Not built yet; its claims stay not evaluated until recorded evidence supports them.",
       "entities": [
