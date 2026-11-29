@@ -59,7 +59,7 @@ test('a computed delay that is not a whole number of at least 0 is an error of t
 
 // {expr, unit} is allowed on any machine; {expr} alone needs a unit; simulate stays implementation-level.
 // @evidence timer-delays-computed-in-simulation
-test('validation: a computed delay needs a unit, and simulate stays on implementation-level machines', () => {
+test('validation: a computed delay needs a unit and simulate stays on implementation-level machines', () => {
   assert.deepEqual(errors(spec({ expr: 'backoff' })).map((e) => e.split(':')[0]), ['effect.after', 'effect.after']);
   assert.deepEqual(errors(spec({ expr: 'backoff', unit: 'weeks' })).map((e) => e.split(':')[0]), ['effect.after', 'effect.after']);
   assert.ok(errors(spec({ expr: 'backoff', simulate: 1000 })).some((e) => e.startsWith('effect.after') && e.includes('implementation-level')));

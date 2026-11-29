@@ -3968,7 +3968,7 @@
   {
    "path": "src/core/proof-export.js",
    "language": "js",
-   "digest": "sha256:4491ac1eb8ada5ce141961555256bab9527ea37d236498e98025705c957e6cc5",
+   "digest": "sha256:1086b23d2c734d9a03fbaa0f554295f341568dbcf78c33066320e27db7921eb7",
    "imports": [
     {
      "spec": "./engine.js",
@@ -5980,7 +5980,7 @@
   {
    "path": "tools/prove.js",
    "language": "js",
-   "digest": "sha256:23633963003d5f079095910b2dc159fa0eb61f43bf2edb652815ddd83eae2cbb",
+   "digest": "sha256:9eb605c65b1859392f3c95a92e135e29ac23dc524472ec5f4b845bf0dbe655c4",
    "imports": [
     {
      "spec": "node:fs",
@@ -7790,7 +7790,7 @@
   },
   {
    "claim": "timer-delays-computed-in-simulation",
-   "ref": "tests/core/computed-delay.test.js#validation: a computed delay needs a unit, and simulate stays on implementation-level machines",
+   "ref": "tests/core/computed-delay.test.js#validation: a computed delay needs a unit and simulate stays on implementation-level machines",
    "file": "tests/core/computed-delay.test.js",
    "line": 61
   },
@@ -11477,6 +11477,12 @@
    "ref": "tests/proofs/conformance-rust.test.js",
    "file": "tests/proofs/conformance-rust.test.js",
    "line": 28
+  },
+  {
+   "claim": "prove-accepts-deep-state-lists",
+   "ref": "tests/proofs/deep-states.test.js#prove checks a scenario whose visited states are deep terms",
+   "file": "tests/proofs/deep-states.test.js",
+   "line": 19
   },
   {
    "claim": "exhaustive-exploration-sound",
