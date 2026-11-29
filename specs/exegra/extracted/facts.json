@@ -3968,7 +3968,7 @@
   {
    "path": "src/core/proof-export.js",
    "language": "js",
-   "digest": "sha256:4491ac1eb8ada5ce141961555256bab9527ea37d236498e98025705c957e6cc5",
+   "digest": "sha256:6cb411545c87ab1cdc9604fb2231280ec1252b77b894cf79e41530fef86c2970",
    "imports": [
     {
      "spec": "./engine.js",
@@ -11477,6 +11477,12 @@
    "ref": "tests/proofs/conformance-rust.test.js",
    "file": "tests/proofs/conformance-rust.test.js",
    "line": 28
+  },
+  {
+   "claim": "prove-accepts-deep-state-lists",
+   "ref": "tests/proofs/deep-states.test.js#prove checks a scenario whose visited states are deep terms",
+   "file": "tests/proofs/deep-states.test.js",
+   "line": 19
   },
   {
    "claim": "exhaustive-exploration-sound",
