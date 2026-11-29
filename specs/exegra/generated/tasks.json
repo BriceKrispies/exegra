@@ -1,9 +1,9 @@
 {
   "format": "exegra-tasks",
-  "semanticHash": "0587453b7f468b",
+  "semanticHash": "034398b55136e9",
   "summary": {
     "byType": {
-      "gap": 664,
+      "gap": 666,
       "inconclusive-claim": 22,
       "not-implemented": 9,
       "traceability": 0,
@@ -13,7 +13,7 @@
       "validation": 0,
       "violated-claim": 1
     },
-    "total": 931
+    "total": 933
   },
   "tasks": [
     {
@@ -868,7 +868,7 @@
       "severity": "medium",
       "source": {
         "column": 5,
-        "line": 23452
+        "line": 23465
       },
       "title": "Claim \"edits-only-via-transactions\" is inconclusive",
       "type": "inconclusive-claim"
@@ -889,7 +889,7 @@
       "severity": "medium",
       "source": {
         "column": 5,
-        "line": 23481
+        "line": 23494
       },
       "title": "Claim \"editing-surfaces-except-import-via-transactions\" is inconclusive",
       "type": "inconclusive-claim"
@@ -908,7 +908,7 @@
       "severity": "medium",
       "source": {
         "column": 5,
-        "line": 23498
+        "line": 23511
       },
       "title": "Claim \"renderer-does-not-own-state\" is inconclusive",
       "type": "inconclusive-claim"
@@ -924,7 +924,7 @@
       "severity": "medium",
       "source": {
         "column": 5,
-        "line": 24606
+        "line": 24619
       },
       "title": "Claim \"agent-interface-uses-transactions\" is inconclusive",
       "type": "inconclusive-claim"
@@ -944,7 +944,7 @@
       "severity": "medium",
       "source": {
         "column": 5,
-        "line": 25244
+        "line": 25257
       },
       "title": "Claim \"module-to-element-map-is-a-function\" is inconclusive",
       "type": "inconclusive-claim"
@@ -960,7 +960,7 @@
       "severity": "medium",
       "source": {
         "column": 5,
-        "line": 25430
+        "line": 25443
       },
       "title": "Claim \"extraction-reconciles-with-declarations\" is inconclusive",
       "type": "inconclusive-claim"
@@ -1599,7 +1599,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23635
+        "line": 23648
       },
       "title": "Claim \"benchmark-scene-interactive\" is not evaluated",
       "type": "unevaluated-claim"
@@ -1615,7 +1615,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23693
+        "line": 23706
       },
       "title": "Claim \"overlays-follow-trace\" is not evaluated",
       "type": "unevaluated-claim"
@@ -1631,7 +1631,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 24656
+        "line": 24669
       },
       "title": "Claim \"generated-infrastructure-matches-model\" is not evaluated",
       "type": "unevaluated-claim"
@@ -1646,7 +1646,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 24673
+        "line": 24686
       },
       "title": "Claim \"claims-monitored-in-production\" is not evaluated",
       "type": "unevaluated-claim"
@@ -10880,13 +10880,41 @@
     {
       "detail": "Specification gap gap.no-evidence.",
       "entities": [
+        "prove-accepts-deep-state-lists"
+      ],
+      "id": "diag:gap.no-evidence:prove-accepts-deep-state-lists",
+      "severity": "low",
+      "source": {
+        "column": 5,
+        "line": 22908
+      },
+      "title": "Claim \"prove-accepts-deep-state-lists\" can only be supported by external evidence, and none is recorded.",
+      "type": "gap"
+    },
+    {
+      "detail": "Specification gap gap.no-fault-model.",
+      "entities": [
+        "prove-accepts-deep-state-lists"
+      ],
+      "id": "diag:gap.no-fault-model:prove-accepts-deep-state-lists",
+      "severity": "low",
+      "source": {
+        "column": 5,
+        "line": 22908
+      },
+      "title": "Claim \"prove-accepts-deep-state-lists\" is evaluated under no fault model, though this specification declares one.",
+      "type": "gap"
+    },
+    {
+      "detail": "Specification gap gap.no-evidence.",
+      "entities": [
         "codegen-consistency-rules"
       ],
       "id": "diag:gap.no-evidence:codegen-consistency-rules",
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 22908
+        "line": 22921
       },
       "title": "Claim \"codegen-consistency-rules\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -10900,7 +10928,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 22908
+        "line": 22921
       },
       "title": "Claim \"codegen-consistency-rules\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -10914,7 +10942,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 22925
+        "line": 22938
       },
       "title": "Claim \"generation-readiness-gated\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -10928,7 +10956,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 22925
+        "line": 22938
       },
       "title": "Claim \"generation-readiness-gated\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -10942,7 +10970,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 22943
+        "line": 22956
       },
       "title": "Claim \"construct-consistency-rules\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -10956,7 +10984,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 22943
+        "line": 22956
       },
       "title": "Claim \"construct-consistency-rules\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -10970,7 +10998,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 22960
+        "line": 22973
       },
       "title": "Claim \"construct-readiness-gated\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -10984,7 +11012,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 22960
+        "line": 22973
       },
       "title": "Claim \"construct-readiness-gated\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -10998,7 +11026,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 22977
+        "line": 22990
       },
       "title": "Claim \"construction-requirement-realised-by-constructs\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -11012,7 +11040,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 22977
+        "line": 22990
       },
       "title": "Claim \"construction-requirement-realised-by-constructs\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -11026,7 +11054,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 22993
+        "line": 23006
       },
       "title": "Claim \"ui-consistency-rules\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -11040,7 +11068,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 22993
+        "line": 23006
       },
       "title": "Claim \"ui-consistency-rules\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -11054,7 +11082,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23010
+        "line": 23023
       },
       "title": "Claim \"ui-readiness-gated\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -11068,7 +11096,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23010
+        "line": 23023
       },
       "title": "Claim \"ui-readiness-gated\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -11082,7 +11110,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23027
+        "line": 23040
       },
       "title": "Claim \"client-machines-held-to-machine-rules\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -11096,7 +11124,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23027
+        "line": 23040
       },
       "title": "Claim \"client-machines-held-to-machine-rules\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -11110,7 +11138,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23044
+        "line": 23057
       },
       "title": "Claim \"ui-journey-steps-checked\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -11124,7 +11152,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23044
+        "line": 23057
       },
       "title": "Claim \"ui-journey-steps-checked\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -11138,7 +11166,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23061
+        "line": 23074
       },
       "title": "Claim \"ui-per-row-actions\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -11152,7 +11180,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23061
+        "line": 23074
       },
       "title": "Claim \"ui-per-row-actions\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -11166,7 +11194,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23078
+        "line": 23091
       },
       "title": "Claim \"ui-client-constructs-third-set\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -11180,7 +11208,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23078
+        "line": 23091
       },
       "title": "Claim \"ui-client-constructs-third-set\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -11194,7 +11222,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23095
+        "line": 23108
       },
       "title": "Claim \"wire-naming-and-json\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -11208,7 +11236,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23095
+        "line": 23108
       },
       "title": "Claim \"wire-naming-and-json\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -11222,7 +11250,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23112
+        "line": 23125
       },
       "title": "Claim \"ui-client-constructs-fourth-set\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -11236,7 +11264,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23112
+        "line": 23125
       },
       "title": "Claim \"ui-client-constructs-fourth-set\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -11250,7 +11278,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23129
+        "line": 23142
       },
       "title": "Claim \"telemetry-logging-rules\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -11264,7 +11292,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23129
+        "line": 23142
       },
       "title": "Claim \"telemetry-logging-rules\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -11278,7 +11306,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23146
+        "line": 23159
       },
       "title": "Claim \"scenario-input-typed\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -11292,7 +11320,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23146
+        "line": 23159
       },
       "title": "Claim \"scenario-input-typed\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -11306,7 +11334,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23163
+        "line": 23176
       },
       "title": "Claim \"union-map-types-rules\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -11320,7 +11348,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23163
+        "line": 23176
       },
       "title": "Claim \"union-map-types-rules\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -11334,7 +11362,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23180
+        "line": 23193
       },
       "title": "Claim \"language-construct-rules\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -11348,7 +11376,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23180
+        "line": 23193
       },
       "title": "Claim \"language-construct-rules\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -11362,7 +11390,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23197
+        "line": 23210
       },
       "title": "Claim \"function-construct-rules\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -11376,7 +11404,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23197
+        "line": 23210
       },
       "title": "Claim \"function-construct-rules\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -11390,7 +11418,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23214
+        "line": 23227
       },
       "title": "Claim \"set-tuple-nested-types-rules\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -11404,7 +11432,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23214
+        "line": 23227
       },
       "title": "Claim \"set-tuple-nested-types-rules\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -11418,7 +11446,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23231
+        "line": 23244
       },
       "title": "Claim \"contract-errors-on-the-wire\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -11432,7 +11460,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23231
+        "line": 23244
       },
       "title": "Claim \"contract-errors-on-the-wire\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -11446,7 +11474,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23248
+        "line": 23261
       },
       "title": "Claim \"tenant-data-fixed-rule\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -11460,7 +11488,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23248
+        "line": 23261
       },
       "title": "Claim \"tenant-data-fixed-rule\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -11474,7 +11502,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23265
+        "line": 23278
       },
       "title": "Claim \"route-ambiguous-rule\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -11488,7 +11516,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23265
+        "line": 23278
       },
       "title": "Claim \"route-ambiguous-rule\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -11502,7 +11530,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23282
+        "line": 23295
       },
       "title": "Claim \"contract-exposure-and-auth\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -11516,7 +11544,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23282
+        "line": 23295
       },
       "title": "Claim \"contract-exposure-and-auth\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -11530,7 +11558,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23299
+        "line": 23312
       },
       "title": "Claim \"derivation-construct-rules\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -11544,7 +11572,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23299
+        "line": 23312
       },
       "title": "Claim \"derivation-construct-rules\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -11558,7 +11586,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23316
+        "line": 23329
       },
       "title": "Claim \"function-language-kernel-fidelity\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -11572,7 +11600,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23316
+        "line": 23329
       },
       "title": "Claim \"function-language-kernel-fidelity\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -11586,7 +11614,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23333
+        "line": 23346
       },
       "title": "Claim \"capability-model-closed\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -11600,7 +11628,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23333
+        "line": 23346
       },
       "title": "Claim \"capability-model-closed\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -11614,7 +11642,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23350
+        "line": 23363
       },
       "title": "Claim \"example-fixture-rules\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -11628,7 +11656,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23350
+        "line": 23363
       },
       "title": "Claim \"example-fixture-rules\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -11642,7 +11670,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23367
+        "line": 23380
       },
       "title": "Claim \"function-branch-coverage\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -11656,7 +11684,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23367
+        "line": 23380
       },
       "title": "Claim \"function-branch-coverage\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -11670,7 +11698,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23384
+        "line": 23397
       },
       "title": "Claim \"format-gaps-rules\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -11684,7 +11712,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23384
+        "line": 23397
       },
       "title": "Claim \"format-gaps-rules\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -11698,7 +11726,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23401
+        "line": 23414
       },
       "title": "Claim \"language-checked-arithmetic\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -11712,7 +11740,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23401
+        "line": 23414
       },
       "title": "Claim \"language-checked-arithmetic\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -11726,7 +11754,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23418
+        "line": 23431
       },
       "title": "Claim \"language-grapheme-emoji\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -11740,7 +11768,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23418
+        "line": 23431
       },
       "title": "Claim \"language-grapheme-emoji\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -11754,7 +11782,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23435
+        "line": 23448
       },
       "title": "Claim \"language-ancestor-of\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -11768,7 +11796,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23435
+        "line": 23448
       },
       "title": "Claim \"language-ancestor-of\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -11782,7 +11810,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23627
+        "line": 23640
       },
       "title": "Claim \"invalid-source-keeps-last-valid-model\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -11796,7 +11824,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23627
+        "line": 23640
       },
       "title": "Claim \"invalid-source-keeps-last-valid-model\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -11810,7 +11838,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23635
+        "line": 23648
       },
       "title": "Claim \"benchmark-scene-interactive\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -11824,7 +11852,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23635
+        "line": 23648
       },
       "title": "Claim \"benchmark-scene-interactive\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -11838,7 +11866,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23643
+        "line": 23656
       },
       "title": "Claim \"sim-flow-matches-trace\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -11852,7 +11880,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23643
+        "line": 23656
       },
       "title": "Claim \"sim-flow-matches-trace\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -11866,7 +11894,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23659
+        "line": 23672
       },
       "title": "Claim \"sim-flow-never-borrows-edges\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -11880,7 +11908,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23659
+        "line": 23672
       },
       "title": "Claim \"sim-flow-never-borrows-edges\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -11894,7 +11922,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23675
+        "line": 23688
       },
       "title": "Claim \"sim-step-shows-message-moving\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -11908,7 +11936,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23675
+        "line": 23688
       },
       "title": "Claim \"sim-step-shows-message-moving\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -11922,7 +11950,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23693
+        "line": 23706
       },
       "title": "Claim \"overlays-follow-trace\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -11936,7 +11964,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23693
+        "line": 23706
       },
       "title": "Claim \"overlays-follow-trace\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -11950,7 +11978,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23710
+        "line": 23723
       },
       "title": "Claim \"ui-touch-usable-on-phone\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -11964,7 +11992,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23710
+        "line": 23723
       },
       "title": "Claim \"ui-touch-usable-on-phone\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -11978,7 +12006,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23729
+        "line": 23742
       },
       "title": "Claim \"ui-expands-to-desktop\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -11992,7 +12020,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 23729
+        "line": 23742
       },
       "title": "Claim \"ui-expands-to-desktop\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -12006,7 +12034,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 24150
+        "line": 24163
       },
       "title": "Claim \"real-runs-replay-through-self-model\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -12020,7 +12048,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 24150
+        "line": 24163
       },
       "title": "Claim \"real-runs-replay-through-self-model\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -12034,7 +12062,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 24297
+        "line": 24310
       },
       "title": "Claim \"camera-restored-per-view\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -12048,7 +12076,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 24344
+        "line": 24357
       },
       "title": "Claim \"changes-panel-pairs-by-revision\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -12062,7 +12090,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 24344
+        "line": 24357
       },
       "title": "Claim \"changes-panel-pairs-by-revision\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -12076,7 +12104,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 24357
+        "line": 24370
       },
       "title": "Claim \"traffic-stream-bounded-and-logical\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -12090,7 +12118,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 24357
+        "line": 24370
       },
       "title": "Claim \"traffic-stream-bounded-and-logical\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -12104,7 +12132,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 24374
+        "line": 24387
       },
       "title": "Claim \"traffic-producers-name-spec-events\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -12118,7 +12146,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 24374
+        "line": 24387
       },
       "title": "Claim \"traffic-producers-name-spec-events\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -12132,7 +12160,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 24395
+        "line": 24408
       },
       "title": "Claim \"reader-links-select-through-session\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -12146,7 +12174,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 24395
+        "line": 24408
       },
       "title": "Claim \"reader-links-select-through-session\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -12160,7 +12188,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 24413
+        "line": 24426
       },
       "title": "Claim \"ui-every-function-on-phone\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -12174,7 +12202,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 24413
+        "line": 24426
       },
       "title": "Claim \"ui-every-function-on-phone\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -12188,7 +12216,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 24436
+        "line": 24449
       },
       "title": "Claim \"browser-reloads-product-files\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -12202,7 +12230,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 24451
+        "line": 24464
       },
       "title": "Claim \"structural-scene-draws-derived-model\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -12216,7 +12244,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 24451
+        "line": 24464
       },
       "title": "Claim \"structural-scene-draws-derived-model\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -12230,7 +12258,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 24463
+        "line": 24476
       },
       "title": "Claim \"flows-classified-on-derived-model\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -12244,7 +12272,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 24463
+        "line": 24476
       },
       "title": "Claim \"flows-classified-on-derived-model\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -12258,7 +12286,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 24475
+        "line": 24488
       },
       "title": "Claim \"navigation-scene-is-derived-model\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -12272,7 +12300,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 24489
+        "line": 24502
       },
       "title": "Claim \"navigation-one-block-changes-alone\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -12286,7 +12314,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 24503
+        "line": 24516
       },
       "title": "Claim \"navigation-facts-are-inspectable\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -12300,7 +12328,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 24516
+        "line": 24529
       },
       "title": "Claim \"navigation-filters-report-removals\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -12314,7 +12342,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 24530
+        "line": 24543
       },
       "title": "Claim \"presentation-holds-no-abstraction\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -12328,7 +12356,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 24546
+        "line": 24559
       },
       "title": "Claim \"layout-auto-reads-multiscale\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -12342,7 +12370,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 24589
+        "line": 24602
       },
       "title": "Claim \"scratch-projects-outside-app-glob\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -12356,7 +12384,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 24589
+        "line": 24602
       },
       "title": "Claim \"scratch-projects-outside-app-glob\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -12370,7 +12398,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 24640
+        "line": 24653
       },
       "title": "Claim \"generation-deterministic\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -12384,7 +12412,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 24640
+        "line": 24653
       },
       "title": "Claim \"generation-deterministic\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -12398,7 +12426,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 24648
+        "line": 24661
       },
       "title": "Claim \"persistence-confined-to-workspace\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -12412,7 +12440,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 24648
+        "line": 24661
       },
       "title": "Claim \"persistence-confined-to-workspace\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -12426,7 +12454,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 24656
+        "line": 24669
       },
       "title": "Claim \"generated-infrastructure-matches-model\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -12440,7 +12468,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 24656
+        "line": 24669
       },
       "title": "Claim \"generated-infrastructure-matches-model\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -12454,7 +12482,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 24673
+        "line": 24686
       },
       "title": "Claim \"claims-monitored-in-production\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -12468,7 +12496,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 24673
+        "line": 24686
       },
       "title": "Claim \"claims-monitored-in-production\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -12482,7 +12510,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 24882
+        "line": 24895
       },
       "title": "Claim \"verify-reuses-fresh-outcomes-only\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -12496,7 +12524,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 24882
+        "line": 24895
       },
       "title": "Claim \"verify-reuses-fresh-outcomes-only\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -12510,7 +12538,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 24898
+        "line": 24911
       },
       "title": "Claim \"verify-skip-records-not-run\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -12524,7 +12552,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 24898
+        "line": 24911
       },
       "title": "Claim \"verify-skip-records-not-run\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -12538,7 +12566,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 24914
+        "line": 24927
       },
       "title": "Claim \"test-evidence-skip-aware\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -12552,7 +12580,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 24914
+        "line": 24927
       },
       "title": "Claim \"test-evidence-skip-aware\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -12566,7 +12594,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 24930
+        "line": 24943
       },
       "title": "Claim \"admit-rejects-downgrades-and-removals\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -12580,7 +12608,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 24930
+        "line": 24943
       },
       "title": "Claim \"admit-rejects-downgrades-and-removals\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -12594,7 +12622,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 24945
+        "line": 24958
       },
       "title": "Claim \"verify-fails-on-regression\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -12608,7 +12636,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 24945
+        "line": 24958
       },
       "title": "Claim \"verify-fails-on-regression\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -12622,7 +12650,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 24961
+        "line": 24974
       },
       "title": "Claim \"journal-failure-reported\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -12636,7 +12664,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 24961
+        "line": 24974
       },
       "title": "Claim \"journal-failure-reported\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -12650,7 +12678,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 24978
+        "line": 24991
       },
       "title": "Claim \"pages-site-published-from-main\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -12664,7 +12692,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 24991
+        "line": 25004
       },
       "title": "Claim \"register-import-holds-every-line\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -12678,7 +12706,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 24991
+        "line": 25004
       },
       "title": "Claim \"register-import-holds-every-line\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -12692,7 +12720,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25007
+        "line": 25020
       },
       "title": "Claim \"register-import-entities-cite-source\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -12706,7 +12734,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25007
+        "line": 25020
       },
       "title": "Claim \"register-import-entities-cite-source\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -12720,7 +12748,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25023
+        "line": 25036
       },
       "title": "Claim \"register-import-drafts-are-marked\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -12734,7 +12762,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25023
+        "line": 25036
       },
       "title": "Claim \"register-import-drafts-are-marked\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -12748,7 +12776,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25039
+        "line": 25052
       },
       "title": "Claim \"register-import-respects-authority\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -12762,7 +12790,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25039
+        "line": 25052
       },
       "title": "Claim \"register-import-respects-authority\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -12776,7 +12804,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25055
+        "line": 25068
       },
       "title": "Claim \"realisation-roots-traced\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -12790,7 +12818,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25055
+        "line": 25068
       },
       "title": "Claim \"realisation-roots-traced\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -12804,7 +12832,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25071
+        "line": 25084
       },
       "title": "Claim \"external-not-run-distinct-from-fail\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -12818,7 +12846,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25071
+        "line": 25084
       },
       "title": "Claim \"external-not-run-distinct-from-fail\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -12832,7 +12860,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25087
+        "line": 25100
       },
       "title": "Claim \"store-export-is-byte-identical\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -12846,7 +12874,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25087
+        "line": 25100
       },
       "title": "Claim \"store-export-is-byte-identical\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -12860,7 +12888,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25102
+        "line": 25115
       },
       "title": "Claim \"store-reimport-gives-same-rows\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -12874,7 +12902,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25102
+        "line": 25115
       },
       "title": "Claim \"store-reimport-gives-same-rows\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -12888,7 +12916,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25117
+        "line": 25130
       },
       "title": "Claim \"store-model-equals-text-model\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -12902,7 +12930,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25117
+        "line": 25130
       },
       "title": "Claim \"store-model-equals-text-model\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -12916,7 +12944,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25132
+        "line": 25145
       },
       "title": "Claim \"store-refuses-what-it-cannot-return\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -12930,7 +12958,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25132
+        "line": 25145
       },
       "title": "Claim \"store-refuses-what-it-cannot-return\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -12944,7 +12972,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25147
+        "line": 25160
       },
       "title": "Claim \"store-export-never-overwrites-stale-specification\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -12958,7 +12986,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25147
+        "line": 25160
       },
       "title": "Claim \"store-export-never-overwrites-stale-specification\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -12972,7 +13000,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25162
+        "line": 25175
       },
       "title": "Claim \"cli-registers-projects-from-scripts\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -12986,7 +13014,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25176
+        "line": 25189
       },
       "title": "Claim \"admit-never-writes-a-rejected-change\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -13000,7 +13028,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25190
+        "line": 25203
       },
       "title": "Claim \"admit-privilege-and-guarantee-changes-need-acknowledgement\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -13014,7 +13042,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25203
+        "line": 25216
       },
       "title": "Claim \"admit-requirement-claims-pend-on-realisation\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -13028,7 +13056,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25217
+        "line": 25230
       },
       "title": "Claim \"admit-flags-weak-new-claims\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -13042,7 +13070,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25231
+        "line": 25244
       },
       "title": "Claim \"specification-manifest-parts\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -13056,7 +13084,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25244
+        "line": 25257
       },
       "title": "Claim \"module-to-element-map-is-a-function\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -13070,7 +13098,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25263
+        "line": 25276
       },
       "title": "Claim \"cli-get-prints-entities-with-references\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -13084,7 +13112,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25263
+        "line": 25276
       },
       "title": "Claim \"cli-get-prints-entities-with-references\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -13098,7 +13126,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25278
+        "line": 25291
       },
       "title": "Claim \"cli-find-filters-entities\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -13112,7 +13140,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25278
+        "line": 25291
       },
       "title": "Claim \"cli-find-filters-entities\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -13126,7 +13154,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25293
+        "line": 25306
       },
       "title": "Claim \"cli-refs-equals-model-refs\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -13140,7 +13168,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25293
+        "line": 25306
       },
       "title": "Claim \"cli-refs-equals-model-refs\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -13154,7 +13182,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25308
+        "line": 25321
       },
       "title": "Claim \"guard-refuses-direct-spec-access\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -13168,7 +13196,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25308
+        "line": 25321
       },
       "title": "Claim \"guard-refuses-direct-spec-access\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -13182,7 +13210,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25323
+        "line": 25336
       },
       "title": "Claim \"guard-leaves-other-calls-alone\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -13196,7 +13224,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25323
+        "line": 25336
       },
       "title": "Claim \"guard-leaves-other-calls-alone\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -13210,7 +13238,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25338
+        "line": 25351
       },
       "title": "Claim \"capability-matrix-generated\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -13224,7 +13252,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25338
+        "line": 25351
       },
       "title": "Claim \"capability-matrix-generated\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -13238,7 +13266,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25352
+        "line": 25365
       },
       "title": "Claim \"verify-reruns-only-impacted-evidence\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -13252,7 +13280,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25352
+        "line": 25365
       },
       "title": "Claim \"verify-reruns-only-impacted-evidence\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -13266,7 +13294,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25368
+        "line": 25381
       },
       "title": "Claim \"admit-takes-change-sets\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -13280,7 +13308,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25368
+        "line": 25381
       },
       "title": "Claim \"admit-takes-change-sets\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -13294,7 +13322,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25384
+        "line": 25397
       },
       "title": "Claim \"admit-refuses-theorem-weakening\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -13308,7 +13336,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25384
+        "line": 25397
       },
       "title": "Claim \"admit-refuses-theorem-weakening\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -13322,7 +13350,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25401
+        "line": 25414
       },
       "title": "Claim \"import-scan-checks-relationships\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -13336,7 +13364,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25401
+        "line": 25414
       },
       "title": "Claim \"import-scan-checks-relationships\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -13350,7 +13378,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25416
+        "line": 25429
       },
       "title": "Claim \"self-specification-split-by-area\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -13364,7 +13392,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25447
+        "line": 25460
       },
       "title": "Claim \"static-extractor-reads-exact-imports\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -13378,7 +13406,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25447
+        "line": 25460
       },
       "title": "Claim \"static-extractor-reads-exact-imports\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -13392,7 +13420,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25461
+        "line": 25474
       },
       "title": "Claim \"levels-zero-and-one-state-purposes\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -13406,7 +13434,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25507
+        "line": 25520
       },
       "title": "Claim \"product-installation-checks-composition\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -13420,7 +13448,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25507
+        "line": 25520
       },
       "title": "Claim \"product-installation-checks-composition\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -13434,7 +13462,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25520
+        "line": 25533
       },
       "title": "Claim \"verify-batches-test-runs\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -13448,7 +13476,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25520
+        "line": 25533
       },
       "title": "Claim \"verify-batches-test-runs\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -13462,7 +13490,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25535
+        "line": 25548
       },
       "title": "Claim \"verify-reuses-unchanged-passes\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -13476,7 +13504,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25535
+        "line": 25548
       },
       "title": "Claim \"verify-reuses-unchanged-passes\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -13490,7 +13518,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25550
+        "line": 25563
       },
       "title": "Claim \"evidence-ref-names-a-test\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -13504,7 +13532,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25550
+        "line": 25563
       },
       "title": "Claim \"evidence-ref-names-a-test\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -13518,7 +13546,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25565
+        "line": 25578
       },
       "title": "Claim \"persistence-abstraction-refined\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -13532,7 +13560,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25599
+        "line": 25612
       },
       "title": "Claim \"persistence-abstraction-refined-finest\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -13546,7 +13574,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25633
+        "line": 25646
       },
       "title": "Claim \"write-endpoint-abstraction-refined\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -13560,7 +13588,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25677
+        "line": 25690
       },
       "title": "Claim \"save-order-transfers-to-persistence-members\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -13574,7 +13602,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25692
+        "line": 25705
       },
       "title": "Claim \"save-liveness-not-transferred\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -13588,7 +13616,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25708
+        "line": 25721
       },
       "title": "Claim \"write-endpoint-refined-in-recorded-write\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -13602,7 +13630,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25739
+        "line": 25752
       },
       "title": "Claim \"test-evidence-derived-from-markers\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -13616,7 +13644,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25739
+        "line": 25752
       },
       "title": "Claim \"test-evidence-derived-from-markers\" is evaluated under no fault model, though this specification declares one.",
       "type": "gap"
@@ -13630,7 +13658,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25757
+        "line": 25770
       },
       "title": "Claim \"cli-runs-metrics-scenarios\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
@@ -13644,7 +13672,7 @@
       "severity": "low",
       "source": {
         "column": 5,
-        "line": 25770
+        "line": 25783
       },
       "title": "Claim \"inserted-items-keep-array-layout\" can only be supported by external evidence, and none is recorded.",
       "type": "gap"
