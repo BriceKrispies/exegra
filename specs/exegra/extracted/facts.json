@@ -7790,7 +7790,7 @@
   },
   {
    "claim": "timer-delays-computed-in-simulation",
-   "ref": "tests/core/computed-delay.test.js#validation: a computed delay needs a unit, and simulate stays on implementation-level machines",
+   "ref": "tests/core/computed-delay.test.js#validation: a computed delay needs a unit and simulate stays on implementation-level machines",
    "file": "tests/core/computed-delay.test.js",
    "line": 61
   },
