@@ -989,6 +989,36 @@
       "evaluate": {
         "method": "external-evidence"
       }
+    },
+    {
+      "id": "timer-delays-computed-in-simulation",
+      "kind": "invariant",
+      "statement": "A timer effect's delay may be computed: after {expr, unit} is an expression of a whole number of units (ns, us, ms, s, min or h) over the machine's variables, instance, time and the event's payload, which the simulator evaluates when the timer is set, on any machine; the engine input carries it as {expr, scale} with scale the base units in one unit, a value that is not a whole number of at least 0 ends the step with an error naming the timer, and validation refuses a computed delay with neither a unit nor a simulate, an unknown unit, and an expression that is not a number. {expr, simulate} keeps its meaning (an implementation-level machine's delay read at run time, simulated by simulate). A computed delay is outside the behaviour calculus and runs on the legacy interpreter, where the Lean and Rust engines agree on generated inputs.",
+      "subjects": [
+        "simulation-engine",
+        "formal-semantics",
+        "validator"
+      ],
+      "assumptions": [],
+      "rationale": "Retries with a growing backoff could be written only as a fixed or drawn delay, or as an implementation-level delay that the simulator replaced by a constant; modelling another project's retry loop needed the delay to follow the attempt count.",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "strings-join-numbers",
+      "kind": "invariant",
+      "statement": "In a behaviour expression, + joins a string with a string or a number, the number written as JavaScript writes it (so 'c' + instance + '#' + attempts names an attempt), in the Lean semantics, the Rust engine and the JavaScript evaluator alike; the behaviour calculus types such a join as a string (BOp.ty?), and a well-typed join is never a sort error (BOp.apply_concat_ne_sort), so it stays in the calculus. instance is in scope in every behaviour expression.",
+      "subjects": [
+        "simulation-engine",
+        "formal-semantics",
+        "validator"
+      ],
+      "assumptions": [],
+      "rationale": "The documentation's own example of a request id, instance + '#' + attempts, was refused: + needed two numbers or two strings, and the validator did not know instance.",
+      "evaluate": {
+        "method": "external-evidence"
+      }
     }
   ]
 }

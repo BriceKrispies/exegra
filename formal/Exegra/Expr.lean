@@ -338,8 +338,11 @@ def eval (resolve : List String → Value) (tys : TyEnv) : Ast → Except String
       if op == .eq then return .bool (av.eqv bv)
       if op == .ne then return .bool !(av.eqv bv)
       if op == .add then
+        -- A string joined with a string or a number: the number as JavaScript writes it.
         match av, bv with
         | .str x, .str y => return .str (x ++ y)
+        | .str x, .num y => return .str (x ++ Num.jsNumberToString y)
+        | .num x, .str y => return .str (Num.jsNumberToString x ++ y)
         | _, _ => pure ()
       -- ORDER: the left operand's type is checked before the right one's.
       requireType av "number" op.name

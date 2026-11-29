@@ -499,11 +499,21 @@ pub fn eval_expr_mode(
                 _ => {}
             }
             if op == BinOp::Add {
-                if let (Value::String(x), Value::String(y)) = (&av, &bv) {
-                    let mut s = String::with_capacity(x.len() + y.len());
-                    s.push_str(x);
-                    s.push_str(y);
-                    return Ok(Value::String(s));
+                // A string joined with a string or a number: the number as JavaScript writes it.
+                match (&av, &bv) {
+                    (Value::String(x), Value::String(y)) => {
+                        let mut s = String::with_capacity(x.len() + y.len());
+                        s.push_str(x);
+                        s.push_str(y);
+                        return Ok(Value::String(s));
+                    }
+                    (Value::String(x), Value::Number(y)) => {
+                        return Ok(Value::String(format!("{}{}", x, crate::value::js_number_to_string(*y))));
+                    }
+                    (Value::Number(x), Value::String(y)) => {
+                        return Ok(Value::String(format!("{}{}", crate::value::js_number_to_string(*x), y)));
+                    }
+                    _ => {}
                 }
             }
             require_type(&av, "number", name)?;
