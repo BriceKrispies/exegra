@@ -11,26 +11,11 @@
       "unevaluated-claim": 42,
       "unknown": 179,
       "validation": 0,
-      "violated-claim": 1
+      "violated-claim": 0
     },
-    "total": 943
+    "total": 942
   },
   "tasks": [
-    {
-      "detail": "Evidence \"extracted:evidence:pause-instance-defers-delivery:9c6d482555ec\" (recorded result: fail) contradicts the claim. Contradicting evidence: extracted:evidence:pause-instance-defers-delivery:9c6d482555ec.",
-      "entities": [
-        "pause-instance-defers-delivery",
-        "extracted:evidence:pause-instance-defers-delivery:9c6d482555ec"
-      ],
-      "id": "claim:pause-instance-defers-delivery:violated",
-      "severity": "high",
-      "source": {
-        "column": 5,
-        "line": 20409
-      },
-      "title": "Claim \"pause-instance-defers-delivery\" is violated",
-      "type": "violated-claim"
-    },
     {
       "detail": "No modules are declared. Planned: WG-4671. Not built yet; its claims stay not evaluated until recorded evidence supports them.",
       "entities": [
