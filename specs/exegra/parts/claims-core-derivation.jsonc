@@ -1261,6 +1261,22 @@
       "evaluate": {
         "method": "external-evidence"
       }
+    },
+    {
+      "id": "product-dependencies-checked",
+      "kind": "invariant",
+      "statement": "A product header may declare dependsOn, a list of {product, versions: {min, below?}}. A reference from one product file into another (a typed reference, a name in a typed section, a capability) is accepted exactly when the referring product declares a dependency on the other product, and refused with layer.cross-product-reference otherwise. A dependency on a product no product file declares is refused with layer.dependency-absent, one whose installed version is outside its range (or states none while a range is given) with layer.dependency-incompatible, and a cycle of dependencies, a product's dependency on itself included, with layer.dependency-cycle, naming the cycle once. Each product file with a header is an entity of kind product (name, version, dependsOn, references, file), and the integrity rules and relations of the platform are evaluated over the layered model that holds them, so acyclicity can be stated as a derived relation and a platform that refuses every cross-product reference can state that as a rule over references.",
+      "rationale": "EX-9 (Strata ST-120): Strata's spec states both that every cross-product reference is refused (int-3283) and that one is allowed through a declared dependency (int-2912, d-8450). The layer rule takes the permissive form and the product entities let either policy be written as data. Evidence is tests/core/product-dependencies.test.js.",
+      "subjects": [
+        "spec-layers"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "evaluate": {
+        "method": "external-evidence"
+      }
     }
   ]
 }
