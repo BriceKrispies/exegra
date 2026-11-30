@@ -25,7 +25,9 @@
 //                   absent from the recording;
 //   missing         a prediction was not matched within `bound` recorded events (or by the end of a
 //                   closed stream);
-//   error           an expression of the model failed on the recorded payload.
+//   error           an expression of the model failed on the recorded payload;
+//   state           the recording states the state a behavior is in after the event (an outside trace's `states`),
+//                   and the model is in another.
 // Calibration: a variable declared `environment: true`, whose initial value stands for the environment at
 // the start of the stream (a hash of a file on disk, a stored preference), and that no transition has
 // written yet takes the recorded value the first time a prediction that reads it is compared. That is
@@ -45,8 +47,8 @@ export const REPLAY_SCENARIO = 'live-session';
 export const DEFAULT_BOUND = 200;
 
 /**
- * @typedef {{seq:number, id:string, payload?:Record<string, any>, inferred?:boolean}} RecordedEvent
- * @typedef {{kind:'unknown-event'|'unpredicted'|'not-allowed'|'payload'|'missing'|'error', stepIndex:number, seq:number, event:string, explanation:string, behavior?:string, transition?:string, field?:string}} Divergence
+ * @typedef {{seq:number, id:string, payload?:Record<string, any>, inferred?:boolean, states?:Record<string, string>}} RecordedEvent
+ * @typedef {{kind:'unknown-event'|'unpredicted'|'not-allowed'|'payload'|'missing'|'error'|'state', stepIndex:number, seq:number, event:string, explanation:string, behavior?:string, transition?:string, field?:string}} Divergence
  * @typedef {{seq:number, time:number, event:string, payload:Record<string, any>, source:{kind:'transition', transition:string, behavior:string}, stepIndex:number, bindings:Record<string, string[]>, literals:string[]}} Prediction
  */
 
@@ -297,6 +299,11 @@ export function createReplay(model, opts = {}) {
         const states = [...consumers.get(ev.id)].map((bid) => `${bid} in ${machines[bid].state}`).join(', ');
         here.push(diverge({ kind: 'not-allowed', stepIndex: index, seq: ev.seq, event: ev.id, explanation: `${ev.id} happened, but the self-model does not allow it at this point: ${states} accepts it in no transition.` }));
       }
+      for (const [bid, want] of Object.entries(ev.states ?? {})) {
+        const got = machines[bid]?.state;
+        if (got === want) continue;
+        here.push(diverge({ kind: 'state', stepIndex: index, seq: ev.seq, event: ev.id, behavior: bid, explanation: got === undefined ? `The recording puts ${bid} in ${want} after ${ev.id}, but ${bid} is not a behavior of the replay.` : `After ${ev.id} the recording puts ${bid} in ${want}, but the model is in ${got}.` }));
+      }
       expire(index);
       return record(index, ev, payload, source, fired, ignored, winners, here, calibrated);
     } catch (e) {
@@ -389,4 +396,30 @@ export function replayChecks(model, divergences, stepCount) {
     return [{ claimId, holds: true, automatic: true, check: 'replay', explanation: `${stepCount} recorded event${stepCount === 1 ? '' : 's'} replayed through the self-model without a divergence.` }];
   }
   return divergences.map((d) => ({ claimId, holds: false, automatic: true, check: 'replay', divergence: d.kind, stepIndex: d.stepIndex, explanation: `${d.kind}: ${d.explanation}` }));
+}
+
+/**
+ * Replay a trace recorded outside Exegra (src/core/recorded-trace.js rows) through the behaviors of a scenario, or
+ * of a list of behaviors: each row is delivered at its recorded time, and the stream is closed at the end unless
+ * `open`. The first divergence is the one at the earliest recorded event (detection order on a tie); for a missing
+ * output that is the event whose transition predicted it.
+ * @param {Model} model @param {{scenario?: string, behaviors?: string[]}} target
+ * @param {{index: number, time: number, event: string, payload: Record<string, any>, states?: Record<string, string>}[]} rows
+ * @param {{bound?: number, open?: boolean}} [opts]
+ */
+export function replayRecordedTrace(model, target, rows, opts = {}) {
+  let m = model;
+  let scenarioId = target.scenario;
+  if (!scenarioId) {
+    scenarioId = 'replay:recorded';
+    const entities = new Map(model.entities);
+    entities.set(scenarioId, /** @type {any} */ ({ id: scenarioId, kind: 'scenario', owner: null, data: { name: scenarioId, behaviors: target.behaviors ?? [] } }));
+    m = { ...model, entities };
+  }
+  const events = rows.map((r) => ({ seq: r.time, id: r.event, payload: r.payload, ...(r.states ? { states: r.states } : {}) }));
+  const out = replayStream(m, events, { scenarioId, bound: opts.bound, closed: !opts.open });
+  /** @type {Divergence|null} */
+  let first = null;
+  for (const d of out.divergences) if (!first || d.stepIndex < first.stepIndex) first = d;
+  return { ...out, first, events: events.length };
 }

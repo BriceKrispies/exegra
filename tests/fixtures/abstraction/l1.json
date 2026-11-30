@@ -8,7 +8,7 @@
    "kind": "subsystem",
    "implicit": false,
    "knowledge": "transparent",
-   "elements": 10
+   "elements": 11
   },
   {
    "id": "ai-coding-agent",
@@ -113,7 +113,7 @@
    "kind": "subsystem",
    "implicit": false,
    "knowledge": "transparent",
-   "elements": 204
+   "elements": 206
   },
   {
    "id": "sqlite-engine",
@@ -421,6 +421,8 @@
     "extracted:imports:cli/commands.js=>src/core/project.js",
     "extracted:imports:cli/commands.js=>src/core/query.js",
     "extracted:imports:cli/commands.js=>src/core/readiness.js",
+    "extracted:imports:cli/commands.js=>src/core/recorded-trace.js",
+    "extracted:imports:cli/commands.js=>src/core/replay.js",
     "extracted:imports:cli/commands.js=>src/core/stable-json.js",
     "extracted:imports:cli/commands.js=>tools/prove-integrity.js",
     "extracted:imports:cli/commands.js=>tools/prove.js",
@@ -429,15 +431,15 @@
     "extracted:imports:cli/composition-commands.js=>src/core/engine.js"
    ],
    "summary": {
-    "count": 44,
+    "count": 46,
     "kinds": {
-     "imports": 44
+     "imports": 46
     },
     "contracts": [],
     "carries": [],
     "delivery": [],
     "provenance": {
-     "extracted": 44
+     "extracted": 46
     },
     "ports": []
    },
@@ -481,6 +483,8 @@
      "extracted:imports:cli/commands.js=>src/core/project.js",
      "extracted:imports:cli/commands.js=>src/core/query.js",
      "extracted:imports:cli/commands.js=>src/core/readiness.js",
+     "extracted:imports:cli/commands.js=>src/core/recorded-trace.js",
+     "extracted:imports:cli/commands.js=>src/core/replay.js",
      "extracted:imports:cli/commands.js=>src/core/stable-json.js",
      "extracted:imports:cli/commands.js=>tools/prove-integrity.js",
      "extracted:imports:cli/commands.js=>tools/prove.js",
@@ -516,6 +520,7 @@
     "agent-cli-calls-machine-coverage",
     "agent-cli-calls-proof-export",
     "agent-cli-calls-queries",
+    "agent-cli-calls-recorded-traces",
     "agent-cli-calls-simulation-contract",
     "agent-cli-calls-simulation-engine",
     "agent-cli-calls-spec-layers",
@@ -525,9 +530,9 @@
     "agent-cli-invokes-semantic-abstraction"
    ],
    "summary": {
-    "count": 19,
+    "count": 20,
     "kinds": {
-     "invokes": 19
+     "invokes": 20
     },
     "contracts": [
      "evaluate-claims",
@@ -536,7 +541,7 @@
     "carries": [],
     "delivery": [],
     "provenance": {
-     "declared": 19
+     "declared": 20
     },
     "ports": []
    },
@@ -554,6 +559,7 @@
      "agent-cli-calls-machine-coverage",
      "agent-cli-calls-proof-export",
      "agent-cli-calls-queries",
+     "agent-cli-calls-recorded-traces",
      "agent-cli-calls-simulation-contract",
      "agent-cli-calls-simulation-engine",
      "agent-cli-calls-spec-layers",
@@ -3724,6 +3730,7 @@
    "extracted:imports:cli/commands.js=>cli/admit.js",
    "extracted:imports:cli/commands.js=>cli/composition-commands.js",
    "extracted:imports:cli/commands.js=>cli/locations.js",
+   "extracted:imports:cli/commands.js=>cli/mutate.js",
    "extracted:imports:cli/commands.js=>cli/read-commands.js",
    "extracted:imports:cli/exegra.js=>cli/commands.js",
    "extracted:imports:cli/read-commands.js=>cli/locations.js"
@@ -3851,7 +3858,9 @@
    "claim-evaluator-calls-metric-claims",
    "claim-evaluator-calls-proof-export",
    "claim-evaluator-calls-queries",
+   "claim-evaluator-calls-recorded-traces",
    "claim-evaluator-calls-refinement-checker",
+   "claim-evaluator-calls-self-model-replay",
    "claim-evaluator-calls-simulation-contract",
    "claim-evaluator-calls-simulation-engine",
    "claim-evaluator-calls-verdict-boundary",
@@ -4053,8 +4062,10 @@
    "extracted:imports:src/core/claims.js=>src/core/own.js",
    "extracted:imports:src/core/claims.js=>src/core/pool-rules.js",
    "extracted:imports:src/core/claims.js=>src/core/query.js",
+   "extracted:imports:src/core/claims.js=>src/core/recorded-trace.js",
    "extracted:imports:src/core/claims.js=>src/core/refinement-explore.js",
    "extracted:imports:src/core/claims.js=>src/core/refinement.js",
+   "extracted:imports:src/core/claims.js=>src/core/replay.js",
    "extracted:imports:src/core/claims.js=>src/core/time-units.js",
    "extracted:imports:src/core/claims.js=>src/core/verdict.js",
    "extracted:imports:src/core/codegen-model.js=>src/core/builtin-types.js",
@@ -4090,6 +4101,7 @@
    "extracted:imports:src/core/derivation.js=>src/core/function.js",
    "extracted:imports:src/core/edit-history.js=>src/core/engine.js",
    "extracted:imports:src/core/engine.js=>src/core/lean.js",
+   "extracted:imports:src/core/engine.js=>src/core/recorded-trace.js",
    "extracted:imports:src/core/extraction.js=>src/core/abstraction.js",
    "extracted:imports:src/core/extraction.js=>src/core/claim-methods.js",
    "extracted:imports:src/core/extraction.js=>src/core/evidence-ref.js",
@@ -4176,6 +4188,8 @@
    "extracted:imports:src/core/readiness.js=>src/core/readiness-machines.js",
    "extracted:imports:src/core/readiness.js=>src/core/telemetry.js",
    "extracted:imports:src/core/readiness.js=>src/core/ui.js",
+   "extracted:imports:src/core/recorded-trace.js=>src/core/sha256.js",
+   "extracted:imports:src/core/recorded-trace.js=>src/core/time-units.js",
    "extracted:imports:src/core/refinement-explore.js=>src/core/engine.js",
    "extracted:imports:src/core/refinement-explore.js=>src/core/refinement.js",
    "extracted:imports:src/core/refinement-explore.js=>src/core/replay.js",
@@ -4268,6 +4282,8 @@
    "proof-export-calls-expression-language",
    "proof-export-calls-formal-semantics",
    "proof-export-calls-simulation-contract",
+   "recorded-traces-calls-simulation-contract",
+   "recorded-traces-calls-stable-serialization",
    "refinement-checker-calls-simulation-engine",
    "self-model-replay-calls-expression-language",
    "self-model-replay-calls-simulation-contract",
@@ -4281,6 +4297,7 @@
    "simulation-contract-calls-workload-model",
    "simulation-engine-calls-lean-call-boundary",
    "simulation-engine-calls-performance-metrics",
+   "simulation-engine-calls-recorded-traces",
    "simulation-engine-calls-resource-model",
    "simulation-engine-calls-simulation-aspect-registry",
    "simulation-engine-calls-simulation-contract",
@@ -4406,6 +4423,7 @@
     "agent-cli-calls-playwright-runner",
     "agent-cli-calls-proof-export",
     "agent-cli-calls-queries",
+    "agent-cli-calls-recorded-traces",
     "agent-cli-calls-simulation-contract",
     "agent-cli-calls-simulation-engine",
     "agent-cli-calls-spec-layers",
@@ -4461,6 +4479,8 @@
     "extracted:imports:cli/commands.js=>src/core/project.js",
     "extracted:imports:cli/commands.js=>src/core/query.js",
     "extracted:imports:cli/commands.js=>src/core/readiness.js",
+    "extracted:imports:cli/commands.js=>src/core/recorded-trace.js",
+    "extracted:imports:cli/commands.js=>src/core/replay.js",
     "extracted:imports:cli/commands.js=>src/core/stable-json.js",
     "extracted:imports:cli/commands.js=>tools/cargo-outcomes.js",
     "extracted:imports:cli/commands.js=>tools/extract.js",
@@ -4826,6 +4846,7 @@
     "agent-cli-calls-machine-coverage",
     "agent-cli-calls-proof-export",
     "agent-cli-calls-queries",
+    "agent-cli-calls-recorded-traces",
     "agent-cli-calls-simulation-contract",
     "agent-cli-calls-simulation-engine",
     "agent-cli-calls-spec-layers",
@@ -4880,6 +4901,8 @@
     "extracted:imports:cli/commands.js=>src/core/project.js",
     "extracted:imports:cli/commands.js=>src/core/query.js",
     "extracted:imports:cli/commands.js=>src/core/readiness.js",
+    "extracted:imports:cli/commands.js=>src/core/recorded-trace.js",
+    "extracted:imports:cli/commands.js=>src/core/replay.js",
     "extracted:imports:cli/commands.js=>src/core/stable-json.js",
     "extracted:imports:cli/commands.js=>tools/prove-integrity.js",
     "extracted:imports:cli/commands.js=>tools/prove.js",
@@ -5317,6 +5340,8 @@
       "extracted:imports:cli/commands.js=>src/core/project.js",
       "extracted:imports:cli/commands.js=>src/core/query.js",
       "extracted:imports:cli/commands.js=>src/core/readiness.js",
+      "extracted:imports:cli/commands.js=>src/core/recorded-trace.js",
+      "extracted:imports:cli/commands.js=>src/core/replay.js",
       "extracted:imports:cli/commands.js=>src/core/stable-json.js",
       "extracted:imports:cli/commands.js=>tools/cargo-outcomes.js",
       "extracted:imports:cli/commands.js=>tools/extract.js",
@@ -5362,6 +5387,7 @@
       "agent-cli-calls-playwright-runner",
       "agent-cli-calls-proof-export",
       "agent-cli-calls-queries",
+      "agent-cli-calls-recorded-traces",
       "agent-cli-calls-simulation-contract",
       "agent-cli-calls-spec-layers",
       "agent-cli-calls-spec-store",
@@ -6473,6 +6499,8 @@
       "extracted:imports:cli/commands.js=>src/core/project.js",
       "extracted:imports:cli/commands.js=>src/core/query.js",
       "extracted:imports:cli/commands.js=>src/core/readiness.js",
+      "extracted:imports:cli/commands.js=>src/core/recorded-trace.js",
+      "extracted:imports:cli/commands.js=>src/core/replay.js",
       "extracted:imports:cli/commands.js=>src/core/stable-json.js",
       "extracted:imports:cli/commands.js=>tools/prove-integrity.js",
       "extracted:imports:cli/commands.js=>tools/prove.js",
@@ -6583,6 +6611,7 @@
       "agent-cli-calls-machine-coverage",
       "agent-cli-calls-proof-export",
       "agent-cli-calls-queries",
+      "agent-cli-calls-recorded-traces",
       "agent-cli-calls-simulation-contract",
       "agent-cli-calls-spec-layers",
       "agent-cli-calls-stable-serialization",

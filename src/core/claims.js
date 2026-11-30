@@ -31,6 +31,8 @@ import { exploreRefinement } from './refinement-explore.js';
 import { scenarioMachineIds } from './pool-rules.js';
 import { lowerJourney, checkJourneyTrace, journeyScenarioId, withScenario } from './journey.js';
 import { evaluateDataCases, DATA_CASES } from './data-cases.js';
+import { loadRecordedTrace, mapTraceRows, mutateTrace } from './recorded-trace.js';
+import { replayRecordedTrace } from './replay.js';
 import {
   checkAbstraction, describeCounterexample, abstractionOf, environmentReport, orderIndependence,
   transferClaim, alternativeMachines, eventInterfaces, crossReads, interfaceReport,
@@ -125,6 +127,7 @@ const COMPOSITION_METHODS = ['refines-composition', 'environment-assumed', 'orde
 const COMPOSITION_RUN_METHODS = ['refines-composition', 'environment-assumed', 'order-independent', 'transfers'];
 const LEAN = 'lean.kernel';
 const JOURNEY = 'exegra.journey/0.1';
+const REPLAY = 'exegra.replay/0.1';
 const TRACE_METHODS = ['state-invariant', 'precedes', 'eventually', 'never'];
 
 // ---------------------------------------------------------------------------
@@ -385,12 +388,13 @@ function prepare(ctx, claim) {
     try {
       r = method === 'data-cases' ? evaluateDataCases(model, ev)
         : method === 'journey' ? evaluateJourneyClaim(model, claim, ev)
+        : method === 'replays' ? evaluateReplaysClaim(model, ev)
         : method === 'refines' ? evaluateRefines(model, ev)
         : COMPOSITION_METHODS.includes(method) ? { ...evaluateComposition(model, claim, ev), evaluator: COMPOSITION }
         : TRACE_METHODS.includes(method) ? evaluateTraceClaim(model, claim, ev) : { ...evaluateStructural(model, ev), evaluator: STRUCTURAL };
-      if (!TRACE_METHODS.includes(method) && method !== 'refines' && !COMPOSITION_METHODS.includes(method) && method !== 'journey' && method !== 'data-cases') { const basis = claimBasis(model, ev); if (basis) r.basis = basis; }
+      if (!TRACE_METHODS.includes(method) && method !== 'refines' && !COMPOSITION_METHODS.includes(method) && method !== 'journey' && method !== 'data-cases' && method !== 'replays') { const basis = claimBasis(model, ev); if (basis) r.basis = basis; }
     } catch (e) {
-      r = { outcome: 'undecided', evaluator: method === 'data-cases' ? DATA_CASES : method === 'journey' ? JOURNEY : method === 'refines' ? REFINEMENT : COMPOSITION_METHODS.includes(method) ? COMPOSITION : TRACE_METHODS.includes(method) ? TRACE : STRUCTURAL, scope: `Method "${method}" could not be completed.`, explanation: `The evaluator failed: ${/** @type {Error} */ (e).message}`, selected: [] };
+      r = { outcome: 'undecided', evaluator: method === 'data-cases' ? DATA_CASES : method === 'journey' ? JOURNEY : method === 'replays' ? REPLAY : method === 'refines' ? REFINEMENT : COMPOSITION_METHODS.includes(method) ? COMPOSITION : TRACE_METHODS.includes(method) ? TRACE : STRUCTURAL, scope: `Method "${method}" could not be completed.`, explanation: `The evaluator failed: ${/** @type {Error} */ (e).message}`, selected: [] };
     }
   }
 
@@ -410,7 +414,7 @@ function prepare(ctx, claim) {
 
   if (family === 'model') {
     if (r.outcome === 'pass' || r.outcome === 'fail' || r.outcome === 'undecided') {
-      add(checkFact(claim.id, method === 'refines' || method === 'journey' || COMPOSITION_RUN_METHODS.includes(/** @type {string} */ (method)) || TRACE_METHODS.includes(/** @type {string} */ (method)) ? 'traceCheck' : 'modelCheck', r.outcome, hash), { role: 'check', id: claim.id });
+      add(checkFact(claim.id, method === 'refines' || method === 'journey' || method === 'replays' || COMPOSITION_RUN_METHODS.includes(/** @type {string} */ (method)) || TRACE_METHODS.includes(/** @type {string} */ (method)) ? 'traceCheck' : 'modelCheck', r.outcome, hash), { role: 'check', id: claim.id });
     }
     // A state invariant may name the Lean theorem that proves it for the scenario's calculus system (a module
     // `exegra prove --module` writes): the recorded check of that theorem is a fact about the model.
@@ -2191,6 +2195,64 @@ function evaluateJourneyClaim(model, claim, ev) {
   const weak = negs.filter((n) => !n.violated);
   if (weak.length) return { ...base, outcome: 'undecided', negatives: negs, explanation: `${held}, but ${weak.map((n) => `the negative with ${n.faults.join(', ')} did not violate it (${n.explanation})`).join('; and ')}.` };
   return { ...base, outcome: 'pass', negatives: negs, explanation: `${held}. Each of its ${plural(negs.length, 'negative', 'negatives')} violated it: ${negs.map((n) => `with ${n.faults.join(', ')}, ${n.explanation}`).join('; ')}.` };
+}
+
+/**
+ * A replays claim: a trace recorded outside Exegra, named by its digest, replayed through the behaviours
+ * (src/core/replay.js). Verified only when it replays without a divergence and each negative, the recording changed
+ * on purpose, diverges. A file that is missing or not the one the digest names decides nothing.
+ * @param {Model} model @param {any} ev
+ */
+function evaluateReplaysClaim(model, ev) {
+  const target = typeof ev.scenario === 'string' ? { scenario: ev.scenario } : { behaviors: (Array.isArray(ev.behaviors) ? ev.behaviors : [ev.behaviors]).filter((/** @type {any} */ b) => typeof b === 'string') };
+  const over = target.scenario ? `scenario "${target.scenario}"` : list((target.behaviors ?? []).map((b) => `"${b}"`));
+  const file = typeof ev.trace?.file === 'string' ? ev.trace.file : '?';
+  const selected = unique([...(target.scenario ? [target.scenario] : []), ...(target.behaviors ?? [])]);
+  const scope = `Replayed the recorded trace ${file} through ${over}, one recorded event at a time. This checks that recording, not all executions.`;
+  const base = { evaluator: REPLAY, scope, selected };
+  const loaded = loadRecordedTrace(ev.trace);
+  if (!loaded.ok) return { ...base, outcome: 'undecided', explanation: loaded.explanation };
+  const mapped = mapTraceRows(loaded.rows, ev.eventMap);
+  if (mapped.problems.length) return { ...base, outcome: 'undecided', explanation: `The event map is malformed: ${mapped.problems.join('; ')}.` };
+  if (!mapped.rows.length) return { ...base, outcome: 'undecided', explanation: `No event of the recorded trace ${file} is mapped, so nothing was replayed.` };
+  const opts = { bound: Number.isInteger(ev.bound) && ev.bound > 0 ? ev.bound : undefined, open: ev.open === true };
+  const why = (/** @type {any} */ d, rows = mapped.rows) => {
+    const row = rows[d.stepIndex];
+    return `recorded event ${d.stepIndex} (${row ? `${row.event} at ${row.time}` : d.event}): ${d.kind}: ${String(d.explanation).replace(/\.$/, '')}`;
+  };
+  /** @type {any} */
+  let main;
+  try { main = replayRecordedTrace(model, target, mapped.rows, opts); } catch (e) { return { ...base, outcome: 'undecided', explanation: `The recorded trace could not be replayed: ${/** @type {Error} */ (e).message}` }; }
+  const skipped = mapped.skipped ? ` ${plural(mapped.skipped, 'recorded row was', 'recorded rows were')} not mapped and not replayed.` : '';
+  if (main.first) {
+    const d = main.first;
+    /** @type {Counterexample} */
+    const counter = { summary: `The recorded trace ${file} diverges at ${why(d)}`, entities: unique([d.event, ...(d.behavior ? [d.behavior] : []), ...(d.transition ? [d.transition] : [])]), stepIndex: d.stepIndex, reason: d.kind };
+    if (target.scenario) counter.scenario = target.scenario;
+    const more = main.divergences.length > 1 ? ` ${plural(main.divergences.length - 1, 'further divergence follows', 'further divergences follow')}.` : '';
+    return { ...base, outcome: 'fail', counterexample: counter, explanation: `${counter.summary}.${more}${skipped}` };
+  }
+  /** @type {NegativeRun[]} */
+  const negs = [];
+  for (const n of Array.isArray(ev.negatives) ? ev.negatives : []) {
+    const mt = mutateTrace(mapped.rows, n?.mutate);
+    const label = mt.ok ? mt.text : 'an unusable mutation';
+    if (!mt.ok) { negs.push({ scenario: target.scenario ?? '', faults: [], violated: false, outcome: 'not-run', explanation: `${label}: ${mt.explanation}` }); continue; }
+    try {
+      const nr = replayRecordedTrace(model, target, mt.rows, opts);
+      /** @type {NegativeRun} */
+      const neg = { scenario: target.scenario ?? '', faults: [], violated: !!nr.first, outcome: nr.first ? 'diverged' : 'replayed', explanation: nr.first ? `${label}: diverges at ${why(nr.first, mt.rows)}` : `${label}: replays without a divergence` };
+      if (nr.first) neg.stepIndex = nr.first.stepIndex;
+      negs.push(neg);
+    } catch (e) {
+      negs.push({ scenario: target.scenario ?? '', faults: [], violated: false, outcome: 'not-run', explanation: `${label}: it could not be replayed: ${/** @type {Error} */ (e).message}` });
+    }
+  }
+  const held = `All ${plural(mapped.rows.length, 'recorded event', 'recorded events')} of ${file} replayed through ${over} without a divergence.${skipped}`;
+  if (!negs.length) return { ...base, outcome: 'undecided', negatives: [], explanation: `${held} But the claim declares no negative, so nothing shows this replay can fail; add a changed recording that must diverge (evaluate.negatives).` };
+  const weak = negs.filter((n) => !n.violated);
+  if (weak.length) return { ...base, outcome: 'undecided', negatives: negs, explanation: `${held} But a negative did not diverge: ${weak.map((n) => n.explanation).join('; ')}.` };
+  return { ...base, outcome: 'pass', negatives: negs, explanation: `${held} Each of its ${plural(negs.length, 'negative', 'negatives')} diverged: ${negs.map((n) => n.explanation).join('; ')}.` };
 }
 
 /**

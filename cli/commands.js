@@ -41,6 +41,8 @@ import { applyConcordance } from '../src/core/concordance.js';
 import { checkTheorems, resolveLeanPackages, LeanPackagesError } from '../tools/lean-theorems.js';
 import { requestLog } from '../src/core/contract-trace.js';
 import { runScenario, runEngine } from '../src/core/engine.js';
+import { setTraceReader, parseRecordedTrace, mapTraceRows, traceDigest } from '../src/core/recorded-trace.js';
+import { replayRecordedTrace } from '../src/core/replay.js';
 import { checkEditHistory } from '../src/core/edit-history.js';
 import { proveScenario, ProveError } from '../tools/prove.js';
 import { CLAIM_STATUSES } from '../src/core/claim-methods.js';
@@ -361,6 +363,19 @@ function inlineProject(ctx) {
 }
 
 /**
+ * A reader of recorded trace files under `dir`: the text, or null when the file does not exist.
+ * @param {string} dir @returns {(file: string) => string|null}
+ */
+function fileReader(dir) {
+  return (file) => {
+    try { return fs.readFileSync(path.resolve(dir, file), 'utf8'); } catch (e) {
+      if (/** @type {any} */ (e)?.code === 'ENOENT') return null;
+      throw e;
+    }
+  };
+}
+
+/**
  * Read the project's files and build a Project from them.
  * @param {any} ctx
  */
@@ -377,6 +392,8 @@ async function loadProject(ctx) {
     throw err;
   }
   setLocator(data.spec.locate);
+  // Recorded trace files a specification names are relative to the specification file's directory.
+  setTraceReader(fileReader(path.dirname(inline ? inline.spec : ws.specFile(ctx.projectName))));
   const project = new Project({
     name: ctx.projectName,
     specText: data.spec.text,
@@ -1399,6 +1416,45 @@ export const COMMANDS = {
     },
   },
 
+  replay: {
+    usage: 'replay <scenarioId | behavior,behavior,...> --trace <file.jsonl> [--event-map <file.json>] [--bound N] [--open]',
+    summary: 'Replay a trace recorded outside Exegra (JSON Lines rows {time, event, payload?, states?}) through the behaviours of a scenario, or of the listed behaviours, one recorded event at a time, and report the first divergence: the event, its index and why (not-allowed, state, missing, unpredicted, payload, unknown-event, error). Prints the digest of the file, which a replays claim or a trace workload names. --event-map is a JSON file mapping recorded event names to event ids; --open keeps outputs still awaited at the end from counting as missing. Changes nothing.',
+    options: { trace: { type: 'string' }, 'event-map': { type: 'string' }, bound: { type: 'string' }, open: { type: 'boolean' }, ...INLINE_OPTIONS },
+    run: async (ctx) => {
+      const { project } = await loadProject(ctx);
+      const model = requireModel(project);
+      const what = positional(ctx, 0, 'scenarioId | behaviors');
+      const target = model.entities.get(what)?.kind === 'scenario' ? { scenario: what } : { behaviors: listValue(what).map((b) => requireEntity(model, b, 'behavior').id) };
+      if (typeof ctx.values.trace !== 'string') throw usage('missing-argument', 'Give the recorded trace with --trace <file.jsonl>.');
+      const file = path.resolve(process.cwd(), ctx.values.trace);
+      if (!fs.existsSync(file)) throw new CliError('replay.trace', `The recorded trace ${ctx.values.trace} does not exist.`);
+      const text = fs.readFileSync(file, 'utf8');
+      const parsed = parseRecordedTrace(text);
+      if (parsed.problems.length) throw new CliError('replay.trace', `The recorded trace ${ctx.values.trace} is malformed: ${parsed.problems.slice(0, 5).join('; ')}.`);
+      /** @type {any} */
+      let eventMap;
+      if (typeof ctx.values['event-map'] === 'string') {
+        try { eventMap = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), ctx.values['event-map']), 'utf8')); } catch (e) { throw new CliError('replay.event-map', `The event map could not be read: ${/** @type {Error} */ (e).message}`); }
+      }
+      const mapped = mapTraceRows(parsed.rows, eventMap);
+      if (mapped.problems.length) throw new CliError('replay.event-map', mapped.problems.join('; '));
+      const bound = ctx.values.bound === undefined ? undefined : Number(ctx.values.bound);
+      if (bound !== undefined && !(Number.isInteger(bound) && bound > 0)) throw usage('invalid-argument', '--bound takes a positive whole number.');
+      const r = replayRecordedTrace(model, target, mapped.rows, { bound, open: ctx.values.open === true });
+      const where = (/** @type {any} */ d) => ({ index: d.stepIndex, event: d.event, time: mapped.rows[d.stepIndex]?.time ?? null, kind: d.kind, explanation: d.explanation, ...(d.behavior ? { behavior: d.behavior } : {}), ...(d.transition ? { transition: d.transition } : {}) });
+      return {
+        result: {
+          trace: { file: ctx.values.trace, digest: traceDigest(text), rows: parsed.rows.length, replayed: mapped.rows.length, skipped: mapped.skipped },
+          ...target,
+          verdict: r.first ? 'diverges' : 'replays',
+          first: r.first ? where(r.first) : null,
+          divergences: r.divergences.map(where),
+          pending: r.pending,
+        },
+        semanticHash: project.semanticHash,
+      };
+    },
+  },
   prove: {
     usage: 'prove <scenarioId> [--bound N] [--max-states N] [--steps] [--module]',
     summary: 'Explore every configuration of a scenario within a bound (every order of simultaneous events, every subset of its faults) with the verified explorer of the Lean semantics, and check each state-invariant claim that lists it in Lean: holds for all N configurations (with a closed-set certificate of the states visited), or a counterexample run, or incomplete because a run hit the bound or the state budget truncated the search. Temporal claims (never, precedes, eventually) are checked on every complete run: holds, a violating run, or incomplete. Liveness claims (GF, FG under the weak fairness their assumptions declare) are proved by a ranking, violated by a lasso (flagged when it is a Zeno run), incomplete or not supported. --module writes formal/Exegra/Proofs/<Scenario>.lean, a module the kernel checks with the standard axioms only, stating the invariant of each state-invariant claim that holds. Needs lake.',
