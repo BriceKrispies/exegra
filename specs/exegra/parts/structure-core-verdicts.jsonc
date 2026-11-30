@@ -448,6 +448,20 @@
       "from": "claim-evaluator",
       "to": "data-cases-evaluator",
       "description": "A data-cases claim is lowered and compared by the data cases evaluator."
+    },
+    {
+      "id": "claim-evaluator-calls-recorded-traces",
+      "kind": "invokes",
+      "from": "claim-evaluator",
+      "to": "recorded-traces",
+      "description": "A replays claim reads its recording, checks its digest, maps its events and changes it for each negative."
+    },
+    {
+      "id": "claim-evaluator-calls-self-model-replay",
+      "kind": "invokes",
+      "from": "claim-evaluator",
+      "to": "self-model-replay",
+      "description": "A replays claim replays the recording, and each changed recording, through the behaviours."
     }
   ]
 }

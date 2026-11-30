@@ -1290,6 +1290,33 @@
       "evaluate": {
         "method": "external-evidence"
       }
+    },
+    {
+      "id": "recorded-trace-replays",
+      "kind": "structural",
+      "statement": "A claim with method replays reads the trace file it names only when the file exists and its sha-256 digest is the declared one, maps its events, and replays its rows one at a time at their recorded times through the behaviours of its scenario or of the behaviours it lists; it is violated at the first divergence, reported with the recorded event, its index and why (not-allowed: no behaviour that consumes the event accepts it in its state; state: a behaviour is not in the state the row records; missing: an output the model emits never appears; unpredicted, payload, unknown-event, error), and verified only when the recording replays without a divergence and each of its negatives, the recording changed on purpose (a row dropped, swapped, replaced or inserted), diverges. A missing or changed file, no negative, or a negative that replays cleanly leaves it inconclusive. exegra replay reports the same first divergence and prints the digest.",
+      "subjects": [
+        "recorded-traces",
+        "self-model-replay",
+        "claim-evaluator"
+      ],
+      "rationale": "Live mode replayed only Exegra's own in-process stream, so a trace recorded by another implementation (a browser kernel, a server) could not be checked against the specification. Supported by tests/core/recorded-trace.test.js (EX-10).",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "trace-workload-arrivals",
+      "kind": "structural",
+      "statement": "A workload of kind trace delivers the rows of the recorded file it names, read only when its digest is the declared one, as the arrivals of its scenario: each row the eventMap maps becomes an input step of the mapped event at its recorded time (less origin, converted from unit to the scenario's base unit) with its mapped payload and the request id <workload>#<n>, rows at or after the horizon are not delivered, and a missing or changed file refuses the run before the engine starts.",
+      "subjects": [
+        "recorded-traces",
+        "simulation-engine"
+      ],
+      "rationale": "Workloads only generated arrivals from distributions, so a recorded read or commit trace could not drive a model. The engine already takes explicit input steps, so the rows are lowered in the shell and Lean is unchanged. Supported by tests/core/recorded-trace.test.js (EX-10).",
+      "evaluate": {
+        "method": "external-evidence"
+      }
     }
   ]
 }

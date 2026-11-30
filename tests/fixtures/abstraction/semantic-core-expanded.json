@@ -8,7 +8,7 @@
    "kind": "subsystem",
    "implicit": false,
    "knowledge": "transparent",
-   "elements": 10
+   "elements": 11
   },
   {
    "id": "ai-coding-agent",
@@ -369,6 +369,13 @@
   },
   {
    "id": "reader-pages",
+   "kind": "component",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 2
+  },
+  {
+   "id": "recorded-traces",
    "kind": "component",
    "implicit": false,
    "knowledge": "transparent",
@@ -1593,6 +1600,76 @@
    }
   },
   {
+   "key": "agent-interface->recorded-traces:imports",
+   "from": "agent-interface",
+   "to": "recorded-traces",
+   "kind": "imports",
+   "class": "static",
+   "lifted": true,
+   "witnesses": [
+    "extracted:imports:cli/commands.js=>src/core/recorded-trace.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:cli/commands.js=>src/core/recorded-trace.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "agent-interface",
+     "to": "recorded-traces",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "agent-interface->recorded-traces:invokes",
+   "from": "agent-interface",
+   "to": "recorded-traces",
+   "kind": "invokes",
+   "class": "runtime",
+   "lifted": true,
+   "witnesses": [
+    "agent-cli-calls-recorded-traces"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "invokes": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "declared": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "agent-cli-calls-recorded-traces"
+    ],
+    "reads": [],
+    "query": {
+     "from": "agent-interface",
+     "to": "recorded-traces",
+     "kind": "invokes"
+    }
+   }
+  },
+  {
    "key": "agent-interface->refinement-checker:imports",
    "from": "agent-interface",
    "to": "refinement-checker",
@@ -1637,24 +1714,26 @@
    "class": "static",
    "lifted": true,
    "witnesses": [
-    "extracted:imports:cli/commands.js=>src/core/edit-history.js"
+    "extracted:imports:cli/commands.js=>src/core/edit-history.js",
+    "extracted:imports:cli/commands.js=>src/core/replay.js"
    ],
    "summary": {
-    "count": 1,
+    "count": 2,
     "kinds": {
-     "imports": 1
+     "imports": 2
     },
     "contracts": [],
     "carries": [],
     "delivery": [],
     "provenance": {
-     "extracted": 1
+     "extracted": 2
     },
     "ports": []
    },
    "footprint": {
     "witnesses": [
-     "extracted:imports:cli/commands.js=>src/core/edit-history.js"
+     "extracted:imports:cli/commands.js=>src/core/edit-history.js",
+     "extracted:imports:cli/commands.js=>src/core/replay.js"
     ],
     "reads": [],
     "query": {
@@ -5108,6 +5187,76 @@
    }
   },
   {
+   "key": "claim-evaluator->recorded-traces:imports",
+   "from": "claim-evaluator",
+   "to": "recorded-traces",
+   "kind": "imports",
+   "class": "static",
+   "lifted": true,
+   "witnesses": [
+    "extracted:imports:src/core/claims.js=>src/core/recorded-trace.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/claims.js=>src/core/recorded-trace.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "claim-evaluator",
+     "to": "recorded-traces",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "claim-evaluator->recorded-traces:invokes",
+   "from": "claim-evaluator",
+   "to": "recorded-traces",
+   "kind": "invokes",
+   "class": "runtime",
+   "lifted": false,
+   "witnesses": [
+    "claim-evaluator-calls-recorded-traces"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "invokes": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "declared": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "claim-evaluator-calls-recorded-traces"
+    ],
+    "reads": [],
+    "query": {
+     "from": "claim-evaluator",
+     "to": "recorded-traces",
+     "kind": "invokes"
+    }
+   }
+  },
+  {
    "key": "claim-evaluator->refinement-checker:imports",
    "from": "claim-evaluator",
    "to": "refinement-checker",
@@ -5185,23 +5334,25 @@
    "class": "static",
    "lifted": true,
    "witnesses": [
+    "extracted:imports:src/core/claims.js=>src/core/replay.js",
     "extracted:imports:src/core/refinement-explore.js=>src/core/replay.js"
    ],
    "summary": {
-    "count": 1,
+    "count": 2,
     "kinds": {
-     "imports": 1
+     "imports": 2
     },
     "contracts": [],
     "carries": [],
     "delivery": [],
     "provenance": {
-     "extracted": 1
+     "extracted": 2
     },
     "ports": []
    },
    "footprint": {
     "witnesses": [
+     "extracted:imports:src/core/claims.js=>src/core/replay.js",
      "extracted:imports:src/core/refinement-explore.js=>src/core/replay.js"
     ],
     "reads": [],
@@ -5209,6 +5360,41 @@
      "from": "claim-evaluator",
      "to": "self-model-replay",
      "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "claim-evaluator->self-model-replay:invokes",
+   "from": "claim-evaluator",
+   "to": "self-model-replay",
+   "kind": "invokes",
+   "class": "runtime",
+   "lifted": false,
+   "witnesses": [
+    "claim-evaluator-calls-self-model-replay"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "invokes": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "declared": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "claim-evaluator-calls-self-model-replay"
+    ],
+    "reads": [],
+    "query": {
+     "from": "claim-evaluator",
+     "to": "self-model-replay",
+     "kind": "invokes"
     }
    }
   },
@@ -10655,6 +10841,146 @@
    }
   },
   {
+   "key": "recorded-traces->simulation-contract:imports",
+   "from": "recorded-traces",
+   "to": "simulation-contract",
+   "kind": "imports",
+   "class": "static",
+   "lifted": true,
+   "witnesses": [
+    "extracted:imports:src/core/recorded-trace.js=>src/core/time-units.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/recorded-trace.js=>src/core/time-units.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "recorded-traces",
+     "to": "simulation-contract",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "recorded-traces->simulation-contract:invokes",
+   "from": "recorded-traces",
+   "to": "simulation-contract",
+   "kind": "invokes",
+   "class": "runtime",
+   "lifted": false,
+   "witnesses": [
+    "recorded-traces-calls-simulation-contract"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "invokes": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "declared": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "recorded-traces-calls-simulation-contract"
+    ],
+    "reads": [],
+    "query": {
+     "from": "recorded-traces",
+     "to": "simulation-contract",
+     "kind": "invokes"
+    }
+   }
+  },
+  {
+   "key": "recorded-traces->stable-serialization:imports",
+   "from": "recorded-traces",
+   "to": "stable-serialization",
+   "kind": "imports",
+   "class": "static",
+   "lifted": true,
+   "witnesses": [
+    "extracted:imports:src/core/recorded-trace.js=>src/core/sha256.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/recorded-trace.js=>src/core/sha256.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "recorded-traces",
+     "to": "stable-serialization",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "recorded-traces->stable-serialization:invokes",
+   "from": "recorded-traces",
+   "to": "stable-serialization",
+   "kind": "invokes",
+   "class": "runtime",
+   "lifted": false,
+   "witnesses": [
+    "recorded-traces-calls-stable-serialization"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "invokes": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "declared": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "recorded-traces-calls-stable-serialization"
+    ],
+    "reads": [],
+    "query": {
+     "from": "recorded-traces",
+     "to": "stable-serialization",
+     "kind": "invokes"
+    }
+   }
+  },
+  {
    "key": "refinement-checker->expression-language:imports",
    "from": "refinement-checker",
    "to": "expression-language",
@@ -11769,6 +12095,76 @@
     "query": {
      "from": "simulation-engine",
      "to": "performance-metrics",
+     "kind": "invokes"
+    }
+   }
+  },
+  {
+   "key": "simulation-engine->recorded-traces:imports",
+   "from": "simulation-engine",
+   "to": "recorded-traces",
+   "kind": "imports",
+   "class": "static",
+   "lifted": true,
+   "witnesses": [
+    "extracted:imports:src/core/engine.js=>src/core/recorded-trace.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/engine.js=>src/core/recorded-trace.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "simulation-engine",
+     "to": "recorded-traces",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "simulation-engine->recorded-traces:invokes",
+   "from": "simulation-engine",
+   "to": "recorded-traces",
+   "kind": "invokes",
+   "class": "runtime",
+   "lifted": false,
+   "witnesses": [
+    "simulation-engine-calls-recorded-traces"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "invokes": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "declared": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "simulation-engine-calls-recorded-traces"
+    ],
+    "reads": [],
+    "query": {
+     "from": "simulation-engine",
+     "to": "recorded-traces",
      "kind": "invokes"
     }
    }
@@ -16296,6 +16692,7 @@
    "extracted:imports:cli/commands.js=>cli/admit.js",
    "extracted:imports:cli/commands.js=>cli/composition-commands.js",
    "extracted:imports:cli/commands.js=>cli/locations.js",
+   "extracted:imports:cli/commands.js=>cli/mutate.js",
    "extracted:imports:cli/commands.js=>cli/read-commands.js",
    "extracted:imports:cli/exegra.js=>cli/commands.js",
    "extracted:imports:cli/read-commands.js=>cli/locations.js"
@@ -16553,6 +16950,7 @@
    "extracted:imports:src/core/query.js=>src/core/own.js"
   ],
   "reader-pages": [],
+  "recorded-traces": [],
   "refinement-checker": [],
   "resource-model": [
    "extracted:imports:formal/Exegra/Format2.lean=>formal/Exegra/Random.lean",
@@ -16688,6 +17086,7 @@
     "agent-cli-calls-playwright-runner",
     "agent-cli-calls-proof-export",
     "agent-cli-calls-queries",
+    "agent-cli-calls-recorded-traces",
     "agent-cli-calls-simulation-contract",
     "agent-cli-calls-simulation-engine",
     "agent-cli-calls-spec-layers",
@@ -16743,6 +17142,8 @@
     "extracted:imports:cli/commands.js=>src/core/project.js",
     "extracted:imports:cli/commands.js=>src/core/query.js",
     "extracted:imports:cli/commands.js=>src/core/readiness.js",
+    "extracted:imports:cli/commands.js=>src/core/recorded-trace.js",
+    "extracted:imports:cli/commands.js=>src/core/replay.js",
     "extracted:imports:cli/commands.js=>src/core/stable-json.js",
     "extracted:imports:cli/commands.js=>tools/cargo-outcomes.js",
     "extracted:imports:cli/commands.js=>tools/extract.js",
@@ -16966,7 +17367,9 @@
     "claim-evaluator-calls-metric-claims",
     "claim-evaluator-calls-proof-export",
     "claim-evaluator-calls-queries",
+    "claim-evaluator-calls-recorded-traces",
     "claim-evaluator-calls-refinement-checker",
+    "claim-evaluator-calls-self-model-replay",
     "claim-evaluator-calls-simulation-contract",
     "claim-evaluator-calls-simulation-engine",
     "claim-evaluator-calls-verdict-boundary",
@@ -16992,6 +17395,8 @@
     "extracted:imports:src/core/claims.js=>src/core/own.js",
     "extracted:imports:src/core/claims.js=>src/core/pool-rules.js",
     "extracted:imports:src/core/claims.js=>src/core/query.js",
+    "extracted:imports:src/core/claims.js=>src/core/recorded-trace.js",
+    "extracted:imports:src/core/claims.js=>src/core/replay.js",
     "extracted:imports:src/core/claims.js=>src/core/time-units.js",
     "extracted:imports:src/core/claims.js=>src/core/verdict.js",
     "extracted:imports:src/core/refinement-explore.js=>src/core/engine.js",
@@ -17936,6 +18341,22 @@
     "reader-surface-calls-reader-pages"
    ]
   },
+  "recorded-traces": {
+   "out": [
+    "extracted:imports:src/core/recorded-trace.js=>src/core/sha256.js",
+    "extracted:imports:src/core/recorded-trace.js=>src/core/time-units.js",
+    "recorded-traces-calls-simulation-contract",
+    "recorded-traces-calls-stable-serialization"
+   ],
+   "in": [
+    "agent-cli-calls-recorded-traces",
+    "claim-evaluator-calls-recorded-traces",
+    "extracted:imports:cli/commands.js=>src/core/recorded-trace.js",
+    "extracted:imports:src/core/claims.js=>src/core/recorded-trace.js",
+    "extracted:imports:src/core/engine.js=>src/core/recorded-trace.js",
+    "simulation-engine-calls-recorded-traces"
+   ]
+  },
   "refinement-checker": {
    "out": [
     "extracted:imports:src/core/composition.js=>src/core/engine.js",
@@ -17986,8 +18407,11 @@
    ],
    "in": [
     "agent-cli-calls-edit-history-replay",
+    "claim-evaluator-calls-self-model-replay",
     "extracted:imports:cli/commands.js=>src/core/edit-history.js",
+    "extracted:imports:cli/commands.js=>src/core/replay.js",
     "extracted:imports:src/app/session.js=>src/core/replay.js",
+    "extracted:imports:src/core/claims.js=>src/core/replay.js",
     "extracted:imports:src/core/refinement-explore.js=>src/core/replay.js",
     "session-calls-self-model-replay"
    ]
@@ -18069,8 +18493,10 @@
     "extracted:imports:src/core/fault-model.js=>src/core/time-units.js",
     "extracted:imports:src/core/metric-claims.js=>src/core/time-units.js",
     "extracted:imports:src/core/readiness-time.js=>src/core/time-units.js",
+    "extracted:imports:src/core/recorded-trace.js=>src/core/time-units.js",
     "machine-coverage-calls-simulation-contract",
     "proof-export-calls-simulation-contract",
+    "recorded-traces-calls-simulation-contract",
     "self-model-replay-calls-simulation-contract",
     "session-calls-simulation-contract",
     "simulation-engine-calls-simulation-contract",
@@ -18080,8 +18506,10 @@
   "simulation-engine": {
    "out": [
     "extracted:imports:src/core/engine.js=>src/core/lean.js",
+    "extracted:imports:src/core/engine.js=>src/core/recorded-trace.js",
     "simulation-engine-calls-lean-call-boundary",
     "simulation-engine-calls-performance-metrics",
+    "simulation-engine-calls-recorded-traces",
     "simulation-engine-calls-resource-model",
     "simulation-engine-calls-simulation-aspect-registry",
     "simulation-engine-calls-simulation-contract",
@@ -18160,11 +18588,13 @@
     "extracted:imports:src/core/generate/architecture-doc.js=>src/core/stable-json.js",
     "extracted:imports:src/core/generate/manifest.js=>src/core/stable-json.js",
     "extracted:imports:src/core/impact.js=>src/core/stable-json.js",
+    "extracted:imports:src/core/recorded-trace.js=>src/core/sha256.js",
     "extracted:imports:src/ui/realisation-panel.js=>src/core/sha256.js",
     "extracted:imports:src/ui/toolbar.js=>src/core/sha256.js",
     "extracted:imports:tools/record-goldens.js=>src/core/stable-json.js",
     "generators-calls-stable-serialization",
     "realisation-panel-calls-stable-serialization",
+    "recorded-traces-calls-stable-serialization",
     "session-calls-stable-serialization",
     "simulation-contract-calls-stable-serialization",
     "test-suites-calls-stable-serialization",
@@ -18612,6 +19042,8 @@
       "extracted:imports:cli/commands.js=>src/core/project.js",
       "extracted:imports:cli/commands.js=>src/core/query.js",
       "extracted:imports:cli/commands.js=>src/core/readiness.js",
+      "extracted:imports:cli/commands.js=>src/core/recorded-trace.js",
+      "extracted:imports:cli/commands.js=>src/core/replay.js",
       "extracted:imports:cli/commands.js=>src/core/stable-json.js",
       "extracted:imports:cli/commands.js=>tools/cargo-outcomes.js",
       "extracted:imports:cli/commands.js=>tools/extract.js",
@@ -18657,6 +19089,7 @@
       "agent-cli-calls-playwright-runner",
       "agent-cli-calls-proof-export",
       "agent-cli-calls-queries",
+      "agent-cli-calls-recorded-traces",
       "agent-cli-calls-simulation-contract",
       "agent-cli-calls-spec-layers",
       "agent-cli-calls-spec-store",
@@ -19326,6 +19759,8 @@
       "extracted:imports:src/core/claims.js=>src/core/own.js",
       "extracted:imports:src/core/claims.js=>src/core/pool-rules.js",
       "extracted:imports:src/core/claims.js=>src/core/query.js",
+      "extracted:imports:src/core/claims.js=>src/core/recorded-trace.js",
+      "extracted:imports:src/core/claims.js=>src/core/replay.js",
       "extracted:imports:src/core/claims.js=>src/core/time-units.js",
       "extracted:imports:src/core/claims.js=>src/core/verdict.js",
       "extracted:imports:src/core/refinement-explore.js=>src/core/engine.js",
@@ -19353,7 +19788,9 @@
       "claim-evaluator-calls-metric-claims",
       "claim-evaluator-calls-proof-export",
       "claim-evaluator-calls-queries",
+      "claim-evaluator-calls-recorded-traces",
       "claim-evaluator-calls-refinement-checker",
+      "claim-evaluator-calls-self-model-replay",
       "claim-evaluator-calls-simulation-contract",
       "claim-evaluator-calls-verdict-boundary",
       "claim-evaluator-invokes-semantic-abstraction"
@@ -22020,6 +22457,66 @@
    ],
    "ports": []
   },
+  "recorded-traces": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:cli/commands.js=>src/core/recorded-trace.js",
+      "extracted:imports:src/core/claims.js=>src/core/recorded-trace.js",
+      "extracted:imports:src/core/engine.js=>src/core/recorded-trace.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "in",
+     "kind": "invokes",
+     "contract": null,
+     "witnesses": [
+      "agent-cli-calls-recorded-traces",
+      "claim-evaluator-calls-recorded-traces",
+      "simulation-engine-calls-recorded-traces"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:invokes:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/core/recorded-trace.js=>src/core/sha256.js",
+      "extracted:imports:src/core/recorded-trace.js=>src/core/time-units.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "invokes",
+     "contract": null,
+     "witnesses": [
+      "recorded-traces-calls-simulation-contract",
+      "recorded-traces-calls-stable-serialization"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:invokes:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
   "refinement-checker": {
    "authority": "derived",
    "groups": [
@@ -22167,7 +22664,9 @@
      "contract": null,
      "witnesses": [
       "extracted:imports:cli/commands.js=>src/core/edit-history.js",
+      "extracted:imports:cli/commands.js=>src/core/replay.js",
       "extracted:imports:src/app/session.js=>src/core/replay.js",
+      "extracted:imports:src/core/claims.js=>src/core/replay.js",
       "extracted:imports:src/core/refinement-explore.js=>src/core/replay.js"
      ],
      "events": [],
@@ -22181,6 +22680,7 @@
      "contract": null,
      "witnesses": [
       "agent-cli-calls-edit-history-replay",
+      "claim-evaluator-calls-self-model-replay",
       "session-calls-self-model-replay"
      ],
      "events": [],
@@ -22368,7 +22868,8 @@
       "extracted:imports:src/core/claims.js=>src/core/time-units.js",
       "extracted:imports:src/core/fault-model.js=>src/core/time-units.js",
       "extracted:imports:src/core/metric-claims.js=>src/core/time-units.js",
-      "extracted:imports:src/core/readiness-time.js=>src/core/time-units.js"
+      "extracted:imports:src/core/readiness-time.js=>src/core/time-units.js",
+      "extracted:imports:src/core/recorded-trace.js=>src/core/time-units.js"
      ],
      "events": [],
      "ports": [],
@@ -22384,6 +22885,7 @@
       "claim-evaluator-calls-simulation-contract",
       "machine-coverage-calls-simulation-contract",
       "proof-export-calls-simulation-contract",
+      "recorded-traces-calls-simulation-contract",
       "self-model-replay-calls-simulation-contract",
       "session-calls-simulation-contract",
       "simulation-engine-calls-simulation-contract"
@@ -22553,7 +23055,8 @@
      "kind": "imports",
      "contract": null,
      "witnesses": [
-      "extracted:imports:src/core/engine.js=>src/core/lean.js"
+      "extracted:imports:src/core/engine.js=>src/core/lean.js",
+      "extracted:imports:src/core/engine.js=>src/core/recorded-trace.js"
      ],
      "events": [],
      "ports": [],
@@ -22566,6 +23069,7 @@
      "contract": null,
      "witnesses": [
       "simulation-engine-calls-lean-call-boundary",
+      "simulation-engine-calls-recorded-traces",
       "simulation-engine-calls-resource-model",
       "simulation-engine-calls-simulation-aspect-registry",
       "simulation-engine-calls-simulation-contract",
@@ -22734,6 +23238,7 @@
       "extracted:imports:src/core/generate/architecture-doc.js=>src/core/stable-json.js",
       "extracted:imports:src/core/generate/manifest.js=>src/core/stable-json.js",
       "extracted:imports:src/core/impact.js=>src/core/stable-json.js",
+      "extracted:imports:src/core/recorded-trace.js=>src/core/sha256.js",
       "extracted:imports:src/ui/realisation-panel.js=>src/core/sha256.js",
       "extracted:imports:src/ui/toolbar.js=>src/core/sha256.js",
       "extracted:imports:tools/record-goldens.js=>src/core/stable-json.js"
@@ -22751,6 +23256,7 @@
       "agent-cli-calls-stable-serialization",
       "generators-calls-stable-serialization",
       "realisation-panel-calls-stable-serialization",
+      "recorded-traces-calls-stable-serialization",
       "session-calls-stable-serialization",
       "simulation-contract-calls-stable-serialization",
       "toolbar-calls-stable-serialization"

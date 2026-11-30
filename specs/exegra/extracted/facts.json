@@ -88,7 +88,7 @@
   {
    "path": "cli/commands.js",
    "language": "js",
-   "digest": "sha256:0793ee267f457dae9fd81d0fd1a106b179746b5abee06db994274d9278fe014a",
+   "digest": "sha256:fd99f0ea2b4d51f0507d168bd00862638b21ce1b3d4c6e6db705cd383a241a80",
    "imports": [
     {
      "spec": "node:crypto",
@@ -256,6 +256,18 @@
      "spec": "../src/core/engine.js",
      "how": "static",
      "resolved": "src/core/engine.js",
+     "external": false
+    },
+    {
+     "spec": "../src/core/recorded-trace.js",
+     "how": "static",
+     "resolved": "src/core/recorded-trace.js",
+     "external": false
+    },
+    {
+     "spec": "../src/core/replay.js",
+     "how": "static",
+     "resolved": "src/core/replay.js",
      "external": false
     },
     {
@@ -2558,13 +2570,13 @@
   {
    "path": "src/core/claim-methods.js",
    "language": "js",
-   "digest": "sha256:a460b598219f86785db75fab87c768f4a3e21af34b837a147fc5bb5541efa895",
+   "digest": "sha256:55330bbf0725beffcd1666f32bce22997a223d12a1c2ae72eef2e3f46ebd1996",
    "imports": []
   },
   {
    "path": "src/core/claim-strength.js",
    "language": "js",
-   "digest": "sha256:18b50a7fe8ee67fd9e188635df2570cacbd739774f84e3f4eeaa5c256b266463",
+   "digest": "sha256:24449013396fd7ab53f62393280f4c7b5c60cf0a91f68efc6f7ff97a68363a2c",
    "imports": [
     {
      "spec": "./expr.js",
@@ -2595,7 +2607,7 @@
   {
    "path": "src/core/claims.js",
    "language": "js",
-   "digest": "sha256:c9fe0d836a4569fe2dbb2c3bb9f24e153252bf9651b1068f4e2f54c01caf2758",
+   "digest": "sha256:3935d18d1b15886cb924e6493d397541437969498e88b37d7693b304f27fd157",
    "imports": [
     {
      "spec": "./fault-model.js",
@@ -2733,6 +2745,18 @@
      "spec": "./data-cases.js",
      "how": "static",
      "resolved": "src/core/data-cases.js",
+     "external": false
+    },
+    {
+     "spec": "./recorded-trace.js",
+     "how": "static",
+     "resolved": "src/core/recorded-trace.js",
+     "external": false
+    },
+    {
+     "spec": "./replay.js",
+     "how": "static",
+     "resolved": "src/core/replay.js",
      "external": false
     },
     {
@@ -3051,12 +3075,18 @@
   {
    "path": "src/core/engine.js",
    "language": "js",
-   "digest": "sha256:4afd2a2002dbcdc1a22fd16a07a79f48e2d11fb51081df7102479ff63c5ac667",
+   "digest": "sha256:6864032ad5654ca7025dd595bf839d6947904417c8501a1cd2c8f631abe240ff",
    "imports": [
     {
      "spec": "./lean.js",
      "how": "static",
      "resolved": "src/core/lean.js",
+     "external": false
+    },
+    {
+     "spec": "./recorded-trace.js",
+     "how": "static",
+     "resolved": "src/core/recorded-trace.js",
      "external": false
     }
    ]
@@ -3849,7 +3879,7 @@
   {
    "path": "src/core/metamodel.json",
    "language": "json",
-   "digest": "sha256:681d248b9a00e90f544a24d5ef51488309c17b73ce95905e8e834f5d312cd5dc",
+   "digest": "sha256:203b8c7902a6d189ae197186ebcbf25fa5921069266b6110f768f5c487172b29",
    "imports": []
   },
   {
@@ -4255,6 +4285,25 @@
    "imports": []
   },
   {
+   "path": "src/core/recorded-trace.js",
+   "language": "js",
+   "digest": "sha256:4bb2f8b5c1d137ff850d2b70768a2ecbcabb630e4f7abfe274722e0b43abad4b",
+   "imports": [
+    {
+     "spec": "./sha256.js",
+     "how": "static",
+     "resolved": "src/core/sha256.js",
+     "external": false
+    },
+    {
+     "spec": "./time-units.js",
+     "how": "static",
+     "resolved": "src/core/time-units.js",
+     "external": false
+    }
+   ]
+  },
+  {
    "path": "src/core/refinement-explore.js",
    "language": "js",
    "digest": "sha256:706891c863687d5304d43b87f219845cc8f18c493d33de560afb975a3dfe7203",
@@ -4295,7 +4344,7 @@
   {
    "path": "src/core/replay.js",
    "language": "js",
-   "digest": "sha256:3f21c6fe066bdf823d96c153140d050a3958650fca61d637612fe3c4041e1bad",
+   "digest": "sha256:4e189390bb502ea939fb45347c4182992e26542940ffad5f6bdcc9eca579b017",
    "imports": [
     {
      "spec": "./engine.js",
@@ -4490,7 +4539,7 @@
   {
    "path": "src/core/validate.js",
    "language": "js",
-   "digest": "sha256:b923c6376386567891b7aed3601e4d17b49389818a455b0c9b017a5a3be50e79",
+   "digest": "sha256:e81077462cebdf26d8635c7b51b95c71ab30ce50f2dd5302128e0e7eb7d2c937",
    "imports": [
     {
      "spec": "./expr.js",
@@ -10633,6 +10682,48 @@
    "ref": "tests/core/realisation.test.js#a memory machine is held to no storage or transaction readiness rule and a record machine still is",
    "file": "tests/core/realisation.test.js",
    "line": 67
+  },
+  {
+   "claim": "recorded-trace-replays",
+   "ref": "tests/core/recorded-trace.test.js#a recorded trace replays through the behaviours, and each changed recording diverges",
+   "file": "tests/core/recorded-trace.test.js",
+   "line": 76
+  },
+  {
+   "claim": "recorded-trace-replays",
+   "ref": "tests/core/recorded-trace.test.js#the first divergence names the event, its index and why: not enabled, wrong next state, missing output",
+   "file": "tests/core/recorded-trace.test.js",
+   "line": 90
+  },
+  {
+   "claim": "recorded-trace-replays",
+   "ref": "tests/core/recorded-trace.test.js#a recording that is missing, changed, or replayed with no negative that diverges decides nothing",
+   "file": "tests/core/recorded-trace.test.js",
+   "line": 111
+  },
+  {
+   "claim": "recorded-trace-replays",
+   "ref": "tests/core/recorded-trace.test.js#the parameters of a replays claim are checked",
+   "file": "tests/core/recorded-trace.test.js",
+   "line": 131
+  },
+  {
+   "claim": "recorded-trace-replays",
+   "ref": "tests/core/recorded-trace.test.js#exegra replay prints the digest and the first divergence of a recording",
+   "file": "tests/core/recorded-trace.test.js",
+   "line": 139
+  },
+  {
+   "claim": "trace-workload-arrivals",
+   "ref": "tests/core/recorded-trace.test.js#a trace workload delivers the recorded rows as arrivals, mapped, in the scenario unit, before the horizon",
+   "file": "tests/core/recorded-trace.test.js",
+   "line": 178
+  },
+  {
+   "claim": "trace-workload-arrivals",
+   "ref": "tests/core/recorded-trace.test.js#a trace workload whose recording changed, or is missing, is refused before the engine runs",
+   "file": "tests/core/recorded-trace.test.js",
+   "line": 187
   },
   {
    "claim": "refines-checks-machine-refinement",

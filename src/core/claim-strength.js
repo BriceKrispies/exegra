@@ -177,6 +177,7 @@ function claimEntry(ctx, claim) {
   }
   if (TRACE_METHODS.has(method)) return traceEntry(ctx, claim, ev, entry);
   if (method === 'data-cases') return entry('integrity', 'Decided by computing the relations of the claim over the lowered data of each stated case: a check of those cases, not of all data.', { grounding: 'self-contained', why: 'Reads only the example data the cases state, not the elements of the model.', reads: ['example fixtures'] });
+  if (method === 'replays') return entry('single-trace', `Decided by replaying the recorded trace ${ev.trace?.file ?? ''} once: a check of that recording, not of all executions.`, combine(ctx, typeof ev.scenario === 'string' ? scenarioBehaviors(ctx, [ev.scenario]) : arr(ev.behaviors).filter((b) => typeof b === 'string')));
   if (method === 'journey') return entry('single-trace', `Decided by running the journey "${ev.journey}" once as a scenario: a check of that run, not of all executions.`, combine(ctx, arr(ev.behaviors).filter((b) => typeof b === 'string')));
   return entry('none', `This build does not evaluate the method "${method}".`, notApplicable('Nothing is evaluated.'));
 }
