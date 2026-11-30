@@ -1193,6 +1193,20 @@
       "evaluate": {
         "method": "external-evidence"
       }
+    },
+    {
+      "id": "mutate-reports-score-and-survivors",
+      "kind": "structural",
+      "statement": "The mutate command applies a seeded sample of generic mutants (drop-guard, drop-ref, widen-auth, widen-exposure, drop-error, drop-precondition) one at a time through Project.apply and undoes each one that commits; it counts a mutant as killed when the transaction is refused with an error the specification did not already have (or, with --claims, when a claim that was proved, verified, supported or model-holds is no longer), reports per operator the mutants and those killed, the codes that killed them and the fraction killed, lists every survivor with its operations, gives the same sample for the same seed, and leaves the specification unchanged.",
+      "rationale": "Supported by tests/core/mutate.test.js. A reporting command: it gives a score and the survivors, not a verdict, and refusal rules authored as integrity rules are measured by it without new engine work (EX-12).",
+      "subjects": [
+        "agent-cli",
+        "transactions"
+      ],
+      "assumptions": [],
+      "evaluate": {
+        "method": "external-evidence"
+      }
     }
   ]
 }
