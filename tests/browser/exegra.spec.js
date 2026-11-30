@@ -235,3 +235,42 @@ test('simulation steps through the trace; early-ack fault violates the invariant
   await page.waitForTimeout(500);
   await page.screenshot({ path: path.join(SHOTS, 'test-sim-violation.png') });
 });
+
+// From 1200 px up the app bar's controls never overlap and stay inside the bar; the project and view selects keep
+// their minimum width and are the topmost element at their centres, so the inline search does not cover them.
+// @evidence ui-appbar-controls-do-not-overlap
+test('the desktop app bar keeps the project and view selects uncovered at every desktop width', { tag: '@full' }, async ({ page }) => {
+  await open(page, 'exegra');
+  for (const width of [1200, 1280, 1366, 1440, 1600, 1920, 2560]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.waitForTimeout(100);
+    const r = /** @type {any} */ (await page.evaluate(() => {
+      const bar = /** @type {HTMLElement} */ (document.querySelector('.appbar'));
+      const shown = (/** @type {Element} */ e) => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden' && !e.closest('[hidden], .appbar__menu-only');
+      const els = [...bar.querySelectorAll('button, select, input')].filter(shown).filter((e) => e.getBoundingClientRect().width > 0);
+      const name = (/** @type {Element} */ e) => /** @type {HTMLElement} */ (e).dataset.testid || e.getAttribute('aria-label') || e.className;
+      const overlaps = [];
+      for (let i = 0; i < els.length; i++) {
+        for (let j = i + 1; j < els.length; j++) {
+          const a = els[i].getBoundingClientRect(), b = els[j].getBoundingClientRect();
+          if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1) overlaps.push(`${name(els[i])} x ${name(els[j])}`);
+        }
+      }
+      const barBox = bar.getBoundingClientRect();
+      const outside = els.filter((e) => { const b = e.getBoundingClientRect(); return b.left < barBox.left - 1 || b.right > barBox.right + 1; }).map(name);
+      const pickers = ['project-select', 'view-select'].map((id) => {
+        const e = /** @type {HTMLElement} */ (document.querySelector(`[data-testid=${id}]`));
+        const b = e.getBoundingClientRect();
+        return { id, width: b.width, top: document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2) === e };
+      });
+      return { overlaps, outside, pickers };
+    }));
+    expect(r.overlaps, `${width} px: no two controls of the bar overlap`).toEqual([]);
+    expect(r.outside, `${width} px: every control lies inside the bar`).toEqual([]);
+    for (const p of r.pickers) {
+      expect(p.width, `${width} px: ${p.id} keeps its minimum width`).toBeGreaterThanOrEqual(88);
+      expect(p.top, `${width} px: nothing covers ${p.id}`).toBe(true);
+    }
+  }
+  await page.screenshot({ path: path.join(SHOTS, 'test-appbar-desktop.png'), clip: { x: 0, y: 0, width: 2560, height: 60 } });
+});
