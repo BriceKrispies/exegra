@@ -384,6 +384,21 @@ export function validateModel(model, opts = {}) {
       const runs = new Set(Array.isArray(ev.behaviors) ? ev.behaviors : [ev.behaviors]);
       for (const x of journeyExprs(ev)) checkExpr(x.expr, c, ['evaluate', ...x.sub], { allowedBehaviors: runs });
     }
+    if (ev.method === 'replays') {
+      const t = ev.trace;
+      if (!t || typeof t !== 'object' || Array.isArray(t) || typeof t.file !== 'string' || !t.file) report('error', 'claim.replays.trace', c, 'A replays claim names its recording as {"file": path, "digest": "sha256:<hex>"}.', ['evaluate', 'trace']);
+      else if (typeof t.digest !== 'string' || !/^sha256:[0-9a-f]{64}$/.test(t.digest)) report('error', 'claim.replays.trace', c, `The recording ${t.file} needs its "digest" ("sha256:<hex>", printed by exegra replay), so a changed file is never read as this one.`, ['evaluate', 'trace', 'digest']);
+      if ((ev.scenario === undefined) === (ev.behaviors === undefined)) report('error', 'claim.replays.target', c, 'A replays claim names either a scenario or behaviors to replay the recording through, not both.', ['evaluate']);
+      if (typeof ev.scenario !== 'undefined' && typeof ev.scenario !== 'string') report('error', 'claim.param.type', c, 'Parameter "scenario" names one scenario.', ['evaluate', 'scenario']);
+      if (ev.bound !== undefined && !(Number.isInteger(ev.bound) && ev.bound > 0)) report('error', 'claim.param.type', c, 'Parameter "bound" must be a positive whole number.', ['evaluate', 'bound']);
+      if (ev.negatives !== undefined && !Array.isArray(ev.negatives)) report('error', 'claim.param.type', c, 'Parameter "negatives" must be a list of {"mutate": ...}.', ['evaluate', 'negatives']);
+      (Array.isArray(ev.negatives) ? ev.negatives : []).forEach((/** @type {any} */ n, /** @type {number} */ i) => {
+        const m = n && typeof n === 'object' ? n.mutate : undefined;
+        const kinds = m && typeof m === 'object' && !Array.isArray(m) ? Object.keys(m) : [];
+        if (kinds.length !== 1 || !['drop', 'swap', 'replace', 'insert'].includes(kinds[0])) report('error', 'claim.negative.mutate', c, `Negative ${i} changes the recording with "mutate": one of {"drop": i}, {"swap": [i, j]}, {"replace": {index, event?, payload?}}, {"insert": {index, event, payload?, time?}}.`, ['evaluate', 'negatives', i]);
+        for (const k of Object.keys(n && typeof n === 'object' ? n : {})) if (k !== 'mutate' && k !== 'note') report('error', 'claim.negative.unknown', c, `Negative ${i} has no field "${k}" (fields: mutate, note).`, ['evaluate', 'negatives', i, k]);
+      });
+    }
     if (ev.method === 'data-model' && Array.isArray(ev.rules)) {
       ev.rules.forEach((/** @type {any} */ r, /** @type {number} */ i) => { if (!RULE_IDS.includes(r)) report('error', 'claim.param.value', c, `Unknown data rule "${r}"; the rules are ${RULE_IDS.join(', ')}.`, ['evaluate', 'rules', i]); });
       if (!ev.rules.length) report('error', 'claim.param.value', c, 'At least one data rule is required.', ['evaluate', 'rules']);
@@ -637,6 +652,29 @@ export function validateModel(model, opts = {}) {
       if (t && t.kind === 'transition' && t.data.faultOnly !== true) report('warning', 'fault.enable-not-faultonly', f, `Transition "${t.id}" is not marked faultOnly, so enabling it has no effect.`, ['transition']);
     }
     if (typeof f.data.occurrence === 'number' && (f.data.occurrence < 1 || !Number.isInteger(f.data.occurrence))) report('error', 'fault.value', f, '"occurrence" must be a positive integer.', ['occurrence']);
+  }
+
+  // --- trace workloads (recorded arrivals, src/core/recorded-trace.js) ---------
+  const traceWorkloads = new Set();
+  for (const w of kind('workload')) {
+    if (w.data.kind !== 'trace') continue;
+    traceWorkloads.add(w.id);
+    if (typeof w.data.file !== 'string' || !w.data.file) report('error', 'workload.trace', w, `Trace workload "${w.id}" names no recorded "file".`, ['file']);
+    if (typeof w.data.digest !== 'string' || !/^sha256:[0-9a-f]{64}$/.test(w.data.digest)) report('error', 'workload.trace', w, `Trace workload "${w.id}" needs the "digest" ("sha256:<hex>") of its recording, so a changed file is never read as this one.`, ['digest']);
+    if (w.data.unit !== undefined && !['ns', 'us', 'ms', 's', 'min', 'h'].includes(w.data.unit)) report('error', 'workload.trace', w, `Trace workload "${w.id}": unit is one of ns, us, ms, s, min or h.`, ['unit']);
+    if (w.data.eventMap !== undefined && (!w.data.eventMap || typeof w.data.eventMap !== 'object' || Array.isArray(w.data.eventMap))) report('error', 'workload.trace', w, `Trace workload "${w.id}": eventMap maps recorded event names to event ids.`, ['eventMap']);
+    for (const [k, v] of Object.entries(w.data.eventMap && typeof w.data.eventMap === 'object' ? w.data.eventMap : {})) {
+      const ev = typeof v === 'string' ? v : v && typeof v === 'object' ? v.event : undefined;
+      if (get(ev)?.kind !== 'event') report('error', 'workload.trace', w, `Trace workload "${w.id}" maps "${k}" to ${JSON.stringify(ev)}, which is not an event.`, ['eventMap', k]);
+    }
+  }
+  for (const s of kind('scenario')) {
+    if (!(Array.isArray(s.data.workloads) && s.data.workloads.some((/** @type {any} */ w) => traceWorkloads.has(w)))) continue;
+    if (s.data.horizon === undefined) report('error', 'scenario.trace-horizon', s, 'A scenario with a trace workload needs a horizon, as every workload does; recorded arrivals at or after it are not delivered.', ['horizon']);
+  }
+  for (const r of kind('requestClass')) {
+    const w = r.data.start && typeof r.data.start === 'object' ? r.data.start.workload : undefined;
+    if (traceWorkloads.has(w)) report('error', 'request-class.trace-workload', r, `Request class "${r.id}" starts on workload "${w}", a trace workload, whose arrivals are explicit input steps; name only the start event.`, ['start', 'workload']);
   }
 
   // --- scenarios ----------------------------------------------------------

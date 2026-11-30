@@ -477,7 +477,8 @@
         "Report divergences under the claim real-runs-replay-through-self-model: an event that is not an event of the specification (unknown-event), an event the model emits but did not predict here (unpredicted), a predicted event that no behavior consuming it accepts in its current state (not-allowed), a recorded payload value that differs from the predicted one (payload; correlation fields and values the transition gives as number literals, which stand for counts the model does not track, are not compared; nor are arrays and objects), a prediction not matched within 200 recorded events or by the end of a closed stream (missing), and an expression of the model that fails on the recorded payload (error)",
         "Calibrate instead of diverging when a predicted value reads a variable that no transition has written since the start of the stream: its declared initial value stands for the environment when the stream started (a file hash on disk, a stored preference), so it takes the recorded value; the step lists the calibration",
         "Return the replay as a trace (steps with fired, ignored, responsible, configuration, the pending predictions and the divergences of each step) that checkTrace, requestLog, the simulator panel and the scene read like a simulated one",
-        "Check complete independently observed histories of two distinct same-base edits against both serial orders of two-session-edit-race. Compare replies per attempt and the post-decision stored value and changed revision; explicit transport loss leaves an outcome unknown, missing observations give an inconclusive verdict, and the first incompatible observation identifies the divergence. Captures cover exactly one write per editor, the same tenant and record, two distinct values, no intervening writes and no rollback."
+        "Check complete independently observed histories of two distinct same-base edits against both serial orders of two-session-edit-race. Compare replies per attempt and the post-decision stored value and changed revision; explicit transport loss leaves an outcome unknown, missing observations give an inconclusive verdict, and the first incompatible observation identifies the divergence. Captures cover exactly one write per editor, the same tenant and record, two distinct values, no intervening writes and no rollback.",
+        "Replay a trace recorded outside Exegra (replayRecordedTrace) through the behaviours of a scenario or of a list of behaviours, each row delivered at its recorded time, the stream closed at the end unless the recording is open, and report its first divergence (the earliest recorded event that diverges; for a missing output, the event whose transition predicted it), including the state divergence: a row that states the state a behaviour is in after the event while the model is in another"
       ],
       "unknowns": [
         "The engine itself is not driven: it runs a scenario to quiescence and delivers simultaneous events in queue order, so the replay reimplements one engine step in JavaScript without faults. Agreement with the engine is by construction from the same engine input and expression language, not checked against the Rust engine.",
@@ -1002,6 +1003,37 @@
       "tags": [
         "verdict-kernel"
       ]
+    },
+    {
+      "id": "recorded-traces",
+      "name": "Recorded traces",
+      "parent": "semantic-core",
+      "category": "logical",
+      "runsIn": "both",
+      "purpose": "Reads traces recorded outside Exegra (observed events with times), named by the sha-256 digest of the file, for the replays claim method, the replay command and trace workloads.",
+      "responsibilities": [
+        "Parse a recorded trace: JSON Lines (or one JSON array) of rows with an event, a time (time, t or seq; the position when none), an optional payload and an optional states object naming the state a behaviour is in after the event",
+        "Read a recorded file only through the reader the shell registers (the command line reads relative to the specification file's directory) and only when its digest, sha256 of its text with line endings normalised, is the one the specification names: a missing, changed, unstamped or malformed file is reported with the reason and never read as the recording",
+        "Map recorded event names to events of the specification (eventMap: an event id, or {event, fields, payload}); rows the map does not name are left out and counted",
+        "Change a recording on purpose for a negative: drop, swap, replace or insert a row",
+        "Lower each trace workload a scenario names into explicit input steps of the scenario before the Lean lowering: one step per mapped row before the horizon, at its recorded time converted from the workload's unit to the scenario's base unit, with the open workloads' request id (<workload>#<n>) unless the row carries one; the engine runs them unchanged"
+      ],
+      "unknowns": [
+        "Trace workload arrivals are input steps, not arrivals of a workload: a request class cannot start on the workload (start.workload), the false-positive metric cannot read their legitimacy, and no fault addresses an arrival by its number (EX-10).",
+        "A replay checks order, states and outputs, not timing: an emit's declared delay is not compared with the recorded time of its output (EX-10).",
+        "The application has no file reader, so in the browser a replays claim is not evaluated and a scenario with a trace workload is refused (EX-10).",
+        "exegra prove does not explore a recording; a replays claim is a check of one recorded run (EX-10)."
+      ],
+      "implementation": {
+        "status": "manual",
+        "modules": [
+          "src/core/recorded-trace.js"
+        ],
+        "language": "js"
+      },
+      "tags": [
+        "verdict-kernel"
+      ]
     }
   ],
   // ---- Relationships -----------------------------------------------------------------
@@ -1427,6 +1459,34 @@
       "from": "validator",
       "to": "journey-evaluator",
       "description": "The journey parameters of a claim are checked by the journey evaluator's rules."
+    },
+    {
+      "id": "claim-evaluator-calls-recorded-traces",
+      "kind": "invokes",
+      "from": "claim-evaluator",
+      "to": "recorded-traces",
+      "description": "A replays claim reads its recording, checks its digest, maps its events and changes it for each negative."
+    },
+    {
+      "id": "claim-evaluator-calls-self-model-replay",
+      "kind": "invokes",
+      "from": "claim-evaluator",
+      "to": "self-model-replay",
+      "description": "A replays claim replays the recording, and each changed recording, through the behaviours."
+    },
+    {
+      "id": "recorded-traces-calls-stable-serialization",
+      "kind": "invokes",
+      "from": "recorded-traces",
+      "to": "stable-serialization",
+      "description": "The digest of a recorded file is its sha-256."
+    },
+    {
+      "id": "recorded-traces-calls-simulation-contract",
+      "kind": "invokes",
+      "from": "recorded-traces",
+      "to": "simulation-contract",
+      "description": "Recorded times and the horizon are converted to the scenario's base unit (durationIn)."
     }
   ]
 }

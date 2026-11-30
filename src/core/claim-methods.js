@@ -184,6 +184,19 @@ export const CLAIM_METHODS = {
       negatives: { type: 'negatives', doc: 'Runs that must violate the claim: [{faults, note?}], the journey with these extra faults (no scenario: the journey is the scenario). Verified needs at least one.' },
     },
   },
+  replays: {
+    kinds: ['temporal', 'requirement'],
+    doc: 'A trace recorded outside Exegra (a JSON Lines file of observed events with times, named by its sha-256 digest) replayed through the behaviours of `scenario`, or of `behaviors`: each row is delivered at its recorded time (src/core/replay.js), and the first divergence is reported with the event, its index and why (not-allowed: no behaviour that consumes the event accepts it in its state; state: a behaviour is not in the state the row records; missing: an output the model emits never appears; unpredicted, payload, unknown-event, error). Verified only when the recording replays without a divergence and each negative, the recording changed on purpose (a row dropped, swapped, replaced or inserted), diverges. A missing file, or one whose digest is not the declared one, leaves the claim inconclusive (docs/claims-and-evidence.md, section Replay claims).',
+    params: {
+      trace: { type: 'any', required: true, doc: '{file, digest}: the recorded trace, relative to the specification file\'s directory, and the "sha256:<hex>" of its text (exegra replay prints it).' },
+      scenario: { type: 'ids:scenario', doc: 'The scenario whose behaviours replay the trace (one id); or give behaviors.' },
+      behaviors: { type: 'ids:behavior', doc: 'The behaviours that replay the trace, when no scenario is given.' },
+      eventMap: { type: 'any', doc: 'Recorded event name -> event id, or {event, fields?, payload?}; only the mapped rows are replayed.' },
+      bound: { type: 'any', doc: 'A predicted output not seen within this many recorded events is missing. Default 200.' },
+      open: { type: 'boolean', doc: 'true: the recording may stop mid-run, so outputs still awaited at its end are not missing.' },
+      negatives: { type: 'any', doc: '[{mutate: {drop: i} | {swap: [i, j]} | {replace: {index, event?, payload?}} | {insert: {index, event, payload?, time?}}, note?}]: the recording changed so that it must diverge. Verified needs at least one.' },
+    },
+  },
   liveness: {
     kinds: ['temporal'],
     doc: 'Over the infinite runs of each listed scenario in the behaviour calculus (a run that ends stutters in its last state), the state predicate `expr` holds infinitely often (`form` "GF") or from some point on forever (`form` "FG"), on every run that is weakly fair to the transitions the fairness assumptions the claim cites name. Decided only by `exegra prove` (a ranking proof, a lasso counterexample, incomplete or not supported); a trace check never decides it, so the claim stays not evaluated in the live view (docs/simulation.md, "Liveness").',

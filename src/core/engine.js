@@ -18,6 +18,7 @@
 // must be awaited before the first run.
 
 import { callText, initLean, leanReady } from './lean.js';
+import { lowerTraceWorkloads } from './recorded-trace.js';
 
 /** @typedef {import('./types.js').Model} Model */
 /**
@@ -106,7 +107,10 @@ const LOWERED_CACHE_SIZE = 64;
  * @returns {{ok: true, text: string} | {ok: false, error: string}}
  */
 function engineInputText(model, scenarioId, faults) {
-  const request = loweringArgs(model, scenarioId, faults);
+  // A trace workload's recorded rows become explicit input steps before the Lean lowering sees the scenario.
+  let m = model;
+  try { m = lowerTraceWorkloads(model, scenarioId); } catch (e) { return { ok: false, error: /** @type {Error} */ (e).message }; }
+  const request = loweringArgs(m, scenarioId, faults);
   const hit = lowered.get(request);
   if (hit) {
     lowered.delete(request);
