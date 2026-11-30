@@ -448,8 +448,9 @@
         "Refuse at validation a run count that could never hold, and a quantile or mean claim whose expected samples from declared open-workload rates are fewer than 30, per bucket for series claims"
       ],
       "unknowns": [
-        "Built (WG-4715, WG-4729): the metric-bound method is registered and evaluated on format-2 scenarios derived from a specification, reporting model-holds, violated or inconclusive with N, the passes, the fraction and the confidence, with negatives and control negatives. Not built: calibration, sensitivity, the operating envelope and revision binding (asOf is only recorded) (planned: WG-4741).",
-        "The status model-holds is implemented: it is a ClaimResult status of src/core/claims.js and the verdict of src/core/metric-stats.js, and metric-bound claims report it. Its final name and display follow WG-4703."
+        "Built (WG-4715, WG-4729): the metric-bound method is registered and evaluated on format-2 scenarios derived from a specification, reporting model-holds, violated or inconclusive with N, the passes, the fraction and the confidence, with negatives and control negatives. Built (EX-5): calibration against a recorded benchmark file (calibratedBy: digest-pinned file, selected repeats or samples, tolerance band, sign-test interval of the model median). Not built: load-run evidence with expiry and revision binding, fit and hold-out runs, the margin against the tolerance, sensitivity and the operating envelope (asOf is only recorded) (planned: WG-4741).",
+        "The status model-holds is implemented: it is a ClaimResult status of src/core/claims.js and the verdict of src/core/metric-stats.js, and metric-bound claims report it. Its final name and display follow WG-4703.",
+        "A measurement source feeding a model parameter (a demand sourced from a benchmark, ST-167) is not built: a calibration only compares the model with a measurement; the parameter stays assumed (EX-5 follow-up)."
       ],
       "implementation": {
         "status": "manual",
@@ -457,7 +458,7 @@
           "src/core/metric-stats.js",
           "src/core/metric-claims.js"
         ],
-        "notes": "Built: the statistics (src/core/metric-stats.js: exact binomial tails and verdicts, the minimum run count, passes to hold and to fail, runs to decide, the sign-test interval, underpowered statistics, the margin, run seeds and the claim status with negatives; tests/core/metric-stats.test.js) and the metric-bound runner over engine inputs (src/core/metric-claims.js: one metrics-mode run per run seed through runEngineText, on the thread that evaluates claims, which in the application is the main thread). The method is registered and simulationInput derives format 2 for it. Calibration, sensitivity, asOf and revision binding are not built (WG-4741).",
+        "notes": "Built: the statistics (src/core/metric-stats.js: exact binomial tails and verdicts, the minimum run count, passes to hold and to fail, runs to decide, the sign-test interval, underpowered statistics, the margin, run seeds and the claim status with negatives; tests/core/metric-stats.test.js) and the metric-bound runner over engine inputs (src/core/metric-claims.js: one metrics-mode run per run seed through runEngineText, on the thread that evaluates claims, which in the application is the main thread). The method is registered and simulationInput derives format 2 for it. Calibration against a recorded measurement file is built (calibratedBy: calibrate in src/core/metric-claims.js, medianInterval in src/core/metric-stats.js; the shell reads the files, cli/commands.js withMeasurements). Load-run evidence, sensitivity, asOf and revision binding are not built (WG-4741).",
         "language": "js"
       },
       "tags": [

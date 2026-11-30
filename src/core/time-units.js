@@ -46,6 +46,11 @@ const V2_EFFECTS = ['use', 'acquire', 'release', 'timer', 'cancel', 'via'];
 /** Nanoseconds per duration unit. */
 const NS = /** @type {Record<string, bigint>} */ ({ ns: 1n, us: 1000n, ms: 1000000n, s: 1000000000n, min: 60000000000n, h: 3600000000000n });
 
+/** Nanoseconds per unit of a duration unit, or null for an unknown one (tick has none). @param {string} unit */
+export function nanosPerUnit(unit) {
+  return Object.hasOwn(NS, unit) ? NS[unit] : null;
+}
+
 /** An exact decimal as [num, den]. @param {string} s @param {string} what */
 function decimal(s, what) {
   const m = /^(\d+)(?:\.(\d+))?$/.exec(s);

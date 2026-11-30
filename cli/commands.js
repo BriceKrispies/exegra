@@ -51,6 +51,7 @@ import { scanImports, importScanRecord, IMPORT_ASSUMPTION } from '../tools/impor
 import { dependencyGraph, impactedClaims, fileNodes, changeImpact } from '../src/core/impact.js';
 import { executeEvidence, pendingTestEvidence } from './evidence-run.js';
 import { createOutcomeReuse } from './outcomes.js';
+import { collectCargoResults, isCargoRef, resolveCargo } from '../tools/cargo-outcomes.js';
 import { evidenceRefDiagnostics } from '../tools/test-names.js';
 import { countPassedBrowserTests, coveredFiles, createCoverHasher, expandCoverage, planReuse, runTestBatches, tapTests } from './test-batch.js';
 import { snapshot, compare, sideCounts, NON_ACKNOWLEDGEABLE, withClaimStrength, claimBaseline, verifyRegressions } from './admit.js';
@@ -251,8 +252,42 @@ function leanTheoremChecks(model, recorded, ctx) {
 /** The recorded results with fresh Lean theorem checks applied. @param {Model} model @param {any} recorded @param {any} ctx */
 function withLean(model, recorded, ctx) {
   const { theorems, checked } = leanTheoremChecks(model, recorded, ctx);
-  if (!checked) return recorded ?? undefined;
-  return { ...(recorded && typeof recorded === 'object' ? recorded : {}), theorems };
+  if (!checked) return withMeasurements(model, recorded ?? undefined, ctx);
+  return withMeasurements(model, { ...(recorded && typeof recorded === 'object' ? recorded : {}), theorems }, ctx);
+}
+
+/**
+ * The recorded results with the measurement files that metric claims' calibrations name (calibratedBy), read now
+ * relative to the specification's directory: the content digest (sha256 of the text with LF line ends) and the
+ * parsed JSON, or why the file cannot be read. Never written back to results.json.
+ * @param {Model} model @param {any} recorded @param {any} ctx
+ */
+function withMeasurements(model, recorded, ctx) {
+  /** @type {Set<string>} */
+  const files = new Set();
+  for (const c of model.byKind.claim ?? []) {
+    const cals = c.data.evaluate?.calibratedBy;
+    if (Array.isArray(cals)) for (const cal of cals) if (typeof cal?.measurement === 'string') files.add(cal.measurement);
+  }
+  if (!files.size) return recorded;
+  /** @type {string|null} */
+  let dir = null;
+  try {
+    dir = path.dirname(ctx.projectName === null ? path.resolve(String(ctx.values.spec)) : createWorkspace(ctx.specs).specFile(ctx.projectName));
+  } catch { /* every measurement then reads as missing */ }
+  /** @type {Record<string, any>} */
+  const measurements = {};
+  for (const file of [...files].sort()) {
+    try {
+      if (dir === null) throw new Error('the specification has no directory');
+      const text = fs.readFileSync(path.resolve(dir, file), 'utf8').replace(/\r\n/g, '\n');
+      measurements[file] = { digest: `sha256:${createHash('sha256').update(text).digest('hex')}`, value: JSON.parse(text) };
+    } catch (err) {
+      const e = /** @type {any} */ (err);
+      measurements[file] = { missing: e?.code === 'ENOENT' ? 'no such file' : String(e?.message ?? e) };
+    }
+  }
+  return { ...(recorded && typeof recorded === 'object' ? recorded : {}), measurements };
 }
 
 /** Split "a,b" into ["a", "b"]; an absent flag gives []. @param {string|undefined} value */
@@ -368,6 +403,15 @@ function loadRoots(ws, ctx) {
   } catch (err) {
     if (err instanceof RootsError) throw new CliError(err.code, `${ctx.projectName}/project.jsonc: ${err.message}`);
     throw err;
+  }
+}
+
+/** The cargo test record a project reads (project.jsonc `cargo`). @param {any} ws @param {any} ctx */
+function loadCargo(ws, ctx) {
+  try {
+    return resolveCargo(ws.projectConfig(ctx.projectName), ctx.repoRoot);
+  } catch (err) {
+    throw new CliError('cargo.invalid', `${ctx.projectName}/project.jsonc: ${/** @type {Error} */ (err).message}`);
   }
 }
 
@@ -687,6 +731,11 @@ async function runVerify(ctx) {
     ? testEvidence.filter((ev) => splitRootRef(String(ev.data.ref)) !== null).map((ev) => ({ id: ev.id, ref: String(ev.data.ref) }))
     : [];
   const external = collectExternalResults(externalEvidence, roots, { ingestOnly: ctx.values['ingest-only'] === true, log: ctx.log });
+  // Rust tests (<file>.rs::<test>) are read from the recorded cargo run (tools/cargo-outcomes.js), never run here.
+  const cargoEvidence = testEvidence.filter((ev) => !external.results.has(ev.id) && isCargoRef(String(ev.data.ref))).map((ev) => ({ id: ev.id, ref: String(ev.data.ref) }));
+  const cargo = collectCargoResults(cargoEvidence, loadCargo(ws, ctx));
+  if (cargo.note) ctx.log(`verify: cargo test evidence not run: ${cargo.note}`);
+  for (const [id, r] of cargo.results) external.results.set(id, /** @type {any} */ (r));
   // The stamps every recorded result is written with, taken before anything runs (tools/tree-stamp.js).
   const stamps = stampsFor(ctx);
   // Outcomes recorded by earlier runs. A reference that skips now is recorded as not run, never as its older pass.
@@ -745,7 +794,7 @@ async function runVerify(ctx) {
   await ws.writeRecorded(ctx.projectName, recordedNow);
 
   // (5) evaluate the claims with the new results, against the stamps they were recorded with
-  const claimResults = evaluateClaims(model, { recorded: { results, theorems, assumptions, ...(data.recorded?.derived ? { derived: data.recorded.derived } : {}) }, stamps });
+  const claimResults = evaluateClaims(model, { recorded: withMeasurements(model, { results, theorems, assumptions, ...(data.recorded?.derived ? { derived: data.recorded.derived } : {}) }, ctx), stamps });
   const violated = claimResults.filter((r) => r.status === 'violated').map((r) => r.claimId);
   const unexpectedViolated = violated.filter((id) => !expectViolated.includes(id));
   const failedEvidence = evidence.filter((e) => e.outcome === 'fail');
@@ -761,6 +810,7 @@ async function runVerify(ctx) {
     importScan: { checked: importScan.checked, imports: importScan.imports, undeclared: importScan.undeclared },
     ...(remark ? { change: { remark: [...remark].sort(), reused: executed.reused } } : {}),
     evidence,
+    ...(cargoEvidence.length ? { cargo: { evidence: cargoEvidence.length, ...(cargo.note ? { notRead: cargo.note } : {}) } } : {}),
     ...(roots.length ? { roots: external.reports, notRun: evidence.filter((e) => e.outcome === 'not-run').map((e) => e.id) } : {}),
     claims: {
       summary: summarize(claimResults),
@@ -1034,7 +1084,7 @@ export const COMMANDS = {
       // Lean theorem checks matter only to lean-theorem claims (and to a requirement, through the claims modelling it).
       const one = id !== undefined ? model.entities.get(id) : undefined;
       const needsLean = !one || one.data.kind === 'requirement' || one.data.evaluate?.method === 'lean-theorem' || one.data.evaluate?.method === 'conformance-verified-refinement';
-      const recorded = needsLean ? withLean(model, data.recorded, ctx) : data.recorded ?? undefined;
+      const recorded = needsLean ? withLean(model, data.recorded, ctx) : withMeasurements(model, data.recorded ?? undefined, ctx);
       const stamps = stampsFor(ctx);
       const strength = claimStrength(model);
       const { cut, hierarchy, depth, expand, finest } = ctx.values;

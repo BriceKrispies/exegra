@@ -7,7 +7,8 @@
 // native binary or the Lean executable alike.
 
 import { decideStatuses } from './verdict.js';
-import { evaluateRuns, parseRational, rat, runSeed, underpowered } from './metric-stats.js';
+import { cmp, evaluateRuns, medianInterval, parseRational, rat, runSeed, toDecimal, underpowered } from './metric-stats.js';
+import { nanosPerUnit } from './time-units.js';
 
 /** @typedef {import('./metric-stats.js').Rational} Rational */
 /** @typedef {import('./metric-stats.js').RunStatistic} RunStatistic */
@@ -210,11 +211,103 @@ export function evaluateMetricClaim(run, inputs, claim) {
 }
 
 /**
+ * @typedef {{id?: string, measurement: string, digest?: string, select?: string, unit?: string, samples?: boolean,
+ *   tolerance: string|number, scenario?: string}} Calibration
+ *   measurement: the benchmark JSON file; digest: "sha256:<hex>" of the content the calibration was recorded against;
+ *   select: a dot path into it ("*" maps over a list or an object's values) giving one number or a list; unit: the
+ *   duration unit of the numbers (none: plain numbers); samples: the numbers are per-request samples, from which the
+ *   claim's statistic is taken, rather than repeated measurements of that statistic
+ * @typedef {{digest: string, value: any} | {missing: string}} MeasurementFile  the file as the shell read it now
+ * @typedef {{id: string, outcome: 'pass'|'out-of-tolerance'|'stale'|'unusable', detail: string,
+ *   band?: {lo: Rational, hi: Rational}, interval?: {lo: Rational|'inf', hi: Rational|'inf'}, measured?: Rational[]}} CalibrationResult
+ */
+
+/** The numbers a dot path selects ("*" maps over a list or an object's values). @param {any} value @param {string} select */
+function selectNumbers(value, select) {
+  /** @type {any[]} */
+  let at = [value];
+  for (const seg of select ? select.split('.') : []) {
+    at = at.flatMap((v) => (seg === '*' ? (Array.isArray(v) ? v : v && typeof v === 'object' ? Object.values(v) : []) : v && typeof v === 'object' && Object.hasOwn(v, seg) ? [v[seg]] : []));
+  }
+  return at.flatMap((v) => (Array.isArray(v) ? v : [v]));
+}
+
+/**
+ * Compare a metric claim's model runs with a recorded measurement (docs/simulation.md, "Calibration against a
+ * measurement"). The measured band is [min m · (1 − tol), max m · (1 + tol)] over the selected repeats m (one
+ * measurement is one repeat; samples give one m, the claim's statistic of them). The calibration passes when the
+ * sign-test interval of the model's median per-run statistic lies inside the band. A missing file, a digest other
+ * than the recorded one, or a measurement that cannot be read never passes.
+ * @param {RunStatistic[]} stats the per-run statistics of the calibration's scenario
+ * @param {Calibration} cal @param {MeasurementFile|undefined} file
+ * @param {{statistic: string, confidence: Rational, openStarted: boolean, unit: string}} opts unit: the scenario's base unit
+ * @returns {CalibrationResult}
+ */
+export function calibrate(stats, cal, file, opts) {
+  const id = String(cal.id ?? cal.measurement);
+  const out = (/** @type {CalibrationResult['outcome']} */ outcome, /** @type {string} */ detail, extra = {}) => ({ id, outcome, detail, ...extra });
+  if (!file || 'missing' in file) return out('stale', `the measurement ${cal.measurement} cannot be read${file && 'missing' in file ? ` (${file.missing})` : ''}`);
+  if (typeof cal.digest !== 'string' || cal.digest !== file.digest) {
+    return out('stale', cal.digest ? `${cal.measurement} changed since the calibration was recorded (digest ${file.digest}, recorded ${cal.digest})` : `the calibration records no digest of ${cal.measurement}; its content now is ${file.digest}`);
+  }
+  /** @type {Rational[]} */
+  let numbers;
+  try {
+    numbers = selectNumbers(file.value, cal.select ?? '').map((v) => parseRational(typeof v === 'number' ? String(v) : v));
+  } catch (e) {
+    return out('unusable', `${cal.measurement}${cal.select ? ` at "${cal.select}"` : ''} holds a value that is not an exact decimal: ${/** @type {Error} */ (e).message}`);
+  }
+  if (!numbers.length) return out('unusable', `${cal.measurement}${cal.select ? ` at "${cal.select}"` : ''} selects no number`);
+  if (cal.unit !== undefined) {
+    const from = nanosPerUnit(cal.unit);
+    const to = nanosPerUnit(opts.unit);
+    if (from === null || to === null) return out('unusable', `the measurement's unit "${cal.unit}" cannot be converted to the scenario's unit "${opts.unit}"`);
+    numbers = numbers.map((m) => rat(m.n * from, m.d * to));
+  }
+  let measured = numbers;
+  if (cal.samples === true) {
+    const m = sampleStatistic(numbers, opts.statistic);
+    if (!m) return out('unusable', `the claim's statistic "${opts.statistic}" cannot be taken from samples`);
+    measured = [m];
+  }
+  const tol = parseRational(cal.tolerance);
+  const sorted = [...measured].sort(cmp);
+  const lo = sorted[0];
+  const hi = sorted[sorted.length - 1];
+  const band = { lo: rat(lo.n * (tol.d - tol.n), lo.d * tol.d), hi: rat(hi.n * (tol.d + tol.n), hi.d * tol.d) };
+  const iv = medianInterval(stats, opts.confidence, opts.openStarted);
+  if (!iv.interval) return out('unusable', `the model side has no median interval: ${iv.reason}`, { band, measured });
+  const { lo: mlo, hi: mhi } = iv.interval;
+  const inside = mlo !== 'inf' && mhi !== 'inf' && cmp(mlo, band.lo) >= 0 && cmp(mhi, band.hi) <= 0;
+  const show = (/** @type {Rational|'inf'} */ x) => (x === 'inf' ? '+inf' : toDecimal(x, 3));
+  const text = `model median in [${show(mlo)}, ${show(mhi)}] over ${iv.kept} runs, measured band [${show(band.lo)}, ${show(band.hi)}] (${measured.length} measurement${measured.length === 1 ? '' : 's'}, tolerance ${toDecimal(tol, 3)})`;
+  return out(inside ? 'pass' : 'out-of-tolerance', text, { band, interval: { lo: mlo, hi: mhi }, measured });
+}
+
+/** A statistic of per-request samples: p<q> (nearest rank), mean, min or max; null for any other. @param {Rational[]} xs @param {string} st */
+function sampleStatistic(xs, st) {
+  const s = [...xs].sort(cmp);
+  if (st === 'max') return s[s.length - 1];
+  if (st === 'min') return s[0];
+  if (st === 'mean') {
+    const sum = s.reduce((a, x) => rat(a.n * x.d + x.n * a.d, a.d * x.d), rat(0n));
+    return rat(sum.n, sum.d * BigInt(s.length));
+  }
+  if (/^p\d/.test(st)) {
+    const q = parseRational(quantileKey(st));
+    // Nearest rank: the smallest sample with at least q of the samples at or below it.
+    const k = (q.n * BigInt(s.length) + q.d - 1n) / q.d;
+    return s[Math.max(0, Number(k) - 1)];
+  }
+  return null;
+}
+
+/**
  * The facts a metric claim's results make, for the Lean verdict (src/core/verdict.js): the claim is the
  * conjunction of one part per scenario (its statistical test passed, failed or could not decide), per negative
  * (passed when the negative fails, as it must; undecided otherwise) and per control negative (passed when it
  * holds). The first part is named after the claim, so that facts about the claim as a whole can target it.
- * @param {{scenarios: {verdict: string}[], negatives: {verdict: string}[], controlNegatives: {verdict: string}[]}} result
+ * @param {{scenarios: {verdict: string}[], negatives: {verdict: string}[], controlNegatives: {verdict: string}[], calibrations?: {outcome: string}[]}} result
  * @param {string} claimId @param {string[]} [assumptions] @param {string} [stamp] the model's semantic hash
  * @returns {{claim: import('./verdict.js').VerdictClaim, facts: import('./verdict.js').Fact[], parts: {id: string, role: string, index: number}[]}}
  */
@@ -225,6 +318,8 @@ export function metricVerdictInput(result, claimId, assumptions = [], stamp = 'm
   result.scenarios.forEach((s, i) => parts.push({ id: i === 0 ? claimId : `${claimId}#scenario-${i}`, role: 'scenario', index: i, outcome: outcome(s.verdict, 'holds') }));
   result.negatives.forEach((s, i) => parts.push({ id: `${claimId}#negative-${i}`, role: 'negative', index: i, outcome: s.verdict === 'fails' ? 'pass' : 'undecided' }));
   result.controlNegatives.forEach((s, i) => parts.push({ id: `${claimId}#control-${i}`, role: 'control', index: i, outcome: s.verdict === 'holds' ? 'pass' : 'undecided' }));
+  // A calibration that does not pass leaves the claim undecided, never violated: the model may still hold.
+  (result.calibrations ?? []).forEach((c, i) => parts.push({ id: `${claimId}#calibration-${i}`, role: 'calibration', index: i, outcome: c.outcome === 'pass' ? 'pass' : 'undecided' }));
   if (!parts.length) parts.push({ id: claimId, role: 'scenario', index: 0, outcome: 'undecided' });
   return {
     claim: { all: parts.map((p) => ({ part: p.id, subject: /** @type {const} */ ('model'), assumptions })) },

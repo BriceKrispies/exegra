@@ -209,6 +209,7 @@ export const CLAIM_METHODS = {
       asOf: { type: 'string', doc: 'The date the evaluation is made for (recorded in the result).' },
       negatives: { type: 'negatives', doc: 'Runs that must fail: [{scenario, faults}].' },
       controlNegatives: { type: 'negatives', doc: "Runs that must hold: a twin's faults on a control scenario." },
+      calibratedBy: { type: 'any', doc: 'Calibrations against recorded measurements: [{id, measurement, digest, select, unit?, samples?, tolerance, scenario?}]. One that is stale, unusable or out of tolerance makes the claim inconclusive (docs/simulation.md, "Calibration against a measurement").' },
     },
   },
   refines: {
