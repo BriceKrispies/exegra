@@ -1140,6 +1140,19 @@ fn decode_fault(v: &Value, i: usize) -> R<Fault> {
     } else {
         (Value::Null, 0, None, None)
     };
+    let pause = kind.as_deref() == Some("pause-instance");
+    if pause {
+        if behavior.is_none() {
+            return Err(format!("{what}: a pause-instance fault names a \"behavior\"."));
+        }
+        if field(f, "instance").is_nullish() {
+            return Err(format!("{what}: a pause-instance fault names an \"instance\"."));
+        }
+        if !window.is_some_and(|w| w.1.is_some()) {
+            return Err(format!("{what}: a pause-instance fault needs a window with until."));
+        }
+    }
+    let inst = if pause { field(f, "instance").clone() } else { inst };
     let (node, members) = if crash_node {
         let node = string(f, "node", &what)?;
         let mut ms = Vec::new();
@@ -5359,6 +5372,67 @@ impl<'a> Sim<'a> {
                 }
             }
         }
+        // pause-instance: a copy of the entry for each paused recipient, targeted at it, at the pause's end.
+        let pause_of = |b: &Behavior, v: &Value, t: u64| -> Option<&'a Fault> {
+            let want = v.to_json();
+            self.faults.iter().copied().find(|f| {
+                f.is_kind("pause-instance")
+                    && f.behavior.as_deref() == Some(&*b.id)
+                    && f.inst.to_json() == want
+                    && f.acts_at(t)
+            })
+        };
+        let defer = |b: &Behavior, v: &Value, p: &Fault, seq: u64, next: &Conf| -> Entry {
+            let mut copy: Entry = (*head).clone();
+            copy.seq = seq;
+            copy.time = p.window.and_then(|w| w.1).unwrap_or(0);
+            copy.payload = head.payload.deep_copy();
+            copy.first = None;
+            copy.routes = None;
+            copy.route_incs = Vec::new();
+            copy.target = Some(Addr {
+                behavior: b.id.clone(),
+                inst: v.clone(),
+                incarnation: next.inc_of(&machine_key(b, v)),
+            });
+            copy.copy_of = Some(head.copy_of.unwrap_or(head.seq));
+            copy
+        };
+        if let Some(a) = &head.target {
+            if let Some(b) = self.input.behavior(&a.behavior) {
+                if let Some(p) = pause_of(b, &a.inst, head.time) {
+                    let s = self.seq;
+                    let copy = defer(b, &a.inst, p, s, &next);
+                    insert_entry(&mut next.pending, copy);
+                    self.delayed_by.insert(s, already.clone());
+                    let mut st = blank(index, &head, Kind::Delay, self.snap(&next));
+                    st.faults = vec![FaultRec { fault: p.id.clone(), effect: "paused" }];
+                    st.responsible = vec![p.id.to_string()];
+                    st.draws = rdraws;
+                    return StepResult::Committed(Box::new(st), next, s + 1, Some(attempts));
+                }
+            }
+        }
+        let mut paused: Vec<(&Behavior, Value, &Fault)> = Vec::new();
+        if head.target.is_none() {
+            for b in &self.input.behaviors {
+                if let Addressed::Insts(vs) = Self::addressed(&cur, &head, b) {
+                    for v in vs.iter() {
+                        if let Some(p) = pause_of(b, v, head.time) {
+                            paused.push((b, v.clone(), p));
+                        }
+                    }
+                }
+            }
+        }
+        let mut seq0 = self.seq;
+        for (b, v, p) in &paused {
+            let copy = defer(b, v, p, seq0, &next);
+            insert_entry(&mut next.pending, copy);
+            self.delayed_by.insert(seq0, already.clone());
+            seq0 += 1;
+        }
+        let skip: Vec<Id> = paused.iter().map(|(b, v, _)| machine_key(b, v)).collect();
         // Delivery: phase 1 reads `cur`, phase 2 writes `next`.
         let mut faults_out = Vec::new();
         if let Src::Fault(f) = &head.source {
@@ -5367,11 +5441,25 @@ impl<'a> Sim<'a> {
                 effect: "injected",
             });
         }
+        for (_, _, p) in &paused {
+            faults_out.push(FaultRec { fault: p.id.clone(), effect: "paused" });
+        }
         let phase = (|next: Conf| -> R<(Vec<Fired>, Vec<Ignored>, Work)> {
             let mut winners = Vec::new();
             let mut ignored = Vec::new();
             for b in &self.input.behaviors {
-                match Self::addressed(&cur, &head, b) {
+                let addr = match Self::addressed(&cur, &head, b) {
+                    Addressed::Insts(vs) if !skip.is_empty() => {
+                        let up: Vec<Value> = vs.iter().filter(|v| !skip.contains(&machine_key(b, v))).cloned().collect();
+                        if !vs.is_empty() && up.is_empty() {
+                            Addressed::No
+                        } else {
+                            Addressed::Insts(std::borrow::Cow::Owned(up))
+                        }
+                    }
+                    a => a,
+                };
+                match addr {
                     Addressed::No => {}
                     Addressed::Unreachable(reason, inst) => ignored.push(Ignored {
                         behavior: b.id.clone(),
@@ -5397,7 +5485,7 @@ impl<'a> Sim<'a> {
             }
             let mut w = Work {
                 next,
-                seq: self.seq,
+                seq: seq0,
                 draws: Vec::new(),
                 ops: Vec::new(),
                 recs: Vec::new(),
@@ -5707,6 +5795,13 @@ fn validate(i: &Input) -> R<()> {
                     return Err(format!("Fault \"{}\" crashes \"{bid}\", which is not a behavior.", f.id));
                 }
             }
+        }
+        if f.is_kind("pause-instance") && f.behavior.as_deref().and_then(|b| i.behavior(b)).is_none() {
+            return Err(format!(
+                "Fault \"{}\" pauses \"{}\", which is not a behavior.",
+                f.id,
+                f.behavior.as_deref().unwrap_or("")
+            ));
         }
         if f.is_crash() {
             if let Some(ev) = &f.notify {
@@ -6220,7 +6315,7 @@ fn in_fragment(i: &Input) -> bool {
         // Wake handoff is outside the calculus (formal/Exegra/Elab.lean, `preCheck`).
         && i.resources.iter().all(|r| r.wake.is_none())
         // So is a crash of an instance (the calculus has no incarnations).
-        && !i.scenario.faults.iter().any(|id| i.fault(id).is_some_and(|f| f.is_crash()))
+        && !i.scenario.faults.iter().any(|id| i.fault(id).is_some_and(|f| f.is_crash() || f.is_kind("pause-instance")))
         // So is a timer delay computed from an expression (Elab.lean, the timer effect).
         && i.behaviors.iter().all(|b| {
             b.transitions.iter().all(|t| {
