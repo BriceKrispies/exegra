@@ -719,7 +719,10 @@ def engineInputV2 (m : Model) (sc : String) (sdata : Value) (v1behaviors : List 
       out := out ++ [("start", obj ([("event", mem st "event")] ++ atF))]
     | _ => pure ()
     pure (obj out)
-  let requests := (byKind m "requestClass").map fun c =>
+  -- request classes are measured outputs: only a scenario that measures (a horizon, metrics, or output
+  -- metrics) gets them, so a trace of a scenario need not have a horizon because the model has request classes
+  let measuring := hasMem sdata "horizon" || hasMem sdata "metrics" || (mem sdata "output" matches .str "metrics")
+  let requests := if !measuring then [] else (byKind m "requestClass").map fun c =>
     obj [("id", .str c.id), ("start", mem c.data "start"), ("key", mem c.data "key"),
          ("ends", orElse (mem c.data "ends") (.arr 0 []))]
   let faults ← v1faults.mapM fun f => do

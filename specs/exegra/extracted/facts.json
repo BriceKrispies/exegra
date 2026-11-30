@@ -1912,7 +1912,7 @@
   {
    "path": "formal/Exegra/Lower/Input.lean",
    "language": "lean",
-   "digest": "sha256:53532118c4c6e56e34671f57302d7376c1903618b7118f94db87ff7c1c109ce9",
+   "digest": "sha256:28e0b06b61be873d13b697e338656e6d6626cf555e6ac614be775c654a397bc5",
    "imports": [
     {
      "spec": "Exegra.Model",
@@ -8027,6 +8027,12 @@
    "ref": "tests/core/crash-instance.test.js#an expression on a skewed instance reads its clock",
    "file": "tests/core/crash-instance.test.js",
    "line": 211
+  },
+  {
+   "claim": "request-classes-only-where-measured",
+   "ref": "tests/core/crash-instance.test.js#a timed scenario in a model with request classes needs no horizon unless it measures",
+   "file": "tests/core/crash-instance.test.js",
+   "line": 228
   },
   {
    "claim": "data-model-rules-computed",
