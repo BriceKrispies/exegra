@@ -9,7 +9,7 @@
   {
    "path": "cli/admit.js",
    "language": "js",
-   "digest": "sha256:ea945d737fd99d2f735a7c7b60402d87ac39604e9db2613e9162cd6d8c1192d4",
+   "digest": "sha256:16ec2b27c5960ed4ac85995c1abf7222e00467693f3e9ffae69ab73c3d0dfcc2",
    "imports": [
     {
      "spec": "../src/core/integrity.js",
@@ -2540,7 +2540,7 @@
   {
    "path": "src/core/claim-methods.js",
    "language": "js",
-   "digest": "sha256:2a7a47e82afa58eb8bb3c793eced918457ab9aac9238215d56c56e22842e309b",
+   "digest": "sha256:bd4153fc17bfed0cbd3efe281f5590bab2438e298b586f978d9ef07abbd45bae",
    "imports": []
   },
   {
@@ -2797,7 +2797,7 @@
   {
    "path": "src/core/constructs.js",
    "language": "js",
-   "digest": "sha256:db29d535771b7a5813926b171bca44788889578b35e5784ba37c3ffa63d9c244",
+   "digest": "sha256:2bff5a3c79ebb869e13a245fc68e035452326a04575c28ad3ca6eb7b7516936d",
    "imports": [
     {
      "spec": "./expr.js",
@@ -2835,7 +2835,7 @@
   {
    "path": "src/core/data-model.js",
    "language": "js",
-   "digest": "sha256:c2a0fdb1a6bb8acb9a932847327dd6e00aceb8813bd428b080e6cb4c531cf49e",
+   "digest": "sha256:98474a996f9a7c20cbc3abacfebd31e15acdbf22c23b72b6039e060b6e703735",
    "imports": [
     {
      "spec": "./query.js",
@@ -3740,7 +3740,7 @@
   {
    "path": "src/core/metamodel.json",
    "language": "json",
-   "digest": "sha256:f05cce88f47e68e1c1626efb34c5e464b16c9e8d7c7a2e2a9fd904006fee534b",
+   "digest": "sha256:c647077df64becc1da850e2f28ab192fd5e7a0f69a103eaa68193c8ff603ab23",
    "imports": []
   },
   {
@@ -4375,7 +4375,7 @@
   {
    "path": "src/core/validate.js",
    "language": "js",
-   "digest": "sha256:7437de64a40ea9f8ea70e956e30ae08fab77d063d2648107ddbae76ae00e9959",
+   "digest": "sha256:a8b0840a22c0c0eba0ace409247ef4196dd0b7f554536a4ca47fba5131383117",
    "imports": [
     {
      "spec": "./expr.js",
@@ -8063,6 +8063,36 @@
    "ref": "tests/core/data-model.test.js",
    "file": "tests/core/data-model.test.js",
    "line": 42
+  },
+  {
+   "claim": "field-read-visibility-checked",
+   "ref": "tests/core/data-model.test.js",
+   "file": "tests/core/data-model.test.js",
+   "line": 228
+  },
+  {
+   "claim": "copy-key-covers-dependencies",
+   "ref": "tests/core/data-model.test.js",
+   "file": "tests/core/data-model.test.js",
+   "line": 256
+  },
+  {
+   "claim": "erased-form-admissible-checked",
+   "ref": "tests/core/data-model.test.js",
+   "file": "tests/core/data-model.test.js",
+   "line": 278
+  },
+  {
+   "claim": "data-subject-references-erased",
+   "ref": "tests/core/data-model.test.js",
+   "file": "tests/core/data-model.test.js",
+   "line": 312
+  },
+  {
+   "claim": "retention-minimum-permanent-holds",
+   "ref": "tests/core/data-model.test.js",
+   "file": "tests/core/data-model.test.js",
+   "line": 343
   },
   {
    "claim": "decomposition-behavioural-validity",

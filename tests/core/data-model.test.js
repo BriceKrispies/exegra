@@ -9,7 +9,7 @@ import { listViews, project } from '../../src/core/projections.js';
 const FIXTURE = readFileSync(fileURLToPath(new URL('../fixtures/data-model/spec.jsonc', import.meta.url)), 'utf8');
 
 /** A minimal specification with the given records, copies and claims. */
-function spec({ records = [], copies = [], claims = [], relationships = [] }) {
+function spec({ records = [], copies = [], claims = [], relationships = [], ...rest }) {
   return JSON.stringify({
     exegra: '0.1',
     system: { id: 's', name: 'S' },
@@ -19,7 +19,7 @@ function spec({ records = [], copies = [], claims = [], relationships = [] }) {
       { id: 'island', name: 'Island', category: 'storage' },
     ],
     relationships: [{ id: 'cache-reads-owner', kind: 'reads', from: 'cache', to: 'owner' }, ...relationships],
-    records, copies, claims,
+    records, copies, claims, ...rest,
   }, null, 2);
 }
 
@@ -212,4 +212,151 @@ test('a specification without classifications and with personal fields that stat
   const r = analyzeSpec(spec({ records: [{ ...PROFILE, erasure: { point: 'deletion' } }] }));
   assert.equal(r.errorCount, 0, r.diagnostics.map((d) => d.message).join('\n'));
   assert.ok(!r.diagnostics.some((d) => /classification/.test(d.code)));
+});
+
+const VISITOR = { id: 'visitor', name: 'Visitor', level: 'platform', holders: ['anonymous'] };
+const MEMBER = { id: 'member', name: 'Member', level: 'tenant', holders: ['person'] };
+/** @param {string} id @param {string[]} rules */
+const ruleClaim = (id, rules) => ({ id, kind: 'structural', statement: 'x', evaluate: { method: 'data-model', rules } });
+/** @param {any} r */
+const statuses = (r) => Object.fromEntries(evaluateClaims(/** @type {any} */ (r.model)).map((c) => [c.claimId, c]));
+/** @param {any} r @param {string} rule */
+const found = (r, rule) => notInfo(r.diagnostics).filter((d) => d.code === `data.${rule}`);
+
+// A principal or personal field readable by a role with anonymous holders and no condition is a finding at the
+// read that grants it; a condition, a role without anonymous holders, or no declared read leaves it unreported.
+// @evidence field-read-visibility-checked #
+test('principal-not-anonymous-readable finds principal data an anonymous role reads without a condition', () => {
+  const author = { id: 'author-page', name: 'Author page', owner: 'owner', key: ['slug'], erasure: { point: 'deletion' },
+    read: { roles: ['visitor', 'member'] },
+    fields: [
+      { name: 'slug', type: 'text' },
+      { name: 'owner-id', type: 'principal-id', refersTo: 'principal' },
+      { name: 'email', type: 'email', personal: 'contact', read: { roles: ['visitor'], condition: 'principal.id == record.owner-id' } },
+      { name: 'bio', type: 'text' },
+    ] };
+  const r = analyzeSpec(spec({ records: [author], roles: [VISITOR, MEMBER], claims: [ruleClaim('anon', ['principal-not-anonymous-readable'])] }));
+  assert.equal(r.errorCount, 0, r.diagnostics.map((d) => d.message).join('\n'));
+  const f = found(r, 'principal-not-anonymous-readable');
+  assert.deepEqual(f.map((d) => [d.entityId, d.path.slice(2)]), [['author-page', ['read']]]);
+  assert.match(f[0].message, /"owner-id".*a principal id.*"visitor"/);
+  assert.equal(statuses(r).anon.status, 'violated');
+
+  const fixed = { ...author, fields: author.fields.map((x) => (x.name === 'owner-id' ? { ...x, read: { roles: ['member'] } } : x)) };
+  const ok = analyzeSpec(spec({ records: [fixed], roles: [VISITOR, MEMBER], claims: [ruleClaim('anon', ['principal-not-anonymous-readable'])] }));
+  assert.equal(found(ok, 'principal-not-anonymous-readable').length, 0);
+  assert.equal(statuses(ok).anon.status, 'verified');
+
+  const bad = analyzeSpec(spec({ records: [{ ...author, read: { roles: ['nobody'] } }], roles: [VISITOR] }));
+  assert.ok(bad.diagnostics.some((d) => d.severity === 'error' && d.code.startsWith('ref.')), 'a read role must be a declared role');
+});
+
+// Every dependency a copy declares in reads must be a part of its key, and a shared copy may not read a
+// dependency marked not shareable; a copy that declares no reads is not checked.
+// @evidence copy-key-covers-dependencies #
+test('key-covers-dependencies finds a read setting missing from the key and a non-shareable read in a shared copy', () => {
+  const page = { id: 'page', name: 'Page', owner: 'owner', key: ['id'], fields: [{ name: 'id', type: 'page-id' }, { name: 'body', type: 'text' }] };
+  const view = { id: 'page-view', name: 'Page view', of: ['page'], heldBy: 'cache', scope: 'shared', freshness: { bound: 60, unit: 'second' },
+    key: [{ kind: 'tenant' }, { kind: 'view', ref: 'home' }],
+    reads: [{ kind: 'view', ref: 'home' }, { kind: 'setting', ref: 'theme' }, { kind: 'setting', ref: 'locale-override', shareable: false }] };
+  const r = analyzeSpec(spec({ records: [page], copies: [view], claims: [ruleClaim('keys', ['key-covers-dependencies'])] }));
+  assert.equal(r.errorCount, 0, r.diagnostics.map((d) => d.message).join('\n'));
+  assert.deepEqual(found(r, 'key-covers-dependencies').map((d) => d.path.slice(2).join('.')), ['reads.1', 'reads.2', 'reads.2.shareable']);
+  assert.match(found(r, 'key-covers-dependencies')[0].message, /setting "theme".*not a part of its key/);
+  assert.equal(statuses(r).keys.status, 'violated');
+
+  const fixedView = { ...view, key: [...view.key, { kind: 'setting', ref: 'theme' }], reads: view.reads.slice(0, 2) };
+  const ok = analyzeSpec(spec({ records: [page], copies: [fixedView], claims: [ruleClaim('keys', ['key-covers-dependencies'])] }));
+  assert.equal(statuses(ok).keys.status, 'verified');
+  const none = analyzeSpec(spec({ records: [page], copies: [{ ...view, reads: undefined }], claims: [ruleClaim('keys', ['key-covers-dependencies'])] }));
+  assert.equal(statuses(none).keys.status, 'inconclusive');
+});
+
+// In a record that states an erased form or guards, a personal field used by the key, a unique rule, a constraint,
+// as a required field or by a guard needs an erasedForm every one of those uses admits; the finding names the
+// field and the uses that refuse its form.
+// @evidence erased-form-admissible-checked #
+test('erased-form-admissible checks the erased form of each personal field against its uses', () => {
+  const member = { id: 'member-row', name: 'Member', owner: 'owner', key: ['id'], erasure: { point: 'deletion' },
+    unique: [['email']], guards: [{ name: 'adult-only', fields: ['birth-date'] }],
+    fields: [
+      { name: 'id', type: 'member-id' },
+      { name: 'email', type: 'email', personal: 'contact', erasedForm: 'tombstone' },
+      { name: 'birth-date', type: 'date', personal: 'other', optional: true, erasedForm: 'seal' },
+      { name: 'nickname', type: 'text', personal: 'name', constraints: { maxLength: 40 } },
+      { name: 'note', type: 'text', personal: 'other', optional: true },
+    ] };
+  const claim = ruleClaim('erased', ['erased-form-admissible']);
+  // PROFILE states no erased form and no guard, so it is not checked.
+  const r = analyzeSpec(spec({ records: [member, { ...PROFILE, erasure: { point: 'deletion' } }], claims: [claim] }));
+  assert.equal(r.errorCount, 0, r.diagnostics.map((d) => d.message).join('\n'));
+  const f = found(r, 'erased-form-admissible');
+  assert.deepEqual(f.map((d) => d.path.slice(2).join('.')), ['fields.1.erasedForm', 'fields.2.erasedForm', 'fields.3']);
+  assert.match(f[0].message, /"email".*tombstone.*unique/);
+  assert.match(f[1].message, /"birth-date".*seal.*guard/);
+  assert.match(f[2].message, /"nickname".*no erasedForm/);
+  assert.equal(statuses(r).erased.status, 'violated');
+
+  const fixed = { ...member, fields: member.fields.map((x) => ({ ...x, ...({ email: { erasedForm: 'seal' }, 'birth-date': { erasedForm: 'null' }, nickname: { erasedForm: 'seal' } })[x.name] })) };
+  const ok = analyzeSpec(spec({ records: [fixed], claims: [claim] }));
+  assert.equal(found(ok, 'erased-form-admissible').length, 0);
+  assert.equal(statuses(ok).erased.status, 'verified');
+
+  const typo = analyzeSpec(spec({ records: [{ ...member, guards: [{ name: 'g', fields: ['age'] }] }] }));
+  assert.ok(typo.diagnostics.some((d) => d.code === 'record.guard-field' && d.severity === 'error'));
+});
+
+// A record declared a data subject makes every field referring to it personal data: a referencing record
+// without an erasure, an erasing retention or onDelete cascade or set-null, and a copy of such a field without
+// an erasure point, are findings; a shared copy holding such a field is a no-principal-in-shared finding.
+// @evidence data-subject-references-erased #
+test('subject-reference-erasure follows a reference to a data-subject record into records and copies', () => {
+  const contact = { id: 'contact', name: 'Contact', owner: 'owner', key: ['id'], dataSubject: true, erasure: { point: 'contact erasure' },
+    fields: [{ name: 'id', type: 'contact-id' }, { name: 'email', type: 'email', personal: 'contact' }] };
+  const gift = { id: 'gift', name: 'Gift', owner: 'owner', key: ['id'],
+    fields: [{ name: 'id', type: 'gift-id' }, { name: 'donor', type: 'contact-id', refersTo: 'contact' }, { name: 'amount', type: 'number' }] };
+  const copies = [
+    { id: 'gift-search', name: 'Gift search', of: ['gift'], heldBy: 'cache', scope: 'internal', freshness: { bound: 5, unit: 'second' } },
+    { id: 'gift-board', name: 'Gift board', of: ['gift'], fields: ['donor', 'amount'], heldBy: 'cache', scope: 'shared', freshness: { bound: 5, unit: 'second' }, erasure: { point: 'purge' } },
+  ];
+  const claim = ruleClaim('subjects', ['subject-reference-erasure']);
+  const r = analyzeSpec(spec({ records: [contact, gift], copies, claims: [claim] }));
+  assert.equal(r.errorCount, 0, r.diagnostics.map((d) => d.message).join('\n'));
+  assert.deepEqual(found(r, 'subject-reference-erasure').map((d) => d.entityId).sort(), ['gift', 'gift-search']);
+  assert.match(found(r, 'no-principal-in-shared')[0].message, /gift\.donor \(data subject: contact\)/);
+  assert.equal(statuses(r).subjects.status, 'violated');
+
+  const cleared = { ...gift, fields: gift.fields.map((x) => (x.name === 'donor' ? { ...x, optional: true, onDelete: 'set-null' } : x)) };
+  const ok = analyzeSpec(spec({ records: [contact, cleared], copies: [{ ...copies[0], erasure: { point: 'reindex' } }], claims: [claim] }));
+  assert.equal(found(ok, 'subject-reference-erasure').length, 0);
+  assert.equal(statuses(ok).subjects.status, 'verified');
+
+  // Without a dataSubject record nothing changes.
+  const plain = analyzeSpec(spec({ records: [{ ...contact, dataSubject: undefined }, gift], copies, claims: [claim] }));
+  assert.equal(found(plain, 'subject-reference-erasure').length, 0);
+  assert.equal(found(plain, 'no-principal-in-shared').length, 0);
+  assert.equal(statuses(plain).subjects.status, 'inconclusive');
+});
+
+// A retention may keep records permanently (only with then archive), state a minimum no longer than its period,
+// and name the hold records that suspend it; a permanent retention is not an erasure point.
+// @evidence retention-minimum-permanent-holds #
+test('retention minimum, permanent and suspendedBy holds are checked for consistency', () => {
+  const hold = { id: 'legal-hold', name: 'Legal hold', owner: 'owner', key: ['id'], fields: [{ name: 'id', type: 'hold-id' }] };
+  const ledger = { id: 'ledger', name: 'Ledger', owner: 'owner', key: ['id'], fields: [{ name: 'id', type: 'entry-id' }, { name: 'payer', type: 'text', personal: 'financial' }] };
+  /** @param {any} retention */
+  const run = (retention) => analyzeSpec(spec({ records: [hold, ledger], retentions: [{ id: 'keep-ledger', record: 'ledger', ...retention }], claims: [ERASURE_CLAIM] }));
+  const errs = (/** @type {any} */ r) => r.diagnostics.filter((/** @type {any} */ d) => d.severity === 'error').map((/** @type {any} */ d) => d.code);
+
+  const good = run({ keepFor: '3650 d', minimum: '2555 d', then: 'delete', suspendedBy: ['legal-hold'] });
+  assert.deepEqual(errs(good), []);
+  assert.equal(statuses(good)['records-erase'].status, 'verified');
+  assert.deepEqual(errs(run({ keepFor: '30 d', minimum: '365 d', then: 'delete' })), ['retention.minimum-exceeds-period']);
+  assert.deepEqual(errs(run({ keepFor: '30 d', minimum: 'a year', then: 'delete' })), ['retention.duration']);
+  assert.deepEqual(errs(run({ keepFor: 'permanent', then: 'delete' })), ['retention.permanent-deletes']);
+  assert.ok(errs(run({ keepFor: '30 d', then: 'delete', suspendedBy: ['no-such-hold'] })).some((c) => c.startsWith('ref.')));
+
+  const permanent = run({ keepFor: 'permanent', then: 'archive', archiveTo: 'island' });
+  assert.deepEqual(errs(permanent), []);
+  assert.equal(statuses(permanent)['records-erase'].status, 'violated', 'a permanent retention is not an erasure point');
 });

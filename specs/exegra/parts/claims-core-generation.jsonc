@@ -544,6 +544,24 @@
       "evaluate": {
         "method": "external-evidence"
       }
+    },
+    {
+      "id": "retention-minimum-permanent-holds",
+      "kind": "invariant",
+      "statement": "A retention may keep its records permanently, state a minimum period and name the hold records that suspend it: a permanent retention that deletes or anonymises is retention.permanent-deletes, a minimum longer than keepFor is retention.minimum-exceeds-period, a minimum that is not a duration is retention.duration, a hold that is not a record is a reference error, and a permanent retention does not count as a record's erasure point.",
+      "rationale": "Retention minimum, permanent and holds (EX-7). Checked by tests/core/data-model.test.js.",
+      "subjects": [
+        "generation-readiness",
+        "data-model",
+        "validator"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "evaluate": {
+        "method": "external-evidence"
+      }
     }
   ]
 }
