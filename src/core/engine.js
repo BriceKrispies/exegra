@@ -34,7 +34,7 @@ export const SIM_INPUT_FORMAT = 'exegra-sim-input';
 
 /** The entity kinds the lowering reads (Exegra.Lower.engineInput). */
 const LOWERED_KINDS = new Set(['scenario', 'behavior', 'transition', 'state', 'event', 'fault', 'workload', 'resource', 'link',
-  'requestClass', 'quotaPool', 'quota', 'type', 'system']);
+  'requestClass', 'quotaPool', 'quota', 'type', 'system', 'component', 'hierarchy']);
 
 /**
  * The model as the lowering of one scenario reads it: the entities of the kinds it reads, `{id, kind,

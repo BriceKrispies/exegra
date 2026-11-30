@@ -115,3 +115,51 @@ test('validation of crash-instance faults', () => {
   assert.ok(errors(spec({ kind: 'crash-instance', behavior: 'node', instance: 2, at: '1 ms' })).includes('fault.value'));
   assert.ok(errors(spec({ kind: 'crash-instance', behavior: 'node', instance: 0, at: '1 ms', window: { at: '1 ms' } })).includes('fault.value'));
 });
+
+/** A deployment: hosts a and b; service one on a (with a worker, its logical child), service two on b.
+ * @param {any} fault */
+function deployment(fault) {
+  const beh = (/** @type {string} */ id, /** @type {string} */ subject) => ({ id, name: id, subject, initial: 'up', instances: { count: 2 },
+    variables: [{ name: 'beats', type: 'number', initial: 0 }], states: [{ id: `${id}-up`, name: 'Up' }],
+    transitions: [{ id: `${id}-go`, from: `${id}-up`, to: `${id}-up`, on: 'go', effects: [{ timer: 'hb', after: '30 ms', emit: 'beat' }] },
+                  { id: `${id}-beat`, from: `${id}-up`, to: `${id}-up`, on: 'beat', effects: [{ set: 'beats', to: 'beats + 1' }, { timer: 'hb', after: '30 ms', emit: 'beat' }] }] });
+  const behaviors = [beh('one', 'svc-one'), beh('worker', 'svc-one-worker'), beh('two', 'svc-two')].map((b) => ({ ...b, initial: `${b.id}-up` }));
+  return JSON.stringify({
+    exegra: '0.1', system: { id: 's', name: 'S' },
+    components: [{ id: 'host-a', name: 'Host A', category: 'computational' }, { id: 'host-b', name: 'Host B', category: 'computational' },
+                 { id: 'svc-one', name: 'One', category: 'computational' }, { id: 'svc-one-worker', name: 'Worker', category: 'computational', parent: 'svc-one' },
+                 { id: 'svc-two', name: 'Two', category: 'computational' }],
+    hierarchies: [{ id: 'deployment', name: 'Deployment', groups: [{ parent: 'host-a', members: ['svc-one'] }, { parent: 'host-b', members: ['svc-two'] }] }],
+    events: [{ id: 'go', name: 'Go' }, { id: 'beat', name: 'Beat' }, { id: 'node-down', name: 'Node down', payload: [{ name: 'node', type: 'string' }] }],
+    behaviors,
+    faults: [{ id: 'host-down', name: 'Host down', ...fault }],
+    scenarios: [{ id: 'sc', name: 'Sc', behaviors: ['one', 'worker', 'two'], timeUnit: 'ms', stopAt: '100 ms', steps: [{ at: 0, event: 'go' }], faults: ['host-down'] }],
+  });
+}
+
+// A node going down stops every instance placed on it, through its logical children, and nothing else.
+// @evidence crash-node-stops-its-instances
+test('a host that goes down stops the services placed on it and their logical children', () => {
+  const text = deployment({ kind: 'crash-node', node: 'host-a', hierarchy: 'deployment', at: '45 ms', restartAfter: '20 ms', notify: 'node-down' });
+  assert.deepEqual(errors(text), []);
+  initEngine();
+  const t = runScenario(/** @type {any} */ (parseSpec(text).model), 'sc');
+  assert.equal(t.outcome, 'stopped', 'the heartbeats run until stopAt');
+  const crash = t.steps.find((/** @type {any} */ s) => s.faults?.some((/** @type {any} */ f) => f.effect === 'crashed'));
+  assert.equal(crash.time, 45);
+  assert.deepEqual(t.final.incarnations, { 'one#0': 1, 'one#1': 1, 'worker#0': 1, 'worker#1': 1, 'two#0': 0, 'two#1': 0 });
+  assert.deepEqual(['one#0', 'worker#1', 'two#0'].map((k) => t.final.machines[k].vars.beats), [0, 0, 3], 'host b kept beating; host a restarted with nothing');
+  const restarts = t.steps.filter((/** @type {any} */ s) => s.faults?.some((/** @type {any} */ f) => f.effect === 'restarted')).map((/** @type {any} */ s) => s.time);
+  assert.deepEqual(restarts, [65, 65, 65, 65]);
+  const down = t.steps.find((/** @type {any} */ s) => s.event?.id === 'node-down');
+  assert.deepEqual(down.event.payload, { node: 'host-a' });
+});
+
+// A node with nothing of the scenario on it is refused when the scenario is lowered, not run as a silent no-op.
+// @evidence crash-node-stops-its-instances
+test('a crash of a node on which nothing runs is an error', () => {
+  const text = deployment({ kind: 'crash-node', node: 'host-b', at: '45 ms' });
+  initEngine();
+  assert.throws(() => runScenario(/** @type {any} */ (parseSpec(text).model), 'sc'), /crashes node "host-b", on which no behavior of the scenario runs/);
+  assert.ok(errors(deployment({ kind: 'crash-node', at: '1 ms' })).includes('fault.missing'));
+});
