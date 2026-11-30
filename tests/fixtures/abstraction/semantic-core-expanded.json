@@ -6261,6 +6261,80 @@
    }
   },
   {
+   "key": "contract-conformance->generation-readiness:imports",
+   "from": "contract-conformance",
+   "to": "generation-readiness",
+   "kind": "imports",
+   "class": "static",
+   "lifted": true,
+   "witnesses": [
+    "extracted:imports:src/core/contract-trace.js=>src/core/builtin-types.js",
+    "extracted:imports:src/core/contract-trace.js=>src/core/codegen-model.js",
+    "extracted:imports:src/core/contract-trace.js=>src/core/wire.js"
+   ],
+   "summary": {
+    "count": 3,
+    "kinds": {
+     "imports": 3
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 3
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/contract-trace.js=>src/core/builtin-types.js",
+     "extracted:imports:src/core/contract-trace.js=>src/core/codegen-model.js",
+     "extracted:imports:src/core/contract-trace.js=>src/core/wire.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "contract-conformance",
+     "to": "generation-readiness",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "contract-conformance->spec-layers:imports",
+   "from": "contract-conformance",
+   "to": "spec-layers",
+   "kind": "imports",
+   "class": "static",
+   "lifted": true,
+   "witnesses": [
+    "extracted:imports:src/core/contract-trace.js=>src/core/layer-values.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/contract-trace.js=>src/core/layer-values.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "contract-conformance",
+     "to": "spec-layers",
+     "kind": "imports"
+    }
+   }
+  },
+  {
    "key": "cost-aspect->load-aspect:depends-on",
    "from": "cost-aspect",
    "to": "load-aspect",
@@ -16661,7 +16735,12 @@
    ]
   },
   "contract-conformance": {
-   "out": [],
+   "out": [
+    "extracted:imports:src/core/contract-trace.js=>src/core/builtin-types.js",
+    "extracted:imports:src/core/contract-trace.js=>src/core/codegen-model.js",
+    "extracted:imports:src/core/contract-trace.js=>src/core/layer-values.js",
+    "extracted:imports:src/core/contract-trace.js=>src/core/wire.js"
+   ],
    "in": [
     "agent-cli-calls-contract-conformance",
     "claim-evaluator-calls-contract-conformance",
@@ -16951,6 +17030,9 @@
     "extracted:imports:cli/admit.js=>src/core/readiness.js",
     "extracted:imports:cli/commands.js=>src/core/function-coverage.js",
     "extracted:imports:cli/commands.js=>src/core/readiness.js",
+    "extracted:imports:src/core/contract-trace.js=>src/core/builtin-types.js",
+    "extracted:imports:src/core/contract-trace.js=>src/core/codegen-model.js",
+    "extracted:imports:src/core/contract-trace.js=>src/core/wire.js",
     "extracted:imports:src/core/layer-values.js=>src/core/codegen-model.js",
     "extracted:imports:src/core/layers.js=>src/core/codegen-model.js",
     "extracted:imports:src/core/machine-coverage.js=>src/core/codegen-model.js",
@@ -17656,6 +17738,7 @@
     "extracted:imports:cli/admit.js=>src/core/layer-values.js",
     "extracted:imports:cli/admit.js=>src/core/layers.js",
     "extracted:imports:cli/commands.js=>src/core/layers.js",
+    "extracted:imports:src/core/contract-trace.js=>src/core/layer-values.js",
     "extracted:imports:src/core/project.js=>src/core/layers.js",
     "transactions-calls-spec-layers"
    ]
@@ -19251,6 +19334,21 @@
      "ports": [],
      "id": "in:invokes:-",
      "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/core/contract-trace.js=>src/core/builtin-types.js",
+      "extracted:imports:src/core/contract-trace.js=>src/core/codegen-model.js",
+      "extracted:imports:src/core/contract-trace.js=>src/core/layer-values.js",
+      "extracted:imports:src/core/contract-trace.js=>src/core/wire.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
     }
    ],
    "ports": []
@@ -19938,6 +20036,9 @@
       "extracted:imports:cli/admit.js=>src/core/readiness.js",
       "extracted:imports:cli/commands.js=>src/core/function-coverage.js",
       "extracted:imports:cli/commands.js=>src/core/readiness.js",
+      "extracted:imports:src/core/contract-trace.js=>src/core/builtin-types.js",
+      "extracted:imports:src/core/contract-trace.js=>src/core/codegen-model.js",
+      "extracted:imports:src/core/contract-trace.js=>src/core/wire.js",
       "extracted:imports:src/core/layer-values.js=>src/core/codegen-model.js",
       "extracted:imports:src/core/layers.js=>src/core/codegen-model.js",
       "extracted:imports:src/core/machine-coverage.js=>src/core/codegen-model.js",
@@ -22029,6 +22130,7 @@
       "extracted:imports:cli/admit.js=>src/core/layer-values.js",
       "extracted:imports:cli/admit.js=>src/core/layers.js",
       "extracted:imports:cli/commands.js=>src/core/layers.js",
+      "extracted:imports:src/core/contract-trace.js=>src/core/layer-values.js",
       "extracted:imports:src/core/project.js=>src/core/layers.js"
      ],
      "events": [],
