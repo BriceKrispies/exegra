@@ -291,6 +291,13 @@
    "elements": 1
   },
   {
+   "id": "journey-evaluator",
+   "kind": "component",
+   "implicit": true,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
    "id": "jsonc-parser-library",
    "kind": "component",
    "implicit": false,
@@ -1349,6 +1356,13 @@
   },
   {
    "id": "module:src/core/interactions.js",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:src/core/journey.js",
    "kind": "module",
    "implicit": false,
    "knowledge": "transparent",
@@ -3110,6 +3124,7 @@
   "hash-binding",
   "inspector",
   "integrity-rules",
+  "journey-evaluator",
   "layout-engine",
   "lean-call-boundary",
   "lts-composition",
@@ -4854,6 +4869,41 @@
     "query": {
      "from": "claim-evaluator",
      "to": "implementation-refinement",
+     "kind": "invokes"
+    }
+   }
+  },
+  {
+   "key": "claim-evaluator->journey-evaluator:invokes",
+   "from": "claim-evaluator",
+   "to": "journey-evaluator",
+   "kind": "invokes",
+   "class": "runtime",
+   "lifted": false,
+   "witnesses": [
+    "claim-evaluator-calls-journey-evaluator"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "invokes": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "declared": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "claim-evaluator-calls-journey-evaluator"
+    ],
+    "reads": [],
+    "query": {
+     "from": "claim-evaluator",
+     "to": "journey-evaluator",
      "kind": "invokes"
     }
    }
@@ -18241,6 +18291,41 @@
    }
   },
   {
+   "key": "module:src/core/claims.js->module:src/core/journey.js:imports",
+   "from": "module:src/core/claims.js",
+   "to": "module:src/core/journey.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/claims.js=>src/core/journey.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/claims.js=>src/core/journey.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/claims.js",
+     "to": "module:src/core/journey.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
    "key": "module:src/core/claims.js->module:src/core/lean.js:imports",
    "from": "module:src/core/claims.js",
    "to": "module:src/core/lean.js",
@@ -25061,6 +25146,41 @@
     "query": {
      "from": "module:src/core/validate.js",
      "to": "module:src/core/interactions.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/core/validate.js->module:src/core/journey.js:imports",
+   "from": "module:src/core/validate.js",
+   "to": "module:src/core/journey.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/validate.js=>src/core/journey.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/validate.js=>src/core/journey.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/validate.js",
+     "to": "module:src/core/journey.js",
      "kind": "imports"
     }
    }
@@ -36187,6 +36307,41 @@
    }
   },
   {
+   "key": "validator->journey-evaluator:invokes",
+   "from": "validator",
+   "to": "journey-evaluator",
+   "kind": "invokes",
+   "class": "runtime",
+   "lifted": false,
+   "witnesses": [
+    "validator-calls-journey-evaluator"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "invokes": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "declared": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "validator-calls-journey-evaluator"
+    ],
+    "reads": [],
+    "query": {
+     "from": "validator",
+     "to": "journey-evaluator",
+     "kind": "invokes"
+    }
+   }
+  },
+  {
    "key": "validator->metric-claims:invokes",
    "from": "validator",
    "to": "metric-claims",
@@ -36964,6 +37119,7 @@
   "inspector": [],
   "integrity-rules": [],
   "javascript-runtime": [],
+  "journey-evaluator": [],
   "jsonc-parser-library": [],
   "layout-engine": [],
   "layout-file": [],
@@ -37116,6 +37272,7 @@
   "module:src/core/integrity-export.js": [],
   "module:src/core/integrity.js": [],
   "module:src/core/interactions.js": [],
+  "module:src/core/journey.js": [],
   "module:src/core/language-eval.js": [],
   "module:src/core/language.js": [],
   "module:src/core/layer-expr.js": [],
@@ -37481,6 +37638,7 @@
     "claim-evaluator-calls-expression-language",
     "claim-evaluator-calls-hash-binding",
     "claim-evaluator-calls-implementation-refinement",
+    "claim-evaluator-calls-journey-evaluator",
     "claim-evaluator-calls-metric-claims",
     "claim-evaluator-calls-proof-export",
     "claim-evaluator-calls-queries",
@@ -37825,6 +37983,13 @@
    "out": [],
    "in": [
     "lean-call-boundary-depends-on-javascript-runtime"
+   ]
+  },
+  "journey-evaluator": {
+   "out": [],
+   "in": [
+    "claim-evaluator-calls-journey-evaluator",
+    "validator-calls-journey-evaluator"
    ]
   },
   "jsonc-parser-library": {
@@ -39018,6 +39183,7 @@
     "extracted:imports:src/core/claims.js=>src/core/fault-model.js",
     "extracted:imports:src/core/claims.js=>src/core/hash.js",
     "extracted:imports:src/core/claims.js=>src/core/interactions.js",
+    "extracted:imports:src/core/claims.js=>src/core/journey.js",
     "extracted:imports:src/core/claims.js=>src/core/lean.js",
     "extracted:imports:src/core/claims.js=>src/core/metric-claims.js",
     "extracted:imports:src/core/claims.js=>src/core/own.js",
@@ -39479,6 +39645,13 @@
     "extracted:imports:src/core/projections.js=>src/core/interactions.js",
     "extracted:imports:src/core/query.js=>src/core/interactions.js",
     "extracted:imports:src/core/validate.js=>src/core/interactions.js"
+   ]
+  },
+  "module:src/core/journey.js": {
+   "out": [],
+   "in": [
+    "extracted:imports:src/core/claims.js=>src/core/journey.js",
+    "extracted:imports:src/core/validate.js=>src/core/journey.js"
    ]
   },
   "module:src/core/language-eval.js": {
@@ -40002,6 +40175,7 @@
     "extracted:imports:src/core/validate.js=>src/core/function.js",
     "extracted:imports:src/core/validate.js=>src/core/integrity.js",
     "extracted:imports:src/core/validate.js=>src/core/interactions.js",
+    "extracted:imports:src/core/validate.js=>src/core/journey.js",
     "extracted:imports:src/core/validate.js=>src/core/language.js",
     "extracted:imports:src/core/validate.js=>src/core/metric-stats.js",
     "extracted:imports:src/core/validate.js=>src/core/own.js",
@@ -41510,6 +41684,7 @@
     "validator-calls-fault-model",
     "validator-calls-generation-readiness",
     "validator-calls-integrity-rules",
+    "validator-calls-journey-evaluator",
     "validator-calls-metric-claims",
     "validator-calls-parser",
     "validator-invokes-semantic-abstraction",
@@ -42084,6 +42259,7 @@
       "claim-evaluator-calls-expression-language",
       "claim-evaluator-calls-hash-binding",
       "claim-evaluator-calls-implementation-refinement",
+      "claim-evaluator-calls-journey-evaluator",
       "claim-evaluator-calls-metric-claims",
       "claim-evaluator-calls-proof-export",
       "claim-evaluator-calls-queries",
@@ -43392,6 +43568,25 @@
      "events": [],
      "ports": [],
      "id": "in:depends-on:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "journey-evaluator": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "invokes",
+     "contract": null,
+     "witnesses": [
+      "claim-evaluator-calls-journey-evaluator",
+      "validator-calls-journey-evaluator"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:invokes:-",
      "matchedBy": []
     }
    ],
@@ -46684,6 +46879,7 @@
       "extracted:imports:src/core/claims.js=>src/core/fault-model.js",
       "extracted:imports:src/core/claims.js=>src/core/hash.js",
       "extracted:imports:src/core/claims.js=>src/core/interactions.js",
+      "extracted:imports:src/core/claims.js=>src/core/journey.js",
       "extracted:imports:src/core/claims.js=>src/core/lean.js",
       "extracted:imports:src/core/claims.js=>src/core/metric-claims.js",
       "extracted:imports:src/core/claims.js=>src/core/own.js",
@@ -47857,6 +48053,25 @@
      "events": [],
      "ports": [],
      "id": "out:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "module:src/core/journey.js": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/core/claims.js=>src/core/journey.js",
+      "extracted:imports:src/core/validate.js=>src/core/journey.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
      "matchedBy": []
     }
    ],
@@ -49268,6 +49483,7 @@
       "extracted:imports:src/core/validate.js=>src/core/function.js",
       "extracted:imports:src/core/validate.js=>src/core/integrity.js",
       "extracted:imports:src/core/validate.js=>src/core/interactions.js",
+      "extracted:imports:src/core/validate.js=>src/core/journey.js",
       "extracted:imports:src/core/validate.js=>src/core/language.js",
       "extracted:imports:src/core/validate.js=>src/core/metric-stats.js",
       "extracted:imports:src/core/validate.js=>src/core/own.js",
@@ -53803,6 +54019,7 @@
       "validator-calls-fault-model",
       "validator-calls-generation-readiness",
       "validator-calls-integrity-rules",
+      "validator-calls-journey-evaluator",
       "validator-calls-metric-claims",
       "validator-calls-parser",
       "validator-invokes-semantic-abstraction"

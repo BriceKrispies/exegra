@@ -20,6 +20,7 @@ import { checkDerivations } from './derivation.js';
 import { checkSuppliedInputs } from './supplied-inputs.js';
 import { checkConstructConsistency } from './constructs.js';
 import { checkUiConsistency } from './ui.js';
+import { journeyDiagnostics, journeyExprs } from './journey.js';
 import { checkTelemetryConsistency } from './telemetry.js';
 
 import { checkAccessConsistency } from './access.js';
@@ -352,7 +353,9 @@ export function validateModel(model, opts = {}) {
           for (const k of Object.keys(neg)) if (k !== 'scenario' && k !== 'faults' && k !== 'note' && !(takesDependent && k === 'dependent')) report('error', 'claim.negative.unknown', c, `Negative ${i} has no field "${k}" (fields: scenario, faults, note${takesDependent ? ', dependent' : ''}).`, [...at, k]);
           const dependentOk = takesDependent && Array.isArray(neg.dependent) && neg.dependent.length > 0 && neg.dependent.every((/** @type {any} */ d) => Array.isArray(d) && d.length === 2 && d.every((/** @type {any} */ x) => typeof x === 'string' && get(x)?.kind === 'event'));
           if (takesDependent && neg.dependent !== undefined && !dependentOk) report('error', 'claim.negative.dependent', c, `Negative ${i}: "dependent" must be a non-empty list of pairs of event ids.`, [...at, 'dependent']);
-          if (typeof neg.scenario !== 'string') report('error', 'claim.negative.scenario', c, `Negative ${i} needs a "scenario".`, at);
+          // A journey claim's negative is the journey itself with extra faults, so it names no scenario.
+          if (ev.method === 'journey') { if (neg.scenario !== undefined) report('error', 'claim.negative.scenario', c, `Negative ${i} names a scenario; a journey claim's negative is its journey run with extra faults.`, [...at, 'scenario']); }
+          else if (typeof neg.scenario !== 'string') report('error', 'claim.negative.scenario', c, `Negative ${i} needs a "scenario".`, at);
           else if (!listed.includes(neg.scenario)) report('error', 'claim.negative.scenario', c, `Negative ${i} runs "${neg.scenario}", which is not one of the claim's scenarios; a negative is a listed scenario with extra faults.`, [...at, 'scenario']);
           if (dependentOk && neg.faults === undefined) return;
           if (!Array.isArray(neg.faults) || !neg.faults.length || !neg.faults.every((/** @type {any} */ x) => typeof x === 'string')) {
@@ -375,6 +378,11 @@ export function validateModel(model, opts = {}) {
       } else if (type.startsWith('ids:')) {
         if (!(typeof v === 'string' || (Array.isArray(v) && v.every((x) => typeof x === 'string')))) report('error', 'claim.param.type', c, `Parameter "${name}" must be an id or an array of ids.`, sub);
       }
+    }
+    if (ev.method === 'journey') {
+      for (const d of journeyDiagnostics(model, ev)) report('error', d.code, c, d.message, ['evaluate', ...d.sub]);
+      const runs = new Set(Array.isArray(ev.behaviors) ? ev.behaviors : [ev.behaviors]);
+      for (const x of journeyExprs(ev)) checkExpr(x.expr, c, ['evaluate', ...x.sub], { allowedBehaviors: runs });
     }
     if (ev.method === 'data-model' && Array.isArray(ev.rules)) {
       ev.rules.forEach((/** @type {any} */ r, /** @type {number} */ i) => { if (!RULE_IDS.includes(r)) report('error', 'claim.param.value', c, `Unknown data rule "${r}"; the rules are ${RULE_IDS.join(', ')}.`, ['evaluate', 'rules', i]); });

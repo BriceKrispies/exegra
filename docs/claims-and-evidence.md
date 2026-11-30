@@ -50,6 +50,7 @@ A claim may name a fault model (`faultModel`, an entity of kind `faultModel`, se
 | `implementation-language` | structural | Every selected implemented component (`select`, minus `exclude` taken exactly) records `implementation.language` equal to `language`. Violated with the components that are not, by language, with progress and the task named in `plannedBy`. |
 | `abstraction-well-formed` | structural | Every listed hierarchy (`hierarchies`, default all, `logical` included) is laminar and acyclic with every module element under one element, and every listed cut (`cuts`, default all) is an antichain covering every element whose abstraction map sends each element at or below it to exactly one block (docs/model-and-format.md, "Elements, hierarchies, facets and cuts"). Violated with the offending elements. |
 | `abstraction-invariants` | structural | The derived models of the listed cuts (`cuts`, default every declared cut), with kinds as declared and coarsened to the top kinds, satisfy the listed invariants (`invariants`, default all): `witness-completeness` (I1), `boundary-accounting` (I2), `recoverability` (I3), `interfaces-from-boundaries` (I4), `functoriality` over every comparable pair of the listed cuts (I5), `kind-preservation` (I6) and `determinism` (I7). Each is recomputed from the relationships (`src/core/abstraction.js`, `abstractionInvariants`). See [Claims stated at a cut](#claims-stated-at-a-cut). |
+| `journey` | temporal, requirement | A user journey (`uiScenario`) run against the behaviours it lists: its modelled expectations hold on the run, and each negative breaks it. See [Journey claims](#journey-claims). |
 | `refines` | temporal | The implementation behavior `behavior` refines the model behavior it names in `refines`, through its `refinement` mapping, on the traces of its scenarios. See [Refinement](#refinement). |
 | `external-evidence` | any | Nothing is evaluated. The status comes only from attached evidence. |
 
@@ -84,6 +85,31 @@ Every trace method (`state-invariant`, `precedes`, `eventually`, `never`) takes 
 The fault usually enables a `faultOnly` transition that models a defect the system must not have (here: the workspace writes despite the conflict), or drops, delays, injects or disables something. The validator reports a negative whose scenario is not one of the claim's (`claim.negative.scenario`), whose `faults` is missing or empty or names a fault its scenario already activates (`claim.negative.faults`), or that has another field (`claim.negative.unknown`); an undeclared fault is a reference error. Renaming a scenario or fault rewrites the negatives that name it.
 
 Each result of a trace claim lists its negatives under `negatives`: `scenario`, `faults`, `violated`, the run's `outcome`, the `stepIndex` of the violation and an `explanation`.
+
+## Journey claims
+
+A `journey` claim runs a `uiScenario` against the model instead of only checking its shape (`src/core/journey.js`). The journey becomes an ordinary scenario over the claim's `behaviors`, one input every `gap` ticks (default 100), and the engine runs it:
+
+| Step | Becomes |
+|---|---|
+| `goto` | Opens the screen and delivers the request event of its view-model contract, with the step's `params` as payload. |
+| `fill` (form and field) | The value of that field's input, sent with the form's next submit. |
+| `submit`, `clickAction`, `click` on an action's label or a form's submit label on the open screen | The request event of the contract, with the values filled in. |
+| `goOffline`, `goOnline` | The events `link.offline` and `link.online` name. |
+| any acting step `acts` maps | `acts: [{step, event, payload?}]`, steps counted from 0. |
+
+The expectation steps are then checked on the trace the way a browser check waits: each looks from where the journey is (the delivery of the last acting step's input, or the configuration where the previous expectation held) up to the next acting step's input, and holds at the first configuration where all of its checks hold, which becomes where the journey is. `expectScreen` checks the open screen (a form's or action's `onSuccess.navigate` opens its screen when the contract's response event is delivered); `waitFor` needs a delivery of the event; `expectNoEvent` needs none in the window; and `expect: [{step, expr}]` gives any expectation step an expression over the behaviours. An optimistic write is three states of a client machine (pending, settled, reverted): expect `pending` after the press and `settled` after it, and a fault on the response (a refusal enabled, or the reply dropped) is the negative.
+
+Steps the model does not represent (text, title, roles, attributes, layout, cookies, requests, logs, an unmapped click) are listed in the result's `notModelled` and in its scope, and never count as held. A journey with no modelled expectation is inconclusive. Negatives are `[{faults, note?}]`: the journey itself with extra faults, so they name no scenario; as for trace claims, the claim is verified only when it holds and each negative violates it. Errors: `claim.journey.link`, `claim.journey.acts` (an acting step mapped to an event), `claim.journey.expect` (an expectation step mapped to an expression), `claim.journey.gap`, `claim.negative.scenario`.
+
+```jsonc
+"evaluate": { "method": "journey", "journey": "ui-react", "behaviors": ["reaction", "server", "live"],
+              "link": { "offline": "link-down", "online": "link-up" },
+              "expect": [ { "step": 2, "expr": "reaction.state == 'pending'" }, { "step": 3, "expr": "reaction.state == 'settled'" } ],
+              "negatives": [ { "faults": ["refuse-reaction"] } ] }
+```
+
+Not yet: a page-model projection (the widgets a screen draws from its view model), a second browser, `reload`, `back` and `gotoPath` without a mapping, and the extra end-to-end step kinds (EX-2).
 
 ## Refinement
 

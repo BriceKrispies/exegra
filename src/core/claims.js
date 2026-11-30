@@ -28,6 +28,7 @@ import { evaluateDataClaim } from './data-model.js';
 import { checkRefinementTrace, refinementOf } from './refinement.js';
 import { exploreRefinement } from './refinement-explore.js';
 import { scenarioMachineIds } from './pool-rules.js';
+import { lowerJourney, checkJourneyTrace, journeyScenarioId, withScenario } from './journey.js';
 import {
   checkAbstraction, describeCounterexample, abstractionOf, environmentReport, orderIndependence,
   transferClaim, alternativeMachines, eventInterfaces, crossReads, interfaceReport,
@@ -59,6 +60,7 @@ import {
  *   assumptions: string[], involved: string[], counterexample?: Counterexample,
  *   evidence: EvidenceItem[], negatives?: NegativeRun[], modelledBy?: {claimId: string, status: string}[],
  *   freshness?: 'fresh'|'stale'|'unverifiable', diagnostics?: ClaimDiagnostic[], stage?: string,
+ *   notModelled?: {index: number, kind: string, why: string}[],
  *   verdict?: import('./verdict.js').Status & {established: boolean}
  *   footprint?: import('./footprints.js').Footprint, level?: {hierarchy: string, cut: string}, basis?: {counts: Record<string, number>, basis: string, text: string}
  * }} ClaimResult
@@ -117,6 +119,7 @@ const COMPOSITION_METHODS = ['refines-composition', 'environment-assumed', 'orde
 /** Those that run scenarios (their check is a trace check). */
 const COMPOSITION_RUN_METHODS = ['refines-composition', 'environment-assumed', 'order-independent', 'transfers'];
 const LEAN = 'lean.kernel';
+const JOURNEY = 'exegra.journey/0.1';
 const TRACE_METHODS = ['state-invariant', 'precedes', 'eventually', 'never'];
 
 // ---------------------------------------------------------------------------
@@ -374,12 +377,13 @@ function prepare(ctx, claim) {
   } else {
     family = 'model';
     try {
-      r = method === 'refines' ? evaluateRefines(model, ev)
+      r = method === 'journey' ? evaluateJourneyClaim(model, claim, ev)
+        : method === 'refines' ? evaluateRefines(model, ev)
         : COMPOSITION_METHODS.includes(method) ? { ...evaluateComposition(model, claim, ev), evaluator: COMPOSITION }
         : TRACE_METHODS.includes(method) ? evaluateTraceClaim(model, claim, ev) : { ...evaluateStructural(model, ev), evaluator: STRUCTURAL };
-      if (!TRACE_METHODS.includes(method) && method !== 'refines' && !COMPOSITION_METHODS.includes(method)) { const basis = claimBasis(model, ev); if (basis) r.basis = basis; }
+      if (!TRACE_METHODS.includes(method) && method !== 'refines' && !COMPOSITION_METHODS.includes(method) && method !== 'journey') { const basis = claimBasis(model, ev); if (basis) r.basis = basis; }
     } catch (e) {
-      r = { outcome: 'undecided', evaluator: method === 'refines' ? REFINEMENT : COMPOSITION_METHODS.includes(method) ? COMPOSITION : TRACE_METHODS.includes(method) ? TRACE : STRUCTURAL, scope: `Method "${method}" could not be completed.`, explanation: `The evaluator failed: ${/** @type {Error} */ (e).message}`, selected: [] };
+      r = { outcome: 'undecided', evaluator: method === 'journey' ? JOURNEY : method === 'refines' ? REFINEMENT : COMPOSITION_METHODS.includes(method) ? COMPOSITION : TRACE_METHODS.includes(method) ? TRACE : STRUCTURAL, scope: `Method "${method}" could not be completed.`, explanation: `The evaluator failed: ${/** @type {Error} */ (e).message}`, selected: [] };
     }
   }
 
@@ -399,7 +403,7 @@ function prepare(ctx, claim) {
 
   if (family === 'model') {
     if (r.outcome === 'pass' || r.outcome === 'fail' || r.outcome === 'undecided') {
-      add(checkFact(claim.id, method === 'refines' || COMPOSITION_RUN_METHODS.includes(/** @type {string} */ (method)) || TRACE_METHODS.includes(/** @type {string} */ (method)) ? 'traceCheck' : 'modelCheck', r.outcome, hash), { role: 'check', id: claim.id });
+      add(checkFact(claim.id, method === 'refines' || method === 'journey' || COMPOSITION_RUN_METHODS.includes(/** @type {string} */ (method)) || TRACE_METHODS.includes(/** @type {string} */ (method)) ? 'traceCheck' : 'modelCheck', r.outcome, hash), { role: 'check', id: claim.id });
     }
     // A state invariant may name the Lean theorem that proves it for the scenario's calculus system (a module
     // `exegra prove --module` writes): the recorded check of that theorem is a fact about the model.
@@ -538,6 +542,7 @@ function present(ctx, p, v) {
   if (text.counterexample) result.counterexample = text.counterexample;
   if (p.r?.negatives) result.negatives = p.r.negatives;
   if (p.r?.stage) result.stage = p.r.stage;
+  if (p.r?.notModelled) result.notModelled = p.r.notModelled;
   const subjects = claimSubjects(model, claim, CLAIM_METHODS[claim.data.evaluate?.method]?.params);
   result.involved = unique([...subjects, ...(p.r?.selected ?? []), ...(result.counterexample?.entities ?? []), ...(result.counterexample?.path ?? [])]);
 
@@ -2085,6 +2090,64 @@ function evaluateTraceClaim(model, claim, ev) {
     never: 'The forbidden occurrence did not happen in',
   }[/** @type {'state-invariant'} */ (ev.method)];
   return { outcome: 'pass', evaluator: TRACE, scope, selected, negatives: neg.runs, explanation: `${what} each of the ${plural(ran.length, 'trace', 'traces')} of ${list(ran.map((t) => `"${t.id}"`))}.${notes.length ? ` ${notes.join(' ')}` : ''}${negText} Other executions, faults or inputs were not examined.` };
+}
+
+/**
+ * A journey claim: the uiScenario lowered into a scenario over the listed behaviours (src/core/journey.js), run by
+ * the engine, its modelled expectations checked on the trace. Verified, like a trace claim, only when it holds and
+ * each negative (the journey run with extra faults, such as a refused response) violates it.
+ * @param {Model} model @param {Entity} claim @param {any} ev
+ */
+function evaluateJourneyClaim(model, claim, ev) {
+  const low = lowerJourney(model, ev);
+  const sid = journeyScenarioId(claim.id);
+  const selected = unique([String(ev.journey), ...low.scenario.behaviors]);
+  const skipped = low.notModelled.length
+    ? ` Not modelled, so not checked: ${low.notModelled.map((n) => `step ${n.index} (${n.kind}): ${n.why}`).join('; ')}.`
+    : '';
+  const scope = `Ran journey "${ev.journey}" as a scenario of ${plural(low.plan.filter((p) => p.input !== undefined).length, 'input', 'inputs')} over ${list(low.scenario.behaviors.map((b) => `"${b}"`))} and checked its modelled expectations on that trace.${skipped} This is a check of this run, not of all executions.`;
+  const base = { evaluator: JOURNEY, scope, selected, notModelled: low.notModelled };
+  if (low.problems.length) return { ...base, outcome: 'undecided', explanation: `The journey could not be lowered: ${low.problems.join('; ')}.` };
+  const m = withScenario(model, sid, low.scenario);
+  /** @param {string[]} extra */
+  const run = (extra) => {
+    const faults = [...new Set([...low.scenario.faults, ...extra])];
+    const trace = runScenarioOnce(m, sid, { faults });
+    const r = checkJourneyTrace(low.plan, trace, evalBools);
+    return { trace, r };
+  };
+  /** @type {any} */
+  let main;
+  try { main = run([]); } catch (e) { return { ...base, outcome: 'undecided', explanation: `The lowered journey could not be run: ${/** @type {Error} */ (e).message}` }; }
+  const { trace, r } = main;
+  if (r.verdict === 'violated') {
+    /** @type {Counterexample} */
+    const counter = { summary: `Journey "${ev.journey}": ${r.explanation}`, entities: unique([String(ev.journey), ...(r.stepIndex !== undefined && r.stepIndex >= 0 ? trace.steps[r.stepIndex]?.responsible ?? [] : [])]), scenario: sid };
+    if (r.stepIndex !== undefined) counter.stepIndex = r.stepIndex;
+    return { ...base, outcome: 'fail', counterexample: counter, explanation: `${counter.summary}.` };
+  }
+  if (r.verdict === 'inconclusive') return { ...base, outcome: 'undecided', explanation: `Journey "${ev.journey}": ${r.explanation}.` };
+  if (trace.outcome === 'error') return { ...base, outcome: 'undecided', explanation: `The run of journey "${ev.journey}" ended in an error, so it did not complete.` };
+  if (!r.checked) return { ...base, outcome: 'undecided', explanation: `No expectation of journey "${ev.journey}" is modelled, so nothing was checked. Map its expectation steps to expressions over the behaviours (expect).` };
+  /** @type {NegativeRun[]} */
+  const negs = [];
+  for (const n of Array.isArray(ev.negatives) ? ev.negatives : []) {
+    const faults = Array.isArray(n?.faults) ? n.faults.filter((/** @type {any} */ x) => typeof x === 'string') : [];
+    try {
+      const nr = run(faults);
+      /** @type {NegativeRun} */
+      const neg = { scenario: sid, faults, violated: nr.r.verdict === 'violated', outcome: nr.trace.outcome, explanation: nr.r.verdict === 'violated' ? nr.r.explanation : nr.r.verdict === 'inconclusive' ? nr.r.explanation : 'every modelled expectation still held' };
+      if (nr.r.verdict === 'violated' && nr.r.stepIndex !== undefined) neg.stepIndex = nr.r.stepIndex;
+      negs.push(neg);
+    } catch (e) {
+      negs.push({ scenario: sid, faults, violated: false, outcome: 'not-run', explanation: `it could not be run: ${/** @type {Error} */ (e).message}` });
+    }
+  }
+  const held = `Every one of the ${plural(r.checked, 'modelled expectation', 'modelled expectations')} of journey "${ev.journey}" held`;
+  if (!negs.length) return { ...base, outcome: 'undecided', negatives: [], explanation: `${held}, but the claim declares no negative, so nothing shows this check can fail. A journey claim is verified only when the journey, run with a fault such as a refused or lost response, violates it (evaluate.negatives).` };
+  const weak = negs.filter((n) => !n.violated);
+  if (weak.length) return { ...base, outcome: 'undecided', negatives: negs, explanation: `${held}, but ${weak.map((n) => `the negative with ${n.faults.join(', ')} did not violate it (${n.explanation})`).join('; and ')}.` };
+  return { ...base, outcome: 'pass', negatives: negs, explanation: `${held}. Each of its ${plural(negs.length, 'negative', 'negatives')} violated it: ${negs.map((n) => `with ${n.faults.join(', ')}, ${n.explanation}`).join('; ')}.` };
 }
 
 /**

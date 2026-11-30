@@ -170,6 +170,20 @@ export const CLAIM_METHODS = {
       occurs: { type: 'matcher', required: true },
     },
   },
+  journey: {
+    kinds: ['temporal', 'requirement'],
+    doc: "A user journey (uiScenario) run against the model: its acting steps become the input events of a scenario over `behaviors` (goto delivers the request of the screen's view-model contract and opens the screen; submit, clickAction and a click on an action's or form's label deliver the request of its contract with the values filled in; goOffline and goOnline deliver the `link` events; `acts` maps any other acting step to an event), one every `gap` ticks, which the engine runs. Each expectation step then waits, from where the journey is up to the next acting step, for a configuration where it holds: expectScreen (the open screen, moved by a form's or action's onSuccess.navigate when its contract's response is delivered), waitFor (a delivery of the event), expectNoEvent (no delivery), and any expectation step `expect` maps to an expression over the behaviours (a pending, settled or reverted state). Steps the model does not represent (text, layout, attributes, cookies, requests, logs) are listed as not modelled, never counted as held. Verified only when it holds and each negative (the journey with extra faults, such as a refused or lost response) violates it (docs/claims-and-evidence.md, section Journey claims).",
+    params: {
+      journey: { type: 'ids:uiScenario', required: true, doc: 'The uiScenario run (one id).' },
+      behaviors: { type: 'ids:behavior', required: true, doc: 'The behaviours the lowered scenario runs: the client machines and what serves their contracts.' },
+      link: { type: 'any', doc: '{offline?, online?}: the events a goOffline and a goOnline step deliver.' },
+      acts: { type: 'any', doc: '[{step, event, payload?}]: an acting step (by index, from 0) delivers this event instead.' },
+      expect: { type: 'any', doc: '[{step, expr}]: an expectation step (by index, from 0) holds when the expression over the behaviours does.' },
+      faults: { type: 'ids:fault', doc: 'Faults active in every run of the journey.' },
+      gap: { type: 'any', doc: 'Ticks between acting steps. Default 100.' },
+      negatives: { type: 'negatives', doc: 'Runs that must violate the claim: [{faults, note?}], the journey with these extra faults (no scenario: the journey is the scenario). Verified needs at least one.' },
+    },
+  },
   liveness: {
     kinds: ['temporal'],
     doc: 'Over the infinite runs of each listed scenario in the behaviour calculus (a run that ends stutters in its last state), the state predicate `expr` holds infinitely often (`form` "GF") or from some point on forever (`form` "FG"), on every run that is weakly fair to the transitions the fairness assumptions the claim cites name. Decided only by `exegra prove` (a ranking proof, a lasso counterexample, incomplete or not supported); a trace check never decides it, so the claim stays not evaluated in the live view (docs/simulation.md, "Liveness").',
