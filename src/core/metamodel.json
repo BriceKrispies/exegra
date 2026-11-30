@@ -34,6 +34,7 @@
     "audits": { "entity": "audit" },
     "capabilities": { "entity": "capability" },
     "plans": { "entity": "plan" },
+    "meters": { "entity": "meter" },
     "roles": { "entity": "role" },
     "grants": { "entity": "grant" },
     "delegations": { "entity": "delegation" },
@@ -568,10 +569,10 @@
         "shapes": { "type": "list", "items": { "type": "string" }, "required": true, "label": "Shapes", "doc": "The names of the static shapes the checker gives expressions." },
         "anyShape": { "type": "string", "label": "Any shape", "doc": "The shape of null and of what the checker cannot pin down; it is accepted wherever another shape is expected." },
         "scopes": {
-          "type": "list", "label": "Scopes", "doc": "How names are read: record-scope (<scope>.<field>, with system attributes), param (<scope>.<name>), constant (a bare word), role-test (<scope>(<role>)).",
+          "type": "list", "label": "Scopes", "doc": "How names are read: record-scope (<scope>.<field>, with system attributes), param (<scope>.<name>), constant (a bare word), role-test (<scope>(<role>)); ledger, segment-membership and settings are what the balance, segment membership and setting reads look up.",
           "items": { "type": "object", "fields": {
             "name": { "type": "string", "required": true },
-            "kind": { "type": "enum", "values": ["record-scope", "param", "constant", "role-test"], "required": true },
+            "kind": { "type": "enum", "values": ["record-scope", "param", "constant", "role-test", "ledger", "segment-membership", "settings"], "required": true },
             "value": { "type": "string", "doc": "For a record-scope: the value of the AST's scope field it stands for." },
             "attributes": { "type": "list", "doc": "For a record-scope: its system attributes, each {name, shape}; a name starts with $.", "items": { "type": "object", "fields": { "name": { "type": "string", "required": true }, "shape": { "type": "string", "required": true }, "description": { "type": "text" } } } },
             "description": { "type": "text" }
@@ -593,6 +594,7 @@
             "result": { "type": "string", "doc": "A shape name, or operand:<n> (1-based) for the shape of an operand." },
             "nulls": { "type": "enum", "values": ["propagate", "kleene-and", "kleene-or", "kleene-not", "total", "null-is-false"] },
             "primitive": { "type": "string", "doc": "An entry of the primitive catalogue (src/core/language.js)." },
+            "forbiddenIn": { "type": "list", "items": { "type": "string" }, "doc": "The places (a constraint, a segment predicate, ...) where the operator may not appear: the checker refuses it when its environment names one of them as the context." },
             "description": { "type": "text" }
           } }
         },
@@ -781,11 +783,12 @@
       "properties": {
         "id": { "type": "id", "required": true },
         "description": { "type": "text", "label": "Description" },
-        "scope": { "type": "enum", "values": ["tenant", "principal", "source-address"], "required": true, "label": "Scope", "doc": "Whose use is counted." },
+        "scope": { "type": "enum", "values": ["tenant", "principal", "session", "source-address"], "required": true, "label": "Scope", "doc": "Whose use is counted: the tenant, one principal, one session of a principal, or one source address." },
         "contract": { "type": "ref", "ref": ["contract"], "label": "Contract", "doc": "The counted resource, when it is a contract. Exactly one of contract and event." },
         "event": { "type": "ref", "ref": ["event"], "label": "Event", "doc": "The counted resource, when it is an event." },
-        "limit": { "type": "number", "required": true, "label": "Limit", "doc": "A positive integer: how many in one window." },
-        "window": { "type": "string", "required": true, "label": "Window", "doc": "A duration \"<decimal> <unit>\" with ns, us, ms, s, min, h or d." },
+        "limit": { "type": "number", "label": "Limit", "doc": "A positive integer: how many in one window. Absent when the quota names a meter, whose limit is the allowance of the tenant's plan." },
+        "window": { "type": "string", "label": "Window", "doc": "A duration \"<decimal> <unit>\" with ns, us, ms, s, min, h or d. Absent when the quota names a meter." },
+        "meter": { "type": "ref", "ref": ["meter"], "label": "Meter", "doc": "A rate meter whose allowance in the tenant's plan is this quota's limit and window; then the quota states neither." },
         "onExceed": { "type": "enum", "values": ["refuse", "queue", "throttle"], "required": true, "label": "On exceed" },
         "error": { "type": "string", "label": "Error", "doc": "For refuse on a contract: the name of the contract error the refusal is." },
         "heldBy": { "type": "ref", "ref": ["component"], "label": "Counters held by", "doc": "The component that keeps the counters." },
@@ -881,7 +884,41 @@
         "name": { "type": "string", "label": "Name" },
         "description": { "type": "text", "label": "Description" },
         "capabilities": { "type": "list", "items": { "type": "string" }, "label": "Capabilities", "doc": "The ids of the capabilities the plan entitles." },
+        "allowances": {
+          "type": "list", "label": "Allowances", "doc": "How much of each metered quantity the plan allows: one per meter of the specification, each a limit (or unlimited) and, for a rate meter, the window it is counted over.",
+          "items": { "type": "object", "fields": {
+            "meter": { "type": "ref", "ref": ["meter"], "required": true, "label": "Meter" },
+            "limit": { "type": "number", "label": "Limit", "doc": "A non-negative integer, in the meter's unit. Exactly one of limit and unlimited." },
+            "unlimited": { "type": "boolean", "label": "Unlimited", "doc": "True when the plan sets no bound on the quantity." },
+            "window": { "type": "string", "label": "Window", "doc": "For a rate meter: the duration the limit is counted over; a level meter takes none." },
+            "description": { "type": "text" }
+          } }
+        },
         "source": { "type": "ref", "ref": ["*"], "label": "Source" }
+      }
+    },
+    "meter": {
+      "label": "Meter",
+      "doc": "A metered quantity a plan bounds: a rate counted over a window (requests, jobs, mail) or a standing level (connections, stored bytes, entities). Every plan states an allowance for every meter, and a quota may take its limit from the tenant's plan by naming a rate meter.",
+      "properties": {
+        "id": { "type": "id", "required": true },
+        "name": { "type": "string", "label": "Name" },
+        "description": { "type": "text", "label": "Description" },
+        "kind": { "type": "enum", "values": ["rate", "level"], "required": true, "label": "Kind", "doc": "rate: counted per window and reset at its end; level: a standing amount." },
+        "unit": { "type": "string", "required": true, "label": "Unit", "doc": "What one unit of the quantity is, such as requests, bytes or connections." },
+        "source": { "type": "ref", "ref": ["*"], "label": "Source" }
+      }
+    },
+    "product": {
+      "label": "Product",
+      "doc": "A product file installed beside the platform specification (docs/model-and-format.md, Layered specifications). Not declared in a section: one is derived from the header of each product file, so integrity rules and relations can range over products.",
+      "properties": {
+        "id": { "type": "id", "required": true },
+        "name": { "type": "string", "label": "Name" },
+        "version": { "type": "string", "label": "Version" },
+        "dependsOn": { "type": "list", "items": { "type": "string" }, "label": "Depends on", "doc": "The products it declares in product.dependsOn." },
+        "references": { "type": "list", "items": { "type": "string" }, "label": "References", "doc": "The other products its entities refer into." },
+        "file": { "type": "string", "label": "File" }
       }
     },
     "role": {

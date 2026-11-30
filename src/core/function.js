@@ -562,7 +562,11 @@ function typeFunction(model, sig, sigs) {
             /** @type {FnType} */
             const want = s.kind === 'record-scope' ? { k: 'option', of: { k: 'map', key: STRING, value: values } }
               : s.kind === 'param' ? { k: 'map', key: STRING, value: values }
-                : s.kind === 'role-test' ? { k: 'list', of: STRING } : values;
+                : s.kind === 'role-test' ? { k: 'list', of: STRING }
+                  // The reads' scopes are options: null when the decision loaded nothing for them.
+                  : s.kind === 'ledger' ? { k: 'option', of: { k: 'map', key: STRING, value: { k: 'map', key: STRING, value: values } } }
+                    : s.kind === 'segment-membership' ? { k: 'option', of: { k: 'map', key: STRING, value: BOOL } }
+                      : s.kind === 'settings' ? { k: 'option', of: { k: 'map', key: STRING, value: values } } : values;
             const f = env.fields.find((x) => x.name === s.name);
             if (!f) throw tyErr(`The environment of eval, ${env.id}, has no field "${s.name}" for scope "${s.name}" of language "${lang.id}"`);
             if (!assignable(fieldType(f), want) || !assignable(want, fieldType(f))) throw tyErr(`Field "${s.name}" of ${env.id} is a ${typeText(fieldType(f))}; scope "${s.name}" (${s.kind}) of language "${lang.id}" reads ${aText(want)}`);

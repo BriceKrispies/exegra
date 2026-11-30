@@ -10,6 +10,10 @@
 //   param         map<string, V>           the parameters supplied
 //   constant      V                        the constant's value (now, principal)
 //   role-test     list<string>             the roles the acting principal holds
+//   ledger        option<map<string, map<string, V>>>  balances by unit, then scope; null for no principal
+//   segment-membership  option<map<string, bool>>  every segment, and whether the principal is a member;
+//                                          null for an anonymous principal, a member of none
+//   settings      option<map<string, V>>   every setting, resolved for the principal; null when none was loaded
 // where V is the language's value union. Which variant of V is which kind of value (null, bool, int, string,
 // time, ref, list) is read from the language's literal operators: the operator for literal form `int` names the
 // variant of V that an int literal is. Following a reference (`through`) reads an optional lookup (WG-4968), a
@@ -19,7 +23,9 @@
 // without one or for a record the snapshot does not cover; a target the lookup covers but does not hold is null.
 //
 // check takes an environment struct {fields: map<string, string>, params: list<string>, roles: list<string>}: the
-// shape of each field of the record at the definition site, the parameters and the roles declared there.
+// shape of each field of the record at the definition site, the parameters and the roles declared there. It may
+// also hold units and segments (list<string>), settings (map<string, string>, the shape of each) and context (the
+// place the expression is written in, which an operator's forbiddenIn may name).
 //
 // The text of an error is the kernel's (expr.rs eval and check, as specc's generated evaluator writes it): the
 // shared case table tests/fixtures/language/kernel-cases.json pins it.
@@ -165,6 +171,13 @@ function literalText(info, e, op) {
     throw new LangError(`${label(op)} takes a string literal here`);
   }
   return String(Object.values(value.fields)[0]);
+}
+
+/** The text of an operand when it is a string literal, else undefined. @param {Info} info @param {any} e */
+function literalString(info, e) {
+  if (!(e instanceof UnionValue) || operatorFor(info, e).primitive !== 'literal') return undefined;
+  const value = Object.values(e.fields).find((x) => x instanceof UnionValue && x.type === info.valuesId);
+  return value instanceof UnionValue && info.variantKind.get(value.variant) === 'string' ? String(Object.values(value.fields)[0]) : undefined;
 }
 
 /**
@@ -462,6 +475,25 @@ export function evalLanguage(model, lang, expr, env, lookup = null) {
         return mk('bool', list(roles).includes(namesOf(info, e).strings[0]));
       }
       case 'now': case 'principal': return env[op.syntax.token] ?? NULL();
+      case 'ledger-balance': case 'segment-member': case 'setting-value': {
+        // Strata D-6544: the operands are names, looked up in the scope of the read's kind.
+        const names = args.map((a) => ev(a));
+        if (names.some(isNull)) return NULL();
+        for (const n of names) if (kind(n) !== 'string') throw typeError(label(op), n);
+        const [first, second] = names.map((n) => String(payload(n)));
+        const scope = info.scopes.find((s) => s.kind === LANGUAGE_PRIMITIVES[prim].reads);
+        const held = scope ? env[scope.name] : undefined;
+        if (prim === 'ledger-balance') {
+          if (!(held instanceof Map)) return NULL();
+          const byScope = held.get(first);
+          const v = byScope instanceof Map ? byScope.get(second) : undefined;
+          return v instanceof UnionValue ? v : mk('int', 0);
+        }
+        if (prim === 'segment-member' && !(held instanceof Map)) return mk('bool', false);
+        const v = held instanceof Map ? held.get(first) : undefined;
+        if (v === undefined) throw new LangError(prim === 'segment-member' ? 'unknown-segment' : 'unknown-setting');
+        return prim === 'segment-member' ? mk('bool', v === true || (v instanceof UnionValue && payload(v) === true)) : v;
+      }
       case 'param': {
         const m = env[op.syntax.token];
         const v = m instanceof Map ? m.get(namesOf(info, e).strings[0]) : undefined;
@@ -544,6 +576,7 @@ export function checkLanguage(model, lang, expr, env) {
     if (!(e instanceof UnionValue)) throw new LangError('not an expression');
     const op = operatorFor(info, e);
     if (!LANGUAGE_PRIMITIVES[op.primitive]) throw new LangError(`operator ${op.name} has no primitive`);
+    if (typeof env.context === 'string' && list(op.forbiddenIn).includes(env.context)) throw new LangError(`${label(op)} may not appear in a ${env.context}`);
     const ops = list(op.operands);
     const args = operandsOf(info, e);
     const what = label(op);
@@ -574,6 +607,24 @@ export function checkLanguage(model, lang, expr, env) {
         return result(op);
       }
       case 'now': case 'principal': return result(op);
+      case 'ledger-balance': case 'segment-member': case 'setting-value': {
+        args.forEach((a, k) => expect(sh(a), ops[k], what));
+        const name = literalString(info, args[0]);
+        if (name === undefined) return result(op);
+        if (op.primitive === 'ledger-balance') {
+          if (Array.isArray(env.units) && !env.units.includes(name)) throw new LangError(`unknown unit ${name}`);
+          return result(op);
+        }
+        if (op.primitive === 'segment-member') {
+          if (Array.isArray(env.segments) && !env.segments.includes(name)) throw new LangError(`unknown segment ${name}`);
+          return result(op);
+        }
+        if (!(env.settings instanceof Map)) return result(op);
+        if (!env.settings.has(name)) throw new LangError(`unknown setting ${name}`);
+        const s = String(env.settings.get(name));
+        if (!shapes.includes(s)) throw new LangError(`the setting ${name} has the unknown shape ${s}`);
+        return s;
+      }
       case 'and3': case 'or3':
         for (const item of args) expect(sh(item), ops[0], 'and/or');
         return result(op);

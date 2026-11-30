@@ -495,7 +495,7 @@ test('a product header takes version and platform and refuses a malformed one wi
   assert.equal(errors([refused('header-version-invalid')])[0]?.code, 'layer.header-invalid');
   assert.match(errors([refused('header-platform-no-min')])[0]?.message ?? '', /has no "min"/);
   assert.match(errors([refused('header-platform-below-not-later')])[0]?.message ?? '', /not later than its first release/);
-  assert.match(withHeader('"colour": "red",')[0]?.message ?? '', /holds only id, name, description, version, platform and imports/);
+  assert.match(withHeader('"colour": "red",')[0]?.message ?? '', /holds only id, name, description, version, platform, dependsOn and imports/);
 });
 
 // ---- Queries, views and workflows in a product file (WG-5081) -----------------------------------

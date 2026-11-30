@@ -1177,6 +1177,22 @@
       "evaluate": {
         "method": "external-evidence"
       }
+    },
+    {
+      "id": "product-dependencies-admission",
+      "kind": "invariant",
+      "statement": "Admitting a product (admitProduct) first checks its dependencies against the installed products: a declared dependency that is not installed is refused with admit.dependency-absent and one whose installed version is outside the range with admit.dependency-incompatible. Installing a product whose id is installed is an upgrade: it is refused with admit.dependency-incompatible when its version leaves the range a dependant declares, and with admit.breaking-reference, naming the dependant, the entity and the change, when an entity a dependant refers to is removed, changes kind, or loses or retypes a record or struct field, an enum value or a union variant. Removing a product (admitProductRemoval) is refused with admit.product-referenced while another installed product declares a dependency on it or refers into it, naming every dependant.",
+      "rationale": "EX-9 (Strata ST-120, qry-3044..3046): install, upgrade and removal refusals as structural evidence. The breaking-change check compares the typed references of the dependants (model.refs) before and after; names inside the typed sections are not compared. Evidence is tests/core/product-dependencies.test.js.",
+      "subjects": [
+        "agent-cli"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "evaluate": {
+        "method": "external-evidence"
+      }
     }
   ]
 }

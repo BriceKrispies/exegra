@@ -10,7 +10,7 @@ import { claimStrength, strengthCounts, VACUOUS_CHECKS } from '../src/core/claim
 import { isRegression, statusOf } from '../src/core/verdict.js';
 import { call } from '../src/core/lean.js';
 import { specChanges } from '../src/core/impact.js';
-import { analyzeLayers } from '../src/core/layers.js';
+import { analyzeLayers, readProductHeader, versionInRange, rangeText } from '../src/core/layers.js';
 import { NAMESPACE_SEPARATOR } from '../src/core/layer-values.js';
 import { exploreExecutions } from '../src/core/refinement-explore.js';
 import { parseExpr, exprRefs, evalExpr } from '../src/core/expr.js';
@@ -616,7 +616,13 @@ export function verifyRegressions(baseline, current, options = {}) {
  * @returns {{verdict: 'admitted'|'rejected', reasons: any[], own: any[], composed: {behaviors: string[], steps: number}|null}}
  */
 export function admitProduct(baseText, installed, candidate) {
-  const after = analyzeLayers(baseText, [...installed, candidate]);
+  // Dependencies first: what the candidate depends on must be installed at a version in range, and an upgrade must
+  // stay in its dependants' ranges and keep what they refer to.
+  const dependency = dependencyReasons(baseText, installed, candidate);
+  if (dependency.length) return { verdict: 'rejected', reasons: dependency, own: [], composed: null };
+  const header = readProductHeader(candidate.text);
+  const kept = header ? installed.filter((l) => readProductHeader(l.text)?.id !== header.id) : installed;
+  const after = analyzeLayers(baseText, [...kept, candidate]);
   /** @type {any[]} */
   const reasons = [];
   const errors = after.diagnostics.filter((d) => d.severity === 'error');
@@ -663,6 +669,100 @@ export function admitProduct(baseText, installed, candidate) {
     }
   }
   return { verdict: reasons.length ? 'rejected' : 'admitted', reasons, own, composed: { behaviors, steps: steps.length } };
+}
+
+/**
+ * Why a product cannot be installed (or upgraded, when an installed layer has its product id) for its dependencies:
+ * admit.dependency-absent, a product it declares in product.dependsOn is not installed; admit.dependency-incompatible,
+ * the installed version is outside the declared range, or an upgrade leaves the range a dependant declares on it;
+ * admit.breaking-reference, an upgrade removes, re-kinds or changes a member of an entity a dependant refers to.
+ * @param {string} baseText @param {{file: string, text: string, platform?: any}[]} installed @param {{file: string, text: string, platform?: any}} candidate
+ * @returns {any[]}
+ */
+export function dependencyReasons(baseText, installed, candidate) {
+  const header = readProductHeader(candidate.text);
+  if (!header) return [];
+  const headers = installed.map((l) => ({ layer: l, h: readProductHeader(l.text) }));
+  const previous = headers.find((x) => x.h?.id === header.id);
+  const others = headers.filter((x) => x !== previous && x.h);
+  /** @type {any[]} */
+  const reasons = [];
+  for (const d of header.dependsOn) {
+    const target = others.find((x) => x.h?.id === d.product);
+    if (!target) {
+      reasons.push({ code: 'admit.dependency-absent', id: header.id, dependency: d.product, message: `${candidate.file} depends on product "${d.product}", which is not installed. Install "${d.product}" first.` });
+    } else if (d.versions && (target.h?.version == null || !versionInRange(target.h.version, d.versions))) {
+      reasons.push({ code: 'admit.dependency-incompatible', id: header.id, dependency: d.product, versions: d.versions, installed: target.h?.version ?? null,
+        message: `${candidate.file} depends on product "${d.product}" at ${rangeText(d.versions)}, but the installed one ${target.h?.version ? `is version ${target.h.version}` : 'states no version'}.` });
+    }
+  }
+  if (!previous) return reasons;
+  // An upgrade: every dependant keeps its range and what it refers to.
+  for (const x of others) {
+    const d = x.h?.dependsOn.find((y) => y.product === header.id);
+    if (d?.versions && (header.version === null || !versionInRange(header.version, d.versions))) {
+      reasons.push({ code: 'admit.dependency-incompatible', id: x.h?.id, dependency: header.id, versions: d.versions, installed: header.version,
+        message: `Product "${x.h?.id}" depends on "${header.id}" at ${rangeText(d.versions)}, which version ${header.version ?? '(none)'} of ${candidate.file} leaves.` });
+    }
+  }
+  const before = analyzeLayers(baseText, installed).model;
+  const after = analyzeLayers(baseText, [...installed.filter((l) => l !== previous.layer), candidate]).model;
+  if (!before || !after) return reasons;
+  for (const x of others) {
+    /** @type {Set<string>} */
+    const targets = new Set();
+    for (const r of before.refs) {
+      if (r.loc.file === x.layer.file && before.entities.get(r.target)?.loc.file === previous.layer.file) targets.add(r.target);
+    }
+    for (const id of [...targets].sort(byText)) {
+      const old = /** @type {any} */ (before.entities.get(id));
+      const now = after.entities.get(id);
+      const change = !now || now.loc.file !== candidate.file ? 'removed' : now.kind !== old.kind ? `now a ${now.kind}, was a ${old.kind}` : memberChange(old, now);
+      if (change) reasons.push({ code: 'admit.breaking-reference', id: x.h?.id, dependency: header.id, entity: id, change,
+        message: `Product "${x.h?.id}" refers to ${old.kind} "${id}" of "${header.id}", which version ${header.version ?? '(none)'} breaks: ${change}.` });
+    }
+  }
+  return reasons;
+}
+
+/**
+ * Removal of an installed product: refused (admit.product-referenced) while another installed product declares a
+ * dependency on it or refers into it, naming each dependant.
+ * @param {string} baseText @param {{file: string, text: string, platform?: any}[]} installed @param {string} productId
+ * @returns {{verdict: 'admitted'|'rejected', reasons: any[], dependants: string[]}}
+ */
+export function admitProductRemoval(baseText, installed, productId) {
+  const model = analyzeLayers(baseText, installed).model;
+  const dependants = (model?.byKind.product ?? [])
+    .filter((p) => p.id !== productId && (p.data.dependsOn.includes(productId) || p.data.references.includes(productId)))
+    .map((p) => p.id).sort(byText);
+  if (!dependants.length) return { verdict: 'admitted', reasons: [], dependants };
+  return { verdict: 'rejected', dependants, reasons: [{ code: 'admit.product-referenced', id: productId, dependants,
+    message: `Product "${productId}" cannot be removed: ${dependants.map((d) => `"${d}"`).join(', ')} depend${dependants.length === 1 ? 's' : ''} on it. Remove ${dependants.length === 1 ? 'it' : 'them'} first.` }] };
+}
+
+/**
+ * What an upgrade changed in the members of an entity a dependant refers to, or null: a field of a record or struct
+ * removed or retyped, an enum value or union variant removed.
+ * @param {any} old @param {any} now @returns {string|null}
+ */
+function memberChange(old, now) {
+  /** @param {any} e @returns {Map<string, string>} */
+  const members = (e) => {
+    const d = e.data;
+    const list = (/** @type {any} */ v) => (Array.isArray(v) ? v : []);
+    if (e.kind === 'record' || d.kind === 'struct') return new Map(list(d.fields).filter((f) => f && typeof f.name === 'string').map((f) => [f.name, JSON.stringify(f.type ?? null)]));
+    if (d.kind === 'enum') return new Map(list(d.values).filter((v) => typeof v === 'string').map((v) => [v, '']));
+    if (d.kind === 'union') return new Map(list(d.variants).filter((v) => v && typeof v.name === 'string').map((v) => [v.name, JSON.stringify(v.fields ?? null)]));
+    return new Map();
+  };
+  const a = members(old);
+  const b = members(now);
+  for (const [name, t] of a) {
+    if (!b.has(name)) return `"${name}" is removed`;
+    if (b.get(name) !== t) return `"${name}" changed from ${t || 'its value'} to ${b.get(name)}`;
+  }
+  return null;
 }
 
 /** The behaviors a claim expression reads (`<behavior>.<name>`). @param {string} src */
