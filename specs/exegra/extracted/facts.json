@@ -1408,7 +1408,7 @@
   {
    "path": "formal/Exegra/Core/Behav.lean",
    "language": "lean",
-   "digest": "sha256:25116fb6a4233aa55a839d4ff746dd7294a3cad98714cb3a5d3505540d631d62",
+   "digest": "sha256:74c21c4fa0073f5aa9e92cf6087cf3067bba01806f6e94fec733767b04080d4d",
    "imports": [
     {
      "spec": "Exegra.Core.LTS",
@@ -1509,7 +1509,7 @@
   {
    "path": "formal/Exegra/Core/BehavRename.lean",
    "language": "lean",
-   "digest": "sha256:903d4e4321f2fd6109f5f4b3e0ecbe84d0c34f42d34bf682a6e90d73ce6d2ee4",
+   "digest": "sha256:7de1e313e78d074490c6e7922e5a787da20f6b2f6becb55c672b2b917aab88d0",
    "imports": [
     {
      "spec": "Exegra.Core.Behav",
@@ -1644,7 +1644,7 @@
   {
    "path": "formal/Exegra/Elab.lean",
    "language": "lean",
-   "digest": "sha256:80ffbd6f3055ddf1e85660265712b5fd661efe8f98210d1a7742fdda64533017",
+   "digest": "sha256:7bea7f59bd0e2d396238b7eda0f6263099bbb08ff561d6cd8f88505262e4d0c3",
    "imports": [
     {
      "spec": "Exegra.Format2",
@@ -1719,7 +1719,7 @@
   {
    "path": "formal/Exegra/Format2B.lean",
    "language": "lean",
-   "digest": "sha256:4a07f3b1af2ac971e367d2f5888acf65b77108450069cd5a108690af062c8e38",
+   "digest": "sha256:d5c6d37f297ff13667c6cb95f2a1bdabbfae1eb4c1c88147fd922f138df0cd03",
    "imports": [
     {
      "spec": "Exegra.Elab",
@@ -2051,7 +2051,7 @@
   {
    "path": "formal/Exegra/ProveKernel.lean",
    "language": "lean",
-   "digest": "sha256:425fad8a70e43b75a0b89f23e832d0ef70b33000bbdcce1ea6ea8faa9ecf8985",
+   "digest": "sha256:f7745cd5b295abfcb33c2023164173b00727587ab12f6f9cb7ac8d061dea9430",
    "imports": [
     {
      "spec": "Exegra.ProveLive",
@@ -11587,34 +11587,40 @@
    "line": 90
   },
   {
+   "claim": "prove-explores-computed-timer-delays",
+   "ref": "tests/proofs/formal-explore.test.js#a timer whose delay is computed from a variable is explored to verdicts that follow the delay",
+   "file": "tests/proofs/formal-explore.test.js",
+   "line": 182
+  },
+  {
    "claim": "explorer-counts-calculus-states",
    "ref": "tests/proofs/formal-explore.test.js#eight independent clients explore exactly 256 states",
    "file": "tests/proofs/formal-explore.test.js",
-   "line": 196
+   "line": 214
   },
   {
    "claim": "explorer-incomplete-says-why",
    "ref": "tests/proofs/formal-explore.test.js#a counter to 100 with an invariant at 50 and bound 20 is incomplete for its bound and never holds",
    "file": "tests/proofs/formal-explore.test.js",
-   "line": 207
+   "line": 225
   },
   {
    "claim": "prove-invariants-certified",
    "ref": "tests/proofs/formal-explore.test.js#a holds result carries a closed-set certificate Lean accepts and Lean refuses it without one of its states",
    "file": "tests/proofs/formal-explore.test.js",
-   "line": 217
+   "line": 235
   },
   {
    "claim": "prove-liveness-under-fairness",
    "ref": "tests/proofs/formal-explore.test.js#the F4 blinker: FG on is violated by a lasso and GF on holds under weak fairness of turn-on",
    "file": "tests/proofs/formal-explore.test.js",
-   "line": 247
+   "line": 265
   },
   {
    "claim": "prove-zeno-lasso-not-proved",
    "ref": "tests/proofs/formal-explore.test.js#a zero-delay self-loop gives a Zeno lasso and its liveness claims are not proved",
    "file": "tests/proofs/formal-explore.test.js",
-   "line": 261
+   "line": 279
   },
   {
    "claim": "integrity-proved-in-lean",

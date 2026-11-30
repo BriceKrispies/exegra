@@ -125,7 +125,8 @@ def payloadLean {S : Core.Behav.Sig} {me : Fin S.machines} (pl : List (Nat × Co
 def effectLean {S : Core.Behav.Sig} {me : Fin S.machines} : Core.Behav.Effect S me → String
   | .set v rhs => s!"(.set {finLean v.val} {exprLean rhs})"
   | .emit ev a pl => s!"(.emit {ev} {a} {payloadLean pl})"
-  | .timer n a ev pl => s!"(.timer {n} {a} {ev} {payloadLean pl})"
+  | .timer n (.fixed a) ev pl => s!"(.timer {n} (.fixed {a}) {ev} {payloadLean pl})"
+  | .timer n (.expr x sc) ev pl => s!"(.timer {n} (.expr {exprLean x} {sc}) {ev} {payloadLean pl})"
   | .cancel n => s!"(.cancel {n})"
   | .reply ev a pl => s!"(.reply {ev} {a} {payloadLean pl})"
   | .request r cl u k th rf d st pl =>
