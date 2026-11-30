@@ -4,33 +4,18 @@
   "summary": {
     "byType": {
       "gap": 676,
-      "inconclusive-claim": 22,
+      "inconclusive-claim": 20,
       "not-implemented": 9,
       "traceability": 0,
       "undeclared-realisation": 14,
       "unevaluated-claim": 42,
       "unknown": 179,
       "validation": 0,
-      "violated-claim": 1
+      "violated-claim": 0
     },
-    "total": 943
+    "total": 940
   },
   "tasks": [
-    {
-      "detail": "Evidence \"extracted:evidence:pause-instance-defers-delivery:9c6d482555ec\" (recorded result: fail) contradicts the claim. Contradicting evidence: extracted:evidence:pause-instance-defers-delivery:9c6d482555ec.",
-      "entities": [
-        "pause-instance-defers-delivery",
-        "extracted:evidence:pause-instance-defers-delivery:9c6d482555ec"
-      ],
-      "id": "claim:pause-instance-defers-delivery:violated",
-      "severity": "high",
-      "source": {
-        "column": 5,
-        "line": 20409
-      },
-      "title": "Claim \"pause-instance-defers-delivery\" is violated",
-      "type": "violated-claim"
-    },
     {
       "detail": "No modules are declared. Planned: WG-4671. Not built yet; its claims stay not evaluated until recorded evidence supports them.",
       "entities": [
@@ -343,27 +328,6 @@
         "line": 16902
       },
       "title": "Claim \"implementation-machine-readiness-rules\" is inconclusive",
-      "type": "inconclusive-claim"
-    },
-    {
-      "detail": "Exegra holds a recorded result of executing extracted:evidence:integrity-relations-agree-with-lean-and-nemo:77415c46d12f, extracted:evidence:integrity-relations-agree-with-lean-and-nemo:14f31abbd1c4 and extracted:evidence:integrity-relations-agree-with-lean-and-nemo:e0fbe21dec46: pass. Test evidence \"extracted:evidence:integrity-relations-agree-with-lean-and-nemo:b72a162196f5\" and \"extracted:evidence:integrity-relations-agree-with-lean-and-nemo:81e6cd5f1795\" did not run (every matching test (1) skipped itself or is a todo, so nothing was executed; every matching test (1) skipped itself or is a todo, so nothing was executed). A claim is as strong as its weakest part, so it is not established.",
-      "entities": [
-        "integrity-relations-agree-with-lean-and-nemo",
-        "integrity-rules",
-        "formal-semantics",
-        "extracted:evidence:integrity-relations-agree-with-lean-and-nemo:77415c46d12f",
-        "extracted:evidence:integrity-relations-agree-with-lean-and-nemo:14f31abbd1c4",
-        "extracted:evidence:integrity-relations-agree-with-lean-and-nemo:e0fbe21dec46",
-        "extracted:evidence:integrity-relations-agree-with-lean-and-nemo:b72a162196f5",
-        "extracted:evidence:integrity-relations-agree-with-lean-and-nemo:81e6cd5f1795"
-      ],
-      "id": "claim:integrity-relations-agree-with-lean-and-nemo:inconclusive",
-      "severity": "medium",
-      "source": {
-        "column": 5,
-        "line": 17110
-      },
-      "title": "Claim \"integrity-relations-agree-with-lean-and-nemo\" is inconclusive",
       "type": "inconclusive-claim"
     },
     {
@@ -787,23 +751,6 @@
         "line": 18795
       },
       "title": "Claim \"pool-classes-protect-move-db-leg-under-flood\" is inconclusive",
-      "type": "inconclusive-claim"
-    },
-    {
-      "detail": "Only test evidence (\"extracted:evidence:lean-theorem-method-refuses-unsound-proofs:c5204d8fccb1\") is attached and no result of running it counts (it did not run), so Exegra cannot tell whether the test passes.",
-      "entities": [
-        "lean-theorem-method-refuses-unsound-proofs",
-        "claim-evaluator",
-        "formal-semantics",
-        "extracted:evidence:lean-theorem-method-refuses-unsound-proofs:c5204d8fccb1"
-      ],
-      "id": "claim:lean-theorem-method-refuses-unsound-proofs:inconclusive",
-      "severity": "medium",
-      "source": {
-        "column": 5,
-        "line": 18939
-      },
-      "title": "Claim \"lean-theorem-method-refuses-unsound-proofs\" is inconclusive",
       "type": "inconclusive-claim"
     },
     {
