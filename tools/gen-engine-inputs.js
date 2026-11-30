@@ -642,6 +642,14 @@ function generateResourceInput(r, cov) {
     faults.push(f);
     count(cov, 'v2 focused crash-instance');
   }
+  // Pauses (pause-instance): a worker stops handling anything for a window; what reaches it waits.
+  for (let k = r.chance(0.35) ? 1 + r.int(2) : 0; k > 0; k--) {
+    const b = r.pick(behaviors);
+    const inst = b.instances?.key ? r.pick(['a', 'b']) : r.pick([0, 0, 1, 4]);
+    const at = r.int(12);
+    faults.push({ id: `pause${k}`, kind: 'pause-instance', behavior: b.id, instance: inst, window: { at, until: at + 1 + r.int(10) } });
+    count(cov, 'v2 focused pause-instance');
+  }
   // A node that goes down: some workers, by instance or every instance of a behavior (crash-node).
   if (r.chance(0.25)) {
     const members = behaviors.filter(() => r.chance(0.6)).map((b) => (r.chance(0.5) ? { behavior: b.id } : { behavior: b.id, instance: b.instances?.key ? r.pick(['a', 'b']) : r.int(3) }));
@@ -916,6 +924,12 @@ function generateLinkInput(r, cov) {
     if (r.chance(0.5)) f.notify = r.pick(['ack', 'tick']);
     faults.push(f);
     count(cov, 'v2 crash-instance');
+  }
+  if (r.chance(0.3)) {
+    const onRcv = r.chance(0.7);
+    const at = r.int(250);
+    faults.push({ id: 'f-pause', kind: 'pause-instance', behavior: onRcv ? 'rcv' : 'snd', instance: onRcv ? (rcvInst?.key ? r.pick(['a', 'b']) : r.pick([0, 1])) : 0, window: { at, until: at + 1 + r.int(120) } });
+    count(cov, 'v2 pause-instance');
   }
   if (r.chance(0.2)) {
     /** @type {any} */

@@ -539,6 +539,11 @@ def fault (v : Value) (i : Nat) : R FaultIn := do
         | x => (dist x s!"{what}.restartAfter").map some
       pure (Value.null, ca, ra, ← optStr f "notify" what)
     else pure (Value.null, 0, none, none)
+  if kind == some "pause-instance" then
+    if behavior.isNone then throw s!"{what}: a pause-instance fault names a \"behavior\"."
+    if (field f "instance").isNullish then throw s!"{what}: a pause-instance fault names an \"instance\"."
+    if !(window.any fun w => w.2.isSome) then throw s!"{what}: a pause-instance fault needs a window with until."
+  let inst := if kind == some "pause-instance" then field f "instance" else inst
   let (node, members) ← if crashNode then do
       let node ← string f "node" what
       let ms ← mapIdx (fun j mv => do
@@ -1419,18 +1424,32 @@ def addressed (cur : Conf) (head : Entry) (b : BehaviorIn) : Addressed :=
       let up := all.filter fun v => !cur.isDown (machineKey b v)
       if !all.isEmpty && up.isEmpty then .unreachable .noInstance none else .insts up
 
-def chooseAll (env : Env) (cur : Conf) (head : Entry) :
+/-- The first `pause-instance` fault (in `faults` order) pausing instance `inst` of `b` at `time`. -/
+def pauseOf (env : Env) (time : Nat) (b : BehaviorIn) (inst : Value) : Option FaultIn :=
+  env.faults.find? fun f => f.isKind "pause-instance" && f.behavior == some b.id &&
+    Json.write f.inst == Json.write inst && f.actsAt time
+
+/-- The pause's end: the `until` of its window. -/
+def pauseEnd (f : FaultIn) : Nat := ((f.window.bind (·.2))).getD 0
+
+def chooseAll (env : Env) (cur : Conf) (head : Entry) (skip : List String := []) :
     List BehaviorIn → Except String (List Winner × List Ignored2 × List FaultRecord)
   | [] => .ok ([], [], [])
   | b :: bs => do
-    let (ws, igs, recs) ← match addressed cur head b with
+    let addr := match addressed cur head b with
+      -- the paused recipients get a deferred copy instead; none left means nothing to record
+      | .insts vs =>
+        let up := vs.filter fun v => !skip.contains (machineKey b v)
+        if !vs.isEmpty && up.isEmpty then Addressed.none else .insts up
+      | a => a
+    let (ws, igs, recs) ← match addr with
       | .none => pure ([], [], [])
       | .unreachable reason iv => pure ([], [({ base := { behavior := b.id, reason := reason, considered := [] }, inst := iv } : Ignored2)], [])
       | .insts [] => pure ([], [({ base := { behavior := b.id, reason := .noTransition, considered := [] }, inst := none } : Ignored2)], [])
       | .insts insts => insts.foldlM (fun (ws, igs, recs) inst => do
           let (w, ig, r) ← chooseInst env cur b inst head.event head.payload head.time
           pure (ws ++ w.toList, igs ++ ig.toList, recs ++ r)) ([], [], [])
-    let (ws', igs', recs') ← chooseAll env cur head bs
+    let (ws', igs', recs') ← chooseAll env cur head skip bs
     pure (ws ++ ws', igs ++ igs', recs ++ recs')
 
 /-! ## Phase 2 -/
@@ -2634,8 +2653,35 @@ def stepHead (env : Env) (c : Config) (next : Conf) (nid : Nat) (head : Entry) :
             { blank c.taken head .drop next with faults := [rec], draws := rdraws, responsible := [ev] }
             { c with conf := next, nid, attempts, taken := c.taken + 1 }
         | none =>
+        -- pause-instance: a copy of the entry for each paused recipient, targeted at it, at the pause's end
+        let deferTo (b : BehaviorIn) (v : Value) (p : FaultIn) (seq nid : Nat) (q : List Entry) : List Entry × Nat :=
+          let (payload, nid) := head.payload.copy nid
+          let copy : Entry := { head with seq, time := pauseEnd p, payload, first := none, routes := none, routeIncs := [],
+                                          target := some { behavior := b.id, inst := v, incarnation := next.incOf (machineKey b v) },
+                                          copyOf := some (head.copyOf.getD head.seq) }
+          (insertE q copy, nid)
+        match head.target.bind (fun a => (env.input.behavior? a.behavior).bind fun b => (pauseOf env head.time b a.inst).map (b, a.inst, ·)) with
+        | some (b, v, p) =>
+          let (pending, nid') := deferTo b v p c.seq nid next.pending
+          let recs := [{ fault := p.id, effect := .other "paused" }]
+          .committed
+            { blank c.taken head .delay { next with pending } with faults := recs, draws := rdraws, responsible := [p.id] }
+            { c with conf := { next with pending }, seq := c.seq + 1, nid := nid', attempts,
+                     delayedBy := (c.seq, already) :: c.delayedBy, taken := c.taken + 1 }
+        | none =>
+        let paused : List (BehaviorIn × Value × FaultIn) := if head.target.isSome then [] else
+          env.behaviors.flatMap fun b => match addressed cur head b with
+            | .insts vs => vs.filterMap fun v => (pauseOf env head.time b v).map (b, v, ·)
+            | _ => []
+        let (pending, seq, nid, delayedBy) := paused.foldl (fun (q, seq, nid, db) (b, v, p) =>
+          let (q, nid) := deferTo b v p seq nid q
+          (q, seq + 1, nid, (seq, already) :: db)) (next.pending, c.seq, nid, c.delayedBy)
+        let next := { next with pending }
+        let c := { c with seq, delayedBy }
+        let precs : List FaultRecord := paused.map fun (_, _, p) => { fault := p.id, effect := .other "paused" }
+        let skip := paused.map fun (b, v, _) => machineKey b v
         let r : Except String (List Fired2 × List Ignored2 × List FaultRecord × FireState) := do
-          let (ws, igs, recs) ← chooseAll env cur head env.behaviors
+          let (ws, igs, recs) ← chooseAll env cur head skip env.behaviors
           let (fired, s) ← fireAll env cur head ws { next, seq := c.seq, nid, draws := [], ops := [] }
           pure (fired, igs, recs, s)
         match r with
@@ -2643,7 +2689,7 @@ def stepHead (env : Env) (c : Config) (next : Conf) (nid : Nat) (head : Entry) :
           .failed { blank c.taken head .deliver c.conf with responsible := [ev], error := some msg }
         | .ok (fired, ignored, recs, s) =>
           duplicateAfter env c head attempt already <| afterDeliver env head <|
-            finish env c head .deliver fired ignored (injectedOf head.source ++ recs) (rdraws ++ s.draws)
+            finish env c head .deliver fired ignored (injectedOf head.source ++ precs ++ recs) (rdraws ++ s.draws)
             s.ops [] { conf := s.next, seq := s.seq, nid := s.nid, draws := [], recs := [] } attempts [] s.lrecs
 
 /-- Put the arrival draws of a step first among its draws. -/
@@ -2881,6 +2927,8 @@ def validate (i : Input) : Except String Unit := do
       for (bid, _) in f.members do
         if (i.behavior? bid).isNone then
           throw s!"Fault \"{f.id}\" crashes \"{bid}\", which is not a behavior."
+    if f.isKind "pause-instance" && (f.behavior.bind i.behavior?).isNone then
+      throw s!"Fault \"{f.id}\" pauses \"{f.behavior.getD ""}\", which is not a behavior."
     if f.isCrash then
       if let some ev := f.notify then
         if !i.isEvent ev then throw s!"Fault \"{f.id}\" notifies \"{ev}\", which is not an event."

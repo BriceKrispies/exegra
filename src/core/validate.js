@@ -597,9 +597,13 @@ export function validateModel(model, opts = {}) {
       need('node'); need('at');
       if (f.data.window !== undefined) report('error', 'fault.value', f, 'A crash-node fault takes no window; "restartAfter" says when the node comes back.', ['window']);
     }
-    if (k === 'crash-instance') {
-      need('behavior'); need('instance'); need('at');
-      if (f.data.window !== undefined) report('error', 'fault.value', f, 'A crash-instance fault takes no window; "restartAfter" says when the instance comes back.', ['window']);
+    if (k === 'pause-instance') {
+      need('behavior'); need('instance');
+      if (!(f.data.window && typeof f.data.window === 'object' && f.data.window.until !== undefined)) report('error', 'fault.value', f, 'A pause-instance fault needs a window {at, until}: the instance is paused in [at, until).', ['window']);
+    }
+    if (k === 'crash-instance' || k === 'pause-instance') {
+      if (k === 'crash-instance') { need('behavior'); need('instance'); need('at'); }
+      if (k === 'crash-instance' && f.data.window !== undefined) report('error', 'fault.value', f, 'A crash-instance fault takes no window; "restartAfter" says when the instance comes back.', ['window']);
       const b = get(f.data.behavior);
       if (b && b.kind === 'behavior' && f.data.instance !== undefined) {
         const inst = b.data.instances;

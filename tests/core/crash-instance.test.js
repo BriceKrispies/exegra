@@ -163,3 +163,33 @@ test('a crash of a node on which nothing runs is an error', () => {
   assert.throws(() => runScenario(/** @type {any} */ (parseSpec(text).model), 'sc'), /crashes node "host-b", on which no behavior of the scenario runs/);
   assert.ok(errors(deployment({ kind: 'crash-node', at: '1 ms' })).includes('fault.missing'));
 });
+
+// A paused server holds what reaches it until the pause ends, and answers late: the client has given up.
+// tests/fixtures/crash/pause-server.json: server 1 is paused from 40 to 100 us; the request at 50 is routed to it.
+// @evidence pause-instance-defers-delivery
+test('a paused server handles a request only after the pause, after its client gave up', () => {
+  const t = run(JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'tests', 'fixtures', 'crash', 'pause-server.json'), 'utf8')));
+  assert.equal(t.outcome, 'quiescent');
+  const req = t.steps.find((/** @type {any} */ s) => s.time === 50 && s.event?.id === 'req');
+  assert.deepEqual(req.faults, [{ fault: 'pause-1', effect: 'paused' }], 'the routed request is deferred');
+  assert.equal(req.fired.length, 0);
+  assert.ok(t.steps.some((/** @type {any} */ s) => s.time === 80 && s.event?.id === 'gaveup'), 'the client times out');
+  const late = t.steps.find((/** @type {any} */ s) => s.time === 100 && s.event?.id === 'req');
+  assert.deepEqual([late.event.target.instance, late.fired.map((/** @type {any} */ f) => f.transition)], [1, ['serve']], 'the server serves it at the end of the pause');
+  const resp = t.steps.find((/** @type {any} */ s) => s.time === 120 && s.event?.id === 'resp');
+  assert.equal(resp.fired.length, 0, 'its answer comes when nobody waits for it');
+  assert.deepEqual(t.final.machines['server#1'].vars, { served: 1, ticks: 1 }, 'the server kept its state');
+});
+
+// In a specification: the heartbeat timer that falls in the pause fires at its end, and the beats go on from there.
+// @evidence pause-instance-defers-delivery
+test('a specification pauses an instance: its timer fires at the end of the pause and its state is kept', () => {
+  const text = spec({ kind: 'pause-instance', behavior: 'node', instance: 1, window: { at: '40 ms', until: '100 ms' } });
+  assert.deepEqual(errors(text), []);
+  initEngine();
+  const t = runScenario(/** @type {any} */ (parseSpec(text).model), 'sc');
+  const beats = t.steps.filter((/** @type {any} */ s) => s.event?.id === 'beat' && s.fired?.some((/** @type {any} */ f) => f.instance === 1)).map((/** @type {any} */ s) => s.time);
+  assert.deepEqual(beats, [30, 100, 130, 160, 190]);
+  assert.equal(t.final.machines['node#1'].vars.beats, 5);
+  assert.ok(errors(spec({ kind: 'pause-instance', behavior: 'node', instance: 1, window: { at: '40 ms' } })).includes('fault.value'));
+});

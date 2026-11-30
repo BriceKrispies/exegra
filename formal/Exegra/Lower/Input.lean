@@ -487,7 +487,7 @@ def retryDelay (m : Model) (attempts : Value) (unit : String) : L Int := do
 
 def effectKeys : List String := ["set", "to", "emit", "after", "payload"]
 def faultKeys : List String := ["kind", "event", "transition", "occurrence", "by", "at", "payload"]
-def format2Faults : List String := ["duplicate-event", "lose-event", "retry-event", "crash-instance", "crash-node"]
+def format2Faults : List String := ["duplicate-event", "lose-event", "retry-event", "crash-instance", "crash-node", "pause-instance"]
 
 /-- The parent of element `e` in hierarchy `h` (docs/model-and-format.md, "Hierarchies"): the parent of the
 group that places it, else the value of its `groupBy` property mapped to a parent (not itself), else none

@@ -1049,6 +1049,21 @@
       "evaluate": {
         "method": "external-evidence"
       }
+    },
+    {
+      "id": "pause-instance-defers-delivery",
+      "kind": "invariant",
+      "statement": "A pause-instance fault stops an instance from handling anything during its window while keeping its state: an entry that would reach it then (targeted, routed to it, or its part of a broadcast, timers and resource answers included) is deferred to the end of the window as a copy targeted at it, in order, recorded paused; the others are delivered as usual. A crash during the pause makes the deferred copies stale. The Lean semantics and the Rust engine agree on generated inputs with pauses; a run with a pause is outside the behaviour calculus.",
+      "subjects": [
+        "simulation-engine",
+        "formal-semantics",
+        "validator"
+      ],
+      "assumptions": [],
+      "rationale": "A stop-the-world pause or a stalled process is silent to everyone else and then acts on stale work, the classic cause of lease and timeout bugs; neither a crash nor a delayed message expresses it.",
+      "evaluate": {
+        "method": "external-evidence"
+      }
     }
   ]
 }

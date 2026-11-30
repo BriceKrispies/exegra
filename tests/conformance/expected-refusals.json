@@ -30,6 +30,10 @@
   "fixtures/crash/crash-server": {
    "kind": "outOfFragment",
    "reason": "a crash of an instance (crash-instance) is outside the behaviour calculus, which has no incarnations"
+  },
+  "fixtures/crash/pause-server": {
+   "kind": "outOfFragment",
+   "reason": "a pause of an instance (pause-instance) is outside the behaviour calculus"
   }
  }
 }
