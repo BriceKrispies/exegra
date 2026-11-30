@@ -51,10 +51,14 @@ structure Fired where
 
 inductive IgnoredReason where
   | noTransition | guardFalse | disabled
+  /-- Format 2 (`crash-instance`): the routed instance is down, or the entry was routed to an earlier
+  incarnation of it, or every instance of the behavior is down. -/
+  | crashed | stale | noInstance
   deriving DecidableEq, Inhabited
 
 def IgnoredReason.name : IgnoredReason → String
   | .noTransition => "no-transition" | .guardFalse => "guard-false" | .disabled => "disabled"
+  | .crashed => "crashed" | .stale => "stale" | .noInstance => "no-instance"
 
 structure Ignored where
   behavior : String

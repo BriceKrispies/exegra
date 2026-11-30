@@ -38,7 +38,7 @@ export function evalTypeOf(model, name, depth = 0) {
  * The fault kinds only the timed input has (WG-4903): a scenario with one of them counts time in its
  * `timeUnit`.
  */
-export const FORMAT2_FAULTS = ['duplicate-event', 'lose-event', 'retry-event'];
+export const FORMAT2_FAULTS = ['duplicate-event', 'lose-event', 'retry-event', 'crash-instance', 'crash-node', 'pause-instance'];
 
 /** Effects that only the timed input has. */
 const V2_EFFECTS = ['use', 'acquire', 'release', 'timer', 'cancel', 'via'];

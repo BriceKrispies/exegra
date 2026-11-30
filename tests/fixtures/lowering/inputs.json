@@ -60353,30 +60353,7 @@
       "to": "c-api"
      }
     ],
-    "requests": [
-     {
-      "ends": [
-       {
-        "event": "done",
-        "outcome": "ok"
-       }
-      ],
-      "id": "req-time",
-      "key": "order",
-      "start": {
-       "event": "req",
-       "workload": "steady"
-      }
-     },
-     {
-      "ends": [],
-      "id": "bare",
-      "key": "order",
-      "start": {
-       "event": "req"
-      }
-     }
-    ],
+    "requests": [],
     "resources": [
      {
       "capacity": 4,

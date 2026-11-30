@@ -593,6 +593,33 @@ export function validateModel(model, opts = {}) {
     if (k === 'retry-event') { need('attempts'); if (f.data.attempts !== undefined && !(Number.isInteger(f.data.attempts) && f.data.attempts >= 1)) report('error', 'fault.value', f, '"attempts" must be a positive integer.', ['attempts']); }
     if (k === 'inject-event') { need('at'); if (typeof f.data.at === 'number' && f.data.at < 0) report('error', 'fault.value', f, '"at" must not be negative.', ['at']); }
     if (k === 'enable-transition' || k === 'disable-transition') need('transition');
+    if (k === 'crash-node') {
+      need('node'); need('at');
+      if (f.data.window !== undefined) report('error', 'fault.value', f, 'A crash-node fault takes no window; "restartAfter" says when the node comes back.', ['window']);
+    }
+    if (k === 'clock-skew') {
+      need('behavior'); need('instance');
+      const rt = f.data.rate;
+      if (rt !== undefined && !(rt && Number.isInteger(rt.num) && rt.num >= 1 && Number.isInteger(rt.den) && rt.den >= 1)) report('error', 'fault.value', f, '"rate" is {num, den}, two positive integers.', ['rate']);
+      if (f.data.offset === undefined && rt === undefined) report('warning', 'fault.value', f, 'A clock-skew fault with neither "offset" nor "rate" changes nothing.');
+    }
+    if (k === 'pause-instance') {
+      need('behavior'); need('instance');
+      if (!(f.data.window && typeof f.data.window === 'object' && f.data.window.until !== undefined)) report('error', 'fault.value', f, 'A pause-instance fault needs a window {at, until}: the instance is paused in [at, until).', ['window']);
+    }
+    if (k === 'crash-instance' || k === 'pause-instance' || k === 'clock-skew') {
+      if (k === 'crash-instance') { need('behavior'); need('instance'); need('at'); }
+      if (k === 'crash-instance' && f.data.window !== undefined) report('error', 'fault.value', f, 'A crash-instance fault takes no window; "restartAfter" says when the instance comes back.', ['window']);
+      const b = get(f.data.behavior);
+      if (b && b.kind === 'behavior' && f.data.instance !== undefined) {
+        const inst = b.data.instances;
+        const keyed = inst && typeof inst === 'object' && typeof inst.key === 'string';
+        const count = inst && typeof inst === 'object' && Number.isInteger(inst.count) ? inst.count : keyed ? null : 1;
+        if (!keyed && !(Number.isInteger(f.data.instance) && f.data.instance >= 0 && f.data.instance < /** @type {number} */ (count))) {
+          report('error', 'fault.value', f, `Behavior "${b.id}" has instances 0 to ${/** @type {number} */ (count) - 1}; "instance" ${JSON.stringify(f.data.instance)} is not one of them.`, ['instance']);
+        }
+      }
+    }
     if (k === 'enable-transition') {
       const t = get(f.data.transition);
       if (t && t.kind === 'transition' && t.data.faultOnly !== true) report('warning', 'fault.enable-not-faultonly', f, `Transition "${t.id}" is not marked faultOnly, so enabling it has no effect.`, ['transition']);

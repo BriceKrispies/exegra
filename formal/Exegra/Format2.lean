@@ -13,8 +13,7 @@ seeded SplitMix64 streams. Since WG-5681 this is the legacy interpreter: `V2.run
 (`Exegra/Format2B.lean`) runs it only for inputs outside the behaviour calculus's fragment, and
 `exegra-lean --legacy` runs it for the differential check. Version-1 inputs are refused (`Exegra.runAny`).
 
-Not here yet (refused when present): meters and prices (WG-4715), and the fault kind `crash-instance`
-(WG-4664; no instance is ever down, every incarnation is 0).
+Not here yet (refused when present): meters and prices (WG-4715).
 
 The step mirrors the step of the removed format 1: the head is taken, drop and delay
 faults act (`lose-event` as a drop, `retry-event` as a delay, WG-4903), then phase 1 (choose, reading the configuration from before the step) and phase 2
@@ -177,9 +176,24 @@ structure FaultIn where
   behavior : Option String := none
   effect : Nat := 0
   demand : Dist := .fixed 0
+  /-- `crash-instance`: the instance (an index, or a key), when it stops, when it restarts, and the
+  event broadcast when it stops. -/
+  inst : Value := .null
+  crashAt : Nat := 0
+  restartAfter : Option Dist := none
+  notify : Option String := none
+  /-- `crash-node`: the node, and the instances on it (a behavior and an instance, or every instance of
+  the behavior when the crash happens). -/
+  node : Option String := none
+  members : List (String × Option Value) := []
+  /-- `clock-skew`: the instance's clock reads `⌊t · num / den⌋ + offset` (not below 0); `num`/`den` is its
+  rate (fields shared with `scale-demand`). -/
+  offset : Int := 0
   deriving Inhabited
 
 def FaultIn.isKind (f : FaultIn) (k : String) : Bool := f.kind == some k
+
+def FaultIn.isCrash (f : FaultIn) : Bool := f.isKind "crash-instance" || f.isKind "crash-node"
 
 /-- A format-1 fault kind with a window acts only on heads whose time lies in it. -/
 def FaultIn.actsAt (f : FaultIn) (t : Nat) : Bool :=
@@ -479,8 +493,10 @@ def fault (v : Value) (i : Nat) : R FaultIn := do
   let what := s!"faults[{i}]"
   let f ← object v what
   let kind ← optStr f "kind" what
-  if kind == some "crash-instance" then
-    throw s!"{what}: fault kind \"crash-instance\" is not implemented (WG-4664)."
+  let crash := kind == some "crash-instance"
+  let crashNode := kind == some "crash-node"
+  if (crash || crashNode) && !(field f "window").isNullish then
+    throw s!"{what}: a {kind.getD ""} fault takes no window; use restartAfter."
   let window ← match field f "window" with
     | .undef | .null => pure none
     | w => do
@@ -510,9 +526,58 @@ def fault (v : Value) (i : Nat) : R FaultIn := do
   let id ← string f "id" what
   let event ← optStr f "event" what
   let transition ← optStr f "transition" what
+  let (inst, crashAt, restartAfter, notify) ← if crash then do
+      if behavior.isNone then throw s!"{what}: a crash-instance fault names a \"behavior\"."
+      let inst := field f "instance"
+      if inst.isNullish then throw s!"{what}: a crash-instance fault names an \"instance\"."
+      let ca ← intIn (field f "at") s!"{what}.at" 0 (two53 - 1)
+      let ra ← match field f "restartAfter" with
+        | .undef | .null => pure none
+        | x => (dist x s!"{what}.restartAfter").map some
+      pure (inst, ca, ra, ← optStr f "notify" what)
+    else if crashNode then do
+      let ca ← intIn (field f "at") s!"{what}.at" 0 (two53 - 1)
+      let ra ← match field f "restartAfter" with
+        | .undef | .null => pure none
+        | x => (dist x s!"{what}.restartAfter").map some
+      pure (Value.null, ca, ra, ← optStr f "notify" what)
+    else pure (Value.null, 0, none, none)
+  if kind == some "pause-instance" then
+    if behavior.isNone then throw s!"{what}: a pause-instance fault names a \"behavior\"."
+    if (field f "instance").isNullish then throw s!"{what}: a pause-instance fault names an \"instance\"."
+    if !(window.any fun w => w.2.isSome) then throw s!"{what}: a pause-instance fault needs a window with until."
+  let inst := if kind == some "pause-instance" || kind == some "clock-skew" then field f "instance" else inst
+  let skew := kind == some "clock-skew"
+  if skew then
+    if behavior.isNone then throw s!"{what}: a clock-skew fault names a \"behavior\"."
+    if (field f "instance").isNullish then throw s!"{what}: a clock-skew fault names an \"instance\"."
+  let offset ← if skew then
+      match field f "offset" with
+      | .undef | .null => pure (0 : Int)
+      | .num x =>
+        if Num.isInteger x && -9007199254740992 < x && x < 9007199254740992 then pure x.floor
+        else throw s!"Field \"{what}.offset\" must be an integer in [-9007199254740991, 9007199254740991]."
+      | _ => throw s!"Field \"{what}.offset\" must be an integer in [-9007199254740991, 9007199254740991]."
+    else pure 0
+  let (num, den) ← if skew then
+      match field f "rate" with
+      | .undef | .null => pure (1, 1)
+      | r => do
+        let ro ← object r s!"{what}.rate"
+        pure (← intIn (field ro "num") s!"{what}.rate.num" 1 (two32 - 1), ← intIn (field ro "den") s!"{what}.rate.den" 1 (two32 - 1))
+    else pure (num, den)
+  let (node, members) ← if crashNode then do
+      let node ← string f "node" what
+      let ms ← mapIdx (fun j mv => do
+          let mo ← object mv s!"{what}.members[{j}]"
+          let b ← string mo "behavior" s!"{what}.members[{j}]"
+          let iv := field mo "instance"
+          pure (b, if iv.isNullish then none else some iv)) (← array f "members" what)
+      pure (some node, ms)
+    else pure (none, [])
   pure { id, kind, event, transition, occurrence, delayBy, injectAt,
          payload := payloadOrEmpty (field f "payload"), window, resource, cls, capacity, limit, num, den,
-         behavior, effect, demand }
+         behavior, effect, demand, inst, crashAt, restartAfter, notify, node, members, offset }
 
 def link (v : Value) (i : Nat) : R LinkIn := do
   let what := s!"links[{i}]"
@@ -973,6 +1038,10 @@ inductive EntryKind where
   | linkDone (link key : String) (msg : Nat)
   /-- A windowed fault starts (`on`) or ends acting. -/
   | faultEdge (fault : String) (on : Bool)
+  /-- A `crash-instance` fault stops its instance. -/
+  | crash (fault : String)
+  /-- The restart of a crashed instance, at the incarnation its crash set. -/
+  | restart (fault behavior : String) (inst : Value) (incarnation : Nat)
   deriving Inhabited
 
 structure Entry where
@@ -993,6 +1062,8 @@ structure Entry where
   timer : Option String := none
   /-- On a delayed copy: the sequence number of the original entry. -/
   copyOf : Option Nat := none
+  /-- The incarnation of each routed instance, decided with the routes. -/
+  routeIncs : List (String × Nat) := []
   deriving Inhabited
 
 /-- A message on a link. -/
@@ -1040,7 +1111,16 @@ structure Conf where
   lqueues : List ((String × String) × LQueue) := []
   /-- The windowed faults acting now, in `faults` order. -/
   active : List String := []
+  /-- `crash-instance`: the machine keys of the instances that are down, in crash order; each
+  instance's incarnation (0 when absent), raised at each crash; the fault of its last crash. -/
+  down : List String := []
+  incs : List (String × Nat) := []
+  crashedBy : List (String × String) := []
   deriving Inhabited
+
+def Conf.incOf (c : Conf) (k : String) : Nat := ((c.incs.find? (·.1 == k)).map (·.2)).getD 0
+def Conf.isDown (c : Conf) (k : String) : Bool := c.down.contains k
+def Conf.crashOf (c : Conf) (k : String) : String := ((c.crashedBy.find? (·.1 == k)).map (·.2)).getD ""
 
 def Conf.lqueue (c : Conf) (l k : String) : LQueue :=
   ((c.lqueues.find? (·.1 == (l, k))).map (·.2)).getD {}
@@ -1193,6 +1273,23 @@ def numsOf (path : String) (vs : List Value) : Except String (List Rat) :=
     | .num x => .ok x
     | v => .error s!"Aggregate \"{path}\" needs numbers, got {v.typeName}."
 
+/-- The first `clock-skew` fault (in `faults` order) on the machine `mk` acting at `t`. -/
+def skewOf (env : Env) (mk : String) (t : Nat) : Option FaultIn :=
+  env.faults.find? fun f => f.isKind "clock-skew" && f.actsAt t &&
+    ((f.behavior.bind env.input.behavior?).any fun b => machineKey b f.inst == mk)
+
+/-- The time machine `mk`'s clock reads at `t`: `⌊t · num / den⌋ + offset`, not below 0, under a clock skew. -/
+def localTime (env : Env) (mk : String) (t : Nat) : Nat :=
+  match skewOf env mk t with
+  | some f => ((t * f.num / f.den : Nat) + f.offset).toNat
+  | none => t
+
+/-- The real duration of a timer of `d` on machine `mk`'s clock, set at `t`: `⌈d · den / num⌉` under a skew. -/
+def timerDelay (env : Env) (mk : String) (t d : Nat) : Nat :=
+  match skewOf env mk t with
+  | some f => (d * f.den + f.num - 1) / f.num
+  | none => d
+
 /-- Resolve a reference in the scope of the instance with machine key `mk`. `view` gives the
 instance's own variables as its earlier effects left them; `start`, the start-of-step
 configuration, gives everything else: other machines' variables and states (`b.x`, `b.state`),
@@ -1205,7 +1302,7 @@ def resolve (env : Env) (view start : Conf) (mk : String) (inst : Value) (payloa
   let machinesOf (b : BehaviorIn) : List Machine :=
     (start.instsOf b.id).filterMap fun v => start.machine? (machineKey b v)
   match path with
-  | ["time"] => .ok (.num (↑time : Rat))
+  | ["time"] => .ok (.num (↑(localTime env mk time) : Rat))
   | ["instance"] => .ok inst
   | [name] => .ok (((view.machine? mk).bind fun m => objGet? m.vars name).getD .undef)
   | ["event", f] => .ok (match payload with
@@ -1340,28 +1437,58 @@ def chooseInst (env : Env) (cur : Conf) (b : BehaviorIn) (inst : Value) (event :
     let reason := if dis then IgnoredReason.disabled else if gf then .guardFalse else .noTransition
     .ok (none, some { base := { behavior := b.id, reason, considered }, inst := some inst }, recs)
 
-/-- The instances of `b` an entry addresses. `none`: the behavior is not addressed at all. -/
-def addressed (cur : Conf) (head : Entry) (b : BehaviorIn) : Option (List Value) :=
+/-- How an entry addresses a behavior: not at all, these instances, or an instance it cannot reach
+(down or of an earlier incarnation) or no instance at all (every one is down). A targeted entry to a down
+or stale instance never gets here: it is a drop step. -/
+inductive Addressed where
+  | none
+  | insts (vs : List Value)
+  | unreachable (reason : IgnoredReason) (inst : Option Value)
+
+/-- The instances of `b` an entry addresses (`crash-instance`: a broadcast skips down instances; a routed
+instance that is down or was routed at another incarnation is unreachable). -/
+def addressed (cur : Conf) (head : Entry) (b : BehaviorIn) : Addressed :=
   match head.target with
   | some a => if a.behavior == b.id then
-      some (if (cur.instsOf b.id).any (fun v => Json.write v == Json.write a.inst) then [a.inst] else []) else none
+      .insts (if (cur.instsOf b.id).any (fun v => Json.write v == Json.write a.inst) then [a.inst] else []) else .none
   | none =>
     match head.routes.bind fun rs => rs.find? (·.1 == b.id) with
-    | some (_, v) => some [v]
-    | none => some (cur.instsOf b.id)
+    | some (_, v) =>
+      let mk := machineKey b v
+      if cur.isDown mk then .unreachable .crashed (some v)
+      else if (head.routeIncs.find? (·.1 == b.id)).any (·.2 != cur.incOf mk) then .unreachable .stale (some v)
+      else .insts [v]
+    | none =>
+      let all := cur.instsOf b.id
+      let up := all.filter fun v => !cur.isDown (machineKey b v)
+      if !all.isEmpty && up.isEmpty then .unreachable .noInstance none else .insts up
 
-def chooseAll (env : Env) (cur : Conf) (head : Entry) :
+/-- The first `pause-instance` fault (in `faults` order) pausing instance `inst` of `b` at `time`. -/
+def pauseOf (env : Env) (time : Nat) (b : BehaviorIn) (inst : Value) : Option FaultIn :=
+  env.faults.find? fun f => f.isKind "pause-instance" && f.behavior == some b.id &&
+    Json.write f.inst == Json.write inst && f.actsAt time
+
+/-- The pause's end: the `until` of its window. -/
+def pauseEnd (f : FaultIn) : Nat := ((f.window.bind (·.2))).getD 0
+
+def chooseAll (env : Env) (cur : Conf) (head : Entry) (skip : List String := []) :
     List BehaviorIn → Except String (List Winner × List Ignored2 × List FaultRecord)
   | [] => .ok ([], [], [])
   | b :: bs => do
-    let (ws, igs, recs) ← match addressed cur head b with
-      | none => pure ([], [], [])
-      | some [] => pure ([], [{ base := { behavior := b.id, reason := .noTransition, considered := [] },
-                                inst := none }], [])
-      | some insts => insts.foldlM (fun (ws, igs, recs) inst => do
+    let addr := match addressed cur head b with
+      -- the paused recipients get a deferred copy instead; none left means nothing to record
+      | .insts vs =>
+        let up := vs.filter fun v => !skip.contains (machineKey b v)
+        if !vs.isEmpty && up.isEmpty then Addressed.none else .insts up
+      | a => a
+    let (ws, igs, recs) ← match addr with
+      | .none => pure ([], [], [])
+      | .unreachable reason iv => pure ([], [({ base := { behavior := b.id, reason := reason, considered := [] }, inst := iv } : Ignored2)], [])
+      | .insts [] => pure ([], [({ base := { behavior := b.id, reason := .noTransition, considered := [] }, inst := none } : Ignored2)], [])
+      | .insts insts => insts.foldlM (fun (ws, igs, recs) inst => do
           let (w, ig, r) ← chooseInst env cur b inst head.event head.payload head.time
           pure (ws ++ w.toList, igs ++ ig.toList, recs ++ r)) ([], [], [])
-    let (ws', igs', recs') ← chooseAll env cur head bs
+    let (ws', igs', recs') ← chooseAll env cur head skip bs
     pure (ws ++ ws', igs ++ igs', recs ++ recs')
 
 /-! ## Phase 2 -/
@@ -1449,7 +1576,7 @@ the link's `to`, in behavior order and index (creation) order. -/
 def fanReceivers (i : Input) (c : Conf) (l : LinkIn) : List (String × Option Addr) :=
   i.behaviors.flatMap fun b =>
     if b.subject == some l.target then
-      (c.instsOf b.id).map fun v => (machineKey b v, some { behavior := b.id, inst := v, incarnation := 0 })
+      (c.instsOf b.id).map fun v => (machineKey b v, some { behavior := b.id, inst := v, incarnation := c.incOf (machineKey b v) })
     else []
 
 /-- The size of a message: an integer in `[0, 2^40)`. -/
@@ -1526,7 +1653,7 @@ def runEffects (env : Env) (start : Conf) (head : Entry) (w : Winner) :
           let entry : Entry :=
             { seq := s.seq, time := atTime, scheduledAt := atTime, event, payload := pv,
               source := .transition w.t.id w.b.id, kind := .event, target,
-              sender := some { behavior := w.b.id, inst := w.inst, incarnation := 0 }, routes := none }
+              sender := some { behavior := w.b.id, inst := w.inst, incarnation := s.next.incOf w.key }, routes := none }
           let next := { s.next with pending := insertE s.next.pending entry, streams }
           runEffects env start head w (k + 1) rest
             { s with next, seq := s.seq + 1, nid := nid + 1, draws := s.draws ++ drs } sets
@@ -1542,7 +1669,7 @@ def runEffects (env : Env) (start : Conf) (head : Entry) (w : Winner) :
           | .error e => .error e
           | .ok (fs, nid) =>
             let info : ReqInfo :=
-              { requester := { behavior := w.b.id, inst := w.inst, incarnation := 0 },
+              { requester := { behavior := w.b.id, inst := w.inst, incarnation := s.next.incOf w.key },
                 requesterKey := w.key, thenEv, refused, payload := fs, demand,
                 stream := s!"demand:{site}" }
             let r : Req String ReqInfo :=
@@ -1584,7 +1711,7 @@ def runEffects (env : Env) (start : Conf) (head : Entry) (w : Winner) :
           | .error e => .error e
           | .ok target =>
           let receivers := if fan then fanReceivers env.input s.next l else [("", target)]
-          let sender := some { behavior := w.b.id, inst := w.inst, incarnation := 0 : Addr }
+          let sender := some { behavior := w.b.id, inst := w.inst, incarnation := s.next.incOf w.key : Addr }
           let s := { s with next := { s.next with streams }, nid, draws := s.draws ++ drs }
           let r : Except String (FireState × List EmitRecord) := receivers.foldlM (fun (s, ems) (k, tg) =>
             let m : Msg := { id := s.seq, event, payload := .obj s.nid fs, size := sz, sentAt := time,
@@ -1606,6 +1733,8 @@ def runEffects (env : Env) (start : Conf) (head : Entry) (w : Winner) :
       match delayed with
       | .error e => .error e
       | .ok (delay, drs, streams) =>
+      -- a timer counts on the machine's clock: a skewed clock that runs fast fires it early
+      let delay := timerDelay env w.key time delay
       let atTime := s.next.time + delay
       if atTime ≥ two53 then .error "Value time exceeds 2^53." else
       match evalEntries env s.next start w.key w.inst head.payload time entries [] s.nid with
@@ -1616,7 +1745,7 @@ def runEffects (env : Env) (start : Conf) (head : Entry) (w : Winner) :
         let entry : Entry :=
           { seq := s.seq, time := atTime, scheduledAt := atTime, event, payload := pv,
             source := .timer w.b.id w.inst name, kind := .event,
-            target := some { behavior := w.b.id, inst := w.inst, incarnation := 0 }, sender := none,
+            target := some { behavior := w.b.id, inst := w.inst, incarnation := s.next.incOf w.key }, sender := none,
             routes := none, timer := some tid }
         let next := { s.next with pending := insertE (dropTimer s.next.pending tid) entry, streams }
         runEffects env start head w (k + 1) rest
@@ -1864,7 +1993,9 @@ def decideRoutes (env : Env) (c : Conf) (head : Entry) :
     match env.input.route? head.event b.id with
     | none => .ok (acc, c, drs)
     | some r =>
-      let insts := c.instsOf b.id
+      let all := c.instsOf b.id
+      -- every route but `key` chooses among the instances that are up
+      let insts := all.filter fun v => !c.isDown (machineKey b v)
       let ckey := s!"{r.event}:{r.behavior}"
       let stream := s!"route:{r.event}:{r.behavior}"
       match r.rby with
@@ -1878,9 +2009,9 @@ def decideRoutes (env : Env) (c : Conf) (head : Entry) :
         else match b.instances with
           | .keyed _ max =>
             let key := (v.copy 0).1
-            if insts.any (fun k => Json.write k == Json.write v) then
-              .ok (acc ++ [(b.id, (insts.find? (fun k => Json.write k == Json.write v)).getD key)], c, drs)
-            else if insts.length ≥ max then
+            if all.any (fun k => Json.write k == Json.write v) then
+              .ok (acc ++ [(b.id, (all.find? (fun k => Json.write k == Json.write v)).getD key)], c, drs)
+            else if all.length ≥ max then
               .error s!"Behavior \"{b.id}\" would exceed {max} instances."
             else
               let c := { c with insts := c.insts.map fun (k, xs) => if k == b.id then (k, xs ++ [key]) else (k, xs) }
@@ -2282,8 +2413,124 @@ def afterDeliver (env : Env) (head : Entry) : StepResult → StepResult
     .committed { rec with config := conf, draws := rec.draws ++ drs } { next with conf, seq, nid }
   | r => r
 
+def setAssoc {β} (xs : List (String × β)) (k : String) (v : β) : List (String × β) :=
+  if xs.any (·.1 == k) then xs.map fun (k', x) => if k' == k then (k', v) else (k', x) else xs ++ [(k, v)]
+
+/-- Stop one instance (docs/simulation.md, "crash-instance"): it is marked down and its incarnation raised;
+its timers go; its waiting requests and their wait-timeout and wake entries go (recorded refused, reason
+crash, no event); its requests in service end, their service-done entries go and their units are
+released, and so are the units it holds by acquire (recorded released, reason crash). Returns the new
+incarnation, or none when the instance does not exist or is already down (nothing is removed). -/
+def crashOne (env : Env) (fid : String) (b : BehaviorIn) (inst : Value) (next : Conf) :
+    Option (Nat × Conf × List ResRecord × List String) :=
+  let mk := machineKey b inst
+  let present := (next.instsOf b.id).any fun v => Json.write v == Json.write inst
+  if !present || next.isDown mk then none else
+  let now := next.time
+  let inc := next.incOf mk + 1
+  let next := { next with down := next.down ++ [mk], incs := setAssoc next.incs mk inc,
+                          crashedBy := setAssoc next.crashedBy mk fid }
+  let pre := mk ++ "/"
+  let next := { next with pending := next.pending.filter fun e => !(e.timer.any fun (t : String) => t.startsWith pre) }
+  let (next, rrecs, touched) := env.input.resources.foldl (fun (cf, rrecs, touched) d =>
+    match cf.resource? d.id with
+    | none => (cf, rrecs, touched)
+    | some s =>
+      let waits := s.waiting.filter (·.owner == mk)
+      let mine := s.holds.filter (·.owner == mk)
+      if waits.isEmpty && mine.isEmpty then (cf, rrecs, touched) else
+      let wids := waits.map (·.id)
+      let sids := mine.filterMap (·.req)
+      let cf := cf.setResource d.id { s with waiting := s.waiting.filter (·.owner != mk), holds := s.holds.filter (·.owner != mk) }
+      let cf := { cf with pending := cf.pending.filter fun e => match e.kind with
+        | .waitTimeout r i | .wake r i => !(r == d.id && wids.contains i)
+        | .serviceDone r q _ _ => !(r == d.id && sids.contains q.id)
+        | _ => true }
+      let recs := waits.map (fun r => { resRec d.id d r "refused" now with waited := some (now - r.since), reason := some "crash" })
+        ++ mine.map (fun h => ({ resource := d.id, cls := classId d h.cls, request := h.req, action := "released", atTime := now,
+                                  waited := none, served := none, reason := some "crash", units := some h.units } : ResRecord))
+      (cf, rrecs ++ recs, if touched.contains d.id then touched else touched ++ [d.id])) (next, [], [])
+  some (inc, next, rrecs, touched)
+
+/-- The instances a crash fault stops, in order: a `crash-instance` its one instance; a `crash-node` each
+member, a member that names no instance standing for every instance of its behavior at the crash. -/
+def crashTargets (env : Env) (next : Conf) (f : FaultIn) : List (BehaviorIn × Value) :=
+  if f.isKind "crash-node" then
+    f.members.flatMap fun (bid, oi) => match env.input.behavior? bid with
+      | some b => match oi with
+        | some v => [(b, v)]
+        | none => (next.instsOf bid).map (b, ·)
+      | none => []
+  else match f.behavior.bind env.input.behavior? with
+    | some b => [(b, f.inst)]
+    | none => []
+
+/-- A crash fault acts (docs/simulation.md, "crash-instance", "crash-node"): each of its instances stops,
+in order; when one at least did, the restart is drawn once (stream `restart:<fault>`) and each comes back
+at that delay, and the notify event is broadcast (payload `{behavior, instance}`, or `{node}` for a node);
+the touched resources settle. -/
+def crashStep (env : Env) (c : Config) (next : Conf) (nid : Nat) (head : Entry) (f : FaultIn) : StepResult :=
+  let rec0 : FaultRecord := { fault := f.id, effect := .other "crashed" }
+  let now := next.time
+  let (next, crashed, rrecs, touched) := (crashTargets env next f).foldl (fun (cf, crashed, rrecs, touched) (b, v) =>
+    match crashOne env f.id b v cf with
+    | none => (cf, crashed, rrecs, touched)
+    | some (inc, cf, rs, ts) => (cf, crashed ++ [(b, v, inc)], rrecs ++ rs, touched ++ ts.filter (!touched.contains ·)))
+    (next, [], [], [])
+  if crashed.isEmpty then
+    .committed { blank c.taken head .faultEdge next with faults := [rec0], responsible := [f.id] }
+      { c with conf := next, nid, taken := c.taken + 1 }
+  else
+  let (seq, next, drs, err) := match f.restartAfter with
+    | none => (c.seq, next, [], none)
+    | some d =>
+      let (delay, drs, streams) := sample env.input.scenario.seed next.streams s!"restart:{f.id}" d
+      if now + delay ≥ two53 then (c.seq, next, drs, some "Value time exceeds 2^53.") else
+      let (seq, pending) := crashed.foldl (fun (seq, q) ((b, v, inc) : BehaviorIn × Value × Nat) =>
+        (seq + 1, insertE q { seq, time := now + delay, scheduledAt := now + delay, event := "", payload := .null,
+                              source := .fault f.id, kind := .restart f.id b.id v inc, target := none, sender := none,
+                              routes := none })) (c.seq, next.pending)
+      (seq, { next with streams, pending }, drs, none)
+  match err with
+  | some msg => .failed { blank c.taken head .faultEdge c.conf with error := some msg }
+  | none =>
+  let (seq, nid, next) := match f.notify with
+    | none => (seq, nid, next)
+    | some ev =>
+      let payload : Value := match f.node with
+        | some n => .obj nid [("node", .str n)]
+        | none => .obj nid [("behavior", .str (f.behavior.getD "")), ("instance", (f.inst.copy 0).1)]
+      let e : Entry := { seq, time := now, scheduledAt := now, event := ev, payload,
+                         source := .fault f.id, kind := .event, target := none, sender := none, routes := some [] }
+      (seq + 1, nid + 1, { next with pending := insertE next.pending e })
+  match finish env { c with seq } head .faultEdge [] [] [rec0] drs [] touched
+      { conf := next, seq, nid, draws := [], recs := [] } c.attempts rrecs with
+  | .committed r n => .committed { r with responsible := [f.id] } n
+  | r => r
+
+/-- The restart of a crashed instance: up again in its initial state, if it is still down at the incarnation
+its crash set (an overlapping crash does not restart it early); otherwise nothing. -/
+def restartStep (env : Env) (c : Config) (next : Conf) (nid : Nat) (head : Entry) (fid bid : String) (inst : Value)
+    (inc : Nat) : StepResult :=
+  match env.input.behavior? bid with
+  | none => .committed (blank c.taken head .faultEdge next) { c with conf := next, nid, taken := c.taken + 1 }
+  | some b =>
+  let mk := machineKey b inst
+  if next.isDown mk && next.incOf mk == inc then
+    let next := { next with down := next.down.filter (· != mk) }
+    let next := next.setMachine mk (initialMachine b)
+    .committed { blank c.taken head .faultEdge next with faults := [{ fault := fid, effect := .other "restarted" }], responsible := [fid] }
+      { c with conf := next, nid, taken := c.taken + 1 }
+  else .committed (blank c.taken head .faultEdge next) { c with conf := next, nid, taken := c.taken + 1 }
+
 def stepHead (env : Env) (c : Config) (next : Conf) (nid : Nat) (head : Entry) : StepResult :=
+  let skip := StepResult.committed (blank c.taken head .faultEdge next) { c with conf := next, nid, taken := c.taken + 1 }
   match head.kind with
+  | .crash fid =>
+    match env.faults.find? (·.id == fid) with
+    | some f => crashStep env c next nid head f
+    | none => skip
+  | .restart fid bid inst inc => restartStep env c next nid head fid bid inst inc
   | .faultEdge fid on =>
     let active := env.faults.filterMap fun f =>
       if f.window.isSome && ((f.id == fid && on) || (f.id != fid && next.active.contains f.id)) then some f.id
@@ -2396,7 +2643,14 @@ def stepHead (env : Env) (c : Config) (next : Conf) (nid : Nat) (head : Entry) :
         -- the start-of-step view gains the keyed instances the routes created
         let cur := { c.conf with insts := next'.insts, machines := c.conf.machines ++ next'.machines.filter fun (k, _) =>
                                    !(c.conf.machines.any (·.1 == k)) }
-        pure ({ head with routes := some rs }, next', cur, drs)
+        let incs := rs.filterMap fun (bid, v) => (env.input.behavior? bid).map fun b => (bid, next'.incOf (machineKey b v))
+        pure ({ head with routes := some rs, routeIncs := incs }, next', cur, drs)
+      | _, some a =>
+        -- a scenario step's target takes the incarnation current when it is first taken as head
+        if (head.source matches .scenario _) && head.copyOf.isNone then
+          let inc := ((env.input.behavior? a.behavior).map fun b => next.incOf (machineKey b a.inst)).getD 0
+          pure ({ head with target := some { a with incarnation := inc } }, next, c.conf, [])
+        else pure (head, next, c.conf, [])
       | _, _ => pure (head, next, c.conf, [])
     match routed with
     | .error msg =>
@@ -2426,8 +2680,49 @@ def stepHead (env : Env) (c : Config) (next : Conf) (nid : Nat) (head : Entry) :
           { blank c.taken head .delay next with faults := recs, draws := rdraws, responsible := responsibleOf env.input ev [] recs }
           { c with conf := next, seq := c.seq + 1, nid := nid', attempts, delayedBy := (c.seq, already ++ [d.id]) :: c.delayedBy, taken := c.taken + 1 }
       | none =>
+        -- a targeted entry whose instance is down, or which was made for an earlier incarnation of it
+        let unreachable : Option FaultRecord := match head.target with
+          | some a => (env.input.behavior? a.behavior).bind fun b =>
+            let mk := machineKey b a.inst
+            if next.isDown mk then some { fault := next.crashOf mk, effect := .other "crashed" }
+            else if a.incarnation != next.incOf mk then some { fault := next.crashOf mk, effect := .other "stale" }
+            else none
+          | none => none
+        match unreachable with
+        | some rec =>
+          .committed
+            { blank c.taken head .drop next with faults := [rec], draws := rdraws, responsible := [ev] }
+            { c with conf := next, nid, attempts, taken := c.taken + 1 }
+        | none =>
+        -- pause-instance: a copy of the entry for each paused recipient, targeted at it, at the pause's end
+        let deferTo (b : BehaviorIn) (v : Value) (p : FaultIn) (seq nid : Nat) (q : List Entry) : List Entry × Nat :=
+          let (payload, nid) := head.payload.copy nid
+          let copy : Entry := { head with seq, time := pauseEnd p, payload, first := none, routes := none, routeIncs := [],
+                                          target := some { behavior := b.id, inst := v, incarnation := next.incOf (machineKey b v) },
+                                          copyOf := some (head.copyOf.getD head.seq) }
+          (insertE q copy, nid)
+        match head.target.bind (fun a => (env.input.behavior? a.behavior).bind fun b => (pauseOf env head.time b a.inst).map (b, a.inst, ·)) with
+        | some (b, v, p) =>
+          let (pending, nid') := deferTo b v p c.seq nid next.pending
+          let recs := [{ fault := p.id, effect := .other "paused" }]
+          .committed
+            { blank c.taken head .delay { next with pending } with faults := recs, draws := rdraws, responsible := [p.id] }
+            { c with conf := { next with pending }, seq := c.seq + 1, nid := nid', attempts,
+                     delayedBy := (c.seq, already) :: c.delayedBy, taken := c.taken + 1 }
+        | none =>
+        let paused : List (BehaviorIn × Value × FaultIn) := if head.target.isSome then [] else
+          env.behaviors.flatMap fun b => match addressed cur head b with
+            | .insts vs => vs.filterMap fun v => (pauseOf env head.time b v).map (b, v, ·)
+            | _ => []
+        let (pending, seq, nid, delayedBy) := paused.foldl (fun (q, seq, nid, db) (b, v, p) =>
+          let (q, nid) := deferTo b v p seq nid q
+          (q, seq + 1, nid, (seq, already) :: db)) (next.pending, c.seq, nid, c.delayedBy)
+        let next := { next with pending }
+        let c := { c with seq, delayedBy }
+        let precs : List FaultRecord := paused.map fun (_, _, p) => { fault := p.id, effect := .other "paused" }
+        let skip := paused.map fun (b, v, _) => machineKey b v
         let r : Except String (List Fired2 × List Ignored2 × List FaultRecord × FireState) := do
-          let (ws, igs, recs) ← chooseAll env cur head env.behaviors
+          let (ws, igs, recs) ← chooseAll env cur head skip env.behaviors
           let (fired, s) ← fireAll env cur head ws { next, seq := c.seq, nid, draws := [], ops := [] }
           pure (fired, igs, recs, s)
         match r with
@@ -2435,7 +2730,7 @@ def stepHead (env : Env) (c : Config) (next : Conf) (nid : Nat) (head : Entry) :
           .failed { blank c.taken head .deliver c.conf with responsible := [ev], error := some msg }
         | .ok (fired, ignored, recs, s) =>
           duplicateAfter env c head attempt already <| afterDeliver env head <|
-            finish env c head .deliver fired ignored (injectedOf head.source ++ recs) (rdraws ++ s.draws)
+            finish env c head .deliver fired ignored (injectedOf head.source ++ precs ++ recs) (rdraws ++ s.draws)
             s.ops [] { conf := s.next, seq := s.seq, nid := s.nid, draws := [], recs := [] } attempts [] s.lrecs
 
 /-- Put the arrival draws of a step first among its draws. -/
@@ -2517,6 +2812,10 @@ def initialConf (i : Input) (faults : List FaultIn) : Conf × Nat × List Draw :
     | some (a, some u) => (insertE (insertE q (edge n a f true)) (edge (n + 1) u f false), n + 2)
     | some (a, none) => (insertE q (edge n a f true), n + 1)
     | none => (q, n)) (q, n)
+  -- the crashes, in `faults` order
+  let (q, n) := (faults.filter (·.isCrash)).foldl (fun (q, n) f =>
+    (insertE q { seq := n, time := f.crashAt, scheduledAt := f.crashAt, event := "", payload := .null,
+                 source := .fault f.id, kind := .crash f.id, target := none, sender := none, routes := none }, n + 1)) (q, n)
   let c : Conf :=
     { time := 0, machines, insts, pending := q,
       resources := i.resources.map fun d => (d.id, { capacity := effCapacity faults [] d, holds := [], waiting := [] }),
@@ -2662,6 +2961,20 @@ def validate (i : Input) : Except String Unit := do
     if f.isKind "inject-event" && f.window.isSome then throw s!"Fault \"{f.id}\": inject-event takes no window."
     if let some (a, some u) := f.window then
       if u ≤ a then throw s!"Fault \"{f.id}\" has an empty window."
+    if f.isKind "crash-instance" then
+      if (f.behavior.bind i.behavior?).isNone then
+        throw s!"Fault \"{f.id}\" crashes \"{f.behavior.getD ""}\", which is not a behavior."
+    if f.isKind "crash-node" then
+      for (bid, _) in f.members do
+        if (i.behavior? bid).isNone then
+          throw s!"Fault \"{f.id}\" crashes \"{bid}\", which is not a behavior."
+    if f.isKind "clock-skew" && (f.behavior.bind i.behavior?).isNone then
+      throw s!"Fault \"{f.id}\" skews \"{f.behavior.getD ""}\", which is not a behavior."
+    if f.isKind "pause-instance" && (f.behavior.bind i.behavior?).isNone then
+      throw s!"Fault \"{f.id}\" pauses \"{f.behavior.getD ""}\", which is not a behavior."
+    if f.isCrash then
+      if let some ev := f.notify then
+        if !i.isEvent ev then throw s!"Fault \"{f.id}\" notifies \"{ev}\", which is not an event."
     if f.isKind "replace-demand" then
       let ok := match f.behavior.bind i.behavior? with
         | some b => match (b.transitions.find? (some ·.id == f.transition)).bind (·.effects[f.effect]?) with
@@ -2985,7 +3298,9 @@ def entryFields (e : Entry) : List (String × Value) :=
    | .wake r q => [("kind", s "wake"), ("resource", s r), ("request", n q)]
    | .clientTimeout w k q => [("kind", s "client-timeout"), ("workload", s w), ("client", n k), ("request", n q)]
    | .linkDone l k m => [("kind", s "link-done"), ("link", s l), ("queue", s k), ("message", n m)]
-   | .faultEdge f on => [("kind", s "fault-edge"), ("fault", s f), ("edge", s (if on then "at" else "until"))]) ++
+   | .faultEdge f on => [("kind", s "fault-edge"), ("fault", s f), ("edge", s (if on then "at" else "until"))]
+   | .crash f => [("kind", s "fault-edge"), ("fault", s f), ("edge", s "crash")]
+   | .restart f b v k => [("kind", s "fault-edge"), ("fault", s f), ("edge", s "restart"), ("behavior", s b), ("instance", v), ("incarnation", n k)]) ++
   opt "target" (e.target.map addr) ++ opt "from" (e.sender.map addr) ++
   (match e.routes with
    | some (r :: rs) => [("routes", o ((r :: rs).map fun (b, v) => (b, v)))]
@@ -3046,9 +3361,9 @@ def configuration (i : Input) (c : Conf) : Value :=
      ("meters", o []),
      ("routeCounters", o (c.routeCounters.map fun (k, v) => (k, n v))),
      ("streams", o (c.streams.map fun (k, v) => (k, n v))),
-     ("down", a []),
+     ("down", strings c.down),
      ("activeFaults", strings c.active),
-     ("incarnations", o (c.machines.map fun (k, _) => (k, n 0)))]
+     ("incarnations", o (c.machines.map fun (k, _) => (k, n (c.incOf k))))]
 
 def draw (d : Draw) : Value :=
   o [("stream", s d.stream), ("index", n d.index), ("value", s (toString d.value.toNat))]
