@@ -2542,6 +2542,23 @@
       "evaluate": {
         "method": "external-evidence"
       }
+    },
+    {
+      "id": "prove-explores-computed-timer-delays",
+      "kind": "invariant",
+      "statement": "A timer whose delay is computed from an expression ({expr, scale}) is in the behaviour calculus: Effect.timer takes a Delay, fixed or an expression of sort num with its scale, evaluated when the timer is set (in the step's context, after the machine's earlier effects, before the payload); a value that is not a whole number of at least 0 is the step error delay naming the timer and a delay of 2^53 base units or more is delayBound, each written with format 2's message. So exegra prove explores a scenario with computed delays to a verdict instead of reporting it not covered, and the calculus theorems (scheduler soundness and completeness, no shape or sort error in a well-formed system, renaming, well-formed elaboration) stay proved with no sorry and only the standard axioms.",
+      "subjects": [
+        "formal-semantics",
+        "exhaustive-explorer"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "rationale": "A retry loop whose backoff grows with the attempt count, and a deadline re-armed with the time that remains, could be simulated but not proved; the workaround was a countdown with a fixed tick. lake build in formal/ checks the theorems; the test proves a doubling backoff on a fixture.",
+      "evaluate": {
+        "method": "external-evidence"
+      }
     }
   ]
 }

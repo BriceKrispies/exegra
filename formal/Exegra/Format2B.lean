@@ -203,6 +203,8 @@ def errText : Core.Behav.Err → String
   | .ambiguous => "Ambiguous reference"
   | .keySort => "Instance key of another sort"
   | .size _ _ => "Size of emit must be an integer in [0, 2^40)."
+  | .delay _ _ => "Delay of timer must be a whole number of at least 0."
+  | .delayBound _ => "Delay of timer is 2^53 base units or more."
 
 /-- The message of a failed route decision (format 2's `decideRoutes`): `ev` is the entry's
 event. -/
@@ -536,6 +538,14 @@ def sendsRec (I : Info) (L : Core.Behav.Link) (l : Nat) (msg : Core.Behav.Msg) (
           { st with seq := mid + 2, book := book, draws := st.draws ++ drs,
                     sends := st.sends ++ [({ mid := mid, eseq := mid + 1, lat := v } : SMeta)] }
 
+/-- Format 2's message for a computed timer delay that is not a whole number of at least 0
+(`delayOf`). -/
+def delayText (I : Info) (n : Nat) (v : Core.Behav.Val) : String :=
+  let got := match toValue v with
+    | .num x => Json.write (.num x)
+    | w => w.typeName
+  s!"Delay of timer \"{I.timerName n}\" must be a whole number of at least 0, got {got}."
+
 /-- Format 2's message for a size that is not an integer in `[0, 2^40)` (`sizeOf`). -/
 def sizeText (I : Info) (ev : Nat) (v : Core.Behav.Val) : String :=
   let got := match toValue v with
@@ -598,6 +608,9 @@ def effRec (I : Info) (sys : Core.Behav.Sys) {S : Core.Behav.Sig} {me : Fin S.ma
         next { st with outs := st.outs ++ [(ent, mt)], seq := st.seq + 1, emits := st.emits ++ [er] }
     | .timer n after ev pl, _ =>
       let st := drawRec sys b0 m ti j st
+      match after.eval cx n with
+      | .error err => .error (j, err)
+      | .ok after =>
       if Core.Behav.timeLimit ≤ time + after then .error (j, .timeBound) else
       match Core.Behav.evalPayload cx pl with
       | .error err => .error (j, err)
@@ -842,6 +855,8 @@ def stepRecWith (I : Info) (sys : Core.Behav.Sys) (mask : List Bool) (c : Core.B
                 let fin := next.bind fun c' => (c'.machines[m]?).map (·.vars)
                 match effRec I sys (me := ⟨m, h⟩) b c0 e mt0 bh t ti fin 0 tr.effects t.effects
                     { own, seq, book := bk, plan := pln, sends := sds } with
+                | .error (_, .delay n v) => .error (delayText I n v)
+                | .error (_, .delayBound n) => .error s!"Delay of timer \"{I.timerName n}\" is 2^53 base units or more."
                 | .error (j, err) =>
                   let view := toConf I { c1 with machines := c1.machines.set m own } metas b rs created rcs lq
                   .error (msgOf I view (I.key m) (I.inst m) payloadV time ((t.effects[j]?).map effSrcs |>.getD [])

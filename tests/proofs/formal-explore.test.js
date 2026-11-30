@@ -177,6 +177,24 @@ test('a scenario that sends over a link is explored to a verdict', (t) => {
   assert.equal(claimOf(proveScenario(project.model, 'linked'), 'sender-stays')?.result, 'holds');
 });
 
+// A retry timer whose delay doubles is in the calculus: prove explores it, and the verdicts follow the
+// computed delays (with a fixed 100 ms delay the backoff would reach 800 ms before the answer at 500 ms).
+// @evidence prove-explores-computed-timer-delays
+test('a timer whose delay is computed from a variable is explored to verdicts that follow the delay', (t) => {
+  if (!lakeAvailable()) { t.skip(NO_LAKE); return; }
+  const text = fs.readFileSync(path.join(HERE, '..', 'fixtures', 'behaviour-order', 'backoff.jsonc'), 'utf8');
+  const project = new Project({ name: 'behaviour-backoff', specText: text, layoutText: null });
+  assert.ok(project.model, 'the fixture parses');
+  const out = proveScenario(project.model, 'backoff', { withSteps: true });
+  assert.equal(claimOf(out, 'attempts-bounded')?.result, 'holds');
+  assert.equal(claimOf(out, 'answer-before-third-retry')?.result, 'holds');
+  const c = claimOf(out, 'backoff-stays-small');
+  assert.equal(c?.result, 'counterexample');
+  const last = c.counterexample.steps.at(-1);
+  assert.equal(last.config.machines.client.vars.backoff, 400);
+  assert.equal(last.time, 300, 'the second retry fires at 100 + 200 ms');
+});
+
 test('a variable set from a draw is explored over every outcome', (t) => {
   if (!lakeAvailable()) { t.skip(NO_LAKE); return; }
   const c = claimOf(proveScenario(orderModel(), 'sampled'), 'sampler-small');

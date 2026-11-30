@@ -53,7 +53,9 @@ calculus whose semantics is an `LTS` of `Exegra.Core.LTS`. It keeps the choices 
   queue the position format 2's `insertE` gives (Format2.lean:1022-1025). Format 2 fires winners in
   listing order, which is machine-index order here.
 * **Timers** (M2.2). `timer n after event` drops the machine's pending entry of timer `n`, if any,
-  and queues `event` addressed to the machine; `cancel n` drops it (Format2.lean:1527-1547). Entries
+  and queues `event` addressed to the machine; `cancel n` drops it (Format2.lean:1527-1547). The
+  delay is fixed or computed (`Delay.expr`): an expression of a whole number evaluated when the
+  timer is set, any other value the error `delay` (EX-4). Entries
   carry an optional target machine, and only the target takes part in the step that delivers them.
 * **Faults** (M2.2), all-or-nothing per fault as in format 2: a fault mask is chosen in the initial
   state and kept (`mask_const`); format 2's run is the all-true mask over the scenario's faults.
@@ -191,6 +193,11 @@ inductive Err where
   /-- The size of a message sent with event `ev` is `v`, not an integer in `[0, 2^40)` (format 2:
   "Size of emit … must be an integer in [0, 2^40), got …", Format2.lean `sizeOf`). -/
   | size (ev : Nat) (v : Val)
+  /-- The computed delay of timer `name` is `v`, not a whole number of at least 0 (format 2:
+  "Delay of timer … must be a whole number of at least 0", Format2.lean `delayOf`). -/
+  | delay (name : Nat) (v : Val)
+  /-- The computed delay of timer `name` is `2^53` base units or more. -/
+  | delayBound (name : Nat)
   deriving DecidableEq, Repr
 
 /-- `v` is a value of sort `τ` (for an integer sort: within its range). -/
@@ -921,6 +928,30 @@ def Expr.eval {S : Sig} {me : Fin S.machines} (cx : Ctx) : Expr S me → Except 
 (Format2.lean:1320, 1449, 1532, 2131, 2283). -/
 def timeLimit : Nat := 9007199254740992
 
+/-- The delay of a timer: fixed, or an expression of a whole number of `scale` base units each,
+evaluated when the timer is set (format 2's `{expr, scale}`). -/
+inductive Delay (S : Sig) (me : Fin S.machines) where
+  | fixed (n : Nat)
+  | expr (x : Expr S me) (scale : Nat)
+
+instance {S : Sig} {me : Fin S.machines} {n : Nat} : OfNat (Delay S me) n := ⟨.fixed n⟩
+
+/-- A computed delay from its value (format 2's `delayOf`). -/
+def delayVal (name scale : Nat) (v : Val) : Except Err Nat :=
+  match v.num? with
+  | some q =>
+    if q.den == 1 && decide (0 ≤ q) then
+      if q.num.toNat * scale < timeLimit then .ok (q.num.toNat * scale) else .error (.delayBound name)
+    else .error (.delay name v)
+  | none => .error (.delay name v)
+
+/-- The delay of timer `name` in context `cx`. -/
+def Delay.eval {S : Sig} {me : Fin S.machines} (cx : Ctx) (name : Nat) : Delay S me → Except Err Nat
+  | .fixed n => .ok n
+  | .expr x scale => match x.eval cx with
+    | .error err => .error err
+    | .ok v => delayVal name scale v
+
 inductive Effect (S : Sig) (me : Fin S.machines) where
   /-- Set one of the machine's own variables. -/
   | set (v : Fin (S.vars me).length) (rhs : Expr S me)
@@ -929,7 +960,7 @@ inductive Effect (S : Sig) (me : Fin S.machines) where
   /-- (Re)set the machine's timer `name`: drop its pending entry, if any, and queue `event`
   `after` time units from now, addressed to this machine (format 2's `timer` effect,
   Format2.lean:1527-1543). -/
-  | timer (name : Nat) (after : Nat) (event : Nat) (payload : List (Nat × Expr S me))
+  | timer (name : Nat) (after : Delay S me) (event : Nat) (payload : List (Nat × Expr S me))
   /-- Cancel the machine's timer `name` (Format2.lean:1544-1547). -/
   | cancel (name : Nat)
   /-- Emit `event` to the sender of the delivered entry (format 2's `emit` with `"target":
@@ -1071,7 +1102,7 @@ def effDemand (fs : List Fault) (m : Nat) (site : Nat × Nat) (d : Dist) : Dist 
 /-- The effect with its delay replaced (an `emit` or a `timer`; other effects are unchanged). -/
 def Effect.withAfter {S : Sig} {me : Fin S.machines} (a : Nat) : Effect S me → Effect S me
   | .emit ev _ pl => .emit ev a pl
-  | .timer n _ ev pl => .timer n a ev pl
+  | .timer n (.fixed _) ev pl => .timer n (.fixed a) ev pl
   | .reply ev _ pl => .reply ev a pl
   /- A sampled `set` (format 2's `sample`, WG-5683): an integer literal at a draw site is the drawn
   value. -/
@@ -1205,14 +1236,17 @@ def runEffects {S : Sig} {me : Fin S.machines} (c : Cfg) (e : Entry) :
       | .ok (st, outs, tn) =>
         .ok (st, { time := c.time + after, event := ev, payload := vs, sender := some me.val } :: outs, tn)
   | .timer n after ev pl :: rest, own =>
-    if timeLimit ≤ c.time + after then .error .timeBound else
+    match after.eval (ctxOf c e own) n with
+    | .error err => .error err
+    | .ok d =>
+    if timeLimit ≤ c.time + d then .error .timeBound else
     match evalPayload (ctxOf c e own) pl with
     | .error err => .error err
     | .ok vs => match runEffects c e rest own with
       | .error err => .error err
       | .ok (st, outs, tn) =>
         let ent : Entry :=
-          { time := c.time + after, event := ev, payload := vs, target := some me.val, timer := some n }
+          { time := c.time + d, event := ev, payload := vs, target := some me.val, timer := some n }
         .ok (st, (if n ∈ tn then outs else ent :: outs), n :: tn)
   | .cancel n :: rest, own =>
     match runEffects c e rest own with
@@ -4330,6 +4364,8 @@ theorem runEffects_times {S : Sig} {me : Fin S.machines} {c : Cfg} {e : Entry} :
     simp only [runEffects] at h
     split at h
     · cases h
+    split at h
+    · cases h
     · rename_i hl
       split at h
       · cases h
@@ -4794,6 +4830,8 @@ theorem runEffects_fit {S : Sig} {me : Fin S.machines} {c : Cfg} {e : Entry} :
     simp only [runEffects] at h
     split at h
     · cases h
+    split at h
+    · cases h
     · split at h
       · cases h
       · split at h
@@ -5175,6 +5213,26 @@ theorem sizeOfE_ne_shape {S : Sig} {me : Fin S.machines} {cx : Ctx} (hcx : cx.Sh
     · rename_i err hr; exact ne_shape_of (Expr.eval_ne_shape hcx x) hr
     · intro h; cases sizeOfVal_err (n := 0) h
 
+theorem delayVal_err {name scale : Nat} {v : Val} {err : Err} (h : delayVal name scale v = .error err) :
+    err = .delay name v ∨ err = .delayBound name := by
+  unfold delayVal at h
+  split at h
+  · split at h
+    · split at h
+      · cases h
+      · cases h; exact .inr rfl
+    · cases h; exact .inl rfl
+  · cases h; exact .inl rfl
+
+theorem Delay.eval_ne_shape {S : Sig} {me : Fin S.machines} {cx : Ctx} (hcx : cx.Shaped S me) (name : Nat) :
+    (d : Delay S me) → d.eval cx name ≠ .error .shape
+  | .fixed _ => by simp [Delay.eval]
+  | .expr x _ => by
+    simp only [Delay.eval]
+    split
+    · rename_i err hr; exact ne_shape_of (Expr.eval_ne_shape hcx x) hr
+    · intro h; rcases delayVal_err h with h | h <;> cases h
+
 theorem replyTo_err {rep : Bool} {e : Entry} {err : Err} (h : replyTo rep e = .error err) :
     err = .noRequester := by
   unfold replyTo at h
@@ -5207,6 +5265,8 @@ theorem runEffects_ne_shape {S : Sig} {me : Fin S.machines} {c : Cfg} {e : Entry
         · intro h; cases h
   | .timer n after ev pl :: rest, own, hl => by
     simp only [runEffects]
+    split
+    · rename_i err hr; exact ne_shape_of (Delay.eval_ne_shape ⟨hsnap, hl⟩ n after) hr
     split
     · intro h; cases h
     · split
@@ -6070,6 +6130,11 @@ theorem time_invariant (sys : Sys) (h : sys.TimesOK) :
 
 /-! ### Well-formedness: no step of a well-formed system fails with `sort` -/
 
+/-- A well-typed delay: a computed one has a sort. -/
+def Delay.wt {S : Sig} {me : Fin S.machines} : Delay S me → Bool
+  | .fixed _ => true
+  | .expr x _ => x.ty?.isSome
+
 /-- A well-typed effect: the right-hand side of a `set` has the sort of the variable (ranges
 aside: a value out of the variable's range is `overflow`, not `sort`); every payload expression
 has a sort. -/
@@ -6078,7 +6143,7 @@ def Effect.wt {S : Sig} {me : Fin S.machines} : Effect S me → Bool
     | some υ => υ.comparable ((S.vars me).get v)
     | none => false
   | .emit _ _ pl => pl.all (fun p => p.2.ty?.isSome)
-  | .timer _ _ _ pl => pl.all (fun p => p.2.ty?.isSome)
+  | .timer _ d _ pl => d.wt && pl.all (fun p => p.2.ty?.isSome)
   | .cancel _ => true
   | .reply _ _ pl => pl.all (fun p => p.2.ty?.isSome)
   | .request _ _ _ _ _ _ _ _ pl => pl.all (fun p => p.2.ty?.isSome)
@@ -6190,6 +6255,7 @@ theorem Effect.wt_withAfter {S : Sig} {me : Fin S.machines} (a : Nat) (e : Effec
         | int n => cases chk <;> simp [Effect.withAfter, Effect.wt, Expr.ty?, Val.fits, Val.ty]
         | _ => rfl
       | _ => rfl
+  | timer n d ev pl => cases d <;> rfl
   | _ => rfl
 
 theorem mapIdx_all {α β : Type} (f : Nat → α → β) (p : β → Bool) (q : α → Bool)
@@ -6635,6 +6701,17 @@ theorem sizeOfE_ne_sort {S : Sig} {me : Fin S.machines} {cx : Ctx} (hcx : cx.Typ
     · rename_i err hr; exact ne_sort_of (Expr.eval_ne_sort hcx x hτ) hr
     · intro h; cases sizeOfVal_err (n := 0) h
 
+theorem Delay.eval_ne_sort {S : Sig} {me : Fin S.machines} {cx : Ctx} (hcx : cx.Typed S me) (name : Nat) :
+    (d : Delay S me) → d.wt = true → d.eval cx name ≠ .error .sort
+  | .fixed _, _ => by simp [Delay.eval]
+  | .expr x _, h => by
+    simp only [Delay.wt, Option.isSome_iff_exists] at h
+    obtain ⟨τ, hτ⟩ := h
+    simp only [Delay.eval]
+    split
+    · rename_i err hr; exact ne_sort_of (Expr.eval_ne_sort hcx x hτ) hr
+    · intro h; rcases delayVal_err h with h | h <;> cases h
+
 theorem maxSafe_of_lt {t : Nat} (h : t < timeLimit) : (t : Int) ≤ maxSafe := by
   simp only [timeLimit] at h; simp only [maxSafe]; omega
 
@@ -6680,13 +6757,15 @@ theorem runEffects_ne_sort {S : Sig} {me : Fin S.machines} {c : Cfg} {e : Entry}
   | .timer n after ev pl :: rest, hw, own, hf => by
     have hwt := hw _ List.mem_cons_self
     have hrest := fun f hf => hw f (List.mem_cons_of_mem _ hf)
-    simp only [Effect.wt] at hwt
+    simp only [Effect.wt, Bool.and_eq_true] at hwt
     have hcx : (ctxOf c e own).Typed S me := ⟨hsnap, hf, ht⟩
     simp only [runEffects]
     split
+    · rename_i err hr; exact ne_sort_of (Delay.eval_ne_sort hcx n after hwt.1) hr
+    split
     · intro h; cases h
     · split
-      · rename_i err hr; exact ne_sort_of (evalPayload_ne_sort hcx pl hwt) hr
+      · rename_i err hr; exact ne_sort_of (evalPayload_ne_sort hcx pl hwt.2) hr
       · split
         · rename_i err hr; exact ne_sort_of (runEffects_ne_sort hsnap ht rest hrest own hf) hr
         · intro h; cases h

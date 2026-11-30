@@ -117,11 +117,16 @@ def renamePayload {S : Sig} (π : MPerm S.machines) {me : Fin S.machines} :
   | [] => []
   | (f, x) :: rest => (f, x.rename π) :: renamePayload π rest
 
+def Delay.rename {S : Sig} (π : MPerm S.machines) {me : Fin S.machines} :
+    Delay S (π.g me) → Delay (S.rename π) me
+  | .fixed n => .fixed n
+  | .expr x sc => .expr (x.rename π) sc
+
 def Effect.rename {S : Sig} (π : MPerm S.machines) {me : Fin S.machines} :
     Effect S (π.g me) → Effect (S.rename π) me
   | .set v rhs => .set v (rhs.rename π)
   | .emit ev after pl => .emit ev after (renamePayload π pl)
-  | .timer n after ev pl => .timer n after ev (renamePayload π pl)
+  | .timer n after ev pl => .timer n (after.rename π) ev (renamePayload π pl)
   | .cancel n => .cancel n
   | .reply ev after pl => .reply ev after (renamePayload π pl)
   | .request r cl u k th rf d st pl => .request r cl u k th rf d st (renamePayload π pl)
@@ -356,6 +361,12 @@ theorem sizeOfE_rename {S : Sig} (π : MPerm S.machines) {me : Fin S.machines} {
   | none => rfl
   | some x => by simp only [Option.map_some, sizeOfE, Expr.eval_rename π hl x]
 
+theorem Delay.eval_rename {S : Sig} (π : MPerm S.machines) {me : Fin S.machines} {cx : Ctx}
+    (hl : cx.snap.length = S.machines) (name : Nat) : (d : Delay S (π.g me)) →
+    (d.rename π).eval (cx.rename π) name = d.eval cx name
+  | .fixed _ => rfl
+  | .expr x _ => by simp only [Delay.rename, Delay.eval, Expr.eval_rename π hl x]
+
 theorem replyTo_rename {n : Nat} (π : MPerm n) (rep : Bool) (e : Entry) :
     replyTo rep (e.rename π) = rmap (Option.map π.nat) (replyTo rep e) := by
   unfold replyTo
@@ -405,8 +416,11 @@ theorem runEffects_rename {S : Sig} (π : MPerm S.machines) {me : Fin S.machines
   | .timer k after ev pl :: rest, own => by
     rw [List.map_cons]
     unfold Effect.rename runEffects
-    rw [ctxOf_renameFull, evalPayload_rename π hl]
-    show (if timeLimit ≤ c.time + after then _ else _) = rmap _ (if timeLimit ≤ c.time + after then _ else _)
+    rw [ctxOf_renameFull, evalPayload_rename π hl, Delay.eval_rename π hl]
+    cases after.eval (ctxOf c e own) k with
+    | error err => rfl
+    | ok d =>
+    show (if timeLimit ≤ c.time + d then _ else _) = rmap _ (if timeLimit ≤ c.time + d then _ else _)
     split
     · rfl
     · cases evalPayload (ctxOf c e own) pl with
@@ -1118,6 +1132,7 @@ theorem Effect.rename_withAfter {S : Sig} (π : MPerm S.machines) {me : Fin S.ma
       cases x with
       | val w => cases w <;> cases ck <;> rfl
       | _ => cases ck <;> rfl
+  | timer n d ev pl => cases d <;> rfl
   | _ => rfl
 
 theorem siteDraw_renameFull (sys : Sys) (π : MPerm sys.sig.machines) (ds : List Nat)

@@ -12,7 +12,8 @@ calculus system, or refuses it:
   option types, a scenario step addressed to an instance of a keyed behaviour).
   A `sample` effect (a variable set from a draw) is covered: an integer literal at a draw site; so
   are resources, their `use`, `acquire` and `release` effects, the counts expressions read,
-  resource faults, routes and keyed instances (WG-5683). Measured outputs are a function of the
+  resource faults, routes and keyed instances (WG-5683), and a timer delay computed from an
+  expression (`Core.Behav.Delay.expr`). Measured outputs are a function of the
   trace (`metrics`): an input that measures runs on the calculus like any other. An input
   outside the fragment runs on the legacy interpreter, flagged in its trace, and no
   theorem is about it.
@@ -506,12 +507,16 @@ def elabEffect (cx : Ctx) (what : String) (ti ei : Nat) : Effect → E (Core.Beh
     pure ((if reply then .reply (evIdx cx.input ev) a pl' else .emit (evIdx cx.input ev) a pl'), d)
   | .timer name after ev pl =>
     if !cx.input.isEvent ev then .error (.illTyped s!"{what} emits {ev}, which is not an event") else do
-    let after ← match after with
-      | .dist d => pure d
-      | .expr .. => throw (.outOfFragment "a timer delay computed from an expression")
-    let pl' ← elabPayload me cx pl what
-    let (a, d) := afterOf after
-    pure (.timer (strId name) a (evIdx cx.input ev) pl', d)
+    match after with
+    | .dist after =>
+      let pl' ← elabPayload me cx pl what
+      let (a, d) := afterOf after
+      pure (.timer (strId name) (.fixed a) (evIdx cx.input ev) pl', d)
+    | .expr src scale =>
+      -- a computed delay (EX-4): evaluated when the timer is set, before the payload
+      let x ← elabSrc me cx Core.Behav.Ty.num src s!"the delay of {what}"
+      let pl' ← elabPayload me cx pl what
+      pure (.timer (strId name) (.expr x scale) (evIdx cx.input ev) pl', none)
   | .cancel name => .ok (.cancel (strId name), none)
   | .request kind res cls units demand thenEv refused pl =>
     match cx.input.resources.findIdx? (·.id == res) with
