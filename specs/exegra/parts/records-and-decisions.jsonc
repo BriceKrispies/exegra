@@ -1039,7 +1039,7 @@
           "type": "hash"
         }
       ],
-      "retention": ".outcomes/node.json (written by tools/outcomes-node-reporter.js through `npm test`) and .outcomes/playwright.json (tools/outcomes-playwright-reporter.js, through playwright.config.js), replaced by each run, not committed. Each holds every test's outcome and the stamp of the tree it ran on; `exegra verify` reuses an outcome only when the stamp equals the current tree's. Each node test file that verify runs also writes one trace file per process (reads-<pid>-<thread>.json, tools/trace-reads.js) into a fresh temporary directory it deletes after reading it.",
+      "retention": ".outcomes/node.json (written by tools/outcomes-node-reporter.js through `npm test`), .outcomes/playwright.json (tools/outcomes-playwright-reporter.js, through playwright.config.js) and .outcomes/cargo.json (tools/cargo-outcomes.js, from a recorded cargo nextest run, or the file a project's `cargo.outcomes` names), replaced by each run, not committed. Each holds every test's outcome and the stamp of the tree it ran on; `exegra verify` reuses an outcome only when the stamp equals the current tree's. Each node test file that verify runs also writes one trace file per process (reads-<pid>-<thread>.json, tools/trace-reads.js) into a fresh temporary directory it deletes after reading it.",
       "description": "The per-test outcomes of the last unit and browser runs, so that verify does not run the same tests again."
     },
     {
