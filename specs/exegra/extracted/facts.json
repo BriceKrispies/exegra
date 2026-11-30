@@ -88,7 +88,7 @@
   {
    "path": "cli/commands.js",
    "language": "js",
-   "digest": "sha256:b1cdef7303a439fbcad949328fdb6f738a25cf82d00066372e2c309a79ac2b1d",
+   "digest": "sha256:949ea6c41c2bf82a2b9b832aebf368efd29720c6fa36d2680ba7e24624c8ae2b",
    "imports": [
     {
      "spec": "node:crypto",
@@ -337,6 +337,12 @@
      "external": false
     },
     {
+     "spec": "./mutate.js",
+     "how": "static",
+     "resolved": "cli/mutate.js",
+     "external": false
+    },
+    {
      "spec": "../src/core/claim-strength.js",
      "how": "static",
      "resolved": "src/core/claim-strength.js",
@@ -464,6 +470,12 @@
    "path": "cli/locations.js",
    "language": "js",
    "digest": "sha256:053cd13a5c92c570c60a89c455a2375103ae748d2cc3a73e3009008b1dca7815",
+   "imports": []
+  },
+  {
+   "path": "cli/mutate.js",
+   "language": "js",
+   "digest": "sha256:e6da590f679cc2fff2f7dcace7689eedd7b94c5564f9aeb4abccc56a606df8ae",
    "imports": []
   },
   {
@@ -9935,6 +9947,24 @@
    "ref": "tests/core/multiscale.test.js#the projects under specs/ keep the diagnostics and claim statuses they had before the element model",
    "file": "tests/core/multiscale.test.js",
    "line": 401
+  },
+  {
+   "claim": "mutate-reports-score-and-survivors",
+   "ref": "tests/core/mutate.test.js#the operators find their candidates and a seeded sample covers every operator",
+   "file": "tests/core/mutate.test.js",
+   "line": 52
+  },
+  {
+   "claim": "mutate-reports-score-and-survivors",
+   "ref": "tests/core/mutate.test.js#mutate scores the refused fraction, lists the survivors and changes nothing",
+   "file": "tests/core/mutate.test.js",
+   "line": 69
+  },
+  {
+   "claim": "mutate-reports-score-and-survivors",
+   "ref": "tests/core/mutate.test.js#mutate filters by operator and refuses an unknown one",
+   "file": "tests/core/mutate.test.js",
+   "line": 88
   },
   {
    "claim": "navigation-scene-is-derived-model",
