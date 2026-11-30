@@ -25,7 +25,11 @@
 //   layer.import-missing                          a platform entity used without being imported
 //   layer.reference-unknown                       a reference no layer can resolve
 //   layer.redefines-entity                        an id the platform (or another product) declares
-//   layer.cross-product-reference                 a reference into another product file
+//   layer.cross-product-reference                 a reference into another product file whose product the
+//                                                 referring one does not declare in product.dependsOn
+//   layer.dependency-absent, layer.dependency-incompatible, layer.dependency-cycle
+//                                                 a dependency on a product no file declares, at a version outside
+//                                                 its range, or that closes a cycle of dependencies
 //   layer.product-id-duplicate                    two product files with one product id
 //   layer.entity-id-invalid, layer.entity-id-missing  a product entity id that fails the id pattern, or no id
 //   layer.platform-power                          a product entity that claims what only the platform may have
@@ -54,6 +58,7 @@ import { analyzeSpec } from './analyze.js';
 import { parseTypeName } from './codegen-model.js';
 import { TYPED_SECTIONS, typedSection, checkTypedItem, namespaceOf, NAMESPACE_SEPARATOR } from './layer-values.js';
 import { checkExpressionText, expressionScope, productContext } from './layer-expr.js';
+import { integrityDiagnostics } from './integrity.js';
 
 /** @typedef {import('./types.js').Model} Model */
 /** @typedef {import('./types.js').Entity} Entity */
@@ -110,7 +115,7 @@ const REFUSED_BECAUSE = {
 const PLATFORM_CODE = 'It is platform code or structure: a product refers to the platform\'s by id (list them in product.imports.entities) and does not declare its own. If the product truly needs a new one, it belongs in the platform specification.';
 
 const ID_RE = new RegExp(metamodel.idPattern);
-const HEADER_KEYS = new Set(['id', 'name', 'description', 'imports', 'version', 'platform']);
+const HEADER_KEYS = new Set(['id', 'name', 'description', 'imports', 'version', 'platform', 'dependsOn']);
 
 /** A version of a product: three whole numbers joined by dots (specc layers.rs is_version). @param {any} v */
 const isVersion = (v) => typeof v === 'string' && /^[0-9]{1,9}.[0-9]{1,9}.[0-9]{1,9}$/.test(v);
@@ -190,6 +195,9 @@ const member = (prop) => /** @type {[JsonNode, JsonNode]} */ (prop.children);
  * @property {boolean} headerOk              id, name and imports are well-formed
  * @property {Map<string, JsonNode>} imports imported id -> its string node
  * @property {LayerItem[]} items             the entities of the sections it may declare
+ * @property {string|null} version           product.version, when it is a version
+ * @property {{product: string, versions: {min: string, below?: string}|null, node: JsonNode}[]} dependsOn  the sound items of product.dependsOn
+ * @property {Set<string>} references        the other products the file refers into
  */
 
 /**
@@ -355,6 +363,21 @@ export function analyzeLayers(baseText, layers) {
   diagnostics.push(...layerDiags);
   diagnostics.push(...productIdRules(states), ...powerRules(baseModel, states), ...namespaceRules(states), ...typedRules(baseModel, states), ...retentionRules(states));
   if (model) diagnostics.push(...importRules(model, baseModel, states), ...platformIndependenceRules(model));
+  diagnostics.push(...dependencyRules(states));
+
+  // The products as entities: the integrity rules are evaluated again over the model that holds them.
+  const layered = model ? withProductEntities(model, states) : model;
+  if (layered && layered !== model && model) {
+    /** @type {Map<string, number>} */
+    const stale = new Map();
+    for (const d of integrityDiagnostics(model)) stale.set(`${d.code}|${d.entityId ?? ''}`, (stale.get(`${d.code}|${d.entityId ?? ''}`) ?? 0) + 1);
+    for (let i = diagnostics.length - 1; i >= 0; i--) {
+      const key = `${diagnostics[i].code}|${diagnostics[i].entityId ?? ''}`;
+      const n = stale.get(key) ?? 0;
+      if (n > 0 && diagnostics[i].code.startsWith('integrity.')) { diagnostics.splice(i, 1); stale.set(key, n - 1); }
+    }
+    diagnostics.push(...integrityDiagnostics(layered));
+  }
 
   const fileRank = new Map(layers.map((l, i) => [l.file, i + 1]));
   const rank = { error: 0, warning: 1, info: 2 };
@@ -363,13 +386,17 @@ export function analyzeLayers(baseText, layers) {
     || (a.loc?.offset ?? 0) - (b.loc?.offset ?? 0)
     || (a.code < b.code ? -1 : a.code > b.code ? 1 : 0));
   return {
-    model,
+    model: layered,
     baseModel,
     diagnostics,
     errorCount: diagnostics.filter((d) => d.severity === 'error' && d.code !== 'integrity.violated').length,
     baseHash: /** @type {string} */ (baseModel.semanticHash),
     layeredHash: model?.semanticHash ?? '00000000000000',
-    layers: states.map((s) => ({ file: s.layer.file, product: s.productId, entities: s.items.map((i) => i.id).filter((id) => id !== null) })),
+    layers: states.map((s) => ({
+      file: s.layer.file, product: s.productId, entities: s.items.map((i) => i.id).filter((id) => id !== null),
+      ...(s.version !== null ? { version: s.version } : {}),
+      ...(s.dependsOn.length ? { dependsOn: s.dependsOn.map((d) => ({ product: d.product, ...(d.versions ? { versions: d.versions } : {}) })) } : {}),
+    })),
   };
 }
 
@@ -381,7 +408,7 @@ export function analyzeLayers(baseText, layers) {
 function readLayer(layer, out) {
   const starts = lineIndex(layer.text);
   /** @type {LayerState} */
-  const st = { layer, starts, root: null, header: null, productId: null, productIdNode: null, headerOk: false, imports: new Map(), items: [] };
+  const st = { layer, starts, root: null, header: null, productId: null, productIdNode: null, headerOk: false, imports: new Map(), items: [], version: null, dependsOn: [], references: new Set() };
   /** @param {string} code @param {string} message @param {JsonNode|null} node @param {string} [entityId] */
   const report = (code, message, node, entityId) => {
     const loc = node ? locOf(starts, node.offset, node.length) : locOf(starts, 0, 0);
@@ -450,10 +477,11 @@ function readHeader(st, v, report) {
   for (const prop of v.children ?? []) {
     const [k, val] = member(prop);
     const key = String(k.value);
-    if (!HEADER_KEYS.has(key)) report('layer.header-invalid', `The product header of ${file} has "${key}", which it does not take; it holds only id, name, description, version, platform and imports. Remove "${key}".`, k);
+    if (!HEADER_KEYS.has(key)) report('layer.header-invalid', `The product header of ${file} has "${key}", which it does not take; it holds only id, name, description, version, platform, dependsOn and imports. Remove "${key}".`, k);
     fields.set(key, val);
   }
   const version = fields.get('version');
+  if (version && isVersion(getNodeValue(version))) st.version = getNodeValue(version);
   if (version && !isVersion(getNodeValue(version))) report('layer.header-invalid', `"product.version" in ${file} is ${JSON.stringify(getNodeValue(version))}, which is not a version. A version is three whole numbers joined by dots, such as "1.0.0" (an upgrade is offered only to a greater one, D-6583); correct it, or remove it.`, version);
   const platform = fields.get('platform');
   if (platform) for (const message of platformProblems(file, getNodeValue(platform))) report('layer.header-invalid', message, platform);
@@ -464,6 +492,8 @@ function readHeader(st, v, report) {
     ok = false;
     report('layer.header-invalid', `"product.id" in ${file} must be a lower-case id such as "badges" (pattern ${metamodel.idPattern}); ${id ? 'correct it' : 'add it'}.`, id ?? v);
   }
+  const dependsOn = fields.get('dependsOn');
+  if (dependsOn) readDependsOn(st, dependsOn, report);
   const name = fields.get('name');
   if (!(name?.type === 'string' && String(name.value).trim() !== '')) {
     ok = false;
@@ -507,6 +537,182 @@ function readHeader(st, v, report) {
     }
   }
   st.headerOk = ok;
+}
+
+/**
+ * The problems of the version range of a dependency: an object with a "min" that is a product version and, when
+ * it excludes later versions, a "below" that is one too and is later than "min".
+ * @param {string} where @param {any} value @returns {string[]}
+ */
+export function versionRangeProblems(where, value) {
+  const shape = '{"min": "<first version>", "below": "<first version it does not accept>"}';
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) return [`${where} must be an object ${shape}; correct it, or remove it to accept any version.`];
+  /** @type {string[]} */
+  const problems = [];
+  for (const key of Object.keys(value)) if (key !== 'min' && key !== 'below') problems.push(`${where} has "${key}", which it does not take; it holds only min and below. Remove "${key}".`);
+  if (value.min === undefined) problems.push(`${where} has no "min", the first version it accepts; add it, as in ${shape}.`);
+  else if (!isVersion(value.min)) problems.push(`"min" of ${where} must be a version such as "1.0.0"; correct it.`);
+  if (value.below !== undefined && !isVersion(value.below)) problems.push(`"below" of ${where} must be a version such as "2.0.0"; correct it.`);
+  if (isVersion(value.min) && isVersion(value.below) && compareNumbers(releaseNumbers(value.below), releaseNumbers(value.min)) <= 0) problems.push(`${where} excludes from "${value.below}", which is not later than "${value.min}", so no version is accepted; make "below" later than "min".`);
+  return problems;
+}
+
+/** Whether a version lies in a range ({min, below?}; null accepts every version). @param {string} version @param {{min: string, below?: string}|null} range */
+export function versionInRange(version, range) {
+  if (!range) return true;
+  const v = releaseNumbers(version);
+  if (compareNumbers(v, releaseNumbers(range.min)) < 0) return false;
+  return range.below === undefined || compareNumbers(v, releaseNumbers(range.below)) < 0;
+}
+
+/**
+ * The id, version and sound dependencies of a product file's header, read without analysing the file; null when
+ * the file has no header with an id.
+ * @param {string} text
+ * @returns {{id: string, version: string|null, dependsOn: {product: string, versions: {min: string, below?: string}|null}[]}|null}
+ */
+export function readProductHeader(text) {
+  const st = readLayer({ file: 'product', text }, []);
+  if (st.productId === null) return null;
+  return { id: st.productId, version: st.version, dependsOn: st.dependsOn.map((d) => ({ product: d.product, versions: d.versions })) };
+}
+
+/** A range in words. @param {{min: string, below?: string}|null} range */
+export const rangeText = (range) => (!range ? 'any version' : range.below ? `${range.min} up to, not including, ${range.below}` : `${range.min} or later`);
+
+/**
+ * Read product.dependsOn: a list of {product, versions?}, each naming another product this one may refer to.
+ * @param {LayerState} st @param {JsonNode} node
+ * @param {(code: string, message: string, node: JsonNode|null, entityId?: string) => void} report
+ */
+function readDependsOn(st, node, report) {
+  const file = st.layer.file;
+  const shape = '[{"product": "<product id>", "versions": {"min": "<first version>", "below": "<first version it does not accept>"}}, ...]';
+  if (node.type !== 'array') { report('layer.header-invalid', `"product.dependsOn" in ${file} must be a list ${shape}; correct it.`, node); return; }
+  /** @type {Set<string>} */
+  const seen = new Set();
+  for (const item of node.children ?? []) {
+    const value = getNodeValue(item);
+    if (value === null || typeof value !== 'object' || Array.isArray(value)) { report('layer.header-invalid', `Every item of "product.dependsOn" in ${file} must be an object {"product": "<product id>", "versions": {...}}; correct this one.`, item); continue; }
+    let ok = true;
+    for (const key of Object.keys(value)) if (key !== 'product' && key !== 'versions') { ok = false; report('layer.header-invalid', `An item of "product.dependsOn" in ${file} has "${key}", which it does not take; it holds only product and versions. Remove "${key}".`, item); }
+    if (typeof value.product !== 'string' || !ID_RE.test(value.product)) { report('layer.header-invalid', `An item of "product.dependsOn" in ${file} must name a product id in "product" (pattern ${metamodel.idPattern}); correct it.`, item); continue; }
+    const where = `"versions" of the dependency on "${value.product}" in ${file}`;
+    const problems = value.versions === undefined ? [] : versionRangeProblems(where, value.versions);
+    for (const m of problems) report('layer.header-invalid', m, item);
+    if (seen.has(value.product)) { report('layer.header-invalid', `${file} declares the dependency on "${value.product}" twice; keep one.`, item); continue; }
+    seen.add(value.product);
+    if (value.product === st.productId) { report('layer.dependency-cycle', `${file} declares a dependency on its own product "${value.product}"; a product cannot depend on itself. Remove it.`, item); continue; }
+    const versions = value.versions === undefined ? null : { min: value.versions.min, ...(value.versions.below !== undefined ? { below: value.versions.below } : {}) };
+    if (ok && !problems.length) st.dependsOn.push({ product: value.product, versions, node: item });
+  }
+}
+
+/**
+ * The declared dependencies against the product files present: a dependency on a product no file declares
+ * (layer.dependency-absent), one whose version is outside the range, or that states none while a range is given
+ * (layer.dependency-incompatible), and each cycle of dependencies, named once (layer.dependency-cycle).
+ * @param {LayerState[]} states @returns {Diagnostic[]}
+ */
+function dependencyRules(states) {
+  /** @type {Diagnostic[]} */
+  const out = [];
+  /** @type {Map<string, LayerState>} */
+  const byProduct = new Map();
+  for (const st of states) if (st.productId !== null && !byProduct.has(st.productId)) byProduct.set(st.productId, st);
+  for (const st of states) {
+    const file = st.layer.file;
+    for (const d of st.dependsOn) {
+      const loc = { ...locOf(st.starts, d.node.offset, d.node.length), file };
+      const owner = st.productId ? { entityId: st.productId } : {};
+      const target = byProduct.get(d.product);
+      if (!target) {
+        out.push({ code: 'layer.dependency-absent', severity: 'error', loc, ...owner,
+          message: `${file} depends on product "${d.product}", which no product file of the project declares. Add that product's file to the project's "products" (it is installed first), or remove the dependency.` });
+      } else if (d.versions && (target.version === null || !versionInRange(target.version, d.versions))) {
+        out.push({ code: 'layer.dependency-incompatible', severity: 'error', loc, ...owner,
+          message: `${file} depends on product "${d.product}" at ${rangeText(d.versions)}, but ${target.layer.file} ${target.version === null ? 'states no version' : `is version ${target.version}`}. Install a version in the range, or change the range.` });
+      }
+    }
+  }
+  // Cycles: depth first over the declared edges; each cycle is reported once, at its first product in file order.
+  const order = new Map(states.map((st, i) => [st, i]));
+  /** @type {Set<string>} */
+  const reported = new Set();
+  /** @type {Map<string, number>} 1 on the stack, 2 done */
+  const mark = new Map();
+  /** @param {LayerState} st @param {LayerState[]} stack */
+  const visit = (st, stack) => {
+    const id = /** @type {string} */ (st.productId);
+    mark.set(id, 1);
+    stack.push(st);
+    for (const d of st.dependsOn) {
+      const next = byProduct.get(d.product);
+      if (!next) continue;
+      const m = mark.get(d.product);
+      if (m === undefined) { visit(next, stack); continue; }
+      if (m !== 1) continue;
+      const cycle = stack.slice(stack.indexOf(next));
+      const first = cycle.reduce((a, b) => (/** @type {number} */ (order.get(a)) <= /** @type {number} */ (order.get(b)) ? a : b));
+      const at = cycle.indexOf(first);
+      const names = [...cycle.slice(at), ...cycle.slice(0, at)].map((s) => /** @type {string} */ (s.productId));
+      const key = names.join(' ');
+      if (reported.has(key)) continue;
+      reported.add(key);
+      const edge = /** @type {{node: JsonNode}} */ (first.dependsOn.find((x) => x.product === names[1 % names.length]));
+      out.push({ code: 'layer.dependency-cycle', severity: 'error', entityId: names[0],
+        loc: { ...locOf(first.starts, edge.node.offset, edge.node.length), file: first.layer.file },
+        message: `The products depend on each other in a cycle: ${[...names, names[0]].join(' -> ')}. Dependencies between products must be acyclic, so that each is installed after what it depends on; remove one of these dependencies.` });
+    }
+    stack.pop();
+    mark.set(id, 2);
+  };
+  for (const st of states) if (st.productId !== null && byProduct.get(st.productId) === st && !mark.has(st.productId)) visit(st, []);
+  return out;
+}
+
+/**
+ * Whether `st` may refer into the product file `file`: it declares a dependency on that file's product. Records
+ * the reference on `st` either way.
+ * @param {LayerState[]} states @param {LayerState} st @param {string} file
+ */
+function referenceInto(states, st, file) {
+  const product = states.find((s) => s.layer.file === file)?.productId ?? null;
+  if (product !== null) st.references.add(product);
+  return product !== null && st.dependsOn.some((d) => d.product === product);
+}
+
+/** The reason a cross-product reference is refused, and the fix. @param {LayerState} st */
+const crossProductFix = (st) => `A product may refer only to platform entities, to its own and to those of a product it declares in product.dependsOn${st.dependsOn.length ? ` (here ${st.dependsOn.map((d) => `"${d.product}"`).join(', ')})` : ''}; declare the dependency, move what is shared into the platform specification, or declare one under this product's own namespace.`;
+
+/**
+ * The layered model with one entity of kind `product` per product file with a header and an id (id, name,
+ * version, dependsOn, references, file), so that integrity rules and relations can range over products. A
+ * product whose id another entity already has gets none. Returns a new model object, so that evaluations
+ * memoized on the old one are not reused.
+ * @param {Model} model @param {LayerState[]} states @returns {Model}
+ */
+function withProductEntities(model, states) {
+  const entities = new Map(model.entities);
+  /** @type {Entity[]} */
+  const products = [];
+  for (const st of states) {
+    if (st.productId === null || !st.header || entities.has(st.productId)) continue;
+    const name = getNodeValue(st.header)?.name;
+    const data = {
+      id: st.productId,
+      ...(typeof name === 'string' ? { name } : {}),
+      ...(st.version !== null ? { version: st.version } : {}),
+      dependsOn: st.dependsOn.map((d) => d.product),
+      references: [...st.references].sort(),
+      file: st.layer.file,
+    };
+    const e = /** @type {Entity} */ ({ kind: 'product', id: st.productId, data, owner: null, path: [PRODUCT_HEADER], loc: { ...locOf(st.starts, st.header.offset, st.header.length), file: st.layer.file } });
+    entities.set(e.id, e);
+    products.push(e);
+  }
+  if (!products.length) return model;
+  return /** @type {Model} */ ({ ...model, entities, byKind: { ...model.byKind, product: [...(model.byKind.product ?? []), ...products] } });
 }
 
 /**
@@ -820,7 +1026,9 @@ function typedRules(baseModel, states) {
         const target = declared.get(r.name);
         if (target && target.file === file) {
           if (!r.sections.includes(target.section)) report('layer.reference-unknown', `"${it.id}" in ${file} names "${r.name}" at ${at}, which the product declares in "${target.section}", but a name there is one declared in "${wanted}". Name an entity of the right kind, or declare "${r.name}" in "${wanted}".`, node, it.id);
-        } else if (target) report('layer.cross-product-reference', `"${it.id}" in ${file} names "${r.name}" at ${at}, which product file ${target.file} declares. A product may name only platform entities and its own; move what is shared into the platform specification, or declare one under this product's own namespace.`, node, it.id);
+        } else if (target) {
+          if (!referenceInto(states, st, target.file)) report('layer.cross-product-reference', `"${it.id}" in ${file} names "${r.name}" at ${at}, which product file ${target.file} declares. ${crossProductFix(st)}`, node, it.id);
+        }
         else report('layer.reference-unknown', `"${it.id}" in ${file} names "${r.name}" at ${at}, which no product file declares (a name in "${wanted}" is expected). Declare it in this file under that name, or correct the name.`, node, it.id);
       }
     }
@@ -930,10 +1138,11 @@ function importRules(model, baseModel, states) {
       const from = model.entities.get(r.from);
       const via = from ? r.path.slice(from.path.length).map(String).join('.') : r.path.map(String).join('.');
       if (target.loc.file !== undefined) {
+        if (referenceInto(states, st, target.loc.file)) continue;
         out.push({
           code: 'layer.cross-product-reference',
           severity: 'error',
-          message: `"${r.from}" in ${file} refers to "${r.target}" (at ${via}), which product file ${target.loc.file} declares. A product may refer only to platform entities and to its own; move the shared ${target.kind} into the platform specification, or declare one under this product's own id.`,
+          message: `"${r.from}" in ${file} refers to "${r.target}" (at ${via}), which product file ${target.loc.file} declares. ${crossProductFix(st)}`,
           loc: r.loc,
           entityId: r.from,
         });
@@ -957,12 +1166,13 @@ function importRules(model, baseModel, states) {
       const use = (name, kind, p) => {
         const other = model.entities.get(name);
         if (kind === 'capability' && other?.kind === 'capability' && other.loc.file !== undefined && other.loc.file !== file && !seen.has(name)) {
-          // A product capability is confined to its product (D-6590): another product file may not name it.
+          // A product capability is confined to its product (D-6590) and the products that declare a dependency on it.
           seen.add(name);
+          if (referenceInto(states, st, other.loc.file)) return;
           out.push({
             code: 'layer.cross-product-reference',
             severity: 'error',
-            message: `"${it.id}" in ${file} names "${name}" at ${p.join('.')}, which product file ${other.loc.file} declares. A product may refer only to platform entities and to its own; move what is shared into the platform specification, or declare one under this product's own namespace.`,
+            message: `"${it.id}" in ${file} names "${name}" at ${p.join('.')}, which product file ${other.loc.file} declares. ${crossProductFix(st)}`,
             loc: at(findNodeAtLocation(it.node, p) ?? it.node),
             entityId: /** @type {string} */ (it.id),
           });
