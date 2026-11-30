@@ -268,12 +268,12 @@ def holesAt (R : Sys) (mask : List Bool) (c : Cfg) (e : Entry) (rv : List Nat) :
       if act.any (fun p => p.2.hits [.drop, .lose] e1.event att e1.time) then []
       else match act.find? (fun p => p.2.hits [.delay, .retry] e1.event att e1.time && !(e1.done.contains p.1)) with
         | some _ => []
-        | none => match winners R act (c1.popE e) e1 with
+        | none => match winners R act (c1.popEP act R.sig.machines e e1) e1 with
           | .error _ => []
-          | .ok ws => match phase2 R (c1.popE e) e1 ws c1.machines with
+          | .ok ws => match phase2 R (c1.popEP act R.sig.machines e e1) e1 ws c1.machines with
             | .error _ => []
-            | .ok (ms, bs) => holesOf (settleOut R ((c1.popE e).commit R.sig.machines ms bs).time ((c1.popE e).commit R.sig.machines ms bs).machines
-                (inMachineOrder R.sig.machines bs) ((c1.popE e).commit R.sig.machines ms bs).world).2
+            | .ok (ms, bs) => holesOf (settleOut R ((c1.popEP act R.sig.machines e e1).commit R.sig.machines ms bs).time ((c1.popEP act R.sig.machines e e1).commit R.sig.machines ms bs).machines
+                (inMachineOrder R.sig.machines bs) ((c1.popEP act R.sig.machines e e1).commit R.sig.machines ms bs).world).2
     | _ => []
   | _ => holesOf (worldStep R (c.popW e) e).2
 
@@ -304,30 +304,31 @@ theorem Step.holes {sys : Sys} {mask : List Bool} {c : Cfg} {l : Label} {t : Sta
   | drop _ _ hk hro hw0 hdr =>
     refine ⟨routeOf_fit.1.1 _ _ hro, ?_⟩
     rw [hk]; simp only [routeOf_resolve, hro]
-    unfold dropHit at hdr; simp only [resolve_active]; simp only [hdr, ↓reduceIte, hw0]; exact ⟨rfl, by simp⟩
+    unfold dropHit at hdr; simp only [resolve_active, resolve_sig]; simp only [hdr, ↓reduceIte, hw0]; exact ⟨rfl, by simp⟩
   | delay _ _ hk hro hw0 hdr hf _ =>
     refine ⟨routeOf_fit.1.1 _ _ hro, ?_⟩
     rw [hk]; simp only [routeOf_resolve, hro]
-    unfold dropHit at hdr; unfold delayFault at hf; simp only [resolve_active]
+    unfold dropHit at hdr; unfold delayFault at hf; simp only [resolve_active, resolve_sig]
     simp only [hdr, Bool.false_eq_true, ↓reduceIte, hf, hw0]; exact ⟨rfl, by simp⟩
   | delayTimeErr _ _ hk hro hw0 hdr hf _ =>
     refine ⟨routeOf_fit.1.1 _ _ hro, ?_⟩
     rw [hk]; simp only [routeOf_resolve, hro]
-    unfold dropHit at hdr; unfold delayFault at hf; simp only [resolve_active]
+    unfold dropHit at hdr; unfold delayFault at hf; simp only [resolve_active, resolve_sig]
     simp only [hdr, Bool.false_eq_true, ↓reduceIte, hf, hw0]; exact ⟨rfl, by simp⟩
   | deliverOk _ _ hk hro hdr hnone hw hp hs hfit _ _ =>
     refine ⟨routeOf_fit.1.1 _ _ hro, ?_⟩
     rw [hk]; simp only [routeOf_resolve, hro]
-    unfold dropHit at hdr; unfold delayFault at hnone; simp only [resolve_active]
+    unfold dropHit at hdr; unfold delayFault at hnone; simp only [resolve_active, resolve_sig]
     simp only [hdr, Bool.false_eq_true, ↓reduceIte, hnone]
     simp only [hw, hp, settle_resolve, settleOut_resolve, resolve_sig, hs]
     exact hfit
   | deliverErr _ _ hk hro hdr hnone hfail =>
     refine ⟨routeOf_fit.1.1 _ _ hro, ?_⟩
     rw [hk]; simp only [routeOf_resolve, hro]
-    unfold dropHit at hdr; unfold delayFault at hnone; simp only [resolve_active]
+    unfold dropHit at hdr; unfold delayFault at hnone; simp only [resolve_active, resolve_sig]
     simp only [hdr, Bool.false_eq_true, ↓reduceIte, hnone]
-    have hm : ∀ x : Cfg, (x.popE l.entry).machines = x.machines := fun _ => rfl
+    have hm : ∀ (x : Cfg) (a : List (Nat × Fault)) (n : Nat) (e' : Entry), (x.popEP a n l.entry e').machines = x.machines :=
+      fun _ _ _ _ => rfl
     cases hfail with
     | winners hw0 hw => simp only [hw, hw0]; exact ⟨rfl, by simp⟩
     | phase2 hw0 hw hp =>
@@ -374,7 +375,7 @@ theorem holesAt_nil_res {R : Sys} (h : R.resources = []) (hl : R.links = []) (ma
             · rfl
             · rw [settleOut_nil h hl, holesOf_puts]
     · rfl
-  · rw [worldStep_nil_res h hl]; rfl
+  · rw [worldStep_nil_res h hl]; exact holesOf_instActs _ _
 
 /-- A step of a system without resources, links or routes takes no world draws. -/
 theorem wdraws_nil_of_nores {sys : Sys} (h : sys.resources = []) (hl : sys.links = []) (hr : sys.routes = []) {mask : List Bool}
@@ -561,8 +562,9 @@ theorem deliverAt_head_some {sys : Sys} {mask : List Bool} {c : Cfg} {e : Entry}
       simp only [if_true]
       obtain ⟨hfr, he1⟩ := routeOf_frame hro
       have hpop := Frame.pop_eq_popE hfr he1 hk
+      have hpopP := popP_eq_popEP hpop
       unfold deliverEvent
-      simp only [hpop]
+      simp only [hpopP, hpop]
       by_cases hdr : ((sys.active mask).any fun p => p.snd.hits [FKind.drop, FKind.lose] e1.event
           (c1.attemptsOf e1.event + 1) e1.time) = true
       · simp only [hdr, ↓reduceIte] at hw ⊢; rw [if_pos (nil_of hw)]; simp
@@ -574,11 +576,11 @@ theorem deliverAt_head_some {sys : Sys} {mask : List Bool} {c : Cfg} {e : Entry}
           rw [if_pos (nil_of hw)]; simp
         | none =>
           rw [hf] at hw; simp only [] at hw ⊢
-          cases hwin : winners sys (sys.active mask) (c1.popE e) e1 with
+          cases hwin : winners sys (sys.active mask) (c1.popEP (sys.active mask) sys.sig.machines e e1) e1 with
           | error err => rw [hwin] at hw; simp only [] at hw ⊢; rw [if_pos (nil_of hw)]; simp
           | ok ws =>
             rw [hwin] at hw; simp only [] at hw ⊢
-            cases hph : phase2 sys (c1.popE e) e1 ws c1.machines with
+            cases hph : phase2 sys (c1.popEP (sys.active mask) sys.sig.machines e e1) e1 ws c1.machines with
             | error err => rw [hph] at hw; simp only [] at hw ⊢; rw [if_pos (nil_of hw)]; simp
             | ok r =>
               obtain ⟨ms, bs⟩ := r

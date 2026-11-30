@@ -5,7 +5,7 @@ import Exegra.Core.BehavCheck
 `exegra prove` on the behaviour calculus (plan-M2, M2.6; the task's criteria 18, 24 and 25).
 
 The explore and temporal protocols (`exegra-lean explore`, `exegra-lean temporal`, `engine.explore`,
-`engine.temporal`) read a version-2 engine input, elaborate it (`Elab.elab`) and search the
+`engine.temporal`) read a version-2 engine input, elaborate it (`Elab.elabProve`, instance faults included) and search the
 calculus's transition system `Sys.lts` through its complete and sound enumeration `Exec.gen`:
 
 * **What is varied**: the delivery order among the entries of minimal time, the fault mask (every
@@ -132,7 +132,7 @@ def prepare (v : Value) : Except String (Input × Core.Behav.Sys × Info) := do
   | _ => throw "exegra prove takes a version-2 engine input"
   let i ← Decode.input root
   validate i
-  match Elab.«elab» i with
+  match Elab.elabProve i with
   | .ok sys => pure (i, sys, mkInfo i)
   | .error (.outOfFragment what) =>
     throw s!"not covered by the calculus: the scenario uses {what}, which the behaviour calculus does not cover, so nothing is claimed about it"

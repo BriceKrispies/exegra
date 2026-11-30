@@ -117,11 +117,16 @@ def renamePayload {S : Sig} (π : MPerm S.machines) {me : Fin S.machines} :
   | [] => []
   | (f, x) :: rest => (f, x.rename π) :: renamePayload π rest
 
+def Delay.rename {S : Sig} (π : MPerm S.machines) {me : Fin S.machines} :
+    Delay S (π.g me) → Delay (S.rename π) me
+  | .fixed n => .fixed n
+  | .expr x sc => .expr (x.rename π) sc
+
 def Effect.rename {S : Sig} (π : MPerm S.machines) {me : Fin S.machines} :
     Effect S (π.g me) → Effect (S.rename π) me
   | .set v rhs => .set v (rhs.rename π)
   | .emit ev after pl => .emit ev after (renamePayload π pl)
-  | .timer n after ev pl => .timer n after ev (renamePayload π pl)
+  | .timer n after ev pl => .timer n (after.rename π) ev (renamePayload π pl)
   | .cancel n => .cancel n
   | .reply ev after pl => .reply ev after (renamePayload π pl)
   | .request r cl u k th rf d st pl => .request r cl u k th rf d st (renamePayload π pl)
@@ -135,7 +140,17 @@ def Trans.rename {S : Sig} (π : MPerm S.machines) {me : Fin S.machines} (t : Tr
 
 /-- The fault with the machines of the transitions it targets renamed. -/
 def Fault.rename {n : Nat} (π : MPerm n) (f : Fault) : Fault :=
-  { f with targets := f.targets.map (fun p => (π.nat p.1, p.2)) }
+  { f with targets := f.targets.map (fun p => (π.nat p.1, p.2)), inits := f.inits.map (fun p => (π.nat p.1, p.2)) }
+
+/-- An operation on an instance with its machines renamed. -/
+def IOp.rename {n : Nat} (π : MPerm n) : IOp → IOp
+  | .crash fi ms r no => .crash fi (ms.map π.nat) r no
+  | .restart m k x => .restart (π.nat m) k x
+
+/-- An act with the machines of an operation on an instance renamed. -/
+def Act.rename {n : Nat} (π : MPerm n) : Act → Act
+  | .inst o => .inst (o.rename π)
+  | a => a
 
 /-- The decided routes of an entry renamed: each group and the machine picked. -/
 def renameRoutes {n : Nat} (π : MPerm n) (rs : List (List Nat × Nat)) : List (List Nat × Nat) :=
@@ -356,6 +371,12 @@ theorem sizeOfE_rename {S : Sig} (π : MPerm S.machines) {me : Fin S.machines} {
   | none => rfl
   | some x => by simp only [Option.map_some, sizeOfE, Expr.eval_rename π hl x]
 
+theorem Delay.eval_rename {S : Sig} (π : MPerm S.machines) {me : Fin S.machines} {cx : Ctx}
+    (hl : cx.snap.length = S.machines) (name : Nat) : (d : Delay S (π.g me)) →
+    (d.rename π).eval (cx.rename π) name = d.eval cx name
+  | .fixed _ => rfl
+  | .expr x _ => by simp only [Delay.rename, Delay.eval, Expr.eval_rename π hl x]
+
 theorem replyTo_rename {n : Nat} (π : MPerm n) (rep : Bool) (e : Entry) :
     replyTo rep (e.rename π) = rmap (Option.map π.nat) (replyTo rep e) := by
   unfold replyTo
@@ -405,8 +426,11 @@ theorem runEffects_rename {S : Sig} (π : MPerm S.machines) {me : Fin S.machines
   | .timer k after ev pl :: rest, own => by
     rw [List.map_cons]
     unfold Effect.rename runEffects
-    rw [ctxOf_renameFull, evalPayload_rename π hl]
-    show (if timeLimit ≤ c.time + after then _ else _) = rmap _ (if timeLimit ≤ c.time + after then _ else _)
+    rw [ctxOf_renameFull, evalPayload_rename π hl, Delay.eval_rename π hl]
+    cases after.eval (ctxOf c e own) k with
+    | error err => rfl
+    | ok d =>
+    show (if timeLimit ≤ c.time + d then _ else _) = rmap _ (if timeLimit ≤ c.time + d then _ else _)
     split
     · rfl
     · cases evalPayload (ctxOf c e own) pl with
@@ -787,17 +811,42 @@ theorem liveAt_permList {n : Nat} (π : MPerm n) {ms : List MState} (hl : ms.len
     liveAt (permList π ms) m.val = liveAt ms (π.g m).val := by
   unfold liveAt; rw [getElem?_permList π hl]
 
-/-- The live addressed machines, renamed. -/
-theorem addressedLive_rename {n : Nat} (π : MPerm n) (e : Entry) {ms : List MState} (hl : ms.length = n) :
-    (((addressed n (e.rename π)).filter (fun m => liveAt (permList π ms) m.val)).map π.g).Perm
-      ((addressed n e).filter (fun m => liveAt ms m.val)) := by
-  have h1 : ((addressed n (e.rename π)).filter (fun m => liveAt (permList π ms) m.val)).map π.g =
-      ((addressed n (e.rename π)).map π.g).filter (fun m => liveAt ms m.val) := by
+theorem reachAt_permList {n : Nat} (π : MPerm n) (act : List (Nat × Fault)) (e : Entry) {ms : List MState}
+    (hl : ms.length = n) (m : Fin n) :
+    reachAt (renameAct π act) (permList π ms) (e.rename π) m.val = reachAt act ms e (π.g m).val := by
+  unfold reachAt pausedAt
+  rw [getElem?_permList π hl]
+  have hp : ∀ t, (renameAct π act).any (fun p => p.2.kind == .pause && p.2.targets.any (·.1 == m.val) &&
+      p.2.actsAt t) = act.any (fun p => p.2.kind == .pause && p.2.targets.any (·.1 == (π.g m).val) &&
+      p.2.actsAt t) := by
+    intro t
+    simp only [renameAct, List.any_map, Function.comp_def]
+    congr 1; funext p
+    have hq : (p.2.rename π).targets.any (·.1 == m.val) = p.2.targets.any (·.1 == (π.g m).val) := by
+      simp only [Fault.rename, List.any_map, Function.comp_def]
+      congr 1; funext q
+      apply Bool.eq_iff_iff.mpr
+      simp only [beq_iff_eq]
+      rw [MPerm.nat_eq_iff]
+      have : π⁻¹.nat m.val = (π.g m).val := by rw [MPerm.nat_fin]; rfl
+      rw [this]
+    rw [hq]; rfl
+  rw [hp]; rfl
+
+/-- The live addressed machines the entry reaches, renamed. -/
+theorem addressedLive_rename {n : Nat} (π : MPerm n) (act : List (Nat × Fault)) (e : Entry) {ms : List MState}
+    (hl : ms.length = n) :
+    (((addressed n (e.rename π)).filter (fun m => liveAt (permList π ms) m.val &&
+        reachAt (renameAct π act) (permList π ms) (e.rename π) m.val)).map π.g).Perm
+      ((addressed n e).filter (fun m => liveAt ms m.val && reachAt act ms e m.val)) := by
+  have h1 : ((addressed n (e.rename π)).filter (fun m => liveAt (permList π ms) m.val &&
+        reachAt (renameAct π act) (permList π ms) (e.rename π) m.val)).map π.g =
+      ((addressed n (e.rename π)).map π.g).filter (fun m => liveAt ms m.val && reachAt act ms e m.val) := by
     rw [List.filter_map]
     congr 1
     apply List.filter_congr
     intro m _
-    simp only [Function.comp_def, liveAt_permList π hl]
+    simp only [Function.comp_def, liveAt_permList π hl, reachAt_permList π act e hl]
   rw [h1]
   exact (addressed_rename π e).filter _
 
@@ -824,10 +873,10 @@ theorem EKind.rename_inj {a b : EKind} (h : a.rename π = b.rename π) : a = b :
     | (injection h with h1 h2; subst h1; rw [optMap_inj π h2])
 
 theorem Entry.rename_inj {a b : Entry} (h : a.rename π = b.rename π) : a = b := by
-  obtain ⟨t1, e1, p1, g1, m1, d1, s1, k1, r1⟩ := a
-  obtain ⟨t2, e2, p2, g2, m2, d2, s2, k2, r2⟩ := b
+  obtain ⟨t1, e1, p1, g1, m1, d1, s1, k1, r1, i1, j1⟩ := a
+  obtain ⟨t2, e2, p2, g2, m2, d2, s2, k2, r2, i2, j2⟩ := b
   simp only [Entry.rename, Entry.mk.injEq] at h
-  obtain ⟨rfl, rfl, rfl, hg, rfl, rfl, hs, hk, hr⟩ := h
+  obtain ⟨rfl, rfl, rfl, hg, rfl, rfl, hs, hk, hr, rfl, rfl⟩ := h
   have hinj : ∀ (x y : Option Nat), x.map π.nat = y.map π.nat → x = y := by
     intro x y hxy
     cases x <;> cases y <;> simp at hxy ⊢
@@ -902,6 +951,27 @@ theorem Cfg.popE_renameFull (c : Cfg) (e : Entry) :
 theorem Cfg.enq_renameFull (c : Cfg) (x : Entry) :
     (c.enq x).renameFull π = (c.renameFull π).enq (x.rename π) := by
   simp only [Cfg.enq, Cfg.renameFull, insertByTime_rename]
+
+theorem Cfg.putAll_renameFull (c : Cfg) (outs : List Entry) :
+    (c.putAll outs).renameFull π = (c.renameFull π).putAll (outs.map (Entry.rename π)) := by
+  have hf : (outs.map (Entry.rename π)).filter Entry.isEvent = (outs.filter Entry.isEvent).map (Entry.rename π) := by
+    rw [List.filter_map]
+    congr 1
+    apply List.filter_congr
+    intro x _
+    simp only [Function.comp_def, Entry.isEvent, Entry.rename_kind]
+    cases x.kind <;> rfl
+  simp only [Cfg.putAll, Cfg.renameFull, hf]
+  generalize outs.filter Entry.isEvent = l
+  have : ∀ q : List Entry, (l.foldl insertByTime q).map (Entry.rename π) =
+      (l.map (Entry.rename π)).foldl insertByTime (q.map (Entry.rename π)) := by
+    induction l with
+    | nil => intro q; rfl
+    | cons x xs ih =>
+      intro q
+      simp only [List.foldl_cons, List.map_cons]
+      rw [ih, insertByTime_rename]
+  rw [this]
 
 @[simp] theorem Cfg.renameFull_attemptsOf (c : Cfg) (ev : Nat) :
     (c.renameFull π).attemptsOf ev = c.attemptsOf ev := rfl
@@ -1118,6 +1188,7 @@ theorem Effect.rename_withAfter {S : Sig} (π : MPerm S.machines) {me : Fin S.ma
       cases x with
       | val w => cases w <;> cases ck <;> rfl
       | _ => cases ck <;> rfl
+  | timer n d ev pl => cases d <;> rfl
   | _ => rfl
 
 theorem siteDraw_renameFull (sys : Sys) (π : MPerm sys.sig.machines) (ds : List Nat)
@@ -1164,8 +1235,8 @@ theorem winners_rename_fwd {act : List (Nat × Fault)} {c0 : Cfg} {e : Entry} {w
     (hl : c0.machines.length = R.sig.machines) (h : winners R act c0 e = .ok ws) :
     ∃ ws', winners (R.renameFull π) (renameAct π act) (c0.renameFull π) (e.rename π) = .ok ws' ∧
       (ws'.map (Winner.back π)).Perm ws := by
-  obtain ⟨ws2, h2, hp⟩ := winnersOf_perm (addressedLive_rename π e hl).symm h
-  have hr := winnersOf_rename π e hl (act := act) ((addressed R.sig.machines (e.rename π)).filter (fun m => liveAt (permList π c0.machines) m.val))
+  obtain ⟨ws2, h2, hp⟩ := winnersOf_perm (addressedLive_rename π act e hl).symm h
+  have hr := winnersOf_rename π e hl (act := act) ((addressed R.sig.machines (e.rename π)).filter (fun m => liveAt (permList π c0.machines) m.val && reachAt (renameAct π act) (permList π c0.machines) (e.rename π) m.val))
   rw [h2] at hr
   obtain ⟨ws', hws', rfl⟩ := rmap_eq_ok hr
   exact ⟨ws', hws', hp.symm⟩
@@ -1174,29 +1245,29 @@ theorem winners_rename_bwd {act : List (Nat × Fault)} {c0 : Cfg} {e : Entry}
     {ws' : List (Winner (R.renameFull π))} (hl : c0.machines.length = R.sig.machines)
     (h : winners (R.renameFull π) (renameAct π act) (c0.renameFull π) (e.rename π) = .ok ws') :
     ∃ ws, winners R act c0 e = .ok ws ∧ (ws'.map (Winner.back π)).Perm ws := by
-  have hr := winnersOf_rename π e hl (act := act) ((addressed R.sig.machines (e.rename π)).filter (fun m => liveAt (permList π c0.machines) m.val))
+  have hr := winnersOf_rename π e hl (act := act) ((addressed R.sig.machines (e.rename π)).filter (fun m => liveAt (permList π c0.machines) m.val && reachAt (renameAct π act) (permList π c0.machines) (e.rename π) m.val))
   have h' : winnersOf (R.renameFull π) (renameAct π act) (c0.renameFull π) (e.rename π)
-      ((addressed R.sig.machines (e.rename π)).filter (fun m => liveAt (permList π c0.machines) m.val)) = .ok ws' := h
+      ((addressed R.sig.machines (e.rename π)).filter (fun m => liveAt (permList π c0.machines) m.val && reachAt (renameAct π act) (permList π c0.machines) (e.rename π) m.val)) = .ok ws' := h
   rw [h'] at hr
-  obtain ⟨ws, hws, hp⟩ := winnersOf_perm (addressedLive_rename π e hl) hr.symm
+  obtain ⟨ws, hws, hp⟩ := winnersOf_perm (addressedLive_rename π act e hl) hr.symm
   exact ⟨ws, hws, hp⟩
 
 theorem winners_rename_err {act : List (Nat × Fault)} {c0 : Cfg} {e : Entry}
     (hl : c0.machines.length = R.sig.machines) :
     (∃ err, winners (R.renameFull π) (renameAct π act) (c0.renameFull π) (e.rename π) = .error err) ↔
       ∃ err, winners R act c0 e = .error err := by
-  have hr := winnersOf_rename π e hl (act := act) ((addressed R.sig.machines (e.rename π)).filter (fun m => liveAt (permList π c0.machines) m.val))
+  have hr := winnersOf_rename π e hl (act := act) ((addressed R.sig.machines (e.rename π)).filter (fun m => liveAt (permList π c0.machines) m.val && reachAt (renameAct π act) (permList π c0.machines) (e.rename π) m.val))
   constructor
   · rintro ⟨err, h⟩
     have h' : winnersOf (R.renameFull π) (renameAct π act) (c0.renameFull π) (e.rename π)
-        ((addressed R.sig.machines (e.rename π)).filter (fun m => liveAt (permList π c0.machines) m.val)) = .error err := h
+        ((addressed R.sig.machines (e.rename π)).filter (fun m => liveAt (permList π c0.machines) m.val && reachAt (renameAct π act) (permList π c0.machines) (e.rename π) m.val)) = .error err := h
     rw [h'] at hr
-    exact winnersOf_perm_err (addressedLive_rename π e hl) hr.symm
+    exact winnersOf_perm_err (addressedLive_rename π act e hl) hr.symm
   · rintro ⟨err, h⟩
-    obtain ⟨err', h2⟩ := winnersOf_perm_err (addressedLive_rename π e hl).symm h
+    obtain ⟨err', h2⟩ := winnersOf_perm_err (addressedLive_rename π act e hl).symm h
     rw [h2] at hr
     cases hx : winnersOf (R.renameFull π) (renameAct π act) (c0.renameFull π) (e.rename π)
-        ((addressed R.sig.machines (e.rename π)).filter (fun m => liveAt (permList π c0.machines) m.val)) with
+        ((addressed R.sig.machines (e.rename π)).filter (fun m => liveAt (permList π c0.machines) m.val && reachAt (renameAct π act) (permList π c0.machines) (e.rename π) m.val)) with
     | error err'' => exact ⟨err'', hx⟩
     | ok ws => rw [hx] at hr; cases hr
 
@@ -1246,10 +1317,10 @@ theorem Step.deliverOk_via {sys : Sys} (hres : sys.resources = []) (hlinks : sys
     (hd : DrawsOk sys l.draws) (hr : Ready sys c l.entry) (hk : l.entry.kind = .event) (hw0 : l.wdraws = [])
     (hdr : ¬ dropHit (sys.active mask) l.entry (c.attemptsOf l.entry.event + 1))
     (hn : delayFault (sys.active mask) l.entry (c.attemptsOf l.entry.event + 1) = none)
-    (hw : winners X (sys.active mask) (c.popE l.entry) l.entry = .ok ws)
-    (hp : phase2 X (c.popE l.entry) l.entry ws c.machines = .ok (ms, bs))
+    (hw : winners X (sys.active mask) (c.popEP (sys.active mask) sys.sig.machines l.entry l.entry) l.entry = .ok ws)
+    (hp : phase2 X (c.popEP (sys.active mask) sys.sig.machines l.entry l.entry) l.entry ws c.machines = .ok (ms, bs))
     (hdup : Dup (sys.active mask) l.entry (c.attemptsOf l.entry.event + 1)
-      ((c.popE l.entry).commitE sys.sig.machines ms bs) c'') :
+      ((c.popEP (sys.active mask) sys.sig.machines l.entry l.entry).commitE sys.sig.machines ms bs) c'') :
     Step sys mask c l (.run mask c'') := by
   subst hX
   have hz := nR_nil hroutes c l.entry
@@ -1263,11 +1334,344 @@ theorem Step.deliverErr_via {sys : Sys} (hroutes : sys.routes = []) {mask : List
     (hd : DrawsOk sys l.draws) (hr : Ready sys c l.entry) (hk : l.entry.kind = .event)
     (hdr : ¬ dropHit (sys.active mask) l.entry (c.attemptsOf l.entry.event + 1))
     (hn : delayFault (sys.active mask) l.entry (c.attemptsOf l.entry.event + 1) = none)
-    (hf : Fails X (sys.active mask) (c.popE l.entry) l.entry (c.attemptsOf l.entry.event + 1) l.wdraws) :
+    (hf : Fails X (sys.active mask) (c.popEP (sys.active mask) sys.sig.machines l.entry l.entry) l.entry
+      (c.attemptsOf l.entry.event + 1) l.wdraws) :
     Step sys mask c l (.err mask c) := by
   subst hX
   have hz := nR_nil hroutes c l.entry
   exact Step.deliverErr hd hr hk (routeOf_nil' hroutes _ _ _) hdr hn (by rw [hz, List.drop_zero]; exact hf)
+
+section
+variable {n : Nat} (π : MPerm n)
+
+theorem getElem?_permList_nat {ms : List MState} (hl : ms.length = n) (m : Nat) :
+    (permList π ms)[π.nat m]? = ms[m]? := by
+  by_cases hm : m < n
+  · have := getElem?_permList π hl (π.f ⟨m, hm⟩)
+    rw [π.gf] at this
+    rw [MPerm.nat, dif_pos hm]
+    exact this
+  · have h1 : π.nat m = m := by simp [MPerm.nat, hm]
+    rw [h1, List.getElem?_eq_none (by simp; omega), List.getElem?_eq_none (by omega)]
+
+theorem permList_setNat {ms : List MState} (hl : ms.length = n) (m : Nat) (x : MState) :
+    permList π (ms.set m x) = (permList π ms).set (π.nat m) x := by
+  apply List.ext_getElem?
+  intro j
+  by_cases hj : j < n
+  · have h1 := getElem?_permList π (ms := ms.set m x) (by rw [List.length_set]; exact hl) ⟨j, hj⟩
+    have h2 := getElem?_permList π hl ⟨j, hj⟩
+    simp only at h1 h2
+    rw [h1, List.getElem?_set, List.getElem?_set, h2]
+    have hg := (π.g ⟨j, hj⟩).isLt
+    by_cases hm : m < n
+    · have hnat : π.nat m = (π.f ⟨m, hm⟩).val := by simp [MPerm.nat, hm]
+      by_cases he : m = (π.g ⟨j, hj⟩).val
+      · have hj' : π.nat m = j := by
+          rw [hnat]
+          have : (⟨m, hm⟩ : Fin n) = π.g ⟨j, hj⟩ := Fin.ext he
+          rw [this, π.fg]
+        rw [if_pos he, if_pos hj']
+        have h4 : m < ms.length := by rw [hl]; exact hm
+        have h5 : π.nat m < (permList π ms).length := by rw [hj']; simp [hj]
+        rw [if_pos h4, if_pos h5]
+      · have hj' : π.nat m ≠ j := by
+          intro h'
+          apply he
+          rw [hnat] at h'
+          have : π.f ⟨m, hm⟩ = ⟨j, hj⟩ := Fin.ext h'
+          rw [← this, π.gf]
+        rw [if_neg he, if_neg hj']
+    · have h3 : π.nat m = m := by simp [MPerm.nat, hm]
+      have he : m ≠ (π.g ⟨j, hj⟩).val := by omega
+      have hj' : π.nat m ≠ j := by omega
+      rw [if_neg he, if_neg hj']
+  · rw [List.getElem?_eq_none (by simp; omega), List.getElem?_eq_none (by simp; omega)]
+
+theorem crashOne_rename (c : Cfg) (hl : c.machines.length = n) (fi m : Nat) (r : Option Nat) :
+    (c.renameFull π).crashOne fi (π.nat m) r = (c.crashOne fi m r).map (fun p => (p.1.renameFull π, p.2)) := by
+  have hf : ∀ (q : List Entry), (q.map (Entry.rename π)).filter
+      (fun y => !(y.target == some (π.nat m) && y.timer.isSome)) =
+      (q.filter (fun y => !(y.target == some m && y.timer.isSome))).map (Entry.rename π) := by
+    intro q
+    rw [List.filter_map]
+    congr 1
+    apply List.filter_congr
+    intro y _
+    simp only [Function.comp_def, Entry.rename]
+    cases y.target with
+    | none => rfl
+    | some t =>
+      simp only [Option.map_some, Option.some.injEq]
+      congr 2
+      apply Bool.eq_iff_iff.mpr
+      simp only [beq_iff_eq, Option.some.injEq]
+      exact ⟨fun h => π.nat_inj h, fun h => by rw [h]⟩
+  unfold Cfg.crashOne
+  have hm : (c.renameFull π).machines[π.nat m]? = c.machines[m]? := getElem?_permList_nat π hl m
+  rw [hm]
+  cases c.machines[m]? with
+  | none => rfl
+  | some x =>
+    dsimp only
+    by_cases hu : (x.live && x.up) = true
+    · simp only [hu, ↓reduceIte]
+      cases r with
+      | none =>
+        simp only [Except.map, Cfg.renameFull, permList_setNat π hl, hf]
+      | some d =>
+        by_cases ht : timeLimit ≤ c.time + d
+        · simp [ht, Except.map, Cfg.renameFull]
+        · have ht' : ¬ timeLimit ≤ (c.renameFull π).time + d := ht
+          simp only [ht, ht', ↓reduceIte, Except.map, Cfg.enq_renameFull]
+          simp only [Cfg.renameFull, permList_setNat π hl, hf]
+          rfl
+    · simp [hu, Except.map]
+
+theorem crashAll_rename {fi : Nat} {r : Option Nat} : (ms : List Nat) → (c : Cfg) → c.machines.length = n →
+    (any : Bool) → (c.renameFull π).crashAll fi r (ms.map π.nat) any =
+      (c.crashAll fi r ms any).map (fun p => (p.1.renameFull π, p.2))
+  | [], c, _, any => rfl
+  | m :: ms, c, hl, any => by
+    simp only [List.map_cons, Cfg.crashAll]
+    rw [crashOne_rename π c hl]
+    cases h : c.crashOne fi m r with
+    | error e => rfl
+    | ok p =>
+      obtain ⟨c1, b⟩ := p
+      simp only [Except.map]
+      exact crashAll_rename ms c1 (by rw [(crashOne_core h).2.2.2.2.2]; exact hl) _
+
+theorem instOp_rename (c : Cfg) (hl : c.machines.length = n) (o : IOp) :
+    (c.renameFull π).instOp (o.rename π) = (c.instOp o).map (Cfg.renameFull π) := by
+  cases o with
+  | crash fi ms r no =>
+    simp only [IOp.rename, Cfg.instOp]
+    rw [crashAll_rename π ms c hl]
+    cases h : c.crashAll fi r ms false with
+    | error e => rfl
+    | ok p =>
+      obtain ⟨c1, b⟩ := p
+      simp only [Except.map]
+      cases no with
+      | none => rfl
+      | some q =>
+        obtain ⟨ev, pl⟩ := q
+        cases b with
+        | true =>
+          simp only [↓reduceIte, Except.map]
+          rw [Cfg.enq_renameFull]
+          rfl
+        | false => rfl
+  | restart m k x =>
+    simp only [IOp.rename, Cfg.instOp, Cfg.renameFull]
+    rw [getElem?_permList_nat π hl]
+    cases c.machines[m]? with
+    | none => rfl
+    | some y =>
+      simp only []
+      by_cases hu : (!y.up && y.inc == k) = true
+      · simp only [hu, ↓reduceIte, Except.map, Cfg.renameFull, permList_setNat π hl]
+      · simp only [hu, Bool.false_eq_true, ↓reduceIte, Except.map]; rfl
+
+theorem fill_inst_rename : (acts : List Act) → (c : Cfg) → c.machines.length = n →
+    (∀ a ∈ acts, a.isInst = true) →
+    fill (c.renameFull π) (acts.map (Act.rename π)) [] = (fill c acts []).map (Cfg.renameFull π)
+  | [], c, _, _ => rfl
+  | a :: as, c, hl, hi => by
+    cases a with
+    | inst o =>
+      simp only [List.map_cons, Act.rename, fill]
+      rw [instOp_rename π c hl o]
+      cases h : c.instOp o with
+      | error e => rfl
+      | ok c1 =>
+        simp only [Except.map]
+        exact fill_inst_rename as c1 (by rw [(instOp_core h).2.2.2.2.2]; exact hl)
+          (fun a h' => hi a (List.mem_cons_of_mem _ h'))
+    | _ => have := hi _ List.mem_cons_self; simp [Act.isInst] at this
+
+theorem lookup_rename {β : Type} : (l : List (Nat × β)) → (m : Nat) →
+    (l.map (fun p => (π.nat p.1, p.2))).lookup (π.nat m) = l.lookup m
+  | [], m => rfl
+  | (k, b) :: l, m => by
+    simp only [List.map_cons, List.lookup_cons]
+    by_cases h : m = k
+    · subst h; simp
+    · have : (π.nat m == π.nat k) = false := by
+        simp only [beq_eq_false_iff_ne]; exact fun h' => h (π.nat_inj h')
+      have h2 : (m == k) = false := by simp [h]
+      rw [this, h2]
+      exact lookup_rename l m
+
+end
+
+section
+variable {n : Nat} (π : MPerm n)
+
+theorem pauseOf_rename (act : List (Nat × Fault)) (m t : Nat) :
+    pauseOf (renameAct π act) (π.nat m) t = (pauseOf act m t).map (fun p => (p.1, p.2.rename π)) := by
+  unfold pauseOf renameAct
+  rw [List.find?_map]
+  congr 1
+  apply congrArg (List.find? · act)
+  funext p
+  simp only [Function.comp_def]
+  have h1 : (p.2.rename π).targets.any (·.1 == π.nat m) = p.2.targets.any (·.1 == m) := by
+    simp only [Fault.rename, List.any_map, Function.comp_def]
+    congr 1; funext q
+    apply Bool.eq_iff_iff.mpr; simp only [beq_iff_eq]
+    exact ⟨fun h => π.nat_inj h, fun h => by rw [h]⟩
+  have h2 : (p.2.rename π).actsAt t = p.2.actsAt t := rfl
+  have h3 : (p.2.rename π).kind = p.2.kind := rfl
+  rw [h1, h2, h3]
+
+theorem addressed_any_rename (e : Entry) (m : Nat) :
+    (addressed n (e.rename π)).any (·.val == π.nat m) = (addressed n e).any (·.val == m) := by
+  by_cases hm : m < n
+  · have hnat : π.nat m = (π.f ⟨m, hm⟩).val := by simp [MPerm.nat, hm]
+    apply Bool.eq_iff_iff.mpr
+    simp only [List.any_eq_true, beq_iff_eq, addressed, List.mem_filter]
+    constructor
+    · rintro ⟨j, ⟨-, hj⟩, hjv⟩
+      have hj' : j = π.f ⟨m, hm⟩ := Fin.ext (by rw [hjv, hnat])
+      subst hj'
+      refine ⟨⟨m, hm⟩, ⟨mem_finList _ _, ?_⟩, rfl⟩
+      have := addrPred_rename π e ⟨m, hm⟩
+      rw [← this]; exact hj
+    · rintro ⟨j, ⟨-, hj⟩, hjv⟩
+      have hj' : j = ⟨m, hm⟩ := Fin.ext hjv
+      subst hj'
+      refine ⟨π.f ⟨m, hm⟩, ⟨mem_finList _ _, ?_⟩, hnat.symm⟩
+      rw [addrPred_rename]; exact hj
+  · have h1 : π.nat m = m := by simp [MPerm.nat, hm]
+    rw [h1]
+    have : ∀ (l : List (Fin n)), l.any (·.val == m) = false := by
+      intro l
+      simp only [List.any_eq_false, beq_iff_eq]
+      intro j _ hj
+      exact hm (hj ▸ j.isLt)
+    rw [this, this]
+
+theorem pauseCopies_rename (act : List (Nat × Fault)) {ms : List MState} (hl : ms.length = n) (e : Entry) :
+    pauseCopies (renameAct π act) (permList π ms) n (e.rename π) =
+      (pauseCopies act ms n e).map (Entry.rename π) := by
+  unfold pauseCopies
+  rw [List.map_filterMap]
+  simp only [renameAct, List.filterMap_map]
+  congr 1
+  funext p
+  simp only [Function.comp_def]
+  match ht : p.2.targets with
+  | [(m, x)] =>
+    have ht' : (p.2.rename π).targets = [(π.nat m, x)] := by simp [Fault.rename, ht]
+    simp only [ht']
+    have hk : (p.2.rename π).kind = p.2.kind := rfl
+    have hpo : pauseOf (renameAct π act) (π.nat m) (e.rename π).time =
+        (pauseOf act m e.time).map (fun p => (p.1, p.2.rename π)) := pauseOf_rename π act m e.time
+    have hpo' : pauseOf (List.map (fun p => (p.1, p.2.rename π)) act) (π.nat m) (e.rename π).time =
+        (pauseOf act m e.time).map (fun p => (p.1, p.2.rename π)) := hpo
+    rw [hk, hpo', addressed_any_rename π e m, getElem?_permList_nat π hl]
+    have hmap : ((pauseOf act m e.time).map (fun p => (p.1, p.2.rename π))).map (·.1) =
+        (pauseOf act m e.time).map (·.1) := by cases pauseOf act m e.time <;> rfl
+    rw [hmap]
+    split
+    · cases ms[m]? with
+      | none => rfl
+      | some y =>
+        simp only []
+        by_cases hc : (y.live && y.up && Option.all (fun x => x == y.inc) e.inc) = true
+        · have hc' : (y.live && y.up && Option.all (fun x => x == y.inc) (e.rename π).inc) = true := hc
+          simp only [hc, hc', ↓reduceIte, Option.map_some]
+          rfl
+        · have hc' : ¬ (y.live && y.up && Option.all (fun x => x == y.inc) (e.rename π).inc) = true := hc
+          simp only [hc, hc', Bool.false_eq_true, ↓reduceIte, Option.map_none]
+    · rfl
+  | [] => simp [Fault.rename, ht]
+  | _ :: _ :: _ => simp [Fault.rename, ht]
+
+theorem Cfg.popEP_renameFull (c : Cfg) (hl : c.machines.length = n) (act : List (Nat × Fault)) (e e1 : Entry) :
+    (c.popEP act n e e1).renameFull π = (c.renameFull π).popEP (renameAct π act) n (e.rename π) (e1.rename π) := by
+  unfold Cfg.popEP
+  rw [Cfg.putAll_renameFull, Cfg.popE_renameFull, ← pauseCopies_rename π act hl]
+  rfl
+
+end
+
+theorem fitsAt_rename (sys : Sys) (π : MPerm sys.sig.machines) (m : Nat) (x : MState) :
+    (sys.renameFull π).fitsAt (π.nat m) x = sys.fitsAt m x := by
+  apply Bool.eq_iff_iff.mpr
+  simp only [Sys.fitsAt, List.any_eq_true, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq]
+  constructor
+  · rintro ⟨j, -, ⟨hj, hc⟩, hv⟩
+    have hm : m < sys.sig.machines := by
+      by_cases hm : m < sys.sig.machines
+      · exact hm
+      · have h1 : π.nat m = m := by simp [MPerm.nat, hm]
+        have h2 := j.isLt
+        omega
+    have hj' : j = π.f ⟨m, hm⟩ := Fin.ext (by rw [hj]; simp [MPerm.nat, hm])
+    subst hj'
+    refine ⟨⟨m, hm⟩, mem_finList _ _, ⟨rfl, ?_⟩, ?_⟩
+    · simpa [Sys.renameFull, Sig.rename, π.gf] using hc
+    · simpa [Sys.renameFull, Sig.rename, π.gf] using hv
+  · rintro ⟨j, -, ⟨hj, hc⟩, hv⟩
+    refine ⟨π.f j, mem_finList _ _, ⟨?_, ?_⟩, ?_⟩
+    · rw [← hj, MPerm.nat_fin]
+    · simpa [Sys.renameFull, Sig.rename, π.gf] using hc
+    · simpa [Sys.renameFull, Sig.rename, π.gf] using hv
+
+theorem instActs_rename (sys : Sys) (π : MPerm sys.sig.machines) (e : Entry) :
+    (sys.renameFull π).instActs (e.rename π) = (sys.instActs e).map (Act.rename π) := by
+  unfold Sys.instActs
+  simp only [Entry.rename_kind]
+  cases hk : e.kind with
+  | faultEdge fi on =>
+    simp only [EKind.rename]
+    have hfi : (sys.renameFull π).faults[fi]? = (sys.faults[fi]?).map (Fault.rename π) := by
+      simp [Sys.renameFull]
+    rw [hfi]
+    cases sys.faults[fi]? with
+    | none => rfl
+    | some f =>
+      have he : (sys.renameFull π).edgeOk (f.rename π) = sys.edgeOk f := rfl
+      simp only [Option.map_some, he]
+      by_cases h1 : sys.edgeOk f = true
+      · simp [h1]
+      · have ht : (e.rename π).target.isNone = e.target.isNone := by simp [Entry.rename]
+        have hk' : (Fault.rename π f).kind = f.kind := rfl
+        simp only [h1, Bool.false_eq_true, ↓reduceIte, ht, hk']
+        by_cases hc : (f.kind == FKind.crash && on && e.target.isNone) = true
+        · simp only [hc, ↓reduceIte, List.map_cons, List.map_nil, Act.rename, IOp.rename, Fault.rename,
+            List.map_map, Function.comp_def]
+        · simp only [hc, Bool.false_eq_true, ↓reduceIte, List.map_nil]
+  | restart fi k =>
+    simp only [EKind.rename]
+    have hfi : (sys.renameFull π).faults[fi]? = (sys.faults[fi]?).map (Fault.rename π) := by
+      simp [Sys.renameFull]
+    rw [hfi]
+    have ht : (e.rename π).target = e.target.map π.nat := rfl
+    rw [ht]
+    cases sys.faults[fi]? with
+    | none => rfl
+    | some f =>
+      cases e.target with
+      | none => rfl
+      | some m =>
+        simp only [Option.map_some]
+        have hk' : (f.rename π).kind = f.kind := rfl
+        rw [hk']
+        split
+        · have hl : (f.rename π).inits.lookup (π.nat m) = f.inits.lookup m := lookup_rename π f.inits m
+          rw [hl]
+          cases f.inits.lookup m with
+          | none => rfl
+          | some x =>
+            simp only []
+            rw [fitsAt_rename]
+            split <;> rfl
+        · rfl
+  | _ => rfl
 
 theorem Cfg.popW_renameFull {n : Nat} (π : MPerm n) (c : Cfg) (e : Entry) :
     (c.popW e).renameFull π = (c.renameFull π).popW (e.rename π) := by
@@ -1291,6 +1695,8 @@ theorem step_rename (hres : sys.resources = []) (hlinks : sys.links = []) (hrout
     fun c e => nR_nil (by simp [Sys.renameFull, hroutes]) c e
   have hact : (sys.renameFull π).active mask = renameAct π (sys.active mask) := active_renameFull sys π mask
   have hpop := Cfg.popE_renameFull π c l.entry
+  have hpopEP := Cfg.popEP_renameFull π c hl (sys.active mask) l.entry l.entry
+  have hlpE : (c.popEP (sys.active mask) sys.sig.machines l.entry l.entry).machines.length = sys.sig.machines := hl
   have hatt : (c.renameFull π).attemptsOf (l.rename π).entry.event = c.attemptsOf l.entry.event := rfl
   have hlp : (c.popE l.entry).machines.length = sys.sig.machines := hl
   have hkr : (l.rename π).entry.kind = .event ↔ l.entry.kind = .event := EKind.rename_eq_event π
@@ -1328,25 +1734,25 @@ theorem step_rename (hres : sys.resources = []) (hlinks : sys.links = []) (hrout
     simp only [hz, hz', List.drop_zero, List.take_zero] at *
     obtain ⟨hw0, rfl⟩ := nores_settle hres hlinks hs hfit hfill
     have hR := resolve_renameFull sys π l.draws
-    obtain ⟨ws', hw', hperm⟩ := winners_rename_fwd (R := sys.resolve l.draws) π hlp hw
+    obtain ⟨ws', hw', hperm⟩ := winners_rename_fwd (R := sys.resolve l.draws) π hlpE hw
     have hnd := winners_nodup hw
-    obtain ⟨r2, hr2, hcommit⟩ := phase2_perm_ok (R := sys.resolve l.draws) (c0 := c.popE l.entry) hperm.symm hnd hp2
-    have hp2' := phase2_rename (sys := sys.resolve l.draws) π l.entry hlp ws' (c.popE l.entry).machines hl
+    obtain ⟨r2, hr2, hcommit⟩ := phase2_perm_ok (R := sys.resolve l.draws) (c0 := c.popEP (sys.active mask) sys.sig.machines l.entry l.entry) hperm.symm hnd hp2
+    have hp2' := phase2_rename (sys := sys.resolve l.draws) π l.entry hlpE ws' (c.popEP (sys.active mask) sys.sig.machines l.entry l.entry).machines hl
     rw [hr2] at hp2'
-    obtain ⟨c2', hd2, hc2⟩ := Dup.rename π (c1' := ((c.popE l.entry).renameFull π).commitE sys.sig.machines
+    obtain ⟨c2', hd2, hc2⟩ := Dup.rename π (c1' := ((c.popEP (sys.active mask) sys.sig.machines l.entry l.entry).renameFull π).commitE sys.sig.machines
       (permList π r2.1) (Emitted.rename π r2.2)) (by
-        have := commitE_rename π (c.popE l.entry) r2.1 r2.2
-        rw [show (c.popE l.entry).commitE sys.sig.machines r2.1 r2.2 =
-          (c.popE l.entry).commitE sys.sig.machines ms bs from hcommit] at this
+        have := commitE_rename π (c.popEP (sys.active mask) sys.sig.machines l.entry l.entry) r2.1 r2.2
+        rw [show (c.popEP (sys.active mask) sys.sig.machines l.entry l.entry).commitE sys.sig.machines r2.1 r2.2 =
+          (c.popEP (sys.active mask) sys.sig.machines l.entry l.entry).commitE sys.sig.machines ms bs from hcommit] at this
         exact this) hdup
     refine ⟨.run mask c2', Step.deliverOk_via (sys := sys.renameFull π) hres (by simp [Sys.renameFull, hlinks]) (by simp [Sys.renameFull, hroutes]) (l := l.rename π) (ws := ws')
       (ms := permList π r2.1) (bs := Emitted.rename π r2.2) hR ((drawsOk_renameFull π).mpr hd)
       ((ready_renameFull π).mpr hr) (hkr.mpr hk) hw0 ?_ ?_ ?_ ?_ ?_, rfl, hc2⟩
     · rw [hact, hatt]; exact fun h' => hdr ((dropHit_rename π _ _ _).mp h')
     · rw [hact, hatt]; simp only [Label.rename]; rw [delayFault_rename, hnone]; rfl
-    · rw [hact]; simp only [Label.rename]; rw [← hpop]; exact hw'
-    · simp only [Label.rename]; rw [← hpop]; exact hp2'
-    · rw [hact, hatt]; simp only [Label.rename]; rw [← hpop]; exact hd2
+    · rw [hact]; simp only [Label.rename]; rw [← hpopEP]; exact hw'
+    · rw [hact]; simp only [Label.rename]; rw [← hpopEP]; exact hp2'
+    · rw [hact, hatt]; simp only [Label.rename]; rw [← hpopEP]; exact hd2
   | deliverErr hd hr hk hro hdr hnone hfail =>
     obtain ⟨rfl, rfl, -⟩ := routeOf_nil_eq (by simp [Sys.renameFull, hroutes]) hro
     simp only [hz, hz', List.drop_zero, List.take_zero] at *
@@ -1355,23 +1761,23 @@ theorem step_rename (hres : sys.resources = []) (hlinks : sys.links = []) (hrout
       ((ready_renameFull π).mpr hr) (hkr.mpr hk) ?_ ?_ ?_, rfl, Cfg.Approx.refl _⟩
     · rw [hact, hatt]; exact fun h' => hdr ((dropHit_rename π _ _ _).mp h')
     · rw [hact, hatt]; simp only [Label.rename]; rw [delayFault_rename, hnone]; rfl
-    · rw [hact, hatt]; simp only [Label.rename]; rw [← hpop]
+    · rw [hact, hatt]; simp only [Label.rename]; rw [← hpopEP]
       cases hfail with
       | winners hw0 hw =>
-        obtain ⟨err', h'⟩ := (winners_rename_err (R := sys.resolve l.draws) π hlp).mpr ⟨_, hw⟩
+        obtain ⟨err', h'⟩ := (winners_rename_err (R := sys.resolve l.draws) π hlpE).mpr ⟨_, hw⟩
         exact Fails.winners hw0 h'
       | settle hw hp2 hs hfit hfill => exact (nores_settle_err (sys := sys.resolve l.draws) hres hlinks hs hfill).elim
       | phase2 hw0 hw hp2 =>
-        obtain ⟨ws', hw', hperm⟩ := winners_rename_fwd (R := sys.resolve l.draws) π hlp hw
+        obtain ⟨ws', hw', hperm⟩ := winners_rename_fwd (R := sys.resolve l.draws) π hlpE hw
         obtain ⟨err', h2⟩ := phase2_perm_err hperm.symm (winners_nodup hw) hp2
-        have hp2' := phase2_rename (sys := sys.resolve l.draws) π l.entry hlp ws' (c.popE l.entry).machines hl
+        have hp2' := phase2_rename (sys := sys.resolve l.draws) π l.entry hlpE ws' (c.popEP (sys.active mask) sys.sig.machines l.entry l.entry).machines hl
         rw [h2] at hp2'
         exact Fails.phase2 hw0 hw' hp2'
       | dup hw hp2 hs hfit hfill h0 hl0 =>
         obtain ⟨hw0, rfl⟩ := nores_settle (sys := sys.resolve l.draws) hres hlinks hs hfit hfill
-        obtain ⟨ws', hw', hperm⟩ := winners_rename_fwd (R := sys.resolve l.draws) π hlp hw
+        obtain ⟨ws', hw', hperm⟩ := winners_rename_fwd (R := sys.resolve l.draws) π hlpE hw
         obtain ⟨r2, hr2, -⟩ := phase2_perm_ok hperm.symm (winners_nodup hw) hp2
-        have hp2' := phase2_rename (sys := sys.resolve l.draws) π l.entry hlp ws' (c.popE l.entry).machines hl
+        have hp2' := phase2_rename (sys := sys.resolve l.draws) π l.entry hlpE ws' (c.popEP (sys.active mask) sys.sig.machines l.entry l.entry).machines hl
         rw [hr2] at hp2'
         exact Fails.dup hw' hp2' (settleOut_nil (by exact hres) (by simp only [Sys.renameFull, Sys.resolve, hlinks, List.map_nil]) _ _ _ _) (by rw [holesOf_puts]; exact drawsFit_nil hw0) (fill_puts _ _ _)
           (by rw [dupFault_rename, h0]; rfl)
@@ -1379,13 +1785,26 @@ theorem step_rename (hres : sys.resources = []) (hlinks : sys.links = []) (hrout
   | routeErr _ _ _ hro =>
     rw [routeOf_nil (by simp [Sys.renameFull, hroutes])] at hro; cases hro
   | worldOk hd hr hk hs hfit hfill =>
-    obtain ⟨hw0, rfl⟩ := nores_world hres hlinks hs hfit hfill
+    rename_i c2
+    obtain ⟨hw0, hf⟩ := nores_world hres hlinks hs hfit hfill
+    have hf' := fill_inst_rename π (sys.instActs l.entry) (c.popW l.entry) hl (instActs_inst _ _)
+    rw [hf, ← instActs_rename, Cfg.popW_renameFull] at hf'
     refine ⟨_, Step.worldOk ((drawsOk_renameFull π).mpr hd) ((ready_renameFull π).mpr hr) (fun h' => hk (hkr.mp h'))
-      (worldStep_nil_res (sys := sys.renameFull π) hres (by simp [Sys.renameFull, hlinks]) _ _) (drawsFit_nil hw0) rfl, ?_⟩
-    show State.Approx (.run mask _) (.run mask _)
-    rw [Cfg.popW_renameFull]
+      (worldStep_nil_res (sys := sys.renameFull π) hres (by simp [Sys.renameFull, hlinks]) _ _)
+      (by rw [holesOf_instActs]; exact drawsFit_nil hw0)
+      (by have hw0' : (l.rename π).wdraws = [] := hw0
+          rw [hw0']; exact hf'), ?_⟩
     exact ⟨rfl, Cfg.Approx.refl _⟩
-  | worldErr hd hr hk hs hfit hfill => exact (nores_world_err hres hlinks hs hfill).elim
+  | worldErr hd hr hk hs hfit hfill =>
+    obtain ⟨hw0, hf⟩ := nores_world_err hres hlinks hs hfit hfill
+    have hf' := fill_inst_rename π (sys.instActs l.entry) (c.popW l.entry) hl (instActs_inst _ _)
+    rw [hf, ← instActs_rename, Cfg.popW_renameFull] at hf'
+    refine ⟨_, Step.worldErr ((drawsOk_renameFull π).mpr hd) ((ready_renameFull π).mpr hr) (fun h' => hk (hkr.mp h'))
+      (worldStep_nil_res (sys := sys.renameFull π) hres (by simp [Sys.renameFull, hlinks]) _ _)
+      (by rw [holesOf_instActs]; exact drawsFit_nil hw0)
+      (by have hw0' : (l.rename π).wdraws = [] := hw0
+          rw [hw0']; exact hf'), ?_⟩
+    exact ⟨rfl, Cfg.Approx.refl _⟩
 
 end
 
@@ -1444,6 +1863,8 @@ theorem step_unrename (hres : sys.resources = []) (hlinks : sys.links = []) (hro
     fun c e => nR_nil (by simp [Sys.renameFull, hroutes]) c e
   have hact : (sys.renameFull π).active mask = renameAct π (sys.active mask) := active_renameFull sys π mask
   have hpop := Cfg.popE_renameFull π c l.entry
+  have hpopEP := Cfg.popEP_renameFull π c hl (sys.active mask) l.entry l.entry
+  have hlpE : (c.popEP (sys.active mask) sys.sig.machines l.entry l.entry).machines.length = sys.sig.machines := hl
   have hatt : (c.renameFull π).attemptsOf (l.rename π).entry.event = c.attemptsOf l.entry.event := rfl
   have hlp : (c.popE l.entry).machines.length = sys.sig.machines := hl
   have hkr : (l.rename π).entry.kind = .event ↔ l.entry.kind = .event := EKind.rename_eq_event π
@@ -1493,22 +1914,22 @@ theorem step_unrename (hres : sys.resources = []) (hlinks : sys.links = []) (hro
     have hR := resolve_renameFull sys π l.draws
     obtain ⟨ws2, hw2, hp22⟩ := winners_phase2_via (ds := l.draws) hR hw hp2
     rw [hact, hatt, hent] at hdr hnone hdup
-    rw [hact, hent, ← hpop] at hw2
-    rw [hent, ← hpop] at hp22
-    rw [← hpop] at hdup
-    obtain ⟨ws, hws, hperm⟩ := winners_rename_bwd (R := sys.resolve l.draws) π hlp hw2
-    have hp2' := phase2_rename (sys := sys.resolve l.draws) π l.entry hlp ws2 (c.popE l.entry).machines hl
+    rw [hact, hent, ← hpopEP] at hw2
+    rw [hact, hent, ← hpopEP] at hp22
+    rw [← hpopEP] at hdup
+    obtain ⟨ws, hws, hperm⟩ := winners_rename_bwd (R := sys.resolve l.draws) π hlpE hw2
+    have hp2' := phase2_rename (sys := sys.resolve l.draws) π l.entry hlpE ws2 (c.popEP (sys.active mask) sys.sig.machines l.entry l.entry).machines hl
     obtain ⟨r2, hr2, hr2eq⟩ := rmap_eq_ok (hp2'.symm.trans hp22)
     have hnd := winners_nodup_back (R := sys.resolve l.draws) π hws hperm
     obtain ⟨⟨ms3, bs3⟩, hr3, hc3⟩ := phase2_perm_ok (R := sys.resolve l.draws) hperm hnd hr2
     simp only [Prod.mk.injEq] at hr2eq
     obtain ⟨rfl, rfl⟩ := hr2eq
-    have happ : (((c.popE l.entry).renameFull π).commitE sys.sig.machines (permList π r2.1)
+    have happ : (((c.popEP (sys.active mask) sys.sig.machines l.entry l.entry).renameFull π).commitE sys.sig.machines (permList π r2.1)
         (Emitted.rename π r2.2)).Approx
-        (((c.popE l.entry).commitE sys.sig.machines ms3 bs3).renameFull π) := by
-      have := commitE_rename π (c.popE l.entry) r2.1 r2.2
-      rw [show (c.popE l.entry).commitE sys.sig.machines ms3 bs3 =
-        (c.popE l.entry).commitE sys.sig.machines r2.1 r2.2 from hc3]
+        (((c.popEP (sys.active mask) sys.sig.machines l.entry l.entry).commitE sys.sig.machines ms3 bs3).renameFull π) := by
+      have := commitE_rename π (c.popEP (sys.active mask) sys.sig.machines l.entry l.entry) r2.1 r2.2
+      rw [show (c.popEP (sys.active mask) sys.sig.machines l.entry l.entry).commitE sys.sig.machines ms3 bs3 =
+        (c.popEP (sys.active mask) sys.sig.machines l.entry l.entry).commitE sys.sig.machines r2.1 r2.2 from hc3]
       exact this
     obtain ⟨c2, hd2, hc2⟩ := Dup.unrename π happ hdup
     refine ⟨.run mask c2, Step.deliverOk_via hres hlinks hroutes rfl ((drawsOk_renameFull π).mp hd) ((ready_renameFull π).mp hr)
@@ -1520,29 +1941,29 @@ theorem step_unrename (hres : sys.resources = []) (hlinks : sys.links = []) (hro
     have hR := resolve_renameFull sys π l.draws
     have hf2 := fails_via (ds := l.draws) hR hfail
     rw [hact, hatt, hent] at hdr hnone hf2
-    rw [← hpop] at hf2
+    rw [← hpopEP] at hf2
     refine ⟨.err mask c, Step.deliverErr ((drawsOk_renameFull π).mp hd) ((ready_renameFull π).mp hr) (hkr.mp hk)
       (routeOf_nil' hroutes _ _ _) (fun h' => hdr ((dropHit_rename π _ _ _).mpr h')) (delayFault_none_unrename π hnone) ?_,
       rfl, Cfg.Approx.refl _⟩
     rw [nR_nil hroutes, List.drop_zero]
     cases hf2 with
     | winners hw0 hw =>
-      obtain ⟨err', h'⟩ := (winners_rename_err (R := sys.resolve l.draws) π hlp).mp ⟨_, hw⟩
+      obtain ⟨err', h'⟩ := (winners_rename_err (R := sys.resolve l.draws) π hlpE).mp ⟨_, hw⟩
       exact Fails.winners hw0 h'
     | settle hw hp hs hfit hfill =>
       exact (nores_settle_err (sys := (sys.resolve l.draws).renameFull π) hres (by simp only [Sys.renameFull, Sys.resolve, hlinks, List.map_nil]) hs hfill).elim
     | phase2 hw0 hw hp =>
       rename_i ws2 err
-      obtain ⟨ws, hws, hperm⟩ := winners_rename_bwd (R := sys.resolve l.draws) π hlp hw
-      have hp2' := phase2_rename (sys := sys.resolve l.draws) π l.entry hlp ws2 (c.popE l.entry).machines hl
+      obtain ⟨ws, hws, hperm⟩ := winners_rename_bwd (R := sys.resolve l.draws) π hlpE hw
+      have hp2' := phase2_rename (sys := sys.resolve l.draws) π l.entry hlpE ws2 (c.popEP (sys.active mask) sys.sig.machines l.entry l.entry).machines hl
       have h2 := rmap_eq_error (hp2'.symm.trans hp)
       obtain ⟨err', h3⟩ := phase2_perm_err (R := sys.resolve l.draws) hperm (winners_nodup_back (R := sys.resolve l.draws) π hws hperm) h2
       exact Fails.phase2 hw0 hws h3
     | dup hw hp hs hfit hfill h0 hl0 =>
       rename_i ws2 ms2 bs2 w acts c2 i f err
       obtain ⟨hw0, rfl⟩ := nores_settle (sys := (sys.resolve l.draws).renameFull π) hres (by simp only [Sys.renameFull, Sys.resolve, hlinks, List.map_nil]) hs hfit hfill
-      obtain ⟨ws, hws, hperm⟩ := winners_rename_bwd (R := sys.resolve l.draws) π hlp hw
-      have hp2' := phase2_rename (sys := sys.resolve l.draws) π l.entry hlp ws2 (c.popE l.entry).machines hl
+      obtain ⟨ws, hws, hperm⟩ := winners_rename_bwd (R := sys.resolve l.draws) π hlpE hw
+      have hp2' := phase2_rename (sys := sys.resolve l.draws) π l.entry hlpE ws2 (c.popEP (sys.active mask) sys.sig.machines l.entry l.entry).machines hl
       obtain ⟨r2, hr2, -⟩ := rmap_eq_ok (hp2'.symm.trans hp)
       obtain ⟨⟨ms3, bs3⟩, hr3, -⟩ := phase2_perm_ok (R := sys.resolve l.draws) hperm
         (winners_nodup_back (R := sys.resolve l.draws) π hws hperm) hr2
@@ -1553,14 +1974,32 @@ theorem step_unrename (hres : sys.resources = []) (hlinks : sys.links = []) (hro
   | routeErr _ _ _ hro =>
     rw [routeOf_nil (by simp [Sys.renameFull, hroutes])] at hro; cases hro
   | worldOk hd hr hk hs hfit hfill =>
-    obtain ⟨hw0, rfl⟩ := nores_world (sys := sys.renameFull π) hres (by simp [Sys.renameFull, hlinks]) hs hfit hfill
-    refine ⟨_, Step.worldOk ((drawsOk_renameFull π).mp hd) ((ready_renameFull π).mp hr) (fun h' => hk (hkr.mpr h'))
-      (worldStep_nil_res hres hlinks _ _) (drawsFit_nil hw0) rfl, ?_⟩
-    show State.Approx (.run mask _) (.run mask _)
-    rw [hent, Cfg.popW_renameFull]
-    exact ⟨rfl, Cfg.Approx.refl _⟩
+    obtain ⟨hw0, hf⟩ := nores_world (sys := sys.renameFull π) hres (by simp [Sys.renameFull, hlinks]) hs hfit hfill
+    have hf' := fill_inst_rename π (sys.instActs l.entry) (c.popW l.entry) hl (instActs_inst _ _)
+    rw [hent, instActs_rename, ← Cfg.popW_renameFull, hf'] at hf
+    cases h0 : fill (c.popW l.entry) (sys.instActs l.entry) [] with
+    | error err => rw [h0] at hf; cases hf
+    | ok c2 =>
+      rw [h0] at hf
+      simp only [Except.map, Except.ok.injEq] at hf
+      have hw0' : l.wdraws = [] := hw0
+      refine ⟨.run mask c2, Step.worldOk ((drawsOk_renameFull π).mp hd) ((ready_renameFull π).mp hr) (fun h' => hk (hkr.mpr h'))
+        (worldStep_nil_res hres hlinks _ _) (by rw [holesOf_instActs]; exact drawsFit_nil hw0')
+        (by rw [hw0']; exact h0), ?_⟩
+      rw [← hf]
+      exact ⟨rfl, Cfg.Approx.refl _⟩
   | worldErr hd hr hk hs hfit hfill =>
-    exact (nores_world_err (sys := sys.renameFull π) hres (by simp [Sys.renameFull, hlinks]) hs hfill).elim
+    obtain ⟨hw0, hf⟩ := nores_world_err (sys := sys.renameFull π) hres (by simp [Sys.renameFull, hlinks]) hs hfit hfill
+    have hf' := fill_inst_rename π (sys.instActs l.entry) (c.popW l.entry) hl (instActs_inst _ _)
+    rw [hent, instActs_rename, ← Cfg.popW_renameFull, hf'] at hf
+    cases h0 : fill (c.popW l.entry) (sys.instActs l.entry) [] with
+    | ok c2 => rw [h0] at hf; cases hf
+    | error err' =>
+      have hw0' : l.wdraws = [] := hw0
+      refine ⟨.err mask c, Step.worldErr ((drawsOk_renameFull π).mp hd) ((ready_renameFull π).mp hr) (fun h' => hk (hkr.mpr h'))
+        (worldStep_nil_res hres hlinks _ _) (by rw [holesOf_instActs]; exact drawsFit_nil hw0')
+        (by rw [hw0']; exact h0), ?_⟩
+      exact ⟨rfl, Cfg.Approx.refl _⟩
 
 end
 
@@ -1654,13 +2093,13 @@ theorem step_length {sys : Sys} {m : List Bool} {c : Cfg} {l : Label} {t : State
   | delayTimeErr => rfl
   | deliverOk _ _ _ hro _ _ _ hp _ _ hfill hd =>
     simp only [State.cfg]
-    rw [Dup.machines hd, (fill_frame hfill).1]
+    rw [Dup.machines hd, (fill_frameW hfill).1]
     exact (phase2_length _ _ hp).trans (routeOf_frame hro).1.length
   | deliverErr => rfl
   | routeErr => rfl
   | worldOk _ _ _ _ _ hfill =>
     simp only [State.cfg]
-    rw [(fill_frame hfill).1]
+    rw [(fill_frameW hfill).1]
     rfl
   | worldErr => rfl
 
@@ -1713,7 +2152,10 @@ theorem edgeStep_rename (sys : Sys) (π : MPerm sys.sig.machines) (q : List Entr
       | some u =>
         exact (congrArg (insertByTime · (edgeEntry p.1 u false)) (insertByTime_rename π (edgeEntry p.1 a true) q)).trans
           (insertByTime_rename π (edgeEntry p.1 u false) _)
-  · simp only [hc]; rfl
+  · simp only [hc, Bool.false_eq_true, ↓reduceIte]
+    by_cases hk : (p.2.kind == FKind.crash) = true
+    · simp only [hk, ↓reduceIte]; exact insertByTime_rename π (edgeEntry p.1 p.2.at_ true) q
+    · simp only [hk, Bool.false_eq_true, ↓reduceIte]
 
 theorem foldl_edgeStep_rename (sys : Sys) (π : MPerm sys.sig.machines) : (act : List (Nat × Fault)) →
     (q : List Entry) → (renameAct π act).foldl (sys.renameFull π).edgeStep (q.map (Entry.rename π)) =

@@ -177,6 +177,50 @@ test('a scenario that sends over a link is explored to a verdict', (t) => {
   assert.equal(claimOf(proveScenario(project.model, 'linked'), 'sender-stays')?.result, 'holds');
 });
 
+// A retry timer whose delay doubles is in the calculus: prove explores it, and the verdicts follow the
+// computed delays (with a fixed 100 ms delay the backoff would reach 800 ms before the answer at 500 ms).
+// @evidence prove-explores-computed-timer-delays
+test('a timer whose delay is computed from a variable is explored to verdicts that follow the delay', (t) => {
+  if (!lakeAvailable()) { t.skip(NO_LAKE); return; }
+  const text = fs.readFileSync(path.join(HERE, '..', 'fixtures', 'behaviour-order', 'backoff.jsonc'), 'utf8');
+  const project = new Project({ name: 'behaviour-backoff', specText: text, layoutText: null });
+  assert.ok(project.model, 'the fixture parses');
+  const out = proveScenario(project.model, 'backoff', { withSteps: true });
+  assert.equal(claimOf(out, 'attempts-bounded')?.result, 'holds');
+  assert.equal(claimOf(out, 'answer-before-third-retry')?.result, 'holds');
+  const c = claimOf(out, 'backoff-stays-small');
+  assert.equal(c?.result, 'counterexample');
+  const last = c.counterexample.steps.at(-1);
+  assert.equal(last.config.machines.client.vars.backoff, 400);
+  assert.equal(last.time, 300, 'the second retry fires at 100 + 200 ms');
+});
+
+// crash-instance and pause-instance are explored in the calculus (EX-3): a crash raises the client's
+// incarnation, removes its timer and restarts it fresh, so the acknowledgement made for the crashed
+// incarnation never reaches the new one; the resent write is a double apply; a pause defers the write.
+// @evidence prove-explores-crash-and-pause
+test('a crash and a pause are explored: stale acknowledgements dropped, a resent write applied twice, a write deferred', (t) => {
+  if (!lakeAvailable()) { t.skip(NO_LAKE); return; }
+  const text = fs.readFileSync(path.join(HERE, '..', 'fixtures', 'behaviour-order', 'crash.jsonc'), 'utf8');
+  const project = new Project({ name: 'behaviour-crash', specText: text, layoutText: null });
+  assert.ok(project.model, 'the fixture parses');
+  const crash = proveScenario(project.model, 'crash-write', { withSteps: true });
+  assert.deepEqual(crash.faults, ['client-crash']);
+  assert.equal(claimOf(crash, 'acks-only-for-own-writes')?.result, 'holds');
+  assert.equal(claimOf(crash, 'no-retry-after-crash')?.result, 'holds');
+  const twice = claimOf(crash, 'write-applied-once');
+  assert.equal(twice?.result, 'counterexample');
+  const kinds = twice.counterexample.steps.map((/** @type {any} */ s) => s.faults?.map((/** @type {any} */ f) => f.effect)).flat();
+  assert.ok(kinds.includes('crashed') && kinds.includes('restarted'), 'the run crashes and restarts the client');
+  assert.equal(twice.counterexample.steps.at(-1).config.machines.server.vars.applied, 2);
+  const pause = proveScenario(project.model, 'pause-write', { withSteps: true });
+  assert.equal(claimOf(pause, 'paused-write-applied-once')?.result, 'holds');
+  const late = claimOf(pause, 'ack-before-retry');
+  assert.equal(late?.result, 'counterexample');
+  const applied = late.counterexample.steps.find((/** @type {any} */ s) => s.config.machines.server.vars.applied === 1);
+  assert.equal(applied.time, 6, 'the write is applied when the pause ends');
+});
+
 test('a variable set from a draw is explored over every outcome', (t) => {
   if (!lakeAvailable()) { t.skip(NO_LAKE); return; }
   const c = claimOf(proveScenario(orderModel(), 'sampled'), 'sampler-small');

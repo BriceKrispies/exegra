@@ -1,0 +1,32 @@
+{
+  // A client that retries with a doubling backoff: its timer's delay is computed from a variable, so
+  // the scenario is in the behaviour calculus and explored to a verdict (tests/proofs/formal-explore.test.js).
+  "exegra": "0.1",
+  "system": { "id": "behaviour-backoff-fixture", "name": "Backoff exploration fixture", "version": "0.1.0", "description": "A retry timer whose delay doubles.", "illustrative": true },
+  "components": [{ "id": "client-c", "name": "Client", "category": "computational", "purpose": "A client that retries.", "illustrative": true }],
+  "events": [{ "id": "go", "name": "Go" }, { "id": "expired", "name": "Expired" }, { "id": "answered", "name": "Answered" }],
+  "behaviors": [
+    {
+      "id": "client", "name": "Client", "subject": "client-c", "initial": "idle",
+      "variables": [{ "name": "attempts", "type": "number", "initial": 0 }, { "name": "backoff", "type": "number", "initial": 100 }],
+      "states": [{ "id": "idle", "name": "Idle" }, { "id": "waiting", "name": "Waiting" }, { "id": "done", "name": "Done" }],
+      "transitions": [
+        { "id": "client-go", "from": "idle", "to": "waiting", "on": "go", "effects": [
+          { "set": "attempts", "to": "attempts + 1" }, { "timer": "retry", "after": { "expr": "backoff", "unit": "ms" }, "emit": "expired" }] },
+        { "id": "client-retry", "from": "waiting", "to": "waiting", "on": "expired", "guard": "attempts < 4", "effects": [
+          { "set": "attempts", "to": "attempts + 1" }, { "set": "backoff", "to": "backoff * 2" },
+          { "timer": "retry", "after": { "expr": "backoff", "unit": "ms" }, "emit": "expired" }] },
+        { "id": "client-answered", "from": "waiting", "to": "done", "on": "answered", "effects": [{ "cancel": "retry" }] }
+      ]
+    }
+  ],
+  "scenarios": [
+    { "id": "backoff", "name": "A retry loop whose answer arrives at 500 ms", "behaviors": ["client"], "timeUnit": "ms",
+      "steps": [{ "at": 0, "event": "go" }, { "at": 500, "event": "answered" }] }
+  ],
+  "claims": [
+    { "id": "attempts-bounded", "kind": "invariant", "statement": "The client tries at most four times.", "evaluate": { "method": "state-invariant", "scenarios": ["backoff"], "expr": "client.attempts <= 4" } },
+    { "id": "answer-before-third-retry", "kind": "invariant", "statement": "The answer at 500 ms arrives before the backoff reaches 800 ms.", "evaluate": { "method": "state-invariant", "scenarios": ["backoff"], "expr": "client.backoff < 800" } },
+    { "id": "backoff-stays-small", "kind": "invariant", "statement": "The backoff stays below 400 ms (false: it reaches 400 ms at 300 ms).", "evaluate": { "method": "state-invariant", "scenarios": ["backoff"], "expr": "client.backoff < 400" } }
+  ]
+}

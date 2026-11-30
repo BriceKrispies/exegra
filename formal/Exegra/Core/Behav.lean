@@ -53,7 +53,9 @@ calculus whose semantics is an `LTS` of `Exegra.Core.LTS`. It keeps the choices 
   queue the position format 2's `insertE` gives (Format2.lean:1022-1025). Format 2 fires winners in
   listing order, which is machine-index order here.
 * **Timers** (M2.2). `timer n after event` drops the machine's pending entry of timer `n`, if any,
-  and queues `event` addressed to the machine; `cancel n` drops it (Format2.lean:1527-1547). Entries
+  and queues `event` addressed to the machine; `cancel n` drops it (Format2.lean:1527-1547). The
+  delay is fixed or computed (`Delay.expr`): an expression of a whole number evaluated when the
+  timer is set, any other value the error `delay` (EX-4). Entries
   carry an optional target machine, and only the target takes part in the step that delivers them.
 * **Faults** (M2.2), all-or-nothing per fault as in format 2: a fault mask is chosen in the initial
   state and kept (`mask_const`); format 2's run is the all-true mask over the scenario's faults.
@@ -65,6 +67,13 @@ calculus whose semantics is an `LTS` of `Exegra.Core.LTS`. It keeps the choices 
   grows a count, no run returns to a state and every infinite run has infinitely many states);
   windows restrict a fault to entries delivered in them (Format2.lean:2098-2140, 2259-2305,
   1235-1258, 2374-2376).
+* **Crash and pause** (EX-3). A machine state carries its incarnation and whether it is up; an
+  entry the incarnation of the target it was made for and of its sender. A `crash` fault's edge stops
+  its machines (`IOp.crash`: down, incarnation raised, timers removed, restart queued) and a restart
+  entry brings one back in its initial state (`IOp.restart`); an acting `pause` keeps its machine out
+  of every step and queues the parts of entries that would reach it at the window's end
+  (`pauseCopies`). A machine that is down, paused or of another incarnation than the entry's takes no
+  part in a step (`reachAt`).
 * **Time.** Scheduling an entry at `2^53` or later is the error `timeBound`, as format 2's "Value time
   exceeds 2^53"; no entry is delivered after `stopAt`.
 * **Errors are states.** A delivery that fails leads to the explicit state `.err mask c` (the
@@ -191,6 +200,11 @@ inductive Err where
   /-- The size of a message sent with event `ev` is `v`, not an integer in `[0, 2^40)` (format 2:
   "Size of emit … must be an integer in [0, 2^40), got …", Format2.lean `sizeOf`). -/
   | size (ev : Nat) (v : Val)
+  /-- The computed delay of timer `name` is `v`, not a whole number of at least 0 (format 2:
+  "Delay of timer … must be a whole number of at least 0", Format2.lean `delayOf`). -/
+  | delay (name : Nat) (v : Val)
+  /-- The computed delay of timer `name` is `2^53` base units or more. -/
+  | delayBound (name : Nat)
   deriving DecidableEq, Repr
 
 /-- `v` is a value of sort `τ` (for an integer sort: within its range). -/
@@ -435,6 +449,9 @@ inductive EKind where
   /-- The transfer of the message in transfer on queue `key` of link `link` ends (format 2's
   `link-done` entry, Format2.lean:2222-2243). The queue key is the receiver with fan-out. -/
   | linkDone (link : Nat) (key : Option Nat)
+  /-- The restart of the entry's target, crashed by fault `f` into incarnation `inc` (format 2's
+  restart `fault-edge`). -/
+  | restart (f inc : Nat)
   deriving DecidableEq, Repr, Hashable
 
 /-- The world: the state of each resource of the system, in declaration order, the id the next
@@ -572,6 +589,9 @@ structure MState where
   live : Bool := true
   /-- The key of a keyed instance. -/
   key : Option Val := none
+  /-- The incarnation, raised at each crash, and whether the instance is up (not crashed, EX-3). -/
+  inc : Nat := 0
+  up : Bool := true
   deriving DecidableEq, Repr, Hashable
 
 /-- A pending delivery: its time, its event and its payload fields; the machine it is addressed
@@ -595,6 +615,10 @@ structure Entry where
   picked an instance, the route's group and the machine it picked. A delayed or duplicated copy
   keeps them. -/
   routes : Option (List (List Nat × Nat)) := none
+  /-- The incarnation of the target the entry was made for (a timer, a reply), and of its sender
+  (which a reply to it is made for): an entry for an earlier incarnation is stale (EX-3). -/
+  inc : Option Nat := none
+  senderInc : Option Nat := none
   deriving DecidableEq, Repr, Hashable
 
 /-- A configuration: the time, the machines, the pending entries and, per event, the number of
@@ -921,6 +945,30 @@ def Expr.eval {S : Sig} {me : Fin S.machines} (cx : Ctx) : Expr S me → Except 
 (Format2.lean:1320, 1449, 1532, 2131, 2283). -/
 def timeLimit : Nat := 9007199254740992
 
+/-- The delay of a timer: fixed, or an expression of a whole number of `scale` base units each,
+evaluated when the timer is set (format 2's `{expr, scale}`). -/
+inductive Delay (S : Sig) (me : Fin S.machines) where
+  | fixed (n : Nat)
+  | expr (x : Expr S me) (scale : Nat)
+
+instance {S : Sig} {me : Fin S.machines} {n : Nat} : OfNat (Delay S me) n := ⟨.fixed n⟩
+
+/-- A computed delay from its value (format 2's `delayOf`). -/
+def delayVal (name scale : Nat) (v : Val) : Except Err Nat :=
+  match v.num? with
+  | some q =>
+    if q.den == 1 && decide (0 ≤ q) then
+      if q.num.toNat * scale < timeLimit then .ok (q.num.toNat * scale) else .error (.delayBound name)
+    else .error (.delay name v)
+  | none => .error (.delay name v)
+
+/-- The delay of timer `name` in context `cx`. -/
+def Delay.eval {S : Sig} {me : Fin S.machines} (cx : Ctx) (name : Nat) : Delay S me → Except Err Nat
+  | .fixed n => .ok n
+  | .expr x scale => match x.eval cx with
+    | .error err => .error err
+    | .ok v => delayVal name scale v
+
 inductive Effect (S : Sig) (me : Fin S.machines) where
   /-- Set one of the machine's own variables. -/
   | set (v : Fin (S.vars me).length) (rhs : Expr S me)
@@ -929,7 +977,7 @@ inductive Effect (S : Sig) (me : Fin S.machines) where
   /-- (Re)set the machine's timer `name`: drop its pending entry, if any, and queue `event`
   `after` time units from now, addressed to this machine (format 2's `timer` effect,
   Format2.lean:1527-1543). -/
-  | timer (name : Nat) (after : Nat) (event : Nat) (payload : List (Nat × Expr S me))
+  | timer (name : Nat) (after : Delay S me) (event : Nat) (payload : List (Nat × Expr S me))
   /-- Cancel the machine's timer `name` (Format2.lean:1544-1547). -/
   | cancel (name : Nat)
   /-- Emit `event` to the sender of the delivered entry (format 2's `emit` with `"target":
@@ -968,6 +1016,9 @@ inductive FKind where
   /-- The resource faults (Format2.lean:179-180, 1594-1633): `set-capacity`, `set-class-limit`,
   `collapse-classes`, `scale-demand`, `replace-demand`. -/
   | setCapacity | setClassLimit | collapse | scaleDemand | replaceDemand
+  /-- `crash-instance` and `crash-node` (its edge at `at_` stops the machines of `targets`), and
+  `pause-instance` (the machine of `targets` handles nothing during `window`) (EX-3). -/
+  | crash | pause
   deriving DecidableEq, Repr
 
 /-- A resource fault kind. -/
@@ -1013,6 +1064,11 @@ structure Fault where
   `demand`. -/
   effect : Nat := 0
   demand : Dist := .fixed 0
+  /-- A crash's restart delay, the event it broadcasts (with `payload`) when it stops one, and the
+  initial state of each machine it stops, which a restart brings back. -/
+  restart : Option Nat := none
+  notify : Option Nat := none
+  inits : List (Nat × MState) := []
   deriving DecidableEq, Repr
 
 /-- The fault acts on an entry of time `t` (`FaultIn.actsAt`, Format2.lean:150-153). -/
@@ -1071,7 +1127,7 @@ def effDemand (fs : List Fault) (m : Nat) (site : Nat × Nat) (d : Dist) : Dist 
 /-- The effect with its delay replaced (an `emit` or a `timer`; other effects are unchanged). -/
 def Effect.withAfter {S : Sig} {me : Fin S.machines} (a : Nat) : Effect S me → Effect S me
   | .emit ev _ pl => .emit ev a pl
-  | .timer n _ ev pl => .timer n a ev pl
+  | .timer n (.fixed _) ev pl => .timer n (.fixed a) ev pl
   | .reply ev _ pl => .reply ev a pl
   /- A sampled `set` (format 2's `sample`, WG-5683): an integer literal at a draw site is the drawn
   value. -/
@@ -1203,16 +1259,21 @@ def runEffects {S : Sig} {me : Fin S.machines} (c : Cfg) (e : Entry) :
     | .ok vs => match runEffects c e rest own with
       | .error err => .error err
       | .ok (st, outs, tn) =>
-        .ok (st, { time := c.time + after, event := ev, payload := vs, sender := some me.val } :: outs, tn)
+        .ok (st, { time := c.time + after, event := ev, payload := vs, sender := some me.val,
+                   senderInc := some own.inc } :: outs, tn)
   | .timer n after ev pl :: rest, own =>
-    if timeLimit ≤ c.time + after then .error .timeBound else
+    match after.eval (ctxOf c e own) n with
+    | .error err => .error err
+    | .ok d =>
+    if timeLimit ≤ c.time + d then .error .timeBound else
     match evalPayload (ctxOf c e own) pl with
     | .error err => .error err
     | .ok vs => match runEffects c e rest own with
       | .error err => .error err
       | .ok (st, outs, tn) =>
         let ent : Entry :=
-          { time := c.time + after, event := ev, payload := vs, target := some me.val, timer := some n }
+          { time := c.time + d, event := ev, payload := vs, target := some me.val, timer := some n,
+            inc := some own.inc }
         .ok (st, (if n ∈ tn then outs else ent :: outs), n :: tn)
   | .cancel n :: rest, own =>
     match runEffects c e rest own with
@@ -1228,7 +1289,7 @@ def runEffects {S : Sig} {me : Fin S.machines} (c : Cfg) (e : Entry) :
         | .error err => .error err
         | .ok (st, outs, tn) =>
           .ok (st, { time := c.time + after, event := ev, payload := vs, target := some to,
-                     sender := some me.val } :: outs, tn)
+                     sender := some me.val, inc := e.senderInc, senderInc := some own.inc } :: outs, tn)
   | .request res cls units kind thenEv refused demand site pl :: rest, own =>
     match evalPayload (ctxOf c e own) pl with
     | .error err => .error err
@@ -1356,10 +1417,46 @@ def addressed (n : Nat) (e : Entry) : List (Fin n) :=
 the error `shape`). -/
 def liveAt (ms : List MState) (m : Nat) : Bool := (ms[m]?.map (·.live)).getD true
 
-/-- The winners of a step, in machine-index order: of the addressed machines that are live. -/
+/-- Machine `m` is paused at time `t` by an acting `pause` fault (EX-3). -/
+def pausedAt (act : List (Nat × Fault)) (m t : Nat) : Bool :=
+  act.any fun p => p.2.kind == .pause && p.2.targets.any (·.1 == m) && p.2.actsAt t
+
+/-- Entry `e` reaches machine `m` (EX-3): the machine is up, not paused, and the entry was not made
+for an earlier incarnation of it (format 2: a down or stale target is dropped, a paused one
+deferred). -/
+def reachAt (act : List (Nat × Fault)) (ms : List MState) (e : Entry) (m : Nat) : Bool :=
+  (ms[m]?.map fun x => x.up && e.inc.all (· == x.inc)).getD true && !pausedAt act m e.time
+
+/-- The winners of a step, in machine-index order: of the addressed machines that are live and
+that the entry reaches. -/
 def winners (sys : Sys) (act : List (Nat × Fault)) (c : Cfg) (e : Entry) :
     Except Err (List (Winner sys)) :=
-  winnersOf sys act c e ((addressed sys.sig.machines e).filter (fun m => liveAt c.machines m.val))
+  winnersOf sys act c e ((addressed sys.sig.machines e).filter
+    (fun m => liveAt c.machines m.val && reachAt act c.machines e m.val))
+
+/-- The first acting pause fault on machine `m` at time `t`, with its index. -/
+def pauseOf (act : List (Nat × Fault)) (m t : Nat) : Option (Nat × Fault) :=
+  act.find? fun p => p.2.kind == .pause && p.2.targets.any (·.1 == m) && p.2.actsAt t
+
+/-- The parts of entry `e` a pause defers (EX-3, format 2's `deferTo`): for each acting pause, in
+fault order, of a machine the entry addresses that is live, up and not stale for it, a copy of the
+entry targeted at that machine at the end of the pause's window. -/
+def pauseCopies (act : List (Nat × Fault)) (ms : List MState) (n : Nat) (e : Entry) : List Entry :=
+  act.filterMap fun p =>
+    match p.2.targets with
+    | [(m, _)] =>
+      if p.2.kind == .pause && (pauseOf act m e.time).map (·.1) == some p.1 &&
+          (addressed n e).any (·.val == m) then
+        match ms[m]? with
+        | some x =>
+          if x.live && x.up && e.inc.all (· == x.inc) then
+            let u := (p.2.window.bind (·.2)).getD 0
+            some { e with time := if e.time ≤ u ∧ u < timeLimit then u else e.time, target := some m,
+                          routes := none, inc := some x.inc }
+          else none
+        | none => none
+      else none
+    | _ => none
 
 /-- The entries machine `m` emitted, or none. -/
 def blockOf (m : Nat) : Emitted → List Entry
@@ -1435,6 +1532,56 @@ entry removed, the attempt count of its event advanced. -/
 def Cfg.pop (c : Cfg) (k : Nat) (e : Entry) : Cfg :=
   { c with time := e.time, pending := c.pending.eraseIdx k,
            attempts := c.bumpAttempts e.event }
+
+/-- An operation on an instance (EX-3): the crash edge of fault `f`, which stops the machines `ms`
+(each that is live and up: down, incarnation raised, its timers removed, its restart queued after
+`restart`) and broadcasts `notify` when it stopped one; or the restart of machine `m` crashed into
+incarnation `inc`, which comes back up as `init` (format 2's `crashStep` and `restartStep`). -/
+inductive IOp where
+  | crash (f : Nat) (ms : List Nat) (restart : Option Nat) (notify : Option (Nat × List (Nat × Val)))
+  | restart (m inc : Nat) (init : MState)
+
+/-- Stop machine `m` for crash fault `fi` (EX-3), when it is live and up: down, incarnation raised,
+its timers removed, its restart queued `restart` later. The flag says whether it stopped. -/
+def Cfg.crashOne (c : Cfg) (fi m : Nat) (restart : Option Nat) : Except Err (Cfg × Bool) :=
+  match c.machines[m]? with
+  | some x =>
+    if x.live && x.up then
+      let c1 : Cfg := { c with machines := c.machines.set m { x with up := false, inc := x.inc + 1 },
+                               pending := c.pending.filter (fun y => !(y.target == some m && y.timer.isSome)) }
+      match restart with
+      | none => .ok (c1, true)
+      | some d =>
+        if timeLimit ≤ c.time + d then .error .timeBound
+        else .ok (c1.enq { time := c.time + d, event := 0, payload := [], target := some m,
+                           kind := .restart fi (x.inc + 1) }, true)
+    else .ok (c, false)
+  | none => .ok (c, false)
+
+/-- Stop the machines `ms` in order; the flag says whether one stopped. -/
+def Cfg.crashAll (c : Cfg) (fi : Nat) (restart : Option Nat) : List Nat → Bool → Except Err (Cfg × Bool)
+  | [], any => .ok (c, any)
+  | m :: ms, any => match c.crashOne fi m restart with
+    | .error err => .error err
+    | .ok (c', b) => c'.crashAll fi restart ms (any || b)
+
+/-- An operation on an instance, applied to the configuration. -/
+def Cfg.instOp (c : Cfg) : IOp → Except Err Cfg
+  | .crash fi ms r n => match c.crashAll fi r ms false with
+    | .error err => .error err
+    | .ok (c1, any) => match n with
+      | some (ev, pl) => if any then .ok (c1.enq { time := c.time, event := ev, payload := pl }) else .ok c1
+      | none => .ok c1
+  | .restart m k init => match c.machines[m]? with
+    | some x =>
+      if !x.up && x.inc == k then .ok { c with machines := c.machines.set m { init with inc := x.inc, up := true } }
+      else .ok c
+    | none => .ok c
+
+def varsFitb : List Ty → List Val → Bool
+  | [], [] => true
+  | τ :: ts, v :: vs => v.fits τ && varsFitb ts vs
+  | _, _ => false
 
 /-- The instances of a group: its live machines, in group order. -/
 def instsOf (ms : List MState) (g : List Nat) : List Nat :=
@@ -1515,6 +1662,8 @@ inductive Act where
   delivery after a latency drawn from `lat` (a hole), on an `ordered` link no earlier than the
   queue's last delivery, which it then becomes. -/
   | prop (l : Nat) (k : Option Nat) (ordered : Bool) (lat : Dist) (m : Msg)
+  /-- An operation on an instance (crash or restart). -/
+  | inst (o : IOp)
 
 /-- The draw site of the latency of link `l` (a site no transition has, so that the run's book can
 name its stream, format 2's `latency:{link}`). -/
@@ -1777,6 +1926,9 @@ def fill (c : Cfg) : List Act → List Nat → Except Err Cfg
   | .prop l k ord _ m :: as, ds =>
     if timeLimit ≤ c.propTime l k ord (ds.headD 0) then .error .timeBound
     else fill (c.propagate l k ord (c.propTime l k ord (ds.headD 0)) m) as ds.tail
+  | .inst o :: as, ds => match c.instOp o with
+    | .error err => .error err
+    | .ok c' => fill c' as ds
 
 /-- `c` with the world entry `e` taken: the time advanced to the entry's and the entry removed (a
 world entry is not an attempt of an event). -/
@@ -1796,13 +1948,19 @@ in fault order (format 2's `stepHead` for a `fault-edge`, Format2.lean:2198-2201
 def edgeActive (n fi : Nat) (on : Bool) (active : List Nat) : List Nat :=
   (List.range n).filter fun i => (i == fi && on) || (i != fi && active.contains i)
 
+/-- Machine state `x` fits machine `m` of the signature: one of its control states, one value of
+the declared sort per variable. -/
+def Sys.fitsAt (sys : Sys) (m : Nat) (x : MState) : Bool :=
+  (finList sys.sig.machines).any fun j =>
+    j.val == m && decide (x.ctrl < (sys.sig.states j).length) && varsFitb (sys.sig.vars j) x.vars
+
 /-- The world's own step for its entry `e`, from `c0` (`e` taken): format 2's `stepHead` for a
 `service-done` or `wait-timeout` entry (Format2.lean:2253-2280). A service that ends releases its
 units and answers with the request's `then` event; a request that times out leaves the waiting list
 and is answered with its `refused` event, if any. Then the resource is settled. The edge of a
 resource fault's window (`fault-edge`, Format2.lean:2197-2221) starts or ends the fault's action and
 settles its resource (whose capacity in effect `settleOne` takes from the acting faults). -/
-def worldStep (sys : Sys) (c0 : Cfg) (e : Entry) : World × List Act :=
+def worldStepR (sys : Sys) (c0 : Cfg) (e : Entry) : World × List Act :=
   match e.kind with
   | .serviceDone ri r waited served =>
     match sys.resources[ri]?, c0.world.res[ri]? with
@@ -1855,6 +2013,34 @@ def worldStep (sys : Sys) (c0 : Cfg) (e : Entry) : World × List Act :=
         | [] => (c0.world.setLq li k { q with inTransfer := none }, pre)
   | _ => (c0.world, [])
 
+/-- The instance operations of a world entry: a crash edge or a restart (EX-3): the edge of a crash stops its machines
+(an edge addressed to a machine does nothing); a restart brings its target back. -/
+def Sys.instActs (sys : Sys) (e : Entry) : List Act :=
+  match e.kind with
+  | .faultEdge fi on =>
+    match sys.faults[fi]? with
+    | none => []
+    | some f =>
+      if sys.edgeOk f then []
+      else if f.kind == .crash && on && e.target.isNone then
+        [.inst (.crash fi (f.targets.map (·.1)) f.restart (f.notify.map fun ev => (ev, f.payload)))]
+      else []
+  | .restart fi k =>
+    match sys.faults[fi]?, e.target with
+    | some f, some m =>
+      if f.kind == .crash then
+        match f.inits.lookup m with
+        | some x => if sys.fitsAt m x then [.inst (.restart m k x)] else []
+        | none => []
+      else []
+    | _, _ => []
+  | _ => []
+
+/-- The world's step for entry `e`: its resources and links (`worldStepR`), then its operations on
+instances. -/
+def worldStep (sys : Sys) (c0 : Cfg) (e : Entry) : World × List Act :=
+  ((worldStepR sys c0 e).1, (worldStepR sys c0 e).2 ++ sys.instActs e)
+
 /-- Settles after a committed delivery (`c1` is the commit) with world draws `ds`: `none` when the
 draws do not fit the holes. -/
 def settleFill (sys : Sys) (c1 : Cfg) (outs : List Entry) (ds : List Nat) : Option (Except Err Cfg) :=
@@ -1878,10 +2064,10 @@ theorem settle_nil_res {sys : Sys} (h : sys.resources = []) (now : Nat) (ops : L
     (touched : List Nat) (w : World) : settle sys now ops touched w = (w, []) := by
   unfold settle; rw [h]; rfl
 
-/-- A system without resources or links has no world steps. -/
-theorem worldStep_nil_res {sys : Sys} (h : sys.resources = []) (hl : sys.links = []) (c0 : Cfg) (e : Entry) :
-    worldStep sys c0 e = (c0.world, []) := by
-  unfold worldStep
+/-- A system without resources or links has no world steps of its own. -/
+theorem worldStepR_nil_res {sys : Sys} (h : sys.resources = []) (hl : sys.links = []) (c0 : Cfg) (e : Entry) :
+    worldStepR sys c0 e = (c0.world, []) := by
+  unfold worldStepR
   split
   · split <;> simp_all
   · split <;> simp_all
@@ -1890,6 +2076,11 @@ theorem worldStep_nil_res {sys : Sys} (h : sys.resources = []) (hl : sys.links =
     · simp [edgeOk_nil_res h]
   · simp [hl]
   · rfl
+
+/-- A system without resources or links has no world steps but its instance operations. -/
+theorem worldStep_nil_res {sys : Sys} (h : sys.resources = []) (hl : sys.links = []) (c0 : Cfg) (e : Entry) :
+    worldStep sys c0 e = (c0.world, sys.instActs e) := by
+  simp only [worldStep, worldStepR_nil_res h hl, List.nil_append]
 
 /-- Without links, the emits and sends of a step are its emits, inserted in order. -/
 theorem outActs_nil_links (now : Nat) (ms : List MState) :
@@ -1960,25 +2151,35 @@ theorem nores_settle_err {sys : Sys} (hres : sys.resources = []) (hl : sys.links
   rw [fill_puts] at hfill
   cases hfill
 
-/-- Without resources or links, a world entry is taken with no effect. -/
+theorem holesOf_instActs (sys : Sys) (e : Entry) : holesOf (sys.instActs e) = [] := by
+  unfold Sys.instActs
+  repeat' split
+  all_goals rfl
+
+/-- Without resources or links, a world entry takes its instance operations, with no draws. -/
 theorem nores_world {sys : Sys} (hres : sys.resources = []) (hl : sys.links = []) {c0 c2 : Cfg} {e : Entry}
     {w : World} {acts : List Act} {wds : List Nat} (hs : worldStep sys c0 e = (w, acts))
     (hfit : DrawsFit wds (holesOf acts)) (hfill : fill { c0 with world := w } acts wds = .ok c2) :
-    wds = [] ∧ c2 = c0 := by
+    wds = [] ∧ fill c0 (sys.instActs e) [] = .ok c2 := by
   rw [worldStep_nil_res hres hl] at hs
   simp only [Prod.mk.injEq] at hs
   obtain ⟨rfl, rfl⟩ := hs
-  refine ⟨List.length_eq_zero_iff.mp hfit.1, ?_⟩
-  simp only [fill, Except.ok.injEq] at hfill
-  subst hfill; rfl
+  rw [holesOf_instActs] at hfit
+  have hw : wds = [] := List.length_eq_zero_iff.mp hfit.1
+  subst hw
+  exact ⟨rfl, hfill⟩
 
 theorem nores_world_err {sys : Sys} (hres : sys.resources = []) (hl : sys.links = []) {c0 : Cfg} {e : Entry}
     {w : World} {acts : List Act} {wds : List Nat} {err : Err} (hs : worldStep sys c0 e = (w, acts))
-    (hfill : fill { c0 with world := w } acts wds = .error err) : False := by
+    (hfit : DrawsFit wds (holesOf acts)) (hfill : fill { c0 with world := w } acts wds = .error err) :
+    wds = [] ∧ fill c0 (sys.instActs e) [] = .error err := by
   rw [worldStep_nil_res hres hl] at hs
   simp only [Prod.mk.injEq] at hs
   obtain ⟨rfl, rfl⟩ := hs
-  simp [fill] at hfill
+  rw [holesOf_instActs] at hfit
+  have hw : wds = [] := List.length_eq_zero_iff.mp hfit.1
+  subst hw
+  exact ⟨rfl, hfill⟩
 
 theorem drawsFit_nil {wds : List Nat} (h : wds = []) : DrawsFit wds (holesOf []) := by
   subst h; exact ⟨rfl, by simp⟩
@@ -1994,21 +2195,125 @@ theorem World.SameRes.trans {w w1 w2 : World} (h1 : w.SameRes w1) (h2 : w1.SameR
 theorem World.setLq_sameRes (w : World) (l : Nat) (k : Option Nat) (q : LQ) : w.SameRes (w.setLq l k q) := by
   unfold World.setLq; split <;> exact ⟨rfl, rfl, rfl⟩
 
-/-- Filling keeps the machines, the time, the attempt counts and the world up to its link queues
-(the last delivery of an ordered link): it inserts and removes pending entries. -/
-theorem fill_frame : {c c' : Cfg} → {acts : List Act} → {ds : List Nat} → fill c acts ds = .ok c' →
-    c'.machines = c.machines ∧ c'.time = c.time ∧ c'.attempts = c.attempts ∧ c'.attCap = c.attCap ∧
-      c.world.SameRes c'.world
+/-- An operation on an instance keeps everything but the machines (their number kept) and the
+pending list. -/
+def Cfg.SameCore (c c' : Cfg) : Prop :=
+  c'.time = c.time ∧ c'.attempts = c.attempts ∧ c'.attCap = c.attCap ∧ c'.world = c.world ∧
+    c'.counters = c.counters ∧ c'.machines.length = c.machines.length
+
+theorem Cfg.SameCore.refl (c : Cfg) : c.SameCore c := ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
+
+theorem Cfg.SameCore.trans {a b c : Cfg} (h1 : a.SameCore b) (h2 : b.SameCore c) : a.SameCore c :=
+  ⟨h2.1.trans h1.1, h2.2.1.trans h1.2.1, h2.2.2.1.trans h1.2.2.1, h2.2.2.2.1.trans h1.2.2.2.1,
+   h2.2.2.2.2.1.trans h1.2.2.2.2.1, h2.2.2.2.2.2.trans h1.2.2.2.2.2⟩
+
+theorem crashOne_core {c c' : Cfg} {fi m : Nat} {r : Option Nat} {b : Bool}
+    (h : c.crashOne fi m r = .ok (c', b)) : c.SameCore c' := by
+  unfold Cfg.crashOne at h
+  split at h
+  · split at h
+    · split at h
+      · cases h; exact ⟨rfl, rfl, rfl, rfl, rfl, by simp⟩
+      · split at h
+        · cases h
+        · cases h; exact ⟨rfl, rfl, rfl, rfl, rfl, by simp [Cfg.enq]⟩
+    · cases h; exact Cfg.SameCore.refl _
+  · cases h; exact Cfg.SameCore.refl _
+
+theorem crashOne_err {c : Cfg} {fi m : Nat} {r : Option Nat} {err : Err}
+    (h : c.crashOne fi m r = .error err) : err = .timeBound := by
+  unfold Cfg.crashOne at h
+  split at h
+  · split at h
+    · split at h
+      · cases h
+      · split at h
+        · cases h; rfl
+        · cases h
+    · cases h
+  · cases h
+
+theorem crashAll_core {fi : Nat} {r : Option Nat} : (ms : List Nat) → {c c' : Cfg} → {any b : Bool} →
+    c.crashAll fi r ms any = .ok (c', b) → c.SameCore c'
+  | [], c, c', any, b, h => by
+    simp only [Cfg.crashAll, Except.ok.injEq, Prod.mk.injEq] at h
+    obtain ⟨rfl, -⟩ := h
+    exact Cfg.SameCore.refl _
+  | m :: ms, c, c', any, b, h => by
+    simp only [Cfg.crashAll] at h
+    split at h
+    · cases h
+    · rename_i c1 b1 h1
+      exact (crashOne_core h1).trans (crashAll_core ms h)
+
+theorem crashAll_err {fi : Nat} {r : Option Nat} : (ms : List Nat) → {c : Cfg} → {any : Bool} → {err : Err} →
+    c.crashAll fi r ms any = .error err → err = .timeBound
+  | [], c, any, err, h => by simp [Cfg.crashAll] at h
+  | m :: ms, c, any, err, h => by
+    simp only [Cfg.crashAll] at h
+    split at h
+    · rename_i e1 h1; cases h; exact crashOne_err h1
+    · exact crashAll_err ms h
+
+theorem instOp_core {c c' : Cfg} {o : IOp} (h : c.instOp o = .ok c') : c.SameCore c' := by
+  unfold Cfg.instOp at h
+  split at h
+  · split at h
+    · cases h
+    · rename_i c1 any h1
+      have hc := crashAll_core _ h1
+      split at h
+      · split at h
+        · cases h; exact hc.trans ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
+        · cases h; exact hc
+      · cases h; exact hc
+  · split at h
+    · split at h
+      · cases h; exact ⟨rfl, rfl, rfl, rfl, rfl, by simp⟩
+      · cases h; exact Cfg.SameCore.refl _
+    · cases h; exact Cfg.SameCore.refl _
+
+theorem instOp_err {c : Cfg} {o : IOp} {err : Err} (h : c.instOp o = .error err) : err = .timeBound := by
+  unfold Cfg.instOp at h
+  split at h
+  · split at h
+    · rename_i e1 h1; cases h; exact crashAll_err _ h1
+    · split at h
+      · split at h <;> cases h
+      · cases h
+  · split at h
+    · split at h <;> cases h
+    · cases h
+
+/-- An operation on an instance (the only act that changes a machine). -/
+def Act.isInst : Act → Bool
+  | .inst _ => true
+  | _ => false
+
+/-- Filling keeps the number of machines, the time, the attempt counts and the world up to its
+link queues. -/
+theorem fill_frameW : {c c' : Cfg} → {acts : List Act} → {ds : List Nat} → fill c acts ds = .ok c' →
+    c'.machines.length = c.machines.length ∧ c'.time = c.time ∧ c'.attempts = c.attempts ∧
+      c'.attCap = c.attCap ∧ c.world.SameRes c'.world
   | c, c', [], ds, h => by simp only [fill] at h; cases h; exact ⟨rfl, rfl, rfl, rfl, World.SameRes.refl _⟩
+  | c, c', .inst o :: as, ds, h => by
+    simp only [fill] at h
+    split at h
+    · cases h
+    · rename_i c1 h1
+      obtain ⟨a1, a2, a3, a4, a5⟩ := fill_frameW h
+      obtain ⟨b1, b2, b3, b4, -, b6⟩ := instOp_core h1
+      refine ⟨a1.trans b6, a2.trans b1, a3.trans b2, a4.trans b3, ?_⟩
+      rw [b4] at a5; exact a5
   | c, c', .put e :: as, ds, h => by
     simp only [fill] at h
-    have h' := fill_frame h
+    have h' := fill_frameW h
     exact h'
   | c, c', .prop l k ord _ m :: as, ds, h => by
     simp only [fill] at h
     split at h
     · cases h
-    · obtain ⟨h1, h2, h3, h4, h5⟩ := fill_frame h
+    · obtain ⟨h1, h2, h3, h4, h5⟩ := fill_frameW h
       refine ⟨h1, h2, h3, h4, World.SameRes.trans ?_ h5⟩
       unfold Cfg.propagate
       split
@@ -2016,7 +2321,7 @@ theorem fill_frame : {c c' : Cfg} → {acts : List Act} → {ds : List Nat} → 
       · exact World.SameRes.refl _
   | c, c', .ins _ _ _ e :: as, ds, h => by
     simp only [fill] at h
-    have h' := fill_frame h
+    have h' := fill_frameW h
     exact h'
   | c, c', .hole ri r dm waited num den :: as, ds, h => by
     simp only [fill] at h
@@ -2024,16 +2329,164 @@ theorem fill_frame : {c c' : Cfg} → {acts : List Act} → {ds : List Nat} → 
     · cases h
     · split at h
       · cases h
-      · have h' := fill_frame h
+      · have h' := fill_frameW h
         exact h'
   | c, c', .rm ri rid :: as, ds, h => by
     simp only [fill] at h
-    have h' := fill_frame h
+    have h' := fill_frameW h
     exact h'
   | c, c', .note _ :: as, ds, h => by
     simp only [fill] at h
-    exact fill_frame h
+    have h' := fill_frameW h
+    exact h'
   | c, c', .fail _ :: as, ds, h => by simp only [fill] at h; cases h
+
+/-- The machines an act changes: those an operation on an instance names. -/
+def Act.touches (j : Nat) : Act → Bool
+  | .inst (.crash _ ms _ _) => ms.contains j
+  | .inst (.restart m _ _) => m == j
+  | _ => false
+
+theorem crashOne_untouched {c c' : Cfg} {fi m : Nat} {r : Option Nat} {b : Bool}
+    (h : c.crashOne fi m r = .ok (c', b)) (j : Nat) (hj : j ≠ m) : c'.machines[j]? = c.machines[j]? := by
+  unfold Cfg.crashOne at h
+  split at h
+  · split at h
+    · split at h
+      · cases h; exact List.getElem?_set_ne (Ne.symm hj)
+      · split at h
+        · cases h
+        · cases h; exact List.getElem?_set_ne (Ne.symm hj)
+    · cases h; rfl
+  · cases h; rfl
+
+theorem crashAll_untouched {fi : Nat} {r : Option Nat} : (ms : List Nat) → {c c' : Cfg} → {any b : Bool} →
+    c.crashAll fi r ms any = .ok (c', b) → ∀ j, ms.contains j = false → c'.machines[j]? = c.machines[j]?
+  | [], c, c', any, b, h, j, _ => by
+    simp only [Cfg.crashAll, Except.ok.injEq, Prod.mk.injEq] at h
+    obtain ⟨rfl, -⟩ := h
+    rfl
+  | m :: ms, c, c', any, b, h, j, hj => by
+    simp only [Cfg.crashAll] at h
+    simp only [List.contains_cons, Bool.or_eq_false_iff, beq_eq_false_iff_ne] at hj
+    split at h
+    · cases h
+    · rename_i c1 b1 h1
+      rw [crashAll_untouched ms h j hj.2, crashOne_untouched h1 j hj.1]
+
+theorem instOp_untouched {c c' : Cfg} {o : IOp} (h : c.instOp o = .ok c') (j : Nat)
+    (hj : (Act.inst o).touches j = false) : c'.machines[j]? = c.machines[j]? := by
+  cases o with
+  | crash fi ms r n =>
+    simp only [Act.touches] at hj
+    simp only [Cfg.instOp] at h
+    split at h
+    · cases h
+    · rename_i c1 any h1
+      have hu := crashAll_untouched ms h1 j hj
+      split at h
+      · split at h
+        · cases h; exact hu
+        · cases h; exact hu
+      · cases h; exact hu
+  | restart m k x =>
+    simp only [Act.touches, beq_eq_false_iff_ne] at hj
+    simp only [Cfg.instOp] at h
+    split at h
+    · split at h
+      · cases h; exact List.getElem?_set_ne hj
+      · cases h; rfl
+    · cases h; rfl
+
+theorem fill_untouched : {c c' : Cfg} → {acts : List Act} → {ds : List Nat} → fill c acts ds = .ok c' →
+    ∀ j, (∀ a ∈ acts, a.touches j = false) → c'.machines[j]? = c.machines[j]?
+  | c, c', [], ds, h, j, _ => by simp only [fill] at h; cases h; rfl
+  | c, c', .inst o :: as, ds, h, j, hj => by
+    simp only [fill] at h
+    split at h
+    · cases h
+    · rename_i c1 h1
+      rw [fill_untouched h j (fun a h' => hj a (List.mem_cons_of_mem _ h')),
+        instOp_untouched h1 j (hj _ List.mem_cons_self)]
+  | c, c', .put e :: as, ds, h, j, hj => by
+    simp only [fill] at h
+    have := fill_untouched h j (fun a h' => hj a (List.mem_cons_of_mem _ h'))
+    exact this
+  | c, c', .prop l k ord _ m :: as, ds, h, j, hj => by
+    simp only [fill] at h
+    split at h
+    · cases h
+    · have := fill_untouched h j (fun a h' => hj a (List.mem_cons_of_mem _ h'))
+      rw [this]; unfold Cfg.propagate; split <;> rfl
+  | c, c', .ins _ _ _ e :: as, ds, h, j, hj => by
+    simp only [fill] at h
+    have := fill_untouched h j (fun a h' => hj a (List.mem_cons_of_mem _ h'))
+    exact this
+  | c, c', .hole ri r dm waited num den :: as, ds, h, j, hj => by
+    simp only [fill] at h
+    split at h
+    · cases h
+    · split at h
+      · cases h
+      · have := fill_untouched h j (fun a h' => hj a (List.mem_cons_of_mem _ h'))
+        exact this
+  | c, c', .rm ri rid :: as, ds, h, j, hj => by
+    simp only [fill] at h
+    have := fill_untouched h j (fun a h' => hj a (List.mem_cons_of_mem _ h'))
+    exact this
+  | c, c', .note _ :: as, ds, h, j, hj => by
+    simp only [fill] at h
+    have := fill_untouched h j (fun a h' => hj a (List.mem_cons_of_mem _ h'))
+    exact this
+  | c, c', .fail _ :: as, ds, h, j, hj => by simp only [fill] at h; cases h
+
+theorem touches_of_noInst {a : Act} (h : a.isInst = false) (j : Nat) : a.touches j = false := by
+  cases a <;> simp_all [Act.isInst, Act.touches]
+
+/-- Filling without operations on instances keeps the machines, the time, the attempt counts and
+the world up to its link queues (the last delivery of an ordered link): it inserts and removes
+pending entries. -/
+theorem fill_frame : {c c' : Cfg} → {acts : List Act} → {ds : List Nat} → (∀ a ∈ acts, a.isInst = false) →
+    fill c acts ds = .ok c' →
+    c'.machines = c.machines ∧ c'.time = c.time ∧ c'.attempts = c.attempts ∧ c'.attCap = c.attCap ∧
+      c.world.SameRes c'.world
+  | c, c', [], ds, _, h => by simp only [fill] at h; cases h; exact ⟨rfl, rfl, rfl, rfl, World.SameRes.refl _⟩
+  | c, c', .inst o :: as, ds, hn, h => by simp [Act.isInst] at hn
+  | c, c', .put e :: as, ds, hn, h => by
+    simp only [fill] at h
+    have h' := fill_frame (fun a h' => hn a (List.mem_cons_of_mem _ h')) h
+    exact h'
+  | c, c', .prop l k ord _ m :: as, ds, hn, h => by
+    simp only [fill] at h
+    split at h
+    · cases h
+    · obtain ⟨h1, h2, h3, h4, h5⟩ := fill_frame (fun a h' => hn a (List.mem_cons_of_mem _ h')) h
+      refine ⟨h1, h2, h3, h4, World.SameRes.trans ?_ h5⟩
+      unfold Cfg.propagate
+      split
+      · exact World.setLq_sameRes _ _ _ _
+      · exact World.SameRes.refl _
+  | c, c', .ins _ _ _ e :: as, ds, hn, h => by
+    simp only [fill] at h
+    have h' := fill_frame (fun a h' => hn a (List.mem_cons_of_mem _ h')) h
+    exact h'
+  | c, c', .hole ri r dm waited num den :: as, ds, hn, h => by
+    simp only [fill] at h
+    split at h
+    · cases h
+    · split at h
+      · cases h
+      · have h' := fill_frame (fun a h' => hn a (List.mem_cons_of_mem _ h')) h
+        exact h'
+  | c, c', .rm ri rid :: as, ds, hn, h => by
+    simp only [fill] at h
+    have h' := fill_frame (fun a h' => hn a (List.mem_cons_of_mem _ h')) h
+    exact h'
+  | c, c', .note _ :: as, ds, hn, h => by
+    simp only [fill] at h
+    have h' := fill_frame (fun a h' => hn a (List.mem_cons_of_mem _ h')) h
+    exact h'
+  | c, c', .fail _ :: as, ds, _, h => by simp only [fill] at h; cases h
 
 /-- A copy of entry `e`, `by_` later, marked as done by fault `i`; `timeBound` at or beyond
 `2^53`. -/
@@ -2188,6 +2641,10 @@ def routeHoles (sys : Sys) (c : Cfg) (e : Entry) : List ((Nat × Nat × Nat) × 
 /-- The number of draws deciding the routes of `e` from `c` takes. -/
 def Sys.nR (sys : Sys) (c : Cfg) (e : Entry) : Nat := (routeHoles sys c e).length
 
+/-- `c` with the entry `e` at index `k` taken, and the parts of it that pauses defer queued. -/
+def Cfg.popP (c : Cfg) (act : List (Nat × Fault)) (n k : Nat) (e : Entry) : Cfg :=
+  (c.pop k e).putAll (pauseCopies act c.machines n e)
+
 /-- The delivery of an event entry `e` taken from index `k` of `c`, under the active faults `act`,
 with phase 2 given by `p2` and world draws `wds`. The attempt count of its event is advanced; an
 active `drop`/`lose` fault acting on the attempt drops it; otherwise the first active
@@ -2206,12 +2663,12 @@ def deliverEvent (sys : Sys)
       if wds = [] then some (match later e i f.by_ with
         | .error err => .error err
         | .ok cp => .ok ((c.pop k e).enq cp)) else none
-    | none => match winners sys act (c.pop k e) e with
+    | none => match winners sys act (c.popP act sys.sig.machines k e) e with
       | .error err => if wds = [] then some (.error err) else none
-      | .ok ws => match p2 (c.pop k e) e ws c.machines with
+      | .ok ws => match p2 (c.popP act sys.sig.machines k e) e ws c.machines with
         | .error err => if wds = [] then some (.error err) else none
         | .ok (ms, bs) =>
-          (settleFill sys ((c.pop k e).commit sys.sig.machines ms bs) (inMachineOrder sys.sig.machines bs) wds).map
+          (settleFill sys ((c.popP act sys.sig.machines k e).commit sys.sig.machines ms bs) (inMachineOrder sys.sig.machines bs) wds).map
             (duplicate act e att)
 
 /-- The delivery of the pending entry at index `k` under fault mask `mask`, with phase 2 given by
@@ -2270,6 +2727,7 @@ def Sys.edgeStep (sys : Sys) (q : List Entry) (p : Nat × Fault) : List Entry :=
     | some (a, some u) => insertByTime (insertByTime q (edgeEntry p.1 a true)) (edgeEntry p.1 u false)
     | some (a, none) => insertByTime q (edgeEntry p.1 a true)
     | none => q
+  else if p.2.kind == .crash then insertByTime q (edgeEntry p.1 p.2.at_ true)
   else q
 
 /-- An untimed resource fault on a resource of the system acts from the start; a `set-capacity`
@@ -2354,6 +2812,11 @@ def Cfg.popE (c : Cfg) (e : Entry) : Cfg :=
   { c with time := e.time, pending := c.pending.erase e,
            attempts := c.bumpAttempts e.event }
 
+/-- `c` with the entry `e` taken for delivery, and the parts of its routed form `e1` that pauses
+defer queued. -/
+def Cfg.popEP (c : Cfg) (act : List (Nat × Fault)) (n : Nat) (e e1 : Entry) : Cfg :=
+  (c.popE e).putAll (pauseCopies act c.machines n e1)
+
 /-- The first active `duplicate` fault that acts on attempt `att` of `e` and has not acted on it
 yet, if any. -/
 def dupFault (act : List (Nat × Fault)) (e : Entry) (att : Nat) : Option (Nat × Fault) :=
@@ -2433,12 +2896,12 @@ inductive Step (sys : Sys) (mask : List Bool) (c : Cfg) : Label → State → Pr
       routeOf sys c l.entry (l.wdraws.take (sys.nR c l.entry)) = some (.ok (c1, e1, [])) →
       ¬ dropHit (sys.active mask) e1 (c1.attemptsOf e1.event + 1) →
       delayFault (sys.active mask) e1 (c1.attemptsOf e1.event + 1) = none →
-      winners (sys.resolve l.draws) (sys.active mask) (c1.popE l.entry) e1 = .ok ws →
-      phase2 (sys.resolve l.draws) (c1.popE l.entry) e1 ws c1.machines = .ok (ms, bs) →
-      settleOut sys ((c1.popE l.entry).commit sys.sig.machines ms bs).time ((c1.popE l.entry).commit sys.sig.machines ms bs).machines (inMachineOrder sys.sig.machines bs)
-        ((c1.popE l.entry).commit sys.sig.machines ms bs).world = (w, acts) →
+      winners (sys.resolve l.draws) (sys.active mask) (c1.popEP (sys.active mask) sys.sig.machines l.entry e1) e1 = .ok ws →
+      phase2 (sys.resolve l.draws) (c1.popEP (sys.active mask) sys.sig.machines l.entry e1) e1 ws c1.machines = .ok (ms, bs) →
+      settleOut sys ((c1.popEP (sys.active mask) sys.sig.machines l.entry e1).commit sys.sig.machines ms bs).time ((c1.popEP (sys.active mask) sys.sig.machines l.entry e1).commit sys.sig.machines ms bs).machines (inMachineOrder sys.sig.machines bs)
+        ((c1.popEP (sys.active mask) sys.sig.machines l.entry e1).commit sys.sig.machines ms bs).world = (w, acts) →
       DrawsFit (l.wdraws.drop (sys.nR c l.entry)) (holesOf acts) →
-      fill { (c1.popE l.entry).commit sys.sig.machines ms bs with world := w } acts (l.wdraws.drop (sys.nR c l.entry)) = .ok c2 →
+      fill { (c1.popEP (sys.active mask) sys.sig.machines l.entry e1).commit sys.sig.machines ms bs with world := w } acts (l.wdraws.drop (sys.nR c l.entry)) = .ok c2 →
       Dup (sys.active mask) e1 (c1.attemptsOf e1.event + 1) c2 c'' →
       Step sys mask c l (.run mask c'')
   | deliverErr {l : Label} {c1 : Cfg} {e1 : Entry} : DrawsOk sys l.draws →
@@ -2446,7 +2909,7 @@ inductive Step (sys : Sys) (mask : List Bool) (c : Cfg) : Label → State → Pr
       routeOf sys c l.entry (l.wdraws.take (sys.nR c l.entry)) = some (.ok (c1, e1, [])) →
       ¬ dropHit (sys.active mask) e1 (c1.attemptsOf e1.event + 1) →
       delayFault (sys.active mask) e1 (c1.attemptsOf e1.event + 1) = none →
-      Fails (sys.resolve l.draws) (sys.active mask) (c1.popE l.entry) e1
+      Fails (sys.resolve l.draws) (sys.active mask) (c1.popEP (sys.active mask) sys.sig.machines l.entry e1) e1
         (c1.attemptsOf e1.event + 1) (l.wdraws.drop (sys.nR c l.entry)) →
       Step sys mask c l (.err mask c)
   | routeErr {l : Label} {err : Err} : DrawsOk sys l.draws → Ready sys c l.entry → l.entry.kind = .event →
@@ -2927,6 +3390,10 @@ theorem Frame.pop_eq_popE {c c1 : Cfg} {e e1 : Entry} {k : Nat} (hf : c.Frame c1
   rw [he]
   simp only [Cfg.pop, Cfg.popE, hf.pending, h2, Cfg.bumpAttempts, Cfg.attemptsOf]
 
+theorem popP_eq_popEP {c1 : Cfg} {e e1 : Entry} {k : Nat} (h : c1.pop k e1 = c1.popE e)
+    (act : List (Nat × Fault)) (n : Nat) : c1.popP act n k e1 = c1.popEP act n e e1 := by
+  unfold Cfg.popP Cfg.popEP; rw [h]
+
 /-- A ready entry is at some index. -/
 theorem Ready.idx {sys : Sys} {c : Cfg} {e : Entry} (h : Ready sys c e) :
     ∃ k, c.pending.idxOf? e = some k := by
@@ -2981,8 +3448,9 @@ theorem deliver_eq_step {sys : Sys} {mask : List Bool} {c : Cfg} {l : Label} {t 
               subst hr0
               obtain ⟨hfr, he1⟩ := routeOf_frame hro
               have hpop := Frame.pop_eq_popE hfr he1 hk
+              have hpopP := popP_eq_popEP hpop
               unfold deliverEvent at h
-              simp only [hpop, resolve_active] at h
+              simp only [hpopP, hpop, resolve_active, resolve_sig] at h
               split at h
               · rename_i hdr
                 split at h
@@ -3081,19 +3549,23 @@ theorem deliver_eq_step {sys : Sys} {mask : List Bool} {c : Cfg} {l : Label} {t 
     cases h with
     | drop _ _ hkind hro hw0 hdr =>
       have hpop := Frame.pop_eq_popE (routeOf_frame hro).1 (routeOf_frame hro).2 hk
-      rw [hkind]; simp only [routeOf_resolve, nR_resolve, hro, if_true]; unfold deliverEvent; simp only [hpop, resolve_active]
+      have hpopP := popP_eq_popEP hpop
+      rw [hkind]; simp only [routeOf_resolve, nR_resolve, hro, if_true]; unfold deliverEvent; simp only [hpopP, hpop, resolve_active, resolve_sig]
       unfold dropHit at hdr; rw [if_pos hdr, if_pos hw0]; rfl
     | delay _ _ hkind hro hw0 hdr hf hl =>
       have hpop := Frame.pop_eq_popE (routeOf_frame hro).1 (routeOf_frame hro).2 hk
-      rw [hkind]; simp only [routeOf_resolve, nR_resolve, hro, if_true]; unfold deliverEvent; simp only [hpop, resolve_active]
+      have hpopP := popP_eq_popEP hpop
+      rw [hkind]; simp only [routeOf_resolve, nR_resolve, hro, if_true]; unfold deliverEvent; simp only [hpopP, hpop, resolve_active, resolve_sig]
       unfold dropHit at hdr; rw [if_neg hdr]; unfold delayFault at hf; rw [hf]; simp only [hw0, hl]; rfl
     | delayTimeErr _ _ hkind hro hw0 hdr hf hl =>
       have hpop := Frame.pop_eq_popE (routeOf_frame hro).1 (routeOf_frame hro).2 hk
-      rw [hkind]; simp only [routeOf_resolve, nR_resolve, hro, if_true]; unfold deliverEvent; simp only [hpop, resolve_active]
+      have hpopP := popP_eq_popEP hpop
+      rw [hkind]; simp only [routeOf_resolve, nR_resolve, hro, if_true]; unfold deliverEvent; simp only [hpopP, hpop, resolve_active, resolve_sig]
       unfold dropHit at hdr; rw [if_neg hdr]; unfold delayFault at hf; rw [hf]; simp only [hw0, hl]; rfl
     | deliverOk _ _ hkind hro hdr hnone hw hp hs hfit hfill hdup =>
       have hpop := Frame.pop_eq_popE (routeOf_frame hro).1 (routeOf_frame hro).2 hk
-      rw [hkind]; simp only [routeOf_resolve, nR_resolve, hro, if_true]; unfold deliverEvent; simp only [hpop, resolve_active]
+      have hpopP := popP_eq_popEP hpop
+      rw [hkind]; simp only [routeOf_resolve, nR_resolve, hro, if_true]; unfold deliverEvent; simp only [hpopP, hpop, resolve_active, resolve_sig]
       unfold dropHit at hdr; rw [if_neg hdr]; unfold delayFault at hnone; rw [hnone]; simp only [hw, hp]
       unfold settleFill
       simp only [settle_resolve, settleOut_resolve, resolve_sig, hs]
@@ -3104,9 +3576,10 @@ theorem deliver_eq_step {sys : Sys} {mask : List Bool} {c : Cfg} {l : Label} {t 
       | some h0 hl => unfold dupFault at h0; simp only [duplicate, h0, hl]; rfl
     | deliverErr _ _ hkind hro hdr hnone hfail =>
       have hpop := Frame.pop_eq_popE (routeOf_frame hro).1 (routeOf_frame hro).2 hk
-      rw [hkind]; simp only [routeOf_resolve, nR_resolve, hro, if_true]; unfold deliverEvent; simp only [hpop, resolve_active]
+      have hpopP := popP_eq_popEP hpop
+      rw [hkind]; simp only [routeOf_resolve, nR_resolve, hro, if_true]; unfold deliverEvent; simp only [hpopP, hpop, resolve_active, resolve_sig]
       unfold dropHit at hdr; rw [if_neg hdr]; unfold delayFault at hnone; rw [hnone]
-      have hm : ∀ x : Cfg, (x.popE l.entry).machines = x.machines := fun _ => rfl
+      have hm : ∀ (x : Cfg) (a : List (Nat × Fault)) (n : Nat) (e' : Entry), (x.popEP a n l.entry e').machines = x.machines := fun _ _ _ _ => rfl
       cases hfail with
       | winners hw0 hw => simp only [hw, hw0]; rfl
       | phase2 hw0 hw hp =>
@@ -3622,7 +4095,7 @@ theorem deliver_perm (sys : Sys) (σ : Cfg → Entry → List (Winner sys) → L
               | some p => rfl
               | none =>
                 simp only []
-                cases hw : winners sys (sys.active mask) (c1.pop k e1) e1 with
+                cases hw : winners sys (sys.active mask) (c1.popP (sys.active mask) sys.sig.machines k e1) e1 with
                 | error err => rfl
                 | ok ws => exact afterP2_perm (hσ _ _ ws).symm (winners_nodup hw) _ _ _ mask c
       · rfl
@@ -3690,34 +4163,6 @@ theorem phase2_get {sys : Sys} {c : Cfg} {e : Entry} {j : Nat} :
           rw [phase2_get ws _ hrec (fun x hx => hj x (List.mem_cons_of_mem _ hx))]
           exact List.getElem?_set_ne (fun h => hj w List.mem_cons_self h)
 
-/-- **A targeted entry (reply, timer) is delivered only to its target instance**: no other
-machine changes in a step that delivers an entry with target `i`. -/
-theorem target_only {sys : Sys} {m : List Bool} {c c' : Cfg} {l : Label} {i : Nat}
-    (h : Step sys m c l (.run m c')) (ht : l.entry.target = some i) :
-    ∀ j, j ≠ i → c'.machines[j]? = c.machines[j]? := by
-  intro j hj
-  have hr0 := routeOf_target (sys := sys) (c := c) (e := l.entry) (ds := l.wdraws.take (sys.nR c l.entry))
-    (by simp [ht])
-  cases h with
-  | drop _ _ _ hro =>
-    rw [hr0] at hro; simp only [Option.some.injEq, Except.ok.injEq, Prod.mk.injEq] at hro
-    obtain ⟨rfl, -, -⟩ := hro; rfl
-  | delay _ _ _ hro =>
-    rw [hr0] at hro; simp only [Option.some.injEq, Except.ok.injEq, Prod.mk.injEq] at hro
-    obtain ⟨rfl, -, -⟩ := hro; rfl
-  | deliverOk _ _ _ hro _ _ hw hp _ _ hfill hdup =>
-    rw [hr0] at hro; simp only [Option.some.injEq, Except.ok.injEq, Prod.mk.injEq] at hro
-    obtain ⟨rfl, rfl, -⟩ := hro
-    have hms := phase2_get _ _ hp (fun w hw' => by
-      rw [winners_target hw ht w hw']; exact fun h => hj h.symm)
-    have hc : ∀ cc : Cfg, ∀ cc', (Dup (sys.active m) l.entry (c.attemptsOf l.entry.event + 1) cc cc') →
-        cc'.machines = cc.machines := by
-      intro cc cc' hd
-      cases hd <;> rfl
-    rw [hc _ _ hdup, (fill_frame hfill).1]
-    exact hms
-  | worldOk _ _ _ _ _ hfill => rw [(fill_frame hfill).1]; rfl
-
 /-! ### The pending list is a multiset: bisimulation up to permutation -/
 
 /-- Configurations equal up to a permutation of the pending list. -/
@@ -3755,6 +4200,17 @@ theorem Cfg.popE_approx {c c' : Cfg} (h : c.Approx c') (e : Entry) : (c.popE e).
   obtain ⟨h1, h2, h3, h4⟩ := h
   exact ⟨rfl, h2, ⟨show c.bumpAttempts e.event = c'.bumpAttempts e.event by
     unfold Cfg.bumpAttempts Cfg.attemptsOf; rw [h3.1, h3.2.1], h3.2.1, h3.2.2.1, h3.2.2.2⟩, h4.erase e⟩
+
+theorem Cfg.putAll_approx {c c' : Cfg} (h : c.Approx c') (outs : List Entry) :
+    (c.putAll outs).Approx (c'.putAll outs) := by
+  obtain ⟨h1, h2, h3, h4⟩ := h
+  exact ⟨h1, h2, h3, foldl_insertByTime_perm _ _ _ h4⟩
+
+theorem Cfg.popEP_approx {c c' : Cfg} (h : c.Approx c') (act : List (Nat × Fault)) (n : Nat) (e e1 : Entry) :
+    (c.popEP act n e e1).Approx (c'.popEP act n e e1) := by
+  unfold Cfg.popEP
+  rw [h.2.1]
+  exact Cfg.putAll_approx (Cfg.popE_approx h e) _
 
 theorem ctxOf_congr {c1 c2 : Cfg} (e : Entry) (own : MState) (h1 : c1.machines = c2.machines)
     (h2 : c1.time = c2.time) (h3 : c1.world = c2.world) : ctxOf c1 e own = ctxOf c2 e own := by
@@ -3839,6 +4295,115 @@ theorem Cfg.popW_approx {c c' : Cfg} (h : c.Approx c') (e : Entry) : (c.popW e).
 
 /-- Filling configurations equal up to a permutation of the pending list gives such
 configurations, or the same error. -/
+theorem crashOne_approx {c c' : Cfg} (h : c.Approx c') (fi m : Nat) (r : Option Nat) :
+    (∀ c2 b, c.crashOne fi m r = .ok (c2, b) → ∃ c2', c'.crashOne fi m r = .ok (c2', b) ∧ c2.Approx c2') ∧
+    (∀ err, c.crashOne fi m r = .error err → c'.crashOne fi m r = .error err) := by
+  obtain ⟨ht, hm, hr, hp⟩ := h
+  unfold Cfg.crashOne
+  rw [hm, ht]
+  cases c'.machines[m]? with
+  | none =>
+    refine ⟨fun c2 b hc => ?_, fun err he => by cases he⟩
+    cases hc; exact ⟨_, rfl, ⟨ht, hm, hr, hp⟩⟩
+  | some x =>
+    simp only []
+    by_cases hu : (x.live && x.up) = true
+    · rw [if_pos hu, if_pos hu]
+      cases r with
+      | none =>
+        refine ⟨fun c2 b hc => ?_, fun err he => by cases he⟩
+        cases hc
+        refine ⟨_, rfl, ?_⟩
+        exact ⟨rfl, rfl, hr, hp.filter _⟩
+      | some d =>
+        simp only []
+        by_cases hl : timeLimit ≤ c'.time + d
+        · rw [if_pos hl, if_pos hl]
+          exact ⟨fun c2 b hc => (by cases hc), fun err he => he⟩
+        · rw [if_neg hl, if_neg hl]
+          refine ⟨fun c2 b hc => ?_, fun err he => by cases he⟩
+          cases hc
+          refine ⟨_, rfl, Cfg.enq_approx ?_ _⟩
+          exact ⟨rfl, rfl, hr, hp.filter _⟩
+    · rw [if_neg hu, if_neg hu]
+      refine ⟨fun c2 b hc => ?_, fun err he => by cases he⟩
+      cases hc; exact ⟨_, rfl, ⟨ht, hm, hr, hp⟩⟩
+
+theorem crashAll_approx {fi : Nat} {r : Option Nat} : (ms : List Nat) → {c c' : Cfg} → c.Approx c' → (any : Bool) →
+    (∀ c2 b, c.crashAll fi r ms any = .ok (c2, b) → ∃ c2', c'.crashAll fi r ms any = .ok (c2', b) ∧ c2.Approx c2') ∧
+    (∀ err, c.crashAll fi r ms any = .error err → c'.crashAll fi r ms any = .error err)
+  | [], c, c', h, any => by
+    refine ⟨fun c2 b hc => ?_, fun err he => ?_⟩
+    · simp only [Cfg.crashAll, Except.ok.injEq, Prod.mk.injEq] at hc
+      obtain ⟨rfl, rfl⟩ := hc
+      exact ⟨c', rfl, h⟩
+    · simp [Cfg.crashAll] at he
+  | m :: ms, c, c', h, any => by
+    obtain ⟨h1, h2⟩ := crashOne_approx h fi m r
+    simp only [Cfg.crashAll]
+    refine ⟨fun c2 b hc => ?_, fun err he => ?_⟩
+    · split at hc
+      · cases hc
+      · rename_i c3 b3 h3
+        obtain ⟨c3', h3', hA⟩ := h1 c3 b3 h3
+        rw [h3']
+        exact (crashAll_approx ms hA (any || b3)).1 c2 b hc
+    · split at he
+      · rename_i e3 h3; cases he; rw [h2 _ h3]
+      · rename_i c3 b3 h3
+        obtain ⟨c3', h3', hA⟩ := h1 c3 b3 h3
+        rw [h3']
+        exact (crashAll_approx ms hA (any || b3)).2 err he
+
+theorem instOp_approx {c c' : Cfg} (h : c.Approx c') (o : IOp) :
+    (∀ c2, c.instOp o = .ok c2 → ∃ c2', c'.instOp o = .ok c2' ∧ c2.Approx c2') ∧
+    (∀ err, c.instOp o = .error err → c'.instOp o = .error err) := by
+  cases o with
+  | crash fi ms r n =>
+    obtain ⟨h1, h2⟩ := crashAll_approx (fi := fi) (r := r) ms h false
+    have ht := h.1
+    simp only [Cfg.instOp]
+    refine ⟨fun c2 hc => ?_, fun err he => ?_⟩
+    · cases hcr : c.crashAll fi r ms false with
+      | error e3 => simp only [hcr] at hc; cases hc
+      | ok p =>
+        obtain ⟨c3, b3⟩ := p
+        simp only [hcr] at hc
+        obtain ⟨c3', h3', hA⟩ := h1 c3 b3 hcr
+        simp only [h3', ← ht]
+        cases n with
+        | none => cases hc; exact ⟨_, rfl, hA⟩
+        | some q =>
+          obtain ⟨ev, pl⟩ := q
+          cases b3 with
+          | true => cases hc; exact ⟨_, rfl, Cfg.enq_approx hA _⟩
+          | false => cases hc; exact ⟨_, rfl, hA⟩
+    · cases hcr : c.crashAll fi r ms false with
+      | error e3 => simp only [hcr] at he; cases he; simp only [h2 _ hcr]
+      | ok p =>
+        obtain ⟨c3, b3⟩ := p
+        simp only [hcr] at he
+        cases n with
+        | none => cases he
+        | some q => obtain ⟨ev, pl⟩ := q; cases b3 <;> cases he
+  | restart m k x =>
+    obtain ⟨ht, hm, hr, hp⟩ := h
+    simp only [Cfg.instOp]
+    rw [hm]
+    cases c'.machines[m]? with
+    | none =>
+      refine ⟨fun c2 hc => ?_, fun err he => by cases he⟩
+      cases hc; exact ⟨_, rfl, ⟨ht, hm, hr, hp⟩⟩
+    | some y =>
+      simp only []
+      by_cases hu : (!y.up && y.inc == k) = true
+      · simp only [hu, ↓reduceIte]
+        refine ⟨fun c2 hc => ?_, fun err he => by cases he⟩
+        cases hc; exact ⟨_, rfl, ⟨ht, rfl, hr, hp⟩⟩
+      · simp only [hu, Bool.false_eq_true, ↓reduceIte]
+        refine ⟨fun c2 hc => ?_, fun err he => by cases he⟩
+        cases hc; exact ⟨_, rfl, ⟨ht, hm, hr, hp⟩⟩
+
 theorem fill_approx : {c c' : Cfg} → c.Approx c' → (acts : List Act) → (ds : List Nat) →
     (∀ c2, fill c acts ds = .ok c2 → ∃ c2', fill c' acts ds = .ok c2' ∧ c2.Approx c2') ∧
     (∀ err, fill c acts ds = .error err → fill c' acts ds = .error err)
@@ -3846,6 +4411,22 @@ theorem fill_approx : {c c' : Cfg} → c.Approx c' → (acts : List Act) → (ds
     refine ⟨fun c2 h => ?_, fun err h => ?_⟩
     · simp only [fill, Except.ok.injEq] at h; subst h; exact ⟨c', rfl, hA⟩
     · simp [fill] at h
+  | c, c', h, .inst o :: as, ds => by
+    simp only [fill]
+    obtain ⟨h1, h2⟩ := instOp_approx h o
+    refine ⟨fun c2 hc => ?_, fun err he => ?_⟩
+    · split at hc
+      · cases hc
+      · rename_i c3 h3
+        obtain ⟨c3', h3', hA⟩ := h1 c3 h3
+        rw [h3']
+        exact (fill_approx hA as ds).1 c2 hc
+    · split at he
+      · rename_i e3 h3; cases he; rw [h2 _ h3]
+      · rename_i c3 h3
+        obtain ⟨c3', h3', hA⟩ := h1 c3 h3
+        rw [h3']
+        exact (fill_approx hA as ds).2 err he
   | c, c', h, .ins _ _ _ e :: as, ds => by
     simp only [fill]
     exact fill_approx (Cfg.enq_approx h e) as ds
@@ -3889,7 +4470,7 @@ theorem fill_approx : {c c' : Cfg} → c.Approx c' → (acts : List Act) → (ds
 
 theorem worldStep_congr {sys : Sys} {c1 c2 : Cfg} (e : Entry) (h1 : c1.time = c2.time)
     (h2 : c1.world = c2.world) : worldStep sys c1 e = worldStep sys c2 e := by
-  unfold worldStep
+  unfold worldStep worldStepR
   rw [h1, h2]
 
 /-- **The pending list is a multiset**: configurations that differ only by a permutation of the
@@ -3923,16 +4504,16 @@ theorem pending_perm_bisim {sys : Sys} {m : List Bool} {c c' : Cfg} {l : Label} 
   -- facts about configurations equal up to the permutation
   have gen : ∀ {d d' : Cfg}, d.Approx d' → ∀ e : Entry,
       d'.attemptsOf e.event = d.attemptsOf e.event ∧
-      (∀ act s, winners s act (d'.popE l.entry) e = winners s act (d.popE l.entry) e) ∧
-      (∀ s ws ms, phase2 s (d'.popE l.entry) e ws ms = phase2 s (d.popE l.entry) e ws ms) ∧
-      (∀ ms bs, ((d'.popE l.entry).commit sys.sig.machines ms bs).world =
-        ((d.popE l.entry).commit sys.sig.machines ms bs).world) := by
+      (∀ A n act s, winners s act (d'.popEP A n l.entry e) e = winners s act (d.popEP A n l.entry e) e) ∧
+      (∀ A n s ws ms, phase2 s (d'.popEP A n l.entry e) e ws ms = phase2 s (d.popEP A n l.entry e) e ws ms) ∧
+      (∀ A n ms bs, ((d'.popEP A n l.entry e).commit sys.sig.machines ms bs).world =
+        ((d.popEP A n l.entry e).commit sys.sig.machines ms bs).world) := by
     intro d d' hA e
-    have hpop := Cfg.popE_approx hA.symm l.entry
+    have hpop := fun A n => Cfg.popEP_approx hA.symm A n l.entry e
     exact ⟨by simp only [Cfg.attemptsOf, hA.2.2.1.1],
-      fun act s => winners_congr _ hpop.2.1 hpop.1 hpop.2.2.1.2.2.1,
-      fun s ws ms => phase2_congr _ hpop.2.1 hpop.1 hpop.2.2.1.2.2.1 ws ms,
-      fun _ _ => hA.2.2.1.2.2.1.symm⟩
+      fun A n act s => winners_congr _ (hpop A n).2.1 (hpop A n).1 (hpop A n).2.2.1.2.2.1,
+      fun A n s ws ms => phase2_congr _ (hpop A n).2.1 (hpop A n).1 (hpop A n).2.2.1.2.2.1 ws ms,
+      fun _ _ _ _ => hA.2.2.1.2.2.1.symm⟩
   have hworld : c'.world = c.world := ha.2.2.1.symm
   cases h with
   | drop hd hr hk hro hw0 hdr =>
@@ -3952,43 +4533,43 @@ theorem pending_perm_bisim {sys : Sys} {m : List Bool} {c c' : Cfg} {l : Label} 
     rw [← hnR] at hw0
     obtain ⟨hatt, -⟩ := gen hA _
     exact ⟨_, Step.delayTimeErr hd (hrdy hr) hk hro' hw0 (by rwa [hatt]) (by rwa [hatt]) hl, rfl, hca'⟩
-  | deliverOk hd hr hk hro hdr hnone hw hp2 hs hfit hfill hdup =>
+  | @deliverOk c1 e1 ws ms bs w acts c2 c'' hd hr hk hro hdr hnone hw hp2 hs hfit hfill hdup =>
     obtain ⟨c1', hro', hA⟩ := hroute hro
     rw [← hnR] at hfit hfill
-    obtain ⟨hatt, hwin, hph, e1⟩ := gen hA _
-    have hpop0 := Cfg.popE_approx hA l.entry
+    obtain ⟨hatt, hwin, hph, hwd⟩ := gen hA _
+    have hpop0 := Cfg.popEP_approx hA (sys.active m) sys.sig.machines l.entry e1
     obtain ⟨c2', hf2, hc2⟩ :=
       (fill_approx (Cfg.withWorld_approx (Cfg.commit_approx hpop0 sys.sig.machines _ _) _) _ _).1 _ hfill
     have hdup2 := hdup
     rw [← hatt] at hdup2
     obtain ⟨c3', hd3, hc3⟩ := Dup.approx hc2 hdup2
     refine ⟨_, Step.deliverOk hd (hrdy hr) hk hro' (by rwa [hatt]) (by rwa [hatt]) (by rw [hwin]; exact hw)
-      (by rw [hph, ← hA.2.1]; exact hp2) (by rw [e1]; exact hs) hfit hf2 hd3, rfl, hc3.symm⟩
-  | deliverErr hd hr hk hro hdr hnone hfail =>
+      (by rw [hph, ← hA.2.1]; exact hp2) (by rw [hwd]; exact hs) hfit hf2 hd3, rfl, hc3.symm⟩
+  | @deliverErr c1 e1 hd hr hk hro hdr hnone hfail =>
     obtain ⟨c1', hro', hA⟩ := hroute hro
     rw [← hnR] at hfail
-    obtain ⟨hatt, hwin, hph, e1⟩ := gen hA _
+    obtain ⟨hatt, hwin, hph, hwd⟩ := gen hA _
     refine ⟨_, Step.deliverErr hd (hrdy hr) hk hro' (by rwa [hatt]) (by rwa [hatt]) ?_, rfl, hca'⟩
     rw [hatt]
     have hpop := Cfg.popE_approx hA.symm l.entry
     have hmach := hpop.2.1
-    have hpop0 := Cfg.popE_approx hA l.entry
+    have hpop0 := Cfg.popEP_approx hA (sys.active m) sys.sig.machines l.entry e1
     cases hfail with
-    | winners hw0 hw => exact Fails.winners hw0 ((hwin _ _).trans hw)
+    | winners hw0 hw => exact Fails.winners hw0 ((hwin _ _ _ _).trans hw)
     | phase2 hw0 hw hp2 =>
-      exact Fails.phase2 hw0 ((hwin _ _).trans hw)
-        ((hph _ _ _).trans ((congrArg (phase2 _ _ _ _) hmach).trans hp2))
+      exact Fails.phase2 hw0 ((hwin _ _ _ _).trans hw)
+        ((hph _ _ _ _ _).trans ((congrArg (phase2 _ _ _ _) hmach).trans hp2))
     | settle hw hp2 hs hfit hfill =>
       have hf2 := (fill_approx (Cfg.withWorld_approx (Cfg.commit_approx hpop0 sys.sig.machines _ _) _) _ _).2 _ hfill
-      exact Fails.settle ((hwin _ _).trans hw)
-        ((hph _ _ _).trans ((congrArg (phase2 _ _ _ _) hmach).trans hp2))
-        (by simp only [settle_resolve, settleOut_resolve, resolve_sig] at hs ⊢; rw [e1]; exact hs) hfit hf2
+      exact Fails.settle ((hwin _ _ _ _).trans hw)
+        ((hph _ _ _ _ _).trans ((congrArg (phase2 _ _ _ _) hmach).trans hp2))
+        (by simp only [settle_resolve, settleOut_resolve, resolve_sig] at hs ⊢; rw [hwd]; exact hs) hfit hf2
     | dup hw hp2 hs hfit hfill h0 hl =>
       obtain ⟨c2', hf2, _⟩ :=
         (fill_approx (Cfg.withWorld_approx (Cfg.commit_approx hpop0 sys.sig.machines _ _) _) _ _).1 _ hfill
-      exact Fails.dup ((hwin _ _).trans hw)
-        ((hph _ _ _).trans ((congrArg (phase2 _ _ _ _) hmach).trans hp2))
-        (by simp only [settle_resolve, settleOut_resolve, resolve_sig] at hs ⊢; rw [e1]; exact hs) hfit hf2 h0 hl
+      exact Fails.dup ((hwin _ _ _ _).trans hw)
+        ((hph _ _ _ _ _).trans ((congrArg (phase2 _ _ _ _) hmach).trans hp2))
+        (by simp only [settle_resolve, settleOut_resolve, resolve_sig] at hs ⊢; rw [hwd]; exact hs) hfit hf2 h0 hl
   | routeErr hd hr hk hro hw0 =>
     have hro' := ((routeOf_congr (sys := sys) l.entry _ hm ha.2.2.2 ha.2.2.1).2.1 _).mp hro
     rw [← hnR] at hro' hw0
@@ -4019,7 +4600,17 @@ def ActOK (now : Nat) : Act → Prop
   | .ins _ _ _ e => now ≤ e.time ∧ (now < timeLimit → e.time < timeLimit)
   | .put e => now ≤ e.time ∧ (now < timeLimit → e.time < timeLimit)
   | .fail err => err.IsWorld
+  | .inst _ => False
   | _ => True
+
+/-- An action of a world step: one settling can take, or an operation on an instance. -/
+def ActOKW (now : Nat) (a : Act) : Prop := ActOK now a ∨ a.isInst = true
+
+theorem noInst_of_ok {now : Nat} {acts : List Act} (h : ∀ a ∈ acts, ActOK now a) :
+    ∀ a ∈ acts, a.isInst = false := by
+  intro a ha
+  have := h a ha
+  cases a <;> simp_all [Act.isInst, ActOK]
 
 theorem releasesOf_ok {now ri : Nat} : (rels : List (Nat × Nat × Nat)) → (s : RSt) → (acts : List Act) →
     (∀ a ∈ acts, ActOK now a) → ∀ a ∈ (releasesOf ri rels s acts).2.1, ActOK now a
@@ -4212,8 +4803,8 @@ theorem settleOut_ok (sys : Sys) (now : Nat) (ms : List MState) (outs : List Ent
   · exact outActs_ok outs hx _ _ (by simp) a ha
   · exact settle_ok _ _ _ _ _ a ha
 
-theorem worldStep_ok (sys : Sys) (c0 : Cfg) (e : Entry) : ∀ a ∈ (worldStep sys c0 e).2, ActOK c0.time a := by
-  unfold worldStep
+theorem worldStepR_ok (sys : Sys) (c0 : Cfg) (e : Entry) : ∀ a ∈ (worldStepR sys c0 e).2, ActOK c0.time a := by
+  unfold worldStepR
   split
   · split
     · intro a ha
@@ -4260,10 +4851,68 @@ theorem worldStep_ok (sys : Sys) (c0 : Cfg) (e : Entry) : ∀ a ∈ (worldStep s
           rcases ha with rfl | rfl <;> trivial
   · simp
 
+theorem instActs_inst (sys : Sys) (e : Entry) : ∀ a ∈ sys.instActs e, a.isInst = true := by
+  unfold Sys.instActs
+  repeat' split
+  all_goals simp [Act.isInst]
+
+theorem worldStep_ok (sys : Sys) (c0 : Cfg) (e : Entry) : ∀ a ∈ (worldStep sys c0 e).2, ActOKW c0.time a := by
+  intro a ha
+  simp only [worldStep, List.mem_append] at ha
+  rcases ha with ha | ha
+  · exact Or.inl (worldStepR_ok _ _ _ a ha)
+  · exact Or.inr (instActs_inst _ _ a ha)
+
+/-- An operation on an instance of a world step is one of the entry's instance operations. -/
+theorem worldStep_inst {sys : Sys} {c0 : Cfg} {e : Entry} {a : Act} (ha : a ∈ (worldStep sys c0 e).2)
+    (hi : a.isInst = true) : a ∈ sys.instActs e := by
+  simp only [worldStep, List.mem_append] at ha
+  rcases ha with ha | ha
+  · have := noInst_of_ok (worldStepR_ok sys c0 e) a ha
+    rw [this] at hi; cases hi
+  · exact ha
+
+/-- A world entry addressed to machine `i` changes no other machine. -/
+theorem worldStep_touches {sys : Sys} {c0 : Cfg} {e : Entry} {i : Nat} (ht : e.target = some i) {a : Act}
+    (ha : a ∈ (worldStep sys c0 e).2) (j : Nat) (hj : j ≠ i) : a.touches j = false := by
+  by_cases hi : a.isInst = true
+  · have hm := worldStep_inst ha hi
+    unfold Sys.instActs at hm
+    revert hm
+    split
+    · split
+      · simp
+      · split
+        · simp
+        · split
+          · rename_i hc; simp [ht] at hc
+          · simp
+    · split
+      · rename_i f m _ ht'
+        rw [ht] at ht'; cases ht'
+        split
+        · split
+          · split
+            · intro hm; simp only [List.mem_singleton] at hm; subst hm
+              simp only [Act.touches, beq_eq_false_iff_ne]; exact fun h => hj h.symm
+            · simp
+          · simp
+        · simp
+      · simp
+    · simp
+  · exact touches_of_noInst (by simpa using hi) j
+
 /-- A failing fill fails with an error of the world. -/
 theorem fill_err : {c : Cfg} → {acts : List Act} → {ds : List Nat} → {err : Err} →
-    fill c acts ds = .error err → (∀ a ∈ acts, ActOK c.time a) → err.IsWorld
+    fill c acts ds = .error err → (∀ a ∈ acts, ActOKW c.time a) → err.IsWorld
   | c, [], ds, err, h, _ => by simp [fill] at h
+  | c, .inst o :: as, ds, err, h, ha => by
+    simp only [fill] at h
+    split at h
+    · rename_i e1 h1; cases h; rw [instOp_err h1]; exact Or.inl rfl
+    · rename_i c1 h1
+      have ht := (instOp_core h1).1
+      exact fill_err h (fun a h' => by rw [ht]; exact ha a (List.mem_cons_of_mem _ h'))
   | c, .ins _ _ _ e :: as, ds, err, h, ha => by
     simp only [fill] at h
     exact fill_err h (fun a h' => ha a (List.mem_cons_of_mem _ h'))
@@ -4281,7 +4930,10 @@ theorem fill_err : {c : Cfg} → {acts : List Act} → {ds : List Nat} → {err 
     simp only [fill] at h
     exact fill_err h (fun a h' => ha a (List.mem_cons_of_mem _ h'))
   | c, .fail e :: as, ds, err, h, ha => by
-    simp only [fill] at h; cases h; exact ha _ List.mem_cons_self
+    simp only [fill] at h; cases h
+    rcases ha _ List.mem_cons_self with h | h
+    · exact h
+    · simp [Act.isInst] at h
   | c, .put e :: as, ds, err, h, ha => by
     simp only [fill] at h
     exact fill_err h (fun a h' => ha a (List.mem_cons_of_mem _ h'))
@@ -4328,6 +4980,8 @@ theorem runEffects_times {S : Sig} {me : Fin S.machines} {c : Cfg} {e : Entry} :
           · exact runEffects_times rest own (st, outs, tn) hr x hx hk
   | .timer n after ev pl :: rest, own, r, h => by
     simp only [runEffects] at h
+    split at h
+    · cases h
     split at h
     · cases h
     · rename_i hl
@@ -4456,6 +5110,40 @@ theorem phase2_out_times {sys : Sys} {c : Cfg} {e : Entry} {ws : List (Winner sy
 
 /-! ### The forms of a delivery -/
 
+/-- **A targeted entry (reply, timer) is delivered only to its target instance**: no other
+machine changes in a step that delivers an entry with target `i`. -/
+theorem target_only {sys : Sys} {m : List Bool} {c c' : Cfg} {l : Label} {i : Nat}
+    (h : Step sys m c l (.run m c')) (ht : l.entry.target = some i) :
+    ∀ j, j ≠ i → c'.machines[j]? = c.machines[j]? := by
+  intro j hj
+  have hr0 := routeOf_target (sys := sys) (c := c) (e := l.entry) (ds := l.wdraws.take (sys.nR c l.entry))
+    (by simp [ht])
+  cases h with
+  | drop _ _ _ hro =>
+    rw [hr0] at hro; simp only [Option.some.injEq, Except.ok.injEq, Prod.mk.injEq] at hro
+    obtain ⟨rfl, -, -⟩ := hro; rfl
+  | delay _ _ _ hro =>
+    rw [hr0] at hro; simp only [Option.some.injEq, Except.ok.injEq, Prod.mk.injEq] at hro
+    obtain ⟨rfl, -, -⟩ := hro; rfl
+  | @deliverOk c1 e1 ws ms bs w acts c2 c'' _ _ _ hro _ _ hw hp hs _ hfill hdup =>
+    rw [hr0] at hro; simp only [Option.some.injEq, Except.ok.injEq, Prod.mk.injEq] at hro
+    obtain ⟨rfl, rfl, -⟩ := hro
+    have hok : ∀ a ∈ acts, ActOK ((c.popEP (sys.active m) sys.sig.machines l.entry l.entry).commit sys.sig.machines ms bs).time a := by
+      have := settleOut_ok sys ((c.popEP (sys.active m) sys.sig.machines l.entry l.entry).commit sys.sig.machines ms bs).time
+        ((c.popEP (sys.active m) sys.sig.machines l.entry l.entry).commit sys.sig.machines ms bs).machines (inMachineOrder sys.sig.machines bs)
+        ((c.popEP (sys.active m) sys.sig.machines l.entry l.entry).commit sys.sig.machines ms bs).world (phase2_out_times hp _)
+      rw [hs] at this; exact this
+    have hms := phase2_get _ _ hp (fun w hw' => by
+      rw [winners_target hw ht w hw']; exact fun h => hj h.symm)
+    have hc : ∀ cc : Cfg, ∀ cc', (Dup (sys.active m) l.entry (c.attemptsOf l.entry.event + 1) cc cc') →
+        cc'.machines = cc.machines := by
+      intro cc cc' hd
+      cases hd <;> rfl
+    rw [hc _ _ hdup, fill_untouched hfill j (fun a ha => touches_of_noInst (noInst_of_ok hok a ha) j)]
+    exact hms
+  | worldOk _ _ _ hws _ hfill =>
+    rw [fill_untouched hfill j (fun a ha => worldStep_touches ht (by rw [hws]; exact ha) j hj)]; rfl
+
 /-- **What a successful delivery can produce**: the delivered entry `e` has minimal time and is not
 after `stopAt`. For an event entry, the new configuration is `c` with `e` popped (a drop), plus a
 later copy of `e` (a delay), or the commit of phase 2's result with the world settled, possibly
@@ -4466,12 +5154,12 @@ theorem deliver_ok_form {sys : Sys} {mask : List Bool} {c c' : Cfg} {k : Nat} {w
       e1 = { e with routes := e1.routes } ∧
       ((c' = c1.pop k e1 ∨
        (∃ i b cp, later e1 i b = .ok cp ∧ c' = (c1.pop k e1).enq cp) ∨
-       ∃ ws ms bs c2, phase2 sys (c1.pop k e1) e1 ws c1.machines = .ok (ms, bs) ∧
-         fill { (c1.pop k e1).commit sys.sig.machines ms bs with
-                world := (settleOut sys ((c1.pop k e1).commit sys.sig.machines ms bs).time ((c1.pop k e1).commit sys.sig.machines ms bs).machines (inMachineOrder sys.sig.machines bs)
-                  ((c1.pop k e1).commit sys.sig.machines ms bs).world).1 }
-           (settleOut sys ((c1.pop k e1).commit sys.sig.machines ms bs).time ((c1.pop k e1).commit sys.sig.machines ms bs).machines (inMachineOrder sys.sig.machines bs)
-             ((c1.pop k e1).commit sys.sig.machines ms bs).world).2 wr = .ok c2 ∧
+       ∃ ws ms bs c2, phase2 sys (c1.popP (sys.active mask) sys.sig.machines k e1) e1 ws c1.machines = .ok (ms, bs) ∧
+         fill { (c1.popP (sys.active mask) sys.sig.machines k e1).commit sys.sig.machines ms bs with
+                world := (settleOut sys ((c1.popP (sys.active mask) sys.sig.machines k e1).commit sys.sig.machines ms bs).time ((c1.popP (sys.active mask) sys.sig.machines k e1).commit sys.sig.machines ms bs).machines (inMachineOrder sys.sig.machines bs)
+                  ((c1.popP (sys.active mask) sys.sig.machines k e1).commit sys.sig.machines ms bs).world).1 }
+           (settleOut sys ((c1.popP (sys.active mask) sys.sig.machines k e1).commit sys.sig.machines ms bs).time ((c1.popP (sys.active mask) sys.sig.machines k e1).commit sys.sig.machines ms bs).machines (inMachineOrder sys.sig.machines bs)
+             ((c1.popP (sys.active mask) sys.sig.machines k e1).commit sys.sig.machines ms bs).world).2 wr = .ok c2 ∧
          (c' = c2 ∨ ∃ i b cp, later e1 i b = .ok cp ∧ c' = c2.enq cp)) ∨
        fill { c.popW e with world := (worldStep sys (c.popW e) e).1 } (worldStep sys (c.popW e) e).2 wds = .ok c') := by
   unfold deliverAt deliverWith at h
@@ -4610,8 +5298,8 @@ theorem deliver_error_form {sys : Sys} {mask : List Bool} {c : Cfg} {k : Nat} {w
     (h : deliverAt sys mask c k wds = some (.error err)) :
     ∃ e, c.pending[k]? = some e ∧ (∀ x ∈ c.pending, e.time ≤ x.time) ∧
       (err.IsWorld ∨ err.IsRoute ∨ ∃ c1 e1, c.Frame c1 ∧ e1 = { e with routes := e1.routes } ∧
-       ((∃ act, winners sys act (c1.pop k e1) e1 = .error err) ∨
-        ∃ ws, phase2 sys (c1.pop k e1) e1 ws c1.machines = .error err)) := by
+       ((∃ act, winners sys act (c1.popP (sys.active mask) sys.sig.machines k e1) e1 = .error err) ∨
+        ∃ ws, phase2 sys (c1.popP (sys.active mask) sys.sig.machines k e1) e1 ws c1.machines = .error err)) := by
   unfold deliverAt deliverWith at h
   split at h
   · cases h
@@ -4670,7 +5358,7 @@ theorem deliver_error_form {sys : Sys} {mask : List Bool} {c : Cfg} {k : Nat} {w
                     split at h
                     · rename_i er hfill
                       cases h
-                      exact Or.inl (fill_err hfill (settleOut_ok _ _ _ _ _ (phase2_out_times hp _)))
+                      exact Or.inl (fill_err hfill (fun a ha => Or.inl (settleOut_ok _ _ _ _ _ (phase2_out_times hp _) a ha)))
                     · split at h
                       · cases h
                       · split at h
@@ -4696,6 +5384,18 @@ declared sort per variable. -/
 def Sig.MShaped (S : Sig) (m : Fin S.machines) (x : MState) : Prop :=
   x.ctrl < (S.states m).length ∧ VarsFit (S.vars m) x.vars
 
+theorem varsFitb_sound : (ts : List Ty) → (vs : List Val) → varsFitb ts vs = true → VarsFit ts vs
+  | [], [], _ => ⟨rfl, fun i h => absurd h (Nat.not_lt_zero _)⟩
+  | τ :: ts, v :: vs, h => by
+    simp only [varsFitb, Bool.and_eq_true] at h
+    obtain ⟨hl, hi⟩ := varsFitb_sound ts vs h.2
+    refine ⟨by simp [hl], fun i h1 h2 => ?_⟩
+    cases i with
+    | zero => exact h.1
+    | succ i => exact hi i (by simpa using h1) (by simpa using h2)
+  | [], _ :: _, h => by simp [varsFitb] at h
+  | _ :: _, [], h => by simp [varsFitb] at h
+
 /-- A list of machine states has the shape of the signature: one per machine, each shaped. -/
 def Sig.Shaped (S : Sig) (ms : List MState) : Prop :=
   ms.length = S.machines ∧ ∀ (m : Fin S.machines) (x : MState), ms[m.val]? = some x → S.MShaped m x
@@ -4720,6 +5420,136 @@ theorem Cfg.Frame.shaped {sys : Sys} {c c1 : Cfg} (hf : c.Frame c1) (hs : sys.si
   rw [hc.1, hc.2]; exact this
 
 
+
+/-- An act whose machine state, if it brings one, has the shape of its machine. -/
+def Act.Fits (S : Sig) : Act → Prop
+  | .inst (.restart m _ x) => ∀ j : Fin S.machines, j.val = m → S.MShaped j x
+  | _ => True
+
+theorem Sig.Shaped.setAt {S : Sig} {ms : List MState} (h : S.Shaped ms) {m : Nat} {x : MState}
+    (hx : ∀ j : Fin S.machines, j.val = m → S.MShaped j x) : S.Shaped (ms.set m x) := by
+  refine ⟨by rw [List.length_set]; exact h.1, fun m' y hy => ?_⟩
+  by_cases hm : m = m'.val
+  · have hl : m < ms.length := by rw [h.1, hm]; exact m'.isLt
+    rw [hm, List.getElem?_set_self (hm ▸ hl)] at hy
+    cases hy
+    exact hx m' hm.symm
+  · rw [List.getElem?_set_ne hm] at hy
+    exact h.2 m' y hy
+
+theorem crashOne_shaped {S : Sig} {c c' : Cfg} {fi m : Nat} {r : Option Nat} {b : Bool}
+    (h : c.crashOne fi m r = .ok (c', b)) (hs : S.Shaped c.machines) : S.Shaped c'.machines := by
+  unfold Cfg.crashOne at h
+  split at h
+  · rename_i x hx
+    have hfx : ∀ j : Fin S.machines, j.val = m → S.MShaped j { x with up := false, inc := x.inc + 1 } := by
+      intro j hj; subst hj; exact hs.2 j x hx
+    split at h
+    · split at h
+      · cases h; exact hs.setAt hfx
+      · split at h
+        · cases h
+        · cases h; exact hs.setAt hfx
+    · cases h; exact hs
+  · cases h; exact hs
+
+theorem crashAll_shaped {S : Sig} {fi : Nat} {r : Option Nat} : (ms : List Nat) → {c c' : Cfg} → {any b : Bool} →
+    c.crashAll fi r ms any = .ok (c', b) → S.Shaped c.machines → S.Shaped c'.machines
+  | [], c, c', any, b, h, hs => by
+    simp only [Cfg.crashAll, Except.ok.injEq, Prod.mk.injEq] at h
+    obtain ⟨rfl, -⟩ := h
+    exact hs
+  | m :: ms, c, c', any, b, h, hs => by
+    simp only [Cfg.crashAll] at h
+    split at h
+    · cases h
+    · rename_i c1 b1 h1
+      exact crashAll_shaped ms h (crashOne_shaped h1 hs)
+
+theorem instOp_shaped {S : Sig} {c c' : Cfg} {o : IOp} (h : c.instOp o = .ok c') (hs : S.Shaped c.machines)
+    (hf : (Act.inst o).Fits S) : S.Shaped c'.machines := by
+  cases o with
+  | crash fi ms r n =>
+    simp only [Cfg.instOp] at h
+    split at h
+    · cases h
+    · rename_i c1 any h1
+      have h1s := crashAll_shaped ms h1 hs
+      split at h
+      · split at h
+        · cases h; exact h1s
+        · cases h; exact h1s
+      · cases h; exact h1s
+  | restart m k x =>
+    simp only [Cfg.instOp] at h
+    split at h
+    · split at h
+      · cases h
+        refine hs.setAt (fun j hj => ?_)
+        have := hf j hj
+        exact this
+      · cases h; exact hs
+    · cases h; exact hs
+
+theorem fill_shaped {S : Sig} : {c c' : Cfg} → {acts : List Act} → {ds : List Nat} → fill c acts ds = .ok c' →
+    S.Shaped c.machines → (∀ a ∈ acts, a.Fits S) → S.Shaped c'.machines
+  | c, c', [], ds, h, hs, _ => by simp only [fill] at h; cases h; exact hs
+  | c, c', .inst o :: as, ds, h, hs, ha => by
+    simp only [fill] at h
+    split at h
+    · cases h
+    · rename_i c1 h1
+      exact fill_shaped h (instOp_shaped h1 hs (ha _ List.mem_cons_self)) (fun a h' => ha a (List.mem_cons_of_mem _ h'))
+  | c, c', .put e :: as, ds, h, hs, ha => by
+    simp only [fill] at h
+    exact fill_shaped h hs (fun a h' => ha a (List.mem_cons_of_mem _ h'))
+  | c, c', .prop l k ord _ m :: as, ds, h, hs, ha => by
+    simp only [fill] at h
+    split at h
+    · cases h
+    · refine fill_shaped h ?_ (fun a h' => ha a (List.mem_cons_of_mem _ h'))
+      unfold Cfg.propagate; split <;> exact hs
+  | c, c', .ins _ _ _ e :: as, ds, h, hs, ha => by
+    simp only [fill] at h
+    exact fill_shaped h hs (fun a h' => ha a (List.mem_cons_of_mem _ h'))
+  | c, c', .hole ri r dm waited num den :: as, ds, h, hs, ha => by
+    simp only [fill] at h
+    split at h
+    · cases h
+    · split at h
+      · cases h
+      · exact fill_shaped h hs (fun a h' => ha a (List.mem_cons_of_mem _ h'))
+  | c, c', .rm ri rid :: as, ds, h, hs, ha => by
+    simp only [fill] at h
+    exact fill_shaped h hs (fun a h' => ha a (List.mem_cons_of_mem _ h'))
+  | c, c', .note _ :: as, ds, h, hs, ha => by
+    simp only [fill] at h
+    exact fill_shaped h hs (fun a h' => ha a (List.mem_cons_of_mem _ h'))
+  | c, c', .fail _ :: as, ds, h, hs, ha => by simp only [fill] at h; cases h
+
+theorem fitsAt_sound {sys : Sys} {m : Nat} {x : MState} (h : sys.fitsAt m x = true) :
+    ∀ j : Fin sys.sig.machines, j.val = m → sys.sig.MShaped j x := by
+  intro j hj
+  simp only [Sys.fitsAt, List.any_eq_true, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at h
+  obtain ⟨j', -, ⟨hj', hc⟩, hv⟩ := h
+  have : j' = j := Fin.ext (hj'.trans hj.symm)
+  subst this
+  exact ⟨hc, varsFitb_sound _ _ hv⟩
+
+/-- The machine state a world step brings back has the shape of its machine. -/
+theorem worldStep_fits (sys : Sys) (c0 : Cfg) (e : Entry) : ∀ a ∈ (worldStep sys c0 e).2, a.Fits sys.sig := by
+  intro a ha
+  by_cases hi : a.isInst = true
+  · have hm := worldStep_inst ha hi
+    unfold Sys.instActs at hm
+    revert hm
+    repeat' split
+    all_goals first
+      | (intro hm; simp only [List.mem_singleton] at hm; subst hm; simp only [Act.Fits]
+         exact fitsAt_sound ‹_›)
+      | (intro hm; simp only [List.mem_singleton] at hm; subst hm; trivial)
+      | simp
+  · cases a <;> simp_all [Act.isInst, Act.Fits]
 
 theorem at?_of_lt {β : Type} {l : List β} {i : Nat} (h : i < l.length) : at? l i = .ok l[i] := by
   simp [at?, List.getElem?_eq_getElem h]
@@ -4792,6 +5622,8 @@ theorem runEffects_fit {S : Sig} {me : Fin S.machines} {c : Cfg} {e : Entry} :
           exact runEffects_fit rest own (st, outs, tn) hf hr
   | .timer n after ev pl :: rest, own, r, hf, h => by
     simp only [runEffects] at h
+    split at h
+    · cases h
     split at h
     · cases h
     · split at h
@@ -4890,12 +5722,11 @@ theorem deliver_shaped {sys : Sys} {mask : List Bool} {c c' : Cfg} {k : Nat} {wd
   rcases hf with (rfl | ⟨_, _, _, _, rfl⟩ | ⟨ws, ms, bs, c2, hp, hfill, rfl | ⟨_, _, _, _, rfl⟩⟩) | hw
   · exact hs1
   · exact hs1
-  · have := (fill_frame hfill).1
+  · have := (fill_frame (noInst_of_ok (settleOut_ok _ _ _ _ _ (phase2_out_times hp _))) hfill).1
     unfold Cfg.Shaped; rw [this]; exact phase2_shaped ws c1.machines (ms, bs) hs1 hp
-  · have := (fill_frame hfill).1
+  · have := (fill_frame (noInst_of_ok (settleOut_ok _ _ _ _ _ (phase2_out_times hp _))) hfill).1
     unfold Cfg.Shaped; simp only [Cfg.enq]; rw [this]; exact phase2_shaped ws c1.machines (ms, bs) hs1 hp
-  · have := (fill_frame hw).1
-    unfold Cfg.Shaped; rw [this]; exact hs
+  · exact fill_shaped hw hs (worldStep_fits _ _ _)
 
 /-- **Shape is invariant.** From a shaped initial configuration, every reachable state is shaped:
 each machine has a control state of its own and one value of the declared sort per variable. -/
@@ -5175,6 +6006,26 @@ theorem sizeOfE_ne_shape {S : Sig} {me : Fin S.machines} {cx : Ctx} (hcx : cx.Sh
     · rename_i err hr; exact ne_shape_of (Expr.eval_ne_shape hcx x) hr
     · intro h; cases sizeOfVal_err (n := 0) h
 
+theorem delayVal_err {name scale : Nat} {v : Val} {err : Err} (h : delayVal name scale v = .error err) :
+    err = .delay name v ∨ err = .delayBound name := by
+  unfold delayVal at h
+  split at h
+  · split at h
+    · split at h
+      · cases h
+      · cases h; exact .inr rfl
+    · cases h; exact .inl rfl
+  · cases h; exact .inl rfl
+
+theorem Delay.eval_ne_shape {S : Sig} {me : Fin S.machines} {cx : Ctx} (hcx : cx.Shaped S me) (name : Nat) :
+    (d : Delay S me) → d.eval cx name ≠ .error .shape
+  | .fixed _ => by simp [Delay.eval]
+  | .expr x _ => by
+    simp only [Delay.eval]
+    split
+    · rename_i err hr; exact ne_shape_of (Expr.eval_ne_shape hcx x) hr
+    · intro h; rcases delayVal_err h with h | h <;> cases h
+
 theorem replyTo_err {rep : Bool} {e : Entry} {err : Err} (h : replyTo rep e = .error err) :
     err = .noRequester := by
   unfold replyTo at h
@@ -5207,6 +6058,8 @@ theorem runEffects_ne_shape {S : Sig} {me : Fin S.machines} {c : Cfg} {e : Entry
         · intro h; cases h
   | .timer n after ev pl :: rest, own, hl => by
     simp only [runEffects]
+    split
+    · rename_i err hr; exact ne_shape_of (Delay.eval_ne_shape ⟨hsnap, hl⟩ n after) hr
     split
     · intro h; cases h
     · split
@@ -5330,8 +6183,8 @@ theorem deliver_ne_shape {sys : Sys} {mask : List Bool} {c : Cfg} (hs : c.Shaped
   · exact hf.ne_shape rfl
   · cases hr
   · cases hr
-  · exact winners_ne_shape (c := c1.pop k e1) (hfr.shaped hs) hw
-  · exact phase2_ne_shape (c := c1.pop k e1) (hfr.shaped hs) ws c1.machines (hfr.shaped hs) hp
+  · exact winners_ne_shape (c := c1.popP (sys.active mask) sys.sig.machines k e1) (hfr.shaped hs) hw
+  · exact phase2_ne_shape (c := c1.popP (sys.active mask) sys.sig.machines k e1) (hfr.shaped hs) ws c1.machines (hfr.shaped hs) hp
 
 /-- The initial configuration under every mask has the machines of `sys.init`. -/
 theorem initCfg_machines (sys : Sys) (mask : List Bool) : (sys.initCfg mask).machines = sys.init.machines :=
@@ -5753,12 +6606,75 @@ theorem later_ok {e cp : Entry} {i b : Nat} (h : later e i b = .ok cp) :
 
 
 /-- What filling keeps: times in order and below `2^53`. -/
+theorem crashOne_timeOK {c c' : Cfg} {fi m : Nat} {r : Option Nat} {b : Bool}
+    (h : c.crashOne fi m r = .ok (c', b)) (ht : c.TimeOK) : c'.TimeOK := by
+  unfold Cfg.crashOne at h
+  split at h
+  · split at h
+    · split at h
+      · cases h; exact ⟨ht.1, fun x hx => ht.2 x (List.mem_filter.mp hx).1⟩
+      · split at h
+        · cases h
+        · rename_i hlt
+          cases h
+          refine ⟨ht.1, fun x hx => ?_⟩
+          simp only [Cfg.enq] at hx ⊢
+          rcases mem_insertByTime.mp hx with rfl | hx
+          · exact ⟨Nat.le_add_right _ _, Nat.lt_of_not_le hlt⟩
+          · exact ht.2 x (List.mem_filter.mp hx).1
+    · cases h; exact ht
+  · cases h; exact ht
+
+theorem crashAll_timeOK {fi : Nat} {r : Option Nat} : (ms : List Nat) → {c c' : Cfg} → {any b : Bool} →
+    c.crashAll fi r ms any = .ok (c', b) → c.TimeOK → c'.TimeOK
+  | [], c, c', any, b, h, ht => by
+    simp only [Cfg.crashAll, Except.ok.injEq, Prod.mk.injEq] at h
+    obtain ⟨rfl, -⟩ := h
+    exact ht
+  | m :: ms, c, c', any, b, h, ht => by
+    simp only [Cfg.crashAll] at h
+    split at h
+    · cases h
+    · rename_i c1 b1 h1
+      exact crashAll_timeOK ms h (crashOne_timeOK h1 ht)
+
+theorem instOp_timeOK {c c' : Cfg} {o : IOp} (h : c.instOp o = .ok c') (ht : c.TimeOK) : c'.TimeOK := by
+  unfold Cfg.instOp at h
+  split at h
+  · split at h
+    · cases h
+    · rename_i c1 any h1
+      have h1t := crashAll_timeOK _ h1 ht
+      have hti := (crashAll_core _ h1).1
+      split at h
+      · split at h
+        · cases h
+          refine ⟨h1t.1, fun x hx => ?_⟩
+          simp only [Cfg.enq] at hx ⊢
+          rcases mem_insertByTime.mp hx with rfl | hx
+          · rw [hti]; exact ⟨Nat.le_refl _, ht.1⟩
+          · exact h1t.2 x hx
+        · cases h; exact h1t
+      · cases h; exact h1t
+  · split at h
+    · split at h
+      · cases h; exact ht
+      · cases h; exact ht
+    · cases h; exact ht
+
 theorem fill_timeOK : {c c' : Cfg} → {acts : List Act} → {ds : List Nat} → fill c acts ds = .ok c' →
-    c.TimeOK → (∀ a ∈ acts, ActOK c.time a) → c'.TimeOK
+    c.TimeOK → (∀ a ∈ acts, ActOKW c.time a) → c'.TimeOK
   | c, c', [], ds, h, ht, _ => by simp only [fill, Except.ok.injEq] at h; subst h; exact ht
+  | c, c', .inst o :: as, ds, h, ht, ha => by
+    simp only [fill] at h
+    split at h
+    · cases h
+    · rename_i c1 h1
+      have htt := (instOp_core h1).1
+      exact fill_timeOK h (instOp_timeOK h1 ht) (fun a h' => by rw [htt]; exact ha a (List.mem_cons_of_mem _ h'))
   | c, c', .ins _ _ _ e :: as, ds, h, ht, ha => by
     simp only [fill] at h
-    have hae : ActOK c.time (.ins _ _ _ e) := ha _ List.mem_cons_self
+    have hae : ActOK c.time (.ins _ _ _ e) := (ha _ List.mem_cons_self).resolve_right (by simp [Act.isInst])
     refine fill_timeOK h ⟨ht.1, fun x hx => ?_⟩ (fun a h' => ha a (List.mem_cons_of_mem _ h'))
     simp only [Cfg.enq] at hx ⊢
     rcases mem_insertByTime.mp hx with rfl | hx
@@ -5786,7 +6702,7 @@ theorem fill_timeOK : {c c' : Cfg} → {acts : List Act} → {ds : List Nat} →
   | c, c', .fail _ :: as, ds, h, ht, ha => by simp only [fill] at h; cases h
   | c, c', .put e :: as, ds, h, ht, ha => by
     simp only [fill] at h
-    have hae : ActOK c.time (.put e) := ha _ List.mem_cons_self
+    have hae : ActOK c.time (.put e) := (ha _ List.mem_cons_self).resolve_right (by simp [Act.isInst])
     refine fill_timeOK h ⟨ht.1, fun x hx => ?_⟩ (fun a h' => ha a (List.mem_cons_of_mem _ h'))
     simp only [Cfg.enq] at hx ⊢
     rcases mem_insertByTime.mp hx with rfl | hx
@@ -5806,6 +6722,43 @@ theorem fill_timeOK : {c c' : Cfg} → {acts : List Act} → {ds : List Nat} →
       rcases mem_insertByTime.mp hx with rfl | hx
       · exact ⟨hge, Nat.lt_of_not_le hlt⟩
       · exact ht.2 x hx
+
+theorem mem_putAll {c : Cfg} {outs : List Entry} {x : Entry} (h : x ∈ (c.putAll outs).pending) :
+    x ∈ c.pending ∨ x ∈ outs := by
+  simp only [Cfg.putAll] at h
+  have : ∀ (l : List Entry) (q : List Entry), x ∈ l.foldl insertByTime q → x ∈ q ∨ x ∈ l := by
+    intro l
+    induction l with
+    | nil => intro q h; exact Or.inl h
+    | cons y ys ih =>
+      intro q h
+      rcases ih _ h with h | h
+      · rcases mem_insertByTime.mp h with rfl | h
+        · exact Or.inr List.mem_cons_self
+        · exact Or.inl h
+      · exact Or.inr (List.mem_cons_of_mem _ h)
+  rcases this _ _ h with h | h
+  · exact Or.inl h
+  · exact Or.inr (List.mem_filter.mp h).1
+
+theorem pauseCopies_times {act : List (Nat × Fault)} {ms : List MState} {n : Nat} {e x : Entry}
+    (hx : x ∈ pauseCopies act ms n e) (he : e.time < timeLimit) : e.time ≤ x.time ∧ x.time < timeLimit := by
+  simp only [pauseCopies, List.mem_filterMap] at hx
+  obtain ⟨p, -, hp⟩ := hx
+  split at hp
+  · split at hp
+    · split at hp
+      · split at hp
+        · simp only [Option.some.injEq] at hp
+          subst hp
+          simp only []
+          split
+          · rename_i h; exact ⟨h.1, h.2⟩
+          · exact ⟨Nat.le_refl _, he⟩
+        · cases hp
+      · cases hp
+    · cases hp
+  · cases hp
 
 /-- A successful delivery keeps the times in order and bounded. -/
 theorem deliver_timeOK {sys : Sys} {mask : List Bool} {c c' : Cfg} {k : Nat} {wds : List Nat} (ht : c.TimeOK)
@@ -5832,17 +6785,20 @@ theorem deliver_timeOK {sys : Sys} {mask : List Bool} {c c' : Cfg} {k : Nat} {wd
     rcases mem_insertByTime.mp hx with rfl | hx
     · exact hcp
     · exact hp x hx
-  have hcommit : ∀ ws ms bs, phase2 sys (c1.pop k e) e ws c1.machines = .ok (ms, bs) →
-      ∀ x ∈ ((c1.pop k e).commit sys.sig.machines ms bs).pending, e.time ≤ x.time ∧ x.time < timeLimit := by
+  have hcommit : ∀ ws ms bs, phase2 sys (c1.popP (sys.active mask) sys.sig.machines k e) e ws c1.machines = .ok (ms, bs) →
+      ∀ x ∈ ((c1.popP (sys.active mask) sys.sig.machines k e).commit sys.sig.machines ms bs).pending,
+        e.time ≤ x.time ∧ x.time < timeLimit := by
     intro ws ms bs _ x hx
     simp only [Cfg.commit] at hx
-    exact hold x (List.mem_filter.mp hx).1
+    rcases mem_putAll (List.mem_filter.mp hx).1 with hx | hx
+    · exact hold x hx
+    · exact pauseCopies_times hx hel
   rcases hf with (rfl | ⟨i, b, cp, hcp, rfl⟩ | ⟨ws, ms, bs, c2, hp, hfill, rfl | ⟨i, b, cp, hcp, rfl⟩⟩) | hw
   · exact ⟨hel, hold⟩
   · exact henq _ cp rfl hold (later_ok hcp)
-  · exact fill_timeOK hfill ⟨hel, hcommit ws ms bs hp⟩ (settleOut_ok _ _ _ _ _ (phase2_out_times hp _))
-  · have h2 := fill_timeOK hfill ⟨hel, hcommit ws ms bs hp⟩ (settleOut_ok _ _ _ _ _ (phase2_out_times hp _))
-    have hf2 := fill_frame hfill
+  · exact fill_timeOK hfill ⟨hel, hcommit ws ms bs hp⟩ (fun a ha => Or.inl (settleOut_ok _ _ _ _ _ (phase2_out_times hp _) a ha))
+  · have h2 := fill_timeOK hfill ⟨hel, hcommit ws ms bs hp⟩ (fun a ha => Or.inl (settleOut_ok _ _ _ _ _ (phase2_out_times hp _) a ha))
+    have hf2 := fill_frameW hfill
     exact henq _ cp hf2.2.1 (fun x hx => ⟨by have := (h2.2 x hx).1; rw [hf2.2.1] at this; exact this, (h2.2 x hx).2⟩)
       (later_ok hcp)
   · have hpw : (c.popW e0).TimeOK := ⟨hel0, fun x hx => by
@@ -5881,10 +6837,63 @@ theorem foldl_insertByTime_sorted : (l : List Entry) → {q : List Entry} →
   | y :: ys, _, hq => foldl_insertByTime_sorted ys (insertByTime_sorted hq y)
 
 /-- What filling keeps: the queue sorted by time. -/
+theorem crashOne_sorted {c c' : Cfg} {fi m : Nat} {r : Option Nat} {b : Bool}
+    (h : c.crashOne fi m r = .ok (c', b)) (hs : c.pending.Pairwise (fun a b => a.time ≤ b.time)) :
+    c'.pending.Pairwise (fun a b => a.time ≤ b.time) := by
+  unfold Cfg.crashOne at h
+  split at h
+  · split at h
+    · split at h
+      · cases h; exact hs.sublist List.filter_sublist
+      · split at h
+        · cases h
+        · cases h; exact insertByTime_sorted (hs.sublist List.filter_sublist) _
+    · cases h; exact hs
+  · cases h; exact hs
+
+theorem crashAll_sorted {fi : Nat} {r : Option Nat} : (ms : List Nat) → {c c' : Cfg} → {any b : Bool} →
+    c.crashAll fi r ms any = .ok (c', b) → c.pending.Pairwise (fun a b => a.time ≤ b.time) →
+    c'.pending.Pairwise (fun a b => a.time ≤ b.time)
+  | [], c, c', any, b, h, hs => by
+    simp only [Cfg.crashAll, Except.ok.injEq, Prod.mk.injEq] at h
+    obtain ⟨rfl, -⟩ := h
+    exact hs
+  | m :: ms, c, c', any, b, h, hs => by
+    simp only [Cfg.crashAll] at h
+    split at h
+    · cases h
+    · rename_i c1 b1 h1
+      exact crashAll_sorted ms h (crashOne_sorted h1 hs)
+
+theorem instOp_sorted {c c' : Cfg} {o : IOp} (h : c.instOp o = .ok c')
+    (hs : c.pending.Pairwise (fun a b => a.time ≤ b.time)) : c'.pending.Pairwise (fun a b => a.time ≤ b.time) := by
+  unfold Cfg.instOp at h
+  split at h
+  · split at h
+    · cases h
+    · rename_i c1 any h1
+      have h1s := crashAll_sorted _ h1 hs
+      split at h
+      · split at h
+        · cases h; exact insertByTime_sorted h1s _
+        · cases h; exact h1s
+      · cases h; exact h1s
+  · split at h
+    · split at h
+      · cases h; exact hs
+      · cases h; exact hs
+    · cases h; exact hs
+
 theorem fill_sorted : {c c' : Cfg} → {acts : List Act} → {ds : List Nat} →
     fill c acts ds = .ok c' → c.pending.Pairwise (fun a b => a.time ≤ b.time) →
     c'.pending.Pairwise (fun a b => a.time ≤ b.time)
   | c, c', [], ds, h, hs => by simp only [fill, Except.ok.injEq] at h; subst h; exact hs
+  | c, c', .inst o :: as, ds, h, hs => by
+    simp only [fill] at h
+    split at h
+    · cases h
+    · rename_i c1 h1
+      exact fill_sorted h (instOp_sorted h1 hs)
   | c, c', .ins _ _ _ e :: as, ds, h, hs => by
     simp only [fill] at h
     exact fill_sorted h (insertByTime_sorted hs e)
@@ -5911,14 +6920,24 @@ theorem fill_sorted : {c c' : Cfg} → {acts : List Act} → {ds : List Nat} →
     · cases h
     · exact fill_sorted h (insertByTime_sorted hs _)
 
+theorem putAll_sorted {c : Cfg} (hs : c.pending.Pairwise (fun a b => a.time ≤ b.time)) (outs : List Entry) :
+    (c.putAll outs).pending.Pairwise (fun a b => a.time ≤ b.time) := by
+  simp only [Cfg.putAll]
+  generalize outs.filter Entry.isEvent = l
+  induction l generalizing c with
+  | nil => exact hs
+  | cons x xs ih =>
+    simp only [List.foldl_cons]
+    exact ih (c := c.enq x) (insertByTime_sorted hs x)
+
 /-- A successful delivery keeps the queue sorted. -/
 theorem deliver_sorted {sys : Sys} {mask : List Bool} {c c' : Cfg} {k : Nat} {wds : List Nat} (hs : c.Sorted)
     (h : deliverAt sys mask c k wds = some (.ok c')) : c'.Sorted := by
   obtain ⟨e0, c1, e, wr, _, _, hfr, _, hf⟩ := deliver_ok_form h
   have hp : (c1.pop k e).pending.Pairwise (fun a b => a.time ≤ b.time) := by
     simp only [Cfg.pop, hfr.pending]; exact hs.sublist (List.eraseIdx_sublist _ _)
-  have hc : ∀ ms bs, ((c1.pop k e).commit sys.sig.machines ms bs).pending.Pairwise
-      (fun a b => a.time ≤ b.time) := fun ms bs => hp.sublist List.filter_sublist
+  have hc : ∀ ms bs, ((c1.popP (sys.active mask) sys.sig.machines k e).commit sys.sig.machines ms bs).pending.Pairwise
+      (fun a b => a.time ≤ b.time) := fun ms bs => (putAll_sorted hp _).sublist List.filter_sublist
   rcases hf with (rfl | ⟨i, b, cp, _, rfl⟩ | ⟨ws, ms, bs, c2, _, hfill, rfl | ⟨i, b, cp, _, rfl⟩⟩) | hw
   · exact hp
   · exact insertByTime_sorted hp cp
@@ -5940,14 +6959,16 @@ theorem foldl_edgeStep_sorted (sys : Sys) : (l : List (Nat × Fault)) → {q : L
         · exact insertByTime_sorted (insertByTime_sorted hq _) _
         · exact insertByTime_sorted hq _
         · exact hq
-      · exact hq)
+      · split
+        · exact insertByTime_sorted hq _
+        · exact hq)
 
 theorem mem_foldl_edgeStep {sys : Sys} {x : Entry} : (l : List (Nat × Fault)) → (q : List Entry) →
-    x ∈ l.foldl sys.edgeStep q → x ∈ q ∨ ∃ p ∈ l, p.2.kind.isRes = true ∧ ∃ a u, p.2.window = some (a, u) ∧
-      (x.time = a ∨ u = some x.time)
+    x ∈ l.foldl sys.edgeStep q → x ∈ q ∨ (∃ p ∈ l, p.2.kind.isRes = true ∧ ∃ a u, p.2.window = some (a, u) ∧
+      (x.time = a ∨ u = some x.time)) ∨ ∃ p ∈ l, x.time = p.2.at_
   | [], q, h => Or.inl h
   | p :: ps, q, h => by
-    rcases mem_foldl_edgeStep ps _ h with h | ⟨p', hp', hr, a, u, hw, ht⟩
+    rcases mem_foldl_edgeStep ps _ h with h | ⟨p', hp', hr, a, u, hw, ht⟩ | ⟨p', hp', ht⟩
     · unfold Sys.edgeStep at h
       split at h
       · rename_i hc
@@ -5955,17 +6976,22 @@ theorem mem_foldl_edgeStep {sys : Sys} {x : Entry} : (l : List (Nat × Fault)) �
         split at h
         · rename_i a u hw
           rcases mem_insertByTime.mp h with rfl | h
-          · exact Or.inr ⟨p, List.mem_cons_self, hr, a, some u, hw, Or.inr rfl⟩
+          · exact Or.inr (Or.inl ⟨p, List.mem_cons_self, hr, a, some u, hw, Or.inr rfl⟩)
           · rcases mem_insertByTime.mp h with rfl | h
-            · exact Or.inr ⟨p, List.mem_cons_self, hr, a, some u, hw, Or.inl rfl⟩
+            · exact Or.inr (Or.inl ⟨p, List.mem_cons_self, hr, a, some u, hw, Or.inl rfl⟩)
             · exact Or.inl h
         · rename_i a hw
           rcases mem_insertByTime.mp h with rfl | h
-          · exact Or.inr ⟨p, List.mem_cons_self, hr, a, none, hw, Or.inl rfl⟩
+          · exact Or.inr (Or.inl ⟨p, List.mem_cons_self, hr, a, none, hw, Or.inl rfl⟩)
           · exact Or.inl h
         · exact Or.inl h
-      · exact Or.inl h
-    · exact Or.inr ⟨p', List.mem_cons_of_mem _ hp', hr, a, u, hw, ht⟩
+      · split at h
+        · rcases mem_insertByTime.mp h with rfl | h
+          · exact Or.inr (Or.inr ⟨p, List.mem_cons_self, rfl⟩)
+          · exact Or.inl h
+        · exact Or.inl h
+    · exact Or.inr (Or.inl ⟨p', List.mem_cons_of_mem _ hp', hr, a, u, hw, ht⟩)
+    · exact Or.inr (Or.inr ⟨p', List.mem_cons_of_mem _ hp', ht⟩)
 
 theorem foldl_injectStep_sorted : (l : List (Nat × Fault)) → {q : List Entry} →
     q.Pairwise (fun a b => a.time ≤ b.time) →
@@ -6034,7 +7060,7 @@ theorem initCfg_timeOK (sys : Sys) (mask : List Bool) (h : sys.TimesOK) : (sys.i
   simp only [Sys.initCfg]
   rw [h0]
   refine ⟨Nat.zero_le _, ?_⟩
-  rcases mem_foldl_edgeStep _ _ hx with hx | ⟨p, hpm, hr, a, u, hw, ht⟩
+  rcases mem_foldl_edgeStep _ _ hx with hx | ⟨p, hpm, hr, a, u, hw, ht⟩ | ⟨p, hpm, ht⟩
   · rcases mem_foldl_injectStep _ _ hx with hx | ⟨p, hpm, ht⟩
     · exact hp x hx
     · rw [ht]
@@ -6047,6 +7073,9 @@ theorem initCfg_timeOK (sys : Sys) (mask : List Bool) (h : sys.TimesOK) : (sys.i
     rcases ht with ht | ht
     · rw [ht]; exact he.1
     · subst ht; exact he.2 _ rfl
+  · rw [ht]
+    have hmem : p.2 ∈ sys.faults := (List.of_mem_zip (List.mem_filter.mp hpm).1).2
+    exact (hf _ hmem).1
 
 /-- **Times stay in order and below `2^53`** in every reachable state. -/
 theorem time_invariant (sys : Sys) (h : sys.TimesOK) :
@@ -6070,6 +7099,11 @@ theorem time_invariant (sys : Sys) (h : sys.TimesOK) :
 
 /-! ### Well-formedness: no step of a well-formed system fails with `sort` -/
 
+/-- A well-typed delay: a computed one has a sort. -/
+def Delay.wt {S : Sig} {me : Fin S.machines} : Delay S me → Bool
+  | .fixed _ => true
+  | .expr x _ => x.ty?.isSome
+
 /-- A well-typed effect: the right-hand side of a `set` has the sort of the variable (ranges
 aside: a value out of the variable's range is `overflow`, not `sort`); every payload expression
 has a sort. -/
@@ -6078,7 +7112,7 @@ def Effect.wt {S : Sig} {me : Fin S.machines} : Effect S me → Bool
     | some υ => υ.comparable ((S.vars me).get v)
     | none => false
   | .emit _ _ pl => pl.all (fun p => p.2.ty?.isSome)
-  | .timer _ _ _ pl => pl.all (fun p => p.2.ty?.isSome)
+  | .timer _ d _ pl => d.wt && pl.all (fun p => p.2.ty?.isSome)
   | .cancel _ => true
   | .reply _ _ pl => pl.all (fun p => p.2.ty?.isSome)
   | .request _ _ _ _ _ _ _ _ pl => pl.all (fun p => p.2.ty?.isSome)
@@ -6088,11 +7122,6 @@ def Effect.wt {S : Sig} {me : Fin S.machines} : Effect S me → Bool
 /-- A well-typed transition: a Boolean guard and well-typed effects. -/
 def Trans.wt {S : Sig} {me : Fin S.machines} (t : Trans S me) : Bool :=
   t.guard.ty? == some .bool && t.effects.all Effect.wt
-
-def varsFitb : List Ty → List Val → Bool
-  | [], [] => true
-  | τ :: ts, v :: vs => v.fits τ && varsFitb ts vs
-  | _, _ => false
 
 def Sig.shapedb (S : Sig) (ms : List MState) : Bool :=
   decide (ms.length = S.machines) &&
@@ -6131,18 +7160,6 @@ theorem mem_finList : (n : Nat) → (m : Fin n) → m ∈ finList n
     cases m using Fin.cases with
     | zero => exact Or.inl rfl
     | succ j => exact Or.inr ⟨j, mem_finList n j, rfl⟩
-
-theorem varsFitb_sound : (ts : List Ty) → (vs : List Val) → varsFitb ts vs = true → VarsFit ts vs
-  | [], [], _ => ⟨rfl, fun i h => absurd h (Nat.not_lt_zero _)⟩
-  | τ :: ts, v :: vs, h => by
-    simp only [varsFitb, Bool.and_eq_true] at h
-    obtain ⟨hl, hi⟩ := varsFitb_sound ts vs h.2
-    refine ⟨by simp [hl], fun i h1 h2 => ?_⟩
-    cases i with
-    | zero => exact h.1
-    | succ i => exact hi i (by simpa using h1) (by simpa using h2)
-  | [], _ :: _, h => by simp [varsFitb] at h
-  | _ :: _, [], h => by simp [varsFitb] at h
 
 theorem shapedb_sound {S : Sig} {ms : List MState} (h : S.shapedb ms = true) : S.Shaped ms := by
   simp only [Sig.shapedb, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at h
@@ -6190,6 +7207,7 @@ theorem Effect.wt_withAfter {S : Sig} {me : Fin S.machines} (a : Nat) (e : Effec
         | int n => cases chk <;> simp [Effect.withAfter, Effect.wt, Expr.ty?, Val.fits, Val.ty]
         | _ => rfl
       | _ => rfl
+  | timer n d ev pl => cases d <;> rfl
   | _ => rfl
 
 theorem mapIdx_all {α β : Type} (f : Nat → α → β) (p : β → Bool) (q : α → Bool)
@@ -6635,6 +7653,17 @@ theorem sizeOfE_ne_sort {S : Sig} {me : Fin S.machines} {cx : Ctx} (hcx : cx.Typ
     · rename_i err hr; exact ne_sort_of (Expr.eval_ne_sort hcx x hτ) hr
     · intro h; cases sizeOfVal_err (n := 0) h
 
+theorem Delay.eval_ne_sort {S : Sig} {me : Fin S.machines} {cx : Ctx} (hcx : cx.Typed S me) (name : Nat) :
+    (d : Delay S me) → d.wt = true → d.eval cx name ≠ .error .sort
+  | .fixed _, _ => by simp [Delay.eval]
+  | .expr x _, h => by
+    simp only [Delay.wt, Option.isSome_iff_exists] at h
+    obtain ⟨τ, hτ⟩ := h
+    simp only [Delay.eval]
+    split
+    · rename_i err hr; exact ne_sort_of (Expr.eval_ne_sort hcx x hτ) hr
+    · intro h; rcases delayVal_err h with h | h <;> cases h
+
 theorem maxSafe_of_lt {t : Nat} (h : t < timeLimit) : (t : Int) ≤ maxSafe := by
   simp only [timeLimit] at h; simp only [maxSafe]; omega
 
@@ -6680,13 +7709,15 @@ theorem runEffects_ne_sort {S : Sig} {me : Fin S.machines} {c : Cfg} {e : Entry}
   | .timer n after ev pl :: rest, hw, own, hf => by
     have hwt := hw _ List.mem_cons_self
     have hrest := fun f hf => hw f (List.mem_cons_of_mem _ hf)
-    simp only [Effect.wt] at hwt
+    simp only [Effect.wt, Bool.and_eq_true] at hwt
     have hcx : (ctxOf c e own).Typed S me := ⟨hsnap, hf, ht⟩
     simp only [runEffects]
     split
+    · rename_i err hr; exact ne_sort_of (Delay.eval_ne_sort hcx n after hwt.1) hr
+    split
     · intro h; cases h
     · split
-      · rename_i err hr; exact ne_sort_of (evalPayload_ne_sort hcx pl hwt) hr
+      · rename_i err hr; exact ne_sort_of (evalPayload_ne_sort hcx pl hwt.2) hr
       · split
         · rename_i err hr; exact ne_sort_of (runEffects_ne_sort hsnap ht rest hrest own hf) hr
         · intro h; cases h
@@ -6831,14 +7862,14 @@ theorem deliver_ne_sort {sys : Sys} (hwf : sys.WF) {mask : List Bool} {c : Cfg} 
   · exact hf.ne_sort rfl
   · cases hr
   · cases hr
-  · have hte : ((c1.pop k e1).time : Int) ≤ maxSafe := by
-      have : (c1.pop k e1).time = e.time := by rw [he1]; rfl
+  · have hte : ((c1.popP (sys.active mask) sys.sig.machines k e1).time : Int) ≤ maxSafe := by
+      have : (c1.popP (sys.active mask) sys.sig.machines k e1).time = e.time := by rw [he1]; rfl
       rw [this]; exact maxSafe_of_lt hel
-    exact winnersOf_ne_sort (c := c1.pop k e1) (WF.transWT hwf) (hfr.shaped hs) hte _ hw
-  · have hte : ((c1.pop k e1).time : Int) ≤ maxSafe := by
-      have : (c1.pop k e1).time = e.time := by rw [he1]; rfl
+    exact winnersOf_ne_sort (c := c1.popP (sys.active mask) sys.sig.machines k e1) (WF.transWT hwf) (hfr.shaped hs) hte _ hw
+  · have hte : ((c1.popP (sys.active mask) sys.sig.machines k e1).time : Int) ≤ maxSafe := by
+      have : (c1.popP (sys.active mask) sys.sig.machines k e1).time = e.time := by rw [he1]; rfl
       rw [this]; exact maxSafe_of_lt hel
-    exact phase2_ne_sort (c := c1.pop k e1) (WF.transWT hwf) (hfr.shaped hs) hte ws c1.machines (hfr.shaped hs) hp
+    exact phase2_ne_sort (c := c1.popP (sys.active mask) sys.sig.machines k e1) (WF.transWT hwf) (hfr.shaped hs) hte ws c1.machines (hfr.shaped hs) hp
 
 /-- **`sort` is unreachable in a well-formed system**: no step from a reachable configuration fails
 with `sort`. -/

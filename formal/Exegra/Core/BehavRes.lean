@@ -239,7 +239,8 @@ theorem settleOut_worldOk (sys : Sys) (now : Nat) (ms : List MState) (outs : Lis
 
 theorem worldStep_worldOk (sys : Sys) (hlow : sys.NoLowering) (c0 : Cfg) (e : Entry) (h : WorldOk sys c0.world) :
     WorldOk sys (worldStep sys c0 e).1 := by
-  unfold worldStep
+  show WorldOk sys (worldStepR sys c0 e).1
+  unfold worldStepR
   cases hk : e.kind with
   | event => exact h
   | op o => exact h
@@ -281,6 +282,7 @@ theorem worldStep_worldOk (sys : Sys) (hlow : sys.NoLowering) (c0 : Cfg) (e : En
         | some _ => exact settle_worldOk _ _ _ _ (WorldOk.edge hlow h fi on)
       · exact h
   | send _ _ _ => exact h
+  | restart _ _ => exact h
   | linkDone li k =>
     simp only []
     cases sys.links[li]? with
@@ -352,18 +354,18 @@ theorem heldOk_invariant (sys : Sys) (hlow : sys.NoLowering)
         simp only [State.cfg]
         rw [Dup.world hdup]
         have hw1 : WorldOk sys c1.world := (routeOf_frame hro).1.world.symm ▸ hs
-        have := settleOut_worldOk sys ((c1.popE l.entry).commit sys.sig.machines ms bs).time
-          ((c1.popE l.entry).commit sys.sig.machines ms bs).machines (inMachineOrder sys.sig.machines bs)
-          (w := ((c1.popE l.entry).commit sys.sig.machines ms bs).world) hw1
+        have := settleOut_worldOk sys ((c1.popEP (sys.active m) sys.sig.machines l.entry e1).commit sys.sig.machines ms bs).time
+          ((c1.popEP (sys.active m) sys.sig.machines l.entry e1).commit sys.sig.machines ms bs).machines (inMachineOrder sys.sig.machines bs)
+          (w := ((c1.popEP (sys.active m) sys.sig.machines l.entry e1).commit sys.sig.machines ms bs).world) hw1
         rw [hset] at this
-        exact this.sameRes (fill_frame hfill).2.2.2.2
+        exact this.sameRes (fill_frameW hfill).2.2.2.2
       | deliverErr => exact hs
       | routeErr => exact hs
       | worldOk _ _ _ hws _ hfill =>
         simp only [State.cfg]
         have := worldStep_worldOk sys hlow (c.popW l.entry) l.entry hs
         rw [hws] at this
-        exact this.sameRes (fill_frame hfill).2.2.2.2
+        exact this.sameRes (fill_frameW hfill).2.2.2.2
       | worldErr => exact hs
 
 /-- `heldOk_invariant` for a system whose initial world holds no units (as `Exegra.V2.Elab.elab`

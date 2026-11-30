@@ -266,7 +266,9 @@
         "Liveness is checked over every run, Zeno runs included. On a finite state space every cycle keeps the time, so every lasso with a step of the relation is a Zeno run and is reported as one; liveness over non-Zeno runs only (NonZeno) is not checked, and a scenario whose time grows without bound has infinitely many states, so its liveness claims are incomplete.",
         "Fairness is per label: with sampled delays every (entry, draws) label is its own action, a stronger assumption than fairness per entry; without sampled delays a label is its entry.",
         "The attempt cap (Cfg.attCap) is argued, not proved, to give the same fault matches as format 2's unbounded attempt counts: no theorem relates the two.",
-        "exegra prove does not search for k-inductive strengthenings; kInduction_sound is used only in hand-written proofs."
+        "exegra prove does not search for k-inductive strengthenings; kInduction_sound is used only in hand-written proofs.",
+        "Crash and pause act at their declared times: the explorer chooses whether each acts and every order of the entries at that time, not when a crash happens within a window. A drawn restart delay, crash or pause faults in a scenario with resources, links, routes or keyed instances, and clock-skew are not explored; prove reports them not covered (EX-3).",
+        "A pause's deferred copies are queued when the entry is delivered, before the winners' emits; format 2 numbers them the same way, but a targeted entry deferred whole is a delivery with no winner here, so a duplicate fault may still copy it (EX-3)."
       ],
       "implementation": {
         "status": "manual",
@@ -368,7 +370,7 @@
         "language": "lean"
       },
       "unknowns": [
-        "Format 2 is defined in formal/Exegra/Format2.lean for the constructs built so far (instances, routes, resources and resource faults, windows, workloads, links, timers, request lifecycle and measured outputs); formal/Exegra/Resource.lean proves the held-units and queue-bound invariants of a settled resource, the strict FIFO queue of a collapse included. Not defined yet: crash-instance with incarnations, meters and cost (planned: WG-4741).",
+        "Format 2 is defined in formal/Exegra/Format2.lean for the constructs built so far (instances, routes, resources and resource faults, windows, workloads, links, timers, request lifecycle and measured outputs); formal/Exegra/Resource.lean proves the held-units and queue-bound invariants of a settled resource, the strict FIFO queue of a collapse included. Not defined yet: meters and cost (planned: WG-4741). Crash and pause are defined twice: in Format2.lean for simulate and in the behaviour calculus for exegra prove, and the two are not compared differentially (EX-3).",
         "The determinism property over seeds is not stated as a theorem for format 2 yet (planned: WG-4741).",
         "Exegra.Json.parse is a partial definition, shared by the definition and the implementation, so it is outside every theorem (planned: WG-4797). Inputs outside the behaviour calculus run the legacy format-2 interpreter, which parses each expression at every evaluation (planned: WG-4798)."
       ],
