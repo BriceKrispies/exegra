@@ -1064,6 +1064,21 @@
       "evaluate": {
         "method": "external-evidence"
       }
+    },
+    {
+      "id": "clock-skew-shifts-time-and-timers",
+      "kind": "invariant",
+      "statement": "A clock-skew fault gives an instance its own clock, reading floor(t * num / den) + offset (not below 0), during its window or always: what its expressions read as time comes from that clock, and its timers count on it (a timer of d fires after ceil(d * den / num), so a clock that runs fast fires them early); emit delays, links and resources are not on its clock. In a specification the offset is a signed duration and the rate {num, den}. The Lean semantics and the Rust engine agree on generated inputs with skewed clocks; a run with one is outside the behaviour calculus.",
+      "subjects": [
+        "simulation-engine",
+        "formal-semantics",
+        "validator"
+      ],
+      "assumptions": [],
+      "rationale": "Leases, timeouts and timestamps go wrong when one machine's clock is ahead, behind or drifting; nothing could express it.",
+      "evaluate": {
+        "method": "external-evidence"
+      }
     }
   ]
 }

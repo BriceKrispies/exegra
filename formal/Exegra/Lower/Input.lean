@@ -487,7 +487,7 @@ def retryDelay (m : Model) (attempts : Value) (unit : String) : L Int := do
 
 def effectKeys : List String := ["set", "to", "emit", "after", "payload"]
 def faultKeys : List String := ["kind", "event", "transition", "occurrence", "by", "at", "payload"]
-def format2Faults : List String := ["duplicate-event", "lose-event", "retry-event", "crash-instance", "crash-node", "pause-instance"]
+def format2Faults : List String := ["duplicate-event", "lose-event", "retry-event", "crash-instance", "crash-node", "pause-instance", "clock-skew"]
 
 /-- The parent of element `e` in hierarchy `h` (docs/model-and-format.md, "Hierarchies"): the parent of the
 group that places it, else the value of its `groupBy` property mapped to a parent (not itself), else none
@@ -741,6 +741,16 @@ def engineInputV2 (m : Model) (sc : String) (sdata : Value) (v1behaviors : List 
       if members.isEmpty then
         throw s!"Fault \"{fid}\" crashes node \"{node}\", on which no behavior of the scenario runs."
       out := setMem out "members" (.arr 0 (members.map fun b => obj [("behavior", .str b)]))
+    if hasMem e "rate" then out := setMem out "rate" (mem e "rate")
+    if hasMem e "offset" then
+      -- a signed duration: "-50 ms" is 50 ms behind
+      let ov := mem e "offset"
+      let (neg, mag) := match ov with
+        | .str s => if s.startsWith "-" then (true, Value.str (s.drop 1).toString) else (false, ov)
+        | .num x => if x < 0 then (true, .num (-x)) else (false, ov)
+        | _ => (false, ov)
+      let d ← dur mag s!"{fid}.offset"
+      out := setMem out "offset" (numV (if neg then -d else d))
     if hasMem e "restartAfter" then
       out := setMem out "restartAfter" ((← lowerSpecDistribution (mem e "restartAfter") unit s!"{fid}.restartAfter").getD .undef)
     if hasMem e "demand" then
