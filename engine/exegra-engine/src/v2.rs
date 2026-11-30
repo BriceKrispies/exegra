@@ -358,6 +358,8 @@ pub struct Fault {
     /// `crash-node`: the node and its members (a behavior, and an instance or every instance).
     pub node: Option<String>,
     pub members: Vec<(String, Option<Value>)>,
+    /// `clock-skew`: the clock reads `t · num / den + offset` (num/den shared with scale-demand).
+    pub offset: i64,
 }
 
 const RESOURCE_KINDS: [&str; 5] = [
@@ -1152,7 +1154,40 @@ fn decode_fault(v: &Value, i: usize) -> R<Fault> {
             return Err(format!("{what}: a pause-instance fault needs a window with until."));
         }
     }
-    let inst = if pause { field(f, "instance").clone() } else { inst };
+    let skew = kind.as_deref() == Some("clock-skew");
+    let inst = if pause || skew { field(f, "instance").clone() } else { inst };
+    if skew {
+        if behavior.is_none() {
+            return Err(format!("{what}: a clock-skew fault names a \"behavior\"."));
+        }
+        if field(f, "instance").is_nullish() {
+            return Err(format!("{what}: a clock-skew fault names an \"instance\"."));
+        }
+    }
+    let offset: i64 = if skew {
+        let err = || format!("Field \"{what}.offset\" must be an integer in [-9007199254740991, 9007199254740991].");
+        match field(f, "offset") {
+            Value::Undefined | Value::Null => 0,
+            Value::Number(x) if x.fract() == 0.0 && x.abs() < 9007199254740992.0 => *x as i64,
+            _ => return Err(err()),
+        }
+    } else {
+        0
+    };
+    let (num, den) = if skew {
+        match field(f, "rate") {
+            Value::Undefined | Value::Null => (1, 1),
+            r => {
+                let ro = object(r, &format!("{what}.rate"))?;
+                (
+                    int_in(field(ro, "num"), &format!("{what}.rate.num"), 1, TWO32 - 1)?,
+                    int_in(field(ro, "den"), &format!("{what}.rate.den"), 1, TWO32 - 1)?,
+                )
+            }
+        }
+    } else {
+        (num, den)
+    };
     let (node, members) = if crash_node {
         let node = string(f, "node", &what)?;
         let mut ms = Vec::new();
@@ -1187,6 +1222,7 @@ fn decode_fault(v: &Value, i: usize) -> R<Fault> {
         notify,
         node,
         members,
+        offset,
         kind,
         occurrence,
         by,
@@ -3451,6 +3487,35 @@ impl<'a> Sim<'a> {
     /// resources (snapshot reads, as formal/Exegra/Format2.lean's `resolve` and the behaviour
     /// calculus read them). In phase 1 both are the same configuration.
     #[allow(clippy::too_many_arguments)]
+    /// The first `clock-skew` fault on machine `mk` acting at `t` (Format2.lean, `skewOf`).
+    fn skew_of(&self, mk: &str, t: u64) -> Option<&'a Fault> {
+        if mk.is_empty() {
+            return None;
+        }
+        self.faults.iter().copied().find(|f| {
+            f.is_kind("clock-skew")
+                && f.acts_at(t)
+                && f.behavior.as_deref().and_then(|b| self.input.behavior(b)).is_some_and(|b| *machine_key(b, &f.inst) == *mk)
+        })
+    }
+    /// The time machine `mk`'s clock reads at `t` (Format2.lean, `localTime`).
+    fn local_time(&self, mk: &str, t: u64) -> u64 {
+        match self.skew_of(mk, t) {
+            Some(f) => {
+                let x = (t as i128) * (f.num as i128) / (f.den as i128) + f.offset as i128;
+                x.max(0) as u64
+            }
+            None => t,
+        }
+    }
+    /// The real duration of a timer of `d` on machine `mk`'s clock (Format2.lean, `timerDelay`).
+    fn timer_delay(&self, mk: &str, t: u64, d: u64) -> u64 {
+        match self.skew_of(mk, t) {
+            Some(f) => ((d as u128 * f.den as u128 + f.num as u128 - 1) / f.num as u128) as u64,
+            None => d,
+        }
+    }
+
     fn resolve(
         &self,
         view: &Conf,
@@ -3476,7 +3541,7 @@ impl<'a> Sim<'a> {
         let joined = || path.join(".");
         let undef = Ok(Value::Undefined);
         match p {
-            ["time"] => Ok(Value::Number(time as f64)),
+            ["time"] => Ok(Value::Number(self.local_time(mk, time) as f64)),
             ["instance"] => Ok(inst.clone()),
             [name] => Ok(view
                 .machine(mk)
@@ -4208,6 +4273,8 @@ impl<'a> Sim<'a> {
                             delay_of(name, &v, *scale)?
                         }
                     };
+                    // a timer counts on the machine's clock: a skewed clock that runs fast fires it early
+                    let delay = self.timer_delay(mk, time, delay);
                     let at = w.next.time + delay;
                     if at >= TWO53 {
                         return Err("Value time exceeds 2^53.".into());
@@ -5796,6 +5863,13 @@ fn validate(i: &Input) -> R<()> {
                 }
             }
         }
+        if f.is_kind("clock-skew") && f.behavior.as_deref().and_then(|b| i.behavior(b)).is_none() {
+            return Err(format!(
+                "Fault \"{}\" skews \"{}\", which is not a behavior.",
+                f.id,
+                f.behavior.as_deref().unwrap_or("")
+            ));
+        }
         if f.is_kind("pause-instance") && f.behavior.as_deref().and_then(|b| i.behavior(b)).is_none() {
             return Err(format!(
                 "Fault \"{}\" pauses \"{}\", which is not a behavior.",
@@ -6315,7 +6389,7 @@ fn in_fragment(i: &Input) -> bool {
         // Wake handoff is outside the calculus (formal/Exegra/Elab.lean, `preCheck`).
         && i.resources.iter().all(|r| r.wake.is_none())
         // So is a crash of an instance (the calculus has no incarnations).
-        && !i.scenario.faults.iter().any(|id| i.fault(id).is_some_and(|f| f.is_crash() || f.is_kind("pause-instance")))
+        && !i.scenario.faults.iter().any(|id| i.fault(id).is_some_and(|f| f.is_crash() || f.is_kind("pause-instance") || f.is_kind("clock-skew")))
         // So is a timer delay computed from an expression (Elab.lean, the timer effect).
         && i.behaviors.iter().all(|b| {
             b.transitions.iter().all(|t| {

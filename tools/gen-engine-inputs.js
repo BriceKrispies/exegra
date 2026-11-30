@@ -925,6 +925,16 @@ function generateLinkInput(r, cov) {
     faults.push(f);
     count(cov, 'v2 crash-instance');
   }
+  // A skewed clock (clock-skew) on the sender, whose timers and payloads read time: an offset, a rate, a window.
+  if (r.chance(0.35)) {
+    /** @type {any} */
+    const f = { id: 'f-skew', kind: 'clock-skew', behavior: 'snd', instance: 0 };
+    if (r.chance(0.7)) f.offset = r.pick([-1000000, -50, 0, 30, 400]);
+    if (r.chance(0.6)) f.rate = r.pick([{ num: 1, den: 2 }, { num: 3, den: 2 }, { num: 11, den: 10 }, { num: 1, den: 1 }]);
+    if (r.chance(0.3)) { const at = r.int(200); f.window = { at, until: at + 1 + r.int(150) }; }
+    faults.push(f);
+    count(cov, 'v2 clock-skew');
+  }
   if (r.chance(0.3)) {
     const onRcv = r.chance(0.7);
     const at = r.int(250);

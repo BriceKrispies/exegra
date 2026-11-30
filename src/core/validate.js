@@ -597,11 +597,17 @@ export function validateModel(model, opts = {}) {
       need('node'); need('at');
       if (f.data.window !== undefined) report('error', 'fault.value', f, 'A crash-node fault takes no window; "restartAfter" says when the node comes back.', ['window']);
     }
+    if (k === 'clock-skew') {
+      need('behavior'); need('instance');
+      const rt = f.data.rate;
+      if (rt !== undefined && !(rt && Number.isInteger(rt.num) && rt.num >= 1 && Number.isInteger(rt.den) && rt.den >= 1)) report('error', 'fault.value', f, '"rate" is {num, den}, two positive integers.', ['rate']);
+      if (f.data.offset === undefined && rt === undefined) report('warning', 'fault.value', f, 'A clock-skew fault with neither "offset" nor "rate" changes nothing.');
+    }
     if (k === 'pause-instance') {
       need('behavior'); need('instance');
       if (!(f.data.window && typeof f.data.window === 'object' && f.data.window.until !== undefined)) report('error', 'fault.value', f, 'A pause-instance fault needs a window {at, until}: the instance is paused in [at, until).', ['window']);
     }
-    if (k === 'crash-instance' || k === 'pause-instance') {
+    if (k === 'crash-instance' || k === 'pause-instance' || k === 'clock-skew') {
       if (k === 'crash-instance') { need('behavior'); need('instance'); need('at'); }
       if (k === 'crash-instance' && f.data.window !== undefined) report('error', 'fault.value', f, 'A crash-instance fault takes no window; "restartAfter" says when the instance comes back.', ['window']);
       const b = get(f.data.behavior);

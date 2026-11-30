@@ -186,6 +186,9 @@ structure FaultIn where
   the behavior when the crash happens). -/
   node : Option String := none
   members : List (String × Option Value) := []
+  /-- `clock-skew`: the instance's clock reads `⌊t · num / den⌋ + offset` (not below 0); `num`/`den` is its
+  rate (fields shared with `scale-demand`). -/
+  offset : Int := 0
   deriving Inhabited
 
 def FaultIn.isKind (f : FaultIn) (k : String) : Bool := f.kind == some k
@@ -543,7 +546,26 @@ def fault (v : Value) (i : Nat) : R FaultIn := do
     if behavior.isNone then throw s!"{what}: a pause-instance fault names a \"behavior\"."
     if (field f "instance").isNullish then throw s!"{what}: a pause-instance fault names an \"instance\"."
     if !(window.any fun w => w.2.isSome) then throw s!"{what}: a pause-instance fault needs a window with until."
-  let inst := if kind == some "pause-instance" then field f "instance" else inst
+  let inst := if kind == some "pause-instance" || kind == some "clock-skew" then field f "instance" else inst
+  let skew := kind == some "clock-skew"
+  if skew then
+    if behavior.isNone then throw s!"{what}: a clock-skew fault names a \"behavior\"."
+    if (field f "instance").isNullish then throw s!"{what}: a clock-skew fault names an \"instance\"."
+  let offset ← if skew then
+      match field f "offset" with
+      | .undef | .null => pure (0 : Int)
+      | .num x =>
+        if Num.isInteger x && -9007199254740992 < x && x < 9007199254740992 then pure x.floor
+        else throw s!"Field \"{what}.offset\" must be an integer in [-9007199254740991, 9007199254740991]."
+      | _ => throw s!"Field \"{what}.offset\" must be an integer in [-9007199254740991, 9007199254740991]."
+    else pure 0
+  let (num, den) ← if skew then
+      match field f "rate" with
+      | .undef | .null => pure (1, 1)
+      | r => do
+        let ro ← object r s!"{what}.rate"
+        pure (← intIn (field ro "num") s!"{what}.rate.num" 1 (two32 - 1), ← intIn (field ro "den") s!"{what}.rate.den" 1 (two32 - 1))
+    else pure (num, den)
   let (node, members) ← if crashNode then do
       let node ← string f "node" what
       let ms ← mapIdx (fun j mv => do
@@ -555,7 +577,7 @@ def fault (v : Value) (i : Nat) : R FaultIn := do
     else pure (none, [])
   pure { id, kind, event, transition, occurrence, delayBy, injectAt,
          payload := payloadOrEmpty (field f "payload"), window, resource, cls, capacity, limit, num, den,
-         behavior, effect, demand, inst, crashAt, restartAfter, notify, node, members }
+         behavior, effect, demand, inst, crashAt, restartAfter, notify, node, members, offset }
 
 def link (v : Value) (i : Nat) : R LinkIn := do
   let what := s!"links[{i}]"
@@ -1251,6 +1273,23 @@ def numsOf (path : String) (vs : List Value) : Except String (List Rat) :=
     | .num x => .ok x
     | v => .error s!"Aggregate \"{path}\" needs numbers, got {v.typeName}."
 
+/-- The first `clock-skew` fault (in `faults` order) on the machine `mk` acting at `t`. -/
+def skewOf (env : Env) (mk : String) (t : Nat) : Option FaultIn :=
+  env.faults.find? fun f => f.isKind "clock-skew" && f.actsAt t &&
+    ((f.behavior.bind env.input.behavior?).any fun b => machineKey b f.inst == mk)
+
+/-- The time machine `mk`'s clock reads at `t`: `⌊t · num / den⌋ + offset`, not below 0, under a clock skew. -/
+def localTime (env : Env) (mk : String) (t : Nat) : Nat :=
+  match skewOf env mk t with
+  | some f => ((t * f.num / f.den : Nat) + f.offset).toNat
+  | none => t
+
+/-- The real duration of a timer of `d` on machine `mk`'s clock, set at `t`: `⌈d · den / num⌉` under a skew. -/
+def timerDelay (env : Env) (mk : String) (t d : Nat) : Nat :=
+  match skewOf env mk t with
+  | some f => (d * f.den + f.num - 1) / f.num
+  | none => d
+
 /-- Resolve a reference in the scope of the instance with machine key `mk`. `view` gives the
 instance's own variables as its earlier effects left them; `start`, the start-of-step
 configuration, gives everything else: other machines' variables and states (`b.x`, `b.state`),
@@ -1263,7 +1302,7 @@ def resolve (env : Env) (view start : Conf) (mk : String) (inst : Value) (payloa
   let machinesOf (b : BehaviorIn) : List Machine :=
     (start.instsOf b.id).filterMap fun v => start.machine? (machineKey b v)
   match path with
-  | ["time"] => .ok (.num (↑time : Rat))
+  | ["time"] => .ok (.num (↑(localTime env mk time) : Rat))
   | ["instance"] => .ok inst
   | [name] => .ok (((view.machine? mk).bind fun m => objGet? m.vars name).getD .undef)
   | ["event", f] => .ok (match payload with
@@ -1694,6 +1733,8 @@ def runEffects (env : Env) (start : Conf) (head : Entry) (w : Winner) :
       match delayed with
       | .error e => .error e
       | .ok (delay, drs, streams) =>
+      -- a timer counts on the machine's clock: a skewed clock that runs fast fires it early
+      let delay := timerDelay env w.key time delay
       let atTime := s.next.time + delay
       if atTime ≥ two53 then .error "Value time exceeds 2^53." else
       match evalEntries env s.next start w.key w.inst head.payload time entries [] s.nid with
@@ -2927,6 +2968,8 @@ def validate (i : Input) : Except String Unit := do
       for (bid, _) in f.members do
         if (i.behavior? bid).isNone then
           throw s!"Fault \"{f.id}\" crashes \"{bid}\", which is not a behavior."
+    if f.isKind "clock-skew" && (f.behavior.bind i.behavior?).isNone then
+      throw s!"Fault \"{f.id}\" skews \"{f.behavior.getD ""}\", which is not a behavior."
     if f.isKind "pause-instance" && (f.behavior.bind i.behavior?).isNone then
       throw s!"Fault \"{f.id}\" pauses \"{f.behavior.getD ""}\", which is not a behavior."
     if f.isCrash then

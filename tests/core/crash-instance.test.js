@@ -193,3 +193,33 @@ test('a specification pauses an instance: its timer fires at the end of the paus
   assert.equal(t.final.machines['node#1'].vars.beats, 5);
   assert.ok(errors(spec({ kind: 'pause-instance', behavior: 'node', instance: 1, window: { at: '40 ms' } })).includes('fault.value'));
 });
+
+// A clock that runs fast fires its timers early, and an offset clock reads time ahead.
+// @evidence clock-skew-shifts-time-and-timers
+test('a skewed clock: timers on a fast clock fire early', () => {
+  const text = spec({ kind: 'clock-skew', behavior: 'node', instance: 1, rate: { num: 3, den: 2 }, offset: '100 ms' });
+  assert.deepEqual(errors(text), []);
+  initEngine();
+  const t = runScenario(/** @type {any} */ (parseSpec(text).model), 'sc');
+  const beats = (/** @type {number} */ i) => t.steps.filter((/** @type {any} */ s) => s.event?.id === 'beat' && s.fired?.some((/** @type {any} */ f) => f.instance === i)).map((/** @type {any} */ s) => s.time);
+  assert.deepEqual(beats(0), [30, 60, 90, 120, 150, 180], 'the other node keeps time');
+  assert.deepEqual(beats(1), [20, 40, 60, 80, 100, 120, 140, 160, 180, 200], 'a 30 ms timer on a clock 1.5 times fast fires every 20 ms');
+  assert.ok(errors(spec({ kind: 'clock-skew', behavior: 'node', instance: 1, rate: { num: 0, den: 1 } })).includes('fault.value'));
+});
+
+// time read by a skewed instance, in an expression
+// @evidence clock-skew-shifts-time-and-timers
+test('an expression on a skewed instance reads its clock', () => {
+  const text = JSON.stringify({
+    exegra: '0.1', system: { id: 's', name: 'S' }, components: [{ id: 'c', name: 'C', category: 'computational' }],
+    events: [{ id: 'go', name: 'Go' }],
+    behaviors: [{ id: 'node', name: 'Node', subject: 'c', initial: 'up', instances: { count: 2 }, variables: [{ name: 'stamp', type: 'number', initial: 0 }], states: [{ id: 'up', name: 'Up' }],
+      transitions: [{ id: 'node-go', from: 'up', to: 'up', on: 'go', effects: [{ set: 'stamp', to: 'time' }] }] }],
+    faults: [{ id: 'skew', name: 'Skew', kind: 'clock-skew', behavior: 'node', instance: 1, rate: { num: 3, den: 2 }, offset: '-10 ms' }],
+    scenarios: [{ id: 'sc', name: 'Sc', behaviors: ['node'], timeUnit: 'ms', steps: [{ at: 60, event: 'go' }], faults: ['skew'] }],
+  });
+  assert.deepEqual(errors(text), []);
+  initEngine();
+  const t = runScenario(/** @type {any} */ (parseSpec(text).model), 'sc');
+  assert.deepEqual([t.final.machines['node#0'].vars.stamp, t.final.machines['node#1'].vars.stamp], [60, 80], '60 * 3 / 2 - 10 = 80');
+});
