@@ -963,6 +963,37 @@
         "language": "js",
         "notes": "Pure functions of a model snapshot and a candidate, apart from acceptCandidate, which applies the operations of the acceptance to a Project. The derivation is semantic-abstraction's (deriveLevel); V5 and V7 are decided from semantic-abstraction's coherence checks (coherenceAtLevel, contractPaths) and V6 by the refinement checker. A module element a candidate places in a block stays with its component in the recorded hierarchy and is listed as unrecorded."
       }
+    },
+    {
+      "id": "journey-evaluator",
+      "name": "Journey evaluator",
+      "parent": "semantic-core",
+      "category": "logical",
+      "runsIn": "both",
+      "purpose": "Runs a user journey (uiScenario) against the client behaviours of the model for the claim method journey: lowers its acting steps into the input events of an ordinary scenario that the engine runs, and checks its expectation steps on that trace.",
+      "responsibilities": [
+        "Lower a journey into a scenario over the behaviours the claim lists, one input every gap ticks: goto opens the screen and delivers the request event of its view-model contract with the step's parameters; fill records a form field's value under its input; submit, clickAction and a click whose accessible name is an action's label or a form's submit label on the open screen deliver the request event of the contract with the values filled in; goOffline and goOnline deliver the claim's link events; acts maps any other acting step to an event",
+        "Check each expectation step on the trace as a browser check waits: from where the journey is (the delivery of the last acting step's input, or the last expectation's witness) up to the next acting step's input, the first configuration where all of its checks hold, which becomes where the journey is: expectScreen against the open screen (moved by the form's or action's onSuccess.navigate when its contract's response is delivered), waitFor a delivery of the event after where the journey is, expectNoEvent no delivery in the window, and an expression the claim maps to the step evaluated by the Lean expression evaluator",
+        "List every step the model does not represent (text, title, roles, attributes, layout, cookies, requests, logs, an unmapped click or keypress, a second browser) as not modelled with the reason, in the claim's scope and result, never as passed",
+        "Check the journey parameters of a claim: link names events, acts maps acting steps to events, expect maps expectation steps to expressions over the listed behaviours, gap is a positive whole number, and a negative names no scenario"
+      ],
+      "unknowns": [
+        "No page-model projection: a screen's drawn widgets (sections, controls, their props) are not derived from the view model, so an expectation about them is checked only through an expression over behaviour state the claim maps to it (EX-2).",
+        "One browser only: switchBrowser, a second session and the live refresh it would see are not modelled (EX-2).",
+        "reload, back, gotoPath, press and fill by role are not modelled unless the claim maps them to events (EX-2).",
+        "The extra step kinds of the end-to-end journeys (apiCall form bodies and expectHeaders, fillLabel, forward, dropConnection, addAuthenticator, expectCredentials, captureTotp) are not in the step vocabulary yet (EX-2).",
+        "The window matching is JavaScript; the engine run and the expression evaluation are Lean (EX-2)."
+      ],
+      "implementation": {
+        "status": "manual",
+        "modules": [
+          "src/core/journey.js"
+        ],
+        "language": "js"
+      },
+      "tags": [
+        "verdict-kernel"
+      ]
     }
   ],
   // ---- Relationships -----------------------------------------------------------------
@@ -1374,6 +1405,20 @@
       "from": "decomposition-evaluator",
       "to": "transactions",
       "description": "Accepting a candidate applies its operations as one transaction of the project (Project.apply)."
+    },
+    {
+      "id": "claim-evaluator-calls-journey-evaluator",
+      "kind": "invokes",
+      "from": "claim-evaluator",
+      "to": "journey-evaluator",
+      "description": "A journey claim is lowered, run and checked by the journey evaluator."
+    },
+    {
+      "id": "validator-calls-journey-evaluator",
+      "kind": "invokes",
+      "from": "validator",
+      "to": "journey-evaluator",
+      "description": "The journey parameters of a claim are checked by the journey evaluator's rules."
     }
   ]
 }

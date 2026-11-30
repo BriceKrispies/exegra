@@ -141,7 +141,7 @@
    "kind": "subsystem",
    "implicit": false,
    "knowledge": "transparent",
-   "elements": 200
+   "elements": 202
   },
   {
    "id": "spec-store",
@@ -4714,6 +4714,7 @@
    "claim-evaluator-calls-expression-language",
    "claim-evaluator-calls-hash-binding",
    "claim-evaluator-calls-implementation-refinement",
+   "claim-evaluator-calls-journey-evaluator",
    "claim-evaluator-calls-metric-claims",
    "claim-evaluator-calls-proof-export",
    "claim-evaluator-calls-queries",
@@ -4909,6 +4910,7 @@
    "extracted:imports:src/core/claims.js=>src/core/fault-model.js",
    "extracted:imports:src/core/claims.js=>src/core/hash.js",
    "extracted:imports:src/core/claims.js=>src/core/interactions.js",
+   "extracted:imports:src/core/claims.js=>src/core/journey.js",
    "extracted:imports:src/core/claims.js=>src/core/lean.js",
    "extracted:imports:src/core/claims.js=>src/core/metric-claims.js",
    "extracted:imports:src/core/claims.js=>src/core/own.js",
@@ -5063,6 +5065,7 @@
    "extracted:imports:src/core/validate.js=>src/core/function.js",
    "extracted:imports:src/core/validate.js=>src/core/integrity.js",
    "extracted:imports:src/core/validate.js=>src/core/interactions.js",
+   "extracted:imports:src/core/validate.js=>src/core/journey.js",
    "extracted:imports:src/core/validate.js=>src/core/language.js",
    "extracted:imports:src/core/validate.js=>src/core/metric-stats.js",
    "extracted:imports:src/core/validate.js=>src/core/own.js",
@@ -5153,6 +5156,7 @@
    "validator-calls-fault-model",
    "validator-calls-generation-readiness",
    "validator-calls-integrity-rules",
+   "validator-calls-journey-evaluator",
    "validator-calls-metric-claims",
    "validator-calls-parser",
    "validator-invokes-semantic-abstraction",

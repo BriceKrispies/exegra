@@ -2540,13 +2540,13 @@
   {
    "path": "src/core/claim-methods.js",
    "language": "js",
-   "digest": "sha256:2a7a47e82afa58eb8bb3c793eced918457ab9aac9238215d56c56e22842e309b",
+   "digest": "sha256:aef37f517e99a4ae1fe1c12c0b5b2f343a28eda08ffe1e3ee935b12ee811b20c",
    "imports": []
   },
   {
    "path": "src/core/claim-strength.js",
    "language": "js",
-   "digest": "sha256:4f6d32a884f903338b0655d0f918db5265628eb1dd10e16feac90add93040388",
+   "digest": "sha256:7f22090175024996e6afc5c5df8c8487802bfdcacff9322ce14b795888b82610",
    "imports": [
     {
      "spec": "./expr.js",
@@ -2577,7 +2577,7 @@
   {
    "path": "src/core/claims.js",
    "language": "js",
-   "digest": "sha256:361cf13b17a8f0998dfffb70046b265ff77cc0fd8ce6d306ef8733db95d1d15c",
+   "digest": "sha256:459048e0ee4ad45cc917ce000fdafb2fc5be5b74b1cb02f6f03e67c8ab4cdce3",
    "imports": [
     {
      "spec": "./fault-model.js",
@@ -2697,6 +2697,12 @@
      "spec": "./pool-rules.js",
      "how": "static",
      "resolved": "src/core/pool-rules.js",
+     "external": false
+    },
+    {
+     "spec": "./journey.js",
+     "how": "static",
+     "resolved": "src/core/journey.js",
      "external": false
     },
     {
@@ -3467,6 +3473,12 @@
      "external": false
     }
    ]
+  },
+  {
+   "path": "src/core/journey.js",
+   "language": "js",
+   "digest": "sha256:98f17f2b51b1de4ff2509c5022a4ac79d67d9983734959f80a104be2ed9267f1",
+   "imports": []
   },
   {
    "path": "src/core/language-eval.js",
@@ -4375,7 +4387,7 @@
   {
    "path": "src/core/validate.js",
    "language": "js",
-   "digest": "sha256:7437de64a40ea9f8ea70e956e30ae08fab77d063d2648107ddbae76ae00e9959",
+   "digest": "sha256:29c082be50d3a1444c81a75458726a7f8890cf6d817da3900a16739476d8f66b",
    "imports": [
     {
      "spec": "./expr.js",
@@ -4471,6 +4483,12 @@
      "spec": "./ui.js",
      "how": "static",
      "resolved": "src/core/ui.js",
+     "external": false
+    },
+    {
+     "spec": "./journey.js",
+     "how": "static",
+     "resolved": "src/core/journey.js",
      "external": false
     },
     {
@@ -9083,6 +9101,36 @@
    "ref": "tests/core/interactions.test.js#the structural projection marks each relationship edge with the class of its kind",
    "file": "tests/core/interactions.test.js",
    "line": 437
+  },
+  {
+   "claim": "journey-claim-evaluated",
+   "ref": "tests/core/journey.test.js#a journey runs against the client behaviours: pending, settled, a navigation and the link, with refusals as negatives",
+   "file": "tests/core/journey.test.js",
+   "line": 105
+  },
+  {
+   "claim": "journey-claim-evaluated",
+   "ref": "tests/core/journey.test.js#a journey whose expectation the model does not reach is violated at that step",
+   "file": "tests/core/journey.test.js",
+   "line": 117
+  },
+  {
+   "claim": "journey-claim-evaluated",
+   "ref": "tests/core/journey.test.js#a journey with no negative, or a negative that does not break it, is not verified",
+   "file": "tests/core/journey.test.js",
+   "line": 125
+  },
+  {
+   "claim": "journey-claim-evaluated",
+   "ref": "tests/core/journey.test.js#without a link event, going offline is not modelled; without any modelled expectation nothing is decided",
+   "file": "tests/core/journey.test.js",
+   "line": 136
+  },
+  {
+   "claim": "journey-claim-evaluated",
+   "ref": "tests/core/journey.test.js#the parameters of a journey claim are checked",
+   "file": "tests/core/journey.test.js",
+   "line": 148
   },
   {
    "claim": "function-language-kernel-fidelity",

@@ -1248,6 +1248,19 @@
       "evaluate": {
         "method": "external-evidence"
       }
+    },
+    {
+      "id": "journey-claim-evaluated",
+      "kind": "structural",
+      "statement": "A claim with method journey runs its uiScenario against the behaviours it lists: the acting steps are lowered into the input events of a scenario the engine runs (a view-model request on goto, a contract request on submit, clickAction or a labelled click, the link events on goOffline and goOnline, events the claim maps), and each expectation step holds only when, from where the journey is up to the next acting step, some configuration satisfies its checks (open screen, a delivery, no delivery, or the mapped expression, such as a pending, settled or reverted state). A step the model does not represent is reported as not modelled and never counts as held; a journey with no modelled expectation is inconclusive; and the claim is verified only when it holds and each of its negatives, the journey run with extra faults such as a refused or lost response, violates it.",
+      "subjects": [
+        "journey-evaluator",
+        "claim-evaluator"
+      ],
+      "rationale": "Exegra checked uiScenarios only for shape, so a journey impossible in the design was found only by the implementation's browser run. Supported by tests/core/journey.test.js (EX-2).",
+      "evaluate": {
+        "method": "external-evidence"
+      }
     }
   ]
 }
