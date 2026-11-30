@@ -642,6 +642,16 @@ function generateResourceInput(r, cov) {
     faults.push(f);
     count(cov, 'v2 focused crash-instance');
   }
+  // A node that goes down: some workers, by instance or every instance of a behavior (crash-node).
+  if (r.chance(0.25)) {
+    const members = behaviors.filter(() => r.chance(0.6)).map((b) => (r.chance(0.5) ? { behavior: b.id } : { behavior: b.id, instance: b.instances?.key ? r.pick(['a', 'b']) : r.int(3) }));
+    /** @type {any} */
+    const f = { id: 'node-down', kind: 'crash-node', node: 'host-1', members, at: r.int(14) };
+    if (r.chance(0.7)) f.restartAfter = r.chance(0.5) ? 1 + r.int(8) : { kind: 'uniform', lo: 0, hi: 10 };
+    if (r.chance(0.4)) f.notify = r.pick(['tick', 'no']);
+    faults.push(f);
+    count(cov, 'v2 focused crash-node');
+  }
   return {
     format: 'exegra-sim-input', version: 2, time: { unit: 'us', perSecond: 1000000 },
     events: events.map((id) => ({ id })), behaviors, routes, resources, faults,
@@ -906,6 +916,14 @@ function generateLinkInput(r, cov) {
     if (r.chance(0.5)) f.notify = r.pick(['ack', 'tick']);
     faults.push(f);
     count(cov, 'v2 crash-instance');
+  }
+  if (r.chance(0.2)) {
+    /** @type {any} */
+    const f = { id: 'f-node', kind: 'crash-node', node: 'host-b', members: [{ behavior: 'rcv' }, ...(r.chance(0.3) ? [{ behavior: 'snd', instance: 0 }] : [])], at: r.int(250) };
+    if (r.chance(0.7)) f.restartAfter = 1 + r.int(100);
+    if (r.chance(0.5)) f.notify = 'ack';
+    faults.push(f);
+    count(cov, 'v2 crash-node');
   }
   const steps = Array.from({ length: 1 + r.int(5) }, () => ({ at: r.int(300), event: 'tick', payload: { n: r.int(4) } }));
   return {

@@ -487,7 +487,48 @@ def retryDelay (m : Model) (attempts : Value) (unit : String) : L Int := do
 
 def effectKeys : List String := ["set", "to", "emit", "after", "payload"]
 def faultKeys : List String := ["kind", "event", "transition", "occurrence", "by", "at", "payload"]
-def format2Faults : List String := ["duplicate-event", "lose-event", "retry-event", "crash-instance"]
+def format2Faults : List String := ["duplicate-event", "lose-event", "retry-event", "crash-instance", "crash-node"]
+
+/-- The parent of element `e` in hierarchy `h` (docs/model-and-format.md, "Hierarchies"): the parent of the
+group that places it, else the value of its `groupBy` property mapped to a parent (not itself), else none
+(a root). -/
+def hierParent (m : Model) (h : Value) (e : String) : Option String :=
+  match (itemsOf (mem h "groups")).find? (fun g => (itemsOf (mem g "members")).any (·.asString? == some e)) with
+  | some g => (mem g "parent").asString?
+  | none =>
+    let gb := mem h "groupBy"
+    match (mem gb "property").asString?, entV? m (.str e) with
+    | some p, some ent =>
+      match mem ent.data p with
+      | .str v => match (mem (mem gb "parents") v).asString? with
+        | some par => if par == e then none else some par
+        | none => none
+      | _ => none
+    | _, _ => none
+
+/-- An element's logical parent (`parent`). -/
+def logicalParent (m : Model) (e : String) : Option String :=
+  (entV? m (.str e)).bind fun ent => (mem ent.data "parent").asString?
+
+/-- `e` and its ancestors along `step`, nearest first (at most 64). -/
+def ancestorsBy (step : String → Option String) : Nat → String → List String
+  | 0, e => [e]
+  | n + 1, e => e :: match step e with
+    | some p => ancestorsBy step n p
+    | none => []
+
+/-- The behaviors of a scenario that run on `node` (`crash-node`): those whose subject, or a logical ancestor
+of it, is the node or is placed under it in the hierarchy (the logical one when none is named). -/
+def onNode (m : Model) (sdata : Value) (node : String) (hier : Option String) : List String :=
+  let step : String → Option String := match hier.bind fun h => entV? m (.str h) with
+    | some h => if h.kind == "hierarchy" then hierParent m h.data else logicalParent m
+    | none => logicalParent m
+  (itemsOf (mem sdata "behaviors")).filterMap fun bv => match bv, entV? m bv with
+    | .str bid, some b =>
+      match (mem b.data "subject").asString? with
+      | some s => if (ancestorsBy (logicalParent m) 64 s).any (fun a => (ancestorsBy step 64 a).contains node) then some bid else none
+      | none => none
+    | _, _ => none
 def v2Effects : List String := ["use", "acquire", "release", "timer", "cancel", "via"]
 
 /-- An effect of the tick-counted input: the fields the engine reads (an emit's `to` names a
@@ -692,8 +733,14 @@ def engineInputV2 (m : Model) (sc : String) (sdata : Value) (v1behaviors : List 
     if mem out "kind" matches .str "retry-event" then
       out := setMem out "by" (numV (← retryDelay m (mem e "attempts") unit))
     if hasMem out "at" then out := setMem out "at" (numV (← dur (mem out "at") s!"{fid}.at"))
-    for k in ["resource", "class", "capacity", "limit", "num", "den", "behavior", "effect", "instance", "notify"] do
+    for k in ["resource", "class", "capacity", "limit", "num", "den", "behavior", "effect", "instance", "notify", "node"] do
       if hasMem e k then out := setMem out k (mem e k)
+    if mem e "kind" matches .str "crash-node" then
+      let node := (mem e "node").asString?.getD ""
+      let members := onNode m sdata node (mem e "hierarchy").asString?
+      if members.isEmpty then
+        throw s!"Fault \"{fid}\" crashes node \"{node}\", on which no behavior of the scenario runs."
+      out := setMem out "members" (.arr 0 (members.map fun b => obj [("behavior", .str b)]))
     if hasMem e "restartAfter" then
       out := setMem out "restartAfter" ((← lowerSpecDistribution (mem e "restartAfter") unit s!"{fid}.restartAfter").getD .undef)
     if hasMem e "demand" then

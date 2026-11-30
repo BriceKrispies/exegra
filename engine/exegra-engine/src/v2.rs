@@ -355,6 +355,9 @@ pub struct Fault {
     pub crash_at: u64,
     pub restart_after: Option<Dist>,
     pub notify: Option<String>,
+    /// `crash-node`: the node and its members (a behavior, and an instance or every instance).
+    pub node: Option<String>,
+    pub members: Vec<(String, Option<Value>)>,
 }
 
 const RESOURCE_KINDS: [&str; 5] = [
@@ -368,6 +371,9 @@ const RESOURCE_KINDS: [&str; 5] = [
 impl Fault {
     fn is_kind(&self, k: &str) -> bool {
         self.kind.as_deref() == Some(k)
+    }
+    fn is_crash(&self) -> bool {
+        self.is_kind("crash-instance") || self.is_kind("crash-node")
     }
     /// A format-1 fault kind with a window acts only on heads whose time lies in it.
     fn acts_at(&self, t: u64) -> bool {
@@ -1030,9 +1036,11 @@ fn decode_fault(v: &Value, i: usize) -> R<Fault> {
     let f = object(v, &what)?;
     let kind = opt_str(f, "kind", &what)?;
     let crash = kind.as_deref() == Some("crash-instance");
-    if crash && !field(f, "window").is_nullish() {
+    let crash_node = kind.as_deref() == Some("crash-node");
+    if (crash || crash_node) && !field(f, "window").is_nullish() {
         return Err(format!(
-            "{what}: a crash-instance fault takes no window; use restartAfter."
+            "{what}: a {} fault takes no window; use restartAfter.",
+            kind.as_deref().unwrap_or("")
         ));
     }
     let window = match field(f, "window") {
@@ -1122,8 +1130,29 @@ fn decode_fault(v: &Value, i: usize) -> R<Fault> {
             x => Some(decode_dist(x, &format!("{what}.restartAfter"))?),
         };
         (inst, at, ra, opt_str(f, "notify", &what)?)
+    } else if crash_node {
+        let at = int_in(field(f, "at"), &format!("{what}.at"), 0, TWO53 - 1)?;
+        let ra = match field(f, "restartAfter") {
+            Value::Undefined | Value::Null => None,
+            x => Some(decode_dist(x, &format!("{what}.restartAfter"))?),
+        };
+        (Value::Null, at, ra, opt_str(f, "notify", &what)?)
     } else {
         (Value::Null, 0, None, None)
+    };
+    let (node, members) = if crash_node {
+        let node = string(f, "node", &what)?;
+        let mut ms = Vec::new();
+        for (j, mv) in array(f, "members", &what)?.iter().enumerate() {
+            let mw = format!("{what}.members[{j}]");
+            let mo = object(mv, &mw)?;
+            let b = string(mo, "behavior", &mw)?;
+            let iv = field(mo, "instance");
+            ms.push((b, if iv.is_nullish() { None } else { Some(iv.clone()) }));
+        }
+        (Some(node), ms)
+    } else {
+        (None, Vec::new())
     };
     Ok(Fault {
         window,
@@ -1143,6 +1172,8 @@ fn decode_fault(v: &Value, i: usize) -> R<Fault> {
         crash_at,
         restart_after,
         notify,
+        node,
+        members,
         kind,
         occurrence,
         by,
@@ -2460,6 +2491,8 @@ pub enum EntryKind {
     /// The restart of a crashed instance, at the incarnation its crash set.
     Restart {
         fault: Id,
+        behavior: Id,
+        inst: Value,
         incarnation: u64,
     },
 }
@@ -4614,18 +4647,14 @@ impl<'a> Sim<'a> {
         }
     }
 
-    /// A `crash-instance` fault stops its instance (Format2.lean, `crashStep`).
-    fn crash_step(&self, mut next: Conf, head: &Sh<Entry>, f: &Fault, b: &Behavior) -> StepResult {
-        let index = self.taken;
-        let mk = machine_key(b, &f.inst);
-        let rec0 = FaultRec { fault: f.id.clone(), effect: "crashed" };
-        let want = f.inst.to_json();
+    /// Stop one instance (Format2.lean, `crashOne`): the new incarnation, the resource records and the
+    /// touched resources, or none when it does not exist or is already down.
+    fn crash_one(&self, fid: &Id, b: &Behavior, inst: &Value, next: &mut Conf) -> Option<(u64, Vec<ResRecord>, Vec<String>)> {
+        let mk = machine_key(b, inst);
+        let want = inst.to_json();
         let present = next.insts_of(&b.id).iter().any(|v| v.to_json() == want);
         if !present || next.is_down(&mk) {
-            let mut rec = blank(index, head, Kind::FaultEdge, self.snap(&next));
-            rec.faults = vec![rec0];
-            rec.responsible = vec![f.id.to_string()];
-            return StepResult::Committed(Box::new(rec), next, self.seq, None);
+            return None;
         }
         let now = next.time;
         let inc = next.inc_of(&mk) + 1;
@@ -4636,8 +4665,8 @@ impl<'a> Sim<'a> {
             None => next.incs.push((mkr.clone(), inc)),
         }
         match next.crashed_by.iter_mut().find(|(x, _)| **x == *mk) {
-            Some((_, g)) => *g = f.id.clone(),
-            None => next.crashed_by.push((mkr.clone(), f.id.clone())),
+            Some((_, g)) => *g = fid.clone(),
+            None => next.crashed_by.push((mkr.clone(), fid.clone())),
         }
         let pre = format!("{mk}/");
         next.pending.retain(|e| !e.timer.as_deref().is_some_and(|t| t.starts_with(&pre)));
@@ -4682,7 +4711,54 @@ impl<'a> Sim<'a> {
                     units: Some(h.units),
                 });
             }
-            touched.push(d.id.to_string());
+            if !touched.iter().any(|x| **x == *d.id) {
+                touched.push(d.id.to_string());
+            }
+        }
+        Some((inc, rrecs, touched))
+    }
+
+    /// The instances a crash fault stops, in order (Format2.lean, `crashTargets`).
+    fn crash_targets(&self, next: &Conf, f: &'a Fault) -> Vec<(&'a Behavior, Value)> {
+        let mut out = Vec::new();
+        if f.is_kind("crash-node") {
+            for (bid, oi) in &f.members {
+                let Some(b) = self.input.behavior(bid) else { continue };
+                match oi {
+                    Some(v) => out.push((b, v.clone())),
+                    None => out.extend(next.insts_of(bid).iter().map(|v| (b, v.clone()))),
+                }
+            }
+        } else if let Some(b) = f.behavior.as_deref().and_then(|b| self.input.behavior(b)) {
+            out.push((b, f.inst.clone()));
+        }
+        out
+    }
+
+    /// A crash fault acts (Format2.lean, `crashStep`).
+    fn crash_step(&self, mut next: Conf, head: &Sh<Entry>, f: &'a Fault) -> StepResult {
+        let index = self.taken;
+        let rec0 = FaultRec { fault: f.id.clone(), effect: "crashed" };
+        let now = next.time;
+        let mut crashed: Vec<(&Behavior, Value, u64)> = Vec::new();
+        let mut rrecs: Vec<ResRecord> = Vec::new();
+        let mut touched: Vec<String> = Vec::new();
+        for (b, v) in self.crash_targets(&next, f) {
+            if let Some((inc, rs, ts)) = self.crash_one(&f.id, b, &v, &mut next) {
+                crashed.push((b, v, inc));
+                rrecs.extend(rs);
+                for x in ts {
+                    if !touched.contains(&x) {
+                        touched.push(x);
+                    }
+                }
+            }
+        }
+        if crashed.is_empty() {
+            let mut rec = blank(index, head, Kind::FaultEdge, self.snap(&next));
+            rec.faults = vec![rec0];
+            rec.responsible = vec![f.id.to_string()];
+            return StepResult::Committed(Box::new(rec), next, self.seq, None);
         }
         let mut seq = self.seq;
         let mut drs = Vec::new();
@@ -4692,35 +4768,46 @@ impl<'a> Sim<'a> {
             if now + delay >= TWO53 {
                 let mut st = blank(index, head, Kind::FaultEdge, self.snap(&self.conf));
                 st.error = Some("Value time exceeds 2^53.".into());
-                st.draws = drs;
                 return StepResult::Failed(Box::new(st));
             }
             *next.streams = streams;
-            insert_entry(
-                &mut next.pending,
-                Entry {
-                    seq,
-                    time: now + delay,
-                    scheduled_at: now + delay,
-                    event: "".into(),
-                    payload: Value::Null,
-                    source: Src::Fault(f.id.clone()),
-                    kind: EntryKind::Restart { fault: f.id.clone(), incarnation: inc },
-                    target: None,
-                    sender: None,
-                    routes: None,
-                    first: None,
-                    timer: None,
-                    copy_of: None,
-                    route_incs: Vec::new(),
-                },
-            );
-            seq += 1;
+            for (b, v, inc) in &crashed {
+                insert_entry(
+                    &mut next.pending,
+                    Entry {
+                        seq,
+                        time: now + delay,
+                        scheduled_at: now + delay,
+                        event: "".into(),
+                        payload: Value::Null,
+                        source: Src::Fault(f.id.clone()),
+                        kind: EntryKind::Restart {
+                            fault: f.id.clone(),
+                            behavior: b.id.clone(),
+                            inst: v.clone(),
+                            incarnation: *inc,
+                        },
+                        target: None,
+                        sender: None,
+                        routes: None,
+                        first: None,
+                        timer: None,
+                        copy_of: None,
+                        route_incs: Vec::new(),
+                    },
+                );
+                seq += 1;
+            }
         }
         if let Some(ev) = &f.notify {
             let mut fs = JsObject::new();
-            fs.insert("behavior", Value::String(b.id.to_string()));
-            fs.insert("instance", f.inst.deep_copy());
+            match &f.node {
+                Some(n) => fs.insert("node", Value::String(n.clone())),
+                None => {
+                    fs.insert("behavior", Value::String(f.behavior.clone().unwrap_or_default()));
+                    fs.insert("instance", f.inst.deep_copy());
+                }
+            }
             insert_entry(
                 &mut next.pending,
                 Entry {
@@ -4919,31 +5006,19 @@ impl<'a> Sim<'a> {
                 )
             }
             EntryKind::Crash { fault } => {
-                let skip = |next: Conf, me: &Self| {
-                    StepResult::Committed(
-                        Box::new(blank(index, &head, Kind::FaultEdge, me.snap(&next))),
-                        next,
-                        me.seq,
-                        None,
-                    )
-                };
                 let Some(f) = self.faults.iter().copied().find(|f| f.id == fault) else {
-                    return skip(next, self);
+                    return StepResult::Committed(
+                        Box::new(blank(index, &head, Kind::FaultEdge, self.snap(&next))),
+                        next,
+                        self.seq,
+                        None,
+                    );
                 };
-                let Some(b) = f.behavior.as_deref().and_then(|b| self.input.behavior(b)) else {
-                    return skip(next, self);
-                };
-                self.crash_step(next, &head, f, b)
+                self.crash_step(next, &head, f)
             }
-            EntryKind::Restart { fault, incarnation } => {
-                let found = self
-                    .faults
-                    .iter()
-                    .copied()
-                    .find(|f| f.id == fault)
-                    .and_then(|f| f.behavior.as_deref().and_then(|b| self.input.behavior(b)).map(|b| (f, b)));
-                if let Some((f, b)) = found {
-                    let mk = machine_key(b, &f.inst);
+            EntryKind::Restart { fault, behavior, inst, incarnation } => {
+                if let Some(b) = self.input.behavior(&behavior) {
+                    let mk = machine_key(b, &inst);
                     if next.is_down(&mk) && next.inc_of(&mk) == incarnation {
                         next.down.retain(|x| **x != *mk);
                         next.set_machine(&mk, initial_machine(b));
@@ -5619,14 +5694,21 @@ fn validate(i: &Input) -> R<()> {
                 return Err(format!("Fault \"{}\" has an empty window.", f.id));
             }
         }
-        if f.is_kind("crash-instance") {
-            if f.behavior.as_deref().and_then(|b| i.behavior(b)).is_none() {
-                return Err(format!(
-                    "Fault \"{}\" crashes \"{}\", which is not a behavior.",
-                    f.id,
-                    f.behavior.as_deref().unwrap_or("")
-                ));
+        if f.is_kind("crash-instance") && f.behavior.as_deref().and_then(|b| i.behavior(b)).is_none() {
+            return Err(format!(
+                "Fault \"{}\" crashes \"{}\", which is not a behavior.",
+                f.id,
+                f.behavior.as_deref().unwrap_or("")
+            ));
+        }
+        if f.is_kind("crash-node") {
+            for (bid, _) in &f.members {
+                if i.behavior(bid).is_none() {
+                    return Err(format!("Fault \"{}\" crashes \"{bid}\", which is not a behavior.", f.id));
+                }
             }
+        }
+        if f.is_crash() {
             if let Some(ev) = &f.notify {
                 if !i.is_event(ev) {
                     return Err(format!("Fault \"{}\" notifies \"{ev}\", which is not an event.", f.id));
@@ -6040,7 +6122,7 @@ fn initial_conf(i: &Input, faults: &[&Fault]) -> (Conf, u64) {
         }
     }
     // The crashes, in `faults` order.
-    for f in faults.iter().filter(|f| f.is_kind("crash-instance")) {
+    for f in faults.iter().filter(|f| f.is_crash()) {
         insert_entry(
             &mut q,
             Entry {
@@ -6138,7 +6220,7 @@ fn in_fragment(i: &Input) -> bool {
         // Wake handoff is outside the calculus (formal/Exegra/Elab.lean, `preCheck`).
         && i.resources.iter().all(|r| r.wake.is_none())
         // So is a crash of an instance (the calculus has no incarnations).
-        && !i.scenario.faults.iter().any(|id| i.fault(id).is_some_and(|f| f.is_kind("crash-instance")))
+        && !i.scenario.faults.iter().any(|id| i.fault(id).is_some_and(|f| f.is_crash()))
         // So is a timer delay computed from an expression (Elab.lean, the timer effect).
         && i.behaviors.iter().all(|b| {
             b.transitions.iter().all(|t| {
@@ -6414,11 +6496,13 @@ fn entry_fields(mut o: Obj, e: &Entry) -> Obj {
                 .put("fault", s(fault))
                 .put("edge", s("crash"));
         }
-        EntryKind::Restart { fault, incarnation } => {
+        EntryKind::Restart { fault, behavior, inst, incarnation } => {
             o = o
                 .put("kind", s("fault-edge"))
                 .put("fault", s(fault))
                 .put("edge", s("restart"))
+                .put("behavior", s(behavior))
+                .put("instance", inst.clone())
                 .put("incarnation", n(*incarnation));
         }
     }

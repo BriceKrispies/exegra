@@ -1034,6 +1034,21 @@
       "evaluate": {
         "method": "external-evidence"
       }
+    },
+    {
+      "id": "crash-node-stops-its-instances",
+      "kind": "invariant",
+      "statement": "A crash-node fault takes a node down: every instance of every behavior of the scenario whose subject, or a logical ancestor of it, is the node or is placed under it in the named hierarchy (the logical one when none is named) crashes at the same time, as crash-instance does; one restart delay is drawn for them all, and the notify event is broadcast once with the node. A node on which no behavior of the scenario runs is a lowering error, not a silent no-op. The Lean semantics and the Rust engine agree on generated inputs with node crashes.",
+      "subjects": [
+        "simulation-engine",
+        "formal-semantics",
+        "validator"
+      ],
+      "assumptions": [],
+      "rationale": "Simulating a node that goes offline means stopping everything deployed on it together, which a deployment hierarchy already says.",
+      "evaluate": {
+        "method": "external-evidence"
+      }
     }
   ]
 }
