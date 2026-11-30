@@ -22,6 +22,7 @@
 import { moduleDeclarations, elementsOf, componentOf, claimSubjects } from './query.js';
 import { CLAIM_METHODS } from './claim-methods.js';
 import { sha256Hex } from './sha256.js';
+import { isCargoRef } from './evidence-ref.js';
 import { kindInfo, provenanceOf } from './interactions.js';
 import { eventExchange, eventsBetween } from './abstraction.js';
 
@@ -196,6 +197,36 @@ export function derivedEvidence(facts) {
 
 /** Whether an evidence entity was derived from a test's marker. @param {Entity|{id: string}} e */
 export const isDerivedEvidence = (e) => e.id.startsWith(DERIVED_EVIDENCE_PREFIX);
+
+/** The prefix of the evidence a claim's checkedBy entries derive. */
+export const CHECKED_BY_EVIDENCE_PREFIX = 'checked-by:evidence:';
+
+/**
+ * The model with one test evidence entity per Rust test a claim's `checkedBy` names (`<path>.rs::<test>`, the key a
+ * recorded cargo run is read by), after the declared evidence. Other checkedBy entries (Lean theorems) are left
+ * alone. Idempotent.
+ * @param {Model} model @returns {Model}
+ */
+export function attachCheckedBy(model) {
+  /** @type {Entity[]} */
+  const added = [];
+  for (const c of model.byKind.claim ?? []) {
+    const list = Array.isArray(c.data.checkedBy) ? c.data.checkedBy : [];
+    for (const ref of list) {
+      if (typeof ref !== 'string' || !isCargoRef(ref)) continue;
+      const id = `${CHECKED_BY_EVIDENCE_PREFIX}${c.id}:${sha256Hex(`${c.id}${SEP}${ref}`).slice(0, 12)}`;
+      if (model.entities.has(id) || added.some((e) => e.id === id)) continue;
+      added.push(/** @type {Entity} */ (/** @type {unknown} */ ({
+        id, kind: 'evidence', owner: null, path: [id], loc: c.loc ?? NO_LOC,
+        data: { id, claim: c.id, kind: 'test', ref: ref.trim(), provenance: 'checked-by' },
+      })));
+    }
+  }
+  if (!added.length) return model;
+  const entities = new Map(model.entities);
+  for (const e of added) entities.set(e.id, e);
+  return /** @type {Model} */ ({ ...model, entities, byKind: { ...model.byKind, evidence: [...(model.byKind.evidence ?? []), ...added] } });
+}
 
 /**
  * Diagnostics of the evidence derived from tests (WG-5705): a marker that names no claim of the model, a marker the

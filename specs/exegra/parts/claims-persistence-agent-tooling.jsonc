@@ -1177,6 +1177,22 @@
       "evaluate": {
         "method": "external-evidence"
       }
+    },
+    {
+      "id": "cargo-test-evidence-from-recorded-run",
+      "kind": "invariant",
+      "statement": "A test evidence reference to a Rust test, <path>.rs::<test> (or <path>.rs for every test of the file), whether derived from a // @evidence marker above a #[test] fn in a Rust integration test or from a claim's checkedBy entry, is decided by verify from a nextest JUnit run recorded by tools/cargo-outcomes.js, never by running it: each case is keyed <crate dir>/tests/<binary>.rs::<test> (the [[test]] path a crate declares, and for a binary that gathers test files with #[path] mod, the gathered file); the record is read only when the run was complete, the cargo root did not change while it ran and its stamp equals the root's stamp now (the node outcomes' rule); a fresh record gives pass, fail (also for a reference to a file the run has tests of that matches none of them) or not-run (every matched test skipped, or a file the run has no test of); a missing, partial or stale record gives not-run, which establishes nothing.",
+      "subjects": [
+        "verification-pipeline",
+        "recorded-results-file"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules"
+      ],
+      "rationale": "A specified system realised in Rust (checkedBy crates/<c>/tests/<f>.rs::<test>) could only show its requirements as not evaluated: verify read node and Playwright results alone (EX-11). libtest JSON output and unit tests inside src/ files are not keyed to a marker yet (EX-11 follow-up).",
+      "evaluate": {
+        "method": "external-evidence"
+      }
     }
   ]
 }

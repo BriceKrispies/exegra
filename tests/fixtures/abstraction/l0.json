@@ -36,7 +36,7 @@
    "kind": "system",
    "implicit": false,
    "knowledge": "transparent",
-   "elements": 435
+   "elements": 436
   },
   {
    "id": "external-test-runner",
@@ -934,6 +934,7 @@
    "extracted:imports:cli/commands.js=>src/core/query.js",
    "extracted:imports:cli/commands.js=>src/core/readiness.js",
    "extracted:imports:cli/commands.js=>src/core/stable-json.js",
+   "extracted:imports:cli/commands.js=>tools/cargo-outcomes.js",
    "extracted:imports:cli/commands.js=>tools/extract.js",
    "extracted:imports:cli/commands.js=>tools/import-markdown.js",
    "extracted:imports:cli/commands.js=>tools/import-scan.js",
@@ -1204,6 +1205,7 @@
    "extracted:imports:src/core/engine.js=>src/core/lean.js",
    "extracted:imports:src/core/extraction.js=>src/core/abstraction.js",
    "extracted:imports:src/core/extraction.js=>src/core/claim-methods.js",
+   "extracted:imports:src/core/extraction.js=>src/core/evidence-ref.js",
    "extracted:imports:src/core/extraction.js=>src/core/interactions.js",
    "extracted:imports:src/core/extraction.js=>src/core/query.js",
    "extracted:imports:src/core/extraction.js=>src/core/sha256.js",
@@ -1449,6 +1451,10 @@
    "extracted:imports:src/ui/verification-panel.js=>src/core/claim-methods.js",
    "extracted:imports:src/ui/verification-panel.js=>src/core/query.js",
    "extracted:imports:src/ui/verification-panel.js=>src/ui/dom.js",
+   "extracted:imports:tools/cargo-outcomes.js=>cli/outcomes.js",
+   "extracted:imports:tools/cargo-outcomes.js=>src/core/evidence-ref.js",
+   "extracted:imports:tools/cargo-outcomes.js=>tools/junit.js",
+   "extracted:imports:tools/cargo-outcomes.js=>tools/tree-stamp.js",
    "extracted:imports:tools/check-spec.js=>src/core/analyze.js",
    "extracted:imports:tools/check-spec.js=>src/core/claims.js",
    "extracted:imports:tools/check-spec.js=>src/core/engine.js",

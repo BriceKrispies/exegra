@@ -51,6 +51,7 @@ import { scanImports, importScanRecord, IMPORT_ASSUMPTION } from '../tools/impor
 import { dependencyGraph, impactedClaims, fileNodes, changeImpact } from '../src/core/impact.js';
 import { executeEvidence, pendingTestEvidence } from './evidence-run.js';
 import { createOutcomeReuse } from './outcomes.js';
+import { collectCargoResults, isCargoRef, resolveCargo } from '../tools/cargo-outcomes.js';
 import { evidenceRefDiagnostics } from '../tools/test-names.js';
 import { countPassedBrowserTests, coveredFiles, createCoverHasher, expandCoverage, planReuse, runTestBatches, tapTests } from './test-batch.js';
 import { snapshot, compare, sideCounts, NON_ACKNOWLEDGEABLE, withClaimStrength, claimBaseline, verifyRegressions } from './admit.js';
@@ -255,6 +256,7 @@ function withLean(model, recorded, ctx) {
   return { ...(recorded && typeof recorded === 'object' ? recorded : {}), theorems };
 }
 
+
 /** Split "a,b" into ["a", "b"]; an absent flag gives []. @param {string|undefined} value */
 function listValue(value) {
   if (value === undefined) return [];
@@ -368,6 +370,15 @@ function loadRoots(ws, ctx) {
   } catch (err) {
     if (err instanceof RootsError) throw new CliError(err.code, `${ctx.projectName}/project.jsonc: ${err.message}`);
     throw err;
+  }
+}
+
+/** The cargo test record a project reads (project.jsonc `cargo`). @param {any} ws @param {any} ctx */
+function loadCargo(ws, ctx) {
+  try {
+    return resolveCargo(ws.projectConfig(ctx.projectName), ctx.repoRoot);
+  } catch (err) {
+    throw new CliError('cargo.invalid', `${ctx.projectName}/project.jsonc: ${/** @type {Error} */ (err).message}`);
   }
 }
 
@@ -687,6 +698,11 @@ async function runVerify(ctx) {
     ? testEvidence.filter((ev) => splitRootRef(String(ev.data.ref)) !== null).map((ev) => ({ id: ev.id, ref: String(ev.data.ref) }))
     : [];
   const external = collectExternalResults(externalEvidence, roots, { ingestOnly: ctx.values['ingest-only'] === true, log: ctx.log });
+  // Rust tests (<file>.rs::<test>) are read from the recorded cargo run (tools/cargo-outcomes.js), never run here.
+  const cargoEvidence = testEvidence.filter((ev) => !external.results.has(ev.id) && isCargoRef(String(ev.data.ref))).map((ev) => ({ id: ev.id, ref: String(ev.data.ref) }));
+  const cargo = collectCargoResults(cargoEvidence, loadCargo(ws, ctx));
+  if (cargo.note) ctx.log(`verify: cargo test evidence not run: ${cargo.note}`);
+  for (const [id, r] of cargo.results) external.results.set(id, /** @type {any} */ (r));
   // The stamps every recorded result is written with, taken before anything runs (tools/tree-stamp.js).
   const stamps = stampsFor(ctx);
   // Outcomes recorded by earlier runs. A reference that skips now is recorded as not run, never as its older pass.
@@ -761,6 +777,7 @@ async function runVerify(ctx) {
     importScan: { checked: importScan.checked, imports: importScan.imports, undeclared: importScan.undeclared },
     ...(remark ? { change: { remark: [...remark].sort(), reused: executed.reused } } : {}),
     evidence,
+    ...(cargoEvidence.length ? { cargo: { evidence: cargoEvidence.length, ...(cargo.note ? { notRead: cargo.note } : {}) } } : {}),
     ...(roots.length ? { roots: external.reports, notRun: evidence.filter((e) => e.outcome === 'not-run').map((e) => e.id) } : {}),
     claims: {
       summary: summarize(claimResults),

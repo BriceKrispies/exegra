@@ -54,3 +54,12 @@ export function describeTestRefProblem(ref, problem) {
   const shown = problem.characters.map((c) => (c === ' ' ? 'a space' : `"${c}"`)).join(', ');
   return `The test reference "${ref}" contains ${shown}, which a test reference may not contain (first at character ${problem.position}). A test reference may contain only ${TEST_REF_CHARACTERS}.`;
 }
+
+/**
+ * A reference to a Rust test, `<path>.rs::<test>` or `<path>.rs` (every test of the file), with no realisation-root
+ * alias. verify reads it from a recorded cargo run (tools/cargo-outcomes.js) and never runs it.
+ * @param {string} ref
+ */
+export function isCargoRef(ref) {
+  return /^[^:#]+\.rs(::[^#]+)?$/.test(String(ref).trim());
+}

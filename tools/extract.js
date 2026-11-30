@@ -218,6 +218,9 @@ function rustFacts(repoRoot, file, text, crates) {
 //   // @evidence claim-a # <title pattern>     anywhere: the reference file#<pattern>, for titles built at run time
 //   // @evidence claim-a #                     anywhere: the whole file
 //
+// In a Rust integration test (a .rs file under tests/) the marker stands above a #[test] fn and gives file.rs::<fn>,
+// the key verify reads from a recorded cargo run (tools/cargo-outcomes.js).
+//
 // The reference is what `exegra verify` runs (cli/test-batch.js), so the runner and verify read the same tests.
 // Each (claim, reference) becomes an evidence entity of the model (src/core/extraction.js, derivedEvidence).
 
@@ -226,6 +229,9 @@ export const TEST_DIRS = ['tests/core', 'tests/proofs', 'tests/browser'];
 const TEST_FILE = /\.(test|spec)\.js$/;
 const MARKER = /^\s*\/\/\s*@evidence\b(.*)$/;
 const TEST_CALL = /^\s*(?:test|it)(?:\.(?:only|skip|fixme|slow|fail|serial))*\s*\(\s*(['"`])/;
+const RUST_TEST_FN = /^\s*(?:pub(?:\([^)]*\))?\s+)?(?:async\s+)?fn\s+([A-Za-z_][A-Za-z0-9_]*)/;
+/** Rust integration tests: a .rs file of the surface under a tests/ directory. */
+const RUST_TEST_FILE = /(^|\/)tests\/.*\.rs$/;
 
 /**
  * The claim markers of one test file's text.
@@ -249,9 +255,18 @@ export function markersOf(file, text) {
     if (bad.length) { problems.push({ file, line: i + 1, message: `an @evidence marker names ${bad.map((b) => `"${b}"`).join(', ')}, which is not a claim id.` }); return; }
     /** @type {string|null} */
     let ref = null;
+    const rust = file.endsWith('.rs');
     if (hash >= 0) {
       const pattern = body.slice(hash + 1).trim();
-      ref = pattern ? `${file}#${pattern}` : file;
+      ref = pattern ? `${file}${rust ? '::' : '#'}${pattern}` : file;
+    } else if (rust) {
+      // A Rust test: attribute and comment lines may stand between the marker and its fn.
+      let j = i + 1;
+      while (j < lines.length && /^\s*(\/\/|#\[|$)/.test(lines[j])) j++;
+      const fn = j < lines.length ? RUST_TEST_FN.exec(lines[j]) : null;
+      const attributes = lines.slice(i + 1, j).join('\n');
+      if (!fn || !/#\[\s*(?:[\w:]+::)?test\b/.test(attributes)) { problems.push({ file, line: i + 1, message: 'an @evidence marker without "#" in a Rust file must stand directly above a #[test] fn.' }); return; }
+      ref = `${file}::${fn[1]}`;
     } else {
       // The next line that is not a comment must start a test with a literal title.
       let j = i + 1;
@@ -293,6 +308,7 @@ export function testEvidence(repoRoot) {
     }
   };
   for (const d of TEST_DIRS) walk(d);
+  for (const f of scanSurface(repoRoot)) if (RUST_TEST_FILE.test(f) && !f.split('/').includes('fixtures')) files.push(f);
   files.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
   /** @type {ReturnType<typeof markersOf>} */
   const all = { evidence: [], problems: [] };
