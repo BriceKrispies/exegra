@@ -88,7 +88,7 @@
   {
    "path": "cli/commands.js",
    "language": "js",
-   "digest": "sha256:387ef7a90a4083f2ddea1ab49926e26d2bb7a6a6cd4a10b5e9ec6f5bd47fb180",
+   "digest": "sha256:0793ee267f457dae9fd81d0fd1a106b179746b5abee06db994274d9278fe014a",
    "imports": [
     {
      "spec": "node:crypto",
@@ -343,6 +343,12 @@
      "external": false
     },
     {
+     "spec": "./mutate.js",
+     "how": "static",
+     "resolved": "cli/mutate.js",
+     "external": false
+    },
+    {
      "spec": "../src/core/claim-strength.js",
      "how": "static",
      "resolved": "src/core/claim-strength.js",
@@ -470,6 +476,12 @@
    "path": "cli/locations.js",
    "language": "js",
    "digest": "sha256:053cd13a5c92c570c60a89c455a2375103ae748d2cc3a73e3009008b1dca7815",
+   "imports": []
+  },
+  {
+   "path": "cli/mutate.js",
+   "language": "js",
+   "digest": "sha256:e6da590f679cc2fff2f7dcace7689eedd7b94c5564f9aeb4abccc56a606df8ae",
    "imports": []
   },
   {
@@ -2821,7 +2833,7 @@
   {
    "path": "src/core/constructs.js",
    "language": "js",
-   "digest": "sha256:2bff5a3c79ebb869e13a245fc68e035452326a04575c28ad3ca6eb7b7516936d",
+   "digest": "sha256:fb4348d5551610b10d3f078cdffae760bc6b6d1c01af37df5b4deb75feeac6c6",
    "imports": [
     {
      "spec": "./expr.js",
@@ -3837,7 +3849,7 @@
   {
    "path": "src/core/metamodel.json",
    "language": "json",
-   "digest": "sha256:dfbfefdfd8a00e3e27ac0e1c6aa83f59806f16d55ae4d2eb034a383d4f1547b2",
+   "digest": "sha256:681d248b9a00e90f544a24d5ef51488309c17b73ce95905e8e834f5d312cd5dc",
    "imports": []
   },
   {
@@ -8118,43 +8130,49 @@
    "claim": "construct-consistency-rules",
    "ref": "tests/core/constructs.test.js#a specification with every construct validates with no errors",
    "file": "tests/core/constructs.test.js",
-   "line": 128
+   "line": 131
   },
   {
    "claim": "construction-requirement-realised-by-constructs",
    "ref": "tests/core/constructs.test.js#a specification with every construct validates with no errors",
    "file": "tests/core/constructs.test.js",
-   "line": 130
+   "line": 133
   },
   {
    "claim": "construction-requirement-realised-by-constructs",
    "ref": "tests/core/constructs.test.js#a construction requirement with neither models nor realisedBy",
    "file": "tests/core/constructs.test.js",
-   "line": 132
+   "line": 135
   },
   {
    "claim": "construct-consistency-rules",
    "ref": "tests/core/constructs.test.js#construct consistency:",
    "file": "tests/core/constructs.test.js",
-   "line": 186
+   "line": 189
+  },
+  {
+   "claim": "retry-classification-checked",
+   "ref": "tests/core/constructs.test.js#retry classes:",
+   "file": "tests/core/constructs.test.js",
+   "line": 209
   },
   {
    "claim": "construct-readiness-gated",
    "ref": "tests/core/constructs.test.js#construct readiness:",
    "file": "tests/core/constructs.test.js",
-   "line": 210
+   "line": 231
   },
   {
    "claim": "construct-consistency-rules",
    "ref": "tests/core/constructs.test.js#construct durations are a positive decimal",
    "file": "tests/core/constructs.test.js",
-   "line": 226
+   "line": 247
   },
   {
    "claim": "retention-erases-records",
    "ref": "tests/core/constructs.test.js#a retention that deletes a record",
    "file": "tests/core/constructs.test.js",
-   "line": 236
+   "line": 257
   },
   {
    "claim": "contract-events-validated",
@@ -10105,6 +10123,24 @@
    "ref": "tests/core/multiscale.test.js#the projects under specs/ keep the diagnostics and claim statuses they had before the element model",
    "file": "tests/core/multiscale.test.js",
    "line": 401
+  },
+  {
+   "claim": "mutate-reports-score-and-survivors",
+   "ref": "tests/core/mutate.test.js#the operators find their candidates and a seeded sample covers every operator",
+   "file": "tests/core/mutate.test.js",
+   "line": 52
+  },
+  {
+   "claim": "mutate-reports-score-and-survivors",
+   "ref": "tests/core/mutate.test.js#mutate scores the refused fraction, lists the survivors and changes nothing",
+   "file": "tests/core/mutate.test.js",
+   "line": 69
+  },
+  {
+   "claim": "mutate-reports-score-and-survivors",
+   "ref": "tests/core/mutate.test.js#mutate filters by operator and refuses an unknown one",
+   "file": "tests/core/mutate.test.js",
+   "line": 88
   },
   {
    "claim": "navigation-scene-is-derived-model",

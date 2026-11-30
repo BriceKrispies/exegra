@@ -54,7 +54,8 @@ import { createOutcomeReuse } from './outcomes.js';
 import { collectCargoResults, isCargoRef, resolveCargo } from '../tools/cargo-outcomes.js';
 import { evidenceRefDiagnostics } from '../tools/test-names.js';
 import { countPassedBrowserTests, coveredFiles, createCoverHasher, expandCoverage, planReuse, runTestBatches, tapTests } from './test-batch.js';
-import { snapshot, compare, sideCounts, NON_ACKNOWLEDGEABLE, withClaimStrength, claimBaseline, verifyRegressions } from './admit.js';
+import { snapshot, compare, sideCounts, NON_ACKNOWLEDGEABLE, withClaimStrength, claimBaseline, verifyRegressions, POSITIVE_STATUSES } from './admit.js';
+import { mutationCandidates, sampleMutants, mutationReport, MUTATION_OPERATORS } from './mutate.js';
 import { claimStrength } from '../src/core/claim-strength.js';
 import { readCommands } from './read-commands.js';
 import { compositionCommands, parseLevels } from './composition-commands.js';
@@ -1232,6 +1233,52 @@ export const COMMANDS = {
         throw new CliError('admit.rejected', `Rejected: ${report.reasons.map((/** @type {any} */ r) => r.code + (r.id ? ` (${r.id})` : '')).join(', ')}. Nothing was written.`, { result });
       }
       return { result, semanticHash: write ? project.semanticHash : hashBefore };
+    },
+  },
+
+  mutate: {
+    usage: 'mutate [--seed <n>] [--count <n>] [--operator <name>[,...]] [--claims]',
+    summary: "A mutation score for the checks: applies a seeded sample of generic breakages (a transition loses its guard, a reference is removed, a contract's auth or exposure is widened, a contract loses an error or a precondition) one at a time through the transaction pipeline and reports the fraction refused by validation and the integrity ratchet (with --claims also those that turn a positive claim non-positive), per operator, with the codes that refused them and every surviving mutant. --count 0 runs every candidate (default 40, seed 1). Changes nothing; always exits 0.",
+    options: { seed: { type: 'string' }, count: { type: 'string' }, operator: { type: 'string', multiple: true }, claims: { type: 'boolean' } },
+    run: async (ctx) => {
+      const seed = ctx.values.seed === undefined ? 1 : Number(ctx.values.seed);
+      const count = ctx.values.count === undefined ? 40 : Number(ctx.values.count);
+      if (!Number.isInteger(seed) || seed < 0) throw usage('invalid-argument', '--seed is a non-negative integer.');
+      if (!Number.isInteger(count) || count < 0) throw usage('invalid-argument', '--count is a non-negative integer (0 for every candidate).');
+      const operators = (/** @type {string[]} */ (ctx.values.operator ?? [])).flatMap(listValue);
+      const unknown = operators.filter((o) => !Object.hasOwn(MUTATION_OPERATORS, o));
+      if (unknown.length) throw usage('invalid-argument', `Unknown operator ${unknown.join(', ')}; the operators are ${Object.keys(MUTATION_OPERATORS).join(', ')}.`);
+      const { data, project } = await loadProject(ctx);
+      const model = requireModel(project);
+      const hash = project.semanticHash;
+      const stamps = stampsFor(ctx);
+      /** @param {Model} m */
+      const positive = (m) => new Set(evaluateClaims(m, { recorded: withLean(m, data.recorded, ctx), stamps }).filter((r) => POSITIVE_STATUSES.has(r.status)).map((r) => r.claimId));
+      const before = ctx.values.claims === true ? positive(model) : null;
+      /** @param {Diagnostic} d */
+      const errorKey = (d) => `${d.code} ${d.entityId ?? ''} ${d.message}`;
+      const baseErrors = new Set(project.diagnostics.filter((d) => d.severity === 'error').map(errorKey));
+      const candidates = mutationCandidates(model).filter((m) => !operators.length || operators.includes(m.operator));
+      const outcomes = [];
+      for (const mutant of sampleMutants(candidates, seed, count)) {
+        const tx = project.apply(mutant.ops, { origin: 'cli' });
+        /** @type {string[]} */
+        let killedBy = [];
+        if (!tx.ok) {
+          // Only errors the mutant adds count, so a specification that already has errors does not kill every mutant.
+          const codes = tx.diagnostics.filter((d) => d.severity === 'error' && !baseErrors.has(errorKey(d))).map((d) => d.code);
+          killedBy = codes.length ? [...new Set(codes)] : [tx.code ?? 'transaction.refused'];
+        } else {
+          if (before) {
+            const after = positive(requireModel(project));
+            if ([...before].some((id) => !after.has(id))) killedBy = ['claim.regressed'];
+          }
+          project.undo();
+        }
+        outcomes.push({ mutant, killedBy });
+      }
+      if (project.semanticHash !== hash) throw new CliError('mutate.not-restored', 'A mutant was not undone; the project no longer has the hash it was loaded with.');
+      return { result: { seed, candidates: candidates.length, ...mutationReport(outcomes) }, semanticHash: hash };
     },
   },
 
