@@ -18353,6 +18353,41 @@
    }
   },
   {
+   "key": "module:src/core/claims.js->module:src/core/metric-stats.js:imports",
+   "from": "module:src/core/claims.js",
+   "to": "module:src/core/metric-stats.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/claims.js=>src/core/metric-stats.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/claims.js=>src/core/metric-stats.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/claims.js",
+     "to": "module:src/core/metric-stats.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
    "key": "module:src/core/claims.js->module:src/core/own.js:imports",
    "from": "module:src/core/claims.js",
    "to": "module:src/core/own.js",
@@ -22268,6 +22303,41 @@
     "query": {
      "from": "module:src/core/metric-claims.js",
      "to": "module:src/core/metric-stats.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/core/metric-claims.js->module:src/core/time-units.js:imports",
+   "from": "module:src/core/metric-claims.js",
+   "to": "module:src/core/time-units.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/metric-claims.js=>src/core/time-units.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/metric-claims.js=>src/core/time-units.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/metric-claims.js",
+     "to": "module:src/core/time-units.js",
      "kind": "imports"
     }
    }
@@ -39240,6 +39310,7 @@
     "extracted:imports:src/core/claims.js=>src/core/interactions.js",
     "extracted:imports:src/core/claims.js=>src/core/lean.js",
     "extracted:imports:src/core/claims.js=>src/core/metric-claims.js",
+    "extracted:imports:src/core/claims.js=>src/core/metric-stats.js",
     "extracted:imports:src/core/claims.js=>src/core/own.js",
     "extracted:imports:src/core/claims.js=>src/core/pool-rules.js",
     "extracted:imports:src/core/claims.js=>src/core/query.js",
@@ -39855,6 +39926,7 @@
   "module:src/core/metric-claims.js": {
    "out": [
     "extracted:imports:src/core/metric-claims.js=>src/core/metric-stats.js",
+    "extracted:imports:src/core/metric-claims.js=>src/core/time-units.js",
     "extracted:imports:src/core/metric-claims.js=>src/core/verdict.js"
    ],
    "in": [
@@ -39864,6 +39936,7 @@
   "module:src/core/metric-stats.js": {
    "out": [],
    "in": [
+    "extracted:imports:src/core/claims.js=>src/core/metric-stats.js",
     "extracted:imports:src/core/metric-claims.js=>src/core/metric-stats.js",
     "extracted:imports:src/core/validate.js=>src/core/metric-stats.js"
    ]
@@ -40160,6 +40233,7 @@
    "in": [
     "extracted:imports:src/core/claims.js=>src/core/time-units.js",
     "extracted:imports:src/core/fault-model.js=>src/core/time-units.js",
+    "extracted:imports:src/core/metric-claims.js=>src/core/time-units.js",
     "extracted:imports:src/core/readiness-time.js=>src/core/time-units.js"
    ]
   },
@@ -46925,6 +46999,7 @@
       "extracted:imports:src/core/claims.js=>src/core/interactions.js",
       "extracted:imports:src/core/claims.js=>src/core/lean.js",
       "extracted:imports:src/core/claims.js=>src/core/metric-claims.js",
+      "extracted:imports:src/core/claims.js=>src/core/metric-stats.js",
       "extracted:imports:src/core/claims.js=>src/core/own.js",
       "extracted:imports:src/core/claims.js=>src/core/pool-rules.js",
       "extracted:imports:src/core/claims.js=>src/core/query.js",
@@ -48537,6 +48612,7 @@
      "contract": null,
      "witnesses": [
       "extracted:imports:src/core/metric-claims.js=>src/core/metric-stats.js",
+      "extracted:imports:src/core/metric-claims.js=>src/core/time-units.js",
       "extracted:imports:src/core/metric-claims.js=>src/core/verdict.js"
      ],
      "events": [],
@@ -48555,6 +48631,7 @@
      "kind": "imports",
      "contract": null,
      "witnesses": [
+      "extracted:imports:src/core/claims.js=>src/core/metric-stats.js",
       "extracted:imports:src/core/metric-claims.js=>src/core/metric-stats.js",
       "extracted:imports:src/core/validate.js=>src/core/metric-stats.js"
      ],
@@ -49329,6 +49406,7 @@
      "witnesses": [
       "extracted:imports:src/core/claims.js=>src/core/time-units.js",
       "extracted:imports:src/core/fault-model.js=>src/core/time-units.js",
+      "extracted:imports:src/core/metric-claims.js=>src/core/time-units.js",
       "extracted:imports:src/core/readiness-time.js=>src/core/time-units.js"
      ],
      "events": [],

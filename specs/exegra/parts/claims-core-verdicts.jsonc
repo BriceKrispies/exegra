@@ -734,6 +734,19 @@
       "evaluate": {
         "method": "external-evidence"
       }
+    },
+    {
+      "id": "metric-claims-calibrated-against-measurement",
+      "kind": "invariant",
+      "statement": "A metric-bound claim may name calibrations (calibratedBy) that compare its model with a recorded benchmark file: the numbers a calibration selects from the file (repeated measurements of the claim's statistic, or per-request samples from which that statistic is taken by nearest rank, mean, min or max), converted from their duration unit to the scenario's, give the band [min m (1 - tol), max m (1 + tol)]; the calibration passes when the sign-test interval of the model's median per-run statistic (at least the minimum number of kept runs for the claim's confidence, none truncated or undefined) lies inside the band. A calibration whose file is missing, whose content digest (sha256 of the text with LF line ends) differs from the digest it records, that selects no exact decimal, or that is out of tolerance makes the claim inconclusive, never violated, verified or supported; when every calibration passes, a claim whose runs hold reads model-holds and says what it was calibrated against.",
+      "subjects": [
+        "metric-claims",
+        "claim-evaluator"
+      ],
+      "rationale": "The smallest part of the calibration docs/simulation.md designs (EX-5): a model result can be set beside recorded benchmark numbers, and a stale or disagreeing measurement can only weaken the claim. Load-run evidence, fit and hold-out runs, margins and sensitivity stay with WG-4741 (metric-claims-calibrated-or-unvalidated).",
+      "evaluate": {
+        "method": "external-evidence"
+      }
     }
   ]
 }

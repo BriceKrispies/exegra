@@ -4780,24 +4780,26 @@
    "class": "static",
    "lifted": true,
    "witnesses": [
-    "extracted:imports:src/core/claims.js=>src/core/metric-claims.js"
+    "extracted:imports:src/core/claims.js=>src/core/metric-claims.js",
+    "extracted:imports:src/core/claims.js=>src/core/metric-stats.js"
    ],
    "summary": {
-    "count": 1,
+    "count": 2,
     "kinds": {
-     "imports": 1
+     "imports": 2
     },
     "contracts": [],
     "carries": [],
     "delivery": [],
     "provenance": {
-     "extracted": 1
+     "extracted": 2
     },
     "ports": []
    },
    "footprint": {
     "witnesses": [
-     "extracted:imports:src/core/claims.js=>src/core/metric-claims.js"
+     "extracted:imports:src/core/claims.js=>src/core/metric-claims.js",
+     "extracted:imports:src/core/claims.js=>src/core/metric-stats.js"
     ],
     "reads": [],
     "query": {
@@ -8797,6 +8799,41 @@
      "from": "metric-claims",
      "to": "performance-metrics",
      "kind": "reads"
+    }
+   }
+  },
+  {
+   "key": "metric-claims->simulation-contract:imports",
+   "from": "metric-claims",
+   "to": "simulation-contract",
+   "kind": "imports",
+   "class": "static",
+   "lifted": true,
+   "witnesses": [
+    "extracted:imports:src/core/metric-claims.js=>src/core/time-units.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/metric-claims.js=>src/core/time-units.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "metric-claims",
+     "to": "simulation-contract",
+     "kind": "imports"
     }
    }
   },
@@ -16398,6 +16435,7 @@
     "extracted:imports:src/core/claims.js=>src/core/interactions.js",
     "extracted:imports:src/core/claims.js=>src/core/lean.js",
     "extracted:imports:src/core/claims.js=>src/core/metric-claims.js",
+    "extracted:imports:src/core/claims.js=>src/core/metric-stats.js",
     "extracted:imports:src/core/claims.js=>src/core/own.js",
     "extracted:imports:src/core/claims.js=>src/core/pool-rules.js",
     "extracted:imports:src/core/claims.js=>src/core/query.js",
@@ -17040,6 +17078,7 @@
   },
   "metric-claims": {
    "out": [
+    "extracted:imports:src/core/metric-claims.js=>src/core/time-units.js",
     "extracted:imports:src/core/metric-claims.js=>src/core/verdict.js",
     "metric-claims-calls-simulation-engine",
     "metric-claims-calls-verdict-boundary",
@@ -17048,6 +17087,7 @@
    "in": [
     "claim-evaluator-calls-metric-claims",
     "extracted:imports:src/core/claims.js=>src/core/metric-claims.js",
+    "extracted:imports:src/core/claims.js=>src/core/metric-stats.js",
     "extracted:imports:src/core/validate.js=>src/core/metric-stats.js",
     "validator-calls-metric-claims"
    ]
@@ -17434,6 +17474,7 @@
     "extracted:imports:formal/Exegra/Api/Engine.lean=>formal/Exegra/Lower.lean",
     "extracted:imports:src/core/claims.js=>src/core/time-units.js",
     "extracted:imports:src/core/fault-model.js=>src/core/time-units.js",
+    "extracted:imports:src/core/metric-claims.js=>src/core/time-units.js",
     "extracted:imports:src/core/readiness-time.js=>src/core/time-units.js",
     "machine-coverage-calls-simulation-contract",
     "proof-export-calls-simulation-contract",
@@ -18680,6 +18721,7 @@
       "extracted:imports:src/core/claims.js=>src/core/interactions.js",
       "extracted:imports:src/core/claims.js=>src/core/lean.js",
       "extracted:imports:src/core/claims.js=>src/core/metric-claims.js",
+      "extracted:imports:src/core/claims.js=>src/core/metric-stats.js",
       "extracted:imports:src/core/claims.js=>src/core/own.js",
       "extracted:imports:src/core/claims.js=>src/core/pool-rules.js",
       "extracted:imports:src/core/claims.js=>src/core/query.js",
@@ -20446,6 +20488,7 @@
      "contract": null,
      "witnesses": [
       "extracted:imports:src/core/claims.js=>src/core/metric-claims.js",
+      "extracted:imports:src/core/claims.js=>src/core/metric-stats.js",
       "extracted:imports:src/core/validate.js=>src/core/metric-stats.js"
      ],
      "events": [],
@@ -20471,6 +20514,7 @@
      "kind": "imports",
      "contract": null,
      "witnesses": [
+      "extracted:imports:src/core/metric-claims.js=>src/core/time-units.js",
       "extracted:imports:src/core/metric-claims.js=>src/core/verdict.js"
      ],
      "events": [],
@@ -21603,6 +21647,7 @@
       "extracted:imports:formal/Exegra/Api/Engine.lean=>formal/Exegra/Lower.lean",
       "extracted:imports:src/core/claims.js=>src/core/time-units.js",
       "extracted:imports:src/core/fault-model.js=>src/core/time-units.js",
+      "extracted:imports:src/core/metric-claims.js=>src/core/time-units.js",
       "extracted:imports:src/core/readiness-time.js=>src/core/time-units.js"
      ],
      "events": [],

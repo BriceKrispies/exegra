@@ -235,6 +235,24 @@ export function evaluateRuns(runs, spec) {
 
 
 /**
+ * The sign-test interval of the median of the per-run statistic, for a calibration: the runs kept as evaluateRuns
+ * keeps them, at least minSignTestRuns of them, none truncated and none undefined. Null interval with the reason
+ * otherwise.
+ * @param {RunStatistic[]} runs @param {Rational} confidence @param {boolean} openStarted
+ * @returns {{interval: {lo: Rational|'inf', hi: Rational|'inf', j: number, coverage: Rational}, kept: number} | {interval: null, kept: number, reason: string}}
+ */
+export function medianInterval(runs, confidence, openStarted) {
+  const kept = runs.filter((r) => !(r.underpowered && openStarted && !r.duplicates)).map((r) => (r.underpowered ? { ...r, value: null } : r));
+  if (runs.some((r) => r.truncated)) return { interval: null, kept: kept.length, reason: 'a run was truncated' };
+  if (kept.some((r) => r.value === null)) return { interval: null, kept: kept.length, reason: 'a kept run has no value of the statistic (undefined or underpowered)' };
+  const need = minSignTestRuns(confidence);
+  const rank = kept.length >= need ? signTestRank(kept.length, confidence) : null;
+  if (!rank) return { interval: null, kept: kept.length, reason: `${kept.length} kept runs; at least ${need} are needed` };
+  const vals = /** @type {(Rational|'inf')[]} */ (kept.map((r) => r.value)).sort(cmpStat);
+  return { interval: { lo: vals[rank.j - 1], hi: vals[kept.length - rank.j], j: rank.j, coverage: rank.coverage }, kept: kept.length };
+}
+
+/**
  * Whether a statistic is underpowered: a quantile q with n·(1 − q) < 30, a mean with n < 30, a
  * ratio with bound b and denominator d with d·min(b, 1 − b) < 30.
  * @param {{statistic: string, n: number, bound?: Rational}} s

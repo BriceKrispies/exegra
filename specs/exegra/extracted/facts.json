@@ -88,7 +88,7 @@
   {
    "path": "cli/commands.js",
    "language": "js",
-   "digest": "sha256:0745efebd29e1d33776a2e150b0b882074ff3848cdb98b83c1367c535c9f8c9f",
+   "digest": "sha256:387ef7a90a4083f2ddea1ab49926e26d2bb7a6a6cd4a10b5e9ec6f5bd47fb180",
    "imports": [
     {
      "spec": "node:crypto",
@@ -2546,7 +2546,7 @@
   {
    "path": "src/core/claim-methods.js",
    "language": "js",
-   "digest": "sha256:2a7a47e82afa58eb8bb3c793eced918457ab9aac9238215d56c56e22842e309b",
+   "digest": "sha256:fde0b6d0c988024afa183b4d76a96a0c575cccaca6f0488632f75219462eb7b9",
    "imports": []
   },
   {
@@ -2583,7 +2583,7 @@
   {
    "path": "src/core/claims.js",
    "language": "js",
-   "digest": "sha256:361cf13b17a8f0998dfffb70046b265ff77cc0fd8ce6d306ef8733db95d1d15c",
+   "digest": "sha256:e7e9498aa4c4d31e52b5828665fe9d227f5ac44aefc0f9b0bf78ee50d81c6d62",
    "imports": [
     {
      "spec": "./fault-model.js",
@@ -2643,6 +2643,12 @@
      "spec": "./metric-claims.js",
      "how": "static",
      "resolved": "src/core/metric-claims.js",
+     "external": false
+    },
+    {
+     "spec": "./metric-stats.js",
+     "how": "static",
+     "resolved": "src/core/metric-stats.js",
      "external": false
     },
     {
@@ -3758,7 +3764,7 @@
   {
    "path": "src/core/metric-claims.js",
    "language": "js",
-   "digest": "sha256:3a1cf9571e9be7d7ca36fa5d8caa5fd13c7f31bac53deb31183e14a766ce5cb6",
+   "digest": "sha256:58483689672027ff341e8cc3f7b2e2c30e3c45388f234a6c481b526e3eb27254",
    "imports": [
     {
      "spec": "./verdict.js",
@@ -3771,13 +3777,19 @@
      "how": "static",
      "resolved": "src/core/metric-stats.js",
      "external": false
+    },
+    {
+     "spec": "./time-units.js",
+     "how": "static",
+     "resolved": "src/core/time-units.js",
+     "external": false
     }
    ]
   },
   {
    "path": "src/core/metric-stats.js",
    "language": "js",
-   "digest": "sha256:31aa5fafaad7a94ba4be4501d87ca8187445cfe2bd58c88970d5cf1218fd287d",
+   "digest": "sha256:ee8703ab86e97dc1385751e8644a07189774fc528653de6140ac5bf737d596b3",
    "imports": []
   },
   {
@@ -4305,7 +4317,7 @@
   {
    "path": "src/core/time-units.js",
    "language": "js",
-   "digest": "sha256:cabf63c2043c340e7317ca0fab8cee47c71896e858274cdfbc46ea6930286eb8",
+   "digest": "sha256:5ffd421ece3fc5ffd2deb7b9a1f1b16f3b393e9f948739ccbedcbfd6f9396cab",
    "imports": [
     {
      "spec": "./codegen-model.js",
@@ -9726,6 +9738,18 @@
    "ref": "tests/core/machine-coverage.test.js#cover-machines reports the table and the finding and writes ops.json that apply accepts",
    "file": "tests/core/machine-coverage.test.js",
    "line": 124
+  },
+  {
+   "claim": "metric-claims-calibrated-against-measurement",
+   "ref": "tests/core/metric-calibration.test.js#calibration: the model median inside the measured band reads model-holds, calibrated against the measurement",
+   "file": "tests/core/metric-calibration.test.js",
+   "line": 65
+  },
+  {
+   "claim": "metric-claims-calibrated-against-measurement",
+   "ref": "tests/core/metric-calibration.test.js#calibration: out of tolerance, a changed or missing file, and an unusable selection make the claim inconclusive, never violated",
+   "file": "tests/core/metric-calibration.test.js",
+   "line": 73
   },
   {
    "claim": "metric-claims-in-specifications",
