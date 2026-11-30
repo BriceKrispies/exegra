@@ -994,6 +994,33 @@
       "tags": [
         "verdict-kernel"
       ]
+    },
+    {
+      "id": "data-cases-evaluator",
+      "name": "Data cases evaluator",
+      "parent": "semantic-core",
+      "category": "logical",
+      "runsIn": "both",
+      "purpose": "Evaluates integrity relations over example data for the claim method data-cases: lowers a typed example fixture into entities of a scope of its own, computes the claim's relations there with the integrity evaluator, and compares each case's expected answers with what was derived.",
+      "responsibilities": [
+        "Lower a case's value (an example fixture, with its overrides, or an inline {type, value}) into a scope: each {kind, from} turns the list or map at the dotted path into entities of that kind (a list item named by its id field, else <kind>#<index>; a map entry by its key; a struct item's fields are its properties, any other item is the property value; a number of an id type is held as its text, so it refers to the entity it names); with no entities, every list or map field of a struct value becomes a kind named after the field; an id lowered twice, a path that does not lead into the type, or one that ends at neither a list nor a map is a problem",
+        "Compute the claim's relations over the scope as least models through src/core/integrity.js (stratified, so a cycle in the data terminates), and compare each expectation: {relation, tuples} must equal the derived relation exactly, {rule, holds} the rule's verdict; the first differing tuple (missing or unexpected, in key order) or the rule's first counterexample names the mismatch",
+        "Decide the claim: violated on the first case that mismatches; inconclusive when a case cannot be evaluated, when there is no negative, or when a negative (a case by index or name with overridden values or expectations) is not detected as a mismatch; verified otherwise",
+        "Report the shape problems of a data-cases claim (no case, an unknown fixture, a lowering or relation problem, a negative that names no case) as validation errors claim.data-cases"
+      ],
+      "unknowns": [
+        "The derived tables are computed by the JavaScript integrity evaluator; a data case is not yet exported to prove-integrity, so no Lean theorem states its answers (EX-6).",
+        "Relations are written in the claim, not shared between claims as integrityRelation entities, because their parameter kinds exist only in the lowered scope (EX-6).",
+        "No arithmetic or depth bound: a hop limit such as an ancestor walk refused past 32 hops is not expressible; only membership in the closure and cycles are (EX-6).",
+        "Quantification over every tenant state up to a bound (generated fixtures) is not supported; only the stated cases are checked (EX-6)."
+      ],
+      "implementation": {
+        "status": "manual",
+        "modules": [
+          "src/core/data-cases.js"
+        ],
+        "language": "js"
+      }
     }
   ],
   // ---- Relationships -----------------------------------------------------------------
@@ -1419,6 +1446,34 @@
       "from": "validator",
       "to": "journey-evaluator",
       "description": "The journey parameters of a claim are checked by the journey evaluator's rules."
+    },
+    {
+      "id": "claim-evaluator-calls-data-cases-evaluator",
+      "kind": "invokes",
+      "from": "claim-evaluator",
+      "to": "data-cases-evaluator",
+      "description": "A data-cases claim is lowered and compared by the data cases evaluator."
+    },
+    {
+      "id": "validator-calls-data-cases-evaluator",
+      "kind": "invokes",
+      "from": "validator",
+      "to": "data-cases-evaluator",
+      "description": "The data-cases parameters of a claim are checked by the data cases evaluator."
+    },
+    {
+      "id": "data-cases-evaluator-calls-integrity-rules",
+      "kind": "invokes",
+      "from": "data-cases-evaluator",
+      "to": "integrity-rules",
+      "description": "The relations of a data case are parsed, stratified and computed by the integrity evaluator over the lowered scope."
+    },
+    {
+      "id": "data-cases-evaluator-calls-generation-readiness",
+      "kind": "invokes",
+      "from": "data-cases-evaluator",
+      "to": "generation-readiness",
+      "description": "Fixture references and type texts are resolved by the function layer (resolveFixtureRef, fnTypeOf, decodeValue)."
     }
   ]
 }

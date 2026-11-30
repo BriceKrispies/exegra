@@ -21,6 +21,7 @@ import { checkSuppliedInputs } from './supplied-inputs.js';
 import { checkConstructConsistency } from './constructs.js';
 import { checkUiConsistency } from './ui.js';
 import { journeyDiagnostics, journeyExprs } from './journey.js';
+import { dataCasesDiagnostics } from './data-cases.js';
 import { checkTelemetryConsistency } from './telemetry.js';
 
 import { checkAccessConsistency } from './access.js';
@@ -384,6 +385,7 @@ export function validateModel(model, opts = {}) {
       const runs = new Set(Array.isArray(ev.behaviors) ? ev.behaviors : [ev.behaviors]);
       for (const x of journeyExprs(ev)) checkExpr(x.expr, c, ['evaluate', ...x.sub], { allowedBehaviors: runs });
     }
+    if (ev.method === 'data-cases') for (const d of dataCasesDiagnostics(model, ev)) report('error', d.code, c, d.message, ['evaluate', ...d.sub]);
     if (ev.method === 'data-model' && Array.isArray(ev.rules)) {
       ev.rules.forEach((/** @type {any} */ r, /** @type {number} */ i) => { if (!RULE_IDS.includes(r)) report('error', 'claim.param.value', c, `Unknown data rule "${r}"; the rules are ${RULE_IDS.join(', ')}.`, ['evaluate', 'rules', i]); });
       if (!ev.rules.length) report('error', 'claim.param.value', c, 'At least one data rule is required.', ['evaluate', 'rules']);
