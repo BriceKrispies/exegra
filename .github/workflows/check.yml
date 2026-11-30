@@ -39,6 +39,16 @@ jobs:
           curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
+      # Nemo, the Datalog engine the derived relations of integrity rules are compared with
+      # (tests/proofs/integrity-nemo.test.js): the release the tests pin, checked against its checksum.
+      - name: Install Nemo
+        run: |
+          n=nemo_v0.10.1_x86_64-unknown-linux-gnu
+          curl -sSfL -o "$RUNNER_TEMP/$n.tar.gz" "https://github.com/knowsys/nemo/releases/download/v0.10.1/$n.tar.gz"
+          echo "2f659c3803fa7b9a4ce1c9449803038e04562d74d83e5cd325cca43b4fcdd6f9  $RUNNER_TEMP/$n.tar.gz" | sha256sum -c -
+          tar xzf "$RUNNER_TEMP/$n.tar.gz" -C "$RUNNER_TEMP"
+          echo "EXEGRA_NEMO=$RUNNER_TEMP/$n/nmo" >> "$GITHUB_ENV"
+
       # Same key as the Pages workflow, so a branch restores what main built.
       - name: Cache the Lean toolchain and the WebAssembly build inputs
         uses: actions/cache@v4

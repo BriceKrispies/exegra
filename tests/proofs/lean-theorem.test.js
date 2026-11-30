@@ -54,7 +54,8 @@ const statuses = (recorded) => {
   return Object.fromEntries(evaluateClaims(model(), { recorded: recorded ? { ...recorded, ...(theorems ? { theorems } : {}) } : recorded, stamps: { tree: 'T', formal: 'F' } }).map((r) => [r.claimId, r]));
 };
 
-const lake = spawnSync('lake', ['--version'], { encoding: 'utf8', windowsHide: true });
+// From formal/, so that elan resolves the toolchain pinned there even without a default one (as on CI).
+const lake = spawnSync('lake', ['--version'], { cwd: path.join(REPO_ROOT, 'formal'), encoding: 'utf8', windowsHide: true });
 const noLean = lake.error || lake.status !== 0 ? 'lake is not on the PATH (install elan with the toolchain of formal/lean-toolchain)' : false;
 
 // Lean proves Exegra.V2.runB_terminates about Exegra.V2.runInput and refuses a sorry, a native_decide, an own axiom and an off-topic statement; the rule on recorded facts; no record gives not evaluated.
