@@ -2803,7 +2803,7 @@
   {
    "path": "src/core/constructs.js",
    "language": "js",
-   "digest": "sha256:2bff5a3c79ebb869e13a245fc68e035452326a04575c28ad3ca6eb7b7516936d",
+   "digest": "sha256:fb4348d5551610b10d3f078cdffae760bc6b6d1c01af37df5b4deb75feeac6c6",
    "imports": [
     {
      "spec": "./expr.js",
@@ -3782,7 +3782,7 @@
   {
    "path": "src/core/metamodel.json",
    "language": "json",
-   "digest": "sha256:dfbfefdfd8a00e3e27ac0e1c6aa83f59806f16d55ae4d2eb034a383d4f1547b2",
+   "digest": "sha256:681d248b9a00e90f544a24d5ef51488309c17b73ce95905e8e834f5d312cd5dc",
    "imports": []
   },
   {
@@ -7972,43 +7972,49 @@
    "claim": "construct-consistency-rules",
    "ref": "tests/core/constructs.test.js#a specification with every construct validates with no errors",
    "file": "tests/core/constructs.test.js",
-   "line": 128
+   "line": 131
   },
   {
    "claim": "construction-requirement-realised-by-constructs",
    "ref": "tests/core/constructs.test.js#a specification with every construct validates with no errors",
    "file": "tests/core/constructs.test.js",
-   "line": 130
+   "line": 133
   },
   {
    "claim": "construction-requirement-realised-by-constructs",
    "ref": "tests/core/constructs.test.js#a construction requirement with neither models nor realisedBy",
    "file": "tests/core/constructs.test.js",
-   "line": 132
+   "line": 135
   },
   {
    "claim": "construct-consistency-rules",
    "ref": "tests/core/constructs.test.js#construct consistency:",
    "file": "tests/core/constructs.test.js",
-   "line": 186
+   "line": 189
+  },
+  {
+   "claim": "retry-classification-checked",
+   "ref": "tests/core/constructs.test.js#retry classes:",
+   "file": "tests/core/constructs.test.js",
+   "line": 209
   },
   {
    "claim": "construct-readiness-gated",
    "ref": "tests/core/constructs.test.js#construct readiness:",
    "file": "tests/core/constructs.test.js",
-   "line": 210
+   "line": 231
   },
   {
    "claim": "construct-consistency-rules",
    "ref": "tests/core/constructs.test.js#construct durations are a positive decimal",
    "file": "tests/core/constructs.test.js",
-   "line": 226
+   "line": 247
   },
   {
    "claim": "retention-erases-records",
    "ref": "tests/core/constructs.test.js#a retention that deletes a record",
    "file": "tests/core/constructs.test.js",
-   "line": 236
+   "line": 257
   },
   {
    "claim": "contract-events-validated",

@@ -228,6 +228,9 @@
       },
       "tags": [
         "verdict-kernel"
+      ],
+      "unknowns": [
+        "retry-event takes its delay from the retry policy and the failed attempts, fixed when the scenario is lowered; a delay read from the delayed event's payload (a Retry-After the response carries) is not supported, since the engine would read it at run time (EX-12). A format-2 timer whose delay is an expression over the payload models it."
       ]
     },
     {

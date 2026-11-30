@@ -21,6 +21,9 @@ export const CONSTRUCT_KINDS = Object.freeze(['policy', 'validation', 'retention
 /** The attributes of the principal an expression may read, and their classes. */
 const PRINCIPAL = new Map(/** @type {[string, TypeClass][]} */ ([['id', 'string'], ['tenant', 'string'], ['role', 'string']]));
 
+/** An HTTP status a retry classifies: a code from 100 to 599 or a class such as 5xx. */
+const STATUS_RE = /^[1-5](?:\d\d|xx)$/;
+
 const DURATION_RE = /^(\d+(?:\.\d+)?)\s*(ns|us|ms|s|min|h|d)$/;
 const NS = { ns: 1, us: 1e3, ms: 1e6, s: 1e9, min: 6e10, h: 3.6e12, d: 8.64e13 };
 
@@ -238,6 +241,25 @@ export function checkConstructConsistency(model) {
         const base = durationNs(d.backoff.base), cap = durationNs(d.backoff.cap);
         if (base !== null && cap !== null && cap < base) err('retry.backoff', y, `The backoff cap of retry "${y.id}" (${d.backoff.cap}) is shorter than its base (${d.backoff.base}).`, ['backoff', 'cap']);
       }
+    }
+    // Status classes: one entry per status, each a code or a class, and a server-supplied delay bounded by serverDelay.max.
+    const seen = new Set();
+    let retryAfter = false;
+    list(d.classify).forEach((c, i) => {
+      const status = isObj(c) ? c.status : undefined;
+      if (typeof status !== 'string' || !STATUS_RE.test(status)) err('retry.classify-status', y, `Entry ${i} of the classify list of retry "${y.id}" has status ${JSON.stringify(status)}; a status is a code from 100 to 599, such as "429", or a class such as "5xx".`, ['classify', i, 'status']);
+      else if (seen.has(status)) err('retry.classify-overlap', y, `Retry "${y.id}" classifies status ${status} twice.`, ['classify', i, 'status']);
+      else seen.add(status);
+      if (isObj(c) && c.action === 'retry-after') retryAfter = true;
+    });
+    if (d.serverDelay !== undefined) {
+      const max = isObj(d.serverDelay) ? d.serverDelay.max : undefined;
+      if (durationNs(max) === null) err('retry.duration', y, `The serverDelay max of retry "${y.id}" is ${JSON.stringify(max)}; a duration is "<decimal> <unit>" with ns, us, ms, s, min, h or d.`, ['serverDelay', 'max']);
+    }
+    if (retryAfter !== (d.serverDelay !== undefined)) {
+      err('retry.server-delay', y, retryAfter
+        ? `Retry "${y.id}" waits as long as the server asks for a status classed retry-after, but states no "serverDelay" bounding that wait.`
+        : `Retry "${y.id}" bounds a server-supplied delay ("serverDelay"), but no status in "classify" is retry-after.`, [retryAfter ? 'classify' : 'serverDelay']);
     }
     if (typeof d.idempotencyKey === 'string') {
       const owner = on === 'contract' ? get(d.contract, 'contract') : on === 'event' ? get(d.event, 'event') : undefined;

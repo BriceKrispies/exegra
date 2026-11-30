@@ -1010,7 +1010,7 @@ Several constructs name their target by one of a few reference properties, of wh
 
 **quota** (`quotas`): `{id, description?, scope: "tenant"|"principal"|"session"|"source-address", contract | event, limit, window | meter, onExceed: "refuse"|"queue"|"throttle", error?, heldBy?, source?}`. At most `limit` calls of the contract, or occurrences of the event, per scope in each `window`; with `meter`, the limit and window are the allowance of that meter in the tenant's plan (see [Capabilities, plans and roles](#capabilities-plans-and-roles)). A quota that refuses calls of a contract names the contract error the refusal is in `error`; `heldBy` is the component that keeps the counters.
 
-**retry** (`retries`): `{id, description?, contract | event, attempts, backoff: {kind: "fixed"|"exponential", base, cap?}, idempotencyKey?, timeout?, source?}`. At most `attempts` attempts, the first included; the wait before the second attempt is `base`, and each later wait is the same (fixed) or doubles up to `cap` (exponential). `idempotencyKey` is the input of the contract, or payload field of the event, that identifies a repeat; `timeout` bounds one attempt.
+**retry** (`retries`): `{id, description?, contract | event, attempts, backoff: {kind: "fixed"|"exponential", base, cap?}, idempotencyKey?, timeout?, classify?, serverDelay?, source?}`. At most `attempts` attempts, the first included; the wait before the second attempt is `base`, and each later wait is the same (fixed) or doubles up to `cap` (exponential). `idempotencyKey` is the input of the contract, or payload field of the event, that identifies a repeat; `timeout` bounds one attempt. `classify: [{status, action}]` says what an attempt answered with a status does: `status` is a code (`"429"`) or a class (`"5xx"`), each named once, a code overriding its class; `action` is `final` (no further attempt), `retry` (wait by the backoff) or `retry-after` (wait as long as the response asks, such as its Retry-After header). A status not named is retried. `serverDelay: {from?, max}` bounds that requested wait and is given exactly when some status is `retry-after`.
 
 **audit** (`audits`): `{id, description?, contract | transition | event, record, capture: [{field, from}], immutability: "append-only"|"chained-hash", chainField?, source?}`. Whenever the contract is called, the transition fires or the event occurs, a record of kind `record` is written: each captured `field` gets the value of `from`, an expression over `request.<input>` and `response.<output>` (contract) or `event.<field>` (transition or event), the principal and `time` (a number), of the field's class. Entries are never changed or removed; with `chained-hash` each holds the hash of the entry before it in `chainField`, a bytes or string field of the record that is not captured.
 
@@ -1037,9 +1037,11 @@ Several constructs name their target by one of a few reference properties, of wh
 | `quota.limit`, `quota.window` | `limit` is a positive integer, `window` a duration. |
 | `quota.error-missing`, `quota.error-unknown`, `quota.error-misplaced` | A quota refusing calls of a contract names one of the contract's errors; no other quota names an error. |
 | `retry.attempts` | `attempts` is a positive integer. |
-| `retry.duration` | `backoff.base`, `backoff.cap` and `timeout` are durations. |
+| `retry.duration` | `backoff.base`, `backoff.cap`, `timeout` and `serverDelay.max` are durations. |
 | `retry.backoff` | Only an exponential backoff has a `cap`, and it is at least the `base`. |
 | `retry.idempotency-key-unknown` | The idempotency key is an input of the contract or a payload field of the event. |
+| `retry.classify-status`, `retry.classify-overlap` | Each `classify` status is a code from 100 to 599 or a class such as `5xx`, named once. |
+| `retry.server-delay` | `serverDelay` is stated exactly when some status is classed `retry-after`; its `max` is a duration (`retry.duration`). |
 | `audit.capture` | `capture` is not empty and captures no field twice. |
 | `audit.field-unknown` | Every captured field is a field of the record. |
 | `audit.expr-syntax`, `audit.expr-reference`, `audit.expr-type` | Every `from` parses, is in scope, and is of its field's class (or `null` for an optional field). |
