@@ -1,0 +1,263 @@
+{
+ "format": "exegra-sim-input",
+ "version": 2,
+ "time": {
+  "unit": "us",
+  "perSecond": 1000000
+ },
+ "events": [
+  {
+   "id": "go"
+  },
+  {
+   "id": "req"
+  },
+  {
+   "id": "served"
+  },
+  {
+   "id": "resp"
+  },
+  {
+   "id": "gaveup"
+  },
+  {
+   "id": "tick"
+  },
+  {
+   "id": "server-down"
+  }
+ ],
+ "resources": [
+  {
+   "id": "cpu",
+   "kind": "cpu",
+   "capacity": 4,
+   "discipline": "fifo",
+   "queueBound": null,
+   "overflow": "refuse",
+   "demandFactor": null,
+   "classes": []
+  }
+ ],
+ "routes": [
+  {
+   "event": "req",
+   "behavior": "server",
+   "by": "round-robin"
+  }
+ ],
+ "behaviors": [
+  {
+   "id": "client",
+   "initial": "idle",
+   "states": [
+    "idle",
+    "waiting"
+   ],
+   "variables": [
+    {
+     "name": "ok",
+     "initial": 0
+    },
+    {
+     "name": "failed",
+     "initial": 0
+    },
+    {
+     "name": "downs",
+     "initial": 0
+    }
+   ],
+   "transitions": [
+    {
+     "id": "send",
+     "from": "idle",
+     "to": "waiting",
+     "on": "go",
+     "guard": null,
+     "faultOnly": false,
+     "effects": [
+      {
+       "emit": "req"
+      },
+      {
+       "timer": "timeout",
+       "after": 30,
+       "emit": "gaveup"
+      }
+     ]
+    },
+    {
+     "id": "answered",
+     "from": "waiting",
+     "to": "idle",
+     "on": "resp",
+     "guard": null,
+     "faultOnly": false,
+     "effects": [
+      {
+       "cancel": "timeout"
+      },
+      {
+       "set": "ok",
+       "to": "ok + 1"
+      }
+     ]
+    },
+    {
+     "id": "gave-up",
+     "from": "waiting",
+     "to": "idle",
+     "on": "gaveup",
+     "guard": null,
+     "faultOnly": false,
+     "effects": [
+      {
+       "set": "failed",
+       "to": "failed + 1"
+      }
+     ]
+    },
+    {
+     "id": "saw-down",
+     "from": "idle",
+     "to": "idle",
+     "on": "server-down",
+     "guard": null,
+     "faultOnly": false,
+     "effects": [
+      {
+       "set": "downs",
+       "to": "downs + 1"
+      }
+     ]
+    },
+    {
+     "id": "saw-down-waiting",
+     "from": "waiting",
+     "to": "waiting",
+     "on": "server-down",
+     "guard": null,
+     "faultOnly": false,
+     "effects": [
+      {
+       "set": "downs",
+       "to": "downs + 1"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "server",
+   "initial": "up",
+   "states": [
+    "up"
+   ],
+   "variables": [
+    {
+     "name": "served",
+     "initial": 0
+    },
+    {
+     "name": "ticks",
+     "initial": 0
+    }
+   ],
+   "instances": {
+    "count": 2
+   },
+   "transitions": [
+    {
+     "id": "serve",
+     "from": "up",
+     "to": "up",
+     "on": "req",
+     "guard": null,
+     "faultOnly": false,
+     "effects": [
+      {
+       "use": "cpu",
+       "demand": {
+        "kind": "fixed",
+        "value": 20
+       },
+       "then": "served"
+      },
+      {
+       "timer": "stale",
+       "after": 50,
+       "emit": "tick"
+      }
+     ]
+    },
+    {
+     "id": "done",
+     "from": "up",
+     "to": "up",
+     "on": "served",
+     "guard": null,
+     "faultOnly": false,
+     "effects": [
+      {
+       "set": "served",
+       "to": "served + 1"
+      },
+      {
+       "emit": "resp"
+      }
+     ]
+    },
+    {
+     "id": "tick",
+     "from": "up",
+     "to": "up",
+     "on": "tick",
+     "guard": null,
+     "faultOnly": false,
+     "effects": [
+      {
+       "set": "ticks",
+       "to": "ticks + 1"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "faults": [
+  {
+   "id": "pause-1",
+   "kind": "pause-instance",
+   "behavior": "server",
+   "instance": 1,
+   "window": {
+    "at": 40,
+    "until": 100
+   }
+  }
+ ],
+ "scenario": {
+  "id": "pause-server",
+  "steps": [
+   {
+    "at": 0,
+    "event": "go"
+   },
+   {
+    "at": 50,
+    "event": "go"
+   },
+   {
+    "at": 150,
+    "event": "go"
+   }
+  ],
+  "faults": [
+   "pause-1"
+  ],
+  "stepLimit": 200,
+  "seed": "1"
+ }
+}

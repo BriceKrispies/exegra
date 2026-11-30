@@ -1019,6 +1019,79 @@
       "evaluate": {
         "method": "external-evidence"
       }
+    },
+    {
+      "id": "crash-instance-stops-and-restarts",
+      "kind": "invariant",
+      "statement": "A crash-instance fault stops an instance at its time: the instance is marked down and its incarnation raised, its timers are removed, its waiting resource requests are refused and its held and in-service units released (recorded with reason crash), its notify event is broadcast, and with restartAfter it comes back in its initial state. While it is down a broadcast skips it, routes other than a key route to a keyed behavior choose among the instances that are up, a routed entry to it is ignored (crashed) and a targeted entry to it is dropped (crashed); an entry made for an earlier incarnation (a reply, a timer, a resource answer, a link message) is dropped as stale. A crash of an instance that does not exist or is already down removes nothing. The Lean semantics and the Rust engine agree on generated inputs with crashes; a run with a crash is outside the behaviour calculus.",
+      "subjects": [
+        "simulation-engine",
+        "formal-semantics",
+        "validator"
+      ],
+      "assumptions": [],
+      "rationale": "Simulating what happens when a node is offline needs an instance that stops, loses its work and returns as a new incarnation; the fault was specified but refused as not implemented.",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "crash-node-stops-its-instances",
+      "kind": "invariant",
+      "statement": "A crash-node fault takes a node down: every instance of every behavior of the scenario whose subject, or a logical ancestor of it, is the node or is placed under it in the named hierarchy (the logical one when none is named) crashes at the same time, as crash-instance does; one restart delay is drawn for them all, and the notify event is broadcast once with the node. A node on which no behavior of the scenario runs is a lowering error, not a silent no-op. The Lean semantics and the Rust engine agree on generated inputs with node crashes.",
+      "subjects": [
+        "simulation-engine",
+        "formal-semantics",
+        "validator"
+      ],
+      "assumptions": [],
+      "rationale": "Simulating a node that goes offline means stopping everything deployed on it together, which a deployment hierarchy already says.",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "pause-instance-defers-delivery",
+      "kind": "invariant",
+      "statement": "A pause-instance fault stops an instance from handling anything during its window while keeping its state: an entry that would reach it then (targeted, routed to it, or its part of a broadcast, timers and resource answers included) is deferred to the end of the window as a copy targeted at it, in order, recorded paused; the others are delivered as usual. A crash during the pause makes the deferred copies stale. The Lean semantics and the Rust engine agree on generated inputs with pauses; a run with a pause is outside the behaviour calculus.",
+      "subjects": [
+        "simulation-engine",
+        "formal-semantics",
+        "validator"
+      ],
+      "assumptions": [],
+      "rationale": "A stop-the-world pause or a stalled process is silent to everyone else and then acts on stale work, the classic cause of lease and timeout bugs; neither a crash nor a delayed message expresses it.",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "clock-skew-shifts-time-and-timers",
+      "kind": "invariant",
+      "statement": "A clock-skew fault gives an instance its own clock, reading floor(t * num / den) + offset (not below 0), during its window or always: what its expressions read as time comes from that clock, and its timers count on it (a timer of d fires after ceil(d * den / num), so a clock that runs fast fires them early); emit delays, links and resources are not on its clock. In a specification the offset is a signed duration and the rate {num, den}. The Lean semantics and the Rust engine agree on generated inputs with skewed clocks; a run with one is outside the behaviour calculus.",
+      "subjects": [
+        "simulation-engine",
+        "formal-semantics",
+        "validator"
+      ],
+      "assumptions": [],
+      "rationale": "Leases, timeouts and timestamps go wrong when one machine's clock is ahead, behind or drifting; nothing could express it.",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "request-classes-only-where-measured",
+      "kind": "invariant",
+      "statement": "A scenario's engine input carries the model's request classes only when the scenario measures (it has a horizon, metrics or output metrics), so a timed scenario of a model with request classes runs as a trace without a horizon.",
+      "subjects": [
+        "simulation-engine"
+      ],
+      "assumptions": [],
+      "rationale": "Every timed scenario of a model with a performance model was refused for having no horizon, though it measured nothing.",
+      "evaluate": {
+        "method": "external-evidence"
+      }
     }
   ]
 }
