@@ -814,7 +814,7 @@
       "id": "semantic-hash-ignores-presentation",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 16828
@@ -871,7 +871,7 @@
       "id": "semantic-hash-ignores-key-order",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 16853
@@ -927,7 +927,7 @@
       "id": "semantic-hash-runs-definition",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 16877
@@ -1564,7 +1564,7 @@
       "id": "integrity-relations-least-model",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 17049
@@ -1603,7 +1603,7 @@
       "id": "integrity-relations-holds-by-reflection",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 17071
@@ -3822,7 +3822,7 @@
       "id": "model-references-resolve",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 17746
@@ -3878,7 +3878,7 @@
       "id": "model-derivation-total",
       "kind": "structural",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 17770
@@ -5692,7 +5692,7 @@
       "id": "comp-compose-comm",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 18322
@@ -5729,7 +5729,7 @@
       "id": "comp-compose-assoc",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 18342
@@ -5766,7 +5766,7 @@
       "id": "comp-traces-compose",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 18362
@@ -5804,7 +5804,7 @@
       "id": "contract-ag-compose",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 18383
@@ -5842,7 +5842,7 @@
       "id": "contract-ag-circular-unsound",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 18404
@@ -5880,7 +5880,7 @@
       "id": "contract-discharge-sound",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 18425
@@ -5916,7 +5916,7 @@
       "id": "refine-traces",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 18444
@@ -5953,7 +5953,7 @@
       "id": "refine-safety",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 18464
@@ -5990,7 +5990,7 @@
       "id": "refine-liveness",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 18484
@@ -8067,7 +8067,7 @@
       "id": "verdict-status-partial-order",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 19014
@@ -8103,7 +8103,7 @@
       "id": "verdict-conjunction-meet",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 19033
@@ -8140,7 +8140,7 @@
       "id": "verdict-contradiction-lowers",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 19053
@@ -8177,7 +8177,7 @@
       "id": "verdict-staleness-never-raises",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 19073
@@ -8214,7 +8214,7 @@
       "id": "verdict-refuted-assumption-undecided",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 19093
@@ -8252,7 +8252,7 @@
       "id": "verdict-established-iff",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 19114
@@ -8289,7 +8289,7 @@
       "id": "verdict-strength-bounded-by-kind",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 19134
@@ -8327,7 +8327,7 @@
       "id": "verdict-regression-iff",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 19155
@@ -8364,7 +8364,7 @@
       "id": "impact-changed-claim-remarked",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 19175
@@ -8401,7 +8401,7 @@
       "id": "impact-direct-dependency-remarked",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 19196
@@ -8438,7 +8438,7 @@
       "id": "impact-proof-only-not-weakened",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 19217
@@ -8474,7 +8474,7 @@
       "id": "impact-statement-change-weakens",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 19237
@@ -11619,21 +11619,15 @@
     {
       "assumptions": [],
       "check": "evidence",
-      "counterexample": {
-        "entities": [
-          "extracted:evidence:pause-instance-defers-delivery:9c6d482555ec"
-        ],
-        "summary": "Contradicting evidence: extracted:evidence:pause-instance-defers-delivery:9c6d482555ec."
-      },
+      "counterexample": null,
       "evaluator": "exegra.evidence/0.1",
       "evidence": [
         {
-          "detail": "unsafe reference: The test reference \"tests/core/crash-instance.test.js#a paused server handles a request only after the pause, after its client gave up\" contains \",\", which a test reference may not contain (first at character 89). A test reference may contain only letters, digits, underscore, dot, slash, hyphen, space, hash and colon.",
           "freshness": "fresh",
-          "id": "extracted:evidence:pause-instance-defers-delivery:9c6d482555ec",
+          "id": "extracted:evidence:pause-instance-defers-delivery:f7aafa391f55",
           "kind": "test",
-          "recorded": "fail",
-          "ref": "tests/core/crash-instance.test.js#a paused server handles a request only after the pause, after its client gave up",
+          "recorded": "pass",
+          "ref": "tests/core/crash-instance.test.js#a paused server handles a request only after the pause and after its client gave up",
           "supports": true
         },
         {
@@ -11645,19 +11639,19 @@
           "supports": true
         }
       ],
-      "explanation": "Evidence \"extracted:evidence:pause-instance-defers-delivery:9c6d482555ec\" (recorded result: fail) contradicts the claim.",
+      "explanation": "Exegra holds a recorded result of executing extracted:evidence:pause-instance-defers-delivery:f7aafa391f55 and extracted:evidence:pause-instance-defers-delivery:f294e93864c0: pass.",
       "grounding": "not-applicable",
       "id": "pause-instance-defers-delivery",
       "kind": "invariant",
       "method": "external-evidence",
-      "scope": "No model evaluation was performed. This rests on 2 evidence entities (extracted:evidence:pause-instance-defers-delivery:9c6d482555ec, extracted:evidence:pause-instance-defers-delivery:f294e93864c0), of which 2 have a recorded execution result; the rest is author-entered.",
+      "scope": "No model evaluation was performed. This rests on 2 evidence entities (extracted:evidence:pause-instance-defers-delivery:f7aafa391f55, extracted:evidence:pause-instance-defers-delivery:f294e93864c0), of which 2 have a recorded execution result; the rest is author-entered.",
       "source": {
         "column": 5,
         "line": 20409
       },
       "statement": "A pause-instance fault stops an instance from handling anything during its window while keeping its state: an entry that would reach it then (targeted, routed to it, or its part of a broadcast, timers and resource answers included) is deferred to the end of the window as a copy targeted at it, in order, recorded paused; the others are delivered as usual. A crash during the pause makes the deferred copies stale. The Lean semantics and the Rust engine agree on generated inputs with pauses; a run with a pause is outside the behaviour calculus.",
-      "status": "violated",
-      "statusLabel": "Violated",
+      "status": "supported",
+      "statusLabel": "Supported by external evidence",
       "strength": {
         "check": "The status comes from attached evidence that is not a test.",
         "grounding": "The status rests on evidence outside the model."
@@ -12091,7 +12085,7 @@
       "id": "engine-run-terminates-proved",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 20587
@@ -12148,7 +12142,7 @@
       "id": "lean-engine-is-exegra-lean",
       "kind": "structural",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 20612
@@ -12186,7 +12180,7 @@
       "id": "lean-registry-names-unique",
       "kind": "structural",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 20638
@@ -12267,7 +12261,7 @@
       "id": "lts-safe-of-inductive",
       "kind": "structural",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 20673
@@ -12304,7 +12298,7 @@
       "id": "lts-bounded-is-not-unbounded",
       "kind": "structural",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 20693
@@ -12341,7 +12335,7 @@
       "id": "lts-vacuous-without-initial-state",
       "kind": "structural",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 20713
@@ -12378,7 +12372,7 @@
       "id": "lts-search-holds-is-invariant",
       "kind": "structural",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 20733
@@ -12415,7 +12409,7 @@
       "id": "lts-counter-bounded-for-every-limit",
       "kind": "structural",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 20753
@@ -12451,7 +12445,7 @@
       "id": "behav-phase2-order-independent",
       "kind": "structural",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 20772
@@ -12487,7 +12481,7 @@
       "id": "behav-f4-ab-safe",
       "kind": "structural",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 20791
@@ -12525,7 +12519,7 @@
       "id": "behav-f4-ba-safe",
       "kind": "structural",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 20812
@@ -12563,7 +12557,7 @@
       "id": "behav-f4-next-reads-differ",
       "kind": "structural",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 20833
@@ -12601,7 +12595,7 @@
       "id": "behav-failed-step-is-counterexample",
       "kind": "structural",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 20854
@@ -12704,7 +12698,7 @@
       "id": "engine-run-refines-definition",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 20891
@@ -12763,7 +12757,7 @@
       "id": "engine-call-computes-definition",
       "kind": "structural",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 20918
@@ -12805,7 +12799,7 @@
       "id": "fast-json-writer-is-json-write",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 20944
@@ -12862,7 +12856,7 @@
       "id": "semantic-hash-call-computes-definition",
       "kind": "structural",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 20965
@@ -12900,7 +12894,7 @@
       "id": "behav-delivery-order-independent",
       "kind": "structural",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 20991
@@ -12938,7 +12932,7 @@
       "id": "behav-winners-distinct",
       "kind": "structural",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 21012
@@ -12974,7 +12968,7 @@
       "id": "behav-shape-invariant",
       "kind": "structural",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 21031
@@ -13013,7 +13007,7 @@
       "id": "behav-shape-error-unreachable",
       "kind": "structural",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 21053
@@ -13051,7 +13045,7 @@
       "id": "behav-static-sort-sound",
       "kind": "structural",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 21074
@@ -13089,7 +13083,7 @@
       "id": "behav-integer-overflow-at-node",
       "kind": "structural",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 21095
@@ -13126,7 +13120,7 @@
       "id": "behav-remainder-truncates",
       "kind": "structural",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 21115
@@ -13162,7 +13156,7 @@
       "id": "behav-mask-constant",
       "kind": "structural",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 21134
@@ -13199,7 +13193,7 @@
       "id": "behav-time-invariant",
       "kind": "structural",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 21154
@@ -13237,7 +13231,7 @@
       "id": "behav-sorted-invariant",
       "kind": "structural",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 21175
@@ -13274,7 +13268,7 @@
       "id": "behav-wf-no-sort-error",
       "kind": "structural",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 21195
@@ -13312,7 +13306,7 @@
       "id": "behav-exec-step-sound",
       "kind": "structural",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 21216
@@ -13349,7 +13343,7 @@
       "id": "behav-exec-step-failed",
       "kind": "structural",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 21236
@@ -13386,7 +13380,7 @@
       "id": "behav-exec-idle-deadlocked",
       "kind": "structural",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 21256
@@ -13424,7 +13418,7 @@
       "id": "behav-exec-stopped-deadlocked",
       "kind": "structural",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 21277
@@ -13462,7 +13456,7 @@
       "id": "behav-run-states-reachable",
       "kind": "structural",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 21298
@@ -13499,7 +13493,7 @@
       "id": "behav-successors-complete",
       "kind": "structural",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 21318
@@ -13536,7 +13530,7 @@
       "id": "behav-successors-sound",
       "kind": "structural",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 21338
@@ -13573,7 +13567,7 @@
       "id": "behav-search-holds-invariant",
       "kind": "structural",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 21358
@@ -13612,7 +13606,7 @@
       "id": "behav-search-cex-refutes",
       "kind": "structural",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 21380
@@ -13651,7 +13645,7 @@
       "id": "behav-timer-cancel",
       "kind": "structural",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 21402
@@ -13688,7 +13682,7 @@
       "id": "behav-drop-occurrence",
       "kind": "structural",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 21422
@@ -13725,7 +13719,7 @@
       "id": "behav-f4-exec-same-machines",
       "kind": "structural",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 21442
@@ -13763,7 +13757,7 @@
       "id": "behav-deliver-iff-step",
       "kind": "structural",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 21463
@@ -13799,7 +13793,7 @@
       "id": "behav-pending-perm-bisim",
       "kind": "structural",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 21482
@@ -13835,7 +13829,7 @@
       "id": "behav-target-only",
       "kind": "structural",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 21501
@@ -13871,7 +13865,7 @@
       "id": "behav-phase2-eq-par",
       "kind": "structural",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 21520
@@ -13908,7 +13902,7 @@
       "id": "behav-sample-mem-support",
       "kind": "structural",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 21540
@@ -13945,7 +13939,7 @@
       "id": "behav-successors-up-to-eq",
       "kind": "structural",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 21560
@@ -13982,7 +13976,7 @@
       "id": "behav-ctr-le",
       "kind": "structural",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 21580
@@ -14019,7 +14013,7 @@
       "id": "behav-choice-safe",
       "kind": "structural",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 21600
@@ -14056,7 +14050,7 @@
       "id": "behav-choice-unsafe",
       "kind": "structural",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 21620
@@ -14093,7 +14087,7 @@
       "id": "behav-phase2-perm-emitted",
       "kind": "structural",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 21640
@@ -14129,7 +14123,7 @@
       "id": "behav-exec-covers",
       "kind": "structural",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 21659
@@ -14166,7 +14160,7 @@
       "id": "behav-exec-sound",
       "kind": "structural",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 21679
@@ -14203,7 +14197,7 @@
       "id": "behav-invariant-rename",
       "kind": "structural",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 21699
@@ -14241,7 +14235,7 @@
       "id": "behav-elab-wf",
       "kind": "structural",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 21720
@@ -14278,7 +14272,7 @@
       "id": "behav-runb-reach",
       "kind": "structural",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 21740
@@ -14316,7 +14310,7 @@
       "id": "behav-explore-holds-invariant",
       "kind": "structural",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 21761
@@ -14353,7 +14347,7 @@
       "id": "behav-explore-cex-real",
       "kind": "structural",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 21781
@@ -14390,7 +14384,7 @@
       "id": "behav-monitor-sound",
       "kind": "structural",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 21801
@@ -14427,7 +14421,7 @@
       "id": "behav-agg-reads-snapshot",
       "kind": "structural",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 21821
@@ -14464,7 +14458,7 @@
       "id": "behav-reply-reaches-requester",
       "kind": "structural",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 21841
@@ -14501,7 +14495,7 @@
       "id": "behav-elab-check",
       "kind": "structural",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 21861
@@ -14538,7 +14532,7 @@
       "id": "behav-tcheck-holds",
       "kind": "structural",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 21881
@@ -14575,7 +14569,7 @@
       "id": "behav-tcheck-cex",
       "kind": "structural",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 21901
@@ -14612,7 +14606,7 @@
       "id": "behav-verdict-holds",
       "kind": "structural",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 21921
@@ -14649,7 +14643,7 @@
       "id": "search-list-equals-hashset",
       "kind": "structural",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 21941
@@ -14686,7 +14680,7 @@
       "id": "behav-cex-refutes-kernel",
       "kind": "structural",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 21961
@@ -14723,7 +14717,7 @@
       "id": "lts-k-induction-sound",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 21981
@@ -14760,7 +14754,7 @@
       "id": "lts-k-induction-example-not-inductive",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 22001
@@ -14797,7 +14791,7 @@
       "id": "lts-k-induction-example-2-inductive",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 22021
@@ -14834,7 +14828,7 @@
       "id": "lts-k-induction-example-invariant",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 22041
@@ -14871,7 +14865,7 @@
       "id": "lts-strong-fairness-implies-weak",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 22061
@@ -14908,7 +14902,7 @@
       "id": "lts-lasso-refutes",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 22081
@@ -14945,7 +14939,7 @@
       "id": "lts-lasso-refutes-gf",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 22101
@@ -14982,7 +14976,7 @@
       "id": "lts-response-of-ranking",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 22121
@@ -15019,7 +15013,7 @@
       "id": "lts-ranking-without-helpful-unsound",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 22141
@@ -15056,7 +15050,7 @@
       "id": "lts-blinker-not-fg-on",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 22161
@@ -15093,7 +15087,7 @@
       "id": "lts-blinker-gf-on",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 22181
@@ -15130,7 +15124,7 @@
       "id": "calculus-check-lasso-sound",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 22201
@@ -15167,7 +15161,7 @@
       "id": "calculus-lasso-search-sound",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 22221
@@ -15204,7 +15198,7 @@
       "id": "calculus-check-ranking-sound",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 22241
@@ -15241,7 +15235,7 @@
       "id": "calculus-rank-proves-sound",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 22261
@@ -15278,7 +15272,7 @@
       "id": "calculus-quiescent-run-deadlocked",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 22281
@@ -15315,7 +15309,7 @@
       "id": "prove-certificate-invariant",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 22301
@@ -15352,7 +15346,7 @@
       "id": "prove-liveness-proved-meaning",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 22321
@@ -15389,7 +15383,7 @@
       "id": "prove-liveness-violated-gf-meaning",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 22341
@@ -15426,7 +15420,7 @@
       "id": "prove-liveness-violated-fg-meaning",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 22361
@@ -15463,7 +15457,7 @@
       "id": "prove-kernel-certificate-invariant",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 22381
@@ -15773,7 +15767,7 @@
       "id": "behav-grant-within-limits",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 22500
@@ -15812,7 +15806,7 @@
       "id": "behav-held-ok-invariant",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 22522
@@ -15845,7 +15839,7 @@
       "id": "hiding-keeps-boundary-traces",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 22543
@@ -15878,7 +15872,7 @@
       "id": "hiding-composes",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 22561
@@ -15910,7 +15904,7 @@
       "id": "boundary-refinement-preorder",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 22578
@@ -15942,7 +15936,7 @@
       "id": "boundary-refinement-preserved-by-hiding",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 22595
@@ -15974,7 +15968,7 @@
       "id": "boundary-comparison-exact",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 22612
@@ -16007,7 +16001,7 @@
       "id": "boundary-comparison-up-to-commutation",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 22630
@@ -16040,7 +16034,7 @@
       "id": "boundary-commutation-keeps-sequence-verdicts",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 22648
@@ -16073,7 +16067,7 @@
       "id": "refinement-exploration-sound",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 22666
@@ -16106,7 +16100,7 @@
       "id": "refinement-exploration-covers-calculus",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 22684
@@ -16140,7 +16134,7 @@
       "id": "structure-p1-alpha-unique",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 22703
@@ -16174,7 +16168,7 @@
       "id": "structure-p1-alpha-total",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 22722
@@ -16207,7 +16201,7 @@
       "id": "structure-p2-cut-compose",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 22740
@@ -16242,7 +16236,7 @@
       "id": "structure-p3-lift-functorial",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 22760
@@ -16275,7 +16269,7 @@
       "id": "structure-p3-summary-hom",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 22778
@@ -16307,7 +16301,7 @@
       "id": "structure-p3-coarsen-union",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 22795
@@ -16339,7 +16333,7 @@
       "id": "structure-p4-absence-transfer",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 22812
@@ -16372,7 +16366,7 @@
       "id": "structure-p5-boundary-interface",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 22830
@@ -16406,7 +16400,7 @@
       "id": "structure-p5-boundary-compose",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 22849
@@ -16439,7 +16433,7 @@
       "id": "structure-p6-reach-up",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 22867
@@ -16473,7 +16467,7 @@
       "id": "structure-p6-acyclic-down",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 22886
@@ -16507,7 +16501,7 @@
       "id": "structure-p6-spurious-path",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 22905
@@ -16541,7 +16535,7 @@
       "id": "structure-p7-recover",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 22924
@@ -16575,7 +16569,7 @@
       "id": "structure-p13-incremental",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 22943
@@ -16609,7 +16603,7 @@
       "id": "structure-p13-incremental-fibre",
       "kind": "invariant",
       "method": "lean-theorem",
-      "scope": "Checked by Lean 4.35.0 at 2026-11-30T00:56:10.945Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
+      "scope": "Checked by Lean 4.35.0 at 2026-11-30T07:52:30.860Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).",
       "source": {
         "column": 5,
         "line": 22962
@@ -26165,10 +26159,10 @@
     "model-holds": 0,
     "not-evaluated": 42,
     "proved": 142,
-    "supported": 235,
+    "supported": 236,
     "total": 501,
     "verified": 59,
-    "violated": 1
+    "violated": 0
   },
   "version": 1
 }
