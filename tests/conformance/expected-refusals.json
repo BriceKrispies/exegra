@@ -26,6 +26,10 @@
   "fixtures/resources/wake-class-limit": {
    "kind": "outOfFragment",
    "reason": "wake handoff on resources is outside the behaviour calculus (docs/simulation.md, Wake handoff)"
+  },
+  "fixtures/crash/crash-server": {
+   "kind": "outOfFragment",
+   "reason": "a crash of an instance (crash-instance) is outside the behaviour calculus, which has no incarnations"
   }
  }
 }

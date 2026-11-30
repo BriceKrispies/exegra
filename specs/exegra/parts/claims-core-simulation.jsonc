@@ -1019,6 +1019,21 @@
       "evaluate": {
         "method": "external-evidence"
       }
+    },
+    {
+      "id": "crash-instance-stops-and-restarts",
+      "kind": "invariant",
+      "statement": "A crash-instance fault stops an instance at its time: the instance is marked down and its incarnation raised, its timers are removed, its waiting resource requests are refused and its held and in-service units released (recorded with reason crash), its notify event is broadcast, and with restartAfter it comes back in its initial state. While it is down a broadcast skips it, routes other than a key route to a keyed behavior choose among the instances that are up, a routed entry to it is ignored (crashed) and a targeted entry to it is dropped (crashed); an entry made for an earlier incarnation (a reply, a timer, a resource answer, a link message) is dropped as stale. A crash of an instance that does not exist or is already down removes nothing. The Lean semantics and the Rust engine agree on generated inputs with crashes; a run with a crash is outside the behaviour calculus.",
+      "subjects": [
+        "simulation-engine",
+        "formal-semantics",
+        "validator"
+      ],
+      "assumptions": [],
+      "rationale": "Simulating what happens when a node is offline needs an instance that stops, loses its work and returns as a new incarnation; the fault was specified but refused as not implemented.",
+      "evaluate": {
+        "method": "external-evidence"
+      }
     }
   ]
 }

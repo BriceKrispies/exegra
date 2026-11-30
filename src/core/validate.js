@@ -593,6 +593,19 @@ export function validateModel(model, opts = {}) {
     if (k === 'retry-event') { need('attempts'); if (f.data.attempts !== undefined && !(Number.isInteger(f.data.attempts) && f.data.attempts >= 1)) report('error', 'fault.value', f, '"attempts" must be a positive integer.', ['attempts']); }
     if (k === 'inject-event') { need('at'); if (typeof f.data.at === 'number' && f.data.at < 0) report('error', 'fault.value', f, '"at" must not be negative.', ['at']); }
     if (k === 'enable-transition' || k === 'disable-transition') need('transition');
+    if (k === 'crash-instance') {
+      need('behavior'); need('instance'); need('at');
+      if (f.data.window !== undefined) report('error', 'fault.value', f, 'A crash-instance fault takes no window; "restartAfter" says when the instance comes back.', ['window']);
+      const b = get(f.data.behavior);
+      if (b && b.kind === 'behavior' && f.data.instance !== undefined) {
+        const inst = b.data.instances;
+        const keyed = inst && typeof inst === 'object' && typeof inst.key === 'string';
+        const count = inst && typeof inst === 'object' && Number.isInteger(inst.count) ? inst.count : keyed ? null : 1;
+        if (!keyed && !(Number.isInteger(f.data.instance) && f.data.instance >= 0 && f.data.instance < /** @type {number} */ (count))) {
+          report('error', 'fault.value', f, `Behavior "${b.id}" has instances 0 to ${/** @type {number} */ (count) - 1}; "instance" ${JSON.stringify(f.data.instance)} is not one of them.`, ['instance']);
+        }
+      }
+    }
     if (k === 'enable-transition') {
       const t = get(f.data.transition);
       if (t && t.kind === 'transition' && t.data.faultOnly !== true) report('warning', 'fault.enable-not-faultonly', f, `Transition "${t.id}" is not marked faultOnly, so enabling it has no effect.`, ['transition']);

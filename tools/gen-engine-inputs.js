@@ -629,10 +629,23 @@ function generateResourceInput(r, cov) {
     count(cov, `v2 focused route ${by}`);
   }
   const steps = Array.from({ length: 3 + r.int(10) }, () => ({ at: r.int(12), event: r.pick(['req', 'req', 'req', 'tick']), payload: { label: r.pick(['a', 'b', 'c']) } }));
+  // Crashes of workers that hold, wait for or are being served by the resources (crash-instance).
+  /** @type {any[]} */
+  const faults = [];
+  for (let k = r.chance(0.4) ? 1 + r.int(2) : 0; k > 0; k--) {
+    const b = r.pick(behaviors);
+    const inst = b.instances?.key ? r.pick(['a', 'b', 'q']) : r.pick([0, 0, 1, 2, 5]);
+    /** @type {any} */
+    const f = { id: `crash${k}`, kind: 'crash-instance', behavior: b.id, instance: inst, at: r.int(14) };
+    if (r.chance(0.7)) f.restartAfter = r.chance(0.5) ? 1 + r.int(8) : { kind: 'uniform', lo: 0, hi: 10 };
+    if (r.chance(0.4)) f.notify = r.pick(['tick', 'no', 'done']);
+    faults.push(f);
+    count(cov, 'v2 focused crash-instance');
+  }
   return {
     format: 'exegra-sim-input', version: 2, time: { unit: 'us', perSecond: 1000000 },
-    events: events.map((id) => ({ id })), behaviors, routes, resources, faults: [],
-    scenario: { id: 'focused', seed: r.pick(['42', '7', '1234567']), steps, faults: [], stepLimit: 60 },
+    events: events.map((id) => ({ id })), behaviors, routes, resources, faults,
+    scenario: { id: 'focused', seed: r.pick(['42', '7', '1234567']), steps, faults: faults.map((f) => f.id), stepLimit: 60 },
   };
 }
 
@@ -881,6 +894,19 @@ function generateLinkInput(r, cov) {
   const faults = [];
   if (r.chance(0.3)) { faults.push({ id: 'f-drop', kind: 'drop-event', event: r.pick(['msg', 'tick', 'ack']), occurrence: r.chance(0.5) ? 1 + r.int(3) : null }); count(cov, 'v2 link fault drop'); }
   if (r.chance(0.3)) { faults.push({ id: 'f-delay', kind: 'delay-event', event: r.pick(['msg', 'tick']), occurrence: r.chance(0.5) ? 1 + r.int(3) : null, by: 1 + r.int(100) }); count(cov, 'v2 link fault delay'); }
+  // Crashes (crash-instance): of the receiver (an index, a key, or one that does not exist) or the sender,
+  // with or without a restart and a notify event; sometimes two crashes of one instance.
+  const crashes = r.chance(0.35) ? 1 + (r.chance(0.2) ? 1 : 0) : 0;
+  for (let k = 0; k < crashes; k++) {
+    const onRcv = r.chance(0.7);
+    const inst = onRcv ? (rcvInst?.key ? r.pick(['"a"', '"b"', '"z"']) : r.pick([0, 1, 2, 7])) : 0;
+    /** @type {any} */
+    const f = { id: `f-crash-${k}`, kind: 'crash-instance', behavior: onRcv ? 'rcv' : 'snd', instance: typeof inst === 'string' ? JSON.parse(inst) : inst, at: r.int(250) };
+    if (r.chance(0.7)) f.restartAfter = r.chance(0.6) ? 1 + r.int(100) : { kind: 'uniform', lo: 0, hi: 80 };
+    if (r.chance(0.5)) f.notify = r.pick(['ack', 'tick']);
+    faults.push(f);
+    count(cov, 'v2 crash-instance');
+  }
   const steps = Array.from({ length: 1 + r.int(5) }, () => ({ at: r.int(300), event: 'tick', payload: { n: r.int(4) } }));
   return {
     format: 'exegra-sim-input', version: 2, time: unit,

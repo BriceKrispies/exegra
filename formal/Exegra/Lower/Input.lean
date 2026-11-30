@@ -487,7 +487,7 @@ def retryDelay (m : Model) (attempts : Value) (unit : String) : L Int := do
 
 def effectKeys : List String := ["set", "to", "emit", "after", "payload"]
 def faultKeys : List String := ["kind", "event", "transition", "occurrence", "by", "at", "payload"]
-def format2Faults : List String := ["duplicate-event", "lose-event", "retry-event"]
+def format2Faults : List String := ["duplicate-event", "lose-event", "retry-event", "crash-instance"]
 def v2Effects : List String := ["use", "acquire", "release", "timer", "cancel", "via"]
 
 /-- An effect of the tick-counted input: the fields the engine reads (an emit's `to` names a
@@ -692,8 +692,10 @@ def engineInputV2 (m : Model) (sc : String) (sdata : Value) (v1behaviors : List 
     if mem out "kind" matches .str "retry-event" then
       out := setMem out "by" (numV (← retryDelay m (mem e "attempts") unit))
     if hasMem out "at" then out := setMem out "at" (numV (← dur (mem out "at") s!"{fid}.at"))
-    for k in ["resource", "class", "capacity", "limit", "num", "den", "behavior", "effect"] do
+    for k in ["resource", "class", "capacity", "limit", "num", "den", "behavior", "effect", "instance", "notify"] do
       if hasMem e k then out := setMem out k (mem e k)
+    if hasMem e "restartAfter" then
+      out := setMem out "restartAfter" ((← lowerSpecDistribution (mem e "restartAfter") unit s!"{fid}.restartAfter").getD .undef)
     if hasMem e "demand" then
       out := setMem out "demand" ((← lowerSpecDistribution (mem e "demand") unit s!"{fid}.demand").getD .undef)
     if truthy (mem e "window") then
