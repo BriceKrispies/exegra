@@ -2546,13 +2546,13 @@
   {
    "path": "src/core/claim-methods.js",
    "language": "js",
-   "digest": "sha256:fb2fc9719162178bc4a0221e8921cb8a2df955fc988322eef34c4fbb1d401990",
+   "digest": "sha256:a460b598219f86785db75fab87c768f4a3e21af34b837a147fc5bb5541efa895",
    "imports": []
   },
   {
    "path": "src/core/claim-strength.js",
    "language": "js",
-   "digest": "sha256:7f22090175024996e6afc5c5df8c8487802bfdcacff9322ce14b795888b82610",
+   "digest": "sha256:18b50a7fe8ee67fd9e188635df2570cacbd739774f84e3f4eeaa5c256b266463",
    "imports": [
     {
      "spec": "./expr.js",
@@ -2583,7 +2583,7 @@
   {
    "path": "src/core/claims.js",
    "language": "js",
-   "digest": "sha256:a9371b8775ccf64877881c71d2fc002e3a1af148a7a590c686e6b97e041dcc55",
+   "digest": "sha256:c9fe0d836a4569fe2dbb2c3bb9f24e153252bf9651b1068f4e2f54c01caf2758",
    "imports": [
     {
      "spec": "./fault-model.js",
@@ -2715,6 +2715,12 @@
      "spec": "./journey.js",
      "how": "static",
      "resolved": "src/core/journey.js",
+     "external": false
+    },
+    {
+     "spec": "./data-cases.js",
+     "how": "static",
+     "resolved": "src/core/data-cases.js",
      "external": false
     },
     {
@@ -2870,6 +2876,37 @@
      "spec": "./wire.js",
      "how": "static",
      "resolved": "src/core/wire.js",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "src/core/data-cases.js",
+   "language": "js",
+   "digest": "sha256:a86d55ef23027aae498b60b31031c59f1255a63476631da3be9c9193c0f39b16",
+   "imports": [
+    {
+     "spec": "./integrity.js",
+     "how": "static",
+     "resolved": "src/core/integrity.js",
+     "external": false
+    },
+    {
+     "spec": "./function.js",
+     "how": "static",
+     "resolved": "src/core/function.js",
+     "external": false
+    },
+    {
+     "spec": "./function-value.js",
+     "how": "static",
+     "resolved": "src/core/function-value.js",
+     "external": false
+    },
+    {
+     "spec": "./function-fixtures.js",
+     "how": "static",
+     "resolved": "src/core/function-fixtures.js",
      "external": false
     }
    ]
@@ -3215,7 +3252,7 @@
   {
    "path": "src/core/function.js",
    "language": "js",
-   "digest": "sha256:e36c64c7e75596409358fb74ae94dca301176d6609f9cb05150d65fdec7e978d",
+   "digest": "sha256:1ef0ef24ae815d3e909edf0a8f13b5c01ff467121e00b418f632c2efcc7c66c6",
    "imports": [
     {
      "spec": "./codegen-model.js",
@@ -4441,7 +4478,7 @@
   {
    "path": "src/core/validate.js",
    "language": "js",
-   "digest": "sha256:02909902e4817d279015b9c7fe52d1a4f9f999d0b71c6a21a5e7a39e296237ff",
+   "digest": "sha256:b923c6376386567891b7aed3601e4d17b49389818a455b0c9b017a5a3be50e79",
    "imports": [
     {
      "spec": "./expr.js",
@@ -4543,6 +4580,12 @@
      "spec": "./journey.js",
      "how": "static",
      "resolved": "src/core/journey.js",
+     "external": false
+    },
+    {
+     "spec": "./data-cases.js",
+     "how": "static",
+     "resolved": "src/core/data-cases.js",
      "external": false
     },
     {
@@ -8214,6 +8257,24 @@
    "ref": "tests/core/crash-instance.test.js#a timed scenario in a model with request classes needs no horizon unless it measures",
    "file": "tests/core/crash-instance.test.js",
    "line": 228
+  },
+  {
+   "claim": "data-cases-claim-evaluated",
+   "ref": "tests/core/data-cases.test.js#a data-cases claim derives role closures and a cyclic ancestor relation over lowered fixtures and detects its negatives",
+   "file": "tests/core/data-cases.test.js",
+   "line": 88
+  },
+  {
+   "claim": "data-cases-claim-evaluated",
+   "ref": "tests/core/data-cases.test.js#a mismatch violates the claim and names the first differing tuple; no negative or an undetected one is inconclusive",
+   "file": "tests/core/data-cases.test.js",
+   "line": 104
+  },
+  {
+   "claim": "data-cases-claim-evaluated",
+   "ref": "tests/core/data-cases.test.js#an inline typed value with u64 ids: an id-typed number refers to the entity it names, and expected tuples may write it as a number",
+   "file": "tests/core/data-cases.test.js",
+   "line": 133
   },
   {
    "claim": "data-model-rules-computed",

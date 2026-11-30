@@ -1310,6 +1310,23 @@ function resolveExampleValue(table, v, expected) {
 }
 
 /**
+ * A fixture reference ({fixture, with?}) resolved to its value, checked against the fixture's type, for readers of
+ * fixtures other than function examples (src/core/data-cases.js).
+ * @param {Model} model @param {any} ref
+ * @returns {{json: any, type: FnType} | {problem: string}}
+ */
+export function resolveFixtureRef(model, ref) {
+  if (!isFixtureRef(ref)) return { problem: 'a fixture reference is {"fixture": id} or {"fixture": id, "with": {...}}' };
+  const table = fixtureTable(model);
+  const f = table.get(ref.fixture);
+  if (!f) return { problem: `the fixture "${ref.fixture}" is not declared in exampleFixtures` };
+  if (f.problem || !f.type) return { problem: f.problem ?? `the fixture "${ref.fixture}" has no type` };
+  const r = resolveExampleValue(table, ref, f.type);
+  if ('json' in r) return { json: r.json, type: f.type };
+  return { problem: 'code' in r ? r.message : `the fixture "${ref.fixture}" has a wrong value` };
+}
+
+/**
  * The arguments, result and error of an example with the fixtures resolved (for code that reads examples, such as
  * tests); a reference that cannot be resolved throws.
  * @param {Model} model @param {Signature} s @param {any} ex

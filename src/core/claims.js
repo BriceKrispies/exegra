@@ -30,6 +30,7 @@ import { checkRefinementTrace, refinementOf } from './refinement.js';
 import { exploreRefinement } from './refinement-explore.js';
 import { scenarioMachineIds } from './pool-rules.js';
 import { lowerJourney, checkJourneyTrace, journeyScenarioId, withScenario } from './journey.js';
+import { evaluateDataCases, DATA_CASES } from './data-cases.js';
 import {
   checkAbstraction, describeCounterexample, abstractionOf, environmentReport, orderIndependence,
   transferClaim, alternativeMachines, eventInterfaces, crossReads, interfaceReport,
@@ -62,6 +63,7 @@ import {
  *   evidence: EvidenceItem[], negatives?: NegativeRun[], modelledBy?: {claimId: string, status: string}[],
  *   freshness?: 'fresh'|'stale'|'unverifiable', diagnostics?: ClaimDiagnostic[], stage?: string,
  *   notModelled?: {index: number, kind: string, why: string}[],
+ *   dataCases?: ReturnType<typeof evaluateDataCases>['dataCases'],
  *   verdict?: import('./verdict.js').Status & {established: boolean}
  *   footprint?: import('./footprints.js').Footprint, level?: {hierarchy: string, cut: string}, basis?: {counts: Record<string, number>, basis: string, text: string}
  * }} ClaimResult
@@ -381,13 +383,14 @@ function prepare(ctx, claim) {
   } else {
     family = 'model';
     try {
-      r = method === 'journey' ? evaluateJourneyClaim(model, claim, ev)
+      r = method === 'data-cases' ? evaluateDataCases(model, ev)
+        : method === 'journey' ? evaluateJourneyClaim(model, claim, ev)
         : method === 'refines' ? evaluateRefines(model, ev)
         : COMPOSITION_METHODS.includes(method) ? { ...evaluateComposition(model, claim, ev), evaluator: COMPOSITION }
         : TRACE_METHODS.includes(method) ? evaluateTraceClaim(model, claim, ev) : { ...evaluateStructural(model, ev), evaluator: STRUCTURAL };
-      if (!TRACE_METHODS.includes(method) && method !== 'refines' && !COMPOSITION_METHODS.includes(method) && method !== 'journey') { const basis = claimBasis(model, ev); if (basis) r.basis = basis; }
+      if (!TRACE_METHODS.includes(method) && method !== 'refines' && !COMPOSITION_METHODS.includes(method) && method !== 'journey' && method !== 'data-cases') { const basis = claimBasis(model, ev); if (basis) r.basis = basis; }
     } catch (e) {
-      r = { outcome: 'undecided', evaluator: method === 'journey' ? JOURNEY : method === 'refines' ? REFINEMENT : COMPOSITION_METHODS.includes(method) ? COMPOSITION : TRACE_METHODS.includes(method) ? TRACE : STRUCTURAL, scope: `Method "${method}" could not be completed.`, explanation: `The evaluator failed: ${/** @type {Error} */ (e).message}`, selected: [] };
+      r = { outcome: 'undecided', evaluator: method === 'data-cases' ? DATA_CASES : method === 'journey' ? JOURNEY : method === 'refines' ? REFINEMENT : COMPOSITION_METHODS.includes(method) ? COMPOSITION : TRACE_METHODS.includes(method) ? TRACE : STRUCTURAL, scope: `Method "${method}" could not be completed.`, explanation: `The evaluator failed: ${/** @type {Error} */ (e).message}`, selected: [] };
     }
   }
 
@@ -547,6 +550,7 @@ function present(ctx, p, v) {
   if (p.r?.negatives) result.negatives = p.r.negatives;
   if (p.r?.stage) result.stage = p.r.stage;
   if (p.r?.notModelled) result.notModelled = p.r.notModelled;
+  if (p.r?.dataCases) result.dataCases = p.r.dataCases;
   const subjects = claimSubjects(model, claim, CLAIM_METHODS[claim.data.evaluate?.method]?.params);
   result.involved = unique([...subjects, ...(p.r?.selected ?? []), ...(result.counterexample?.entities ?? []), ...(result.counterexample?.path ?? [])]);
 

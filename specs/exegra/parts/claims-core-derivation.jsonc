@@ -1277,6 +1277,19 @@
       "evaluate": {
         "method": "external-evidence"
       }
+    },
+    {
+      "id": "data-cases-claim-evaluated",
+      "kind": "structural",
+      "statement": "A claim with method data-cases lowers the value of each case (an example fixture with its overrides, or an inline typed value) into entities of a scope of its own, computes the relations it states there as least models, so that a cycle in the data terminates with the stated answer, and compares each expectation: a relation must equal the stated tuples exactly and a rule must hold or be violated as stated. A mismatch violates the claim and names the first differing tuple; the claim is verified only when every case matches and each of its negatives, at least one, a case with a mutated value or a wrong expectation, is detected as a mismatch.",
+      "subjects": [
+        "data-cases-evaluator",
+        "claim-evaluator"
+      ],
+      "rationale": "Integrity relations ranged only over the specification's own entities, so a property of a tenant's data (role implication through teams, ancestry over a parent tree with a cycle) could not be checked against expected answers. Supported by tests/core/data-cases.test.js (EX-6).",
+      "evaluate": {
+        "method": "external-evidence"
+      }
     }
   ]
 }
