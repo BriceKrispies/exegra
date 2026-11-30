@@ -93,7 +93,10 @@ function spec(mutate = (/** @type {any} */ _d) => {}, { generation = true } = {}
       { id: 'q-place', scope: 'tenant', contract: 'ct-place', limit: 100, window: '1 min', onExceed: 'refuse', error: 'rate-limited', heldBy: 'limiter' },
     ],
     retries: [
-      { id: 'y-place', contract: 'ct-place', attempts: 3, backoff: { kind: 'exponential', base: '100 ms', cap: '2 s' }, idempotencyKey: 'order', timeout: '5 s' },
+      {
+        id: 'y-place', contract: 'ct-place', attempts: 3, backoff: { kind: 'exponential', base: '100 ms', cap: '2 s' }, idempotencyKey: 'order', timeout: '5 s',
+        classify: [{ status: '4xx', action: 'final' }, { status: '429', action: 'retry-after' }, { status: '5xx', action: 'retry' }], serverDelay: { from: 'Retry-After', max: '60 s' },
+      },
     ],
     audits: [
       {
@@ -190,6 +193,24 @@ for (const [title, code, mutate] of CONSISTENCY) {
       assert.ok(errors(r)[0].loc && errors(r)[0].loc.line > 1);
     });
   }
+}
+
+/** The status classes of a retry and the bound on a server-supplied delay, each broken once. */
+const RETRY_CLASSES = [
+  ['a retry classifying a status that is not one', 'retry.classify-status', (/** @type {any} */ d) => { entity(d.retries, 'y-place').classify[2].status = '6xx'; }],
+  ['a retry classifying one status twice', 'retry.classify-overlap', (/** @type {any} */ d) => { entity(d.retries, 'y-place').classify[2].status = '429'; }],
+  ['a retry-after status without a serverDelay', 'retry.server-delay', (/** @type {any} */ d) => { delete entity(d.retries, 'y-place').serverDelay; }],
+  ['a serverDelay with no retry-after status', 'retry.server-delay', (/** @type {any} */ d) => { entity(d.retries, 'y-place').classify[1].action = 'retry'; }],
+  ['a serverDelay max that is not a duration', 'retry.duration', (/** @type {any} */ d) => { entity(d.retries, 'y-place').serverDelay.max = 'a minute'; }],
+];
+
+for (const [title, code, mutate] of RETRY_CLASSES) {
+  // Each status-class rule broken once gives exactly that error: a malformed status, a status classed twice, retry-after without serverDelay and the reverse, a serverDelay max that is no duration.
+  // @evidence retry-classification-checked # retry classes:
+  test(`retry classes: ${title} is reported once as ${code}`, () => {
+    const r = analyzeSpec(spec(/** @type {any} */ (mutate)));
+    assert.deepEqual(codes(errors(r)), [code], explain(r));
+  });
 }
 
 /** Each readiness rule, a mutation that breaks it once, and the code it reports. */
