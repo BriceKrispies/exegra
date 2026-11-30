@@ -188,7 +188,14 @@ export function checkConstructConsistency(model) {
       else retained.set(d.record, t.id);
     }
     if ((d.keepFor === undefined) === (d.until === undefined)) err('retention.period', t, `Retention "${t.id}" must state exactly one of "keepFor" (a duration) and "until" (an event).`, d.keepFor === undefined ? ['record'] : ['until']);
-    else if (d.keepFor !== undefined && durationNs(d.keepFor) === null) err('retention.duration', t, `"keepFor" of retention "${t.id}" is ${JSON.stringify(d.keepFor)}; a duration is "<decimal> <unit>" with ns, us, ms, s, min, h or d.`, ['keepFor']);
+    else if (d.keepFor !== undefined && d.keepFor !== 'permanent' && durationNs(d.keepFor) === null) err('retention.duration', t, `"keepFor" of retention "${t.id}" is ${JSON.stringify(d.keepFor)}; a duration is "<decimal> <unit>" with ns, us, ms, s, min, h or d, or permanent.`, ['keepFor']);
+    if (d.keepFor === 'permanent' && d.then !== 'archive') err('retention.permanent-deletes', t, `Retention "${t.id}" keeps its records permanently, so it never ${d.then === 'anonymise' ? 'anonymises' : 'deletes'} them; state a period, or then archive.`, ['then']);
+    if (d.minimum !== undefined) {
+      const min = durationNs(d.minimum);
+      const period = typeof d.keepFor === 'string' && d.keepFor !== 'permanent' ? durationNs(d.keepFor) : null;
+      if (min === null) err('retention.duration', t, `"minimum" of retention "${t.id}" is ${JSON.stringify(d.minimum)}; a duration is "<decimal> <unit>" with ns, us, ms, s, min, h or d.`, ['minimum']);
+      else if (period !== null && min > period) err('retention.minimum-exceeds-period', t, `Retention "${t.id}" keeps its records at least ${d.minimum} but removes them after ${d.keepFor}.`, ['minimum']);
+    }
     if (d.then === 'anonymise' && !(Array.isArray(d.fields) && d.fields.length)) err('retention.fields', t, `Retention "${t.id}" anonymises, so it names the fields it clears in "fields".`, ['then']);
     if (d.then !== 'anonymise' && d.fields !== undefined) err('retention.fields', t, `Retention "${t.id}" does not anonymise, so it takes no "fields".`, ['fields']);
     const r = get(d.record, 'record');

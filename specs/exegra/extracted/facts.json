@@ -9,7 +9,7 @@
   {
    "path": "cli/admit.js",
    "language": "js",
-   "digest": "sha256:04b5ff40237df3a5b3bae4fe39d81f954f451b9a220c9495b9aaf0e023fbc879",
+   "digest": "sha256:6223279465e41d585fa8ce8aa0ed146b5d8f847e6a93c3bf8536b9fb041c0cb2",
    "imports": [
     {
      "spec": "../src/core/integrity.js",
@@ -2540,7 +2540,7 @@
   {
    "path": "src/core/claim-methods.js",
    "language": "js",
-   "digest": "sha256:aef37f517e99a4ae1fe1c12c0b5b2f343a28eda08ffe1e3ee935b12ee811b20c",
+   "digest": "sha256:30d1c60d30a1c634c4ea60163942f63586bc96f633dbb3e6f02882c4a31f3d10",
    "imports": []
   },
   {
@@ -2577,7 +2577,7 @@
   {
    "path": "src/core/claims.js",
    "language": "js",
-   "digest": "sha256:459048e0ee4ad45cc917ce000fdafb2fc5be5b74b1cb02f6f03e67c8ab4cdce3",
+   "digest": "sha256:4aa3df70c9b6b87a6f658b74dab75dcd399dc77b6e3e71f17d5cc4ebfa09e91e",
    "imports": [
     {
      "spec": "./fault-model.js",
@@ -2803,7 +2803,7 @@
   {
    "path": "src/core/constructs.js",
    "language": "js",
-   "digest": "sha256:db29d535771b7a5813926b171bca44788889578b35e5784ba37c3ffa63d9c244",
+   "digest": "sha256:2bff5a3c79ebb869e13a245fc68e035452326a04575c28ad3ca6eb7b7516936d",
    "imports": [
     {
      "spec": "./expr.js",
@@ -2828,12 +2828,36 @@
   {
    "path": "src/core/contract-trace.js",
    "language": "js",
-   "digest": "sha256:7ceebd2e0e4079d48020cc5f569ce07114f7dfb0caf8312916fee196e1221fa1",
+   "digest": "sha256:9e45b7fadf2fafc300ee1a39b60fdf9d2081c8452f78674f55181d47e927063d",
    "imports": [
     {
      "spec": "./type-expr.js",
      "how": "static",
      "resolved": "src/core/type-expr.js",
+     "external": false
+    },
+    {
+     "spec": "./codegen-model.js",
+     "how": "static",
+     "resolved": "src/core/codegen-model.js",
+     "external": false
+    },
+    {
+     "spec": "./builtin-types.js",
+     "how": "static",
+     "resolved": "src/core/builtin-types.js",
+     "external": false
+    },
+    {
+     "spec": "./layer-values.js",
+     "how": "static",
+     "resolved": "src/core/layer-values.js",
+     "external": false
+    },
+    {
+     "spec": "./wire.js",
+     "how": "static",
+     "resolved": "src/core/wire.js",
      "external": false
     }
    ]
@@ -2841,7 +2865,7 @@
   {
    "path": "src/core/data-model.js",
    "language": "js",
-   "digest": "sha256:c2a0fdb1a6bb8acb9a932847327dd6e00aceb8813bd428b080e6cb4c531cf49e",
+   "digest": "sha256:98474a996f9a7c20cbc3abacfebd31e15acdbf22c23b72b6039e060b6e703735",
    "imports": [
     {
      "spec": "./query.js",
@@ -3520,7 +3544,7 @@
   {
    "path": "src/core/layer-values.js",
    "language": "js",
-   "digest": "sha256:200447753c695752332b96f13d73b584a3dace2ad39e82ff7031747ea116b72d",
+   "digest": "sha256:7ab64a4181cb08a53e3f45b9c716c4cbb6ba3709d8051dee3e9bf7e1346d897d",
    "imports": [
     {
      "spec": "./codegen-model.js",
@@ -3758,7 +3782,7 @@
   {
    "path": "src/core/metamodel.json",
    "language": "json",
-   "digest": "sha256:7b3557fcaf11b2467437c58e7fad83ace4f8dec34ae80122da3aaad1893ce267",
+   "digest": "sha256:dfbfefdfd8a00e3e27ac0e1c6aa83f59806f16d55ae4d2eb034a383d4f1547b2",
    "imports": []
   },
   {
@@ -4324,7 +4348,7 @@
   {
    "path": "src/core/type-expr.js",
    "language": "js",
-   "digest": "sha256:3145181bd057298cfd158188800b3e0c993bb775abf292b614e6ec0b3da7be7b",
+   "digest": "sha256:5bd6b3f8b00aaa62f1e4c1c62c06e10c24d62a0d303dac7e691dc5f7941036fc",
    "imports": []
   },
   {
@@ -4393,7 +4417,7 @@
   {
    "path": "src/core/validate.js",
    "language": "js",
-   "digest": "sha256:29c082be50d3a1444c81a75458726a7f8890cf6d817da3900a16739476d8f66b",
+   "digest": "sha256:02909902e4817d279015b9c7fe52d1a4f9f999d0b71c6a21a5e7a39e296237ff",
    "imports": [
     {
      "spec": "./expr.js",
@@ -7927,6 +7951,12 @@
    "line": 64
   },
   {
+   "claim": "contract-replies-nested-closed",
+   "ref": "tests/core/conformance-stages.test.js#the interface stage checks observed replies against the contract, nested types closed",
+   "file": "tests/core/conformance-stages.test.js",
+   "line": 79
+  },
+  {
    "claim": "simulation-contract-pinned",
    "ref": "tests/core/conformance.test.js",
    "file": "tests/core/conformance.test.js",
@@ -7984,19 +8014,31 @@
    "claim": "contract-events-validated",
    "ref": "tests/core/contract-trace.test.js#validate reports contract events that do not fit their contract",
    "file": "tests/core/contract-trace.test.js",
-   "line": 34
+   "line": 35
   },
   {
    "claim": "trace-contract-conformance",
    "ref": "tests/core/contract-trace.test.js#simulate checks values error codes and request response pairing",
    "file": "tests/core/contract-trace.test.js",
-   "line": 79
+   "line": 80
   },
   {
    "claim": "trace-contract-conformance",
    "ref": "tests/core/contract-trace.test.js#the request log renders contract events with binding and outcome",
    "file": "tests/core/contract-trace.test.js",
-   "line": 125
+   "line": 126
+  },
+  {
+   "claim": "contract-replies-nested-closed",
+   "ref": "tests/core/contract-trace.test.js#contract conformance resolves named types in a reply and checks nested structs closed",
+   "file": "tests/core/contract-trace.test.js",
+   "line": 171
+  },
+  {
+   "claim": "contract-guard-on-write",
+   "ref": "tests/core/contract-trace.test.js#a contract write guard is accepted only on a contract that writes",
+   "file": "tests/core/contract-trace.test.js",
+   "line": 196
   },
   {
    "claim": "crash-instance-stops-and-restarts",
@@ -8087,6 +8129,36 @@
    "ref": "tests/core/data-model.test.js",
    "file": "tests/core/data-model.test.js",
    "line": 42
+  },
+  {
+   "claim": "field-read-visibility-checked",
+   "ref": "tests/core/data-model.test.js",
+   "file": "tests/core/data-model.test.js",
+   "line": 228
+  },
+  {
+   "claim": "copy-key-covers-dependencies",
+   "ref": "tests/core/data-model.test.js",
+   "file": "tests/core/data-model.test.js",
+   "line": 256
+  },
+  {
+   "claim": "erased-form-admissible-checked",
+   "ref": "tests/core/data-model.test.js",
+   "file": "tests/core/data-model.test.js",
+   "line": 278
+  },
+  {
+   "claim": "data-subject-references-erased",
+   "ref": "tests/core/data-model.test.js",
+   "file": "tests/core/data-model.test.js",
+   "line": 312
+  },
+  {
+   "claim": "retention-minimum-permanent-holds",
+   "ref": "tests/core/data-model.test.js",
+   "file": "tests/core/data-model.test.js",
+   "line": 343
   },
   {
    "claim": "decomposition-behavioural-validity",
