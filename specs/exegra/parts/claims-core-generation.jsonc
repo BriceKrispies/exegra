@@ -596,6 +596,23 @@
       "evaluate": {
         "method": "external-evidence"
       }
+    },
+    {
+      "id": "retry-classification-checked",
+      "kind": "invariant",
+      "statement": "A retry's classify list names each status once, as a code from 100 to 599 or a class such as 5xx, with the action final, retry or retry-after; a retry states serverDelay exactly when some status is classed retry-after, and its max is a duration. Each break is one error (retry.classify-status, retry.classify-overlap, retry.server-delay, retry.duration) whether or not system.generation is set.",
+      "rationale": "Evidence is one core test per rule on the construct fixture, expecting exactly that error. A delay the simulated response carries (delayFrom on retry-event) is not built: retry-event's delay is fixed when the scenario is lowered, so reading it from the payload is an engine change; a format-2 timer whose delay is an expression over the response payload models Retry-After today (EX-12).",
+      "subjects": [
+        "generation-readiness",
+        "validator"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "evaluate": {
+        "method": "external-evidence"
+      }
     }
   ]
 }

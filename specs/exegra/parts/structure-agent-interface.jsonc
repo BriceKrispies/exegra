@@ -80,6 +80,7 @@
           "cli/exegra.js",
           "cli/commands.js",
           "cli/admit.js",
+          "cli/mutate.js",
           "cli/read-commands.js",
           "cli/locations.js",
           "cli/composition-commands.js"
