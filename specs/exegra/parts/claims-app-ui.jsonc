@@ -1154,6 +1154,22 @@
       "evaluate": {
         "method": "external-evidence"
       }
+    },
+    {
+      "id": "ui-appbar-controls-do-not-overlap",
+      "kind": "invariant",
+      "statement": "From 1200 CSS pixels wide, the app bar's controls do not overlap one another and each lies inside the bar: the project select and the view select keep at least their minimum width and the inline search field never covers them.",
+      "rationale": "The bar is one row of controls whose natural widths add up to more than a desktop window gives, so some of them must narrow; each narrows only to its own minimum, and a box never narrows below the controls it holds, which is what let the inline search slide over the project select. Rests on its browser test in tests/browser/exegra.spec.js; not evaluated until a recorded result of that test exists.",
+      "subjects": [
+        "toolbar"
+      ],
+      "assumptions": [
+        "browser-tests-run-real-application",
+        "recorded-results-reflect-current-code"
+      ],
+      "evaluate": {
+        "method": "external-evidence"
+      }
     }
   ]
 }

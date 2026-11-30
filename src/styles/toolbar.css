@@ -437,7 +437,11 @@
     .appbar { container: appbar / inline-size; }
     .appbar__overflow { display: none; }
     .appbar__title, .appbar__picker-sheet, .appbar__picker-sheet[data-open] { display: none; }
-    .appbar__pickers { display: flex; }
+    /* The picker box may narrow but never below its two selects: a box that collapsed under
+       them let the inline search (z-index 50) slide over the project select. */
+    .appbar__pickers { display: flex; flex: 0 3 auto; min-width: calc(2 * 88px + var(--s-2)); }
+    .appbar__picker { flex: 0 1 auto; min-width: 88px; max-width: 200px; }
+    .search:not([data-open]), .search[data-open] { flex-shrink: 8; min-width: 120px; }
     .appbar__statusdot, .appbar__total { display: none; }
     .appbar__count { display: inline-flex; }
     .appbar__count-word { display: inline; }
@@ -450,6 +454,8 @@
       flex-direction: row;
       align-items: center;
       gap: var(--s-3);
+      flex: 0 1 auto;
+      min-width: 0;
       width: auto;
       max-height: none;
       overflow: visible;
@@ -469,6 +475,8 @@
       border-bottom: 0;
       border-left: 1px solid var(--line-1);
     }
+    /* a select's automatic minimum is its widest option, so its group has to allow the narrowing */
+    .appbar__group:has(.appbar__select) { min-width: 0; }
     .appbar__segment { flex-direction: row; gap: 0; }
     .appbar__menu-only { display: none; }
     .appbar__tool {
@@ -486,13 +494,13 @@
       clip-path: inset(50%);
       white-space: nowrap;
     }
-    .appbar__select { width: auto; min-height: var(--control-h); max-width: 190px; }
+    .appbar__select { flex: 0 1 auto; width: auto; min-width: 72px; min-height: var(--control-h); max-width: 190px; text-overflow: ellipsis; }
     .appbar__readout { padding: 0 var(--s-2); }
     /* Room decides how much text the bar carries. */
     @container appbar (max-width: 1499px) {
       .appbar__readout, .appbar__count-word { display: none; }
     }
-    @container appbar (min-width: 1900px) {
+    @container appbar (min-width: 2300px) {
       .appbar__tools .appbar__tool-text { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
     }
   }

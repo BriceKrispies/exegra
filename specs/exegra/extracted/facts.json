@@ -4851,7 +4851,7 @@
   {
    "path": "src/styles/toolbar.css",
    "language": "css",
-   "digest": "sha256:39252c2b520ac4f813dd61c178cf7e72ed6927b3e312e081d1dedcceaad04190",
+   "digest": "sha256:bc84a2a29bd44cdf897f6088392353f298be4a14c4a778a97f62ddb13b9a85e3",
    "imports": []
   },
   {
@@ -6575,6 +6575,12 @@
    "ref": "tests/browser/exegra.spec.js#moving a node changes layout.jsonc only",
    "file": "tests/browser/exegra.spec.js",
    "line": 160
+  },
+  {
+   "claim": "ui-appbar-controls-do-not-overlap",
+   "ref": "tests/browser/exegra.spec.js#the desktop app bar keeps the project and view selects uncovered at every desktop width",
+   "file": "tests/browser/exegra.spec.js",
+   "line": 241
   },
   {
    "claim": "sim-step-shows-message-moving",
