@@ -734,6 +734,24 @@
       "evaluate": {
         "method": "external-evidence"
       }
+    },
+    {
+      "id": "contract-replies-nested-closed",
+      "kind": "invariant",
+      "statement": "A contract payload value whose type names declared types (a struct, enum or union, or a list, option, set or map of them) is checked against the types section with the value checker of the typed product sections, struct fields closed: a member the struct does not declare, a missing required field or a value of the wrong type is a failed contract-conformance check of the trace naming its path (such as jobs[0].created-at); the interface conformance stage of a claim that names a contract applies the same check, in the contract's wire case, to the payloads a passing test result recorded as observed, and a misfit makes that result a failure; a type text of built-ins only, or one that does not resolve, stays opaque.",
+      "rationale": "Closed nested reply shapes (EX-8). Checked by tests/core/contract-trace.test.js and tests/core/conformance-stages.test.js.",
+      "subjects": [
+        "contract-conformance",
+        "claim-evaluator",
+        "spec-layers"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "evaluate": {
+        "method": "external-evidence"
+      }
     }
   ]
 }

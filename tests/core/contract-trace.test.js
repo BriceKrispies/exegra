@@ -7,7 +7,8 @@ import fs from 'node:fs';
 import { analyzeSpec } from '../../src/core/analyze.js';
 import { initEngine, runScenario } from '../../src/core/engine.js';
 import { checkTrace } from '../../src/core/claims.js';
-import { requestLog } from '../../src/core/contract-trace.js';
+import { requestLog, observedProblems, payloadProblems } from '../../src/core/contract-trace.js';
+import { pathText } from '../../src/core/layer-values.js';
 import { readSpecFile } from '../../tools/spec-manifest.js';
 
 initEngine();
@@ -146,4 +147,63 @@ test('the request log renders contract events with binding and outcome', () => {
   const { model } = analyzeSpec(specWith([ev('say', 'request', [{ name: 'text', type: 'string' }, { name: 'mode', type: "'loud'" }])]).replace('"binding":{"method":"POST","path":"/echo"},', ''));
   assert.ok(model);
   assert.equal(requestLog(model, traceOf(model, [['say', { text: 'a', mode: 'loud' }]]))[0].text, '→ say {text: "a", mode: "loud"}');
+});
+
+const JOBS_TYPES = [
+  { id: 'job-state', name: 'Job state', kind: 'enum', values: ['queued', 'done'] },
+  { id: 'job-summary', name: 'Job summary', kind: 'struct', fields: [{ name: 'job', type: 'string' }, { name: 'state', type: 'job-state' }, { name: 'due-at', type: 'timestamp', optional: true }] },
+];
+const LIST_JOBS = { id: 'list-jobs', name: 'List jobs', binding: { method: 'GET', path: '/jobs' }, readOnly: true, inputs: [], outputs: [{ name: 'jobs', type: 'list<job-summary>' }, { name: 'next', type: 'string', optional: true }] };
+/** @param {any} [contract] */
+const jobsSpec = (contract = LIST_JOBS) => JSON.stringify({
+  exegra: '0.1', system: { id: 'jobs-system', name: 'Jobs' },
+  components: [{ id: 'worker', name: 'Worker', category: 'logical' }],
+  types: JOBS_TYPES, contracts: [contract],
+  events: [
+    { id: 'list', name: 'list', contract: 'list-jobs', role: 'request', payload: [] },
+    { id: 'listed', name: 'listed', contract: 'list-jobs', role: 'response', payload: [{ name: 'jobs', type: 'list<job-summary>' }] },
+  ],
+});
+
+// A reply row with a member its named struct type does not declare, or a nested value of the wrong type, is a failed
+// contract-conformance check naming the path (jobs[0].created-at); a conforming nested reply passes; a type text of
+// built-ins only, or one that does not resolve, stays opaque.
+// @evidence contract-replies-nested-closed
+test('contract conformance resolves named types in a reply and checks nested structs closed', () => {
+  const { model } = analyzeSpec(jobsSpec());
+  assert.ok(model);
+  const fails = (/** @type {any} */ reply) => checkTrace(model, traceOf(model, [['list', {}], ['listed', reply]])).filter((c) => !c.holds).map((c) => c.explanation);
+  assert.deepEqual(fails({ jobs: [{ job: 'a', state: 'queued' }, { job: 'b', state: 'done', 'due-at': 5 }] }), []);
+  const extra = fails({ jobs: [{ job: 'a', state: 'queued', 'created-at': 7 }] });
+  assert.equal(extra.length, 1, extra.join('\n'));
+  assert.match(extra[0], /jobs\[0\]\.created-at is not a field of its type/);
+  assert.match(fails({ jobs: [{ job: 'a', state: 'lost' }] })[0], /jobs\[0\]\.state must be one of queued, done/);
+  assert.match(fails({ jobs: [{ state: 'done' }] })[0], /jobs\[0\] lacks the required field "job"/);
+
+  // The same rule on a payload observed from the implementation, named in the contract's wire case.
+  const snake = analyzeSpec(jobsSpec({ ...LIST_JOBS, binding: { ...LIST_JOBS.binding, case: 'snake_case' } })).model;
+  assert.ok(snake);
+  const contract = /** @type {any} */ (snake.entities.get('list-jobs'));
+  assert.deepEqual(observedProblems(snake, contract, { jobs: [{ job: 'a', state: 'done', due_at: 1 }] }), []);
+  assert.deepEqual(observedProblems(snake, contract, { jobs: [{ job: 'a', state: 'done', created_at: 1 }], extra: true }).map((p) => pathText(p.path)), ['jobs[0].created_at', 'extra']);
+
+  // Opaque stays opaque: free text and built-in-only types are not resolved.
+  assert.deepEqual(payloadProblems(snake, { ...contract, data: { ...contract.data, outputs: [{ name: 'jobs', type: 'Operation[]' }, { name: 'n', type: 'u64' }] } }, 'response', { jobs: [{ any: 1 }], n: 'x' }), []);
+});
+
+// A write guard on a contract that writes validates; on a contract marked readOnly, bound to GET or derived as a
+// read, it is exactly contract.guard-on-write at the contract's guards.
+// @evidence contract-guard-on-write
+test('a contract write guard is accepted only on a contract that writes', () => {
+  const echo = (/** @type {any} */ extra) => JSON.stringify({
+    exegra: '0.1', system: { id: 'echo-system', name: 'Echo system' }, components: [{ id: 'echoer', name: 'Echoer', category: 'logical' }],
+    contracts: [{ ...ECHO, guards: ['tenant-generation'], ...extra }],
+  });
+  assert.deepEqual(diag(echo({})).map((d) => d.code), []);
+  for (const [extra, why] of [[{ readOnly: true }, /marked readOnly/], [{ binding: { method: 'GET', path: '/echo' } }, /binding method is GET/]]) {
+    const errs = diag(echo(extra));
+    assert.deepEqual(errs.map((d) => [d.code, d.path.slice(2)]), [['contract.guard-on-write', ['guards']]], JSON.stringify(extra));
+    assert.match(errs[0].message, why);
+  }
+  assert.deepEqual(diag(echo({ guards: ['epoch'] })).map((d) => d.code), ['property.enum']);
 });

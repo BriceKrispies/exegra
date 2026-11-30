@@ -23,7 +23,7 @@ import { extractionOf, reconcile, claimBasis, STATIC_ONLY } from './extraction.j
 import { stampsOf, testFact, documentFact, theoremFact, checkFact, assumptionFact, theoremKey } from './facts.js';
 import { durationIn } from './time-units.js';
 import { call as leanCall } from './lean.js';
-import { checkContractEvents } from './contract-trace.js';
+import { checkContractEvents, observedProblems } from './contract-trace.js';
 import { evaluateDataClaim } from './data-model.js';
 import { checkRefinementTrace, refinementOf } from './refinement.js';
 import { exploreRefinement } from './refinement-explore.js';
@@ -71,7 +71,7 @@ import {
  * @typedef {{ scenario: string, faults: string[], violated: boolean, outcome: string, stepIndex?: number, explanation: string }} NegativeRun
  *   one declared negative of a trace claim: its scenario run with the scenario's faults plus `faults`
  * @typedef {Object} Recorded
- * @property {Record<string, { outcome: 'pass'|'fail'|'not-run', detail?: string, ranAt?: string, stamp?: string }>} [results]
+ * @property {Record<string, { outcome: 'pass'|'fail'|'not-run', detail?: string, ranAt?: string, stamp?: string, observed?: unknown }>} [results]
  *   outcomes of executing evidence entities, keyed by evidence id (written by `exegra verify`);
  *   not-run counts as no result; stamp: the records stamp of the tree it was recorded on (tools/tree-stamp.js)
  * @property {Record<string, { outcome: 'pass'|'fail', status?: string, detail?: string, proofs?: string[], stamp?: string }>} [claims]
@@ -368,6 +368,7 @@ function prepare(ctx, claim) {
     r = stage === 'verified-refinement'
       ? { evaluator: LEAN, scope: '', explanation: '', selected: [], stage }
       : { evaluator: `exegra.conformance/${stage}`, scope: `Conformance stage "${stage}": established only by the executed test evidence attached to the claim, at most on the instances it ran.`, explanation: '', selected: evidence.map((e) => e.id), stage };
+    if (stage === 'interface' && typeof ev.contract === 'string') checkObserved(model, ev, evidence);
   } else if (method === 'lean-theorem') {
     family = 'lean';
     r = { evaluator: LEAN, scope: '', explanation: '', selected: [] };
@@ -874,13 +875,13 @@ function evaluateMetricBound(model, ev) {
  * @returns {(EvidenceItem & {raw?: string, stamp?: string|null})[]}
  */
 function collectEvidence(model, claimId, recorded) {
-  /** @type {(EvidenceItem & {raw?: string, stamp?: string|null})[]} */
+  /** @type {(EvidenceItem & {raw?: string, stamp?: string|null, observed?: unknown})[]} */
   const out = [];
   for (const e of model.byKind.evidence ?? []) {
     if (e.data.claim !== claimId) continue;
     const rec = recorded?.results && Object.hasOwn(recorded.results, e.id) ? recorded.results[e.id] : undefined;
     const outcome = rec && (rec.outcome === 'pass' || rec.outcome === 'fail') ? rec.outcome : 'none';
-    /** @type {EvidenceItem & {raw?: string, stamp?: string|null}} */
+    /** @type {EvidenceItem & {raw?: string, stamp?: string|null, observed?: unknown}} */
     const item = {
       id: e.id,
       kind: e.data.kind,
@@ -892,6 +893,7 @@ function collectEvidence(model, claimId, recorded) {
     };
     const detail = rec?.detail ?? (typeof e.data.observed === 'string' ? e.data.observed : undefined);
     if (detail !== undefined) item.detail = detail;
+    if (rec && rec.observed !== undefined) item.observed = rec.observed;
     out.push(item);
   }
   for (const d of recorded?.derived ?? []) {
@@ -903,6 +905,25 @@ function collectEvidence(model, claimId, recorded) {
     out.push(item);
   }
   return out;
+}
+
+/**
+ * Interface conformance against a contract: a passing test result that recorded the payloads it observed
+ * (`observed`) fails when one does not fit the contract, nested named types checked closed; the detail names
+ * the path of each misfit.
+ * @param {Model} model @param {any} ev @param {any[]} evidence
+ */
+function checkObserved(model, ev, evidence) {
+  const contract = model.entities.get(ev.contract);
+  if (!contract || contract.kind !== 'contract') return;
+  for (const e of evidence) {
+    if (e.observed === undefined || e.raw !== 'pass') continue;
+    const problems = observedProblems(model, contract, e.observed, ev.role === 'request' ? 'request' : 'response');
+    if (!problems.length) continue;
+    e.raw = 'fail';
+    e.recorded = 'fail';
+    e.detail = `The observed ${ev.role === 'request' ? 'request' : 'reply'} does not fit contract "${contract.id}": ${problems.slice(0, 5).map((p) => p.message).join('; ')}${problems.length > 5 ? `; ${problems.length - 5} more` : ''}.`;
+  }
 }
 
 // ---------------------------------------------------------------------------

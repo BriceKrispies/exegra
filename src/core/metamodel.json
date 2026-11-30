@@ -221,7 +221,8 @@
         "idempotent": { "type": "boolean", "label": "Idempotent", "doc": "True when repeating a call has the effect of making it once." },
         "timeoutMs": { "type": "number", "label": "Timeout (ms)", "doc": "A positive integer: how long a caller waits." },
         "milestone": { "type": "number", "label": "Milestone", "doc": "For a hand-written contract (a hole): the milestone whose start makes its implementation expected, like a requirement's milestone." },
-        "policyDefault": { "type": "enum", "values": ["deny", "allow"], "label": "Policy default", "doc": "What the policies on this contract decide when no policy matches: deny (refuse) or allow. A matching deny policy always refuses, and a matching allow permits unless a deny matches too." }
+        "policyDefault": { "type": "enum", "values": ["deny", "allow"], "label": "Policy default", "doc": "What the policies on this contract decide when no policy matches: deny (refuse) or allow. A matching deny policy always refuses, and a matching allow permits unless a deny matches too." },
+        "guards": { "type": "list", "items": { "type": "enum", "values": ["tenant-generation"] }, "label": "Write guards", "doc": "Optimistic guards a write checks before it commits. tenant-generation: the write carries the tenant generation it was decided on and is refused with a conflict when any commit happened in the tenant since. Only on a contract that writes (contract.guard-on-write)." }
       }
     },
     "event": {

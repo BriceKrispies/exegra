@@ -2540,7 +2540,7 @@
   {
    "path": "src/core/claim-methods.js",
    "language": "js",
-   "digest": "sha256:bd4153fc17bfed0cbd3efe281f5590bab2438e298b586f978d9ef07abbd45bae",
+   "digest": "sha256:6ec6e0990f7f4897a9bd4bd5603fed0bb9b59f4b8d561351e7d362d29634ce2f",
    "imports": []
   },
   {
@@ -2577,7 +2577,7 @@
   {
    "path": "src/core/claims.js",
    "language": "js",
-   "digest": "sha256:361cf13b17a8f0998dfffb70046b265ff77cc0fd8ce6d306ef8733db95d1d15c",
+   "digest": "sha256:871f1d9f57ec5eabdb33327fe1f4e9d3ab357013c8cde52aebfea201a446bdaf",
    "imports": [
     {
      "spec": "./fault-model.js",
@@ -2822,12 +2822,36 @@
   {
    "path": "src/core/contract-trace.js",
    "language": "js",
-   "digest": "sha256:7ceebd2e0e4079d48020cc5f569ce07114f7dfb0caf8312916fee196e1221fa1",
+   "digest": "sha256:9e45b7fadf2fafc300ee1a39b60fdf9d2081c8452f78674f55181d47e927063d",
    "imports": [
     {
      "spec": "./type-expr.js",
      "how": "static",
      "resolved": "src/core/type-expr.js",
+     "external": false
+    },
+    {
+     "spec": "./codegen-model.js",
+     "how": "static",
+     "resolved": "src/core/codegen-model.js",
+     "external": false
+    },
+    {
+     "spec": "./builtin-types.js",
+     "how": "static",
+     "resolved": "src/core/builtin-types.js",
+     "external": false
+    },
+    {
+     "spec": "./layer-values.js",
+     "how": "static",
+     "resolved": "src/core/layer-values.js",
+     "external": false
+    },
+    {
+     "spec": "./wire.js",
+     "how": "static",
+     "resolved": "src/core/wire.js",
      "external": false
     }
    ]
@@ -3508,7 +3532,7 @@
   {
    "path": "src/core/layer-values.js",
    "language": "js",
-   "digest": "sha256:200447753c695752332b96f13d73b584a3dace2ad39e82ff7031747ea116b72d",
+   "digest": "sha256:7ab64a4181cb08a53e3f45b9c716c4cbb6ba3709d8051dee3e9bf7e1346d897d",
    "imports": [
     {
      "spec": "./codegen-model.js",
@@ -3740,7 +3764,7 @@
   {
    "path": "src/core/metamodel.json",
    "language": "json",
-   "digest": "sha256:c647077df64becc1da850e2f28ab192fd5e7a0f69a103eaa68193c8ff603ab23",
+   "digest": "sha256:db9dbe400eef5bede9e60779dc73b7eaf06039b6a575ec7536b4a7b814b35176",
    "imports": []
   },
   {
@@ -4306,7 +4330,7 @@
   {
    "path": "src/core/type-expr.js",
    "language": "js",
-   "digest": "sha256:3145181bd057298cfd158188800b3e0c993bb775abf292b614e6ec0b3da7be7b",
+   "digest": "sha256:5bd6b3f8b00aaa62f1e4c1c62c06e10c24d62a0d303dac7e691dc5f7941036fc",
    "imports": []
   },
   {
@@ -4375,7 +4399,7 @@
   {
    "path": "src/core/validate.js",
    "language": "js",
-   "digest": "sha256:a8b0840a22c0c0eba0ace409247ef4196dd0b7f554536a4ca47fba5131383117",
+   "digest": "sha256:33250996b1043eabb2f125277507390d604ce160cf6750bcd767bcff1017abc7",
    "imports": [
     {
      "spec": "./expr.js",
@@ -7903,6 +7927,12 @@
    "line": 64
   },
   {
+   "claim": "contract-replies-nested-closed",
+   "ref": "tests/core/conformance-stages.test.js#the interface stage checks observed replies against the contract, nested types closed",
+   "file": "tests/core/conformance-stages.test.js",
+   "line": 79
+  },
+  {
    "claim": "simulation-contract-pinned",
    "ref": "tests/core/conformance.test.js",
    "file": "tests/core/conformance.test.js",
@@ -7960,19 +7990,31 @@
    "claim": "contract-events-validated",
    "ref": "tests/core/contract-trace.test.js#validate reports contract events that do not fit their contract",
    "file": "tests/core/contract-trace.test.js",
-   "line": 34
+   "line": 35
   },
   {
    "claim": "trace-contract-conformance",
    "ref": "tests/core/contract-trace.test.js#simulate checks values error codes and request response pairing",
    "file": "tests/core/contract-trace.test.js",
-   "line": 79
+   "line": 80
   },
   {
    "claim": "trace-contract-conformance",
    "ref": "tests/core/contract-trace.test.js#the request log renders contract events with binding and outcome",
    "file": "tests/core/contract-trace.test.js",
-   "line": 125
+   "line": 126
+  },
+  {
+   "claim": "contract-replies-nested-closed",
+   "ref": "tests/core/contract-trace.test.js#contract conformance resolves named types in a reply and checks nested structs closed",
+   "file": "tests/core/contract-trace.test.js",
+   "line": 171
+  },
+  {
+   "claim": "contract-guard-on-write",
+   "ref": "tests/core/contract-trace.test.js#a contract write guard is accepted only on a contract that writes",
+   "file": "tests/core/contract-trace.test.js",
+   "line": 196
   },
   {
    "claim": "crash-instance-stops-and-restarts",

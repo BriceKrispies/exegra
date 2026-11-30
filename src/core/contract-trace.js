@@ -8,7 +8,11 @@
 //   - requestLog: the trace rendered as the lines of a request log.
 // Pure and deterministic: reads a model and a trace, never changes them, and the engine is not involved.
 
-import { parseType, valueFits, typeText, splitTop, valueText } from './type-expr.js';
+import { parseType, valueProblems, typeText, splitTop, valueText } from './type-expr.js';
+import { parseTypeName, typeResolves } from './codegen-model.js';
+import { isBuiltinType } from './builtin-types.js';
+import { valueTypeProblems, pathText } from './layer-values.js';
+import { fieldWireName } from './wire.js';
 
 /** @typedef {import('./types.js').Model} Model */
 /** @typedef {import('./types.js').Entity} Entity */
@@ -77,6 +81,75 @@ export function contractEvent(model, eventId) {
 /** @param {unknown} a @param {unknown} b @returns {boolean} */
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
+/** Whether a type text names a declared type (not only built-ins). @param {Model} model @param {string} text @returns {boolean} */
+function namesDeclared(model, text) {
+  const p = parseTypeName(text);
+  if (p.k === 'map') return namesDeclared(model, p.key) || namesDeclared(model, p.value);
+  if (p.k !== 'name') return namesDeclared(model, p.of);
+  return !isBuiltinType(p.name) && model.entities.get(p.name)?.kind === 'type';
+}
+
+/**
+ * The resolver of named types for valueProblems: a type text that resolves and names a declared type is checked
+ * against the model's types with the checker of layer-values.js, struct fit closed. A text of built-ins only, or one
+ * that does not resolve, stays opaque.
+ * @param {Model} model @param {string|undefined} [wireCase] the case of member names in the value
+ * @returns {import('./type-expr.js').Resolve}
+ */
+export function namedTypeResolver(model, wireCase) {
+  /** @param {string} name */
+  const types = (name) => { const t = model.entities.get(name); return t?.kind === 'type' ? t.data : undefined; };
+  const fieldName = wireCase ? (/** @type {string} */ n) => fieldWireName(n, wireCase) : undefined;
+  return (text, value, path) => (typeResolves(model, text) && namesDeclared(model, text) ? valueTypeProblems(types, text, value, { fieldName, path }).map((p) => ({ path: p.path, message: p.problem })) : null);
+}
+
+/**
+ * The problems of a request or a response payload against its contract: a member that is not an input (output) of
+ * the contract, a required input that is missing, and a value that does not fit its declared type, named types
+ * resolved and checked closed, each with the path where it is (such as jobs[0].created_at).
+ * @param {Model} model @param {Entity} contract @param {'request'|'response'} role @param {Record<string, any>} payload
+ * @param {{wireCase?: string}} [opts] wireCase: the case of member names in the payload (default: as declared)
+ * @returns {{path: (string|number)[], message: string}[]}
+ */
+export function payloadProblems(model, contract, role, payload, opts = {}) {
+  /** @type {{path: (string|number)[], message: string}[]} */
+  const out = [];
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return [{ path: [], message: 'the payload is not an object' }];
+  const resolve = namedTypeResolver(model, opts.wireCase);
+  /** @type {Map<string, FieldDef>} */
+  const fields = new Map([...contractFields(contract, role)].map(([k, d]) => [opts.wireCase ? fieldWireName(k, opts.wireCase) : k, d]));
+  for (const [k, v] of Object.entries(payload)) {
+    const def = fields.get(k);
+    if (!def) { out.push({ path: [k], message: `${k} is not ${role === 'request' ? 'an input' : 'an output'} of the contract` }); continue; }
+    for (const p of valueProblems(v, parseType(def.type), resolve, [k])) out.push({ path: p.path, message: `${pathText(p.path)} ${p.message}` });
+  }
+  if (role === 'request') for (const [k, def] of fields) if (!def.optional && !(k in payload)) out.push({ path: [k], message: `required input ${k} is missing` });
+  return out;
+}
+
+/** The wire case of a contract's members: its binding's, else the system's. @param {Model} model @param {Entity} contract */
+export function contractWireCase(model, contract) {
+  const own = contract.data.binding?.case;
+  if (typeof own === 'string') return own;
+  const sys = (model.byKind.system ?? [])[0];
+  const g = sys?.data.generation;
+  return g && typeof g === 'object' && typeof g.wireCase === 'string' ? g.wireCase : undefined;
+}
+
+/**
+ * The problems of payloads observed from the implementation (a recorded test result's `observed`: one reply payload
+ * or a list of them) against a contract, members named in the contract's wire case. Used by the interface stage of
+ * conformance; a list item's paths start with its index.
+ * @param {Model} model @param {Entity} contract @param {unknown} observed @param {'request'|'response'} [role]
+ * @returns {{path: (string|number)[], message: string}[]}
+ */
+export function observedProblems(model, contract, observed, role = 'response') {
+  const wireCase = contractWireCase(model, contract);
+  const list = Array.isArray(observed) ? observed : [observed];
+  return list.flatMap((payload, i) => payloadProblems(model, contract, role, /** @type {any} */ (payload), { wireCase })
+    .map((p) => (Array.isArray(observed) ? { path: [i, ...p.path], message: `reply ${i}: ${p.message}` } : p)));
+}
+
 /**
  * The automatic checks of contract events on a trace. One failed check per violation, carrying the step;
  * when the trace has contract events and none violates, one passing check. Nothing is returned for a
@@ -91,6 +164,7 @@ export function checkContractEvents(model, trace) {
   /** @type {Map<string, {step:number, payload:Record<string, any>, answered:boolean}[]>} */
   const requests = new Map();
   let seen = 0;
+  const resolve = namedTypeResolver(model);
   /** @param {number} stepIndex @param {string} explanation */
   const bad = (stepIndex, explanation) => out.push({ claimId, holds: false, automatic: true, check: CHECK_ID, stepIndex, explanation });
   for (const step of trace.steps) {
@@ -107,7 +181,11 @@ export function checkContractEvents(model, trace) {
         const def = fields.get(k);
         if (!def) { bad(step.index, `${where}: payload field "${k}" is not ${role === 'request' ? 'an input' : 'an output'} of the contract.`); continue; }
         const type = parseType(def.type);
-        if (!valueFits(v, type)) bad(step.index, `${where}: payload field "${k}" is ${valueText(v)}, which does not fit ${typeText(type)}.`);
+        const problems = valueProblems(v, type, resolve, [k]);
+        if (!problems.length) continue;
+        const p = problems[0];
+        if (p.path.length === 1 && / does not fit /.test(p.message)) bad(step.index, `${where}: payload field "${k}" is ${valueText(v)}, which does not fit ${typeText(type)}.`);
+        else bad(step.index, `${where}: payload field "${k}" does not fit ${typeText(type)}: ${pathText(p.path)} ${p.message}.`);
       }
     }
     if (role === 'request') {

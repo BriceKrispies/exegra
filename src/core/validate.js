@@ -427,6 +427,10 @@ export function validateModel(model, opts = {}) {
   }
   for (const c of kind('contract')) {
     if (c.data.deployment === 'shipped' && notImplemented(model, c)) report('error', 'contract.deployment-subject', c, `Contract "${c.id}" is declared deployment "shipped", but implementedBy "${c.data.implementedBy}" has implementation.status "not-implemented"; declare "target", or leave it out for the default.`, ['deployment']);
+    if (Array.isArray(c.data.guards) && c.data.guards.length) {
+      const reads = readsOnly(c.data);
+      if (reads) report('error', 'contract.guard-on-write', c, `Contract "${c.id}" declares the write guard${c.data.guards.length === 1 ? '' : 's'} ${c.data.guards.map((/** @type {any} */ g) => `"${g}"`).join(', ')} but does not write: ${reads}.`, ['guards']);
+    }
   }
 
   for (const b of kind('behavior')) {
@@ -884,4 +888,18 @@ function checkAbstraction(model, report) {
       report('error', code, c, `Cut "${c.id}": ${p.message}`, i >= 0 ? [key, i] : undefined);
     }
   }
+}
+
+/**
+ * Why a contract does not write, or null when it may: marked readOnly, bound to GET or HEAD, or derived as a
+ * read or a pure function.
+ * @param {any} d the contract's data @returns {string|null}
+ */
+function readsOnly(d) {
+  if (d.readOnly === true) return 'it is marked readOnly';
+  const method = d.binding && typeof d.binding.method === 'string' ? d.binding.method.toUpperCase() : '';
+  if (method === 'GET' || method === 'HEAD') return `its binding method is ${method}`;
+  const kind = d.derivation && typeof d.derivation.kind === 'string' ? d.derivation.kind : '';
+  if (kind === 'read' || kind === 'pure') return `it is derived as a ${kind}`;
+  return null;
 }
