@@ -20,7 +20,7 @@ import { engineInput, runScenario, runEngineText } from './engine.js';
 import { evaluateMetricClaim, metricVerdictInput, quantileKey } from './metric-claims.js';
 import { decideStatuses } from './verdict.js';
 import { extractionOf, reconcile, claimBasis, STATIC_ONLY } from './extraction.js';
-import { stampsOf, testFact, documentFact, theoremFact, checkFact, assumptionFact } from './facts.js';
+import { stampsOf, testFact, documentFact, theoremFact, checkFact, assumptionFact, theoremKey } from './facts.js';
 import { durationIn } from './time-units.js';
 import { call as leanCall } from './lean.js';
 import { checkContractEvents } from './contract-trace.js';
@@ -82,17 +82,29 @@ import {
  * @property {Record<string, {outcome: 'pass'|'fail'|'not-run', stamp?: string, kind?: import('./verdict.js').FactKind, detail?: string}>} [assumptions]
  *   facts about assumptions (an import scan), keyed by assumption id, with the records stamp they were recorded on
  * @property {Record<string, TheoremCheck>} [theorems]
- *   what Lean reported about theorems named by lean-theorem claims, keyed by theorem name
+ *   what Lean reported about theorems named by lean-theorem claims, keyed by theorem name, or by
+ *   "<package>:<theorem name>" for a theorem of a Lean package the project declares (theoremKey)
  *   (tools/lean-theorems.js, recorded by `exegra verify`)
  * @typedef {{found: boolean, kind?: string, kernel?: string, axioms?: string[],
  *   about?: Record<string, {kind: string, inStatement: boolean, implementedBy?: string|null, extern?: boolean, partial?: boolean}>,
- *   lean?: string, checkedAt?: string, statementHash?: string, formalHash?: string, stamp?: string}} TheoremCheck
- *   formalHash: the hash of the formal/ sources the check ran on (tools/tree-stamp.js formalSourcesHash);
+ *   lean?: string, checkedAt?: string, statementHash?: string, formalHash?: string, stamp?: string, package?: string}} TheoremCheck
+ *   formalHash: the hash of the formal/ sources the check ran on (tools/tree-stamp.js formalSourcesHash), or of
+ *   the sources of the Lean package `package` (leanPackageHash);
  *   statementHash: sha256 of the theorem's type as Lean printed it; stamp: the records stamp of the tree
- * @typedef {{tree: string|null, formal: string|null}} Stamps
- *   the current stamps a read compares recorded facts with (tools/tree-stamp.js currentStamps); null where none can
- *   be computed (the browser bundle), which makes the freshness of every recorded fact unverifiable
+ * @typedef {{tree: string|null, formal: string|null, lean?: Record<string, string|null>}} Stamps
+ *   the current stamps a read compares recorded facts with (tools/tree-stamp.js currentStamps); lean holds the
+ *   source hash of each Lean package the project declares; null where none can be computed (the browser bundle),
+ *   which makes the freshness of every recorded fact unverifiable
  */
+
+/**
+ * The current source stamp a theorem check is compared with: the package's hash, or formal/'s.
+ * @param {Stamps|null|undefined} stamps @param {any} ev
+ */
+function leanStamp(stamps, ev) {
+  if (typeof ev?.package === 'string' && ev.package) return stamps?.lean && Object.hasOwn(stamps.lean, ev.package) ? stamps.lean[ev.package] : null;
+  return stamps?.formal;
+}
 
 const STRUCTURAL = 'exegra.structural/0.1';
 const TRACE = 'exegra.trace/0.1';
@@ -392,10 +404,10 @@ function prepare(ctx, claim) {
     // A state invariant may name the Lean theorem that proves it for the scenario's calculus system (a module
     // `exegra prove --module` writes): the recorded check of that theorem is a fact about the model.
     if (method === 'state-invariant' && typeof ev.theorem === 'string' && ev.theorem) {
-      theorem = ev.theorem;
+      theorem = theoremKey(ev);
       about = Array.isArray(ev.about) ? ev.about.filter((/** @type {any} */ a) => typeof a === 'string') : [];
       const rec = recorded?.theorems && Object.hasOwn(recorded.theorems, theorem) ? recorded.theorems[theorem] : undefined;
-      if (rec) add({ ...theoremFact(claim.id, rec, about ?? [], stampsOf(rec.formalHash, stamps?.formal)), subject: 'model' }, { role: 'theorem', id: claim.id });
+      if (rec) add({ ...theoremFact(claim.id, rec, about ?? [], stampsOf(rec.formalHash, leanStamp(stamps, ev))), subject: 'model' }, { role: 'theorem', id: claim.id });
     }
   } else if (family === 'metric') {
     if (r.failed) {
@@ -407,11 +419,11 @@ function prepare(ctx, claim) {
       input.facts.forEach((f, i) => add(f, { role: 'metric', id: input.parts[i].id }));
     }
   } else if (family === 'lean') {
-    theorem = typeof ev.theorem === 'string' ? ev.theorem : '';
+    theorem = theoremKey(ev);
     about = Array.isArray(ev.about) ? ev.about.filter((/** @type {any} */ a) => typeof a === 'string') : [];
     const rec = theorem && recorded?.theorems && Object.hasOwn(recorded.theorems, theorem) ? recorded.theorems[theorem] : undefined;
     if (rec) {
-      add(theoremFact(claim.id, rec, about ?? [], stampsOf(rec.formalHash, stamps?.formal)), { role: 'theorem', id: claim.id });
+      add(theoremFact(claim.id, rec, about ?? [], stampsOf(rec.formalHash, leanStamp(stamps, ev))), { role: 'theorem', id: claim.id });
     }
   } else if (family === 'evidence') {
     // The claim is the conjunction of what each piece of executable evidence shows; author-entered items back
@@ -700,8 +712,10 @@ function describeLean(ctx, p, v, bad, contradicted, badCx) {
     return { ...notChecked, explanation: `The recorded check of "${thm}" did not cover ${t.detail.split(',').map((a) => `"${a}"`).join(', ')}: run "exegra verify" again.` };
   }
   if (v.factFreshness[idx] === 'stale') {
-    const formal = ctx.stamps?.formal ?? '';
-    const why = `Stale: the recorded Lean check of "${thm}" ${rec.formalHash ? `ran on formal/ sources with hash ${String(rec.formalHash).slice(0, 12)}` : 'carries no hash of the formal/ sources it ran on'}, not on the current ones (${formal.slice(0, 12)}); run "exegra verify" where Lean is installed to check it again.`;
+    const pkg = typeof p.ev?.package === 'string' && p.ev.package ? p.ev.package : '';
+    const sources = pkg ? `the sources of Lean package "${pkg}"` : 'formal/ sources';
+    const formal = String(leanStamp(ctx.stamps, p.ev) ?? '');
+    const why = `Stale: the recorded Lean check of "${thm}" ${rec.formalHash ? `ran on ${sources} with hash ${String(rec.formalHash).slice(0, 12)}` : `carries no hash of the ${sources} it ran on`}, not on the current ones (${formal ? formal.slice(0, 12) : 'not computable here'}); run "exegra verify" where Lean is installed to check it again.`;
     return { evaluator, scope: 'Nothing was checked against the current sources: the recorded Lean check is stale.', explanation: why, staleTheorem: why };
   }
   const axioms = Array.isArray(rec.axioms) ? rec.axioms : [];
@@ -780,20 +794,22 @@ function describeEvidence(ctx, p, v, bad) {
  * be about and the theorem that supersedes it (`supersedes`, when a claim names one): what
  * tools/lean-theorems.js is asked to check.
  * @param {Model} model
- * @returns {{theorem: string, about: string[], supersedes?: string}[]}
+ * @returns {{theorem: string, about: string[], supersedes?: string, package?: string}[]}
  */
 export function theoremRequests(model) {
-  /** @type {Map<string, {about: Set<string>, supersedes?: string}>} */
+  /** @type {Map<string, {theorem: string, package?: string, about: Set<string>, supersedes?: string}>} */
   const by = new Map();
   for (const c of model.byKind.claim ?? []) {
     const ev = c.data.evaluate;
     if (!ev || (ev.method !== 'lean-theorem' && ev.method !== 'state-invariant' && ev.method !== 'conformance-verified-refinement') || typeof ev.theorem !== 'string' || !ev.theorem) continue;
-    const entry = by.get(ev.theorem) ?? { about: new Set() };
+    const key = theoremKey(ev);
+    /** @type {{theorem: string, package?: string, about: Set<string>, supersedes?: string}} */
+    const entry = by.get(key) ?? { theorem: ev.theorem, ...(typeof ev.package === 'string' && ev.package ? { package: ev.package } : {}), about: new Set() };
     for (const a of Array.isArray(ev.about) ? ev.about : []) if (typeof a === 'string') entry.about.add(a);
     if (typeof ev.supersedes === 'string' && ev.supersedes && !entry.supersedes) entry.supersedes = ev.supersedes;
-    by.set(ev.theorem, entry);
+    by.set(key, entry);
   }
-  return [...by].map(([theorem, e]) => ({ theorem, about: [...e.about].sort(), ...(e.supersedes ? { supersedes: e.supersedes } : {}) }));
+  return [...by.values()].map((e) => ({ theorem: e.theorem, about: [...e.about].sort(), ...(e.supersedes ? { supersedes: e.supersedes } : {}), ...(e.package ? { package: e.package } : {}) }));
 }
 
 // ---------------------------------------------------------------------------

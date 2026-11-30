@@ -88,7 +88,7 @@
   {
    "path": "cli/commands.js",
    "language": "js",
-   "digest": "sha256:90e386ef16a3d5c7294445645cde12c048eb873c3b15b6964e364f119d587409",
+   "digest": "sha256:b1cdef7303a439fbcad949328fdb6f738a25cf82d00066372e2c309a79ac2b1d",
    "imports": [
     {
      "spec": "node:crypto",
@@ -2540,7 +2540,7 @@
   {
    "path": "src/core/claim-methods.js",
    "language": "js",
-   "digest": "sha256:8a5f76d49206e27b253d8fdcbc968b549dd55c3361da705a2ad0944e19e4351b",
+   "digest": "sha256:2a7a47e82afa58eb8bb3c793eced918457ab9aac9238215d56c56e22842e309b",
    "imports": []
   },
   {
@@ -2577,7 +2577,7 @@
   {
    "path": "src/core/claims.js",
    "language": "js",
-   "digest": "sha256:9520cd8a7886a552ccf71333ab3e618b231ec35f73c86df02d9fbd001953dd5f",
+   "digest": "sha256:361cf13b17a8f0998dfffb70046b265ff77cc0fd8ce6d306ef8733db95d1d15c",
    "imports": [
     {
      "spec": "./fault-model.js",
@@ -3022,7 +3022,7 @@
   {
    "path": "src/core/facts.js",
    "language": "js",
-   "digest": "sha256:50872290fccb748efdb8f27c0758f7488fc413dd63db33e475b8143e5c976c3b",
+   "digest": "sha256:5154049ac5ba08d9a2f17b57d3917743993cc2a0a3de86df0fc7014c14087b36",
    "imports": []
   },
   {
@@ -3414,7 +3414,7 @@
   {
    "path": "src/core/impact.js",
    "language": "js",
-   "digest": "sha256:dfdb97e99ba341e156bb69ba5938f7852d354b7f26f4aa80a3c8d932e218ecc3",
+   "digest": "sha256:c0db9f3ec1c5a9182ee13c493813e2f5d4b6a48f28f998026342a40f64e12732",
    "imports": [
     {
      "spec": "./lean.js",
@@ -3426,6 +3426,12 @@
      "spec": "./stable-json.js",
      "how": "static",
      "resolved": "src/core/stable-json.js",
+     "external": false
+    },
+    {
+     "spec": "./facts.js",
+     "how": "static",
+     "resolved": "src/core/facts.js",
      "external": false
     }
    ]
@@ -5764,7 +5770,7 @@
   {
    "path": "tools/lean-theorems.js",
    "language": "js",
-   "digest": "sha256:3bd24bf22e9f7cc1691e9d45098b836f1d540a076b63ec66f52cc6ed19ad030f",
+   "digest": "sha256:606ee015f8732c4387a3ff6455b1fab82a184f48b939edeb0e6af7bf3d0baf37",
    "imports": [
     {
      "spec": "node:crypto",
@@ -6399,7 +6405,7 @@
   {
    "path": "tools/tree-stamp.js",
    "language": "js",
-   "digest": "sha256:caf98479079cdd79a93220903fd3e727a6d8ad7f4b7f4e7ef4e6ddd0c4f7416c",
+   "digest": "sha256:d460ae62429b6eb4c71b8b860eab383ef29704531277eaeed39b12486c497d67",
    "imports": [
     {
      "spec": "node:crypto",
@@ -11657,6 +11663,12 @@
    "ref": "tests/proofs/integrity-nemo.test.js#Nemo derives the same relations as the JavaScript evaluator on seeded random graphs and stratified programs",
    "file": "tests/proofs/integrity-nemo.test.js",
    "line": 300
+  },
+  {
+   "claim": "lean-theorem-checks-project-packages",
+   "ref": "tests/proofs/lean-package.test.js",
+   "file": "tests/proofs/lean-package.test.js",
+   "line": 53
   },
   {
    "claim": "lean-theorem-method-refuses-unsound-proofs",

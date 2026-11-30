@@ -10,6 +10,16 @@
 /** @typedef {{recorded: string|null, current: string|null}} FactStamps */
 
 /**
+ * The key a theorem check is recorded under: the theorem name, or "<package>:<theorem name>" when the claim
+ * names a Lean package of the project (evaluate.package), so equal names in two packages never share a record.
+ * @param {any} ev a claim's evaluate
+ */
+export function theoremKey(ev) {
+  const thm = typeof ev?.theorem === 'string' ? ev.theorem : '';
+  return thm && typeof ev?.package === 'string' && ev.package ? `${ev.package}:${thm}` : thm;
+}
+
+/**
  * The stamps of a fact: the stamp it was recorded on, and the current one (null where none can be computed).
  * @param {string|null|undefined} recorded @param {string|null|undefined} current
  * @returns {FactStamps}

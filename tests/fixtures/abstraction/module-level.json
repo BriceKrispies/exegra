@@ -21181,6 +21181,41 @@
    }
   },
   {
+   "key": "module:src/core/impact.js->module:src/core/facts.js:imports",
+   "from": "module:src/core/impact.js",
+   "to": "module:src/core/facts.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/impact.js=>src/core/facts.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/impact.js=>src/core/facts.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/impact.js",
+     "to": "module:src/core/facts.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
    "key": "module:src/core/impact.js->module:src/core/lean.js:imports",
    "from": "module:src/core/impact.js",
    "to": "module:src/core/lean.js",
@@ -39212,6 +39247,7 @@
    "in": [
     "extracted:imports:cli/outcomes.js=>src/core/facts.js",
     "extracted:imports:src/core/claims.js=>src/core/facts.js",
+    "extracted:imports:src/core/impact.js=>src/core/facts.js",
     "extracted:imports:tools/import-scan.js=>src/core/facts.js",
     "extracted:imports:tools/lean-theorems.js=>src/core/facts.js",
     "extracted:imports:tools/tree-stamp.js=>src/core/facts.js"
@@ -39399,6 +39435,7 @@
   },
   "module:src/core/impact.js": {
    "out": [
+    "extracted:imports:src/core/impact.js=>src/core/facts.js",
     "extracted:imports:src/core/impact.js=>src/core/lean.js",
     "extracted:imports:src/core/impact.js=>src/core/stable-json.js"
    ],
@@ -47172,6 +47209,7 @@
      "witnesses": [
       "extracted:imports:cli/outcomes.js=>src/core/facts.js",
       "extracted:imports:src/core/claims.js=>src/core/facts.js",
+      "extracted:imports:src/core/impact.js=>src/core/facts.js",
       "extracted:imports:tools/import-scan.js=>src/core/facts.js",
       "extracted:imports:tools/lean-theorems.js=>src/core/facts.js",
       "extracted:imports:tools/tree-stamp.js=>src/core/facts.js"
@@ -47719,6 +47757,7 @@
      "kind": "imports",
      "contract": null,
      "witnesses": [
+      "extracted:imports:src/core/impact.js=>src/core/facts.js",
       "extracted:imports:src/core/impact.js=>src/core/lean.js",
       "extracted:imports:src/core/impact.js=>src/core/stable-json.js"
      ],

@@ -1252,6 +1252,7 @@
    "extracted:imports:src/core/generate/task-manifest.js=>src/core/hash.js",
    "extracted:imports:src/core/generate/task-manifest.js=>src/core/query.js",
    "extracted:imports:src/core/hash.js=>src/core/lean.js",
+   "extracted:imports:src/core/impact.js=>src/core/facts.js",
    "extracted:imports:src/core/impact.js=>src/core/lean.js",
    "extracted:imports:src/core/impact.js=>src/core/stable-json.js",
    "extracted:imports:src/core/integrity-export.js=>src/core/integrity.js",

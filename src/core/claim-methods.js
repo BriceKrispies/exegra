@@ -253,11 +253,12 @@ export const CLAIM_METHODS = {
   },
   'lean-theorem': {
     kinds: ['structural', 'invariant', 'temporal', 'requirement'],
-    doc: 'A theorem of the Lean core (formal/) states the claim. Lean checks it (tools/lean-theorems.js, recorded by exegra verify): the theorem exists, the kernel accepts its proof again, it depends on no axiom beyond propext, Classical.choice and Quot.sound (no sorry, no native_decide, no axiom of our own), and each named implementation constant occurs in its statement. Proved when all hold; violated when Lean refuses; not evaluated without a recorded check.',
+    doc: 'A theorem of the Lean core (formal/), or of a Lean package the project declares (package), states the claim. Lean checks it (tools/lean-theorems.js, recorded by exegra verify): the theorem exists, the kernel accepts its proof again, it depends on no axiom beyond propext, Classical.choice and Quot.sound (no sorry, no native_decide, no axiom of our own), and each named implementation constant occurs in its statement. Proved when all hold; violated when Lean refuses; not evaluated without a recorded check.',
     params: {
       theorem: { type: 'string', required: true, doc: 'The fully qualified theorem name, e.g. Exegra.runInput_terminates.' },
       about: { type: 'strings', doc: 'Implementation constants (compiled definitions) the statement must mention, e.g. Exegra.runInput.' },
       supersedes: { type: 'string', doc: 'A theorem of type `new statement → old statement`: when the statement of the theorem changes, admit accepts the change as a strengthening, not a weakening, only if this theorem passes the Lean gate (exegra admit, reason admit.theorem-weakened).' },
+      package: { type: 'string', doc: 'A Lean package of the project (project.jsonc leanPackages) that holds the theorem: Lean checks it there, with that package\'s toolchain, and the check is fresh while that package\'s sources are unchanged. Default: the Lean core, formal/.' },
     },
   },
   'implementation-language': {

@@ -4244,6 +4244,41 @@
    }
   },
   {
+   "key": "change-impact->verdict-boundary:imports",
+   "from": "change-impact",
+   "to": "verdict-boundary",
+   "kind": "imports",
+   "class": "static",
+   "lifted": true,
+   "witnesses": [
+    "extracted:imports:src/core/impact.js=>src/core/facts.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/impact.js=>src/core/facts.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "change-impact",
+     "to": "verdict-boundary",
+     "kind": "imports"
+    }
+   }
+  },
+  {
    "key": "claim-evaluator->claim-method-registry:imports",
    "from": "claim-evaluator",
    "to": "claim-method-registry",
@@ -16273,6 +16308,7 @@
   "change-impact": {
    "out": [
     "change-impact-calls-lean-call-boundary",
+    "extracted:imports:src/core/impact.js=>src/core/facts.js",
     "extracted:imports:src/core/impact.js=>src/core/lean.js",
     "extracted:imports:src/core/impact.js=>src/core/stable-json.js"
    ],
@@ -17711,6 +17747,7 @@
     "extracted:imports:cli/outcomes.js=>src/core/facts.js",
     "extracted:imports:src/core/claims.js=>src/core/facts.js",
     "extracted:imports:src/core/claims.js=>src/core/verdict.js",
+    "extracted:imports:src/core/impact.js=>src/core/facts.js",
     "extracted:imports:src/core/metric-claims.js=>src/core/verdict.js",
     "extracted:imports:tools/import-scan.js=>src/core/facts.js",
     "extracted:imports:tools/lean-theorems.js=>src/core/facts.js",
@@ -18473,6 +18510,7 @@
      "kind": "imports",
      "contract": null,
      "witnesses": [
+      "extracted:imports:src/core/impact.js=>src/core/facts.js",
       "extracted:imports:src/core/impact.js=>src/core/lean.js",
       "extracted:imports:src/core/impact.js=>src/core/stable-json.js"
      ],
@@ -22531,6 +22569,7 @@
       "extracted:imports:cli/outcomes.js=>src/core/facts.js",
       "extracted:imports:src/core/claims.js=>src/core/facts.js",
       "extracted:imports:src/core/claims.js=>src/core/verdict.js",
+      "extracted:imports:src/core/impact.js=>src/core/facts.js",
       "extracted:imports:src/core/metric-claims.js=>src/core/verdict.js",
       "extracted:imports:tools/import-scan.js=>src/core/facts.js",
       "extracted:imports:tools/lean-theorems.js=>src/core/facts.js",

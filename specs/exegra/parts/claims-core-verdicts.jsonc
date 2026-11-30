@@ -718,6 +718,22 @@
       "evaluate": {
         "method": "external-evidence"
       }
+    },
+    {
+      "id": "lean-theorem-checks-project-packages",
+      "kind": "structural",
+      "statement": "A lean-theorem claim that names a Lean package of its project (evaluate.package, declared in project.jsonc leanPackages) is checked by Lean in that package's root with that package's toolchain, under the same rule as a theorem of formal/; its check is recorded under \"<package>:<theorem>\" with the hash of that package's sources, and it is fresh only while that hash equals the current one. A claim naming a package the project does not declare is not checked, and a record of another package or of formal/ never proves it.",
+      "subjects": [
+        "claim-evaluator",
+        "verification-pipeline"
+      ],
+      "assumptions": [
+        "trusted-lean-kernel"
+      ],
+      "rationale": "A specified system keeps its own Lean proofs beside its code (strata/lean); without this they could only show as not evaluated. Supported by tests/proofs/lean-package.test.js on the fixture package tests/fixtures/lean-package (EX-1).",
+      "evaluate": {
+        "method": "external-evidence"
+      }
     }
   ]
 }

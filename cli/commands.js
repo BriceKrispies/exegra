@@ -38,7 +38,7 @@ import {
 } from '../src/core/query.js';
 import { evaluateClaims, evaluateClaim, checkTrace, theoremRequests } from '../src/core/claims.js';
 import { applyConcordance } from '../src/core/concordance.js';
-import { checkTheorems } from '../tools/lean-theorems.js';
+import { checkTheorems, resolveLeanPackages, LeanPackagesError } from '../tools/lean-theorems.js';
 import { requestLog } from '../src/core/contract-trace.js';
 import { runScenario, runEngine } from '../src/core/engine.js';
 import { checkEditHistory } from '../src/core/edit-history.js';
@@ -180,34 +180,77 @@ function summarize(results) {
 }
 
 /**
+ * The Lean packages the project's project.jsonc declares (leanPackages), read once per command.
+ * @param {any} ctx
+ * @returns {Record<string, import('../tools/lean-theorems.js').LeanPackage>}
+ */
+function leanPackagesFor(ctx) {
+  if (ctx.leanPackages) return ctx.leanPackages;
+  try {
+    ctx.leanPackages = resolveLeanPackages(createWorkspace(ctx.specs).projectConfig(ctx.projectName));
+  } catch (err) {
+    if (err instanceof LeanPackagesError) throw new CliError(err.code, `${ctx.projectName}/project.jsonc: ${err.message}`);
+    throw err;
+  }
+  return ctx.leanPackages;
+}
+
+/** The current stamps (tools/tree-stamp.js), with the source hash of each Lean package the project declares. @param {any} ctx */
+function stampsFor(ctx) {
+  return currentStamps(ctx.repoRoot, leanPackagesFor(ctx));
+}
+
+/**
  * The theorem checks of the model's lean-theorem claims: checked now by Lean when it is installed
  * (tools/lean-theorems.js), merged over the recorded ones; the recorded ones alone otherwise, or
- * when EXEGRA_NO_LEAN=1. Returns the merged map and whether Lean ran. Recorded checks carry the hash
- * of the formal/ sources they ran on; claim evaluation compares it with the current sources and reads
- * a check of other sources as stale, so a kept record never proves a claim about changed sources.
- * @param {Model} model @param {any} recorded @param {(msg: string) => void} [log]
+ * when EXEGRA_NO_LEAN=1. A claim that names a Lean package of the project is checked in that package
+ * (project.jsonc leanPackages) and recorded under "<package>:<theorem>". Returns the merged map and
+ * whether Lean ran. Recorded checks carry the hash of the sources they ran on (formal/, or the package's);
+ * claim evaluation compares it with the current sources and reads a check of other sources as stale,
+ * so a kept record never proves a claim about changed sources.
+ * @param {Model} model @param {any} recorded @param {any} ctx
  * @returns {{theorems: Record<string, any>, checked: boolean}}
  */
-function leanTheoremChecks(model, recorded, log) {
+function leanTheoremChecks(model, recorded, ctx) {
+  const log = ctx.log;
   const prior = recorded && typeof recorded === 'object' && recorded.theorems && typeof recorded.theorems === 'object' ? recorded.theorems : {};
   const requests = theoremRequests(model);
   if (!requests.length) return { theorems: prior, checked: false };
   if (process.env.EXEGRA_NO_LEAN === '1') {
-    log?.('lean: not checked (EXEGRA_NO_LEAN=1); the recorded checks are kept and are stale wherever formal/ changed since');
+    log?.('lean: not checked (EXEGRA_NO_LEAN=1); the recorded checks are kept and are stale wherever their sources changed since');
     return { theorems: prior, checked: false };
   }
-  log?.(`lean: checking ${requests.length} theorem(s)`);
-  const r = checkTheorems(requests);
-  if (!r.available) {
-    log?.(`lean: not checked, the recorded checks are kept and are stale wherever formal/ changed since (${r.reason.split(/\r?\n/)[0]})`);
-    return { theorems: prior, checked: false };
+  /** @type {Map<string, typeof requests>} */
+  const groups = new Map();
+  for (const q of requests) {
+    const k = q.package ?? '';
+    groups.set(k, [...(groups.get(k) ?? []), q]);
   }
-  return { theorems: { ...prior, ...r.results }, checked: true };
+  const packages = groups.size > 1 || !groups.has('') ? leanPackagesFor(ctx) : {};
+  /** @type {Record<string, any>} */
+  const fresh = {};
+  let checked = false;
+  for (const [name, group] of [...groups].sort(([a], [b]) => a.localeCompare(b))) {
+    const where = name ? `Lean package "${name}"` : 'formal/';
+    if (name && !Object.hasOwn(packages, name)) {
+      log?.(`lean: ${group.length} theorem(s) of package "${name}" not checked: ${ctx.projectName}/project.jsonc declares no such Lean package (leanPackages)`);
+      continue;
+    }
+    log?.(`lean: checking ${group.length} theorem(s) in ${where}`);
+    const r = checkTheorems(group.map(({ package: _p, ...q }) => q), name ? { package: packages[name] } : {});
+    if (!r.available) {
+      log?.(`lean: ${where} not checked, the recorded checks are kept and are stale wherever its sources changed since (${r.reason.split(/\r?\n/)[0]})`);
+      continue;
+    }
+    checked = true;
+    for (const [thm, rec] of Object.entries(r.results)) fresh[name ? `${name}:${thm}` : thm] = rec;
+  }
+  return { theorems: { ...prior, ...fresh }, checked };
 }
 
-/** The recorded results with fresh Lean theorem checks applied. @param {Model} model @param {any} recorded @param {(msg: string) => void} [log] */
-function withLean(model, recorded, log) {
-  const { theorems, checked } = leanTheoremChecks(model, recorded, log);
+/** The recorded results with fresh Lean theorem checks applied. @param {Model} model @param {any} recorded @param {any} ctx */
+function withLean(model, recorded, ctx) {
+  const { theorems, checked } = leanTheoremChecks(model, recorded, ctx);
   if (!checked) return recorded ?? undefined;
   return { ...(recorded && typeof recorded === 'object' ? recorded : {}), theorems };
 }
@@ -645,7 +688,7 @@ async function runVerify(ctx) {
     : [];
   const external = collectExternalResults(externalEvidence, roots, { ingestOnly: ctx.values['ingest-only'] === true, log: ctx.log });
   // The stamps every recorded result is written with, taken before anything runs (tools/tree-stamp.js).
-  const stamps = currentStamps(ctx.repoRoot);
+  const stamps = stampsFor(ctx);
   // Outcomes recorded by earlier runs. A reference that skips now is recorded as not run, never as its older pass.
   // Outcomes that `npm test` and `npm run test:browser` recorded on this very tree are reused (cli/outcomes.js).
   const reuse = ctx.values.fresh === true ? null : createOutcomeReuse(ctx.repoRoot, treeStamp(ctx.repoRoot));
@@ -693,7 +736,7 @@ async function runVerify(ctx) {
   if (prior && typeof prior === 'object') for (const k of ['tool', 'version', 'source', 'claims', 'lint']) if (Object.hasOwn(prior, k)) kept[k] = /** @type {any} */ (prior)[k];
   // (4b) the Lean checks of the lean-theorem claims; without Lean the recorded checks are kept, and claim
   // evaluation reads those checked on other formal/ sources as stale
-  const { theorems } = leanTheoremChecks(model, prior, ctx.log);
+  const { theorems } = leanTheoremChecks(model, prior, ctx);
   const baseline = prior && typeof prior === 'object' && prior.claimBaseline && typeof prior.claimBaseline === 'object' ? prior.claimBaseline : null;
   // What each test file's run covered, for the references that point at it (and only those).
   const coverage = Object.fromEntries([...new Set(Object.values(results).map((r) => r.coverage).filter((k) => typeof k === 'string'))].sort()
@@ -970,7 +1013,7 @@ export const COMMANDS = {
         throw usage('invalid-argument', `--status must be one of: ${Object.keys(CLAIM_STATUSES).join(', ')}.`);
       }
       const strength = claimStrength(model);
-      const result = evaluateClaims(model, { recorded: withLean(model, data.recorded, ctx.log), stamps: currentStamps(ctx.repoRoot) })
+      const result = evaluateClaims(model, { recorded: withLean(model, data.recorded, ctx), stamps: stampsFor(ctx) })
         .map((r) => {
           const claim = model.entities.get(r.claimId);
           return { ...r, statement: claim?.data.statement ?? null, kind: claim?.data.kind ?? r.kind, ...strengthFields(strength, r.claimId) };
@@ -991,8 +1034,8 @@ export const COMMANDS = {
       // Lean theorem checks matter only to lean-theorem claims (and to a requirement, through the claims modelling it).
       const one = id !== undefined ? model.entities.get(id) : undefined;
       const needsLean = !one || one.data.kind === 'requirement' || one.data.evaluate?.method === 'lean-theorem' || one.data.evaluate?.method === 'conformance-verified-refinement';
-      const recorded = needsLean ? withLean(model, data.recorded, ctx.log) : data.recorded ?? undefined;
-      const stamps = currentStamps(ctx.repoRoot);
+      const recorded = needsLean ? withLean(model, data.recorded, ctx) : data.recorded ?? undefined;
+      const stamps = stampsFor(ctx);
       const strength = claimStrength(model);
       const { cut, hierarchy, depth, expand, finest } = ctx.values;
       /** @type {string|{hierarchy: string, blocks: string[]}|null} */
@@ -1029,7 +1072,7 @@ export const COMMANDS = {
         if (!Array.isArray(c.data.unknowns)) continue;
         for (const text of c.data.unknowns) unknowns.push({ component: c.id, text });
       }
-      const results = evaluateClaims(model, { recorded: data.recorded ?? undefined, stamps: currentStamps(ctx.repoRoot) });
+      const results = evaluateClaims(model, { recorded: data.recorded ?? undefined, stamps: stampsFor(ctx) });
       const result = {
         diagnostics: project.diagnostics.filter((d) => d.severity !== 'error').map(serializeDiagnostic),
         unknowns,
@@ -1090,8 +1133,8 @@ export const COMMANDS = {
       const { label } = ctx.values;
       const write = ctx.values.write === true;
       // Both sides read the recorded results against the same current stamps.
-      const stamps = currentStamps(ctx.repoRoot);
-      const before = snapshot(beforeModel, project.diagnostics, evaluateClaims(beforeModel, { recorded: withLean(beforeModel, data.recorded, ctx.log), stamps }));
+      const stamps = stampsFor(ctx);
+      const before = snapshot(beforeModel, project.diagnostics, evaluateClaims(beforeModel, { recorded: withLean(beforeModel, data.recorded, ctx), stamps }));
       // The transaction runs on this in-memory project; nothing reaches disk unless the verdict allows it.
       const tx = project.apply(list, { label, origin: 'cli' });
       /** @type {any} */
@@ -1107,7 +1150,7 @@ export const COMMANDS = {
         };
       } else {
         const afterModel = requireModel(project);
-        const recordedAfter = withLean(afterModel, data.recorded, ctx.log);
+        const recordedAfter = withLean(afterModel, data.recorded, ctx);
         const after = snapshot(afterModel, project.diagnostics, evaluateClaims(afterModel, { recorded: recordedAfter, stamps }));
         const theorems = { old: data.recorded?.theorems ?? {}, new: recordedAfter?.theorems ?? {} };
         const impact = changeImpact(beforeModel, afterModel, { files: changeSet?.files ?? [], recorded: expandCoverage(data.recorded) ?? undefined });
@@ -1359,7 +1402,7 @@ export const COMMANDS = {
     run: async (ctx) => {
       const { ws, data, project } = await loadProject(ctx);
       const model = requireModel(project);
-      const claimResults = evaluateClaims(model, { recorded: data.recorded ?? undefined, stamps: currentStamps(ctx.repoRoot) });
+      const claimResults = evaluateClaims(model, { recorded: data.recorded ?? undefined, stamps: stampsFor(ctx) });
       const traceability = checkTraceability(model, ctx.repoRoot, loadRoots(ws, ctx));
       const generatorFile = path.join(HERE, '..', 'src', 'core', 'generate', 'index.js');
       if (!fs.existsSync(generatorFile)) throw new CliError('generate.unavailable', 'src/core/generate/index.js does not exist.');

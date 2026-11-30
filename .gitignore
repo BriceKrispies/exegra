@@ -15,6 +15,7 @@ tests/**/local-*
 engine/target/
 src/engine/pkg/
 formal/.lake/
+tests/fixtures/lean-package/.lake/
 formal/generated/
 src/engine/lean/
 .outcomes/
