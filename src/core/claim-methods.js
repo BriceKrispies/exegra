@@ -184,6 +184,16 @@ export const CLAIM_METHODS = {
       negatives: { type: 'negatives', doc: 'Runs that must violate the claim: [{faults, note?}], the journey with these extra faults (no scenario: the journey is the scenario). Verified needs at least one.' },
     },
   },
+  'data-cases': {
+    kinds: ['structural', 'invariant', 'requirement'],
+    doc: 'Integrity relations over example data: each case lowers a typed example fixture (or an inline {type, value}) into entities of its own scope (`entities` says which lists or maps of the value become which kinds; by default every list or map field of a struct value, named after the field), computes the claim\'s `relations` there as least models (a cycle in the data terminates), and compares its expectations: {relation, tuples} (the derived relation is exactly these tuples) or {rule, holds}. Verified only when every case matches and each negative (a case with a mutated value or a wrong expectation) is detected as a mismatch; violated on a mismatch, naming the first differing tuple (docs/integrity-rules.md, section Data cases).',
+    params: {
+      relations: { type: 'any', required: true, doc: 'The derived relations, each {id, statement, params, clauses} as an integrityRelation, with parameter kinds of the lowered scope.' },
+      entities: { type: 'any', doc: '[{kind, from}]: the list or map at the dotted path `from` of the value becomes the entities of `kind`. A list item is identified by its string `id` field, a map entry by its key.' },
+      cases: { type: 'any', required: true, doc: '[{name?, fixture, with?, expect}] or [{name?, type, value, expect}]: expect is a list of {relation, tuples} and {rule, holds}.' },
+      negatives: { type: 'any', doc: '[{case, with?, value?, expect?, note?}]: a case (by index or name) with overrides of its value or other expectations, which must be detected as a mismatch. Verified needs at least one.' },
+    },
+  },
   liveness: {
     kinds: ['temporal'],
     doc: 'Over the infinite runs of each listed scenario in the behaviour calculus (a run that ends stutters in its last state), the state predicate `expr` holds infinitely often (`form` "GF") or from some point on forever (`form` "FG"), on every run that is weakly fair to the transitions the fairness assumptions the claim cites name. Decided only by `exegra prove` (a ranking proof, a lasso counterexample, incomplete or not supported); a trace check never decides it, so the claim stays not evaluated in the live view (docs/simulation.md, "Liveness").',

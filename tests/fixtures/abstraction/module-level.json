@@ -123,6 +123,13 @@
    "elements": 1
   },
   {
+   "id": "data-cases-evaluator",
+   "kind": "component",
+   "implicit": true,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
    "id": "data-model",
    "kind": "component",
    "implicit": true,
@@ -1139,6 +1146,13 @@
   },
   {
    "id": "module:src/core/contract-trace.js",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:src/core/data-cases.js",
    "kind": "module",
    "implicit": false,
    "knowledge": "transparent",
@@ -3112,6 +3126,7 @@
   "claim-verdict",
   "composition-root",
   "contract-conformance",
+  "data-cases-evaluator",
   "data-model",
   "decomposition-evaluator",
   "derivation-cache",
@@ -4706,6 +4721,41 @@
    }
   },
   {
+   "key": "claim-evaluator->data-cases-evaluator:invokes",
+   "from": "claim-evaluator",
+   "to": "data-cases-evaluator",
+   "kind": "invokes",
+   "class": "runtime",
+   "lifted": false,
+   "witnesses": [
+    "claim-evaluator-calls-data-cases-evaluator"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "invokes": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "declared": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "claim-evaluator-calls-data-cases-evaluator"
+    ],
+    "reads": [],
+    "query": {
+     "from": "claim-evaluator",
+     "to": "data-cases-evaluator",
+     "kind": "invokes"
+    }
+   }
+  },
+  {
    "key": "claim-evaluator->data-model:invokes",
    "from": "claim-evaluator",
    "to": "data-model",
@@ -5966,6 +6016,76 @@
      "from": "cost-aspect",
      "to": "performance-metrics",
      "kind": "reads"
+    }
+   }
+  },
+  {
+   "key": "data-cases-evaluator->generation-readiness:invokes",
+   "from": "data-cases-evaluator",
+   "to": "generation-readiness",
+   "kind": "invokes",
+   "class": "runtime",
+   "lifted": false,
+   "witnesses": [
+    "data-cases-evaluator-calls-generation-readiness"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "invokes": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "declared": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "data-cases-evaluator-calls-generation-readiness"
+    ],
+    "reads": [],
+    "query": {
+     "from": "data-cases-evaluator",
+     "to": "generation-readiness",
+     "kind": "invokes"
+    }
+   }
+  },
+  {
+   "key": "data-cases-evaluator->integrity-rules:invokes",
+   "from": "data-cases-evaluator",
+   "to": "integrity-rules",
+   "kind": "invokes",
+   "class": "runtime",
+   "lifted": false,
+   "witnesses": [
+    "data-cases-evaluator-calls-integrity-rules"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "invokes": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "declared": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "data-cases-evaluator-calls-integrity-rules"
+    ],
+    "reads": [],
+    "query": {
+     "from": "data-cases-evaluator",
+     "to": "integrity-rules",
+     "kind": "invokes"
     }
    }
   },
@@ -18053,6 +18173,41 @@
    }
   },
   {
+   "key": "module:src/core/claims.js->module:src/core/data-cases.js:imports",
+   "from": "module:src/core/claims.js",
+   "to": "module:src/core/data-cases.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/claims.js=>src/core/data-cases.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/claims.js=>src/core/data-cases.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/claims.js",
+     "to": "module:src/core/data-cases.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
    "key": "module:src/core/claims.js->module:src/core/data-model.js:imports",
    "from": "module:src/core/claims.js",
    "to": "module:src/core/data-model.js",
@@ -19343,6 +19498,146 @@
     "query": {
      "from": "module:src/core/contract-trace.js",
      "to": "module:src/core/wire.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/core/data-cases.js->module:src/core/function-fixtures.js:imports",
+   "from": "module:src/core/data-cases.js",
+   "to": "module:src/core/function-fixtures.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/data-cases.js=>src/core/function-fixtures.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/data-cases.js=>src/core/function-fixtures.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/data-cases.js",
+     "to": "module:src/core/function-fixtures.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/core/data-cases.js->module:src/core/function-value.js:imports",
+   "from": "module:src/core/data-cases.js",
+   "to": "module:src/core/function-value.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/data-cases.js=>src/core/function-value.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/data-cases.js=>src/core/function-value.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/data-cases.js",
+     "to": "module:src/core/function-value.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/core/data-cases.js->module:src/core/function.js:imports",
+   "from": "module:src/core/data-cases.js",
+   "to": "module:src/core/function.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/data-cases.js=>src/core/function.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/data-cases.js=>src/core/function.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/data-cases.js",
+     "to": "module:src/core/function.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/core/data-cases.js->module:src/core/integrity.js:imports",
+   "from": "module:src/core/data-cases.js",
+   "to": "module:src/core/integrity.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/data-cases.js=>src/core/integrity.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/data-cases.js=>src/core/integrity.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/data-cases.js",
+     "to": "module:src/core/integrity.js",
      "kind": "imports"
     }
    }
@@ -25153,6 +25448,41 @@
     "query": {
      "from": "module:src/core/validate.js",
      "to": "module:src/core/contract-trace.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/core/validate.js->module:src/core/data-cases.js:imports",
+   "from": "module:src/core/validate.js",
+   "to": "module:src/core/data-cases.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/validate.js=>src/core/data-cases.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/validate.js=>src/core/data-cases.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/validate.js",
+     "to": "module:src/core/data-cases.js",
      "kind": "imports"
     }
    }
@@ -36559,6 +36889,41 @@
    }
   },
   {
+   "key": "validator->data-cases-evaluator:invokes",
+   "from": "validator",
+   "to": "data-cases-evaluator",
+   "kind": "invokes",
+   "class": "runtime",
+   "lifted": false,
+   "witnesses": [
+    "validator-calls-data-cases-evaluator"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "invokes": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "declared": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "validator-calls-data-cases-evaluator"
+    ],
+    "reads": [],
+    "query": {
+     "from": "validator",
+     "to": "data-cases-evaluator",
+     "kind": "invokes"
+    }
+   }
+  },
+  {
    "key": "validator->data-model:invokes",
    "from": "validator",
    "to": "data-model",
@@ -37557,6 +37922,7 @@
   "composition-root": [],
   "contract-conformance": [],
   "cost-aspect": [],
+  "data-cases-evaluator": [],
   "data-model": [],
   "decomposition-evaluator": [],
   "deployment-model": [],
@@ -37703,6 +38069,7 @@
   "module:src/core/concordance.js": [],
   "module:src/core/constructs.js": [],
   "module:src/core/contract-trace.js": [],
+  "module:src/core/data-cases.js": [],
   "module:src/core/data-model.js": [],
   "module:src/core/decomposition.js": [],
   "module:src/core/derivation-cache.js": [],
@@ -38096,6 +38463,7 @@
   "claim-evaluator": {
    "out": [
     "claim-evaluator-calls-contract-conformance",
+    "claim-evaluator-calls-data-cases-evaluator",
     "claim-evaluator-calls-data-model",
     "claim-evaluator-calls-exhaustive-explorer",
     "claim-evaluator-calls-expression-language",
@@ -38192,6 +38560,16 @@
    ],
    "in": [
     "simulation-aspect-registry-calls-cost-aspect"
+   ]
+  },
+  "data-cases-evaluator": {
+   "out": [
+    "data-cases-evaluator-calls-generation-readiness",
+    "data-cases-evaluator-calls-integrity-rules"
+   ],
+   "in": [
+    "claim-evaluator-calls-data-cases-evaluator",
+    "validator-calls-data-cases-evaluator"
    ]
   },
   "data-model": {
@@ -38368,6 +38746,7 @@
    ],
    "in": [
     "agent-cli-calls-generation-readiness",
+    "data-cases-evaluator-calls-generation-readiness",
     "machine-coverage-calls-generation-readiness",
     "spec-layers-calls-generation-readiness",
     "validator-calls-generation-readiness"
@@ -38438,6 +38817,7 @@
    "in": [
     "agent-cli-calls-integrity-rules",
     "claim-strength-calls-integrity-rules",
+    "data-cases-evaluator-calls-integrity-rules",
     "transactions-calls-integrity-rules",
     "validator-calls-integrity-rules"
    ]
@@ -39641,6 +40021,7 @@
     "extracted:imports:src/core/claims.js=>src/core/claim-methods.js",
     "extracted:imports:src/core/claims.js=>src/core/composition.js",
     "extracted:imports:src/core/claims.js=>src/core/contract-trace.js",
+    "extracted:imports:src/core/claims.js=>src/core/data-cases.js",
     "extracted:imports:src/core/claims.js=>src/core/data-model.js",
     "extracted:imports:src/core/claims.js=>src/core/engine.js",
     "extracted:imports:src/core/claims.js=>src/core/expr.js",
@@ -39756,6 +40137,18 @@
     "extracted:imports:src/core/claims.js=>src/core/contract-trace.js",
     "extracted:imports:src/core/proof-export.js=>src/core/contract-trace.js",
     "extracted:imports:src/core/validate.js=>src/core/contract-trace.js"
+   ]
+  },
+  "module:src/core/data-cases.js": {
+   "out": [
+    "extracted:imports:src/core/data-cases.js=>src/core/function-fixtures.js",
+    "extracted:imports:src/core/data-cases.js=>src/core/function-value.js",
+    "extracted:imports:src/core/data-cases.js=>src/core/function.js",
+    "extracted:imports:src/core/data-cases.js=>src/core/integrity.js"
+   ],
+   "in": [
+    "extracted:imports:src/core/claims.js=>src/core/data-cases.js",
+    "extracted:imports:src/core/validate.js=>src/core/data-cases.js"
    ]
   },
   "module:src/core/data-model.js": {
@@ -39951,6 +40344,7 @@
   "module:src/core/function-fixtures.js": {
    "out": [],
    "in": [
+    "extracted:imports:src/core/data-cases.js=>src/core/function-fixtures.js",
     "extracted:imports:src/core/function.js=>src/core/function-fixtures.js"
    ]
   },
@@ -39965,6 +40359,7 @@
     "extracted:imports:src/core/function-value.js=>src/core/expr.js"
    ],
    "in": [
+    "extracted:imports:src/core/data-cases.js=>src/core/function-value.js",
     "extracted:imports:src/core/derivation.js=>src/core/function-value.js",
     "extracted:imports:src/core/function-coverage.js=>src/core/function-value.js",
     "extracted:imports:src/core/function.js=>src/core/function-value.js",
@@ -39983,6 +40378,7 @@
     "extracted:imports:src/core/function.js=>src/core/type-expr.js"
    ],
    "in": [
+    "extracted:imports:src/core/data-cases.js=>src/core/function.js",
     "extracted:imports:src/core/derivation.js=>src/core/function.js",
     "extracted:imports:src/core/function-coverage.js=>src/core/function.js",
     "extracted:imports:src/core/readiness.js=>src/core/function.js",
@@ -40099,6 +40495,7 @@
     "extracted:imports:cli/admit.js=>src/core/integrity.js",
     "extracted:imports:cli/commands.js=>src/core/integrity.js",
     "extracted:imports:src/core/claim-strength.js=>src/core/integrity.js",
+    "extracted:imports:src/core/data-cases.js=>src/core/integrity.js",
     "extracted:imports:src/core/integrity-export.js=>src/core/integrity.js",
     "extracted:imports:src/core/layers.js=>src/core/integrity.js",
     "extracted:imports:src/core/project.js=>src/core/integrity.js",
@@ -40647,6 +41044,7 @@
     "extracted:imports:src/core/validate.js=>src/core/composition.js",
     "extracted:imports:src/core/validate.js=>src/core/constructs.js",
     "extracted:imports:src/core/validate.js=>src/core/contract-trace.js",
+    "extracted:imports:src/core/validate.js=>src/core/data-cases.js",
     "extracted:imports:src/core/validate.js=>src/core/data-model.js",
     "extracted:imports:src/core/validate.js=>src/core/derivation.js",
     "extracted:imports:src/core/validate.js=>src/core/evidence-ref.js",
@@ -42175,6 +42573,7 @@
   "validator": {
    "out": [
     "validator-calls-contract-conformance",
+    "validator-calls-data-cases-evaluator",
     "validator-calls-data-model",
     "validator-calls-derivation-cache",
     "validator-calls-expression-language",
@@ -42751,6 +43150,7 @@
      "contract": null,
      "witnesses": [
       "claim-evaluator-calls-contract-conformance",
+      "claim-evaluator-calls-data-cases-evaluator",
       "claim-evaluator-calls-data-model",
       "claim-evaluator-calls-exhaustive-explorer",
       "claim-evaluator-calls-expression-language",
@@ -43066,6 +43466,38 @@
      "events": [],
      "ports": [],
      "id": "out:reads:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "data-cases-evaluator": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "invokes",
+     "contract": null,
+     "witnesses": [
+      "claim-evaluator-calls-data-cases-evaluator",
+      "validator-calls-data-cases-evaluator"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:invokes:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "invokes",
+     "contract": null,
+     "witnesses": [
+      "data-cases-evaluator-calls-generation-readiness",
+      "data-cases-evaluator-calls-integrity-rules"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:invokes:-",
      "matchedBy": []
     }
    ],
@@ -43748,6 +44180,7 @@
      "contract": null,
      "witnesses": [
       "agent-cli-calls-generation-readiness",
+      "data-cases-evaluator-calls-generation-readiness",
       "machine-coverage-calls-generation-readiness",
       "spec-layers-calls-generation-readiness",
       "validator-calls-generation-readiness"
@@ -44029,6 +44462,7 @@
      "witnesses": [
       "agent-cli-calls-integrity-rules",
       "claim-strength-calls-integrity-rules",
+      "data-cases-evaluator-calls-integrity-rules",
       "transactions-calls-integrity-rules",
       "validator-calls-integrity-rules"
      ],
@@ -47371,6 +47805,7 @@
       "extracted:imports:src/core/claims.js=>src/core/claim-methods.js",
       "extracted:imports:src/core/claims.js=>src/core/composition.js",
       "extracted:imports:src/core/claims.js=>src/core/contract-trace.js",
+      "extracted:imports:src/core/claims.js=>src/core/data-cases.js",
       "extracted:imports:src/core/claims.js=>src/core/data-model.js",
       "extracted:imports:src/core/claims.js=>src/core/engine.js",
       "extracted:imports:src/core/claims.js=>src/core/expr.js",
@@ -47602,6 +48037,40 @@
       "extracted:imports:src/core/contract-trace.js=>src/core/layer-values.js",
       "extracted:imports:src/core/contract-trace.js=>src/core/type-expr.js",
       "extracted:imports:src/core/contract-trace.js=>src/core/wire.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "module:src/core/data-cases.js": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/core/claims.js=>src/core/data-cases.js",
+      "extracted:imports:src/core/validate.js=>src/core/data-cases.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/core/data-cases.js=>src/core/function-fixtures.js",
+      "extracted:imports:src/core/data-cases.js=>src/core/function-value.js",
+      "extracted:imports:src/core/data-cases.js=>src/core/function.js",
+      "extracted:imports:src/core/data-cases.js=>src/core/integrity.js"
      ],
      "events": [],
      "ports": [],
@@ -48111,6 +48580,7 @@
      "kind": "imports",
      "contract": null,
      "witnesses": [
+      "extracted:imports:src/core/data-cases.js=>src/core/function-fixtures.js",
       "extracted:imports:src/core/function.js=>src/core/function-fixtures.js"
      ],
      "events": [],
@@ -48147,6 +48617,7 @@
      "kind": "imports",
      "contract": null,
      "witnesses": [
+      "extracted:imports:src/core/data-cases.js=>src/core/function-value.js",
       "extracted:imports:src/core/derivation.js=>src/core/function-value.js",
       "extracted:imports:src/core/function-coverage.js=>src/core/function-value.js",
       "extracted:imports:src/core/function.js=>src/core/function-value.js",
@@ -48181,6 +48652,7 @@
      "kind": "imports",
      "contract": null,
      "witnesses": [
+      "extracted:imports:src/core/data-cases.js=>src/core/function.js",
       "extracted:imports:src/core/derivation.js=>src/core/function.js",
       "extracted:imports:src/core/function-coverage.js=>src/core/function.js",
       "extracted:imports:src/core/readiness.js=>src/core/function.js",
@@ -48515,6 +48987,7 @@
       "extracted:imports:cli/admit.js=>src/core/integrity.js",
       "extracted:imports:cli/commands.js=>src/core/integrity.js",
       "extracted:imports:src/core/claim-strength.js=>src/core/integrity.js",
+      "extracted:imports:src/core/data-cases.js=>src/core/integrity.js",
       "extracted:imports:src/core/integrity-export.js=>src/core/integrity.js",
       "extracted:imports:src/core/layers.js=>src/core/integrity.js",
       "extracted:imports:src/core/project.js=>src/core/integrity.js",
@@ -49989,6 +50462,7 @@
       "extracted:imports:src/core/validate.js=>src/core/composition.js",
       "extracted:imports:src/core/validate.js=>src/core/constructs.js",
       "extracted:imports:src/core/validate.js=>src/core/contract-trace.js",
+      "extracted:imports:src/core/validate.js=>src/core/data-cases.js",
       "extracted:imports:src/core/validate.js=>src/core/data-model.js",
       "extracted:imports:src/core/validate.js=>src/core/derivation.js",
       "extracted:imports:src/core/validate.js=>src/core/evidence-ref.js",
@@ -54587,6 +55061,7 @@
      "contract": null,
      "witnesses": [
       "validator-calls-contract-conformance",
+      "validator-calls-data-cases-evaluator",
       "validator-calls-data-model",
       "validator-calls-derivation-cache",
       "validator-calls-expression-language",

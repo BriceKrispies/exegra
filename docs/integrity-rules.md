@@ -350,6 +350,49 @@ direct `decide` would also compare strings, which the kernel unfolds character b
 reflective checker over interned numbers and a search tree keeps the kernel's work close to one
 pass over the exported entities, with logarithmic reference lookups.
 
+## Data cases
+
+Rules and relations range over the specification's entities. A property of a system's data (a role that implies
+another through a team, the ancestors of a record in a tree that may hold a cycle) needs example data and the
+answers expected from it. The claim method `data-cases` (`src/core/data-cases.js`) provides both.
+
+```jsonc
+"evaluate": { "method": "data-cases",
+  "relations": [
+    { "id": "ancestor", "statement": "y is the parent of x or an ancestor of it.",
+      "params": [{ "name": "x", "kinds": ["nodes"] }, { "name": "y", "kinds": ["nodes"] }],
+      "clauses": ["y in x.parent", "exists m in x.parent, ancestor(m, y)"] },
+    { "id": "on-cycle", "statement": "x is its own ancestor.", "params": [{ "name": "x", "kinds": ["nodes"] }], "clauses": ["ancestor(x, x)"] } ],
+  "entities": [{ "kind": "nodes", "from": "nodes" }],
+  "cases": [{ "name": "cycle", "fixture": "fx-tree",
+    "expect": [{ "relation": "on-cycle", "tuples": [["a"], ["b"]] },
+               { "rule": "forall n : nodes, nonempty n.parent", "holds": false }] }],
+  "negatives": [{ "case": "cycle", "with": { "nodes.1.parent": null } }] }
+```
+
+- **Lowering.** A case's value is an example fixture (`fixture`, with `with` overrides as in function examples) or
+  an inline `type` and `value`. Each `{kind, from}` of `entities` turns the list or map at the dotted path
+  `from` into entities of `kind`: a list item is named by its string `id` field (else `<kind>#<index>`), a map
+  entry by its key. A struct item's fields are its properties; any other item is the property `value`. Without
+  `entities`, every list or map field of a struct value becomes a kind named after the field. The scope holds only
+  these entities, so `*` ranges over them, and a string property equal to an id follows the reference.
+  A number of an id type (a `u64` record id) is held as its text, so it refers too, and an expected tuple may
+  write it as a number.
+- **Relations** are written in the claim, as `integrityRelation` entities are, with parameter kinds of the scope.
+  They are computed by the integrity evaluator as least models, so a cycle in the data terminates and gives the
+  least answer: on `a -> b -> a`, `ancestor` holds all four pairs and `on-cycle` holds `a` and `b`.
+- **Expectations.** `{relation, tuples}` holds when the derived relation is exactly those tuples (values typed as
+  in rules: `"1"` and `1` differ). `{rule, holds}` holds when the rule's verdict over the scope is `holds`.
+- **Verdict.** A case that mismatches violates the claim, and the counterexample names the first differing tuple
+  in key order (`ancestor(c, a) is derived but not expected`) or the rule's first counterexample. The claim is
+  verified only when every case matches and each negative, at least one, is detected as a mismatch. A negative
+  names a case by index or `name` and overrides its value (`with`, `value`) or its `expect`. A case that cannot
+  be evaluated, no negative, or an undetected negative leaves the claim inconclusive. Validation reports a case
+  whose fixture, lowering or relations do not work as `claim.data-cases`.
+
+The answers are computed in JavaScript; a data case is not exported to `prove-integrity`. There is no arithmetic,
+so a hop limit cannot be stated, only membership in the closure and cycles.
+
 ## Commands
 
 | Command | Does |
