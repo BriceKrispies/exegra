@@ -1,0 +1,53 @@
+{
+  // A client that writes to a server: crash-instance and pause-instance are explored by exegra prove
+  // (tests/proofs/formal-explore.test.js). The acknowledgement made for a crashed incarnation is dropped
+  // as stale, a write resent after the restart is applied twice, and a write that reaches a paused
+  // server is deferred to the pause's end, so the client's retry timer fires first.
+  "exegra": "0.1",
+  "system": { "id": "behaviour-crash-fixture", "name": "Crash exploration fixture", "version": "0.1.0", "description": "A client crashes between a write and its acknowledgement.", "illustrative": true },
+  "components": [
+    { "id": "client-c", "name": "Client", "category": "computational", "purpose": "Writes and waits for an acknowledgement.", "illustrative": true },
+    { "id": "server-c", "name": "Server", "category": "computational", "purpose": "Applies writes.", "illustrative": true }
+  ],
+  "events": [{ "id": "start", "name": "Start" }, { "id": "write", "name": "Write" }, { "id": "ack", "name": "Ack" }, { "id": "retry", "name": "Retry" }, { "id": "client-down", "name": "Client down" }],
+  "behaviors": [
+    {
+      "id": "client", "name": "Client", "subject": "client-c", "initial": "idle",
+      "variables": [{ "name": "sent", "type": "number", "initial": 0 }, { "name": "acks", "type": "number", "initial": 0 }, { "name": "retries", "type": "number", "initial": 0 }],
+      "states": [{ "id": "idle", "name": "Idle" }, { "id": "waiting", "name": "Waiting" }, { "id": "done", "name": "Done" }],
+      "transitions": [
+        { "id": "client-start", "from": "idle", "to": "waiting", "on": "start", "effects": [
+          { "set": "sent", "to": "sent + 1" }, { "emit": "write" }, { "timer": "retry", "after": "5 ms", "emit": "retry" }] },
+        { "id": "client-retry", "from": "waiting", "to": "waiting", "on": "retry", "effects": [{ "set": "retries", "to": "retries + 1" }] },
+        { "id": "client-acked", "from": "waiting", "to": "done", "on": "ack", "effects": [{ "set": "acks", "to": "acks + 1" }, { "cancel": "retry" }] },
+        { "id": "client-acked-idle", "from": "idle", "to": "idle", "on": "ack", "effects": [{ "set": "acks", "to": "acks + 1" }] }
+      ]
+    },
+    {
+      "id": "server", "name": "Server", "subject": "server-c", "initial": "serving",
+      "variables": [{ "name": "applied", "type": "number", "initial": 0 }, { "name": "downs", "type": "number", "initial": 0 }],
+      "states": [{ "id": "serving", "name": "Serving" }],
+      "transitions": [
+        { "id": "server-apply", "from": "serving", "to": "serving", "on": "write", "effects": [{ "set": "applied", "to": "applied + 1" }, { "emit": "ack", "after": "4 ms", "target": "reply" }] },
+        { "id": "server-saw-down", "from": "serving", "to": "serving", "on": "client-down", "effects": [{ "set": "downs", "to": "downs + 1" }] }
+      ]
+    }
+  ],
+  "faults": [
+    { "id": "client-crash", "name": "The client crashes and restarts", "kind": "crash-instance", "behavior": "client", "instance": 0, "at": "1 ms", "restartAfter": "1 ms", "notify": "client-down" },
+    { "id": "server-pause", "name": "The server stalls", "kind": "pause-instance", "behavior": "server", "instance": 0, "window": { "at": "1 ms", "until": "6 ms" } }
+  ],
+  "scenarios": [
+    { "id": "crash-write", "name": "A write, a crash before its acknowledgement, and a second start", "behaviors": ["client", "server"], "timeUnit": "ms",
+      "faults": ["client-crash"], "steps": [{ "at": 0, "event": "start" }, { "at": 5, "event": "start" }] },
+    { "id": "pause-write", "name": "A write that reaches a stalled server", "behaviors": ["client", "server"], "timeUnit": "ms",
+      "faults": ["server-pause"], "steps": [{ "at": 2, "event": "start" }] }
+  ],
+  "claims": [
+    { "id": "acks-only-for-own-writes", "kind": "invariant", "statement": "An incarnation of the client is acknowledged only for writes it sent: the acknowledgement made for the crashed one is dropped.", "evaluate": { "method": "state-invariant", "scenarios": ["crash-write"], "expr": "client.acks <= client.sent" } },
+    { "id": "no-retry-after-crash", "kind": "invariant", "statement": "The crash removes the client's retry timer.", "evaluate": { "method": "state-invariant", "scenarios": ["crash-write"], "expr": "client.retries == 0" } },
+    { "id": "write-applied-once", "kind": "invariant", "statement": "Each write is applied once (false: the client resends after its restart).", "evaluate": { "method": "state-invariant", "scenarios": ["crash-write"], "expr": "server.applied <= 1" } },
+    { "id": "paused-write-applied-once", "kind": "invariant", "statement": "The write deferred by the pause is applied once, when the pause ends.", "evaluate": { "method": "state-invariant", "scenarios": ["pause-write"], "expr": "server.applied <= 1 && (client.state != 'done' || server.applied == 1)" } },
+    { "id": "ack-before-retry", "kind": "invariant", "statement": "The acknowledgement arrives before the retry timer (false: the pause defers the write past it).", "evaluate": { "method": "state-invariant", "scenarios": ["pause-write"], "expr": "client.retries == 0" } }
+  ]
+}

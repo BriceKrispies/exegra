@@ -351,6 +351,8 @@ def actsRec (I : Info) (sys : Core.Behav.Sys) (now : Nat) : List Core.Behav.Act 
     | .rm ri rid =>
       actsRec I sys now as { st with pairs := st.pairs.filter (fun p => p.1.kind != .waitTimeout ri rid) }
     | .fail err => .error (settleErrText I sys err)
+    -- instance faults run on the legacy interpreter (`Elab.elab` refuses them)
+    | .inst _ => .error "internal: an operation on an instance in a recorded run"
     | .put e =>
       match e.kind with
       | .linkDone l k =>
@@ -600,8 +602,9 @@ def effRec (I : Info) (sys : Core.Behav.Sys) {S : Core.Behav.Sig} {me : Fin S.ma
         let isReply := match eff with | .reply .. => true | _ => false
         if isReply && e.sender.isNone then .error (j, Core.Behav.Err.noRequester) else
         let ent : CEntry :=
-          if isReply then { time := time + after, event := ev, payload := vs, target := e.sender, sender := some m }
-          else { time := time + after, event := ev, payload := vs, sender := some m }
+          if isReply then { time := time + after, event := ev, payload := vs, target := e.sender, sender := some m,
+                            inc := e.senderInc, senderInc := some st.own.inc }
+          else { time := time + after, event := ev, payload := vs, sender := some m, senderInc := some st.own.inc }
         let mt : PMeta := { seq := st.seq, sched := time + after, src := .transition t.id b.id,
                             target := if isReply then mt0.sender else none, sender := some (I.addr m) }
         let er : EmitRecord := { event := I.event ev, time := (↑(time + after) : Rat), seq := st.seq, payload := payloadValue I vs }
@@ -615,7 +618,8 @@ def effRec (I : Info) (sys : Core.Behav.Sys) {S : Core.Behav.Sig} {me : Fin S.ma
       match Core.Behav.evalPayload cx pl with
       | .error err => .error (j, err)
       | .ok vs =>
-        let ent : CEntry := { time := time + after, event := ev, payload := vs, target := some m, timer := some n }
+        let ent : CEntry := { time := time + after, event := ev, payload := vs, target := some m, timer := some n,
+                              inc := some st.own.inc }
         let name := I.timerName n
         let mt : PMeta := { seq := st.seq, sched := time + after, src := .timer b.id (I.inst m) name,
                             target := some (I.addr m), timer := some s!"{I.key m}/{name}" }
@@ -743,6 +747,7 @@ def stepRecWith (I : Info) (sys : Core.Behav.Sys) (mask : List Bool) (c : Core.B
       let kind2 : Kind2 := match e.kind with
         | .serviceDone .. => .serviceDone
         | .faultEdge .. => .faultEdge
+        | .restart .. => .faultEdge
         | .linkDone .. => .linkDone
         | _ => .waitTimeout
       -- a fault edge records the fault and what it changes (Format2.lean:2204-2210)
@@ -757,6 +762,30 @@ def stepRecWith (I : Info) (sys : Core.Behav.Sys) (mask : List Bool) (c : Core.B
           [{ fault := ((I.env.faults[fi]?).map (·.id)).getD "", effect := .other name }]
         | _ => []
       let p := Core.Behav.worldStep sys (c.popW e) e
+      if !(sys.instActs e).isEmpty then
+        -- a crash or a restart (EX-3, explored only): the entries it leaves keep their bookkeeping,
+        -- a restart or notify entry it queues is new
+        let fid := match e.kind with
+          | .faultEdge fi _ | .restart fi _ => ((I.env.faults[fi]?).map (·.id)).getD ""
+          | _ => ""
+        match Core.Behav.fill (c.popW e) p.2 [] with
+        | .error err => .fail kind2 (errText err)
+        | .ok c' =>
+          let step := fun (acc : List (CEntry × PMeta) × List (CEntry × PMeta) × Nat) (x : CEntry) =>
+            let (out, old, sq) := acc
+            match old.findIdx? (·.1 == x) with
+            | some k => (out ++ [(x, (old.getD k (x, default)).2)], old.eraseIdx k, sq)
+            | none =>
+              let kind : EntryKind := match x.kind, x.target with
+                | .restart _ k, some m => .restart fid (I.beh m).id (I.inst m) k
+                | _, _ => .event
+              (out ++ [(x, { seq := sq, sched := x.time, src := .fault fid, kind })], old, sq + 1)
+          let (pairs, _, seq') := c'.pending.foldl step ([], c.pending.tail.zip mrest, seq)
+          let frecs : List FaultRecord :=
+            [{ fault := fid, effect := .other (match e.kind with | .restart .. => "restarted" | _ => "crashed") }]
+          .ok { kind := kind2, pairs, seq := seq', book := b, faults := frecs,
+                responsible := responsibleOf I.input "" [] frecs, created, rcs, lq }
+      else
       match actsRec I sys e.time p.2 { pairs := c.pending.tail.zip mrest, seq, book := b, rs, lw := p.1, lq } with
       | .error msg => .fail kind2 msg
       | .ok ws => .ok { kind := kind2, pairs := ws.pairs, seq := ws.seq, book := ws.book, draws := ws.draws,
@@ -959,6 +988,8 @@ def initPairs (I : Info) (sys : Core.Behav.Sys) (mask : List Bool) : List (CEntr
       | some (a, some u) => (insertP (insertP q (edge n a true)) (edge (n + 1) u false), n + 2)
       | some (a, none) => (insertP q (edge n a true), n + 1)
       | none => (q, n)
+    else if p.2.kind == .crash then
+      (insertP q (Core.Behav.edgeEntry p.1 p.2.at_ true, { seq := n, sched := p.2.at_, src := .fault fid, kind := .crash fid }), n + 1)
     else (q, n)) (q, n)
   (q, n)
 

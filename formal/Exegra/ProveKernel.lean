@@ -144,6 +144,7 @@ def fkindLean : Core.Behav.FKind → String
   | .duplicate => ".duplicate" | .enable => ".enable" | .disable => ".disable" | .inject => ".inject"
   | .setCapacity => ".setCapacity" | .setClassLimit => ".setClassLimit" | .collapse => ".collapse"
   | .scaleDemand => ".scaleDemand" | .replaceDemand => ".replaceDemand"
+  | .crash => ".crash" | .pause => ".pause"
 
 def occLean : Core.Behav.Occ → String
   | .any => ".any" | .exactly n => s!"(.exactly {n})" | .never => ".never"
@@ -156,7 +157,8 @@ def faultLean (f : Core.Behav.Fault) : String :=
   s!"occ := {occLean f.occ}, by_ := {f.by_}, window := {window}, at_ := {f.at_}, " ++
   s!"payload := {listLean (fun (p : Nat × Core.Behav.Val) => s!"({p.1}, {valLean p.2})") f.payload}, " ++
   s!"res := {f.res}, cls := {f.cls}, capacity := {f.capacity}, limit := {f.limit}, num := {f.num}, " ++
-  s!"den := {f.den}, effect := {f.effect}, demand := {distLeanW f.demand} }"
+  s!"den := {f.den}, effect := {f.effect}, demand := {distLeanW f.demand}, restart := {optLean f.restart}, notify := {optLean f.notify}, " ++
+  s!"inits := {listLean (fun (p : Nat × Core.Behav.MState) => s!"({p.1}, {mstateLean p.2})") f.inits} }"
 
 def classLean (c : Res.ClassDecl) : String :=
   s!"\{ id := {c.id.quote}, priority := {intLean c.priority}, reserved := {c.reserved}, limit := {optLean c.limit}, " ++
