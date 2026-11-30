@@ -9,7 +9,7 @@
   {
    "path": "cli/admit.js",
    "language": "js",
-   "digest": "sha256:ea945d737fd99d2f735a7c7b60402d87ac39604e9db2613e9162cd6d8c1192d4",
+   "digest": "sha256:04b5ff40237df3a5b3bae4fe39d81f954f451b9a220c9495b9aaf0e023fbc879",
    "imports": [
     {
      "spec": "../src/core/integrity.js",
@@ -2521,7 +2521,7 @@
   {
    "path": "src/core/capabilities.js",
    "language": "js",
-   "digest": "sha256:80ee6412a4bb8beda638dca95f89bd09b01b8f1f2fa88ec28402e091186cc27e",
+   "digest": "sha256:274540f9dae45edbd609e745bcfa90a823aa52036654d1c6c18d1a1029b3ceac",
    "imports": [
     {
      "spec": "./constructs.js",
@@ -3167,7 +3167,7 @@
   {
    "path": "src/core/function.js",
    "language": "js",
-   "digest": "sha256:79db53254214e11caef4c25b0515351c7b649802ca9e27c536f84fe069987317",
+   "digest": "sha256:e36c64c7e75596409358fb74ae94dca301176d6609f9cb05150d65fdec7e978d",
    "imports": [
     {
      "spec": "./codegen-model.js",
@@ -3471,7 +3471,7 @@
   {
    "path": "src/core/language-eval.js",
    "language": "js",
-   "digest": "sha256:b603dc4c16d99928639fe6d9f9fac06d114ba82365fe370108b34526b7ab1d5d",
+   "digest": "sha256:fd33ffa7e212e6943c8d6ef53082d9da34d9b6eda8fa8a4b048a55cb59b867c3",
    "imports": [
     {
      "spec": "./language.js",
@@ -3496,7 +3496,7 @@
   {
    "path": "src/core/language.js",
    "language": "js",
-   "digest": "sha256:66482ccf397f00b71c4fbb345731cebbcd6634a46c9f23977530873a66eb2712",
+   "digest": "sha256:87c0d3520fef133c62b37510524d10a78ea13a327f77f83b49d10edfde692ee6",
    "imports": []
   },
   {
@@ -3521,7 +3521,7 @@
   {
    "path": "src/core/layers.js",
    "language": "js",
-   "digest": "sha256:0744417d7276ff1e75773ca372d390b926e9a57a487beb9ef07ca7a1cf5ed942",
+   "digest": "sha256:fe95092f2abcd2af708846b32e355287b09a2ffd29bf65392a6ccce1851609eb",
    "imports": [
     {
      "spec": "jsonc-parser",
@@ -3563,6 +3563,12 @@
      "spec": "./layer-expr.js",
      "how": "static",
      "resolved": "src/core/layer-expr.js",
+     "external": false
+    },
+    {
+     "spec": "./integrity.js",
+     "how": "static",
+     "resolved": "src/core/integrity.js",
      "external": false
     }
    ]
@@ -3740,7 +3746,7 @@
   {
    "path": "src/core/metamodel.json",
    "language": "json",
-   "digest": "sha256:f05cce88f47e68e1c1626efb34c5e464b16c9e8d7c7a2e2a9fd904006fee534b",
+   "digest": "sha256:7b3557fcaf11b2467437c58e7fad83ace4f8dec34ae80122da3aaad1893ce267",
    "imports": []
   },
   {
@@ -9121,6 +9127,36 @@
    "line": 52
   },
   {
+   "claim": "language-reads",
+   "ref": "tests/core/language-reads.test.js#the language with the reads validates and the read case table names each case once",
+   "file": "tests/core/language-reads.test.js",
+   "line": 55
+  },
+  {
+   "claim": "language-reads",
+   "ref": "tests/core/language-reads.test.js#eval: balance of a held account",
+   "file": "tests/core/language-reads.test.js",
+   "line": 67
+  },
+  {
+   "claim": "language-reads",
+   "ref": "tests/core/language-reads.test.js#check: balance in a constraint",
+   "file": "tests/core/language-reads.test.js",
+   "line": 78
+  },
+  {
+   "claim": "language-reads",
+   "ref": "tests/core/language-reads.test.js#a read without its scope and a malformed forbiddenIn are refused",
+   "file": "tests/core/language-reads.test.js",
+   "line": 88
+  },
+  {
+   "claim": "language-reads",
+   "ref": "tests/core/language-reads.test.js#the eval environment of a function holds an option field per read scope",
+   "file": "tests/core/language-reads.test.js",
+   "line": 97
+  },
+  {
    "claim": "language-construct-rules",
    "ref": "tests/core/language.test.js#two operators of one name is reported once as language.operator-duplicate",
    "file": "tests/core/language.test.js",
@@ -9202,49 +9238,49 @@
    "claim": "language-construct-rules",
    "ref": "tests/core/language.test.js#the format documentation states every primitive and every code",
    "file": "tests/core/language.test.js",
-   "line": 101
+   "line": 102
   },
   {
    "claim": "language-grapheme-emoji",
    "ref": "tests/core/language.test.js#graphemes and is_emoji validate and give Strata results for each case of its table",
    "file": "tests/core/language.test.js",
-   "line": 183
+   "line": 184
   },
   {
    "claim": "language-grapheme-emoji",
    "ref": "tests/core/language.test.js#graphemes and is_emoji give null on null and an error on any other kind",
    "file": "tests/core/language.test.js",
-   "line": 198
+   "line": 199
   },
   {
    "claim": "language-ancestor-of",
    "ref": "tests/core/language.test.js#ancestor_of validates and answers the walk through a self-reference",
    "file": "tests/core/language.test.js",
-   "line": 252
+   "line": 253
   },
   {
    "claim": "language-ancestor-of",
    "ref": "tests/core/language.test.js#ancestor_of is null on a null operand and an error on a non-reference operand",
    "file": "tests/core/language.test.js",
-   "line": 265
+   "line": 266
   },
   {
    "claim": "language-ancestor-of",
    "ref": "tests/core/language.test.js#ancestor_of allows 32 hops and refuses longer walks cycles and uncovered records",
    "file": "tests/core/language.test.js",
-   "line": 275
+   "line": 276
   },
   {
    "claim": "language-ancestor-of",
    "ref": "tests/core/language.test.js#ancestor_of reads its object type and field only from string literals",
    "file": "tests/core/language.test.js",
-   "line": 287
+   "line": 288
   },
   {
    "claim": "language-construct-rules",
    "ref": "tests/core/language.test.js#an AST variant without an operator is reported once as ready.language-variant-uncovered only when generation is set",
    "file": "tests/core/language.test.js",
-   "line": 295
+   "line": 296
   },
   {
    "claim": "product-layers-expressions",
@@ -9883,6 +9919,24 @@
    "line": 224
   },
   {
+   "claim": "plan-allowances-checked",
+   "ref": "tests/core/plan-allowances.test.js#plans that state every meter and a quota that reads its plan pass",
+   "file": "tests/core/plan-allowances.test.js",
+   "line": 44
+  },
+  {
+   "claim": "plan-allowances-checked",
+   "ref": "tests/core/plan-allowances.test.js#refused: a plan without an allowance for a meter",
+   "file": "tests/core/plan-allowances.test.js",
+   "line": 67
+  },
+  {
+   "claim": "plan-allowances-checked",
+   "ref": "tests/core/plan-allowances.test.js#a specification without meters needs no allowances",
+   "file": "tests/core/plan-allowances.test.js",
+   "line": 74
+  },
+  {
    "claim": "pool-classes-protect-move-db-leg-under-flood",
    "ref": "tests/core/pool-fixture.test.js",
    "file": "tests/core/pool-fixture.test.js",
@@ -10031,6 +10085,30 @@
    "ref": "tests/core/pooled-quotas.test.js#a scenario may run a pool and no behavior but not neither",
    "file": "tests/core/pooled-quotas.test.js",
    "line": 162
+  },
+  {
+   "claim": "product-dependencies-checked",
+   "ref": "tests/core/product-dependencies.test.js#a cross-product reference is accepted only through a declared dependency",
+   "file": "tests/core/product-dependencies.test.js",
+   "line": 37
+  },
+  {
+   "claim": "product-dependencies-checked",
+   "ref": "tests/core/product-dependencies.test.js#absent, incompatible and cyclic dependencies are refused",
+   "file": "tests/core/product-dependencies.test.js",
+   "line": 46
+  },
+  {
+   "claim": "product-dependencies-checked",
+   "ref": "tests/core/product-dependencies.test.js#products are entities that integrity rules range over",
+   "file": "tests/core/product-dependencies.test.js",
+   "line": 65
+  },
+  {
+   "claim": "product-dependencies-admission",
+   "ref": "tests/core/product-dependencies.test.js#admission refuses absent, incompatible, breaking and still-referenced dependencies",
+   "file": "tests/core/product-dependencies.test.js",
+   "line": 88
   },
   {
    "claim": "navigation-filters-report-removals",

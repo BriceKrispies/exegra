@@ -544,6 +544,40 @@
       "evaluate": {
         "method": "external-evidence"
       }
+    },
+    {
+      "id": "plan-allowances-checked",
+      "kind": "invariant",
+      "statement": "A meter (meters: kind rate or level, unit) is a quantity a plan bounds, and plan.allowances lists {meter, limit | unlimited, window?}. Validation refuses a plan that states no allowance for some meter (plan.meter-missing) or states one twice (plan.allowance-duplicate), an allowance with neither or both of a non-negative integer limit and unlimited: true (plan.allowance-limit), a rate meter's limited allowance without a window or with one that is not a duration, and a level meter's allowance with a window (plan.allowance-window). A quota may be counted per session as well as per tenant, principal or source address, and may name a rate meter instead of stating its limit and window, which are then the allowance of the tenant's plan: a quota that names a meter and states a limit or window, or names a level meter, is refused with quota.meter, and one that names no meter and lacks a limit or window with quota.limit-missing. A specification without meters needs no allowances.",
+      "rationale": "EX-9 (Strata ST-54): the plan numbers were prose only; as data, every plan states every metered quantity and quotas read them. Each rule has a negative fixture in tests/core/plan-allowances.test.js. Simulating a quota whose limit comes from a plan (and pooled quotas over plan-derived limits) is not built: pools still read a quota's fixed limit.",
+      "subjects": [
+        "generation-readiness",
+        "validator"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "language-reads",
+      "kind": "invariant",
+      "statement": "The primitive catalogue holds three reads of the acting principal's state, written as calls: ledger-balance (balance(unit, scope)), segment-member (in_segment(name)) and setting-value (setting(name)), each looking its operands up in the one scope of its kind that the language declares (ledger, segment-membership, settings), else language.scope. The evaluator gives the results and exact error texts of the shared case table tests/fixtures/language/read-cases.json: a null operand gives null; a non-string operand is <token> does not apply to a <kind>; a balance is the held value, 0 for a unit or scope never posted to, and null when the ledger scope is null (an anonymous or system principal); in_segment of a segment the scope does not hold is unknown-segment and setting of an unheld name unknown-setting. The checker gives balance Int, in_segment Bool and setting the declared shape of a literal setting name, refuses a literal unit, segment or setting the environment does not declare (unknown unit, unknown segment, unknown setting), and refuses any operator whose forbiddenIn names the environment's context with <token> may not appear in a <context>; a forbiddenIn that is not a list of non-empty names is language.placement.",
+      "rationale": "EX-9 (Strata ST-50, D-6544, D-6545): the reads join the tenant rule language, and where each may appear is stated per operator as data so a definition-time check can refuse it. Supported by tests/core/language-reads.test.js over the read case table, which Strata's specc can read as it reads kernel-cases.json. The kernel and specc evaluators are not yet built, so the entries are pinned to D-6544 rather than to crates/kernel/src/expr.rs; the language construct is not mirrored in Lean (src/core/language.js).",
+      "subjects": [
+        "generation-readiness",
+        "validator"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "evaluate": {
+        "method": "external-evidence"
+      }
     }
   ]
 }

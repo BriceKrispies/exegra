@@ -20,7 +20,9 @@
 //   language.nulls               an operator's stated null handling is its primitive's
 //   language.variant             ast and values are unions; an operator names a variant of ast (and a case of it);
 //                                no variant or case has two operators
-//   language.scope               scopes are well formed and fit the operators that read them
+//   language.scope               scopes are well formed and fit the operators that read them; a read (balance,
+//                                segment membership, setting) needs one scope of the kind it looks up
+//   language.placement           forbiddenIn is a list of place names
 // Readiness (errors when system.generation is set, listed by the readiness command otherwise):
 //   ready.language-variant-uncovered  every AST variant (every case of a split variant) has an operator
 //   ready.language-primitive-missing  every operator names a primitive
@@ -37,7 +39,7 @@ export const ASSOCIATIVITY = Object.freeze(['left', 'right', 'none', 'n-ary']);
 /** What an operator does with null operands. */
 export const NULL_RULES = Object.freeze(['propagate', 'kleene-and', 'kleene-or', 'kleene-not', 'total', 'null-is-false']);
 /** The kinds of scope a name can be read through. */
-export const SCOPE_KINDS = Object.freeze(['record-scope', 'param', 'constant', 'role-test']);
+export const SCOPE_KINDS = Object.freeze(['record-scope', 'param', 'constant', 'role-test', 'ledger', 'segment-membership', 'settings']);
 /**
  * The lexical forms of literals and the words each reserves. `int` is an optional `-` and decimal digits (i64);
  * `string` is single-quoted with the escapes \' \\ \n; `time` and `ref` are `time(<int>)` and `ref(<int ≥ 0>)`;
@@ -65,6 +67,7 @@ const OPERAND_REF_RE = /^operand:([1-9][0-9]*)$/;
  * @property {string[]} forms     the syntax forms the generator can write it in
  * @property {string} nulls       its null handling (NULL_RULES)
  * @property {string} [scope]     for the scope form: the kind of scope it reads ('record-scope' reads them all)
+ * @property {string} [reads]     for a read written as a call: the kind of scope it looks its operands up in
  * @property {string} [literal]   for the literal form: the literal forms it may take
  * @property {string} kernel      the kernel code it mirrors
  * @property {string} semantics   evaluation, including null handling and errors
@@ -268,6 +271,27 @@ export const LANGUAGE_PRIMITIVES = Object.freeze({
     semantics: "one reference hop: null when the scope has no record or the reference field is null; an error when the field holds something other than a Ref, when the field is not a single reference of the record's object type, or when no lookup is available or the lookup does not cover the target; null when the target record does not exist; otherwise the target's attribute, as var reads it. Written `<scope>.<field>.<name>`.",
     check: 'check, Expr::Through: the field is declared and is a single reference; the target object type exists; the result is the shape of the attribute on the target type.',
   },
+  // Reads of the acting principal's state (Strata D-6544): each looks its operands up in a scope of its kind,
+  // which the environment fills with what the decision's needs loaded. Where each may appear (D-6545) is stated per
+  // operator in forbiddenIn.
+  'ledger-balance': {
+    arity: 2, forms: ['call'], nulls: 'propagate', reads: 'ledger',
+    kernel: 'Strata D-6544: balance(unit, scope), the derived balance record of the account (D-5001, D-6551)',
+    semantics: 'both operands are evaluated, left to right; null if either is null; a non-string operand is the error balance does not apply to a <kind>. The ledger scope holds the balances of the acting principal by unit and then scope, or null for an anonymous or system principal, which gives null. A unit or scope the scope does not hold is an account never posted to, which gives 0.',
+    check: 'both operands have the Str or any shape; a string literal unit must be one the environment declares (unknown unit <name>); the result is Int.',
+  },
+  'segment-member': {
+    arity: 1, forms: ['call'], nulls: 'propagate', reads: 'segment-membership',
+    kernel: 'Strata D-6544: in_segment(name), one membership record keyed by the segment and the principal',
+    semantics: 'null gives null; a non-string operand is the error in_segment does not apply to a <kind>. The segment-membership scope maps every segment of the tenant to whether the acting principal holds a membership of it, or is null for an anonymous principal, who is a member of none (false); a name a map does not hold is the error unknown-segment.',
+    check: 'the operand has the Str or any shape; a string literal must name a segment the environment declares (unknown segment <name>); the result is Bool.',
+  },
+  'setting-value': {
+    arity: 1, forms: ['call'], nulls: 'propagate', reads: 'settings',
+    kernel: 'Strata D-6544: setting(name), the value resolved for the acting principal (SET-010)',
+    semantics: 'null gives null; a non-string operand is the error setting does not apply to a <kind>. The settings scope maps every setting to its value resolved for the acting principal (null when none was loaded); a name it does not hold is the error unknown-setting.',
+    check: 'the operand has the Str or any shape; a string literal must name a setting the environment declares (unknown setting <name>) and gives the shape of that setting; otherwise the result is the result shape of the operator.',
+  },
   literal: {
     arity: 0, forms: ['literal'], nulls: 'total', literal: 'null bool int string time ref',
     kernel: 'crates/kernel/src/expr.rs: eval, Expr::Lit; write_value; crates/substrate/src/syntax.rs: tokenize, primary',
@@ -464,6 +488,16 @@ function checkLanguage(model, lang, err) {
         if (!s || s.kind !== prim.scope) err('language.scope', `${who} of ${L} reads a ${prim.scope} scope and its token names one; found ${show(syn.token)}${s ? `, a ${s.kind}` : ''}.`, [...sat, 'token']);
         else readScopes.add(s.name);
       }
+    }
+
+    // A read looks its operands up in the one scope of its kind.
+    if (prim?.reads !== undefined) {
+      const found = [...scopes.values()].filter((s) => s.kind === prim.reads);
+      if (found.length !== 1) err('language.scope', `${who} of ${L} reads a ${prim.reads} scope, and the language declares ${found.length ? `${found.length} of them (${found.map((s) => s.name).join(', ')})` : 'none'}; declare exactly one.`, [...at, 'primitive']);
+      for (const s of found) readScopes.add(s.name);
+    }
+    if (op.forbiddenIn !== undefined && !(Array.isArray(op.forbiddenIn) && op.forbiddenIn.every((x) => typeof x === 'string' && x !== ''))) {
+      err('language.placement', `The forbiddenIn of operator "${op.name}" of ${L} must be a list of place names (such as "constraint").`, [...at, 'forbiddenIn']);
     }
 
     // Precedence and associativity.

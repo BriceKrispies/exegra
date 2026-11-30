@@ -3,7 +3,7 @@
 // and grants confer capabilities, delegations and token scopes pass them on, and feature flags gate them per
 // tenant. The rules make the model closed: every non-local contract of a specification to generate from
 // requires a capability, every capability can be held and is entitled, every name resolves, and nothing passes
-// on more than its source holds. Pure and deterministic; run from validate.js. See
+// on more than its source holds. A plan also states an allowance for every meter (EX-9). Pure and deterministic; run from validate.js. See
 // docs/model-and-format.md#capabilities-plans-and-roles.
 
 import { durationNs } from './constructs.js';
@@ -121,6 +121,58 @@ export function checkCapabilityConsistency(model) {
       });
     }
     if (g.data.maxDuration !== undefined && durationNs(g.data.maxDuration) === null) err('capability.duration', g, `The longest duration of grant "${g.id}" must be a positive duration such as "72 h".`, ['maxDuration']);
+  }
+  out.push(...checkPlanAllowances(model));
+  return out;
+}
+
+
+/**
+ * The allowances of plans and the quotas that read them (EX-9). Every plan states one allowance for every meter
+ * (plan.meter-missing, plan.allowance-duplicate); an allowance is a non-negative limit or unlimited
+ * (plan.allowance-limit), counted over a window for a rate meter and over none for a level meter
+ * (plan.allowance-window). A quota that names a meter takes its limit and window from the tenant's plan, so it
+ * states neither, and the meter is a rate (quota.meter); any other quota states both (quota.limit-missing).
+ * @param {Model} model @returns {Diagnostic[]}
+ */
+export function checkPlanAllowances(model) {
+  /** @type {Diagnostic[]} */
+  const out = [];
+  /** @param {string} code @param {Entity} e @param {string} message @param {(string|number)[]} [sub] */
+  const err = (code, e, message, sub = []) => out.push({ code, severity: 'error', message, entityId: e.id, loc: e.loc, path: [...e.path, ...sub] });
+  const meters = new Map((model.byKind.meter ?? []).map((m) => [m.id, m]));
+  for (const p of model.byKind.plan ?? []) {
+    /** @type {Set<string>} */
+    const stated = new Set();
+    list(p.data.allowances).forEach((a, i) => {
+      if (!isObj(a)) return;
+      const at = ['allowances', i];
+      const m = typeof a.meter === 'string' ? meters.get(a.meter) : undefined;
+      if (typeof a.meter === 'string') {
+        if (stated.has(a.meter)) err('plan.allowance-duplicate', p, `Plan "${p.id}" states the allowance of meter "${a.meter}" twice; keep one.`, [...at, 'meter']);
+        stated.add(a.meter);
+      }
+      const limited = a.limit !== undefined;
+      const unlimited = a.unlimited === true;
+      if (limited === unlimited) err('plan.allowance-limit', p, `The allowance of meter "${a.meter}" in plan "${p.id}" states ${limited ? 'both a limit and unlimited' : 'neither a limit nor unlimited: true'}; state exactly one.`, at);
+      else if (limited && !(Number.isInteger(a.limit) && a.limit >= 0)) err('plan.allowance-limit', p, `The limit of meter "${a.meter}" in plan "${p.id}" is ${JSON.stringify(a.limit)}; it must be a non-negative integer, in ${m ? `the meter's unit (${m.data.unit})` : "the meter's unit"}.`, [...at, 'limit']);
+      if (!m) return;
+      if (m.data.kind === 'rate') {
+        if (a.window === undefined) { if (!unlimited) err('plan.allowance-window', p, `Meter "${m.id}" is a rate, so its allowance in plan "${p.id}" states the "window" it is counted over, such as "1 d".`, at); }
+        else if (durationNs(a.window) === null) err('plan.allowance-window', p, `The window of meter "${m.id}" in plan "${p.id}" is ${JSON.stringify(a.window)}; a duration is "<decimal> <unit>" with ns, us, ms, s, min, h or d.`, [...at, 'window']);
+      } else if (a.window !== undefined) err('plan.allowance-window', p, `Meter "${m.id}" is a level, a standing amount, so its allowance in plan "${p.id}" takes no "window".`, [...at, 'window']);
+    });
+    const missing = [...meters.keys()].filter((id) => !stated.has(id));
+    if (missing.length) err('plan.meter-missing', p, `Plan "${p.id}" states no allowance for ${missing.length === 1 ? 'meter' : 'meters'} ${missing.map((id) => `"${id}"`).join(', ')}; every plan states every metered quantity (a limit, or unlimited: true).`, ['allowances']);
+  }
+  for (const q of model.byKind.quota ?? []) {
+    if (q.data.meter !== undefined) {
+      for (const k of ['limit', 'window']) if (q.data[k] !== undefined) err('quota.meter', q, `Quota "${q.id}" names meter "${q.data.meter}", whose allowance in the tenant's plan is its limit and window; remove "${k}".`, [k]);
+      const m = typeof q.data.meter === 'string' ? meters.get(q.data.meter) : undefined;
+      if (m && m.data.kind !== 'rate') err('quota.meter', q, `Quota "${q.id}" counts in a window, but meter "${m.id}" is a level; name a rate meter.`, ['meter']);
+    } else {
+      for (const k of ['limit', 'window']) if (q.data[k] === undefined) err('quota.limit-missing', q, `Quota "${q.id}" states no "${k}"; state its limit and window, or name a rate meter whose allowance in the tenant's plan gives them.`, []);
+    }
   }
   return out;
 }

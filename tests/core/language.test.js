@@ -84,13 +84,14 @@ test('every language code has a negative fixture', () => {
 test('the primitive catalogue is the fixed set pinned to the kernel and each entry is complete', () => {
   assert.deepEqual(Object.keys(LANGUAGE_PRIMITIVES).sort(), [
     'add-checked', 'ancestor-of', 'and3', 'concat-checked', 'contains', 'days-ms', 'eq', 'ge', 'graphemes', 'gt', 'has-role', 'hours-ms', 'if', 'in-list',
-    'is-emoji', 'is-null', 'is-slug', 'le', 'len', 'list-literal', 'literal', 'lower', 'lt', 'minutes-ms', 'mul-checked', 'ne', 'not3', 'now',
-    'or3', 'param', 'principal', 'starts-with', 'sub-checked', 'through', 'time-difference', 'to-text', 'var',
+    'is-emoji', 'is-null', 'is-slug', 'le', 'ledger-balance', 'len', 'list-literal', 'literal', 'lower', 'lt', 'minutes-ms', 'mul-checked', 'ne', 'not3', 'now',
+    'or3', 'param', 'principal', 'segment-member', 'setting-value', 'starts-with', 'sub-checked', 'through', 'time-difference', 'to-text', 'var',
   ]);
   for (const [name, p] of Object.entries(LANGUAGE_PRIMITIVES)) {
     assert.ok(NULL_RULES.includes(p.nulls), name);
     assert.ok(p.forms.length && p.forms.every((f) => SYNTAX_FORMS.includes(f)), name);
-    assert.match(p.kernel, /crates\/kernel\/src\/expr\.rs/, name);
+    // A read the kernel does not have yet is pinned to the decision that states it.
+    assert.match(p.kernel, p.reads ? /Strata D-[0-9]+/ : /crates\/kernel\/src\/expr\.rs/, name);
     assert.ok(p.semantics && p.check, name);
     assert.ok(p.arity === 'n' || Number.isInteger(p.arity), name);
     if (p.forms.includes('scope')) assert.ok(p.scope, name);
