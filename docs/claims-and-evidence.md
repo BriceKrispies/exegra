@@ -239,6 +239,18 @@ A marker without `#` stands directly above a `test(...)` or `it(...)` call with 
 
 Declared `evidence` entities stay for what a test cannot carry: measurements, reviews, documents and contradicting evidence (`supports: false`). Validation reports a marker that names no claim (`evidence.marker-unknown-claim`), a marker it cannot read (`evidence.marker-invalid`), and a declared test evidence that says what a test's marker already derives (`evidence.duplicates-derived`). The self-specification declares no test evidence.
 
+### Cargo tests
+
+A Rust test is evidence too. In a Rust integration test (a `.rs` file under a `tests/` directory of the surface) the marker stands above a `#[test] fn` (attribute and comment lines may come between) and gives `<file>.rs::<fn>`; a claim may also name Rust tests in `checkedBy` (`"checkedBy": ["crates/ledger/tests/balance.rs::a_transfer_keeps_the_total"]`), and each such entry derives a test evidence entity (id `checked-by:evidence:<claim>:<hash>`). `<file>.rs` alone stands for every test of the file.
+
+`verify` never runs cargo. It reads a run recorded by `tools/cargo-outcomes.js`:
+
+```sh
+node tools/cargo-outcomes.js --root <cargo workspace> [--junit target/nextest/default/junit.xml] [--out .outcomes/cargo.json] -- cargo nextest run --profile ci
+```
+
+The recorder stamps the root (the files git lists under it, by content), runs the command there, stamps it again and keys each case of the nextest JUnit report: binary `<package>::<binary>` becomes `<crate dir>/tests/<binary>.rs` (or `tests/<binary>/main.rs`, or the path its `[[test]]` target declares; a binary that gathers test files with `#[path = "f.rs"] mod m;` keys each test `m::t` by `f.rs::t`), a library's unit tests `<crate dir>/src/lib.rs::<module path>::<test>`. The record is read under the node outcomes' rule: only a complete run (not `--partial`, report rewritten) during which the root did not change, whose stamp equals the root's stamp now. A fresh record gives `pass`, `fail` (also for a reference to a file the run has tests of that matches none of them) or `not-run` (every matched test skipped, or a file the run has no test of: a run narrowed with `-p` or `--test` says nothing about the binaries it did not build; narrow by test name only with `--partial`). A missing, partial or stale record gives `not-run` for every cargo reference, which establishes nothing. A project names its cargo workspace and record in `project.jsonc`, `"cargo": {"root": "../../../ledger", "outcomes": "../../../ledger/target/exegra-cargo.json"}` (relative to the project directory; default this repository and `.outcomes/cargo.json`). Keep the record where git ignores it, or writing it changes the stamp. libtest JSON output is not read.
+
 For `external-evidence` claims the status is:
 
 | Attached evidence | Status |

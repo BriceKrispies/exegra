@@ -17,7 +17,8 @@ import { deriveModel, blockAt, restrictInteraction, abstractionInvariants, ABSTR
 import { parseExpr, evalExpr, exprRefs, ExprError } from './expr.js';
 import { semanticHash } from './hash.js';
 import { engineInput, runScenario, runEngineText } from './engine.js';
-import { evaluateMetricClaim, metricVerdictInput, quantileKey } from './metric-claims.js';
+import { calibrate, evaluateMetricClaim, metricVerdictInput, quantileKey } from './metric-claims.js';
+import { parseRational } from './metric-stats.js';
 import { decideStatuses } from './verdict.js';
 import { extractionOf, reconcile, claimBasis, STATIC_ONLY } from './extraction.js';
 import { stampsOf, testFact, documentFact, theoremFact, checkFact, assumptionFact, theoremKey } from './facts.js';
@@ -83,6 +84,8 @@ import {
  *   Concordance results for claims, applied by src/core/concordance.js; never recorded back to results.json
  * @property {Record<string, {outcome: 'pass'|'fail'|'not-run', stamp?: string, kind?: import('./verdict.js').FactKind, detail?: string}>} [assumptions]
  *   facts about assumptions (an import scan), keyed by assumption id, with the records stamp they were recorded on
+ * @property {Record<string, import('./metric-claims.js').MeasurementFile>} [measurements]
+ *   the measurement files metric claims' calibrations name, as the shell read them now (never written to results.json)
  * @property {Record<string, TheoremCheck>} [theorems]
  *   what Lean reported about theorems named by lean-theorem claims, keyed by theorem name, or by
  *   "<package>:<theorem name>" for a theorem of a Lean package the project declares (theoremKey)
@@ -358,7 +361,7 @@ function prepare(ctx, claim) {
   } else if (method === 'metric-bound') {
     family = 'metric';
     try {
-      r = evaluateMetricBound(model, ev);
+      r = evaluateMetricBound(model, ev, recorded?.measurements);
     } catch (e) {
       r = { evaluator: METRIC, scope: 'The metric claim could not be completed.', explanation: `The evaluator failed: ${/** @type {Error} */ (e).message}`, selected: [], failed: true };
     }
@@ -653,9 +656,11 @@ function describeMetric(p, v, bad, contradicted, badCx) {
   const failing = res.scenarios.some((/** @type {any} */ s) => s.verdict === 'fails');
   const reason = res.scenarios.some((/** @type {any} */ s) => s.verdict !== 'holds' && s.verdict !== 'fails') ? 'a scenario is inconclusive'
     : res.negatives.some((/** @type {any} */ n) => n.verdict !== 'fails') ? 'a negative does not fail (vacuous)'
-      : res.controlNegatives.some((/** @type {any} */ n) => n.verdict !== 'holds') ? 'a control negative does not hold (fails for another reason)' : 'every part holds';
+      : res.controlNegatives.some((/** @type {any} */ n) => n.verdict !== 'holds') ? 'a control negative does not hold (fails for another reason)'
+        : (res.calibrations ?? []).some((/** @type {any} */ c) => c.outcome !== 'pass') ? 'a calibration against a measurement does not pass' : 'every part holds';
+  const cals = res.calibrations ?? [];
   const head = v.label === 'model-holds'
-    ? `Holds in the model at ${claim.confidence} confidence over ${claim.runs} runs per scenario; parameters assumed, unvalidated.`
+    ? `Holds in the model at ${claim.confidence} confidence over ${claim.runs} runs per scenario; ${cals.length ? `calibrated against ${cals.map((/** @type {any} */ c) => `"${c.id}"`).join(', ')}` : 'parameters assumed, unvalidated'}.`
     : v.label === 'violated' && failing ? `Fails in the model at ${claim.confidence} confidence over ${claim.runs} runs.`
       : v.label === 'violated' ? `The statistical tests hold, but the claim is violated.` : `Inconclusive over ${claim.runs} runs: ${reason}.`;
   /** @type {{evaluator: string, scope: string, explanation: string, counterexample?: Counterexample}} */
@@ -828,9 +833,12 @@ export function theoremRequests(model) {
  * binomial test or the sign-test interval (src/core/metric-claims.js). A bound written as a
  * duration is converted to the base unit of the first scenario. The results become statistical
  * facts (metricVerdictInput); Lean decides `model-holds`, `violated` or `inconclusive`, never verified.
- * @param {Model} model @param {any} ev
+ * Each calibration (calibratedBy) compares the model's runs of its scenario with a recorded measurement file, as the
+ * shell read it (`measurements`, keyed by the path the calibration names); one that does not pass leaves the claim
+ * inconclusive.
+ * @param {Model} model @param {any} ev @param {Record<string, import('./metric-claims.js').MeasurementFile>} [measurements]
  */
-function evaluateMetricBound(model, ev) {
+function evaluateMetricBound(model, ev, measurements) {
   const sids = Array.isArray(ev.scenarios) ? ev.scenarios : [ev.scenarios];
   /** @param {string} sid @param {string[]} extra */
   const inputOf = (sid, extra) => {
@@ -859,12 +867,22 @@ function evaluateMetricBound(model, ev) {
   };
   const run = (/** @type {string} */ text) => JSON.parse(runEngineText(text));
   const neg = (/** @type {any[]} */ xs) => (Array.isArray(xs) ? xs : []).map((n) => inputOf(n.scenario, n.faults ?? []));
-  const res = evaluateMetricClaim(run, { scenarios: sids.map((/** @type {string} */ sid) => inputOf(sid, [])), negatives: neg(ev.negatives), controlNegatives: neg(ev.controlNegatives) }, claim);
+  const res = /** @type {any} */ (evaluateMetricClaim(run, { scenarios: sids.map((/** @type {string} */ sid) => inputOf(sid, [])), negatives: neg(ev.negatives), controlNegatives: neg(ev.controlNegatives) }, claim));
+  const cals = Array.isArray(ev.calibratedBy) ? ev.calibratedBy : [];
+  const calibrations = cals.map((/** @type {any} */ cal) => {
+    const at = sids.indexOf(cal.scenario ?? sids[0]);
+    if (at < 0) return { id: String(cal.id ?? cal.measurement), outcome: /** @type {const} */ ('unusable'), detail: `it names scenario "${cal.scenario}", which the claim does not run` };
+    const s = res.scenarios[at];
+    const file = measurements && typeof cal.measurement === 'string' && Object.hasOwn(measurements, cal.measurement) ? measurements[cal.measurement] : undefined;
+    return calibrate(s.statistics, cal, file, { statistic: String(ev.metric?.statistic ?? ''), confidence: parseRational(claim.confidence), openStarted: s.openStarted, unit });
+  });
+  if (calibrations.length) res.calibrations = calibrations;
   const show = (/** @type {any} */ s, /** @type {string} */ what) => `${what}: ${s.verdict} over ${s.kept} of ${s.runs} runs${s.passes !== undefined ? ` (${s.passes} pass)` : ''}${s.leftOut ? `, ${s.leftOut} left out as underpowered` : ''}${s.underpowered > s.leftOut ? `, ${s.underpowered - s.leftOut} underpowered counted as not satisfying (${s.openStarted ? 'duplicate starts' : 'the class is not open-started'})` : ''}${s.truncated ? `, ${s.truncated} truncated` : ''}`;
   const parts = [
     ...res.scenarios.map((s, i) => show(s, `scenario "${sids[i]}"`)),
     ...res.negatives.map((s, i) => show(s, `negative ${i} (${ev.negatives[i].scenario} with ${ev.negatives[i].faults.join(', ')})`)),
     ...res.controlNegatives.map((s, i) => show(s, `control negative ${i} (${ev.controlNegatives[i].scenario} with ${ev.controlNegatives[i].faults.join(', ')})`)),
+    ...calibrations.map((c) => `calibration "${c.id}": ${c.outcome === 'pass' ? 'passes' : c.outcome}, ${c.detail}`),
   ];
   return {
     evaluator: METRIC, result: res, claim, parts,

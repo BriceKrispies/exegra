@@ -2468,6 +2468,13 @@
    "elements": 1
   },
   {
+   "id": "module:tools/cargo-outcomes.js",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
    "id": "module:tools/check-spec.js",
    "kind": "module",
    "implicit": false,
@@ -10096,6 +10103,41 @@
     "query": {
      "from": "module:cli/commands.js",
      "to": "module:src/core/stable-json.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:cli/commands.js->module:tools/cargo-outcomes.js:imports",
+   "from": "module:cli/commands.js",
+   "to": "module:tools/cargo-outcomes.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:cli/commands.js=>tools/cargo-outcomes.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:cli/commands.js=>tools/cargo-outcomes.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:cli/commands.js",
+     "to": "module:tools/cargo-outcomes.js",
      "kind": "imports"
     }
    }
@@ -18396,6 +18438,41 @@
    }
   },
   {
+   "key": "module:src/core/claims.js->module:src/core/metric-stats.js:imports",
+   "from": "module:src/core/claims.js",
+   "to": "module:src/core/metric-stats.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/claims.js=>src/core/metric-stats.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/claims.js=>src/core/metric-stats.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/claims.js",
+     "to": "module:src/core/metric-stats.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
    "key": "module:src/core/claims.js->module:src/core/own.js:imports",
    "from": "module:src/core/claims.js",
    "to": "module:src/core/own.js",
@@ -19721,6 +19798,41 @@
     "query": {
      "from": "module:src/core/extraction.js",
      "to": "module:src/core/claim-methods.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/core/extraction.js->module:src/core/evidence-ref.js:imports",
+   "from": "module:src/core/extraction.js",
+   "to": "module:src/core/evidence-ref.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/extraction.js=>src/core/evidence-ref.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/extraction.js=>src/core/evidence-ref.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/extraction.js",
+     "to": "module:src/core/evidence-ref.js",
      "kind": "imports"
     }
    }
@@ -22451,6 +22563,41 @@
     "query": {
      "from": "module:src/core/metric-claims.js",
      "to": "module:src/core/metric-stats.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/core/metric-claims.js->module:src/core/time-units.js:imports",
+   "from": "module:src/core/metric-claims.js",
+   "to": "module:src/core/time-units.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/metric-claims.js=>src/core/time-units.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/metric-claims.js=>src/core/time-units.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/metric-claims.js",
+     "to": "module:src/core/time-units.js",
      "kind": "imports"
     }
    }
@@ -28366,6 +28513,146 @@
     "query": {
      "from": "module:src/ui/verification-panel.js",
      "to": "module:src/ui/dom.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:tools/cargo-outcomes.js->module:cli/outcomes.js:imports",
+   "from": "module:tools/cargo-outcomes.js",
+   "to": "module:cli/outcomes.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:tools/cargo-outcomes.js=>cli/outcomes.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:tools/cargo-outcomes.js=>cli/outcomes.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:tools/cargo-outcomes.js",
+     "to": "module:cli/outcomes.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:tools/cargo-outcomes.js->module:src/core/evidence-ref.js:imports",
+   "from": "module:tools/cargo-outcomes.js",
+   "to": "module:src/core/evidence-ref.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:tools/cargo-outcomes.js=>src/core/evidence-ref.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:tools/cargo-outcomes.js=>src/core/evidence-ref.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:tools/cargo-outcomes.js",
+     "to": "module:src/core/evidence-ref.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:tools/cargo-outcomes.js->module:tools/junit.js:imports",
+   "from": "module:tools/cargo-outcomes.js",
+   "to": "module:tools/junit.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:tools/cargo-outcomes.js=>tools/junit.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:tools/cargo-outcomes.js=>tools/junit.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:tools/cargo-outcomes.js",
+     "to": "module:tools/junit.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:tools/cargo-outcomes.js->module:tools/tree-stamp.js:imports",
+   "from": "module:tools/cargo-outcomes.js",
+   "to": "module:tools/tree-stamp.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:tools/cargo-outcomes.js=>tools/tree-stamp.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:tools/cargo-outcomes.js=>tools/tree-stamp.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:tools/cargo-outcomes.js",
+     "to": "module:tools/tree-stamp.js",
      "kind": "imports"
     }
    }
@@ -37605,6 +37892,7 @@
   "module:tools/bench-mm1.mjs": [],
   "module:tools/build-engine.js": [],
   "module:tools/build-formal-wasm.js": [],
+  "module:tools/cargo-outcomes.js": [],
   "module:tools/check-spec.js": [],
   "module:tools/compare-spec.js": [],
   "module:tools/conformance.js": [],
@@ -38360,6 +38648,7 @@
     "extracted:imports:cli/commands.js=>src/core/query.js",
     "extracted:imports:cli/commands.js=>src/core/readiness.js",
     "extracted:imports:cli/commands.js=>src/core/stable-json.js",
+    "extracted:imports:cli/commands.js=>tools/cargo-outcomes.js",
     "extracted:imports:cli/commands.js=>tools/extract.js",
     "extracted:imports:cli/commands.js=>tools/import-markdown.js",
     "extracted:imports:cli/commands.js=>tools/import-scan.js",
@@ -38414,6 +38703,7 @@
    "in": [
     "extracted:imports:cli/commands.js=>cli/outcomes.js",
     "extracted:imports:cli/test-batch.js=>cli/outcomes.js",
+    "extracted:imports:tools/cargo-outcomes.js=>cli/outcomes.js",
     "extracted:imports:tools/test-names.js=>cli/outcomes.js"
    ]
   },
@@ -39362,6 +39652,7 @@
     "extracted:imports:src/core/claims.js=>src/core/journey.js",
     "extracted:imports:src/core/claims.js=>src/core/lean.js",
     "extracted:imports:src/core/claims.js=>src/core/metric-claims.js",
+    "extracted:imports:src/core/claims.js=>src/core/metric-stats.js",
     "extracted:imports:src/core/claims.js=>src/core/own.js",
     "extracted:imports:src/core/claims.js=>src/core/pool-rules.js",
     "extracted:imports:src/core/claims.js=>src/core/query.js",
@@ -39548,7 +39839,9 @@
    "in": [
     "extracted:imports:cli/commands.js=>src/core/evidence-ref.js",
     "extracted:imports:cli/test-batch.js=>src/core/evidence-ref.js",
-    "extracted:imports:src/core/validate.js=>src/core/evidence-ref.js"
+    "extracted:imports:src/core/extraction.js=>src/core/evidence-ref.js",
+    "extracted:imports:src/core/validate.js=>src/core/evidence-ref.js",
+    "extracted:imports:tools/cargo-outcomes.js=>src/core/evidence-ref.js"
    ]
   },
   "module:src/core/expr.js": {
@@ -39576,6 +39869,7 @@
    "out": [
     "extracted:imports:src/core/extraction.js=>src/core/abstraction.js",
     "extracted:imports:src/core/extraction.js=>src/core/claim-methods.js",
+    "extracted:imports:src/core/extraction.js=>src/core/evidence-ref.js",
     "extracted:imports:src/core/extraction.js=>src/core/interactions.js",
     "extracted:imports:src/core/extraction.js=>src/core/query.js",
     "extracted:imports:src/core/extraction.js=>src/core/sha256.js"
@@ -39989,6 +40283,7 @@
   "module:src/core/metric-claims.js": {
    "out": [
     "extracted:imports:src/core/metric-claims.js=>src/core/metric-stats.js",
+    "extracted:imports:src/core/metric-claims.js=>src/core/time-units.js",
     "extracted:imports:src/core/metric-claims.js=>src/core/verdict.js"
    ],
    "in": [
@@ -39998,6 +40293,7 @@
   "module:src/core/metric-stats.js": {
    "out": [],
    "in": [
+    "extracted:imports:src/core/claims.js=>src/core/metric-stats.js",
     "extracted:imports:src/core/metric-claims.js=>src/core/metric-stats.js",
     "extracted:imports:src/core/validate.js=>src/core/metric-stats.js"
    ]
@@ -40294,6 +40590,7 @@
    "in": [
     "extracted:imports:src/core/claims.js=>src/core/time-units.js",
     "extracted:imports:src/core/fault-model.js=>src/core/time-units.js",
+    "extracted:imports:src/core/metric-claims.js=>src/core/time-units.js",
     "extracted:imports:src/core/readiness-time.js=>src/core/time-units.js"
    ]
   },
@@ -40979,6 +41276,17 @@
    "out": [],
    "in": []
   },
+  "module:tools/cargo-outcomes.js": {
+   "out": [
+    "extracted:imports:tools/cargo-outcomes.js=>cli/outcomes.js",
+    "extracted:imports:tools/cargo-outcomes.js=>src/core/evidence-ref.js",
+    "extracted:imports:tools/cargo-outcomes.js=>tools/junit.js",
+    "extracted:imports:tools/cargo-outcomes.js=>tools/tree-stamp.js"
+   ],
+   "in": [
+    "extracted:imports:cli/commands.js=>tools/cargo-outcomes.js"
+   ]
+  },
   "module:tools/check-spec.js": {
    "out": [
     "extracted:imports:tools/check-spec.js=>src/core/analyze.js",
@@ -41056,7 +41364,9 @@
   },
   "module:tools/junit.js": {
    "out": [],
-   "in": []
+   "in": [
+    "extracted:imports:tools/cargo-outcomes.js=>tools/junit.js"
+   ]
   },
   "module:tools/lean-theorems.js": {
    "out": [
@@ -41212,6 +41522,7 @@
     "extracted:imports:cli/commands.js=>tools/tree-stamp.js",
     "extracted:imports:cli/outcomes.js=>tools/tree-stamp.js",
     "extracted:imports:cli/test-batch.js=>tools/tree-stamp.js",
+    "extracted:imports:tools/cargo-outcomes.js=>tools/tree-stamp.js",
     "extracted:imports:tools/import-scan.js=>tools/tree-stamp.js",
     "extracted:imports:tools/lean-theorems.js=>tools/tree-stamp.js",
     "extracted:imports:tools/outcomes-node-reporter.js=>tools/tree-stamp.js",
@@ -44369,6 +44680,7 @@
       "extracted:imports:cli/commands.js=>src/core/query.js",
       "extracted:imports:cli/commands.js=>src/core/readiness.js",
       "extracted:imports:cli/commands.js=>src/core/stable-json.js",
+      "extracted:imports:cli/commands.js=>tools/cargo-outcomes.js",
       "extracted:imports:cli/commands.js=>tools/extract.js",
       "extracted:imports:cli/commands.js=>tools/import-markdown.js",
       "extracted:imports:cli/commands.js=>tools/import-scan.js",
@@ -44487,6 +44799,7 @@
      "witnesses": [
       "extracted:imports:cli/commands.js=>cli/outcomes.js",
       "extracted:imports:cli/test-batch.js=>cli/outcomes.js",
+      "extracted:imports:tools/cargo-outcomes.js=>cli/outcomes.js",
       "extracted:imports:tools/test-names.js=>cli/outcomes.js"
      ],
      "events": [],
@@ -47069,6 +47382,7 @@
       "extracted:imports:src/core/claims.js=>src/core/journey.js",
       "extracted:imports:src/core/claims.js=>src/core/lean.js",
       "extracted:imports:src/core/claims.js=>src/core/metric-claims.js",
+      "extracted:imports:src/core/claims.js=>src/core/metric-stats.js",
       "extracted:imports:src/core/claims.js=>src/core/own.js",
       "extracted:imports:src/core/claims.js=>src/core/pool-rules.js",
       "extracted:imports:src/core/claims.js=>src/core/query.js",
@@ -47505,7 +47819,9 @@
      "witnesses": [
       "extracted:imports:cli/commands.js=>src/core/evidence-ref.js",
       "extracted:imports:cli/test-batch.js=>src/core/evidence-ref.js",
-      "extracted:imports:src/core/validate.js=>src/core/evidence-ref.js"
+      "extracted:imports:src/core/extraction.js=>src/core/evidence-ref.js",
+      "extracted:imports:src/core/validate.js=>src/core/evidence-ref.js",
+      "extracted:imports:tools/cargo-outcomes.js=>src/core/evidence-ref.js"
      ],
      "events": [],
      "ports": [],
@@ -47575,6 +47891,7 @@
      "witnesses": [
       "extracted:imports:src/core/extraction.js=>src/core/abstraction.js",
       "extracted:imports:src/core/extraction.js=>src/core/claim-methods.js",
+      "extracted:imports:src/core/extraction.js=>src/core/evidence-ref.js",
       "extracted:imports:src/core/extraction.js=>src/core/interactions.js",
       "extracted:imports:src/core/extraction.js=>src/core/query.js",
       "extracted:imports:src/core/extraction.js=>src/core/sha256.js"
@@ -48705,6 +49022,7 @@
      "contract": null,
      "witnesses": [
       "extracted:imports:src/core/metric-claims.js=>src/core/metric-stats.js",
+      "extracted:imports:src/core/metric-claims.js=>src/core/time-units.js",
       "extracted:imports:src/core/metric-claims.js=>src/core/verdict.js"
      ],
      "events": [],
@@ -48723,6 +49041,7 @@
      "kind": "imports",
      "contract": null,
      "witnesses": [
+      "extracted:imports:src/core/claims.js=>src/core/metric-stats.js",
       "extracted:imports:src/core/metric-claims.js=>src/core/metric-stats.js",
       "extracted:imports:src/core/validate.js=>src/core/metric-stats.js"
      ],
@@ -49497,6 +49816,7 @@
      "witnesses": [
       "extracted:imports:src/core/claims.js=>src/core/time-units.js",
       "extracted:imports:src/core/fault-model.js=>src/core/time-units.js",
+      "extracted:imports:src/core/metric-claims.js=>src/core/time-units.js",
       "extracted:imports:src/core/readiness-time.js=>src/core/time-units.js"
      ],
      "events": [],
@@ -50897,6 +51217,39 @@
    "groups": [],
    "ports": []
   },
+  "module:tools/cargo-outcomes.js": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:cli/commands.js=>tools/cargo-outcomes.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:tools/cargo-outcomes.js=>cli/outcomes.js",
+      "extracted:imports:tools/cargo-outcomes.js=>src/core/evidence-ref.js",
+      "extracted:imports:tools/cargo-outcomes.js=>tools/junit.js",
+      "extracted:imports:tools/cargo-outcomes.js=>tools/tree-stamp.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
   "module:tools/check-spec.js": {
    "authority": "derived",
    "groups": [
@@ -51122,7 +51475,20 @@
   },
   "module:tools/junit.js": {
    "authority": "derived",
-   "groups": [],
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:tools/cargo-outcomes.js=>tools/junit.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    }
+   ],
    "ports": []
   },
   "module:tools/lean-theorems.js": {
@@ -51527,6 +51893,7 @@
       "extracted:imports:cli/commands.js=>tools/tree-stamp.js",
       "extracted:imports:cli/outcomes.js=>tools/tree-stamp.js",
       "extracted:imports:cli/test-batch.js=>tools/tree-stamp.js",
+      "extracted:imports:tools/cargo-outcomes.js=>tools/tree-stamp.js",
       "extracted:imports:tools/import-scan.js=>tools/tree-stamp.js",
       "extracted:imports:tools/lean-theorems.js=>tools/tree-stamp.js",
       "extracted:imports:tools/outcomes-node-reporter.js=>tools/tree-stamp.js",

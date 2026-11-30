@@ -18,7 +18,7 @@ import { semanticHash } from './hash.js';
 import { OPERATIONS, OpError, Tx, parseLayout, EMPTY_LAYOUT } from './operations.js';
 import { own } from './own.js';
 import { newErrorViolations, describeCounterexample } from './integrity.js';
-import { attachExtracted, attachObserved, extractedChange, stripExtracted, derivedEvidenceDiagnostics } from './extraction.js';
+import { attachExtracted, attachObserved, attachCheckedBy, extractedChange, stripExtracted, derivedEvidenceDiagnostics } from './extraction.js';
 
 /** @typedef {import('./types.js').Model} Model */
 /** @typedef {import('./types.js').Diagnostic} Diagnostic */
@@ -120,7 +120,7 @@ export class Project {
   /** The model with this project's extracted and observed facts attached. @param {Model|null} model */
   #withFacts(model) {
     if (!model) return model;
-    return attachObserved(attachExtracted(model, this.extracted), this.observed);
+    return attachObserved(attachExtracted(attachCheckedBy(model), this.extracted), this.observed);
   }
 
   /**

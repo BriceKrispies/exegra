@@ -106,7 +106,8 @@
         "The traceability check compares paths only: it does not check that a module implements what its component claims, nor that relationships match imports. Its surface is src/, cli/ and tools/ with the extensions .js, .json, .css and .html, plus index.html and vite.config.js: a .mjs file is outside it (tools/bench-mm1.mjs was unclaimed until this correction), and formal/ and engine/ are outside it too, so an unclaimed Lean or Rust file is not reported.",
         "Browser tests need Chrome and the Vite development server; `verify --skip-browser` skips them and records their evidence as not run, unless its earlier result was recorded on the same tree stamp.",
         "A whole-file evidence reference to a test file with a test that skips itself where a tool is missing (Lean, a native binary) is not a pass in such an environment; the reference passes only where every matched test runs.",
-        "The Lean checker does not yet report implemented_by, extern or partial for a definition (tools/lean-theorems.js reports kind, axioms, the kernel check, the constants in the statement and the statement text), so only opaque constants are refused for that reason today."
+        "The Lean checker does not yet report implemented_by, extern or partial for a definition (tools/lean-theorems.js reports kind, axioms, the kernel check, the constants in the statement and the statement text), so only opaque constants are refused for that reason today.",
+        "Cargo test evidence is read only from a nextest JUnit report recorded by tools/cargo-outcomes.js: libtest JSON output is not read, and a marker in a unit test inside a src/ file is not keyed (the record keys a library's unit tests <crate>/src/lib.rs::<module path>::<test>) (EX-11)."
       ],
       "implementation": {
         "status": "manual",
@@ -125,7 +126,8 @@
           "tools/observe.js",
           "cli/test-batch.js",
           "tools/test-names.js",
-          "tools/trace-reads.js"
+          "tools/trace-reads.js",
+          "tools/cargo-outcomes.js"
         ],
         "notes": "Orchestrated by the verify command in cli/commands.js (claimed by agent-cli).",
         "language": "js",

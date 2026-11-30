@@ -1,0 +1,20 @@
+[package]
+name = "ledger-core"
+version = "0.1.0"
+edition = "2021"
+autotests = false
+
+[dependencies]
+
+[[test]]
+name = "balance"
+path = "tests/balance.rs"
+
+[[test]]
+name = "replay"
+path = "tests/replay/main.rs"
+
+# One binary gathering several test files.
+[[test]]
+name = "suite"
+path = "tests/suite.rs"
