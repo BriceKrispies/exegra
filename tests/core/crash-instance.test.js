@@ -223,3 +223,14 @@ test('an expression on a skewed instance reads its clock', () => {
   const t = runScenario(/** @type {any} */ (parseSpec(text).model), 'sc');
   assert.deepEqual([t.final.machines['node#0'].vars.stamp, t.final.machines['node#1'].vars.stamp], [60, 80], '60 * 3 / 2 - 10 = 80');
 });
+
+// A model with request classes: a timed scenario that measures nothing runs without a horizon.
+// @evidence request-classes-only-where-measured
+test('a timed scenario in a model with request classes needs no horizon unless it measures', () => {
+  const text = spec({ kind: 'crash-instance', behavior: 'node', instance: 1, at: '45 ms' }).replace('"scenarios":', '"requestClasses":[{"id":"rq","start":{"event":"go"},"ends":[{"event":"beat","outcome":"ok"}]}],"scenarios":');
+  assert.deepEqual(errors(text), []);
+  initEngine();
+  const t = runScenario(/** @type {any} */ (parseSpec(text).model), 'sc');
+  assert.equal(t.outcome, 'stopped');
+  assert.equal(t.metrics, undefined, 'nothing is measured');
+});

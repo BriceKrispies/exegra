@@ -1079,6 +1079,19 @@
       "evaluate": {
         "method": "external-evidence"
       }
+    },
+    {
+      "id": "request-classes-only-where-measured",
+      "kind": "invariant",
+      "statement": "A scenario's engine input carries the model's request classes only when the scenario measures (it has a horizon, metrics or output metrics), so a timed scenario of a model with request classes runs as a trace without a horizon.",
+      "subjects": [
+        "simulation-engine"
+      ],
+      "assumptions": [],
+      "rationale": "Every timed scenario of a model with a performance model was refused for having no horizon, though it measured nothing.",
+      "evaluate": {
+        "method": "external-evidence"
+      }
     }
   ]
 }
