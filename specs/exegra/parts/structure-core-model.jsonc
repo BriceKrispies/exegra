@@ -1,6 +1,5 @@
 // Components and relationships of the semantic core: validation, the model, transactions, layers and derivation.
 {
-  // ---- Components ------------------------------------------------------------------
   "components": [
     // ======== Subsystems ==============================================================
     {
@@ -49,30 +48,6 @@
         ],
         "notes": "Hand-written data file.",
         "language": "json"
-      }
-    },
-    {
-      "id": "claim-method-registry",
-      "name": "Claim method registry",
-      "parent": "semantic-core",
-      "category": "storage",
-      "runsIn": "both",
-      "owner": "semantic-core",
-      "purpose": "Declares the supported claim evaluation methods with their parameters, and the five claim statuses.",
-      "responsibilities": [
-        "List each method, the claim kinds it can evaluate and its typed parameters",
-        "Define the claim status labels and tones that every consumer shows",
-        "Declare `negatives` as a parameter of every trace method (state-invariant, precedes, eventually, never): a list of {scenario, faults}, each one of the claim's scenarios run with extra faults",
-        "Declare the refines method: one implementation behavior and optionally the scenarios whose traces are checked"
-      ],
-      "unknowns": ["The registry declares methods but the evaluator implements them separately; adding an entry without code leaves the claim not evaluated."],
-      "implementation": {
-        "status": "manual",
-        "modules": [
-          "src/core/claim-methods.js"
-        ],
-        "notes": "Hand-written data module used by the parser, validator, evaluator and inspector.",
-        "language": "js"
       }
     },
     {
@@ -312,92 +287,6 @@
       }
     },
     {
-      "id": "claim-evaluator",
-      "name": "Claim evaluator",
-      "parent": "semantic-core",
-      "category": "logical",
-      "runsIn": "both",
-      "purpose": "Evaluates claims against a model and recorded evidence results, reporting a status, scope and counterexample that never overstate what was checked.",
-      "responsibilities": [
-        "Evaluate structural claims (no-relationship, reachable, only-via, has-port, property-defined, acyclic) on the component graph; report a selector that selects nothing as inconclusive, never verified; reachable needs a path of at least one relationship (a target that is also a source does not count); only-via is inconclusive when no directed path of the kinds leads from any source to any target at all, and when every source is itself a via component (both hold by construction, not by the model)",
-        "Evaluate invariant and temporal claims on traces of the listed scenarios (state-invariant, precedes, eventually, never), stating that only those traces were checked; never report a vacuous trace check as verified: an implication whose antecedent is never true, a never whose event cannot occur, a precedes whose then-event never happens and traces with zero steps are inconclusive; an eventually whose occurrence is only the scenario's own scripted input is inconclusive, because the input is not a reaction of the system",
-        "Turn every check it runs over the model, every recorded evidence result, theorem check, external outcome and assumption fact into a fact in the Lean schema, encode each claim as a part or a conjunction of parts (one per piece of test evidence for an evidence-based claim), and take every status from the Lean verdict; it words the result and decides no status",
-        "Pass each recorded fact with the stamp it was recorded on and the current stamp the caller gives (tools/tree-stamp.js); the freshness of each fact and its effect on the status are decided by Lean: a stale positive fact never makes a claim positive (an explanation starting with Stale and the diagnostic claim.stale-evidence or claim.stale-theorem), a stale contradicting fact still counts, and without current stamps a recorded fact is unverifiable and establishes nothing (diagnostic claim.freshness-unverifiable)",
-        "Hand each recorded Lean theorem check to the Lean verdict with the claim's about constants, and word a refusal from the reason Lean gives",
-        "Report a claim whose method is a verification method declared by the specification with evaluator external:<method>: Exegra runs nothing and the status comes only from evidence",
-        "Check a trace step by step for the simulator panel (checkTrace)",
-        "Add the automatic contract-conformance checks of a trace to the checks of checkTrace (src/core/contract-trace.js), as failed checks with the step",
-        "Evaluate data-model claims (method data-model, a list of rules) on the records and copies of the model: violated with the first finding as counterexample, verified when every listed rule had something to check and found nothing, inconclusive when a listed rule had nothing to check",
-        "Run every declared negative of a trace claim (its scenario with the scenario's own faults plus the negative's) and report the claim verified only when it holds on its scenarios and each negative, at least one, violates it; a trace claim with no negative, or with a negative that does not definitely violate it, is inconclusive and the explanation says which",
-        "Evaluate refines claims (src/core/refinement.js): in the trace of each scenario that runs the implementation behavior, check that its initial configurations and every transition it fires map through its refinement mapping to the transition its model would fire (from, to, event, guard true and first in declaration order, effects giving the mapped post-variables, the same emitted events) or to a stutter that changes no mapped state or variable and emits nothing; violated at the first failing step with the steps up to it as a trace and a reason; then explore every execution of the scenario's input that delivers simultaneous entries in another order (src/core/refinement-explore.js, with the step of src/core/replay.js) and check every step it reaches, violated with the delivery order as part of the counterexample; inconclusive when the exploration reaches its configuration cap or the step limit or meets what it does not enumerate (faults, draws, cancellations, instances), when a run ends in an error, a model expression reads what the mapping does not define, or no step matched a model transition",
-        "In refines claims, tell a transition's queued entries apart into emits and timers by its effects, compare timers only with a model transition that sets timers, and read other behaviors named by model expressions from the same trace configuration, through the machine that refines them when they do not run themselves"
-      ],
-      "ports": [
-        {
-          "id": "claims-evaluate-in",
-          "name": "Evaluate claims",
-          "direction": "provides",
-          "contract": "evaluate-claims",
-          "protocol": "in-process call",
-          "description": "Evaluate every claim or one claim of a model."
-        }
-      ],
-      "unknowns": [
-        "Behavioral results hold for the listed scenario traces only; there is no exhaustive state-space exploration and no probabilistic evaluation.",
-        "Claim evaluation runs on the caller's thread. In the application session.evaluate runs it on the main thread inside every semantic commit, and trace and metric claims run engine scenarios there (src/core/claims.js), unlike the Simulation tab, which runs its scenario in the engine worker. The cost on large models is not measured (WG-4775, finding F06).",
-        "Refines claims are checked on the deterministic trace of each scenario with its own faults, not over every delivery order and fault subset the explorer enumerates: the explorer returns state-invariant verdicts, not steps (WG-4852).",
-        "The tree stamp is coarse: any edit of a stamped file makes every evidence result stale until verify runs again, not only the results that depend on it.",
-        "The application evaluates claims without current stamps, so every recorded fact is unverifiable there and the claims resting on them read undecided in the application (WG-5688).",
-        "A lean-theorem claim is not bound to what its statement says: a theorem that mentions the named code but states nothing about it is still proved; a change of its statement is refused by admit unless a superseding implication exists, but the claim does not pin the statement it expects (WG-5690)."
-      ],
-      "implementation": {
-        "status": "manual",
-        "modules": [
-          "src/core/claims.js",
-          "src/core/concordance.js",
-          "src/core/refinement.js",
-          "src/core/refinement-explore.js"
-        ],
-        "language": "js"
-      },
-      "tags": [
-        "verdict-kernel"
-      ]
-    },
-    {
-      "id": "contract-conformance",
-      "name": "Contract conformance",
-      "parent": "semantic-core",
-      "category": "logical",
-      "runsIn": "both",
-      "purpose": "Lets an event be a request, a response or an error of a contract at a boundary, so that a simulated trace is checked and reads like a request log. Holds the type-string parser shared by the static and the trace checks.",
-      "responsibilities": [
-        "Parse the type strings of payload fields and contract inputs and outputs (string, number, boolean, null, literals, unions, arrays); a type it cannot read is opaque and every value fits it, unless it resolves and names declared types",
-        "Resolve a type text that names declared types against the types section with the value checker of src/core/layer-values.js, struct fields closed, naming each misfit by its path",
-        "Derive from a contract the fields and error codes it allows for a request, a response and an error",
-        "Check a trace: for each step whose event is a contract event, the payload values fit the declared types, a request carries every input that is not optional, an error code is among the contract's errors, and a response or error answers an earlier unanswered request of the same contract (matched by the correlation field when the event declares one, otherwise by count); each violation is a failed automatic check carrying the step",
-        "Check payloads observed from the implementation against a contract in its wire case (observedProblems), for the interface conformance stage",
-        "Render a trace as request-log lines (src/core/contract-trace.js, requestLog): the contract's binding (method and path, or operation) or else the event name for a request, 'ok' for a response and 'refused <code>' for an error; steps that are not contract events give no line",
-        "Read traces and models only: the engine, its Lean semantics and the engine input format are untouched"
-      ],
-      "unknowns": [
-        "Object type texts (for example {text, hash}) and generic texts that name no declared type (Operation[]) are opaque to the type check: their values are accepted unchecked.",
-        "A response is paired with its request by one correlation field or by count; there is no timeout or ordering rule for unanswered requests at the end of a run.",
-        "Observed payloads reach the interface stage only as the observed member of a recorded result (a realisation root's results); a JUnit report carries none, so a test in another repository cannot yet hand its reply to the check (EX-8)."
-      ],
-      "implementation": {
-        "status": "manual",
-        "modules": [
-          "src/core/type-expr.js",
-          "src/core/contract-trace.js"
-        ],
-        "language": "js"
-      },
-      "tags": [
-        "verdict-kernel"
-      ]
-    },
-    {
       "id": "data-model",
       "name": "Data model",
       "parent": "semantic-core",
@@ -424,41 +313,6 @@
           "src/core/data-model.js"
         ],
         "notes": "The record and copy kinds are built-in meta-model kinds; the rules are hand-written in data-model.js and run from validate.js and claims.js.",
-        "language": "js"
-      },
-      "tags": [
-        "verdict-kernel"
-      ]
-    },
-    {
-      "id": "metric-claims",
-      "name": "Metric claims",
-      "parent": "semantic-core",
-      "category": "logical",
-      "runsIn": "both",
-      "purpose": "Claims over measured outputs, evaluated over many seeded runs with exact binomial and sign tests, reported with their sample count, seeds and confidence as model results (model-holds), never as verified or supported, and validated against recorded load runs.",
-      "responsibilities": [
-        "Declare the claim method metric-bound: scenarios, metric (kind, subject, statistic, outcomes, window, series aggregate), op and bound, approx, or relativeTo another metric with its own window, fraction, confidence, runs, base seed, negatives (on the claim's scenarios or on variants declaring variantOf), control negatives and calibratedBy",
-        "Run the scenario once per seed, run r using the r-th SplitMix64 output of the base seed (mod 2^64), in metrics mode, and take one statistic per run; a truncated run does not satisfy the bound; an underpowered run is left out only when the engine input shows that open workloads alone start the class (computed from the workloads, behaviors, scenario steps and faults, never assumed) and the run had no duplicate starts, and counts as not satisfying otherwise; the test uses the thresholds of the N' runs kept",
-        "Decide model-holds, fails or inconclusive by exact rational binomial tails with N fixed in advance (the minimum N is the smallest with beta^N <= alpha, compared exactly); for approx, use the sign-test order-statistic interval of the median of the per-run statistic, which needs at least 6 runs at 95%",
-        "Report model-holds (never supported or verified) with the scope \"model only; parameters as stated\", runs, seeds, passes, N', fraction, confidence, the spread of the per-run statistic and the underpowered and truncated runs",
-        "Require each negative to fail and each control negative to hold before reporting model-holds; a base scenario that fails makes the claim violated; fixture results test the engine and method and are not evidence about any system",
-        "Check calibrations on hold-out load runs distinct from the fitting runs, with equal workload, capacities and window, a band widened over repeats, at least 6 kept runs and no truncated run, tolerance no wider than the margin computed from the beta-quantile of the per-run statistic, evidence not expired at the recorded asOf date and bound to the current component revisions; report unvalidated otherwise, and extrapolated outside the convex hull (exact rational linear programming) of the tested points with the same fault set",
-        "Vary every assumed and to-be-measured parameter over its declared range, one at a time and then pairwise among the flagged ones, and list first what flips the verdict",
-        "Refuse at validation a run count that could never hold, and a quantile or mean claim whose expected samples from declared open-workload rates are fewer than 30, per bucket for series claims"
-      ],
-      "unknowns": [
-        "Built (WG-4715, WG-4729): the metric-bound method is registered and evaluated on format-2 scenarios derived from a specification, reporting model-holds, violated or inconclusive with N, the passes, the fraction and the confidence, with negatives and control negatives. Built (EX-5): calibration against a recorded benchmark file (calibratedBy: digest-pinned file, selected repeats or samples, tolerance band, sign-test interval of the model median). Not built: load-run evidence with expiry and revision binding, fit and hold-out runs, the margin against the tolerance, sensitivity and the operating envelope (asOf is only recorded) (planned: WG-4741).",
-        "The status model-holds is implemented: it is a ClaimResult status of src/core/claims.js and the verdict of src/core/metric-stats.js, and metric-bound claims report it. Its final name and display follow WG-4703.",
-        "A measurement source feeding a model parameter (a demand sourced from a benchmark, ST-167) is not built: a calibration only compares the model with a measurement; the parameter stays assumed (EX-5 follow-up)."
-      ],
-      "implementation": {
-        "status": "manual",
-        "modules": [
-          "src/core/metric-stats.js",
-          "src/core/metric-claims.js"
-        ],
-        "notes": "Built: the statistics (src/core/metric-stats.js: exact binomial tails and verdicts, the minimum run count, passes to hold and to fail, runs to decide, the sign-test interval, underpowered statistics, the margin, run seeds and the claim status with negatives; tests/core/metric-stats.test.js) and the metric-bound runner over engine inputs (src/core/metric-claims.js: one metrics-mode run per run seed through runEngineText, on the thread that evaluates claims, which in the application is the main thread). The method is registered and simulationInput derives format 2 for it. Calibration against a recorded measurement file is built (calibratedBy: calibrate in src/core/metric-claims.js, medianInterval in src/core/metric-stats.js; the shell reads the files, cli/commands.js withMeasurements). Load-run evidence, sensitivity, asOf and revision binding are not built (WG-4741).",
         "language": "js"
       },
       "tags": [
@@ -645,35 +499,6 @@
       }
     },
     {
-      "id": "machine-coverage",
-      "name": "Machine coverage",
-      "parent": "semantic-core",
-      "category": "logical",
-      "runsIn": "both",
-      "purpose": "Measures which transitions and guard outcomes of each shipped implementation machine the specification's scenarios exercise, searches for event sequences that reach the rest, and reports a transition nothing reaches (docs/coverage.md, WG-4965).",
-      "responsibilities": [
-        "Select the implementation-level behaviors whose realisation is shipped (src/core/realisation.js) and list their items: each transition that is not faultOnly, and the true and false outcome of each guard",
-        "Read the items a trace exercises: a fired transition and its guard true; the guarded transitions of the same state and event declared before it, false; every considered guard of an event ignored with reason guard-false, false",
-        "Run the scenarios that list each machine and record which scenario covers each item",
-        "Search, for the items left open, a bounded breadth-first space of action sequences on the machine alone: deliveries of its input events (not those it emits itself) with representative payloads from the declared types (scenario values, guard literals and their neighbours, both bools, enum values, null for optional fields; one instance for an instanced machine), and waits past the time thresholds of time-reading expressions or to the next pending event; a coarse round first (control state, guard variables, pending event ids), then the full state with widening payload choice; bounded by actions and by engine runs per machine",
-        "Keep a greedy cover of the runs that covered something new as generated scenarios cover-<machine>-<n>, and turn them into CreateEntity operations of kind scenario tagged generated-coverage",
-        "Report a transition no scenario and no searched sequence reaches as machine.transition-unreachable (a warning, an error with system.generation), saying whether its source state is entered by no transition, the search exhausted its states, or it stopped at a bound"
-      ],
-      "unknowns": [
-        "The search is bounded and its payloads are representative, not exhaustive: a transition reported unreachable within the bound may be reached by a longer sequence or another payload; only the structural case (a source state nothing enters) is certain (WG-4965).",
-        "A guard outcome nothing reaches is listed as open in the report, not as a finding; deciding that the outcome is impossible (complementary guards) is left to the reader (WG-4965).",
-        "The verified explorer of formal/ (engine.explore) explores the interleavings and fault subsets of one scenario, not sequences of inputs, so the search runs the engine once per sequence instead (WG-4965)."
-      ],
-      "implementation": {
-        "status": "manual",
-        "language": "js",
-        "modules": [
-          "src/core/machine-coverage.js"
-        ],
-        "notes": "Run by the cover-machines command of cli/commands.js."
-      }
-    },
-    {
       "id": "spec-layers",
       "name": "Specification layers",
       "parent": "semantic-core",
@@ -744,91 +569,6 @@
           "src/core/derivation-cache.js"
         ],
         "notes": "Outside the verdict path: it stores and returns the values of the derivation without changing them; the derivation itself (Lean and the shell code around it) is untouched."
-      }
-    },
-    {
-      "id": "claim-strength",
-      "name": "Claim strength",
-      "parent": "semantic-core",
-      "category": "logical",
-      "runsIn": "both",
-      "purpose": "Says how strong the check behind each claim status is and whether what it reads is the platform's own entities: a static, deterministic analysis of the model that never changes a status (decision dec-claim-check-and-grounding).",
-      "responsibilities": [
-        "Classify the check of every claim: holds-by-construction (a never, state-invariant or precedes claim that every value nominal transitions can give its references satisfies, or whose occurrence only fault transitions or guards that can never hold produce; naming the variables and the fault transitions), restated-scenario (a counter compared with a literal equal to the extreme its one scenario reaches), single-trace, explored (from supplied exploration results), refined, and the method-based checks structural, data-model, lean-theorem, sampled, test, evidence and none",
-        "Classify the grounding of every claim and integrity rule: bound, partly-bound, self-contained or not-applicable, from what the behaviors it reads are anchored to (a refined existing behavior, a record, a contract event, an anchored behavior) and the payload fields of contract-less events they branch on, or the kinds an integrity rule quantifies over; under a baseline an entity the change adds anchors nothing",
-        "Count claims by check and grounding, and integrity rules by grounding"
-      ],
-      "unknowns": [
-        "Exhaustive exploration results (exegra prove) are not recorded in a project, so a trace claim is reported as explored only when the caller passes them; claims, evaluate, the claims report and admit never do yet (WG-5280).",
-        "The value analysis ignores guards when it collects the values and states nominal runs reach and does not follow arithmetic or keyed instances, so vacuity that depends on them is not found; restated-scenario examines only a plain comparison with a literal.",
-        "Grounding is structural: an anchored behavior may still branch on a field that means nothing, and the expression language cannot read roles, capabilities or grants, so the access model reaches a behavior only through a contract's auth.requires."
-      ],
-      "implementation": {
-        "status": "manual",
-        "modules": [
-          "src/core/claim-strength.js"
-        ],
-        "language": "js"
-      }
-    },
-    {
-      "id": "claim-verdict",
-      "name": "Claim verdict (Lean)",
-      "parent": "semantic-core",
-      "category": "logical",
-      "runsIn": "both",
-      "purpose": "Decides the status of every claim from the facts recorded about it, and the change impact and theorem weakening of a change, in the verified kernel.",
-      "responsibilities": [
-        "Status: a tuple of strength (refuted < {undecided, asserted} < checkedOnInstances < exploredToBound < proved, undecided and asserted incomparable), subject (model, implementation, reality), open assumptions and freshness (stale < unverifiable < fresh), with the decidable partial order Status.le (Exegra.Verdict.Status.le_antisymm)",
-        "Fact schema: kind, subject, target (a part of a claim or an assumption), stamps (recorded, current) and outcome; a fact that does not decode is refused with its index and reason (facts.decode, claims.status)",
-        "Decide Verdict.status : Claim -> List Fact -> Status and prove its rules: a conjunction takes the meet of its parts (status_conj), a contradicting fact never raises (contradict_lowers), staleness never raises (stale_never_raises), a refuted assumption leaves a claim undecided (refuted_assumption_undecided), only a fresh proved status with no open assumption is shown established (established_iff), the strength never exceeds what the kinds of the fresh facts used can establish (strength_le_kind), and a regression is a removal or a move that is not upward (regression_iff)",
-        "Apply the lean-theorem rule to a recorded theorem check: found, a theorem, accepted by the kernel again, standard axioms only, an about list whose every constant is a definition named in the statement and not implemented_by, extern or partial",
-        "Decide which claims a change re-marks over the dependency graph the shell builds (Exegra.Impact.impacted), and whether a change of a lean-theorem claim's theorem weakens it (Exegra.Impact.weakening)"
-      ],
-      "unknowns": [
-        "The partial order compares open assumptions as a sublist in declaration order: reordering a claim's assumptions is a move that is not upward, so it is a regression.",
-        "The meet of undecided and asserted is refuted, as the order of criterion 1 of WG-5684 forces: a conjunction of an untested part and a part only asserted by a document reads refuted (shown as violated when a fact failed, otherwise not-evaluated), and a part whose only positive fact is stale reads refuted with freshness stale, so that staleness never raises a status and strength only comes from fresh facts."
-      ],
-      "implementation": {
-        "status": "manual",
-        "language": "lean",
-        "modules": [
-          "formal/Exegra/Verdict.lean",
-          "formal/Exegra/Impact.lean",
-          "formal/Exegra/Api/Verdict.lean"
-        ],
-        "trusts": [
-          "trusted-lean-kernel",
-          "trusted-lean-compiler-runtime",
-          "trusted-emscripten-toolchain",
-          "trusted-libuv",
-          "trusted-js-glue",
-          "trusted-wasm-engine"
-        ],
-        "notes": "The Lean side of claim verdicts (WG-5684). The JavaScript that produces the facts and words the result is claim-evaluator; the transport is verdict-boundary."
-      },
-      "tags": [
-        "verdict-kernel"
-      ]
-    },
-    {
-      "id": "verdict-boundary",
-      "name": "Verdict boundary",
-      "parent": "semantic-core",
-      "category": "logical",
-      "runsIn": "both",
-      "purpose": "Carries claims and their facts to the Lean verdict and the verdict back, and writes facts in the Lean schema for every trusted producer.",
-      "responsibilities": [
-        "Send every claim of an evaluation with its facts to the Lean function claims.status in one call, and regressions to verdict.isRegression (src/core/verdict.js); compute no status itself",
-        "Construct facts in the schema of Exegra.Verdict.Fact for the claim evaluator, the test-runner adapters, the tree stamp, the Lean theorem checker and the import scan (src/core/facts.js)"
-      ],
-      "implementation": {
-        "status": "manual",
-        "language": "js",
-        "modules": [
-          "src/core/verdict.js",
-          "src/core/facts.js"
-        ]
       }
     },
     {
@@ -1032,10 +772,6 @@
       }
     }
   ],
-  // ---- Relationships -----------------------------------------------------------------
-  // Taken from the real imports and calls (module imports unless stated). The semantic
-  // core imports nothing from src/app, src/render, src/ui or src/persist; the only
-  // outward dependency of any core module is jsonc-parser.
   "relationships": [
     // -- Semantic core (acyclic by construction)
     { "id": "parser-calls-derivation-cache", "kind": "invokes", "from": "parser", "to": "derivation-cache", "description": "parseSpec asks the cache for the derived model of a text before deriving it." },
@@ -1058,52 +794,13 @@
       "to": "jsonc-parser-library",
       "description": "Computes and applies the minimal text edits that keep comments and formatting."
     },
-    { "id": "claim-evaluator-reads-claim-method-registry", "kind": "reads", "from": "claim-evaluator", "to": "claim-method-registry", "description": "Dispatches only on registered methods; an unregistered method stays not evaluated." },
-    { "id": "claim-evaluator-calls-queries", "kind": "invokes", "from": "claim-evaluator", "to": "queries", "description": "Builds the component graph and selects components for structural claims." },
-    { "id": "claim-evaluator-calls-expression-language", "kind": "invokes", "from": "claim-evaluator", "to": "expression-language", "description": "Evaluates claim expressions against trace configurations." },
-    {
-      "id": "claim-evaluator-calls-simulation-engine",
-      "kind": "invokes",
-      "from": "claim-evaluator",
-      "to": "simulation-engine",
-      "description": "Runs the listed scenarios for invariant and temporal claims.",
-      "contract": "run-scenario"
-    },
     { "id": "transactions-data-flow-session", "kind": "data-flow", "from": "transactions", "to": "session", "description": "Each commit delivers its TransactionResult and history entry to the listener the session subscribed." },
-    {
-      "id": "claim-evaluator-calls-refinement-checker",
-      "kind": "invokes",
-      "from": "claim-evaluator",
-      "to": "refinement-checker",
-      "description": "Refinement checks are claims."
-    },
-    {
-      "id": "claim-evaluator-calls-exhaustive-explorer",
-      "kind": "invokes",
-      "from": "claim-evaluator",
-      "to": "exhaustive-explorer",
-      "description": "Claims evaluated exhaustively within bounds (planned, WG-4650)."
-    },
-    {
-      "id": "claim-evaluator-calls-implementation-refinement",
-      "kind": "invokes",
-      "from": "claim-evaluator",
-      "to": "implementation-refinement",
-      "description": "Refinement of implementation traces is a claim (planned, WG-4679)."
-    },
     {
       "id": "validator-calls-fault-model",
       "kind": "invokes",
       "from": "validator",
       "to": "fault-model",
       "description": "Runs the fault model rules (missing sources, bounds, realises outside the model) as part of validation."
-    },
-    {
-      "id": "claim-evaluator-calls-proof-export",
-      "kind": "invokes",
-      "from": "claim-evaluator",
-      "to": "proof-export",
-      "description": "Claims proved in Lean are reported as verified by proof (planned, WG-4686)."
     },
     {
       "id": "validator-calls-contract-conformance",
@@ -1113,25 +810,11 @@
       "description": "Checks the payload of every contract event against the fields, types and errors of its contract."
     },
     {
-      "id": "claim-evaluator-calls-contract-conformance",
-      "kind": "invokes",
-      "from": "claim-evaluator",
-      "to": "contract-conformance",
-      "description": "checkTrace adds the automatic checks of the contract events of a trace."
-    },
-    {
       "id": "validator-calls-data-model",
       "kind": "invokes",
       "from": "validator",
       "to": "data-model",
       "description": "Runs the data rules and the record and copy consistency checks as part of validation."
-    },
-    {
-      "id": "claim-evaluator-calls-data-model",
-      "kind": "invokes",
-      "from": "claim-evaluator",
-      "to": "data-model",
-      "description": "Evaluates data-model claims from the findings of the data rules."
     },
     {
       "id": "data-model-calls-queries",
@@ -1146,28 +829,6 @@
       "from": "data-model",
       "to": "metamodel",
       "description": "The record and copy kinds and their enums are declared in the meta-model."
-    },
-    {
-      "id": "metric-claims-calls-simulation-engine",
-      "kind": "invokes",
-      "from": "metric-claims",
-      "to": "simulation-engine",
-      "description": "Runs the claim's scenarios once per seed in metrics mode (planned, WG-4715).",
-      "contract": "run-scenario"
-    },
-    {
-      "id": "metric-claims-reads-performance-metrics",
-      "kind": "reads",
-      "from": "metric-claims",
-      "to": "performance-metrics",
-      "description": "Takes one statistic per run from the measured outputs (planned)."
-    },
-    {
-      "id": "claim-evaluator-calls-metric-claims",
-      "kind": "invokes",
-      "from": "claim-evaluator",
-      "to": "metric-claims",
-      "description": "Metric-bound claims are evaluated by the metric claims component (planned, WG-4715)."
     },
     {
       "id": "self-model-replay-calls-simulation-contract",
@@ -1219,13 +880,6 @@
       "description": "Computes the semantic hash of every derived model."
     },
     {
-      "id": "claim-evaluator-calls-simulation-contract",
-      "kind": "invokes",
-      "from": "claim-evaluator",
-      "to": "simulation-contract",
-      "description": "Derives the engine input of a scenario from the model before a trace claim runs it."
-    },
-    {
       "id": "validator-calls-metric-claims",
       "kind": "invokes",
       "from": "validator",
@@ -1240,13 +894,6 @@
       "description": "Computes the semantic hash of each committed model and the text hash of a project."
     },
     {
-      "id": "claim-evaluator-calls-hash-binding",
-      "kind": "invokes",
-      "from": "claim-evaluator",
-      "to": "hash-binding",
-      "description": "Stamps every result with the semantic hash it was computed from."
-    },
-    {
       "id": "hash-binding-calls-lean-call-boundary",
       "kind": "invokes",
       "from": "hash-binding",
@@ -1259,41 +906,6 @@
       "from": "validator",
       "to": "generation-readiness",
       "description": "Runs the type, record and realisation consistency checks, and the readiness rules when system.generation is set."
-    },
-    {
-      "id": "machine-coverage-calls-simulation-engine",
-      "kind": "invokes",
-      "from": "machine-coverage",
-      "to": "simulation-engine",
-      "description": "Runs each scenario of a shipped machine, and each searched sequence, through runEngine."
-    },
-    {
-      "id": "machine-coverage-calls-simulation-contract",
-      "kind": "invokes",
-      "from": "machine-coverage",
-      "to": "simulation-contract",
-      "description": "Derives the engine input of a scenario, and of the machine alone with its routes, with simulationInput."
-    },
-    {
-      "id": "machine-coverage-calls-validator",
-      "kind": "invokes",
-      "from": "machine-coverage",
-      "to": "validator",
-      "description": "Reads whether a machine is shipped (effectiveRealisation)."
-    },
-    {
-      "id": "machine-coverage-calls-expression-language",
-      "kind": "invokes",
-      "from": "machine-coverage",
-      "to": "expression-language",
-      "description": "Parses guards and effect values for their literals, their references to time and the variables guards read."
-    },
-    {
-      "id": "machine-coverage-calls-generation-readiness",
-      "kind": "invokes",
-      "from": "machine-coverage",
-      "to": "generation-readiness",
-      "description": "Resolves the declared type of a payload field (typeStructure) to choose representative values."
     },
     {
       "id": "spec-layers-calls-parser",
@@ -1338,48 +950,6 @@
       "description": "A Project with product files analyses every candidate platform text with its product files layered on it."
     },
     {
-      "id": "claim-strength-calls-simulation-engine",
-      "kind": "invokes",
-      "from": "claim-strength",
-      "to": "simulation-engine",
-      "description": "Runs the one scenario of a counter bound to decide restated-scenario."
-    },
-    {
-      "id": "claim-strength-calls-expression-language",
-      "kind": "invokes",
-      "from": "claim-strength",
-      "to": "expression-language",
-      "description": "Parses claim expressions, guards and effect values for the value analysis and the grounding."
-    },
-    {
-      "id": "claim-strength-calls-integrity-rules",
-      "kind": "invokes",
-      "from": "claim-strength",
-      "to": "integrity-rules",
-      "description": "Parses integrity rules to find the kinds they quantify over."
-    },
-    {
-      "id": "claim-evaluator-calls-verdict-boundary",
-      "kind": "invokes",
-      "from": "claim-evaluator",
-      "to": "verdict-boundary",
-      "description": "Sends every claim with its facts for the Lean verdict and builds the facts with the fact constructors."
-    },
-    {
-      "id": "metric-claims-calls-verdict-boundary",
-      "kind": "invokes",
-      "from": "metric-claims",
-      "to": "verdict-boundary",
-      "description": "Turns the statistical results of a metric claim into facts and asks the Lean verdict (metricVerdict)."
-    },
-    {
-      "id": "verdict-boundary-calls-lean-call-boundary",
-      "kind": "invokes",
-      "from": "verdict-boundary",
-      "to": "lean-call-boundary",
-      "description": "Calls claims.status, verdict.isRegression and facts.decode."
-    },
-    {
       "id": "change-impact-calls-lean-call-boundary",
       "kind": "invokes",
       "from": "change-impact",
@@ -1392,13 +962,6 @@
       "from": "semantic-abstraction",
       "to": "queries",
       "description": "Reads elements, hierarchies, cuts and their abstraction maps, knowledge status, the interaction taxonomy and connector pairs."
-    },
-    {
-      "id": "claim-evaluator-invokes-semantic-abstraction",
-      "kind": "invokes",
-      "from": "claim-evaluator",
-      "to": "semantic-abstraction",
-      "description": "Evaluates graph claims stated at a cut on the derived model of that cut, and checks the abstraction invariants."
     },
     {
       "id": "validator-invokes-semantic-abstraction",
@@ -1443,25 +1006,11 @@
       "description": "Accepting a candidate applies its operations as one transaction of the project (Project.apply)."
     },
     {
-      "id": "claim-evaluator-calls-journey-evaluator",
-      "kind": "invokes",
-      "from": "claim-evaluator",
-      "to": "journey-evaluator",
-      "description": "A journey claim is lowered, run and checked by the journey evaluator."
-    },
-    {
       "id": "validator-calls-journey-evaluator",
       "kind": "invokes",
       "from": "validator",
       "to": "journey-evaluator",
       "description": "The journey parameters of a claim are checked by the journey evaluator's rules."
-    },
-    {
-      "id": "claim-evaluator-calls-data-cases-evaluator",
-      "kind": "invokes",
-      "from": "claim-evaluator",
-      "to": "data-cases-evaluator",
-      "description": "A data-cases claim is lowered and compared by the data cases evaluator."
     },
     {
       "id": "validator-calls-data-cases-evaluator",

@@ -27,7 +27,7 @@ const CORE_AREAS = {
   generation: ['generation-readiness'],
 };
 /** @type {Record<string, string>} */
-const STRUCTURE_OF_CORE = { validation: 'structure-core-model', derivation: 'structure-core-model', verdicts: 'structure-core-model', simulation: 'structure-core-engines', formal: 'structure-core-engines', generation: 'structure-core-engines' };
+const STRUCTURE_OF_CORE = { validation: 'structure-core-model', derivation: 'structure-core-model', verdicts: 'structure-core-verdicts', simulation: 'structure-core-engines', formal: 'structure-core-engines', generation: 'structure-core-engines' };
 // The other top-level subsystems, grouped for claims, evidence and behaviours.
 const OTHER_ASSURANCE = { application: 'claims-app-ui', visualization: 'claims-app-ui', 'composition-root': 'claims-app-ui', persistence: 'claims-persistence-agent-tooling', 'agent-interface': 'claims-persistence-agent-tooling', tooling: 'claims-persistence-agent-tooling' };
 const BEHAVIOUR_PARTS = { application: 'behaviors-app', visualization: 'behaviors-app', 'composition-root': 'behaviors-app', persistence: 'behaviors-persistence', 'browser-storage': 'behaviors-persistence', 'semantic-core': 'behaviors-core-tools', 'agent-interface': 'behaviors-core-tools', tooling: 'behaviors-core-tools' };
@@ -78,7 +78,7 @@ export function exegraPlacement() {
 
 const PART_ORDER = [
   'system', 'structure-top', 'structure-application', 'structure-visualization', 'structure-persistence', 'structure-agent-interface', 'structure-tooling',
-  'structure-core-model', 'structure-core-engines', 'contracts', 'events-faults', 'behaviors-app', 'behaviors-persistence', 'behaviors-core-tools', 'scenarios', 'assumptions',
+  'structure-core-model', 'structure-core-verdicts', 'structure-core-engines', 'contracts', 'events-faults', 'behaviors-app', 'behaviors-persistence', 'behaviors-core-tools', 'scenarios', 'assumptions',
   'claims-core-validation', 'claims-core-derivation', 'claims-core-verdicts', 'claims-core-simulation', 'claims-core-formal', 'claims-core-generation',
   'claims-app-ui', 'claims-persistence-agent-tooling', 'records-and-decisions', 'views-and-rest',
 ].map(P);
@@ -88,7 +88,8 @@ const DESCRIPTIONS = {
   system: 'The system, its vocabulary and the specification version.',
   'structure-top': 'Top-level components (the subsystems, the composition root, external systems and actors) and the relationships from them.',
   'structure-core-model': 'Components and relationships of the semantic core: validation, the model, transactions, layers and derivation.',
-  'structure-core-engines': 'Components and relationships of the semantic core: claim verdicts, simulation, the formal core and generation.',
+  'structure-core-verdicts': 'Components and relationships of the semantic core: claim verdicts, claim methods and conformance.',
+  'structure-core-engines': 'Components and relationships of the semantic core: simulation, the formal core and generation.',
   contracts: 'Contracts.',
   'events-faults': 'Events and faults.',
   scenarios: 'Scenarios.',

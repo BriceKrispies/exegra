@@ -6439,7 +6439,7 @@
   {
    "path": "tools/split-spec.js",
    "language": "js",
-   "digest": "sha256:8778da7ed08c3f72b0b099e9ae62ed5313babc086c9176f9ce8a5b7e20094a9b",
+   "digest": "sha256:adc0fe5cf718a740f7ae37d5ac50aeb65681412710fde9fcc68121244be50442",
    "imports": []
   },
   {
@@ -10980,7 +10980,7 @@
    "claim": "runtime-stores-modelled",
    "ref": "tests/core/runtime-data-complete.test.js",
    "file": "tests/core/runtime-data-complete.test.js",
-   "line": 132
+   "line": 133
   },
   {
    "claim": "faults-realisable-by-runtime",
