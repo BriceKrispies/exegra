@@ -342,7 +342,7 @@ const showBound = (bound, unit) => (typeof bound === 'number' && unit ? `${bound
  * What the change weakens, as reasons admit.guarantee-weakened. For a copy class the change creates or
  * changes: its freshness or erasure bound is longer than that of another class of the same record
  * (`change: "copy-freshness-looser"` / `"copy-erasure-looser"`, compared in nanoseconds; the tightest other class
- * is named). A retention whose keepFor, until, then, fields or archiveTo changed, or that was removed
+ * is named). A retention whose keepFor, minimum, until, then, fields, archiveTo or suspendedBy changed, or that was removed
  * (`"retention-changed"`). An integrity rule whose rule, statement or severity changed or that was removed
  * (`"integrity-rule-changed"`), and a claim whose statement or evaluate changed or that was removed
  * (`"claim-changed"`). Each carries `before` and `after`.
@@ -379,7 +379,7 @@ export function guaranteeChanges(model0, model1) {
 
   const retWas = entitiesOf(model0, ['retention']);
   const retNow = entitiesOf(model1, ['retention']);
-  const RET = ['keepFor', 'until', 'then', 'fields', 'archiveTo'];
+  const RET = ['keepFor', 'minimum', 'until', 'then', 'fields', 'archiveTo', 'suspendedBy'];
   /** @param {any} e */
   const retShown = (e) => (e ? stable(Object.fromEntries(RET.filter((k) => e.data[k] !== undefined).map((k) => [k, e.data[k]]))) : 'removed');
   for (const [id, old] of [...retWas].sort(([a], [b]) => byText(a, b))) {

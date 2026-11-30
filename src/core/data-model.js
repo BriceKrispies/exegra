@@ -6,8 +6,10 @@
 //
 //   consistency (errors)   a record's key and a copy's fields name declared fields,
 //                          a numeric bound has a unit
-//   data rules (warnings)  the six computed rules below, each finding naming the
-//                          entity and the field
+//   data rules (warnings)  the computed rules below, each finding naming the
+//                          entity and the field; the six core rules are a claim's
+//                          default, the declarative ones (DECLARED_RULES) read markers
+//                          a specification adds only where it means them
 //
 // The same findings drive validation (validate.js), the data-model claim method
 // (claims.js), the Data projection and the inspector. Pure and deterministic.
@@ -28,9 +30,17 @@ export const DATA_RULES = /** @type {const} */ ({
   'party-by-id': { label: 'Party fields by principal id', doc: 'Every field with role party refers to the principal and has a type that is not a name (D-137).' },
   'freshness-bound': { label: 'Freshness bound', doc: 'Every copy states a freshness bound.' },
   'holder-reaches-owner': { label: 'Holder related to owner', doc: "A copy's holder is the owner of each record it copies, contains it or is contained in it, or a directed relationship path leads from one to the other." },
+  'principal-not-anonymous-readable': { label: 'No principal data read anonymously', doc: 'No field that is personal data or a principal or data-subject reference is readable, by its read (or the record read), by a role with anonymous holders unless the read states a condition.' },
+  'key-covers-dependencies': { label: 'Copy key covers what it reads', doc: 'Every dependency a copy declares in reads is a part of its key, and a shared copy reads nothing marked not shareable.' },
+  'erased-form-admissible': { label: 'Erased form admissible', doc: 'Every personal, credential, principal-id or data-subject field used by the key of its record, a unique rule, a constraint, a required field or a guard declares an erasedForm that use admits.' },
+  'subject-reference-erasure': { label: 'Data-subject references erased', doc: 'Every record with a field referring to a data-subject record states an erasure point or a bounded retention, has a retention that erases it, or deletes or clears the field with the subject (onDelete cascade or set-null); every copy holding such a field states an erasure point.' },
 });
 /** @typedef {keyof typeof DATA_RULES} DataRule */
 export const RULE_IDS = /** @type {DataRule[]} */ (Object.keys(DATA_RULES));
+/** Rules that read markers a specification adds on purpose; a claim lists them, they are not its default. */
+export const DECLARED_RULES = /** @type {DataRule[]} */ (['principal-not-anonymous-readable', 'key-covers-dependencies', 'erased-form-admissible', 'subject-reference-erasure']);
+/** The rules a data-model claim checks when it lists none. */
+export const DEFAULT_RULES = RULE_IDS.filter((r) => !DECLARED_RULES.includes(r));
 
 /**
  * @typedef {Object} Finding
@@ -116,6 +126,46 @@ export function copyFields(model, copy) {
 /** A field names or identifies a principal: personal data, or a principal id. @param {any} f */
 export const isPrincipalData = (f) => typeof f.personal === 'string' || f.refersTo === PRINCIPAL;
 
+/** The ids of the records declared data subjects. @param {Model} model @returns {Set<string>} */
+export const subjectRecords = (model) => new Set((model.byKind.record ?? []).filter((r) => r.data.dataSubject === true).map((r) => r.id));
+
+/** A field that refers to a data-subject record. @param {Set<string>} subjects @param {any} f */
+export const isSubjectRef = (subjects, f) => typeof f.refersTo === 'string' && subjects.has(f.refersTo);
+
+/** Principal data, or a reference to a data subject, which counts as personal data. @param {Set<string>} subjects @param {any} f */
+export const isPersonalData = (subjects, f) => isPrincipalData(f) || isSubjectRef(subjects, f);
+
+/** The read of a field: its own, else its record's. @param {Entity} record @param {any} f @returns {any} */
+const effectiveRead = (record, f) => (isObj(f.read) ? f.read : isObj(record.data.read) ? record.data.read : undefined);
+
+/** A read with a condition that is not blank. @param {any} read */
+const readConditioned = (read) => typeof read.condition === 'string' && read.condition.trim() !== '';
+
+/** The usage names of a field the erased-form rule checks, with the erased forms each admits. */
+const ERASED_USES = /** @type {const} */ ({
+  key: { admits: ['seal'], why: 'a key must stay present and distinct' },
+  unique: { admits: ['seal', 'null'], why: 'erased values must stay distinct from each other and from live ones' },
+  required: { admits: ['seal', 'tombstone'], why: 'a required field cannot become empty' },
+  constraint: { admits: ['seal', 'null'], why: 'a tombstone value need not meet the constraint' },
+  guard: { admits: ['null', 'tombstone'], why: 'a guard cannot read a value sealed under a shredded key' },
+});
+
+/**
+ * Where a record uses a field in a way its erased form must survive.
+ * @param {Entity} record @param {any} f @returns {(keyof typeof ERASED_USES)[]}
+ */
+function erasedUses(record, f) {
+  /** @type {(keyof typeof ERASED_USES)[]} */
+  const uses = [];
+  const d = record.data;
+  if (Array.isArray(d.key) && d.key.includes(f.name)) uses.push('key');
+  if (Array.isArray(d.unique) && d.unique.some((/** @type {any} */ u) => Array.isArray(u) && u.includes(f.name))) uses.push('unique');
+  if (f.optional !== true) uses.push('required');
+  if (isObj(f.constraints) && Object.keys(f.constraints).length) uses.push('constraint');
+  if (Array.isArray(d.guards) && d.guards.some((/** @type {any} */ g) => isObj(g) && Array.isArray(g.fields) && g.fields.includes(f.name))) uses.push('guard');
+  return uses;
+}
+
 /**
  * A field whose record must state how it is erased: personal data (a personal
  * class), or a credential. A credential is treated like personal data for this
@@ -135,7 +185,7 @@ export const erasureStated = (erasure) => isObj(erasure) && (
  * delete, or anonymise naming every one of them. Its keepFor or until is the erasure point.
  * @param {Model} model @param {Entity} record @param {string[]} names
  */
-const retentionErases = (model, record, names) => (model.byKind.retention ?? []).some((t) => t.data.record === record.id && (
+const retentionErases = (model, record, names) => (model.byKind.retention ?? []).some((t) => t.data.record === record.id && t.data.keepFor !== 'permanent' && (
   t.data.then === 'delete' || (t.data.then === 'anonymise' && Array.isArray(t.data.fields) && names.every((n) => t.data.fields.includes(n)))));
 
 /** A type that is a name rather than an id: its text contains the word name or handle. @param {any} type */
@@ -171,6 +221,12 @@ export function checkDataConsistency(model) {
       if (field.classification === 'personal' && typeof field.personal !== 'string') err('field.classification-personal', r, `Field "${field.name}" of record "${r.id}" is classified personal but names no personal-data class; give its class in "personal".`, ['fields', index, 'classification']);
       if (typeof field.personal === 'string' && field.classification !== undefined && field.classification !== 'personal') err('field.classification-conflict', r, `Field "${field.name}" of record "${r.id}" has personal class "${field.personal}" and classification "${field.classification}"; a personal field is classified personal or not at all.`, ['fields', index, 'classification']);
     }
+    (Array.isArray(r.data.guards) ? r.data.guards : []).forEach((/** @type {any} */ g, /** @type {number} */ gi) => {
+      if (!isObj(g) || !Array.isArray(g.fields)) return;
+      g.fields.forEach((/** @type {any} */ n, /** @type {number} */ i) => {
+        if (typeof n === 'string' && !seen.has(n)) err('record.guard-field', r, `Guard ${typeof g.name === 'string' ? `"${g.name}" ` : ''}of record "${r.id}" reads "${n}", which is not one of its fields.`, ['guards', gi, 'fields', i]);
+      });
+    });
     const erasure = r.data.erasure;
     if (isObj(erasure) && typeof erasure.bound === 'number' && erasure.unit === undefined) err('record.bound-unit', r, `The erasure bound of record "${r.id}" is a number and needs a "unit".`, ['erasure', 'bound']);
   }
@@ -191,7 +247,7 @@ export function checkDataConsistency(model) {
 }
 
 /**
- * Compute the six data rules.
+ * Compute the data rules.
  * @param {Model} model
  * @returns {{findings: Finding[], checked: Record<DataRule, number>}}
  *   `checked` counts, per rule, what the rule looked at: copies with principal data,
@@ -201,15 +257,18 @@ export function dataFindings(model) {
   /** @type {Finding[]} */
   const findings = [];
   /** @type {Record<DataRule, number>} */
-  const checked = { 'erasure-point': 0, 'record-erasure-point': 0, 'no-principal-in-shared': 0, 'party-by-id': 0, 'freshness-bound': 0, 'holder-reaches-owner': 0 };
+  const checked = /** @type {Record<DataRule, number>} */ (Object.fromEntries(RULE_IDS.map((r) => [r, 0])));
   const copies = model.byKind.copy ?? [];
   if (!copies.length && !(model.byKind.record ?? []).length) return { findings, checked };
   const graph = componentGraph(model);
+  const subjects = subjectRecords(model);
 
   for (const c of copies) {
     const { held } = copyFields(model, c);
     const records = sourcesOf(model, c).map((r) => r.id);
     const principalData = held.filter((h) => isPrincipalData(h.field));
+    const personalData = held.filter((h) => isPersonalData(subjects, h.field));
+    const subjectRefs = held.filter((h) => isSubjectRef(subjects, h.field));
     /** @param {HeldField[]} hs */
     const fieldSub = (hs) => (hs[0] && hs[0].at !== null ? ['fields', hs[0].at] : ['of']);
 
@@ -228,10 +287,10 @@ export function dataFindings(model) {
     // 2. No principal data in a shared copy (D-136).
     if (c.data.scope === 'shared') {
       checked['no-principal-in-shared']++;
-      if (principalData.length) {
+      if (personalData.length) {
         findings.push({
-          rule: 'no-principal-in-shared', entityId: c.id, fields: principalData.map(qualified), records, sub: fieldSub(principalData),
-          message: `Shared copy "${c.id}" holds ${describe(principalData)}; a copy served to more than one viewer must not name a principal.`,
+          rule: 'no-principal-in-shared', entityId: c.id, fields: personalData.map(qualified), records, sub: fieldSub(personalData),
+          message: `Shared copy "${c.id}" holds ${describe(personalData)}; a copy served to more than one viewer must not name a principal or a data subject.`,
         });
       }
       if (c.data.dependsOnAuthority === true) {
@@ -240,6 +299,34 @@ export function dataFindings(model) {
           message: `Shared copy "${c.id}" depends on authority; a copy served to more than one viewer cannot depend on who is asking.`,
         });
       }
+    }
+
+    // Data-subject references reach the copy: it states an erasure point.
+    if (subjectRefs.length) {
+      checked['subject-reference-erasure']++;
+      const point = isObj(c.data.erasure) ? c.data.erasure.point : undefined;
+      if (!(typeof point === 'string' && point.trim())) {
+        findings.push({
+          rule: 'subject-reference-erasure', entityId: c.id, fields: subjectRefs.map(qualified), records, sub: ['erasure'],
+          message: `Copy "${c.id}" holds ${describe(subjectRefs)} but states no erasure point, so erasing the data subject cannot be shown to reach it.`,
+        });
+      }
+    }
+
+    // The key covers every dependency the copy declares; a shared copy reads nothing that is not shareable.
+    if (Array.isArray(c.data.reads)) {
+      checked['key-covers-dependencies']++;
+      const parts = (Array.isArray(c.data.key) ? c.data.key : []).filter(isObj).map((/** @type {any} */ k) => `${k.kind}:${k.ref ?? ''}`);
+      c.data.reads.forEach((/** @type {any} */ d, /** @type {number} */ i) => {
+        if (!isObj(d) || typeof d.kind !== 'string') return;
+        const name = `${d.kind}${typeof d.ref === 'string' ? ` "${d.ref}"` : ''}`;
+        if (!parts.includes(`${d.kind}:${d.ref ?? ''}`)) {
+          findings.push({ rule: 'key-covers-dependencies', entityId: c.id, fields: [], records, sub: ['reads', i], message: `Copy "${c.id}" reads ${name}, which is not a part of its key, so two answers that differ in it share one entry.` });
+        }
+        if (c.data.scope === 'shared' && d.shareable === false) {
+          findings.push({ rule: 'key-covers-dependencies', entityId: c.id, fields: [], records, sub: ['reads', i, 'shareable'], message: `Shared copy "${c.id}" reads ${name}, which is not shareable.` });
+        }
+      });
     }
 
     // 4. Freshness bound.
@@ -277,6 +364,58 @@ export function dataFindings(model) {
     });
   }
 
+  for (const r of model.byKind.record ?? []) {
+    const fields = recordFields(r);
+    // Principal data read anonymously.
+    for (const { field, index } of fields) {
+      if (!isPersonalData(subjects, field)) continue;
+      const read = effectiveRead(r, field);
+      if (!read) continue;
+      checked['principal-not-anonymous-readable']++;
+      if (readConditioned(read)) continue;
+      const anonymous = (Array.isArray(read.roles) ? read.roles : []).filter((/** @type {any} */ id) => {
+        const role = typeof id === 'string' ? model.entities.get(id) : undefined;
+        return role?.kind === 'role' && Array.isArray(role.data.holders) && role.data.holders.includes('anonymous');
+      });
+      if (!anonymous.length) continue;
+      const holds = isPrincipalData(field) ? (typeof field.personal === 'string' ? `personal data (${field.personal})` : 'a principal id') : `a reference to data subject "${field.refersTo}"`;
+      findings.push({
+        rule: 'principal-not-anonymous-readable', entityId: r.id, fields: [`${r.id}.${field.name}`], records: [r.id], sub: isObj(field.read) ? ['fields', index, 'read'] : ['read'],
+        message: `Field "${field.name}" of record "${r.id}" holds ${holds} and is readable by ${anonymous.map((/** @type {string} */ a) => `"${a}"`).join(', ')}, which anonymous callers hold, with no condition.`,
+      });
+    }
+    // Erased forms the record's uses admit, once the record states an erased form or guards.
+    const erasedForms = Array.isArray(r.data.guards) || fields.some(({ field }) => field.erasedForm !== undefined);
+    for (const { field, index } of fields) {
+      if (!erasedForms || !(isErasableRecordField(field) || isPersonalData(subjects, field))) continue;
+      const uses = erasedUses(r, field);
+      if (!uses.length) continue;
+      checked['erased-form-admissible']++;
+      const form = field.erasedForm;
+      const refused = uses.filter((u) => !(/** @type {readonly string[]} */ (ERASED_USES[u].admits)).includes(form));
+      if (!refused.length) continue;
+      findings.push({
+        rule: 'erased-form-admissible', entityId: r.id, fields: [`${r.id}.${field.name}`], records: [r.id], sub: ['fields', index, ...(form === undefined ? [] : ['erasedForm'])],
+        message: form === undefined
+          ? `Personal field "${field.name}" of record "${r.id}" is used as ${uses.join(', ')} but declares no erasedForm, so its erasure may be refused.`
+          : `Personal field "${field.name}" of record "${r.id}" is erased as ${form}, which its use as ${refused.map((u) => `${u} (${ERASED_USES[u].why})`).join(' and ')} does not admit.`,
+      });
+    }
+    // References to a data subject are erased with it.
+    const refs = fields.filter(({ field }) => isSubjectRef(subjects, field));
+    if (refs.length) {
+      checked['subject-reference-erasure']++;
+      const open = refs.filter(({ field }) => field.onDelete !== 'cascade' && field.onDelete !== 'set-null');
+      if (open.length && !erasureStated(r.data.erasure) && !retentionErases(model, r, open.map(({ field }) => field.name))) {
+        const targets = [...new Set(open.map(({ field }) => String(field.refersTo)))];
+        findings.push({
+          rule: 'subject-reference-erasure', entityId: r.id, fields: open.map(({ field }) => `${r.id}.${field.name}`), records: [r.id, ...targets], sub: ['fields', open[0].index],
+          message: `Record "${r.id}" refers to data subject ${targets.map((t) => `"${t}"`).join(', ')} through ${open.map(({ field }) => `"${field.name}"`).join(', ')}, but neither deletes nor clears ${open.length === 1 ? 'it' : 'them'} with the subject (onDelete cascade or set-null) nor states an erasure point, a bounded retention or a retention that erases ${open.length === 1 ? 'it' : 'them'}.`,
+        });
+      }
+    }
+  }
+
   // 3. Party fields by principal id (D-137).
   for (const r of model.byKind.record ?? []) {
     for (const { field, index } of recordFields(r)) {
@@ -304,7 +443,7 @@ function describeRecord(fs) {
 
 /** @param {HeldField[]} hs */
 function describe(hs) {
-  const parts = hs.map((h) => `${qualified(h)} (${typeof h.field.personal === 'string' ? `personal: ${h.field.personal}` : 'principal id'})`);
+  const parts = hs.map((h) => `${qualified(h)} (${typeof h.field.personal === 'string' ? `personal: ${h.field.personal}` : h.field.refersTo === PRINCIPAL ? 'principal id' : `data subject: ${h.field.refersTo}`})`);
   return `${parts.length === 1 ? 'field' : 'fields'} ${parts.join(', ')}`;
 }
 
@@ -343,13 +482,13 @@ export function dataRuleDiagnostics(model) {
 }
 
 /**
- * Evaluate a data-model claim: `rules` (default: all six), optionally narrowed
+ * Evaluate a data-model claim: `rules` (default: the six core rules), optionally narrowed
  * to the copies and fields of `records`.
  * @param {Model} model @param {any} ev
  * @returns {{outcome: 'pass'|'fail'|'undecided', scope: string, explanation: string, selected: string[], counterexample?: {summary: string, entities: string[]}}}
  */
 export function evaluateDataClaim(model, ev) {
-  const rules = Array.isArray(ev.rules) ? ev.rules : RULE_IDS;
+  const rules = Array.isArray(ev.rules) ? ev.rules : DEFAULT_RULES;
   const unknown = rules.filter((/** @type {any} */ r) => !RULE_IDS.includes(r));
   if (unknown.length) return { outcome: 'undecided', scope: 'Nothing was checked.', explanation: `Unknown data rule${unknown.length === 1 ? '' : 's'} ${unknown.map((/** @type {any} */ r) => `"${r}"`).join(', ')}; the rules are ${RULE_IDS.join(', ')}.`, selected: [] };
   if (!rules.length) return { outcome: 'undecided', scope: 'Nothing was checked.', explanation: 'The claim lists no data rule.', selected: [] };

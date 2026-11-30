@@ -124,9 +124,9 @@ export const CLAIM_METHODS = {
   },
   'data-model': {
     kinds: ['structural'],
-    doc: 'The data rules hold on the records and copies of the model (src/core/data-model.js): erasure-point, record-erasure-point, no-principal-in-shared, party-by-id, freshness-bound, holder-reaches-owner. Inconclusive when a listed rule has nothing to check.',
+    doc: 'The data rules hold on the records and copies of the model (src/core/data-model.js): erasure-point, record-erasure-point, no-principal-in-shared, party-by-id, freshness-bound, holder-reaches-owner, and, when listed, principal-not-anonymous-readable, key-covers-dependencies, erased-form-admissible, subject-reference-erasure. Inconclusive when a listed rule has nothing to check.',
     params: {
-      rules: { type: 'strings', doc: 'Rules to check. Default: all six.' },
+      rules: { type: 'strings', doc: 'Rules to check. Default: the six core rules; the four declarative rules run only when listed.' },
       records: { type: 'ids:record', doc: 'Only these records and the copies of them.' },
     },
   },
@@ -315,7 +315,12 @@ export const CLAIM_METHODS = {
       theorem: { type: 'string', required: true, doc: 'The Lean theorem stating that the implementation refines its specification, e.g. one built on Exegra.Core.LTS.Simulates.' },
       about: { type: 'strings', doc: 'Implementation constants (compiled definitions) the statement must mention.' },
     } }
-    : { kinds: ['structural', 'invariant', 'temporal', 'requirement'], doc, params: {} }])),
+    : stage === 'interface'
+      ? { kinds: ['structural', 'invariant', 'temporal', 'requirement'], doc, params: {
+        contract: { type: 'ids:contract', doc: 'The contract the observed payloads are checked against: a passing test result that recorded what it observed ("observed", one payload or a list) fails when one does not fit, nested named types checked closed, each misfit named by its path.' },
+        role: { type: 'string', doc: 'response (default) or request: which side of the contract the observed payloads are.' },
+      } }
+      : { kinds: ['structural', 'invariant', 'temporal', 'requirement'], doc, params: {} }])),
   'external-evidence': {
     kinds: ['measured', 'structural', 'invariant', 'temporal'],
     doc: 'The model cannot establish this claim. Its status comes only from evidence entities and recorded results of executing them.',

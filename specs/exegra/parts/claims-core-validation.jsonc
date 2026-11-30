@@ -840,6 +840,95 @@
       "evaluate": {
         "method": "external-evidence"
       }
+    },
+    {
+      "id": "field-read-visibility-checked",
+      "kind": "invariant",
+      "statement": "A record or a field may declare who reads it (read: roles and an optional condition); rule principal-not-anonymous-readable reports every field that is personal data or a principal or data-subject reference and that a role with anonymous holders may read, by the field's read or its record's, without a condition, naming the record, the field and the read; a field without a declared read is not checked, and an unknown role in a read is a validation error.",
+      "rationale": "Field-level visibility in the data model (EX-7). Checked by tests/core/data-model.test.js over constructed records and roles.",
+      "subjects": [
+        "data-model",
+        "validator",
+        "claim-evaluator"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "copy-key-covers-dependencies",
+      "kind": "invariant",
+      "statement": "A copy may declare its key parts and what its content reads (kinds tenant, view, audience, revision, setting, principal, locale, record, other, each with an optional ref); rule key-covers-dependencies reports every read that is not a part of the key and every read marked not shareable in a shared copy, with the path of the read; a copy that declares no reads is not checked.",
+      "rationale": "Structured copy keys (EX-7). Checked by tests/core/data-model.test.js.",
+      "subjects": [
+        "data-model",
+        "validator",
+        "claim-evaluator"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "erased-form-admissible-checked",
+      "kind": "invariant",
+      "statement": "In a record that states an erasedForm on a field or declares guards, rule erased-form-admissible reports every field that is personal, a credential, a principal id or a data-subject reference, that the record uses as key, in a unique set, with constraints, as a required field or in a guard, and whose erasedForm is missing or not admitted by one of those uses (key: seal; unique: seal or null; required: seal or tombstone; constraint: seal or null; guard: null or tombstone); a record that states neither is not checked, and a guard reading a field the record does not declare is a validation error.",
+      "rationale": "Erasure that a record's own rules cannot refuse (EX-7). Checked by tests/core/data-model.test.js.",
+      "subjects": [
+        "data-model",
+        "validator",
+        "claim-evaluator"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "data-subject-references-erased",
+      "kind": "invariant",
+      "statement": "A field that refers to a record declared dataSubject counts as personal data: rule subject-reference-erasure reports every record with such a field that neither deletes nor clears it with the subject (onDelete cascade or set-null) nor states an erasure point, a bounded retention or an erasing retention, and every copy holding such a field without an erasure point; rule no-principal-in-shared reports a shared copy holding one; a specification with no dataSubject record is unchanged.",
+      "rationale": "Data subjects reached through a reference (EX-7). Checked by tests/core/data-model.test.js.",
+      "subjects": [
+        "data-model",
+        "validator",
+        "claim-evaluator"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "contract-guard-on-write",
+      "kind": "invariant",
+      "statement": "A contract may declare write guards (guards, of which tenant-generation is the one value); a guard on a contract marked readOnly, bound to GET or HEAD, or derived as a read or pure is the validation error contract.guard-on-write at its guards, a guard on a contract that writes validates, and an unknown guard is a property.enum error.",
+      "rationale": "A contract-level guard declaration with a refusing rule (EX-8). Checked by tests/core/contract-trace.test.js, whose negative cases are the guarded contract made read-only and bound to GET.",
+      "subjects": [
+        "validator",
+        "contract-conformance"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "evaluate": {
+        "method": "external-evidence"
+      }
     }
   ]
 }

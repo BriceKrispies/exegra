@@ -4,6 +4,7 @@
 //
 // Anything the parser does not recognise (`Operation[]`, `{ok, hash}`, `number / string`) is an opaque
 // atom: it only equals itself and any value fits it, so a type Exegra cannot read is never rejected.
+// valueProblems takes a resolver that checks an opaque atom naming declared types (contract-trace.js).
 // Pure: no DOM, no I/O.
 
 /**
@@ -87,6 +88,45 @@ function atomFits(v, a) {
 
 /** Whether a value fits a type. @param {unknown} value @param {Atom[]} atoms @returns {boolean} */
 export function valueFits(value, atoms) { return atoms.some((a) => atomFits(value, a)); }
+
+/**
+ * Checks a value against an opaque type text that names declared types: its problems, or null when the text is
+ * not one it can resolve (then the atom stays opaque and any value fits it).
+ * @callback Resolve
+ * @param {string} text @param {unknown} value @param {(string|number)[]} path
+ * @returns {{path: (string|number)[], message: string}[]|null}
+ */
+
+/**
+ * The problems of a value against a type, with paths below `path`. Like valueFits, but an opaque atom that
+ * `resolve` can read is checked against the declared type, struct fit closed, so a member a nested struct does not
+ * declare is a problem naming its path. Without `resolve`, or for a text it cannot read, opaque stays opaque.
+ * @param {unknown} value @param {Atom[]} atoms @param {Resolve} [resolve] @param {(string|number)[]} [path]
+ * @returns {{path: (string|number)[], message: string}[]}
+ */
+export function valueProblems(value, atoms, resolve, path = []) {
+  /** @type {{path: (string|number)[], message: string}[]|null} */
+  let best = null;
+  for (const a of atoms) {
+    const found = atomProblems(value, a, resolve, path);
+    if (!found.length) return [];
+    if (!best || (found[0].path.length > best[0].path.length)) best = found;
+  }
+  return best ?? [];
+}
+
+/** @param {unknown} v @param {Atom} a @param {Resolve|undefined} resolve @param {(string|number)[]} path @returns {{path: (string|number)[], message: string}[]} */
+function atomProblems(v, a, resolve, path) {
+  if (a.k === 'opaque') return (resolve && resolve(a.text, v, path)) ?? [];
+  if (a.k === 'array' && Array.isArray(v)) {
+    for (let i = 0; i < v.length; i++) {
+      const p = atomProblems(v[i], a.of, resolve, [...path, i]);
+      if (p.length) return p;
+    }
+    return [];
+  }
+  return atomFits(v, a) ? [] : [{ path, message: `is ${valueText(v)}, which does not fit ${atomText(a)}` }];
+}
 
 /** @param {Atom} from @param {Atom} to @returns {boolean} */
 function atomAssignable(from, to) {
