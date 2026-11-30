@@ -21651,6 +21651,41 @@
    }
   },
   {
+   "key": "module:src/core/layers.js->module:src/core/integrity.js:imports",
+   "from": "module:src/core/layers.js",
+   "to": "module:src/core/integrity.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/layers.js=>src/core/integrity.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/layers.js=>src/core/integrity.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/layers.js",
+     "to": "module:src/core/integrity.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
    "key": "module:src/core/layers.js->module:src/core/layer-expr.js:imports",
    "from": "module:src/core/layers.js",
    "to": "module:src/core/layer-expr.js",
@@ -39625,6 +39660,7 @@
     "extracted:imports:cli/commands.js=>src/core/integrity.js",
     "extracted:imports:src/core/claim-strength.js=>src/core/integrity.js",
     "extracted:imports:src/core/integrity-export.js=>src/core/integrity.js",
+    "extracted:imports:src/core/layers.js=>src/core/integrity.js",
     "extracted:imports:src/core/project.js=>src/core/integrity.js",
     "extracted:imports:src/core/validate.js=>src/core/integrity.js",
     "extracted:imports:tools/prove-integrity.js=>src/core/integrity.js"
@@ -39691,6 +39727,7 @@
    "out": [
     "extracted:imports:src/core/layers.js=>src/core/analyze.js",
     "extracted:imports:src/core/layers.js=>src/core/codegen-model.js",
+    "extracted:imports:src/core/layers.js=>src/core/integrity.js",
     "extracted:imports:src/core/layers.js=>src/core/layer-expr.js",
     "extracted:imports:src/core/layers.js=>src/core/layer-values.js",
     "extracted:imports:src/core/layers.js=>src/core/metamodel.json",
@@ -48007,6 +48044,7 @@
       "extracted:imports:cli/commands.js=>src/core/integrity.js",
       "extracted:imports:src/core/claim-strength.js=>src/core/integrity.js",
       "extracted:imports:src/core/integrity-export.js=>src/core/integrity.js",
+      "extracted:imports:src/core/layers.js=>src/core/integrity.js",
       "extracted:imports:src/core/project.js=>src/core/integrity.js",
       "extracted:imports:src/core/validate.js=>src/core/integrity.js",
       "extracted:imports:tools/prove-integrity.js=>src/core/integrity.js"
@@ -48202,6 +48240,7 @@
      "witnesses": [
       "extracted:imports:src/core/layers.js=>src/core/analyze.js",
       "extracted:imports:src/core/layers.js=>src/core/codegen-model.js",
+      "extracted:imports:src/core/layers.js=>src/core/integrity.js",
       "extracted:imports:src/core/layers.js=>src/core/layer-expr.js",
       "extracted:imports:src/core/layers.js=>src/core/layer-values.js",
       "extracted:imports:src/core/layers.js=>src/core/metamodel.json",

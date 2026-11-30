@@ -4980,6 +4980,7 @@
    "extracted:imports:src/core/layer-values.js=>src/core/codegen-model.js",
    "extracted:imports:src/core/layers.js=>src/core/analyze.js",
    "extracted:imports:src/core/layers.js=>src/core/codegen-model.js",
+   "extracted:imports:src/core/layers.js=>src/core/integrity.js",
    "extracted:imports:src/core/layers.js=>src/core/layer-expr.js",
    "extracted:imports:src/core/layers.js=>src/core/layer-values.js",
    "extracted:imports:src/core/layers.js=>src/core/metamodel.json",

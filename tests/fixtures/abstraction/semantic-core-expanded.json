@@ -11617,6 +11617,41 @@
    }
   },
   {
+   "key": "spec-layers->integrity-rules:imports",
+   "from": "spec-layers",
+   "to": "integrity-rules",
+   "kind": "imports",
+   "class": "static",
+   "lifted": true,
+   "witnesses": [
+    "extracted:imports:src/core/layers.js=>src/core/integrity.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/layers.js=>src/core/integrity.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "spec-layers",
+     "to": "integrity-rules",
+     "kind": "imports"
+    }
+   }
+  },
+  {
    "key": "spec-layers->jsonc-parser-library:depends-on",
    "from": "spec-layers",
    "to": "jsonc-parser-library",
@@ -16986,6 +17021,7 @@
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Integrity.lean",
     "extracted:imports:formal/Main.lean=>formal/Exegra/Integrity.lean",
     "extracted:imports:src/core/claim-strength.js=>src/core/integrity.js",
+    "extracted:imports:src/core/layers.js=>src/core/integrity.js",
     "extracted:imports:src/core/project.js=>src/core/integrity.js",
     "extracted:imports:src/core/validate.js=>src/core/integrity.js",
     "transactions-calls-integrity-rules",
@@ -17606,6 +17642,7 @@
     "extracted:imports:src/core/layer-values.js=>src/core/codegen-model.js",
     "extracted:imports:src/core/layers.js=>src/core/analyze.js",
     "extracted:imports:src/core/layers.js=>src/core/codegen-model.js",
+    "extracted:imports:src/core/layers.js=>src/core/integrity.js",
     "extracted:imports:src/core/layers.js=>src/core/metamodel.json",
     "extracted:imports:src/core/layers.js=>src/core/parse.js",
     "spec-layers-calls-generation-readiness",
@@ -20102,6 +20139,7 @@
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/Integrity.lean",
       "extracted:imports:formal/Main.lean=>formal/Exegra/Integrity.lean",
       "extracted:imports:src/core/claim-strength.js=>src/core/integrity.js",
+      "extracted:imports:src/core/layers.js=>src/core/integrity.js",
       "extracted:imports:src/core/project.js=>src/core/integrity.js",
       "extracted:imports:src/core/validate.js=>src/core/integrity.js"
      ],
@@ -22031,6 +22069,7 @@
       "extracted:imports:src/core/layer-values.js=>src/core/codegen-model.js",
       "extracted:imports:src/core/layers.js=>src/core/analyze.js",
       "extracted:imports:src/core/layers.js=>src/core/codegen-model.js",
+      "extracted:imports:src/core/layers.js=>src/core/integrity.js",
       "extracted:imports:src/core/layers.js=>src/core/metamodel.json",
       "extracted:imports:src/core/layers.js=>src/core/parse.js"
      ],
