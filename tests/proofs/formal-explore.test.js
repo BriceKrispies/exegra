@@ -195,6 +195,32 @@ test('a timer whose delay is computed from a variable is explored to verdicts th
   assert.equal(last.time, 300, 'the second retry fires at 100 + 200 ms');
 });
 
+// crash-instance and pause-instance are explored in the calculus (EX-3): a crash raises the client's
+// incarnation, removes its timer and restarts it fresh, so the acknowledgement made for the crashed
+// incarnation never reaches the new one; the resent write is a double apply; a pause defers the write.
+// @evidence prove-explores-crash-and-pause
+test('a crash and a pause are explored: stale acknowledgements dropped, a resent write applied twice, a write deferred', (t) => {
+  if (!lakeAvailable()) { t.skip(NO_LAKE); return; }
+  const text = fs.readFileSync(path.join(HERE, '..', 'fixtures', 'behaviour-order', 'crash.jsonc'), 'utf8');
+  const project = new Project({ name: 'behaviour-crash', specText: text, layoutText: null });
+  assert.ok(project.model, 'the fixture parses');
+  const crash = proveScenario(project.model, 'crash-write', { withSteps: true });
+  assert.deepEqual(crash.faults, ['client-crash']);
+  assert.equal(claimOf(crash, 'acks-only-for-own-writes')?.result, 'holds');
+  assert.equal(claimOf(crash, 'no-retry-after-crash')?.result, 'holds');
+  const twice = claimOf(crash, 'write-applied-once');
+  assert.equal(twice?.result, 'counterexample');
+  const kinds = twice.counterexample.steps.map((/** @type {any} */ s) => s.faults?.map((/** @type {any} */ f) => f.effect)).flat();
+  assert.ok(kinds.includes('crashed') && kinds.includes('restarted'), 'the run crashes and restarts the client');
+  assert.equal(twice.counterexample.steps.at(-1).config.machines.server.vars.applied, 2);
+  const pause = proveScenario(project.model, 'pause-write', { withSteps: true });
+  assert.equal(claimOf(pause, 'paused-write-applied-once')?.result, 'holds');
+  const late = claimOf(pause, 'ack-before-retry');
+  assert.equal(late?.result, 'counterexample');
+  const applied = late.counterexample.steps.find((/** @type {any} */ s) => s.config.machines.server.vars.applied === 1);
+  assert.equal(applied.time, 6, 'the write is applied when the pause ends');
+});
+
 test('a variable set from a draw is explored over every outcome', (t) => {
   if (!lakeAvailable()) { t.skip(NO_LAKE); return; }
   const c = claimOf(proveScenario(orderModel(), 'sampled'), 'sampler-small');

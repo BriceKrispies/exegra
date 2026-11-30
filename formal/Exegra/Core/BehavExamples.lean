@@ -387,7 +387,7 @@ def oSys : Sys :=
 theorem emitted_inserted_by_time :
     (deliverAt oSys [] oSys.init 0 []).map (outcome [] oSys.init) =
       some (.run [] { time := 0, machines := [{ ctrl := 0, vars := [] }],
-                      pending := [{ time := 5, event := 1, payload := [], sender := some 0 },
+                      pending := [{ time := 5, event := 1, payload := [], sender := some 0, senderInc := some 0 },
                                  { time := 10, event := 2, payload := [] }],
                       attempts := [1] }) := by
   decide
@@ -409,8 +409,8 @@ theorem emission_order_irrelevant :
     (deliverWith emSys (fun c e ws ms => phase2 emSys c e ws.reverse ms) [] emSys.init 0 []).map
         (outcome [] emSys.init) =
       some (.run [] { time := 0, machines := [{ ctrl := 0, vars := [] }, { ctrl := 0, vars := [] }],
-                      pending := [{ time := 0, event := 1, payload := [], sender := some 0 },
-                                 { time := 0, event := 2, payload := [], sender := some 1 }],
+                      pending := [{ time := 0, event := 1, payload := [], sender := some 0, senderInc := some 0 },
+                                 { time := 0, event := 2, payload := [], sender := some 1, senderInc := some 0 }],
                       attempts := [1] }) := by
   rw [deliver_perm emSys (fun _ _ ws => ws.reverse) (fun _ _ ws => List.reverse_perm ws)]
   decide
@@ -439,7 +439,7 @@ theorem timer_then_cancel :
 theorem timer_reset :
     ((deliverAt (onZero [.timer 0 3 1 []]) [] (onZero [.timer 0 3 1 []]).init 0 []).bind
       (·.toOption)).map (·.pending) =
-      some [{ time := 3, event := 1, payload := [], target := some 0, timer := some 0 }] := by
+      some [{ time := 3, event := 1, payload := [], target := some 0, timer := some 0, inc := some 0 }] := by
   decide
 
 /-! ### Faults -/
@@ -514,10 +514,10 @@ theorem ctr_scan (L : Int) (c : Cfg) (e : Entry) (n : Nat) (hm : c.machines = [{
   by_cases h : (n : Int) < L <;> simp [h]
 
 theorem ctr_winners (L : Int) (c : Cfg) (e : Entry) (n : Nat) (hm : c.machines = [{ ctrl := 0, vars := [.int n] }]) (he : e.event = 0)
-    (ht : e.target = none) (hr : e.routes = none) :
+    (ht : e.target = none) (hr : e.routes = none) (hi : e.inc = none) :
     winners (ctrSys L) [] c e = .ok (if (n : Int) < L then [⟨⟨0, Nat.zero_lt_one⟩, ⟨0, Nat.zero_lt_one⟩⟩] else []) := by
-  unfold winners addressed liveAt
-  simp only [ht, hr]
+  unfold winners addressed liveAt reachAt pausedAt
+  simp only [ht, hr, hi, List.any_nil, Bool.not_false, Bool.and_true]
   have hf : finList (ctrSys L).sig.machines = [⟨0, Nat.zero_lt_one⟩] := rfl
   rw [hf]
   simp only [List.filter, Option.all, Option.getD, List.all_nil, Bool.and_self, hm, List.getElem?_cons_zero,
@@ -542,7 +542,7 @@ theorem ctr_rhs (n : Nat) (cx : Ctx) (hc : cx.own = { ctrl := 0, vars := [.int n
 theorem ctr_effects (L : Int) (c : Cfg) (e : Entry) (n : Nat) (hm : c.machines = [{ ctrl := 0, vars := [.int n] }])
     (hn : (n : Int) + 1 ≤ 9007199254740991) (hT : c.time + 1 < timeLimit) :
     runEffects c e (ctrT L ⟨0, Nat.zero_lt_one⟩).effects { ctrl := 0, vars := [.int n] } =
-      .ok ({ ctrl := 0, vars := [.int ((n : Int) + 1)] }, ([{ time := c.time + 1, event := 0, payload := [], sender := some 0 }], [])) := by
+      .ok ({ ctrl := 0, vars := [.int ((n : Int) + 1)] }, ([{ time := c.time + 1, event := 0, payload := [], sender := some 0, senderInc := some 0 }], [])) := by
   have hr := ctr_rhs n (ctxOf c e { ctrl := 0, vars := [.int n] }) rfl hn
   have hm0 : maxSafe = 9007199254740991 := rfl
   have hfit : Val.check ((ctrS.vars (⟨0, Nat.zero_lt_one⟩ : Fin ctrS.machines)).get ⟨0, by decide⟩) (.int ((n : Int) + 1)) = .ok (.int ((n : Int) + 1)) := by
@@ -570,7 +570,7 @@ theorem ctr_effects (L : Int) (c : Cfg) (e : Entry) (n : Nat) (hm : c.machines =
 theorem ctr_fireOne (L : Int) (c : Cfg) (e : Entry) (n : Nat) (hm : c.machines = [{ ctrl := 0, vars := [.int n] }])
     (hn : (n : Int) + 1 ≤ 9007199254740991) (hT : c.time + 1 < timeLimit) :
     fireOne (ctrSys L) c e ⟨⟨0, Nat.zero_lt_one⟩, ⟨0, Nat.zero_lt_one⟩⟩ { ctrl := 0, vars := [.int n] } =
-      .ok ({ ctrl := 0, vars := [.int ((n : Int) + 1)] }, ([{ time := c.time + 1, event := 0, payload := [], sender := some 0 }], [])) := by
+      .ok ({ ctrl := 0, vars := [.int ((n : Int) + 1)] }, ([{ time := c.time + 1, event := 0, payload := [], sender := some 0, senderInc := some 0 }], [])) := by
   have h := ctr_effects L c e n hm hn hT
   simp only [fireOne]
   rw [show runEffects c e (((ctrSys L).trans ⟨0, Nat.zero_lt_one⟩).get ⟨0, Nat.zero_lt_one⟩).effects { ctrl := 0, vars := [.int n] } = _ from h]
@@ -579,7 +579,7 @@ theorem ctr_fireOne (L : Int) (c : Cfg) (e : Entry) (n : Nat) (hm : c.machines =
 theorem ctr_phase2 (L : Int) (c : Cfg) (e : Entry) (n : Nat) (hm : c.machines = [{ ctrl := 0, vars := [.int n] }])
     (hn : (n : Int) + 1 ≤ 9007199254740991) (hT : c.time + 1 < timeLimit) :
     phase2 (ctrSys L) c e [⟨⟨0, Nat.zero_lt_one⟩, ⟨0, Nat.zero_lt_one⟩⟩] [{ ctrl := 0, vars := [.int n] }] =
-      .ok ([{ ctrl := 0, vars := [.int ((n : Int) + 1)] }], [(0, ([{ time := c.time + 1, event := 0, payload := [], sender := some 0 }], []))]) := by
+      .ok ([{ ctrl := 0, vars := [.int ((n : Int) + 1)] }], [(0, ([{ time := c.time + 1, event := 0, payload := [], sender := some 0, senderInc := some 0 }], []))]) := by
   simp only [phase2, List.getElem?_cons_zero]
   rw [ctr_fireOne L c e n hm hn hT]
   rfl
@@ -588,23 +588,23 @@ def ctrVal (s : State) : Option Val := s.cfg.machines[0]?.bind (fun ms => ms.var
 
 def CtrI (L : Int) (s : State) : Prop :=
   ∃ (n t : Nat) (p : List Entry) (a : List Nat), (n : Int) ≤ L ∧ t ≤ n ∧
-    (p = [] ∨ ∃ snd : Option Nat, p = [{ time := n, event := 0, payload := [], sender := snd }]) ∧
+    (p = [] ∨ ∃ snd si : Option Nat, p = [{ time := n, event := 0, payload := [], sender := snd, senderInc := si }]) ∧
     s = .run [] { time := t, machines := [{ ctrl := 0, vars := [.int n] }], pending := p, attempts := a }
 
 theorem ctr_active (L : Int) : (ctrSys L).active [] = [] := rfl
 
 theorem ctr_step (L : Int) (hL : L < 9007199254740991) {s' : State} {l : Label} {n t : Nat}
     {p : List Entry} {a : List Nat} (hn : (n : Int) ≤ L) (ht : t ≤ n)
-    (hp : p = [] ∨ ∃ snd : Option Nat, p = [{ time := n, event := 0, payload := [], sender := snd }])
+    (hp : p = [] ∨ ∃ snd si : Option Nat, p = [{ time := n, event := 0, payload := [], sender := snd, senderInc := si }])
     (h : Step (ctrSys L) [] { time := t, machines := [{ ctrl := 0, vars := [.int n] }], pending := p, attempts := a } l s') :
     CtrI L s' := by
   obtain ⟨hd, hr⟩ := Step.ready h
-  obtain ⟨snd, hent⟩ : ∃ snd : Option Nat, p = [{ time := n, event := 0, payload := [], sender := snd }] := by
+  obtain ⟨snd, si, hent⟩ : ∃ snd si : Option Nat, p = [{ time := n, event := 0, payload := [], sender := snd, senderInc := si }] := by
     rcases hp with rfl | h
     · exact absurd hr.1 (by simp)
     · exact h
   subst hent
-  have hle : l.entry = { time := n, event := 0, payload := [], sender := snd } := List.mem_singleton.mp hr.1
+  have hle : l.entry = { time := n, event := 0, payload := [], sender := snd, senderInc := si } := List.mem_singleton.mp hr.1
   have hTL : timeLimit = 9007199254740992 := rfl
   have hmach : (ctrSys L).sig.machines = 1 := rfl
   cases h with
@@ -622,7 +622,7 @@ theorem ctr_step (L : Int) (hL : L < 9007199254740991) {s' : State} {l : Label} 
     subst hS'
     rw [hle] at hw hp2 hdup
     rw [ctr_active] at hw hdup
-    rw [ctr_winners L _ _ n rfl rfl rfl rfl] at hw
+    rw [ctr_winners L _ _ n rfl rfl rfl rfl rfl] at hw
     have hn1 : (n : Int) + 1 ≤ 9007199254740991 := by omega
     have hT1 : n + 1 < timeLimit := by rw [hTL]; omega
     by_cases hlt : (n : Int) < L
@@ -633,7 +633,7 @@ theorem ctr_step (L : Int) (hL : L < 9007199254740991) {s' : State} {l : Label} 
       cases hp2
       cases hdup with
       | none h0 =>
-        exact ⟨n + 1, n, [{ time := n + 1, event := 0, payload := [], sender := some 0 }], setAt a 0 (a.getD 0 0 + 1), by omega, by omega, Or.inr ⟨some 0, rfl⟩, by simp [Cfg.putAll, Entry.isEvent, Cfg.commit, Cfg.popE, Cfg.bumpAttempts, inMachineOrder, blockOf, isTimerOf, touchedOf, Cfg.attemptsOf, hmach, List.range_succ, insertByTime]⟩
+        exact ⟨n + 1, n, [{ time := n + 1, event := 0, payload := [], sender := some 0, senderInc := some 0 }], setAt a 0 (a.getD 0 0 + 1), by omega, by omega, Or.inr ⟨some 0, some 0, rfl⟩, by simp [Cfg.popEP, pauseCopies, ctr_active, Cfg.putAll, Entry.isEvent, Cfg.commit, Cfg.popE, Cfg.bumpAttempts, inMachineOrder, blockOf, isTimerOf, touchedOf, Cfg.attemptsOf, hmach, List.range_succ, insertByTime]⟩
       | some h0 hl => simp [dupFault] at h0
     · rw [if_neg hlt] at hw
       cases hw
@@ -641,7 +641,7 @@ theorem ctr_step (L : Int) (hL : L < 9007199254740991) {s' : State} {l : Label} 
       cases hp2
       cases hdup with
       | none h0 =>
-        exact ⟨n, n, [], setAt a 0 (a.getD 0 0 + 1), by omega, by omega, Or.inl rfl, by simp [Cfg.putAll, Entry.isEvent, Cfg.commit, Cfg.popE, Cfg.bumpAttempts, inMachineOrder, blockOf, isTimerOf, touchedOf, Cfg.attemptsOf, hmach, List.range_succ, insertByTime]⟩
+        exact ⟨n, n, [], setAt a 0 (a.getD 0 0 + 1), by omega, by omega, Or.inl rfl, by simp [Cfg.popEP, pauseCopies, ctr_active, Cfg.putAll, Entry.isEvent, Cfg.commit, Cfg.popE, Cfg.bumpAttempts, inMachineOrder, blockOf, isTimerOf, touchedOf, Cfg.attemptsOf, hmach, List.range_succ, insertByTime]⟩
       | some h0 hl => simp [dupFault] at h0
   | deliverErr hd hr _ hro hdr hnone hfail =>
     obtain ⟨rfl, rfl, -⟩ := routeOf_nil_eq (sys := ctrSys L) rfl hro
@@ -652,10 +652,10 @@ theorem ctr_step (L : Int) (hL : L < 9007199254740991) {s' : State} {l : Label} 
     have hn1 : (n : Int) + 1 ≤ 9007199254740991 := by omega
     have hT1 : n + 1 < timeLimit := by rw [hTL]; omega
     cases hfail with
-    | winners _ hw => rw [ctr_winners L _ _ n rfl rfl rfl rfl] at hw; cases hw
+    | winners _ hw => rw [ctr_winners L _ _ n rfl rfl rfl rfl rfl] at hw; cases hw
     | settle _ _ hs _ hfill => exact (nores_settle_err (sys := ctrSys L) rfl rfl hs hfill).elim
     | phase2 _ hw hp2 =>
-      rw [ctr_winners L _ _ n rfl rfl rfl rfl] at hw
+      rw [ctr_winners L _ _ n rfl rfl rfl rfl rfl] at hw
       by_cases hlt : (n : Int) < L
       · rw [if_pos hlt] at hw
         cases hw
@@ -678,7 +678,7 @@ theorem ctr_le : ∀ L : Int, 0 ≤ L → L < 2 ^ 53 - 1 →
   · intro s hs
     have hs' := init_of_no_faults (sys := ctrSys L) rfl hs
     subst hs'
-    exact ⟨0, 0, [{ time := 0, event := 0, payload := [] }], [], hL0, Nat.le_refl _, Or.inr ⟨none, rfl⟩, rfl⟩
+    exact ⟨0, 0, [{ time := 0, event := 0, payload := [] }], [], hL0, Nat.le_refl _, Or.inr ⟨none, none, rfl⟩, rfl⟩
   · intro s l t hs hst
     obtain ⟨n, tt, p, a, hn, ht, hp, rfl⟩ := hs
     exact ctr_step L hL' hn ht hp hst
@@ -719,7 +719,7 @@ example : chSys.WF := by decide
 
 example : (Exec.successors chSys (.run [] chSys.init)).length = 2 := by decide
 def chC1 (d : Nat) : Cfg :=
-  { time := 0, machines := [{ ctrl := 0, vars := [.int 0] }], pending := [{ time := d, event := 1, payload := [], sender := some 0 }], attempts := [1] }
+  { time := 0, machines := [{ ctrl := 0, vars := [.int 0] }], pending := [{ time := d, event := 1, payload := [], sender := some 0, senderInc := some 0 }], attempts := [1] }
 def chC2 (d : Nat) : Cfg :=
   { time := d, machines := [{ ctrl := 0, vars := [.int d] }], pending := [], attempts := [1, 1] }
 
