@@ -1438,7 +1438,7 @@
   {
    "path": "formal/Exegra/Core/Behav.lean",
    "language": "lean",
-   "digest": "sha256:25116fb6a4233aa55a839d4ff746dd7294a3cad98714cb3a5d3505540d631d62",
+   "digest": "sha256:d4fd2321df0bc3c5612c4880b89169be6388db54502872d0883c4bcdcba7e004",
    "imports": [
     {
      "spec": "Exegra.Core.LTS",
@@ -1476,7 +1476,7 @@
   {
    "path": "formal/Exegra/Core/BehavExamples.lean",
    "language": "lean",
-   "digest": "sha256:f1e3200d783e7c878b70b9a645de8ad1ec3a8bcae002cbbafc44d0f8e0ab500f",
+   "digest": "sha256:485f8677349d66f18dc42eac9810a0901657ffc3c97afd1743744c7a5d19743f",
    "imports": [
     {
      "spec": "Exegra.Core.BehavExec",
@@ -1489,7 +1489,7 @@
   {
    "path": "formal/Exegra/Core/BehavExec.lean",
    "language": "lean",
-   "digest": "sha256:6f35bc58fde9c770c2fb099ce790396afe8e693106308a517eeefdbcce989679",
+   "digest": "sha256:ab1f6084b7123522b19ab998a1ea6bbc347c07737872d966eed9243a4e7f0ea3",
    "imports": [
     {
      "spec": "Exegra.Core.Behav",
@@ -1539,7 +1539,7 @@
   {
    "path": "formal/Exegra/Core/BehavRename.lean",
    "language": "lean",
-   "digest": "sha256:903d4e4321f2fd6109f5f4b3e0ecbe84d0c34f42d34bf682a6e90d73ce6d2ee4",
+   "digest": "sha256:bf8cbd2fff267a1e128177ae48ca55618d3e4f76344d27a712ced0bae1ecc714",
    "imports": [
     {
      "spec": "Exegra.Core.Behav",
@@ -1552,7 +1552,7 @@
   {
    "path": "formal/Exegra/Core/BehavRes.lean",
    "language": "lean",
-   "digest": "sha256:9caa768670e214c24677c52bea3632dfbe0e443a6962ef5e48e8043ed2deb683",
+   "digest": "sha256:211421471bffa62d3c14f1e2c12023a292bb3761afba99cc762ee4b770e0e50b",
    "imports": [
     {
      "spec": "Exegra.Core.Behav",
@@ -1674,7 +1674,7 @@
   {
    "path": "formal/Exegra/Elab.lean",
    "language": "lean",
-   "digest": "sha256:80ffbd6f3055ddf1e85660265712b5fd661efe8f98210d1a7742fdda64533017",
+   "digest": "sha256:d623d3fa4f310a12648c294eb74fb909f4ef3be5eed1fd8ba0a6156e87f14359",
    "imports": [
     {
      "spec": "Exegra.Format2",
@@ -1749,7 +1749,7 @@
   {
    "path": "formal/Exegra/Format2B.lean",
    "language": "lean",
-   "digest": "sha256:4a07f3b1af2ac971e367d2f5888acf65b77108450069cd5a108690af062c8e38",
+   "digest": "sha256:c9c666c2b4d61b3045c0b859e539d5682753ebbcd241c02831ab2493fe205df0",
    "imports": [
     {
      "spec": "Exegra.Elab",
@@ -2049,7 +2049,7 @@
   {
    "path": "formal/Exegra/Proofs/VisualEditFlow.lean",
    "language": "lean",
-   "digest": "sha256:6a6d5f357a59fbcb6ed464ce878beb357333bb72eb9d93dee6fd92a819d5486c",
+   "digest": "sha256:8fc12fdb92bbe150865c594430776be2ab167b350848afe3ebf74d550fc824c4",
    "imports": [
     {
      "spec": "Exegra.ProveKernel",
@@ -2062,7 +2062,7 @@
   {
    "path": "formal/Exegra/ProveB.lean",
    "language": "lean",
-   "digest": "sha256:2dce84fca52b920fdc6ffa899e4bce5b9282d6372f1059a2ec4b9965d3269d87",
+   "digest": "sha256:2241ce11ebecc81fb671212b8c80ea0378a2b220317f4388cc89524c1f167f6b",
    "imports": [
     {
      "spec": "Exegra.Format2B",
@@ -2081,7 +2081,7 @@
   {
    "path": "formal/Exegra/ProveKernel.lean",
    "language": "lean",
-   "digest": "sha256:425fad8a70e43b75a0b89f23e832d0ef70b33000bbdcce1ea6ea8faa9ecf8985",
+   "digest": "sha256:d76540a56290b5d50aad36ce99c3be59e2008f75cbfc46342cbca90b78f0c176",
    "imports": [
     {
      "spec": "Exegra.ProveLive",
@@ -2094,7 +2094,7 @@
   {
    "path": "formal/Exegra/ProveLive.lean",
    "language": "lean",
-   "digest": "sha256:a345cc21adb5a95863d0cd20b3330e806092b27c475989611e3b7930d938cf92",
+   "digest": "sha256:9a222ab1958ace05be73c74ee97413c33e779dd8c47f3b46921f78b9cbac17f6",
    "imports": [
     {
      "spec": "Exegra.ProveB",
@@ -12088,34 +12088,46 @@
    "line": 90
   },
   {
+   "claim": "prove-explores-computed-timer-delays",
+   "ref": "tests/proofs/formal-explore.test.js#a timer whose delay is computed from a variable is explored to verdicts that follow the delay",
+   "file": "tests/proofs/formal-explore.test.js",
+   "line": 182
+  },
+  {
+   "claim": "prove-explores-crash-and-pause",
+   "ref": "tests/proofs/formal-explore.test.js#a crash and a pause are explored: stale acknowledgements dropped, a resent write applied twice, a write deferred",
+   "file": "tests/proofs/formal-explore.test.js",
+   "line": 201
+  },
+  {
    "claim": "explorer-counts-calculus-states",
    "ref": "tests/proofs/formal-explore.test.js#eight independent clients explore exactly 256 states",
    "file": "tests/proofs/formal-explore.test.js",
-   "line": 196
+   "line": 240
   },
   {
    "claim": "explorer-incomplete-says-why",
    "ref": "tests/proofs/formal-explore.test.js#a counter to 100 with an invariant at 50 and bound 20 is incomplete for its bound and never holds",
    "file": "tests/proofs/formal-explore.test.js",
-   "line": 207
+   "line": 251
   },
   {
    "claim": "prove-invariants-certified",
    "ref": "tests/proofs/formal-explore.test.js#a holds result carries a closed-set certificate Lean accepts and Lean refuses it without one of its states",
    "file": "tests/proofs/formal-explore.test.js",
-   "line": 217
+   "line": 261
   },
   {
    "claim": "prove-liveness-under-fairness",
    "ref": "tests/proofs/formal-explore.test.js#the F4 blinker: FG on is violated by a lasso and GF on holds under weak fairness of turn-on",
    "file": "tests/proofs/formal-explore.test.js",
-   "line": 247
+   "line": 291
   },
   {
    "claim": "prove-zeno-lasso-not-proved",
    "ref": "tests/proofs/formal-explore.test.js#a zero-delay self-loop gives a Zeno lasso and its liveness claims are not proved",
    "file": "tests/proofs/formal-explore.test.js",
-   "line": 261
+   "line": 305
   },
   {
    "claim": "integrity-proved-in-lean",

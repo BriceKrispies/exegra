@@ -130,6 +130,7 @@ def ekindLean : Core.Behav.EKind → String
   | .faultEdge f on => s!"(.faultEdge {f} {on})"
   | .send l fan m => s!"(.send {l} {fan} {msgLean m})"
   | .linkDone l k => s!"(.linkDone {l} {optLean k})"
+  | .restart f i => s!"(.restart {f} {i})"
 
 def routesLean (rs : Option (List (List Nat × Nat))) : String :=
   match rs with
@@ -139,12 +140,12 @@ def routesLean (rs : Option (List (List Nat × Nat))) : String :=
 def entryLean (e : Core.Behav.Entry) : String :=
   s!"\{ time := {e.time}, event := {e.event}, payload := {fieldsLean e.payload}, " ++
   s!"target := {optLean e.target}, timer := {optLean e.timer}, done := {listLean toString e.done}, sender := {optLean e.sender}, " ++
-  s!"kind := {ekindLean e.kind}, routes := {routesLean e.routes} }"
+  s!"kind := {ekindLean e.kind}, routes := {routesLean e.routes}, inc := {optLean e.inc}, senderInc := {optLean e.senderInc} }"
 
 /-- A machine state as a Lean term: control state, variables, liveness and key. -/
 def mstateLean (m : Core.Behav.MState) : String :=
   s!"\{ ctrl := {m.ctrl}, vars := {listLean valLean m.vars}, live := {m.live}, key := " ++
-  (match m.key with | none => "none" | some v => s!"(some {valLean v})") ++ " }"
+  (match m.key with | none => "none" | some v => s!"(some {valLean v})") ++ s!", inc := {m.inc}, up := {m.up} }"
 
 /-- A configuration as a Lean term: every field, the world included (a certificate that dropped the
 world or the entries' kinds would name states the calculus never reaches). -/

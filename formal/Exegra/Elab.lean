@@ -12,7 +12,8 @@ calculus system, or refuses it:
   option types, a scenario step addressed to an instance of a keyed behaviour).
   A `sample` effect (a variable set from a draw) is covered: an integer literal at a draw site; so
   are resources, their `use`, `acquire` and `release` effects, the counts expressions read,
-  resource faults, routes and keyed instances (WG-5683). Measured outputs are a function of the
+  resource faults, routes and keyed instances (WG-5683), and a timer delay computed from an
+  expression (`Core.Behav.Delay.expr`). Measured outputs are a function of the
   trace (`metrics`): an input that measures runs on the calculus like any other. An input
   outside the fragment runs on the legacy interpreter, flagged in its trace, and no
   theorem is about it.
@@ -506,12 +507,16 @@ def elabEffect (cx : Ctx) (what : String) (ti ei : Nat) : Effect → E (Core.Beh
     pure ((if reply then .reply (evIdx cx.input ev) a pl' else .emit (evIdx cx.input ev) a pl'), d)
   | .timer name after ev pl =>
     if !cx.input.isEvent ev then .error (.illTyped s!"{what} emits {ev}, which is not an event") else do
-    let after ← match after with
-      | .dist d => pure d
-      | .expr .. => throw (.outOfFragment "a timer delay computed from an expression")
-    let pl' ← elabPayload me cx pl what
-    let (a, d) := afterOf after
-    pure (.timer (strId name) a (evIdx cx.input ev) pl', d)
+    match after with
+    | .dist after =>
+      let pl' ← elabPayload me cx pl what
+      let (a, d) := afterOf after
+      pure (.timer (strId name) (.fixed a) (evIdx cx.input ev) pl', d)
+    | .expr src scale =>
+      -- a computed delay (EX-4): evaluated when the timer is set, before the payload
+      let x ← elabSrc me cx Core.Behav.Ty.num src s!"the delay of {what}"
+      let pl' ← elabPayload me cx pl what
+      pure (.timer (strId name) (.expr x scale) (evIdx cx.input ev) pl', none)
   | .cancel name => .ok (.cancel (strId name), none)
   | .request kind res cls units demand thenEv refused pl =>
     match cx.input.resources.findIdx? (·.id == res) with
@@ -657,8 +662,52 @@ def routeOfIn (i : Input) (j : Nat) (r : RouteIn) : Core.Behav.Route :=
     | _ => .random
   { event := evIdx i r.event, group := (List.range (instCount b)).map (machineOf i.behaviors j), by_ }
 
-/-- The calculus system of an input, before the well-formedness check. -/
-def build (i : Input) : E Core.Behav.Sys := do
+/-- The instance faults (EX-3) of the scenario: a crash or a pause is explored by `exegra prove` on
+the calculus (`elabProve`); a run that simulates one stays on the legacy interpreter (`elab`
+refuses it), which records it as format 2 does. -/
+def instKinds : List String := ["crash-instance", "crash-node", "pause-instance"]
+
+/-- An instance fault of the scenario, as a calculus fault: the machines it stops or pauses, the
+crash's time, fixed restart delay, notify event with its payload and the initial states a restart
+brings back, or the pause's window. -/
+def instFault (i : Input) (machines : List Core.Behav.MState) (f : FaultIn) : E Core.Behav.Fault := do
+  let behs := i.behaviors
+  if !i.resources.isEmpty || !i.links.isEmpty || !i.routes.isEmpty || behs.any isKeyed then
+    throw (.outOfFragment s!"fault {f.id} ({f.kind.getD ""}) with resources, links, routes or keyed instances (EX-3)")
+  let instOf (bid : String) (v : Value) : E (List Nat) := do
+    match behs.findIdx? (·.id == bid) with
+    | none => throw (.illTyped s!"fault {f.id} names {bid}, which is not a behavior")
+    | some j => match v with
+      | .num x => do
+        let k ← intOf x s!"fault {f.id}.instance"
+        pure (if 0 ≤ k ∧ k.toNat < instCount (behs.getD j default) then [machineOf behs j k.toNat] else [])
+      | _ => throw (.illTyped s!"fault {f.id} names an instance that is not a number")
+  let allOf (bid : String) : List Nat :=
+    match behs.findIdx? (·.id == bid) with
+    | some j => (List.range (instCount (behs.getD j default))).map (machineOf behs j)
+    | none => []
+  if f.kind == some "pause-instance" then
+    let ms ← instOf (f.behavior.getD "") f.inst
+    return { kind := .pause, targets := ms.map (·, 0), window := f.window }
+  let ms ← if f.kind == some "crash-node" then
+      (f.members.mapM fun (bid, ov) => match ov with
+        | some v => instOf bid v
+        | none => pure (allOf bid)).map List.flatten
+    else instOf (f.behavior.getD "") f.inst
+  let restart ← match f.restartAfter with
+    | none => pure none
+    | some (.fixed d) => pure (some d)
+    | some _ => throw (.outOfFragment s!"a drawn restart delay (fault {f.id}, EX-3)")
+  let payload : List (Nat × Core.Behav.Val) := match f.node with
+    | some n => [(strId "node", .str n)]
+    | none => [(strId "behavior", .str (f.behavior.getD "")), (strId "instance", ((valOf f.inst "").toOption.getD (.int 0)))]
+  return { kind := .crash, targets := ms.map (·, 0), at_ := f.crashAt, restart,
+           notify := f.notify.map (evIdx i), payload,
+           inits := ms.filterMap fun m => (machines[m]?).map (m, ·) }
+
+/-- The calculus system of an input, before the well-formedness check; with `withInst`, its instance
+faults included. -/
+def build (withInst : Bool) (i : Input) : E Core.Behav.Sys := do
   preCheck i
   let behs := i.behaviors
   let lay := layout behs
@@ -692,6 +741,11 @@ def build (i : Input) : E Core.Behav.Sys := do
   let mut faults : List Core.Behav.Fault := []
   for fid in dedup i.scenario.faults do
     let some f := i.fault? fid | continue
+    if withInst && (f.kind.map instKinds.contains).getD false then
+      faults := faults ++ [← instFault i machines f]
+      continue
+    if f.kind == some "clock-skew" then
+      throw (.outOfFragment s!"clock-skew (fault {f.id}): exploring a skewed clock is not built (EX-3)")
     let some kind := faultKind? f.kind | throw (.outOfFragment s!"the fault kind of {f.id}")
     -- a `replace-demand` names the transitions of one behaviour; other faults any behaviour's
     let ofBeh (m : Nat) : Bool := kind != .replaceDemand || f.behavior == some (behOf m).id
@@ -739,16 +793,21 @@ def build (i : Input) : E Core.Behav.Sys := do
 
 /-- **Elaboration**: the calculus system of a format-2 input, or why there is none. The last check
 is the decidable well-formedness of the calculus (`Sys.wf`). -/
-def «elab» (i : Input) : Except Refusal Core.Behav.Sys := do
-  let sys ← build i
+def elabWith (withInst : Bool) (i : Input) : Except Refusal Core.Behav.Sys := do
+  let sys ← build withInst i
   if sys.wf && decide (1 ≤ i.scenario.stepLimit) then pure sys
   else if sys.wf then throw (.illTyped "the step limit is 0")
   else throw (.illTyped "the elaborated system is not well-formed")
 
+def «elab» (i : Input) : Except Refusal Core.Behav.Sys := elabWith false i
+
+/-- The elaboration `exegra prove` explores: the instance faults (crash, pause) included (EX-3). -/
+def elabProve (i : Input) : Except Refusal Core.Behav.Sys := elabWith true i
+
 theorem elab_check {i : Input} {sys : Core.Behav.Sys} (h : «elab» i = .ok sys) :
     sys.WF ∧ 1 ≤ i.scenario.stepLimit := by
-  unfold «elab» at h
-  cases hb : build i with
+  unfold «elab» elabWith at h
+  cases hb : build false i with
   | error e => rw [hb] at h; cases h
   | ok s =>
     rw [hb] at h

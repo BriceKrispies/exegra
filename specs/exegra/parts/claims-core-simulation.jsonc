@@ -993,7 +993,7 @@
     {
       "id": "timer-delays-computed-in-simulation",
       "kind": "invariant",
-      "statement": "A timer effect's delay may be computed: after {expr, unit} is an expression of a whole number of units (ns, us, ms, s, min or h) over the machine's variables, instance, time and the event's payload, which the simulator evaluates when the timer is set, on any machine; the engine input carries it as {expr, scale} with scale the base units in one unit, a value that is not a whole number of at least 0 ends the step with an error naming the timer, and validation refuses a computed delay with neither a unit nor a simulate, an unknown unit, and an expression that is not a number. {expr, simulate} keeps its meaning (an implementation-level machine's delay read at run time, simulated by simulate). A computed delay is outside the behaviour calculus and runs on the legacy interpreter, where the Lean and Rust engines agree on generated inputs.",
+      "statement": "A timer effect's delay may be computed: after {expr, unit} is an expression of a whole number of units (ns, us, ms, s, min or h) over the machine's variables, instance, time and the event's payload, which the simulator evaluates when the timer is set, on any machine; the engine input carries it as {expr, scale} with scale the base units in one unit, a value that is not a whole number of at least 0 ends the step with an error naming the timer, and validation refuses a computed delay with neither a unit nor a simulate, an unknown unit, and an expression that is not a number. {expr, simulate} keeps its meaning (an implementation-level machine's delay read at run time, simulated by simulate). A computed delay is in the behaviour calculus (prove-explores-computed-timer-delays), and the legacy interpreter and the Rust engine agree with it on generated inputs.",
       "subjects": [
         "simulation-engine",
         "formal-semantics",
@@ -1023,7 +1023,7 @@
     {
       "id": "crash-instance-stops-and-restarts",
       "kind": "invariant",
-      "statement": "A crash-instance fault stops an instance at its time: the instance is marked down and its incarnation raised, its timers are removed, its waiting resource requests are refused and its held and in-service units released (recorded with reason crash), its notify event is broadcast, and with restartAfter it comes back in its initial state. While it is down a broadcast skips it, routes other than a key route to a keyed behavior choose among the instances that are up, a routed entry to it is ignored (crashed) and a targeted entry to it is dropped (crashed); an entry made for an earlier incarnation (a reply, a timer, a resource answer, a link message) is dropped as stale. A crash of an instance that does not exist or is already down removes nothing. The Lean semantics and the Rust engine agree on generated inputs with crashes; a run with a crash is outside the behaviour calculus.",
+      "statement": "A crash-instance fault stops an instance at its time: the instance is marked down and its incarnation raised, its timers are removed, its waiting resource requests are refused and its held and in-service units released (recorded with reason crash), its notify event is broadcast, and with restartAfter it comes back in its initial state. While it is down a broadcast skips it, routes other than a key route to a keyed behavior choose among the instances that are up, a routed entry to it is ignored (crashed) and a targeted entry to it is dropped (crashed); an entry made for an earlier incarnation (a reply, a timer, a resource answer, a link message) is dropped as stale. A crash of an instance that does not exist or is already down removes nothing. The Lean semantics and the Rust engine agree on generated inputs with crashes; a run with a crash is simulated on the legacy interpreter, and exegra prove explores it in the behaviour calculus (prove-explores-crash-and-pause).",
       "subjects": [
         "simulation-engine",
         "formal-semantics",
@@ -1053,7 +1053,7 @@
     {
       "id": "pause-instance-defers-delivery",
       "kind": "invariant",
-      "statement": "A pause-instance fault stops an instance from handling anything during its window while keeping its state: an entry that would reach it then (targeted, routed to it, or its part of a broadcast, timers and resource answers included) is deferred to the end of the window as a copy targeted at it, in order, recorded paused; the others are delivered as usual. A crash during the pause makes the deferred copies stale. The Lean semantics and the Rust engine agree on generated inputs with pauses; a run with a pause is outside the behaviour calculus.",
+      "statement": "A pause-instance fault stops an instance from handling anything during its window while keeping its state: an entry that would reach it then (targeted, routed to it, or its part of a broadcast, timers and resource answers included) is deferred to the end of the window as a copy targeted at it, in order, recorded paused; the others are delivered as usual. A crash during the pause makes the deferred copies stale. The Lean semantics and the Rust engine agree on generated inputs with pauses; a run with a pause is simulated on the legacy interpreter, and exegra prove explores it in the behaviour calculus (prove-explores-crash-and-pause).",
       "subjects": [
         "simulation-engine",
         "formal-semantics",
@@ -1068,7 +1068,7 @@
     {
       "id": "clock-skew-shifts-time-and-timers",
       "kind": "invariant",
-      "statement": "A clock-skew fault gives an instance its own clock, reading floor(t * num / den) + offset (not below 0), during its window or always: what its expressions read as time comes from that clock, and its timers count on it (a timer of d fires after ceil(d * den / num), so a clock that runs fast fires them early); emit delays, links and resources are not on its clock. In a specification the offset is a signed duration and the rate {num, den}. The Lean semantics and the Rust engine agree on generated inputs with skewed clocks; a run with one is outside the behaviour calculus.",
+      "statement": "A clock-skew fault gives an instance its own clock, reading floor(t * num / den) + offset (not below 0), during its window or always: what its expressions read as time comes from that clock, and its timers count on it (a timer of d fires after ceil(d * den / num), so a clock that runs fast fires them early); emit delays, links and resources are not on its clock. In a specification the offset is a signed duration and the rate {num, den}. The Lean semantics and the Rust engine agree on generated inputs with skewed clocks; a run with one is outside the behaviour calculus, and exegra prove does not explore it.",
       "subjects": [
         "simulation-engine",
         "formal-semantics",
