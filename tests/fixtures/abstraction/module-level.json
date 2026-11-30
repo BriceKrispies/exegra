@@ -19096,6 +19096,111 @@
    }
   },
   {
+   "key": "module:src/core/contract-trace.js->module:src/core/builtin-types.js:imports",
+   "from": "module:src/core/contract-trace.js",
+   "to": "module:src/core/builtin-types.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/contract-trace.js=>src/core/builtin-types.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/contract-trace.js=>src/core/builtin-types.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/contract-trace.js",
+     "to": "module:src/core/builtin-types.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/core/contract-trace.js->module:src/core/codegen-model.js:imports",
+   "from": "module:src/core/contract-trace.js",
+   "to": "module:src/core/codegen-model.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/contract-trace.js=>src/core/codegen-model.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/contract-trace.js=>src/core/codegen-model.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/contract-trace.js",
+     "to": "module:src/core/codegen-model.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/core/contract-trace.js->module:src/core/layer-values.js:imports",
+   "from": "module:src/core/contract-trace.js",
+   "to": "module:src/core/layer-values.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/contract-trace.js=>src/core/layer-values.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/contract-trace.js=>src/core/layer-values.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/contract-trace.js",
+     "to": "module:src/core/layer-values.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
    "key": "module:src/core/contract-trace.js->module:src/core/type-expr.js:imports",
    "from": "module:src/core/contract-trace.js",
    "to": "module:src/core/type-expr.js",
@@ -19126,6 +19231,41 @@
     "query": {
      "from": "module:src/core/contract-trace.js",
      "to": "module:src/core/type-expr.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/core/contract-trace.js->module:src/core/wire.js:imports",
+   "from": "module:src/core/contract-trace.js",
+   "to": "module:src/core/wire.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/contract-trace.js=>src/core/wire.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/contract-trace.js=>src/core/wire.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/contract-trace.js",
+     "to": "module:src/core/wire.js",
      "kind": "imports"
     }
    }
@@ -39157,6 +39297,7 @@
    "out": [],
    "in": [
     "extracted:imports:src/core/codegen-model.js=>src/core/builtin-types.js",
+    "extracted:imports:src/core/contract-trace.js=>src/core/builtin-types.js",
     "extracted:imports:src/core/scenario-input.js=>src/core/builtin-types.js"
    ]
   },
@@ -39244,6 +39385,7 @@
    ],
    "in": [
     "extracted:imports:src/core/constructs.js=>src/core/codegen-model.js",
+    "extracted:imports:src/core/contract-trace.js=>src/core/codegen-model.js",
     "extracted:imports:src/core/function.js=>src/core/codegen-model.js",
     "extracted:imports:src/core/language-eval.js=>src/core/codegen-model.js",
     "extracted:imports:src/core/layer-values.js=>src/core/codegen-model.js",
@@ -39311,7 +39453,11 @@
   },
   "module:src/core/contract-trace.js": {
    "out": [
-    "extracted:imports:src/core/contract-trace.js=>src/core/type-expr.js"
+    "extracted:imports:src/core/contract-trace.js=>src/core/builtin-types.js",
+    "extracted:imports:src/core/contract-trace.js=>src/core/codegen-model.js",
+    "extracted:imports:src/core/contract-trace.js=>src/core/layer-values.js",
+    "extracted:imports:src/core/contract-trace.js=>src/core/type-expr.js",
+    "extracted:imports:src/core/contract-trace.js=>src/core/wire.js"
    ],
    "in": [
     "extracted:imports:cli/commands.js=>src/core/contract-trace.js",
@@ -39720,6 +39866,7 @@
    ],
    "in": [
     "extracted:imports:cli/admit.js=>src/core/layer-values.js",
+    "extracted:imports:src/core/contract-trace.js=>src/core/layer-values.js",
     "extracted:imports:src/core/layers.js=>src/core/layer-values.js"
    ]
   },
@@ -40249,7 +40396,9 @@
     "extracted:imports:src/core/wire.js=>src/core/function-value.js",
     "extracted:imports:src/core/wire.js=>src/core/type-shapes.js"
    ],
-   "in": []
+   "in": [
+    "extracted:imports:src/core/contract-trace.js=>src/core/wire.js"
+   ]
   },
   "module:src/persist/client.js": {
    "out": [],
@@ -46771,6 +46920,7 @@
      "contract": null,
      "witnesses": [
       "extracted:imports:src/core/codegen-model.js=>src/core/builtin-types.js",
+      "extracted:imports:src/core/contract-trace.js=>src/core/builtin-types.js",
       "extracted:imports:src/core/scenario-input.js=>src/core/builtin-types.js"
      ],
      "events": [],
@@ -46944,6 +47094,7 @@
      "contract": null,
      "witnesses": [
       "extracted:imports:src/core/constructs.js=>src/core/codegen-model.js",
+      "extracted:imports:src/core/contract-trace.js=>src/core/codegen-model.js",
       "extracted:imports:src/core/function.js=>src/core/codegen-model.js",
       "extracted:imports:src/core/language-eval.js=>src/core/codegen-model.js",
       "extracted:imports:src/core/layer-values.js=>src/core/codegen-model.js",
@@ -47132,7 +47283,11 @@
      "kind": "imports",
      "contract": null,
      "witnesses": [
-      "extracted:imports:src/core/contract-trace.js=>src/core/type-expr.js"
+      "extracted:imports:src/core/contract-trace.js=>src/core/builtin-types.js",
+      "extracted:imports:src/core/contract-trace.js=>src/core/codegen-model.js",
+      "extracted:imports:src/core/contract-trace.js=>src/core/layer-values.js",
+      "extracted:imports:src/core/contract-trace.js=>src/core/type-expr.js",
+      "extracted:imports:src/core/contract-trace.js=>src/core/wire.js"
      ],
      "events": [],
      "ports": [],
@@ -48194,6 +48349,7 @@
      "contract": null,
      "witnesses": [
       "extracted:imports:cli/admit.js=>src/core/layer-values.js",
+      "extracted:imports:src/core/contract-trace.js=>src/core/layer-values.js",
       "extracted:imports:src/core/layers.js=>src/core/layer-values.js"
      ],
      "events": [],
@@ -49583,6 +49739,18 @@
   "module:src/core/wire.js": {
    "authority": "derived",
    "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/core/contract-trace.js=>src/core/wire.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    },
     {
      "direction": "out",
      "kind": "imports",
