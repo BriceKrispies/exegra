@@ -134,7 +134,7 @@
    "kind": "subsystem",
    "implicit": false,
    "knowledge": "transparent",
-   "elements": 120
+   "elements": 121
   },
   {
    "id": "visualization",
@@ -618,6 +618,7 @@
     "extracted:imports:cli/commands.js=>cli/evidence-run.js",
     "extracted:imports:cli/commands.js=>cli/outcomes.js",
     "extracted:imports:cli/commands.js=>cli/test-batch.js",
+    "extracted:imports:cli/commands.js=>tools/cargo-outcomes.js",
     "extracted:imports:cli/commands.js=>tools/extract.js",
     "extracted:imports:cli/commands.js=>tools/import-markdown.js",
     "extracted:imports:cli/commands.js=>tools/import-scan.js",
@@ -628,15 +629,15 @@
     "extracted:imports:cli/commands.js=>tools/tree-stamp.js"
    ],
    "summary": {
-    "count": 11,
+    "count": 12,
     "kinds": {
-     "imports": 11
+     "imports": 12
     },
     "contracts": [],
     "carries": [],
     "delivery": [],
     "provenance": {
-     "extracted": 11
+     "extracted": 12
     },
     "ports": []
    },
@@ -645,6 +646,7 @@
      "extracted:imports:cli/commands.js=>cli/evidence-run.js",
      "extracted:imports:cli/commands.js=>cli/outcomes.js",
      "extracted:imports:cli/commands.js=>cli/test-batch.js",
+     "extracted:imports:cli/commands.js=>tools/cargo-outcomes.js",
      "extracted:imports:cli/commands.js=>tools/extract.js",
      "extracted:imports:cli/commands.js=>tools/import-markdown.js",
      "extracted:imports:cli/commands.js=>tools/import-scan.js",
@@ -3249,6 +3251,7 @@
     "extracted:imports:src/core/generate/manifest.js=>src/core/stable-json.js",
     "extracted:imports:src/core/generate/task-manifest.js=>src/core/hash.js",
     "extracted:imports:src/core/generate/task-manifest.js=>src/core/query.js",
+    "extracted:imports:tools/cargo-outcomes.js=>src/core/evidence-ref.js",
     "extracted:imports:tools/check-spec.js=>src/core/analyze.js",
     "extracted:imports:tools/check-spec.js=>src/core/claims.js",
     "extracted:imports:tools/check-spec.js=>src/core/engine.js",
@@ -3267,15 +3270,15 @@
     "extracted:imports:tools/tree-stamp.js=>src/core/facts.js"
    ],
    "summary": {
-    "count": 32,
+    "count": 33,
     "kinds": {
-     "imports": 32
+     "imports": 33
     },
     "contracts": [],
     "carries": [],
     "delivery": [],
     "provenance": {
-     "extracted": 32
+     "extracted": 33
     },
     "ports": []
    },
@@ -3297,6 +3300,7 @@
      "extracted:imports:src/core/generate/manifest.js=>src/core/stable-json.js",
      "extracted:imports:src/core/generate/task-manifest.js=>src/core/hash.js",
      "extracted:imports:src/core/generate/task-manifest.js=>src/core/query.js",
+     "extracted:imports:tools/cargo-outcomes.js=>src/core/evidence-ref.js",
      "extracted:imports:tools/check-spec.js=>src/core/analyze.js",
      "extracted:imports:tools/check-spec.js=>src/core/claims.js",
      "extracted:imports:tools/check-spec.js=>src/core/engine.js",
@@ -4073,6 +4077,7 @@
    "extracted:imports:src/core/engine.js=>src/core/lean.js",
    "extracted:imports:src/core/extraction.js=>src/core/abstraction.js",
    "extracted:imports:src/core/extraction.js=>src/core/claim-methods.js",
+   "extracted:imports:src/core/extraction.js=>src/core/evidence-ref.js",
    "extracted:imports:src/core/extraction.js=>src/core/interactions.js",
    "extracted:imports:src/core/extraction.js=>src/core/query.js",
    "extracted:imports:src/core/extraction.js=>src/core/sha256.js",
@@ -4314,6 +4319,9 @@
    "extracted:imports:src/core/generate/index.js=>src/core/generate/task-manifest.js",
    "extracted:imports:src/core/generate/task-manifest.js=>src/core/generate/claims-report.js",
    "extracted:imports:src/core/generate/task-manifest.js=>src/core/generate/manifest.js",
+   "extracted:imports:tools/cargo-outcomes.js=>cli/outcomes.js",
+   "extracted:imports:tools/cargo-outcomes.js=>tools/junit.js",
+   "extracted:imports:tools/cargo-outcomes.js=>tools/tree-stamp.js",
    "extracted:imports:tools/differential.js=>tools/conformance.js",
    "extracted:imports:tools/extract.js=>tools/surface.js",
    "extracted:imports:tools/import-register.js=>tools/import-markdown.js",
@@ -4433,6 +4441,7 @@
     "extracted:imports:cli/commands.js=>src/core/query.js",
     "extracted:imports:cli/commands.js=>src/core/readiness.js",
     "extracted:imports:cli/commands.js=>src/core/stable-json.js",
+    "extracted:imports:cli/commands.js=>tools/cargo-outcomes.js",
     "extracted:imports:cli/commands.js=>tools/extract.js",
     "extracted:imports:cli/commands.js=>tools/import-markdown.js",
     "extracted:imports:cli/commands.js=>tools/import-scan.js",
@@ -4917,6 +4926,7 @@
     "extracted:imports:src/ui/toolbar.js=>src/core/sha256.js",
     "extracted:imports:src/ui/verification-panel.js=>src/core/claim-methods.js",
     "extracted:imports:src/ui/verification-panel.js=>src/core/query.js",
+    "extracted:imports:tools/cargo-outcomes.js=>src/core/evidence-ref.js",
     "extracted:imports:tools/check-spec.js=>src/core/analyze.js",
     "extracted:imports:tools/check-spec.js=>src/core/claims.js",
     "extracted:imports:tools/check-spec.js=>src/core/engine.js",
@@ -5038,6 +5048,7 @@
     "extracted:imports:src/core/generate/manifest.js=>src/core/stable-json.js",
     "extracted:imports:src/core/generate/task-manifest.js=>src/core/hash.js",
     "extracted:imports:src/core/generate/task-manifest.js=>src/core/query.js",
+    "extracted:imports:tools/cargo-outcomes.js=>src/core/evidence-ref.js",
     "extracted:imports:tools/check-spec.js=>src/core/analyze.js",
     "extracted:imports:tools/check-spec.js=>src/core/claims.js",
     "extracted:imports:tools/check-spec.js=>src/core/engine.js",
@@ -5115,6 +5126,7 @@
     "extracted:imports:cli/commands.js=>cli/evidence-run.js",
     "extracted:imports:cli/commands.js=>cli/outcomes.js",
     "extracted:imports:cli/commands.js=>cli/test-batch.js",
+    "extracted:imports:cli/commands.js=>tools/cargo-outcomes.js",
     "extracted:imports:cli/commands.js=>tools/extract.js",
     "extracted:imports:cli/commands.js=>tools/import-markdown.js",
     "extracted:imports:cli/commands.js=>tools/import-scan.js",
@@ -5285,6 +5297,7 @@
       "extracted:imports:cli/commands.js=>src/core/query.js",
       "extracted:imports:cli/commands.js=>src/core/readiness.js",
       "extracted:imports:cli/commands.js=>src/core/stable-json.js",
+      "extracted:imports:cli/commands.js=>tools/cargo-outcomes.js",
       "extracted:imports:cli/commands.js=>tools/extract.js",
       "extracted:imports:cli/commands.js=>tools/import-markdown.js",
       "extracted:imports:cli/commands.js=>tools/import-scan.js",
@@ -6506,6 +6519,7 @@
       "extracted:imports:src/ui/toolbar.js=>src/core/sha256.js",
       "extracted:imports:src/ui/verification-panel.js=>src/core/claim-methods.js",
       "extracted:imports:src/ui/verification-panel.js=>src/core/query.js",
+      "extracted:imports:tools/cargo-outcomes.js=>src/core/evidence-ref.js",
       "extracted:imports:tools/check-spec.js=>src/core/analyze.js",
       "extracted:imports:tools/check-spec.js=>src/core/claims.js",
       "extracted:imports:tools/check-spec.js=>src/core/engine.js",
@@ -6789,6 +6803,7 @@
       "extracted:imports:cli/commands.js=>cli/evidence-run.js",
       "extracted:imports:cli/commands.js=>cli/outcomes.js",
       "extracted:imports:cli/commands.js=>cli/test-batch.js",
+      "extracted:imports:cli/commands.js=>tools/cargo-outcomes.js",
       "extracted:imports:cli/commands.js=>tools/extract.js",
       "extracted:imports:cli/commands.js=>tools/import-markdown.js",
       "extracted:imports:cli/commands.js=>tools/import-scan.js",
@@ -6923,6 +6938,7 @@
       "extracted:imports:src/core/generate/manifest.js=>src/core/stable-json.js",
       "extracted:imports:src/core/generate/task-manifest.js=>src/core/hash.js",
       "extracted:imports:src/core/generate/task-manifest.js=>src/core/query.js",
+      "extracted:imports:tools/cargo-outcomes.js=>src/core/evidence-ref.js",
       "extracted:imports:tools/check-spec.js=>src/core/analyze.js",
       "extracted:imports:tools/check-spec.js=>src/core/claims.js",
       "extracted:imports:tools/check-spec.js=>src/core/engine.js",

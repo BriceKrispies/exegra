@@ -88,7 +88,7 @@
   {
    "path": "cli/commands.js",
    "language": "js",
-   "digest": "sha256:b1cdef7303a439fbcad949328fdb6f738a25cf82d00066372e2c309a79ac2b1d",
+   "digest": "sha256:0745efebd29e1d33776a2e150b0b882074ff3848cdb98b83c1367c535c9f8c9f",
    "imports": [
     {
      "spec": "node:crypto",
@@ -316,6 +316,12 @@
      "spec": "./outcomes.js",
      "how": "static",
      "resolved": "cli/outcomes.js",
+     "external": false
+    },
+    {
+     "spec": "../tools/cargo-outcomes.js",
+     "how": "static",
+     "resolved": "tools/cargo-outcomes.js",
      "external": false
     },
     {
@@ -2973,7 +2979,7 @@
   {
    "path": "src/core/evidence-ref.js",
    "language": "js",
-   "digest": "sha256:8888e5ed67c4e6929f4588f625d26f503ff0778145a7cb498224d882cfa53e0c",
+   "digest": "sha256:1e3d168c02ab5e21c3c7e5062134e49309808ac807d64d6a08ecadf828910ca7",
    "imports": []
   },
   {
@@ -2985,7 +2991,7 @@
   {
    "path": "src/core/extraction.js",
    "language": "js",
-   "digest": "sha256:8e0a986b515f3c6e2398ea561f42cef8f8e1435561bf3e2fb68b22e2b79dfd3e",
+   "digest": "sha256:3d05b7ec9fb301b2c6b3dfd4d0464333e9a2ee48f483d62d7865ae24f39f5514",
    "imports": [
     {
      "spec": "./query.js",
@@ -3003,6 +3009,12 @@
      "spec": "./sha256.js",
      "how": "static",
      "resolved": "src/core/sha256.js",
+     "external": false
+    },
+    {
+     "spec": "./evidence-ref.js",
+     "how": "static",
+     "resolved": "src/core/evidence-ref.js",
      "external": false
     },
     {
@@ -3876,7 +3888,7 @@
   {
    "path": "src/core/project.js",
    "language": "js",
-   "digest": "sha256:53d1b908e8e38f2b2780e8257caf16eb05850a04f24cd8ab48155bcb5ac0a6b1",
+   "digest": "sha256:209b7f8e87b7dced198542a21ae9ae8ce629faa7ba9fbb7c80e71a91e6068431",
    "imports": [
     {
      "spec": "./analyze.js",
@@ -5411,6 +5423,61 @@
    "imports": []
   },
   {
+   "path": "tools/cargo-outcomes.js",
+   "language": "js",
+   "digest": "sha256:19fe7e049f5aa6ea92757bf033980fae9522dd59a2a5125ada0f297581f25c2d",
+   "imports": [
+    {
+     "spec": "node:child_process",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "node:fs",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "node:path",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "node:url",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "./junit.js",
+     "how": "static",
+     "resolved": "tools/junit.js",
+     "external": false
+    },
+    {
+     "spec": "./tree-stamp.js",
+     "how": "static",
+     "resolved": "tools/tree-stamp.js",
+     "external": false
+    },
+    {
+     "spec": "../cli/outcomes.js",
+     "how": "static",
+     "resolved": "cli/outcomes.js",
+     "external": false
+    },
+    {
+     "spec": "../src/core/evidence-ref.js",
+     "how": "static",
+     "resolved": "src/core/evidence-ref.js",
+     "external": false
+    }
+   ]
+  },
+  {
    "path": "tools/check-spec.js",
    "language": "js",
    "digest": "sha256:35986c28d75661b3ca724f48fca7cb90af91eb5fa2a72cb004ad473751a2cc8f",
@@ -5579,7 +5646,7 @@
   {
    "path": "tools/extract.js",
    "language": "js",
-   "digest": "sha256:c099a08bcf42f268d90a18039abc76e846a33644fc2d21c724c5695e3a6cc88c",
+   "digest": "sha256:6520d0a2186bf21ecc760f11c38cc80c0758478ce1ef9af1fb66d74fc21a18e5",
    "imports": [
     {
      "spec": "node:fs",
@@ -6405,7 +6472,7 @@
   {
    "path": "tools/tree-stamp.js",
    "language": "js",
-   "digest": "sha256:d460ae62429b6eb4c71b8b860eab383ef29704531277eaeed39b12486c497d67",
+   "digest": "sha256:3ac1dd90c32d645f573eca2d44f5a9aeabc0d2afca80f5309222347203b2f545",
    "imports": [
     {
      "spec": "node:crypto",
@@ -6467,7 +6534,7 @@
   {
    "path": "tools/workspace.js",
    "language": "js",
-   "digest": "sha256:5028bd27eae0ef1023fc72061f258ae62915b57c2c2a4a71ee70625cfcb919d6",
+   "digest": "sha256:a23baa1c7c49a11ed8cd348f7e2e0f2bcb4cc666e1158c406a0160db0d45dee3",
    "imports": [
     {
      "spec": "node:crypto",
@@ -7163,6 +7230,30 @@
    "ref": "tests/core/capabilities.test.js#capabilities: a grant whose longest duration is not a duration is reported once as capability.duration at grants.0.maxDuration",
    "file": "tests/core/capabilities.test.js",
    "line": 140
+  },
+  {
+   "claim": "cargo-test-evidence-from-recorded-run",
+   "ref": "tests/core/cargo-evidence.test.js#cargo markers: a marker above a Rust test fn gives file.rs::name and a marker above anything else is a problem",
+   "file": "tests/core/cargo-evidence.test.js",
+   "line": 33
+  },
+  {
+   "claim": "cargo-test-evidence-from-recorded-run",
+   "ref": "tests/core/cargo-evidence.test.js#cargo keys: nextest cases are keyed by crate dir, tests file and test name, for declared, flat, main.rs and gathering binaries and library unit tests",
+   "file": "tests/core/cargo-evidence.test.js",
+   "line": 47
+  },
+  {
+   "claim": "cargo-test-evidence-from-recorded-run",
+   "ref": "tests/core/cargo-evidence.test.js#cargo record: read only while fresh and complete, giving pass, fail, a failure for no match in a covered file and not run for skipped or uncovered",
+   "file": "tests/core/cargo-evidence.test.js",
+   "line": 69
+  },
+  {
+   "claim": "cargo-test-evidence-from-recorded-run",
+   "ref": "tests/core/cargo-evidence.test.js#cargo verify: checkedBy derives test evidence, verify records the fresh run, and a stale run leaves the claim without a result",
+   "file": "tests/core/cargo-evidence.test.js",
+   "line": 120
   },
   {
    "claim": "change-impact-remarks-dependents",
