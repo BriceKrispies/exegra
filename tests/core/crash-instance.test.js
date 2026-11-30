@@ -167,7 +167,7 @@ test('a crash of a node on which nothing runs is an error', () => {
 // A paused server holds what reaches it until the pause ends, and answers late: the client has given up.
 // tests/fixtures/crash/pause-server.json: server 1 is paused from 40 to 100 us; the request at 50 is routed to it.
 // @evidence pause-instance-defers-delivery
-test('a paused server handles a request only after the pause, after its client gave up', () => {
+test('a paused server handles a request only after the pause and after its client gave up', () => {
   const t = run(JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'tests', 'fixtures', 'crash', 'pause-server.json'), 'utf8')));
   assert.equal(t.outcome, 'quiescent');
   const req = t.steps.find((/** @type {any} */ s) => s.time === 50 && s.event?.id === 'req');

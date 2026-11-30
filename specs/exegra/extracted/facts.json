@@ -8006,7 +8006,7 @@
   },
   {
    "claim": "pause-instance-defers-delivery",
-   "ref": "tests/core/crash-instance.test.js#a paused server handles a request only after the pause, after its client gave up",
+   "ref": "tests/core/crash-instance.test.js#a paused server handles a request only after the pause and after its client gave up",
    "file": "tests/core/crash-instance.test.js",
    "line": 169
   },
