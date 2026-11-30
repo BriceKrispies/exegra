@@ -13,7 +13,8 @@
 // the test compares every translated relation, prints which were skipped, and requires that the
 // fixture's relations and most random relations were compared.
 //
-// nmo is EXEGRA_NEMO, else %LOCALAPPDATA%\exegra\tools\nemo-0.10.1\nmo.exe. Without it the test
+// nmo is EXEGRA_NEMO (the Check workflow installs the 0.10.1 release for Linux), else
+// %LOCALAPPDATA%\exegra\tools\nemo-0.10.1\nmo.exe. Without it the test
 // is skipped with the reason: a skip is not a pass.
 
 import { test } from 'node:test';

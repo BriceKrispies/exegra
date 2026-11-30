@@ -11644,19 +11644,19 @@
    "claim": "integrity-relations-agree-with-lean-and-nemo",
    "ref": "tests/proofs/integrity-nemo.test.js#Nemo derives the same relations as the JavaScript evaluator on the relations fixture",
    "file": "tests/proofs/integrity-nemo.test.js",
-   "line": 206
+   "line": 207
   },
   {
    "claim": "integrity-relations-agree-with-lean-and-nemo",
    "ref": "tests/proofs/integrity-nemo.test.js#Nemo derives the same relations as the JavaScript evaluator on seeded random graphs and stratified programs",
    "file": "tests/proofs/integrity-nemo.test.js",
-   "line": 299
+   "line": 300
   },
   {
    "claim": "lean-theorem-method-refuses-unsound-proofs",
    "ref": "tests/proofs/lean-theorem.test.js",
    "file": "tests/proofs/lean-theorem.test.js",
-   "line": 61
+   "line": 62
   },
   {
    "claim": "model-derivation-matches-javascript",
