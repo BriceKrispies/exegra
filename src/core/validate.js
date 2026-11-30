@@ -675,7 +675,7 @@ export function validateModel(model, opts = {}) {
 
   out.push(...validateFaultModels(model));
 
-  // --- data model: consistency (errors) and the six data rules (warnings) --
+  // --- data model: consistency (errors) and the data rules (warnings) --
   out.push(...checkDataConsistency(model));
   out.push(...dataRuleDiagnostics(model));
 

@@ -402,15 +402,18 @@
       "runsIn": "both",
       "purpose": "Makes records, their fields, owning component, personal-data class, keys and the copies of them part of the specification, so that erasure, identity keying, shared-copy and freshness rules are computed over the model instead of read from hand-maintained tables.",
       "responsibilities": [
-        "Define the record kind (owner, key, fields with type, personal class, refersTo a record or the principal, role, retention) and the copy kind (of, fields, heldBy, scope, freshness, erasure, dependsOnAuthority), validated by the generic parser with positions",
-        "Check that a record's key and a copy's fields name declared fields, and that a numeric freshness or erasure bound has a unit",
-        "Compute the six data rules per copy, record and field: an erasure point on every copy holding a personal field or a principal reference; an erasure point or a bounded retention on every record holding a personal or credential field; no shared copy holding a principal reference, a personal field or authority-dependent data; party fields that refer to the principal by a non-name type; a freshness bound on every copy; a relationship path between a copy's holder and the owner of each record it copies",
+        "Define the record kind (owner, key, fields with type, personal class, refersTo a record or the principal, role, read, erasedForm, retention; record read, guards and dataSubject) and the copy kind (of, fields, heldBy, scope, freshness, erasure, dependsOnAuthority, key, reads), validated by the generic parser with positions",
+        "Check that a record's key, its guards and a copy's fields name declared fields, and that a numeric freshness or erasure bound has a unit",
+        "Compute the six core data rules per copy, record and field: an erasure point on every copy holding a personal field or a principal reference; an erasure point or a bounded retention on every record holding a personal or credential field; no shared copy holding a principal or data-subject reference, a personal field or authority-dependent data; party fields that refer to the principal by a non-name type; a freshness bound on every copy; a relationship path between a copy's holder and the owner of each record it copies",
+        "Compute the four declarative data rules over the markers a specification adds: no principal data readable by an anonymous role without a condition; a copy key that covers what the copy reads; an admissible erased form for every personal field its record's key, unique sets, constraints, required fields or guards use; an erasure for every record and copy holding a reference to a data-subject record",
         "Report every finding as a validation warning naming the entity and the field, and evaluate the data-model claim method from the same findings",
         "Answer the copies of a record and the fields a copy holds for the inspector and the Data projection"
       ],
       "unknowns": [
         "A field counts as a name when its type text contains the word name or handle; there is no type system for field types, so a party field typed as an opaque string passes rule party-by-id (WG-4697).",
-        "Retention is free text: nothing checks that a record's retention and its copies' erasure points agree, and a copy of a copy cannot be declared, since of names records only (WG-4697)."
+        "Retention is free text: nothing checks that a record's retention and its copies' erasure points agree, and a copy of a copy cannot be declared, since of names records only (WG-4697).",
+        "A data subject is reached through one reference only: a record that refers to a record which refers to a data subject is not followed, and the rules are not mirrored in Lean (EX-7).",
+        "A read condition is checked for presence only: nothing parses it or shows that it excludes anonymous readers, and a hold record named by suspendedBy is not checked to be able to name the retained record (EX-7)."
       ],
       "implementation": {
         "status": "manual",

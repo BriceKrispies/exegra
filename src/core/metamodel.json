@@ -662,11 +662,16 @@
                 "fields": { "min": { "type": "number" }, "max": { "type": "number" }, "maxLength": { "type": "number" }, "pattern": { "type": "string" } }
               },
               "onDelete": { "type": "enum", "values": ["restrict", "cascade", "set-null"], "label": "On delete", "doc": "What deleting the referred record does to this one. Only with refersTo; set-null needs optional." },
+              "read": { "type": "object", "label": "Read", "doc": "Who may read this field, in place of the record's read.", "fields": { "roles": { "type": "list", "items": { "type": "ref", "ref": ["role"] }, "label": "Readable by", "doc": "The roles whose holders may read it." }, "condition": { "type": "text", "label": "Condition", "doc": "An expression a read must also meet, such as the reader being the subject. A role with anonymous holders may read principal data only under a condition (rule principal-not-anonymous-readable)." } } },
+              "erasedForm": { "type": "enum", "values": ["seal", "null", "tombstone"], "label": "Erased form", "doc": "What an erasure leaves in a personal field: seal (the value stays, sealed under a key that is shredded), null (cleared) or tombstone (a fixed marker value). Rule erased-form-admissible checks it against the field's uses." },
               "description": { "type": "text", "label": "Description" }
             }
           }
         },
         "unique": { "type": "list", "items": { "type": "list", "items": { "type": "string" } }, "label": "Unique", "doc": "Sets of field names whose combined values are unique." },
+        "guards": { "type": "list", "label": "Guards", "doc": "Conditions that read fields of the record, such as workflow guards or tenant constraints, by the fields they read (record.guard-field). Rule erased-form-admissible checks the erased form of each personal field they read.", "items": { "type": "object", "fields": { "name": { "type": "string", "label": "Name" }, "fields": { "type": "list", "items": { "type": "string" }, "required": true, "label": "Fields read" }, "description": { "type": "text", "label": "Description" } } } },
+        "read": { "type": "object", "label": "Read", "doc": "Who may read the record's fields, unless a field states its own read.", "fields": { "roles": { "type": "list", "items": { "type": "ref", "ref": ["role"] }, "label": "Readable by", "doc": "The roles whose holders may read it." }, "condition": { "type": "text", "label": "Condition", "doc": "An expression a read must also meet, such as the reader being the subject. A role with anonymous holders may read principal data only under a condition (rule principal-not-anonymous-readable)." } } },
+        "dataSubject": { "type": "boolean", "label": "Data subject", "doc": "True when a record of this kind identifies a data subject (a contact without a login, say): a field that refers to it counts as personal data (rules no-principal-in-shared, principal-not-anonymous-readable, erased-form-admissible, subject-reference-erasure)." },
         "indexes": { "type": "list", "label": "Indexes", "items": { "type": "object", "fields": { "name": { "type": "string", "required": true }, "fields": { "type": "list", "items": { "type": "string" }, "required": true } } } },
         "schemaVersion": { "type": "number", "label": "Schema version", "doc": "A positive integer: the version of the stored shape." },
         "changes": { "type": "list", "label": "Changes", "doc": "One entry per schema version, 1 to schemaVersion.", "items": { "type": "object", "fields": { "version": { "type": "number", "required": true }, "description": { "type": "text", "required": true } } } },
@@ -718,6 +723,8 @@
           }
         },
         "dependsOnAuthority": { "type": "boolean", "label": "Depends on authority", "doc": "True when the content of the copy depends on who is asking (grants, age band, privacy, blocks)." },
+        "key": { "type": "list", "label": "Key", "doc": "The parts an entry of the copy is keyed by.", "items": { "type": "object", "fields": { "kind": { "type": "enum", "values": ["tenant", "view", "audience", "revision", "setting", "principal", "locale", "record", "other"], "required": true, "label": "Kind" }, "ref": { "type": "string", "label": "Names", "doc": "Which view, setting or record, when the kind has more than one." } } } },
+        "reads": { "type": "list", "label": "Reads", "doc": "What an entry's content depends on beyond its source records. Rule key-covers-dependencies: each is a part of the key, and a shared copy reads nothing with shareable false.", "items": { "type": "object", "fields": { "kind": { "type": "enum", "values": ["tenant", "view", "audience", "revision", "setting", "principal", "locale", "record", "other"], "required": true, "label": "Kind" }, "ref": { "type": "string", "label": "Names", "doc": "Which view, setting or record, when the kind has more than one." }, "shareable": { "type": "boolean", "label": "Shareable", "doc": "false when a value may differ per viewer, so a shared copy must not depend on it." } } } },
         "description": { "type": "text", "label": "Description" },
         "source": { "type": "ref", "ref": ["*"], "label": "Source" }
       }
@@ -767,7 +774,9 @@
         "id": { "type": "id", "required": true },
         "description": { "type": "text", "label": "Description" },
         "record": { "type": "ref", "ref": ["record"], "required": true, "label": "Record" },
-        "keepFor": { "type": "string", "label": "Keep for", "doc": "A duration \"<decimal> <unit>\" with ns, us, ms, s, min, h or d, counted from the record's creation. Exactly one of keepFor and until." },
+        "keepFor": { "type": "string", "label": "Keep for", "doc": "A duration \"<decimal> <unit>\" with ns, us, ms, s, min, h or d, counted from the record's creation, or permanent. Exactly one of keepFor and until." },
+        "minimum": { "type": "string", "label": "Keep at least", "doc": "A duration before which no record is removed, whatever ends the retention; not longer than keepFor (retention.minimum-exceeds-period)." },
+        "suspendedBy": { "type": "list", "items": { "type": "ref", "ref": ["record"] }, "label": "Suspended by", "doc": "Hold records (legal holds) that suspend the retention while one names the record: nothing it holds is deleted, anonymised or archived." },
         "until": { "type": "ref", "ref": ["event"], "label": "Until", "doc": "The event that ends the retention." },
         "then": { "type": "enum", "values": ["delete", "anonymise", "archive"], "required": true, "label": "Then" },
         "fields": { "type": "list", "items": { "type": "string" }, "label": "Anonymised fields", "doc": "For anonymise: the fields that are cleared." },

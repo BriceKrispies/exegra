@@ -41,7 +41,7 @@ A claim may name a fault model (`faultModel`, an entity of kind `faultModel`, se
 | `has-port` | structural | Every selected component has a port matching `direction`, `contract`, `name`. |
 | `property-defined` | structural | Every selected component has a non-empty value for a property (dot path). Presence only, not correctness. |
 | `acyclic` | structural | The graph of the given relationship kinds or dependency classes (default: kinds flagged `dependency`, which are the classes `static` and `runtime`) has no cycle. |
-| `data-model` | structural | The listed data rules (`rules`, default all six; optionally only the `records` named and their copies) find nothing on the model's records and copies. Violated with the findings as counterexample; inconclusive when a listed rule has nothing to check. See [model-and-format.md](model-and-format.md#data-model). |
+| `data-model` | structural | The listed data rules (`rules`, default the six core rules, the four declarative ones only when listed; optionally only the `records` named and their copies) find nothing on the model's records and copies. Violated with the findings as counterexample; inconclusive when a listed rule has nothing to check. See [model-and-format.md](model-and-format.md#data-model). |
 | `state-invariant` | invariant | An expression holds in the initial configuration and after every step of each listed scenario. |
 | `precedes` | temporal | In each listed scenario, every occurrence of `then` has an earlier `first`. |
 | `eventually` | temporal | In each listed scenario, `occurs` happens, or `expr` holds in the final configuration. |
