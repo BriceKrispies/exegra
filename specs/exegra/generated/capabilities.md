@@ -27,8 +27,8 @@ its status.
 | Scenarios | 36 |
 | Claims | 501 |
 | Claims shown established | 24 |
-| Claims inconclusive | 22 |
+| Claims inconclusive | 20 |
 | Claims not-evaluated | 42 |
 | Claims proved | 142 |
-| Claims supported | 236 |
+| Claims supported | 238 |
 | Claims verified | 59 |
