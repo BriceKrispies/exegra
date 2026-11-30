@@ -1,4 +1,4 @@
-// Checks theorems of the Lean core (formal/) for `lean-theorem` claims. Node-only.
+// Checks theorems of the Lean core (formal/), or of a Lean package the project declares, for `lean-theorem` claims. Node-only.
 //
 // For each requested theorem, Lean itself (the toolchain of formal/lean-toolchain, through
 // `lake env lean` in formal/, on the built library) reports:
@@ -31,7 +31,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { formalSourcesHash, recordsStamp, factStamps } from './tree-stamp.js';
+import { formalSourcesHash, leanPackageHash, recordsStamp, factStamps } from './tree-stamp.js';
 import { theoremFact } from '../src/core/facts.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -40,7 +40,10 @@ const MARK = 'EXEGRA-THEOREM ';
 const NAME = /^[A-Za-z_][A-Za-z0-9_'.]*$/;
 
 /**
- * @typedef {{theorem: string, about?: string[], supersedes?: string}} TheoremRequest
+ * @typedef {{theorem: string, about?: string[], supersedes?: string, package?: string}} TheoremRequest
+ * @typedef {{name: string, root: string, module: string}} LeanPackage
+ *   a project's Lean package (project.jsonc leanPackages): root is the absolute directory of its lakefile,
+ *   module the root module that `lake build` builds and the check imports
  * @typedef {{found: boolean, kind?: string, kernel?: string, axioms?: string[], about?: Record<string, {kind: string, inStatement: boolean}>, lean?: string, checkedAt?: string,
  *   statementHash?: string, hashVersion?: number, formalHash?: string, stamp?: string, file?: string|null,
  *   declarations?: {name: string, file: string|null}[],
@@ -57,7 +60,13 @@ function leanName(n) {
 /** @param {string} s */
 const leanString = (s) => JSON.stringify(s);
 
-const CHECKER = String.raw`
+/**
+ * The Lean checker. `rootModule` is the library the theorems are in; `filePrefix` is put before a module's path
+ * to name its file; `exegraDefault` keeps the dependency filter of formal/ (constants named Exegra.*), where a
+ * package's filter is the constants its own modules define.
+ * @param {string} rootModule @param {string} filePrefix @param {boolean} exegraDefault
+ */
+const checker = (rootModule, filePrefix, exegraDefault) => String.raw`
 open Lean Elab Command in
 def exegraKind : ConstantInfo → String
   | .thmInfo _ => "theorem" | .defnInfo _ => "definition" | .opaqueInfo _ => "opaque"
@@ -80,7 +89,7 @@ def exegraFile (env : Environment) (n : Name) : Json :=
   match env.getModuleIdxFor? n with
   | some idx =>
     let m := env.header.moduleNames[idx.toNat]!
-    if m.getRoot == .mkSimple "Exegra" then toJson ("formal/" ++ "/".intercalate (m.components.map (·.toString)) ++ ".lean") else Json.null
+    if m.getRoot == .mkSimple ${leanString(rootModule)} then toJson (${leanString(filePrefix)} ++ "/".intercalate (m.components.map (·.toString)) ++ ".lean") else Json.null
   | none => Json.null
 
 open Lean Elab Command Meta in
@@ -131,7 +140,7 @@ def exegraCheck (thm : Name) (about : List Name) (supersedes : Option Name := no
         | some c => exegraKind c
         | none => "missing"
       (n.toString, Json.mkObj [("kind", toJson kind), ("inStatement", toJson (used.contains n))])
-    let decls := (used.toList.filter fun n => (n.toString.startsWith "Exegra.")).map fun n =>
+    let decls := (used.toList.filter fun n => ${exegraDefault ? '(n.toString.startsWith "Exegra.")' : `(match env.getModuleIdxFor? n with | some idx => env.header.moduleNames[idx.toNat]!.getRoot == .mkSimple ${leanString(rootModule)} | none => false)`}).map fun n =>
       Json.mkObj [("name", toJson n.toString), ("file", exegraFile env n)]
     let sup ← match supersedes with
       | none => pure Json.null
@@ -142,44 +151,86 @@ def exegraCheck (thm : Name) (about : List Name) (supersedes : Option Name := no
       ("file", exegraFile env thm), ("declarations", Json.arr decls.toArray), ("supersedes", sup)]).compress)
 `;
 
-/** The toolchain version formal/ pins. */
-function pinnedLean() {
-  return (fs.readFileSync(path.join(FORMAL, 'lean-toolchain'), 'utf8').trim().match(/v([0-9.]+)$/) ?? [])[1] ?? 'unknown';
+const PACKAGE_NAME = /^[a-z][a-z0-9_-]*$/;
+
+/** Error with a stable code, raised for a malformed leanPackages declaration. */
+export class LeanPackagesError extends Error {
+  /** @param {string} message */
+  constructor(message) {
+    super(message);
+    this.name = 'LeanPackagesError';
+    this.code = 'lean-packages.invalid';
+  }
+}
+
+/**
+ * The Lean packages a project.jsonc declares: {"leanPackages": {"<name>": {"root": "<dir of its lakefile,
+ * relative to the project directory>", "module": "<root module>"}}}. A lean-theorem claim names one with
+ * evaluate.package. Empty when there is no project.jsonc or no leanPackages.
+ * @param {{dir: string, value: Record<string, any>}|null} config
+ * @returns {Record<string, LeanPackage>}
+ */
+export function resolveLeanPackages(config) {
+  const raw = config?.value?.leanPackages;
+  if (raw === undefined) return {};
+  if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) throw new LeanPackagesError('"leanPackages" must be an object of name -> {root, module}.');
+  /** @type {Record<string, LeanPackage>} */
+  const out = {};
+  for (const name of Object.keys(raw).sort()) {
+    const p = raw[name];
+    if (!PACKAGE_NAME.test(name)) throw new LeanPackagesError(`Lean package name "${name}" must be lower case letters, digits, "-" or "_", starting with a letter.`);
+    if (p === null || typeof p !== 'object' || Array.isArray(p)) throw new LeanPackagesError(`leanPackages.${name} must be an object {root, module}.`);
+    if (typeof p.root !== 'string' || p.root === '' || path.posix.isAbsolute(p.root) || path.win32.isAbsolute(p.root)) throw new LeanPackagesError(`leanPackages.${name}.root must be a path relative to the project directory.`);
+    if (typeof p.module !== 'string' || !/^[A-Za-z_][A-Za-z0-9_']*$/.test(p.module)) throw new LeanPackagesError(`leanPackages.${name}.module must be the package's root module name, e.g. "Strata".`);
+    out[name] = { name, root: path.resolve(/** @type {any} */ (config).dir, p.root), module: p.module };
+  }
+  return out;
+}
+
+/** The toolchain version a Lean package pins (formal/ by default). @param {string} [dir] */
+function pinnedLean(dir = FORMAL) {
+  return (fs.readFileSync(path.join(dir, 'lean-toolchain'), 'utf8').trim().match(/v([0-9.]+)(-rc[0-9]+)?$/) ?? [])[1] ?? 'unknown';
 }
 
 /**
  * Check theorems with Lean.
  * @param {TheoremRequest[]} requests
- * @param {{prelude?: string, build?: boolean}} [opts]  build: run `lake build` first (default true)
+ * @param {{prelude?: string, build?: boolean, package?: LeanPackage}} [opts]  build: run `lake build` first (default true);
+ *   package: the project's Lean package to check in instead of formal/ (records carry its name and its source hash)
  * @returns {{available: true, lean: string, checkedAt: string, results: Record<string, TheoremRecord>} | {available: false, reason: string}}
  */
 export function checkTheorems(requests, opts = {}) {
+  const pkg = opts.package;
+  const dir = pkg ? pkg.root : FORMAL;
+  const where = pkg ? `Lean package "${pkg.name}" (${pkg.root})` : 'formal/';
+  if (pkg && (!NAME.test(pkg.module) || pkg.module.includes('.'))) return { available: false, reason: `Lean package "${pkg.name}": module "${pkg.module}" is not a root module name` };
+  if (pkg && !fs.existsSync(path.join(dir, 'lean-toolchain'))) return { available: false, reason: `${where} has no lean-toolchain` };
   // Asked from formal/, where formal/lean-toolchain selects the toolchain: elan's lake proxy fails
   // elsewhere when no default toolchain is set, though lake works for the Lean project.
-  const lake = spawnSync('lake', ['--version'], { cwd: FORMAL, encoding: 'utf8', windowsHide: true });
-  if (lake.error || lake.status !== 0) return { available: false, reason: `lake is not available in formal/ (install elan with the toolchain of formal/lean-toolchain)${lake.stderr ? `: ${String(lake.stderr).trim().split('\n')[0]}` : ''}` };
+  const lake = spawnSync('lake', ['--version'], { cwd: dir, encoding: 'utf8', windowsHide: true });
+  if (lake.error || lake.status !== 0) return { available: false, reason: `lake is not available in ${where} (install elan with the toolchain of its lean-toolchain)${lake.stderr ? `: ${String(lake.stderr).trim().split('\n')[0]}` : ''}` };
   for (const r of requests) {
     for (const n of [r.theorem, ...(r.about ?? []), ...(r.supersedes ? [r.supersedes] : [])]) if (!NAME.test(n)) return { available: false, reason: `"${n}" is not a Lean constant name` };
   }
   if (opts.build !== false) {
-    const b = spawnSync('lake', ['build', 'Exegra'], { cwd: FORMAL, encoding: 'utf8', windowsHide: true, maxBuffer: 1 << 26 });
-    if (b.status !== 0) return { available: false, reason: `lake build failed:\n${String(b.stdout ?? '').slice(-2000)}${String(b.stderr ?? '').slice(-1000)}` };
+    const b = spawnSync('lake', ['build', pkg ? pkg.module : 'Exegra'], { cwd: dir, encoding: 'utf8', windowsHide: true, maxBuffer: 1 << 26 });
+    if (b.status !== 0) return { available: false, reason: `lake build failed in ${where}:\n${String(b.stdout ?? '').slice(-2000)}${String(b.stderr ?? '').slice(-1000)}` };
   }
   const calls = requests.map((r) => `#eval exegraCheck ${leanName(r.theorem)} [${(r.about ?? []).map(leanName).join(', ')}]${r.supersedes ? ` (some ${leanName(r.supersedes)})` : ''}`);
-  const text = ['import Exegra', 'import Lean', '', opts.prelude ?? '', CHECKER, ...calls, ''].join('\n');
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'exegra-theorems-'));
+  const text = [`import ${pkg ? pkg.module : 'Exegra'}`, 'import Lean', '', opts.prelude ?? '', pkg ? checker(pkg.module, `${pkg.name}:`, false) : checker('Exegra', 'formal/', true), ...calls, ''].join('\n');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'exegra-theorems-'));
   try {
-    const file = path.join(dir, 'Check.lean');
+    const file = path.join(tmp, 'Check.lean');
     fs.writeFileSync(file, text);
-    const r = spawnSync('lake', ['env', 'lean', file], { cwd: FORMAL, encoding: 'utf8', windowsHide: true, maxBuffer: 1 << 26 });
+    const r = spawnSync('lake', ['env', 'lean', file], { cwd: dir, encoding: 'utf8', windowsHide: true, maxBuffer: 1 << 26 });
     const out = String(r.stdout ?? '');
     /** @type {Record<string, TheoremRecord>} */
     const results = {};
     const checkedAt = new Date().toISOString();
-    const lean = pinnedLean();
+    const lean = pinnedLean(dir);
     // The stamps the check depends on: the Lean sources it ran on and the tree. A later read without Lean
     // compares formalHash with the current sources (src/core/claims.js) and reads a mismatch as stale.
-    const formalHash = formalSourcesHash(ROOT);
+    const formalHash = pkg ? leanPackageHash(dir) : formalSourcesHash(ROOT);
     /** @type {string|null} */
     let stamp = null;
     try { stamp = recordsStamp(ROOT); } catch { stamp = null; }
@@ -198,7 +249,7 @@ export function checkTheorems(requests, opts = {}) {
         if (typeof rec.supersedes.conclusion === 'string' && rec.supersedes.conclusion) rec.supersedes.conclusionHash = createHash('sha256').update(rec.supersedes.conclusion, 'utf8').digest('hex');
         delete rec.supersedes.conclusion;
       } else delete rec.supersedes;
-      results[name] = { ...rec, lean, checkedAt, formalHash, ...(stamp ? { stamp } : {}) };
+      results[name] = { ...rec, lean, checkedAt, formalHash, ...(pkg ? { package: pkg.name } : {}), ...(stamp ? { stamp } : {}) };
     }
     // Elaboration errors in the prelude are reported, but checks after them still ran.
     const missing = requests.filter((q) => !results[q.theorem]);
@@ -207,7 +258,7 @@ export function checkTheorems(requests, opts = {}) {
     }
     return { available: true, lean, checkedAt, results };
   } finally {
-    fs.rmSync(dir, { recursive: true, force: true });
+    fs.rmSync(tmp, { recursive: true, force: true });
   }
 }
 

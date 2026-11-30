@@ -1,0 +1,6 @@
+name = "lean-pkg-fixture"
+version = "0.1.0"
+defaultTargets = ["LeanPkgFixture"]
+
+[[lean_lib]]
+name = "LeanPkgFixture"

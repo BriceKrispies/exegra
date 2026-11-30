@@ -142,17 +142,60 @@ export function formalSourcesHash(repoRoot) {
 }
 
 /**
- * The current stamps a read of recorded results compares with: {tree: recordsStamp, formal: formalSourcesHash}.
- * Each is null when it cannot be computed (no git checkout at repoRoot); a null stamp makes every recorded
+ * A hash over the sources of a project's Lean package (project.jsonc `leanPackages`): the files git lists under
+ * its root, tracked or untracked but not ignored, so its build directory (.lake) is left out; without git, every
+ * file outside .lake and dot directories. By path relative to the root and content.
+ * @param {string} root absolute path of the package root (the directory of its lakefile)
+ */
+export function leanPackageHash(root) {
+  /** @type {string[]} */
+  let files;
+  try {
+    const listed = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', '.'], {
+      cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, windowsHide: true,
+    });
+    files = listed.split('\0').filter(Boolean).map(slash);
+  } catch {
+    files = walk(root, '.').filter((f) => !f.split('/').some((seg) => seg === '.lake' || (seg.startsWith('.') && seg !== '.')));
+  }
+  const all = createHash('sha256');
+  for (const rel of [...new Set(files)].sort()) {
+    let digest;
+    try {
+      digest = contentDigest(path.join(root, rel));
+    } catch {
+      continue;
+    }
+    all.update(`${rel}\0${digest}\n`);
+  }
+  return all.digest('hex');
+}
+
+/**
+ * The current stamps a read of recorded results compares with: {tree: recordsStamp, formal: formalSourcesHash},
+ * and `lean`, the leanPackageHash of each Lean package the project declares, by package name. Each is null when it
+ * cannot be computed (no git checkout at repoRoot, a missing package root); a null stamp makes every recorded
  * result's freshness unverifiable rather than trusted.
  * @param {string} repoRoot
- * @returns {{tree: string|null, formal: string|null}}
+ * @param {Record<string, {root: string}>} [packages] the project's Lean packages, roots absolute
+ * @returns {{tree: string|null, formal: string|null, lean?: Record<string, string|null>}}
  */
-export function currentStamps(repoRoot) {
+export function currentStamps(repoRoot, packages) {
+  const names = packages ? Object.keys(packages).sort() : [];
+  /** @type {Record<string, string|null>} */
+  const lean = {};
+  for (const n of names) {
+    try {
+      lean[n] = fs.existsSync(/** @type {any} */ (packages)[n].root) ? leanPackageHash(/** @type {any} */ (packages)[n].root) : null;
+    } catch {
+      lean[n] = null;
+    }
+  }
+  const extra = names.length ? { lean } : {};
   try {
-    return { tree: recordsStamp(repoRoot), formal: formalSourcesHash(repoRoot) };
+    return { tree: recordsStamp(repoRoot), formal: formalSourcesHash(repoRoot), ...extra };
   } catch {
-    return { tree: null, formal: null };
+    return { tree: null, formal: null, ...extra };
   }
 }
 
