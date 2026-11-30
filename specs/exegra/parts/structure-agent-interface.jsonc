@@ -276,7 +276,7 @@
       "kind": "invokes",
       "from": "agent-cli",
       "to": "self-model-replay",
-      "description": "Replay a captured two-session edit against the shared-base scenario."
+      "description": "Replay a captured two-session edit against the shared-base scenario, and a recorded trace through a scenario's behaviours (exegra replay)."
     },
     {
       "id": "agent-cli-calls-decomposition-evaluator",
@@ -284,6 +284,13 @@
       "from": "agent-cli",
       "to": "decomposition-evaluator",
       "description": "The decompose command generates, evaluates and compares candidate decompositions."
+    },
+    {
+      "id": "agent-cli-calls-recorded-traces",
+      "kind": "invokes",
+      "from": "agent-cli",
+      "to": "recorded-traces",
+      "description": "Registers the reader of recorded trace files and parses the recording exegra replay is given."
     }
   ]
 }

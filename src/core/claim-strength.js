@@ -176,6 +176,7 @@ function claimEntry(ctx, claim) {
     return entry('sampled', 'A statistical bound over seeded runs of the listed scenarios: model-holds at best, never verified.', combine(ctx, scenarioBehaviors(ctx, scenarios)), { scenarios });
   }
   if (TRACE_METHODS.has(method)) return traceEntry(ctx, claim, ev, entry);
+  if (method === 'replays') return entry('single-trace', `Decided by replaying the recorded trace ${ev.trace?.file ?? ''} once: a check of that recording, not of all executions.`, combine(ctx, typeof ev.scenario === 'string' ? scenarioBehaviors(ctx, [ev.scenario]) : arr(ev.behaviors).filter((b) => typeof b === 'string')));
   if (method === 'journey') return entry('single-trace', `Decided by running the journey "${ev.journey}" once as a scenario: a check of that run, not of all executions.`, combine(ctx, arr(ev.behaviors).filter((b) => typeof b === 'string')));
   return entry('none', `This build does not evaluate the method "${method}".`, notApplicable('Nothing is evaluated.'));
 }

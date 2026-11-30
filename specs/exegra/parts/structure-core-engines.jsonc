@@ -929,6 +929,13 @@
       "from": "proof-export",
       "to": "formal-semantics",
       "description": "tools/prove.js runs lake and exegra-lean on the generated proof file: the prove command calls the Lean toolchain it reports from."
+    },
+    {
+      "id": "simulation-engine-calls-recorded-traces",
+      "kind": "invokes",
+      "from": "simulation-engine",
+      "to": "recorded-traces",
+      "description": "Before the Lean lowering, a scenario's trace workloads become explicit input steps."
     }
   ]
 }

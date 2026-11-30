@@ -51,6 +51,7 @@ A claim may name a fault model (`faultModel`, an entity of kind `faultModel`, se
 | `abstraction-well-formed` | structural | Every listed hierarchy (`hierarchies`, default all, `logical` included) is laminar and acyclic with every module element under one element, and every listed cut (`cuts`, default all) is an antichain covering every element whose abstraction map sends each element at or below it to exactly one block (docs/model-and-format.md, "Elements, hierarchies, facets and cuts"). Violated with the offending elements. |
 | `abstraction-invariants` | structural | The derived models of the listed cuts (`cuts`, default every declared cut), with kinds as declared and coarsened to the top kinds, satisfy the listed invariants (`invariants`, default all): `witness-completeness` (I1), `boundary-accounting` (I2), `recoverability` (I3), `interfaces-from-boundaries` (I4), `functoriality` over every comparable pair of the listed cuts (I5), `kind-preservation` (I6) and `determinism` (I7). Each is recomputed from the relationships (`src/core/abstraction.js`, `abstractionInvariants`). See [Claims stated at a cut](#claims-stated-at-a-cut). |
 | `journey` | temporal, requirement | A user journey (`uiScenario`) run against the behaviours it lists: its modelled expectations hold on the run, and each negative breaks it. See [Journey claims](#journey-claims). |
+| `replays` | temporal, requirement | A trace recorded outside Exegra replays through the behaviours without a divergence, and each changed copy of it diverges. See [Replay claims](#replay-claims). |
 | `refines` | temporal | The implementation behavior `behavior` refines the model behavior it names in `refines`, through its `refinement` mapping, on the traces of its scenarios. See [Refinement](#refinement). |
 | `external-evidence` | any | Nothing is evaluated. The status comes only from attached evidence. |
 
@@ -110,6 +111,22 @@ Steps the model does not represent (text, title, roles, attributes, layout, cook
 ```
 
 Not yet: a page-model projection (the widgets a screen draws from its view model), a second browser, `reload`, `back` and `gotoPath` without a mapping, and the extra end-to-end step kinds (EX-2).
+
+## Replay claims
+
+A `replays` claim checks a trace that another implementation recorded (a browser kernel, a server) against the specification (`src/core/recorded-trace.js`, `src/core/replay.js`). The file is JSON Lines, one row per observed event: `{"time": 5, "event": "order-accepted", "payload": {...}, "states": {"shop": "accepted"}}` (`t` or `seq` for the time; `states`, optional, is the state a behaviour is in after the event). It is named with its digest, `sha256:<hex>` of its text with line endings normalised, which `exegra replay` prints; a missing file, or one with another digest, leaves the claim inconclusive, so a recording that changed is never read as the one the claim names. The path is relative to the specification file's directory.
+
+The rows are delivered one at a time, at their recorded times, through the behaviours of `scenario` (or of `behaviors`), as Live mode replays Exegra's own stream ([simulation.md](simulation.md#replaying-a-trace-recorded-outside-exegra)). The claim is violated at the first divergence, named by the recorded event's index and the reason: `not-allowed` (no behaviour that consumes the event accepts it in its state), `state` (a behaviour is not in the state the row records), `missing` (an output the model emits never appears; `open: true` lets a recording stop before it), `unpredicted`, `payload`, `unknown-event` or `error`. `eventMap` maps recorded names to event ids (`{event, fields?, payload?}` to rename fields); unmapped rows are left out.
+
+Negatives are changed copies of the recording that must diverge: `{"mutate": {"drop": i}}`, `{"swap": [i, j]}`, `{"replace": {index, event?, payload?}}` or `{"insert": {index, event, payload?, time?}}`. As for trace claims, the claim is verified only when the recording replays cleanly and each negative diverges. Errors: `claim.replays.trace`, `claim.replays.target`, `claim.negative.mutate`.
+
+```jsonc
+"evaluate": { "method": "replays", "scenario": "shop-run",
+              "trace": { "file": "runs/shop.jsonl", "digest": "sha256:9f2c..." },
+              "negatives": [ { "mutate": { "drop": 1 } }, { "mutate": { "swap": [0, 2] } } ] }
+```
+
+Not checked: timing (an emit's declared delay against the recorded time of its output). A replay is a check of one recorded run; `exegra prove` does not explore it (EX-10).
 
 ## Refinement
 
