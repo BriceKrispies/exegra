@@ -307,7 +307,7 @@
       "properties": {
         "id": { "type": "id", "required": true },
         "name": { "type": "string", "required": true, "label": "Name" },
-        "kind": { "type": "enum", "values": ["drop-event", "delay-event", "enable-transition", "disable-transition", "inject-event", "duplicate-event", "lose-event", "retry-event", "set-capacity", "set-class-limit", "collapse-classes", "scale-demand", "replace-demand"], "required": true, "label": "Kind", "doc": "duplicate-event: the event is delivered and delivered again \"by\" later (default 0), as an at-least-once message is redelivered when its sender stops between dispatch and acknowledgement. lose-event: the event is not delivered, as an at-most-once message is lost when its sender stops between commit and dispatch. retry-event: the event is delivered after \"attempts\" failed dispatches, delayed by the runtime's backoff (system.generation.retry). In a scenario that runs implementation-level machines each kind must be one the runtime can produce (fault.unrealisable, docs/semantics.md)." },
+        "kind": { "type": "enum", "values": ["drop-event", "delay-event", "enable-transition", "disable-transition", "inject-event", "duplicate-event", "lose-event", "retry-event", "set-capacity", "set-class-limit", "collapse-classes", "scale-demand", "replace-demand", "crash-instance"], "required": true, "label": "Kind", "doc": "duplicate-event: the event is delivered and delivered again \"by\" later (default 0), as an at-least-once message is redelivered when its sender stops between dispatch and acknowledgement. lose-event: the event is not delivered, as an at-most-once message is lost when its sender stops between commit and dispatch. retry-event: the event is delivered after \"attempts\" failed dispatches, delayed by the runtime's backoff (system.generation.retry). In a scenario that runs implementation-level machines each kind must be one the runtime can produce (fault.unrealisable, docs/semantics.md)." },
         "description": { "type": "text", "label": "Description" },
         "event": { "type": "ref", "ref": ["event"], "label": "Event" },
         "transition": { "type": "ref", "ref": ["transition"], "label": "Transition" },
@@ -324,7 +324,10 @@
         "limit": { "type": "number", "label": "Class limit" },
         "num": { "type": "number", "label": "Scale numerator" },
         "den": { "type": "number", "label": "Scale denominator" },
-        "behavior": { "type": "ref", "ref": ["behavior"], "label": "Behavior (replace-demand)" },
+        "behavior": { "type": "ref", "ref": ["behavior"], "label": "Behavior (replace-demand, crash-instance)" },
+        "instance": { "type": "any", "label": "Instance (crash-instance)", "doc": "The instance that crashes: its index for a counted behavior (0 for a behavior with one instance), its key for a keyed one." },
+        "restartAfter": { "type": "any", "label": "Restart after (crash-instance)", "doc": "A duration or a distribution: when the crashed instance comes back, in its initial state. Omitted: it stays down." },
+        "notify": { "type": "ref", "ref": ["event"], "label": "Notify (crash-instance)", "doc": "An event broadcast when the instance crashes, with payload {behavior, instance}." },
         "effect": { "type": "number", "label": "Effect index (replace-demand)" },
         "demand": { "type": "any", "label": "Demand (replace-demand)" }
       }

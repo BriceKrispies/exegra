@@ -705,7 +705,7 @@
   {
    "path": "engine/exegra-engine/src/v2.rs",
    "language": "rust",
-   "digest": "sha256:c171b1f1d178431ffef86fa754144f1c14596a0caebc8e15b03ec71c31e1c070",
+   "digest": "sha256:acbbf4dfc428538baee61d2a02753bda9ebb8a392a1b9721441e38ad4b89c020",
    "imports": [
     {
      "spec": "std::cell::RefCell",
@@ -1676,7 +1676,7 @@
   {
    "path": "formal/Exegra/Format2.lean",
    "language": "lean",
-   "digest": "sha256:0366fd5655ab407152a9cd8f4a1963bf39ba16d7a0030538139a0109ab72b34f",
+   "digest": "sha256:1aa6c03259f9725523e1a71b95a96e4bd0dffb8c69e6534bdab875db48ac8ed9",
    "imports": [
     {
      "spec": "Exegra.Expr",
@@ -1912,7 +1912,7 @@
   {
    "path": "formal/Exegra/Lower/Input.lean",
    "language": "lean",
-   "digest": "sha256:bd66fb5a34fc699a2ab64fdbc2bad244a818b3fc64c22a4802d371cc0d7d1f18",
+   "digest": "sha256:2c72488f51760d6a9dcd7a6e0ea35c06f31fd57ca71612670afd16328e11cd11",
    "imports": [
     {
      "spec": "Exegra.Model",
@@ -2108,7 +2108,7 @@
   {
    "path": "formal/Exegra/Trace.lean",
    "language": "lean",
-   "digest": "sha256:4693fa92e0725352fc499fb3970779939d49d6efd3dd8cefdde77dd9a2220df2",
+   "digest": "sha256:0ed39c4b49bb4a936331263ac1e7e552f0271c6eb8dcf0a5c79f75c11761dd61",
    "imports": [
     {
      "spec": "Exegra.Json",
@@ -3734,7 +3734,7 @@
   {
    "path": "src/core/metamodel.json",
    "language": "json",
-   "digest": "sha256:632bb3ec4128b21ca24a34bb236135799dd532d8197bef8e7be7898d5c8c61a5",
+   "digest": "sha256:cdc528422551feebf62b9decea759f4a894ad29971cf86aa75a5035fb22d00e3",
    "imports": []
   },
   {
@@ -4287,7 +4287,7 @@
   {
    "path": "src/core/time-units.js",
    "language": "js",
-   "digest": "sha256:1693f7a8dc436767d656dd6d405624931f1196da4e7557f64c6368859a1c6b2f",
+   "digest": "sha256:84a3f45d8d357dc31fbbed8d1581d3816768f83a89e5ac642cfbcd6f9817c862",
    "imports": [
     {
      "spec": "./codegen-model.js",
@@ -4369,7 +4369,7 @@
   {
    "path": "src/core/validate.js",
    "language": "js",
-   "digest": "sha256:9c63f7c83839dbcceb638082d3a62e5abd7f024195cf8cdb230b5abac512dd51",
+   "digest": "sha256:697dff2bf0a3d78e95fe9954ff17434c0468f1749436ad25317520c5de78086a",
    "imports": [
     {
      "spec": "./expr.js",
@@ -5604,7 +5604,7 @@
   {
    "path": "tools/gen-engine-inputs.js",
    "language": "js",
-   "digest": "sha256:019960bebc2ddb9f6d24023504a849415b0a41256cf6a727262ceea2e141d102",
+   "digest": "sha256:7a375b9d91b6a5d3ebcd7f8c3e567cc7f5082d19559598215bf7f5dcfae08aed",
    "imports": [
     {
      "spec": "node:fs",
@@ -7961,6 +7961,36 @@
    "ref": "tests/core/contract-trace.test.js#the request log renders contract events with binding and outcome",
    "file": "tests/core/contract-trace.test.js",
    "line": 125
+  },
+  {
+   "claim": "crash-instance-stops-and-restarts",
+   "ref": "tests/core/crash-instance.test.js#a crashed server loses its work and is avoided until it restarts at a new incarnation",
+   "file": "tests/core/crash-instance.test.js",
+   "line": 25
+  },
+  {
+   "claim": "crash-instance-stops-and-restarts",
+   "ref": "tests/core/crash-instance.test.js#a reply to an earlier incarnation is dropped as stale",
+   "file": "tests/core/crash-instance.test.js",
+   "line": 46
+  },
+  {
+   "claim": "crash-instance-stops-and-restarts",
+   "ref": "tests/core/crash-instance.test.js#entries to a down instance are dropped and a crash of a missing instance does nothing",
+   "file": "tests/core/crash-instance.test.js",
+   "line": 63
+  },
+  {
+   "claim": "crash-instance-stops-and-restarts",
+   "ref": "tests/core/crash-instance.test.js#a specification crashes an instance with durations and restarts it in its initial state",
+   "file": "tests/core/crash-instance.test.js",
+   "line": 98
+  },
+  {
+   "claim": "crash-instance-stops-and-restarts",
+   "ref": "tests/core/crash-instance.test.js#validation of crash-instance faults",
+   "file": "tests/core/crash-instance.test.js",
+   "line": 112
   },
   {
    "claim": "data-model-rules-computed",

@@ -350,6 +350,11 @@ pub struct Fault {
     pub behavior: Option<String>,
     pub effect: u64,
     pub demand: Dist,
+    /// `crash-instance`: the instance, when it stops, when it restarts, the event broadcast then.
+    pub inst: Value,
+    pub crash_at: u64,
+    pub restart_after: Option<Dist>,
+    pub notify: Option<String>,
 }
 
 const RESOURCE_KINDS: [&str; 5] = [
@@ -1024,9 +1029,10 @@ fn decode_fault(v: &Value, i: usize) -> R<Fault> {
     let what = format!("faults[{i}]");
     let f = object(v, &what)?;
     let kind = opt_str(f, "kind", &what)?;
-    if kind.as_deref() == Some("crash-instance") {
+    let crash = kind.as_deref() == Some("crash-instance");
+    if crash && !field(f, "window").is_nullish() {
         return Err(format!(
-            "{what}: fault kind \"crash-instance\" is not implemented (WG-4664)."
+            "{what}: a crash-instance fault takes no window; use restartAfter."
         ));
     }
     let window = match field(f, "window") {
@@ -1099,6 +1105,26 @@ fn decode_fault(v: &Value, i: usize) -> R<Fault> {
     } else {
         Dist::Fixed(0)
     };
+    let id: Id = string(f, "id", &what)?.into();
+    let event = opt_str(f, "event", &what)?;
+    let transition = opt_str(f, "transition", &what)?;
+    let (inst, crash_at, restart_after, notify) = if crash {
+        if behavior.is_none() {
+            return Err(format!("{what}: a crash-instance fault names a \"behavior\"."));
+        }
+        let inst = field(f, "instance").clone();
+        if inst.is_nullish() {
+            return Err(format!("{what}: a crash-instance fault names an \"instance\"."));
+        }
+        let at = int_in(field(f, "at"), &format!("{what}.at"), 0, TWO53 - 1)?;
+        let ra = match field(f, "restartAfter") {
+            Value::Undefined | Value::Null => None,
+            x => Some(decode_dist(x, &format!("{what}.restartAfter"))?),
+        };
+        (inst, at, ra, opt_str(f, "notify", &what)?)
+    } else {
+        (Value::Null, 0, None, None)
+    };
     Ok(Fault {
         window,
         resource,
@@ -1110,9 +1136,13 @@ fn decode_fault(v: &Value, i: usize) -> R<Fault> {
         behavior,
         effect,
         demand,
-        id: string(f, "id", &what)?.into(),
-        event: opt_str(f, "event", &what)?,
-        transition: opt_str(f, "transition", &what)?,
+        id,
+        event,
+        transition,
+        inst,
+        crash_at,
+        restart_after,
+        notify,
         kind,
         occurrence,
         by,
@@ -2129,6 +2159,7 @@ fn make_instant(
                 first: if k == 0 { Some(st.instants) } else { None },
                 timer: None,
                 copy_of: None,
+                route_incs: Vec::new(),
             },
         );
         *seq += 1;
@@ -2179,6 +2210,7 @@ fn issue(
             first: None,
             timer: None,
             copy_of: None,
+            route_incs: Vec::new(),
         },
     );
     *seq += 1;
@@ -2203,6 +2235,7 @@ fn issue(
                 first: None,
                 timer: None,
                 copy_of: None,
+                route_incs: Vec::new(),
             },
         );
         *seq += 1;
@@ -2312,6 +2345,7 @@ fn initial_workload(
                         first: None,
                         timer: None,
                         copy_of: None,
+                        route_incs: Vec::new(),
                     },
                 );
                 *seq += 1;
@@ -2419,6 +2453,15 @@ pub enum EntryKind {
         fault: Id,
         on: bool,
     },
+    /// A `crash-instance` fault stops its instance.
+    Crash {
+        fault: Id,
+    },
+    /// The restart of a crashed instance, at the incarnation its crash set.
+    Restart {
+        fault: Id,
+        incarnation: u64,
+    },
 }
 
 #[derive(Clone, Debug)]
@@ -2439,6 +2482,8 @@ pub struct Entry {
     timer: Option<String>,
     /// On a delayed copy: the sequence number of the original entry.
     copy_of: Option<u64>,
+    /// The incarnation of each routed instance, decided with the routes.
+    route_incs: Vec<(Id, u64)>,
 }
 
 /// A message on a link.
@@ -2539,9 +2584,26 @@ pub struct Conf {
     lqueues: Sh<Vec<((String, String), LQueue)>>,
     /// The windowed faults acting now, in `faults` order.
     active: Vec<Id>,
+    /// `crash-instance`: the machine keys of the down instances, in crash order; each instance's
+    /// incarnation (0 when absent); the fault of its last crash.
+    down: Vec<Rc<str>>,
+    incs: Vec<(Rc<str>, u64)>,
+    crashed_by: Vec<(Rc<str>, Id)>,
 }
 
 impl Conf {
+    fn inc_of(&self, k: &str) -> u64 {
+        self.incs.iter().find(|(x, _)| &**x == k).map_or(0, |(_, n)| *n)
+    }
+    fn is_down(&self, k: &str) -> bool {
+        self.down.iter().any(|x| &**x == k)
+    }
+    fn crash_of(&self, k: &str) -> Id {
+        self.crashed_by
+            .iter()
+            .find(|(x, _)| &**x == k)
+            .map_or_else(|| Id::from(""), |(_, f)| f.clone())
+    }
     fn machine(&self, k: &str) -> Option<&Machine> {
         self.machines
             .iter()
@@ -2612,6 +2674,9 @@ impl Conf {
         dst.workloads.copy_from(&self.workloads);
         dst.lqueues.copy_from(&self.lqueues);
         dst.active.clone_from(&self.active);
+        dst.down.clone_from(&self.down);
+        dst.incs.clone_from(&self.incs);
+        dst.crashed_by.clone_from(&self.crashed_by);
         for i in 0..dst.machines.len() {
             if dst.machines[i].1.vars.iter().any(|(_, v)| v.has_identity()) {
                 let m = &mut dst.machines[i].1;
@@ -2902,6 +2967,16 @@ enum Reason {
     NoTransition,
     GuardFalse,
     Disabled,
+    /// `crash-instance`: the routed instance is down, or was routed at another incarnation.
+    Crashed,
+    Stale,
+}
+
+/// How an entry addresses a behavior (Format2.lean, `Addressed`).
+enum Addressed<'c> {
+    No,
+    Insts(std::borrow::Cow<'c, [Value]>),
+    Unreachable(Reason, Option<Value>),
 }
 
 #[derive(Clone, Debug)]
@@ -3058,6 +3133,7 @@ fn propagate(i: &Input, l: &Link, k: &str, m: &Msg, now: u64, w: &mut Work) -> R
             first: None,
             timer: None,
             copy_of: None,
+            route_incs: Vec::new(),
         },
     );
     w.next.streams = streams;
@@ -3099,6 +3175,7 @@ fn start_transfer(i: &Input, l: &Link, k: &str, m: Msg, now: u64, w: &mut Work) 
             first: None,
             timer: None,
             copy_of: None,
+            route_incs: Vec::new(),
         },
     );
     w.seq += 1;
@@ -3567,6 +3644,14 @@ impl<'a> Sim<'a> {
                 continue;
             };
             let n_insts = c.insts_of(&b.id).len();
+            // every route but `key` to a keyed behavior chooses among the instances that are up
+            let up: Vec<Value> = c
+                .insts_of(&b.id)
+                .iter()
+                .filter(|v| !c.is_down(&machine_key(b, v)))
+                .cloned()
+                .collect();
+            let n_up = up.len();
             match r.by.as_str() {
                 "key" => {
                     let f = r.field.as_deref().unwrap_or("");
@@ -3599,29 +3684,26 @@ impl<'a> Sim<'a> {
                             c.set_machine(&machine_key(b, &key), initial_machine(b));
                             acc.push((b.id.clone(), key));
                         }
-                    } else if n_insts > 0 {
+                    } else if n_up > 0 {
                         let h = random::fnv1a64(&v.to_json());
-                        let i = (h % n_insts as u64) as usize;
-                        acc.push((b.id.clone(), c.insts_of(&b.id)[i].clone()));
+                        let i = (h % n_up as u64) as usize;
+                        acc.push((b.id.clone(), up[i].clone()));
                     }
                 }
                 "round-robin" => {
-                    if n_insts == 0 {
+                    if n_up == 0 {
                         continue;
                     }
                     let ckey = format!("{}:{}", r.event, r.behavior);
                     let n = lookup(&c.route_counters, &ckey);
-                    acc.push((
-                        b.id.clone(),
-                        c.insts_of(&b.id)[(n % n_insts as u64) as usize].clone(),
-                    ));
+                    acc.push((b.id.clone(), up[(n % n_up as u64) as usize].clone()));
                     bump(&mut c.route_counters, &ckey);
                 }
                 "least-busy" => {
-                    if n_insts == 0 {
+                    if n_up == 0 {
                         continue;
                     }
-                    let insts = c.insts_of(&b.id);
+                    let insts = &up;
                     let load = |v: &Value| -> u64 {
                         match r.resource.as_deref().and_then(|x| c.resource(x)) {
                             Some(s) => {
@@ -3641,19 +3723,16 @@ impl<'a> Sim<'a> {
                     acc.push((b.id.clone(), best.clone()));
                 }
                 _ => {
-                    if n_insts == 0 {
+                    if n_up == 0 {
                         continue;
                     }
                     match self.input.scenario.seed {
-                        None => acc.push((b.id.clone(), c.insts_of(&b.id)[0].clone())),
+                        None => acc.push((b.id.clone(), up[0].clone())),
                         Some(seed) => {
                             let stream = format!("route:{}:{}", r.event, r.behavior);
                             let (x, dr) = draw_next(seed, &mut c.streams, &stream);
                             drs.push(dr);
-                            acc.push((
-                                b.id.clone(),
-                                c.insts_of(&b.id)[random::index(x, n_insts)].clone(),
-                            ));
+                            acc.push((b.id.clone(), up[random::index(x, n_up)].clone()));
                         }
                     }
                 }
@@ -3748,18 +3827,14 @@ impl<'a> Sim<'a> {
     }
 
     /// The instances of `b` an entry addresses; `None` when the behavior is not addressed.
-    fn addressed<'c>(
-        cur: &'c Conf,
-        head: &Entry,
-        b: &Behavior,
-    ) -> Option<std::borrow::Cow<'c, [Value]>> {
+    fn addressed<'c>(cur: &'c Conf, head: &Entry, b: &Behavior) -> Addressed<'c> {
         use std::borrow::Cow;
         if let Some(a) = &head.target {
             if a.behavior != b.id {
-                return None;
+                return Addressed::No;
             }
             let found = cur.insts_of(&b.id).iter().any(|v| same_json(v, &a.inst));
-            return Some(if found {
+            return Addressed::Insts(if found {
                 Cow::Owned(vec![a.inst.clone()])
             } else {
                 Cow::Borrowed(&[])
@@ -3770,9 +3845,24 @@ impl<'a> Sim<'a> {
             .as_ref()
             .and_then(|rs| rs.iter().find(|(k, _)| *k == b.id))
         {
-            return Some(Cow::Owned(vec![v.clone()]));
+            let mk = machine_key(b, v);
+            if cur.is_down(&mk) {
+                return Addressed::Unreachable(Reason::Crashed, Some(v.clone()));
+            }
+            if head.route_incs.iter().any(|(k, n)| *k == b.id && *n != cur.inc_of(&mk)) {
+                return Addressed::Unreachable(Reason::Stale, Some(v.clone()));
+            }
+            return Addressed::Insts(Cow::Owned(vec![v.clone()]));
         }
-        Some(Cow::Borrowed(cur.insts_of(&b.id)))
+        let all = cur.insts_of(&b.id);
+        if cur.down.is_empty() {
+            return Addressed::Insts(Cow::Borrowed(all));
+        }
+        let up: Vec<Value> = all.iter().filter(|v| !cur.is_down(&machine_key(b, v))).cloned().collect();
+        if !all.is_empty() && up.is_empty() {
+            return Addressed::Unreachable(Reason::NoTransition, None);
+        }
+        Addressed::Insts(Cow::Owned(up))
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -3868,6 +3958,7 @@ impl<'a> Sim<'a> {
                     let pv = Value::object(fs);
                     let s = w.seq;
                     w.seq += 1;
+                    let my_inc = w.next.inc_of(mk);
                     insert_entry(
                         &mut w.next.pending,
                         Entry {
@@ -3882,12 +3973,13 @@ impl<'a> Sim<'a> {
                             sender: Some(Addr {
                                 behavior: b.id.clone(),
                                 inst: inst.clone(),
-                                incarnation: 0,
+                                incarnation: my_inc,
                             }),
                             routes: None,
                             first: None,
                             timer: None,
                             copy_of: None,
+                            route_incs: Vec::new(),
                         },
                     );
                     w.next.streams = streams;
@@ -3923,7 +4015,7 @@ impl<'a> Sim<'a> {
                         requester: Addr {
                             behavior: b.id.clone(),
                             inst: inst.clone(),
-                            incarnation: 0,
+                            incarnation: w.next.inc_of(mk),
                         },
                         then: then.clone(),
                         refused: refused.clone(),
@@ -4005,12 +4097,14 @@ impl<'a> Sim<'a> {
                         for rb in &self.input.behaviors {
                             if rb.subject.as_deref() == Some(l.to.as_str()) {
                                 for v in w.next.insts_of(&rb.id).iter().cloned() {
+                                    let rk = machine_key(rb, &v);
+                                    let inc = w.next.inc_of(&rk);
                                     out.push((
-                                        machine_key(rb, &v),
+                                        rk,
                                         Some(Addr {
                                             behavior: rb.id.clone(),
                                             inst: v,
-                                            incarnation: 0,
+                                            incarnation: inc,
                                         }),
                                     ));
                                 }
@@ -4025,7 +4119,7 @@ impl<'a> Sim<'a> {
                     let sender = Some(Addr {
                         behavior: b.id.clone(),
                         inst: inst.clone(),
-                        incarnation: 0,
+                        incarnation: w.next.inc_of(mk),
                     });
                     for (key, tg) in receivers {
                         let m = Msg {
@@ -4081,6 +4175,7 @@ impl<'a> Sim<'a> {
                     w.next
                         .pending
                         .retain(|e| e.timer.as_deref() != Some(tid.as_str()));
+                    let my_inc = w.next.inc_of(mk);
                     insert_entry(
                         &mut w.next.pending,
                         Entry {
@@ -4094,13 +4189,14 @@ impl<'a> Sim<'a> {
                             target: Some(Addr {
                                 behavior: b.id.clone(),
                                 inst: inst.clone(),
-                                incarnation: 0,
+                                incarnation: my_inc,
                             }),
                             sender: None,
                             routes: None,
                             first: None,
                             timer: Some(tid),
                             copy_of: None,
+                            route_incs: Vec::new(),
                         },
                     );
                     w.next.streams = streams;
@@ -4163,6 +4259,7 @@ impl<'a> Sim<'a> {
                 first: None,
                 timer: None,
                 copy_of: None,
+                route_incs: Vec::new(),
             },
         );
     }
@@ -4250,6 +4347,7 @@ impl<'a> Sim<'a> {
                             first: None,
                             timer: None,
                             copy_of: None,
+                            route_incs: Vec::new(),
                         },
                     );
                 }
@@ -4337,6 +4435,7 @@ impl<'a> Sim<'a> {
                             first: None,
                             timer: None,
                             copy_of: None,
+                            route_incs: Vec::new(),
                         },
                     );
                 }
@@ -4436,6 +4535,7 @@ impl<'a> Sim<'a> {
                         first: None,
                         timer: None,
                         copy_of: None,
+                        route_incs: Vec::new(),
                     },
                 );
                 w.recs.push(res_rec(res, d, &r, "woken", now));
@@ -4511,6 +4611,145 @@ impl<'a> Sim<'a> {
                 st.draws = draws.into_iter().chain(w.draws).collect();
                 StepResult::Committed(Box::new(st), w.next, w.seq, attempts)
             }
+        }
+    }
+
+    /// A `crash-instance` fault stops its instance (Format2.lean, `crashStep`).
+    fn crash_step(&self, mut next: Conf, head: &Sh<Entry>, f: &Fault, b: &Behavior) -> StepResult {
+        let index = self.taken;
+        let mk = machine_key(b, &f.inst);
+        let rec0 = FaultRec { fault: f.id.clone(), effect: "crashed" };
+        let want = f.inst.to_json();
+        let present = next.insts_of(&b.id).iter().any(|v| v.to_json() == want);
+        if !present || next.is_down(&mk) {
+            let mut rec = blank(index, head, Kind::FaultEdge, self.snap(&next));
+            rec.faults = vec![rec0];
+            rec.responsible = vec![f.id.to_string()];
+            return StepResult::Committed(Box::new(rec), next, self.seq, None);
+        }
+        let now = next.time;
+        let inc = next.inc_of(&mk) + 1;
+        let mkr: Rc<str> = Rc::from(&*mk);
+        next.down.push(mkr.clone());
+        match next.incs.iter_mut().find(|(x, _)| **x == *mk) {
+            Some((_, n)) => *n = inc,
+            None => next.incs.push((mkr.clone(), inc)),
+        }
+        match next.crashed_by.iter_mut().find(|(x, _)| **x == *mk) {
+            Some((_, g)) => *g = f.id.clone(),
+            None => next.crashed_by.push((mkr.clone(), f.id.clone())),
+        }
+        let pre = format!("{mk}/");
+        next.pending.retain(|e| !e.timer.as_deref().is_some_and(|t| t.starts_with(&pre)));
+        let mut rrecs: Vec<ResRecord> = Vec::new();
+        let mut touched: Vec<String> = Vec::new();
+        for d in &self.input.resources {
+            let Some(s) = next.resource(&d.id) else { continue };
+            let waits: Vec<Req> = s.waiting.iter().filter(|r| *r.owner == *mk).cloned().collect();
+            let mine: Vec<Hold> = s.holds.iter().filter(|h| *h.owner == *mk).cloned().collect();
+            if waits.is_empty() && mine.is_empty() {
+                continue;
+            }
+            let wids: Vec<u64> = waits.iter().map(|r| r.id).collect();
+            let sids: Vec<u64> = mine.iter().filter_map(|h| h.req).collect();
+            if let Some(s) = next.resource_mut(&d.id) {
+                s.waiting.retain(|r| *r.owner != *mk);
+                s.holds.retain(|h| *h.owner != *mk);
+            }
+            next.pending.retain(|e| match &e.kind {
+                EntryKind::WaitTimeout { res, request } | EntryKind::Wake { res, request } => {
+                    !(**res == *d.id && wids.contains(request))
+                }
+                EntryKind::ServiceDone { res, req, .. } => !(**res == *d.id && sids.contains(&req.id)),
+                _ => true,
+            });
+            for r in &waits {
+                let mut rec = res_rec(&d.id, d, r, "refused", now);
+                rec.waited = Some(now - r.since);
+                rec.reason = Some("crash");
+                rrecs.push(rec);
+            }
+            for h in &mine {
+                rrecs.push(ResRecord {
+                    resource: d.id.clone(),
+                    class: d.class_id(h.cls),
+                    request: h.req,
+                    action: "released",
+                    at: now,
+                    waited: None,
+                    served: None,
+                    reason: Some("crash"),
+                    units: Some(h.units),
+                });
+            }
+            touched.push(d.id.to_string());
+        }
+        let mut seq = self.seq;
+        let mut drs = Vec::new();
+        if let Some(d) = &f.restart_after {
+            let mut streams = next.streams.to_vec();
+            let delay = sample(self.input.scenario.seed, &mut streams, &format!("restart:{}", f.id), d, &mut drs);
+            if now + delay >= TWO53 {
+                let mut st = blank(index, head, Kind::FaultEdge, self.snap(&self.conf));
+                st.error = Some("Value time exceeds 2^53.".into());
+                st.draws = drs;
+                return StepResult::Failed(Box::new(st));
+            }
+            *next.streams = streams;
+            insert_entry(
+                &mut next.pending,
+                Entry {
+                    seq,
+                    time: now + delay,
+                    scheduled_at: now + delay,
+                    event: "".into(),
+                    payload: Value::Null,
+                    source: Src::Fault(f.id.clone()),
+                    kind: EntryKind::Restart { fault: f.id.clone(), incarnation: inc },
+                    target: None,
+                    sender: None,
+                    routes: None,
+                    first: None,
+                    timer: None,
+                    copy_of: None,
+                    route_incs: Vec::new(),
+                },
+            );
+            seq += 1;
+        }
+        if let Some(ev) = &f.notify {
+            let mut fs = JsObject::new();
+            fs.insert("behavior", Value::String(b.id.to_string()));
+            fs.insert("instance", f.inst.deep_copy());
+            insert_entry(
+                &mut next.pending,
+                Entry {
+                    seq,
+                    time: now,
+                    scheduled_at: now,
+                    event: ev.as_str().into(),
+                    payload: Value::object(fs),
+                    source: Src::Fault(f.id.clone()),
+                    kind: EntryKind::Event,
+                    target: None,
+                    sender: None,
+                    routes: Some(Vec::new()),
+                    first: None,
+                    timer: None,
+                    copy_of: None,
+                    route_incs: Vec::new(),
+                },
+            );
+            seq += 1;
+        }
+        let w = Work { next, seq, draws: Vec::new(), ops: Vec::new(), recs: Vec::new(), lrecs: Vec::new() };
+        let touched_refs: Vec<&str> = touched.iter().map(|s| s.as_str()).collect();
+        match self.finish(head, Kind::FaultEdge, Vec::new(), Vec::new(), vec![rec0], drs, &touched_refs, w, None, rrecs) {
+            StepResult::Committed(mut rec, next, seq, a) => {
+                rec.responsible = vec![f.id.to_string()];
+                StepResult::Committed(rec, next, seq, a)
+            }
+            r => r,
         }
     }
 
@@ -4677,6 +4916,48 @@ impl<'a> Sim<'a> {
                     w,
                     None,
                     pre,
+                )
+            }
+            EntryKind::Crash { fault } => {
+                let skip = |next: Conf, me: &Self| {
+                    StepResult::Committed(
+                        Box::new(blank(index, &head, Kind::FaultEdge, me.snap(&next))),
+                        next,
+                        me.seq,
+                        None,
+                    )
+                };
+                let Some(f) = self.faults.iter().copied().find(|f| f.id == fault) else {
+                    return skip(next, self);
+                };
+                let Some(b) = f.behavior.as_deref().and_then(|b| self.input.behavior(b)) else {
+                    return skip(next, self);
+                };
+                self.crash_step(next, &head, f, b)
+            }
+            EntryKind::Restart { fault, incarnation } => {
+                let found = self
+                    .faults
+                    .iter()
+                    .copied()
+                    .find(|f| f.id == fault)
+                    .and_then(|f| f.behavior.as_deref().and_then(|b| self.input.behavior(b)).map(|b| (f, b)));
+                if let Some((f, b)) = found {
+                    let mk = machine_key(b, &f.inst);
+                    if next.is_down(&mk) && next.inc_of(&mk) == incarnation {
+                        next.down.retain(|x| **x != *mk);
+                        next.set_machine(&mk, initial_machine(b));
+                        let mut rec = blank(index, &head, Kind::FaultEdge, self.snap(&next));
+                        rec.faults = vec![FaultRec { fault: fault.clone(), effect: "restarted" }];
+                        rec.responsible = vec![fault.to_string()];
+                        return StepResult::Committed(Box::new(rec), next, self.seq, None);
+                    }
+                }
+                StepResult::Committed(
+                    Box::new(blank(index, &head, Kind::FaultEdge, self.snap(&next))),
+                    next,
+                    self.seq,
+                    None,
                 )
             }
             EntryKind::FaultEdge { fault, on } => {
@@ -4903,8 +5184,23 @@ impl<'a> Sim<'a> {
                         c.insts = next.insts.clone();
                         c.machines.extend(extra);
                     }
+                    let incs: Vec<(Id, u64)> = rs
+                        .iter()
+                        .filter_map(|(bid, v)| {
+                            self.input.behavior(bid).map(|b| (bid.clone(), next.inc_of(&machine_key(b, v))))
+                        })
+                        .collect();
                     head.routes = Some(rs);
+                    head.route_incs = incs;
                     rdraws = drs;
+                }
+            }
+        } else if matches!(head.source, Src::Scenario(_)) && head.copy_of.is_none() {
+            // a scenario step's target takes the incarnation current when first taken as head
+            if let Some(a) = head.target.clone() {
+                let inc = self.input.behavior(&a.behavior).map_or(0, |b| next.inc_of(&machine_key(b, &a.inst)));
+                if let Some(t) = head.target.as_mut() {
+                    t.incarnation = inc;
                 }
             }
         }
@@ -4968,6 +5264,26 @@ impl<'a> Sim<'a> {
             st.draws = rdraws;
             return StepResult::Committed(Box::new(st), next, s + 1, Some(attempts));
         }
+        // A targeted entry whose instance is down, or which was made for an earlier incarnation.
+        if let Some(a) = &head.target {
+            if let Some(b) = self.input.behavior(&a.behavior) {
+                let mk = machine_key(b, &a.inst);
+                let effect = if next.is_down(&mk) {
+                    Some("crashed")
+                } else if a.incarnation != next.inc_of(&mk) {
+                    Some("stale")
+                } else {
+                    None
+                };
+                if let Some(effect) = effect {
+                    let mut st = blank(index, &head, Kind::Drop, self.snap(&next));
+                    st.faults = vec![FaultRec { fault: next.crash_of(&mk), effect }];
+                    st.responsible = vec![ev.to_string()];
+                    st.draws = rdraws;
+                    return StepResult::Committed(Box::new(st), next, self.seq, Some(attempts));
+                }
+            }
+        }
         // Delivery: phase 1 reads `cur`, phase 2 writes `next`.
         let mut faults_out = Vec::new();
         if let Src::Fault(f) = &head.source {
@@ -4981,14 +5297,20 @@ impl<'a> Sim<'a> {
             let mut ignored = Vec::new();
             for b in &self.input.behaviors {
                 match Self::addressed(&cur, &head, b) {
-                    None => {}
-                    Some(insts) if insts.is_empty() => ignored.push(Ignored {
+                    Addressed::No => {}
+                    Addressed::Unreachable(reason, inst) => ignored.push(Ignored {
+                        behavior: b.id.clone(),
+                        reason,
+                        considered: Vec::new(),
+                        inst,
+                    }),
+                    Addressed::Insts(insts) if insts.is_empty() => ignored.push(Ignored {
                         behavior: b.id.clone(),
                         reason: Reason::NoTransition,
                         considered: Vec::new(),
                         inst: None,
                     }),
-                    Some(insts) => {
+                    Addressed::Insts(insts) => {
                         for inst in insts.iter().cloned() {
                             match self.choose_inst(&cur, b, &inst, &head, &mut faults_out)? {
                                 Ok((t, mk)) => winners.push((b, inst, mk, t)),
@@ -5295,6 +5617,20 @@ fn validate(i: &Input) -> R<()> {
         if let Some((a, Some(u))) = f.window {
             if u <= a {
                 return Err(format!("Fault \"{}\" has an empty window.", f.id));
+            }
+        }
+        if f.is_kind("crash-instance") {
+            if f.behavior.as_deref().and_then(|b| i.behavior(b)).is_none() {
+                return Err(format!(
+                    "Fault \"{}\" crashes \"{}\", which is not a behavior.",
+                    f.id,
+                    f.behavior.as_deref().unwrap_or("")
+                ));
+            }
+            if let Some(ev) = &f.notify {
+                if !i.is_event(ev) {
+                    return Err(format!("Fault \"{}\" notifies \"{ev}\", which is not an event.", f.id));
+                }
             }
         }
         if f.is_kind("replace-demand") {
@@ -5637,6 +5973,7 @@ fn initial_conf(i: &Input, faults: &[&Fault]) -> (Conf, u64) {
                 first: None,
                 timer: None,
                 copy_of: None,
+                route_incs: Vec::new(),
             }
         };
     for st in &i.scenario.steps {
@@ -5696,10 +6033,34 @@ fn initial_conf(i: &Input, faults: &[&Fault]) -> (Conf, u64) {
                     first: None,
                     timer: None,
                     copy_of: None,
+                    route_incs: Vec::new(),
                 },
             );
             n += 1;
         }
+    }
+    // The crashes, in `faults` order.
+    for f in faults.iter().filter(|f| f.is_kind("crash-instance")) {
+        insert_entry(
+            &mut q,
+            Entry {
+                seq: n,
+                time: f.crash_at,
+                scheduled_at: f.crash_at,
+                event: Id::default(),
+                payload: Value::Null,
+                source: Src::Fault(f.id.clone()),
+                kind: EntryKind::Crash { fault: f.id.clone() },
+                target: None,
+                sender: None,
+                routes: None,
+                first: None,
+                timer: None,
+                copy_of: None,
+                route_incs: Vec::new(),
+            },
+        );
+        n += 1;
     }
     (
         Conf {
@@ -5740,6 +6101,9 @@ fn initial_conf(i: &Input, faults: &[&Fault]) -> (Conf, u64) {
                 .into(),
             lqueues: Vec::new().into(),
             active: Vec::new(),
+            down: Vec::new(),
+            incs: Vec::new(),
+            crashed_by: Vec::new(),
         },
         n,
     )
@@ -5773,6 +6137,8 @@ fn in_fragment(i: &Input) -> bool {
     i.workloads.is_empty()
         // Wake handoff is outside the calculus (formal/Exegra/Elab.lean, `preCheck`).
         && i.resources.iter().all(|r| r.wake.is_none())
+        // So is a crash of an instance (the calculus has no incarnations).
+        && !i.scenario.faults.iter().any(|id| i.fault(id).is_some_and(|f| f.is_kind("crash-instance")))
         // So is a timer delay computed from an expression (Elab.lean, the timer effect).
         && i.behaviors.iter().all(|b| {
             b.transitions.iter().all(|t| {
@@ -6042,6 +6408,19 @@ fn entry_fields(mut o: Obj, e: &Entry) -> Obj {
                 .put("fault", s(fault))
                 .put("edge", s(if *on { "at" } else { "until" }));
         }
+        EntryKind::Crash { fault } => {
+            o = o
+                .put("kind", s("fault-edge"))
+                .put("fault", s(fault))
+                .put("edge", s("crash"));
+        }
+        EntryKind::Restart { fault, incarnation } => {
+            o = o
+                .put("kind", s("fault-edge"))
+                .put("fault", s(fault))
+                .put("edge", s("restart"))
+                .put("incarnation", n(*incarnation));
+        }
     }
     o = o
         .opt("target", e.target.as_ref().map(addr))
@@ -6107,7 +6486,7 @@ fn configuration(i: &Input, c: &Conf) -> Value {
                 .put("vars", Value::object(m.vars.clone()))
                 .done(),
         );
-        incarnations.insert(&**id, n(0));
+        incarnations.insert(&**id, n(c.inc_of(id)));
     }
     let mut resources = JsObject::new();
     for d in &i.resources {
@@ -6244,7 +6623,7 @@ fn configuration(i: &Input, c: &Conf) -> Value {
         .put("meters", empty())
         .put("routeCounters", counters(&c.route_counters))
         .put("streams", counters(&c.streams))
-        .put("down", Value::array(Vec::new()))
+        .put("down", Value::array(c.down.iter().map(|x| s(x)).collect()))
         .put(
             "activeFaults",
             Value::array(c.active.iter().map(|x| s(x)).collect()),
@@ -6331,6 +6710,8 @@ fn step_value(i: &Input, st: &StepRec) -> Value {
                 (_, Reason::NoTransition) => "no-transition",
                 (_, Reason::GuardFalse) => "guard-false",
                 (_, Reason::Disabled) => "disabled",
+                (_, Reason::Crashed) => "crashed",
+                (_, Reason::Stale) => "stale",
             };
             Obj::new()
                 .put("behavior", s(&ig.behavior))
