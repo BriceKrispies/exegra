@@ -109,38 +109,17 @@ const place = (path) => (path.length === 0 ? 'its value' : `"${path.join('.')}"`
  */
 
 /**
- * Check one item of a typed section against its platform type.
- *
- * @param {(name: string) => any} types the declaration of a platform type, or undefined
- * @param {string} file the product file
- * @param {TypedSection} section
- * @param {string} id the item's id
- * @param {any} item the item as a plain value
- * @returns {{problems: Problem[], refs: Ref[], exprs: ExprText[]}}
+ * The value checker of a platform type: the fields of a struct (closed: a member the struct does not declare is a
+ * problem), the variants of a union by tag, enums, lists, maps, ids by pattern and length, and scalars.
+ * @param {(name: string) => any} types the declaration of a type, or undefined
+ * @param {{bad: (path: (string|number)[], problem: string) => void, outside: (path: (string|number)[], tag: string, union: string, listing: string) => void,
+ *   refs: Ref[], exprs: ExprText[], fieldName?: (name: string) => string}} sink
  */
-export function checkTypedItem(types, file, section, id, item) {
-  /** @type {Problem[]} */
-  const problems = [];
-  /** @type {Ref[]} */
-  const refs = [];
-  /** @type {ExprText[]} */
-  const exprs = [];
-  if (item === null || typeof item !== 'object' || Array.isArray(item)) return { problems, refs, exprs };
-  const bad = (/** @type {(string|number)[]} */ path, /** @type {string} */ problem) => {
-    problems.push({ code: 'layer.value-invalid', path, message: `"${id}" in ${file}: ${place(path)} ${problem}. A value in this section has the platform type "${section.type}"; correct it to match that type in the platform specification.` });
-  };
-  const value = { ...item };
-  if (section.idField !== 'id') delete value.id;
-  if (section.idField && section.idField !== 'id') {
-    if (value[section.idField] === undefined) value[section.idField] = id;
-    else if (value[section.idField] !== id) bad([section.idField], `is ${JSON.stringify(value[section.idField])}, but must be the id "${id}" of the item, or be left out`);
-  }
-  const root = types(section.type);
-  if (!root) {
-    bad([], `cannot be checked: the platform specification declares no type "${section.type}"`);
-    return { problems, refs, exprs };
-  }
-
+function makeChecker(types, sink) {
+  const { outside, refs, exprs } = sink;
+  let reported = 0;
+  const bad = (/** @type {(string|number)[]} */ path, /** @type {string} */ problem) => { reported++; sink.bad(path, problem); };
+  const fieldName = sink.fieldName ?? ((/** @type {string} */ n) => n);
   /** @param {string} ty @param {any} v @param {(string|number)[]} path */
   const check = (ty, v, path) => {
     const p = parseTypeName(ty);
@@ -204,10 +183,10 @@ export function checkTypedItem(types, file, section, id, item) {
   /** An `id` or `scalar` type: its representation, pattern and length. @param {string} name @param {any} t @param {any} v @param {(string|number)[]} path */
   const scalar = (name, t, v, path) => {
     const reference = Object.hasOwn(REFERENCE_TYPES, name) ? REFERENCE_TYPES[name] : null;
-    const before = problems.length;
+    const before = reported;
     if (reference) { if (typeof v !== 'string') bad(path, `must be the name of an entity (${name}), written as a string`); }
     else check(t.repr ?? 'string', v, path);
-    if (problems.length > before || typeof v !== 'string') return;
+    if (reported > before || typeof v !== 'string') return;
     const c = t.constraints;
     if (c?.maxLength !== undefined && [...v].length > c.maxLength) { bad(path, `is longer than ${c.maxLength} characters (${name})`); return; }
     if (c?.pattern !== undefined && !new RegExp(c.pattern).test(v)) { bad(path, `is "${v}", which does not match the pattern ${c.pattern} of ${name}`); return; }
@@ -217,21 +196,22 @@ export function checkTypedItem(types, file, section, id, item) {
   /** @param {any[]} fields @param {any} v @param {(string|number)[]} path @param {string|null} declField */
   const strukt = (fields, v, path, declField) => {
     if (v === null || typeof v !== 'object' || Array.isArray(v)) { bad(path, 'must be an object'); return; }
-    const names = fields.map((f) => f.name);
+    const names = fields.map((f) => fieldName(f.name));
     for (const k of Object.keys(v)) if (!names.includes(k)) bad([...path, k], `is not a field of its type; the fields are ${names.join(', ')}`);
     for (const f of fields) {
       const ty = f.type ?? 'json';
       const optional = f.optional === true || parseTypeName(ty).k === 'option';
-      if (v[f.name] === undefined) {
-        if (!optional) bad(path, `lacks the required field "${f.name}" (${ty})`);
+      const key = fieldName(f.name);
+      if (v[key] === undefined) {
+        if (!optional) bad(path, `lacks the required field "${key}" (${ty})`);
         continue;
       }
       if (declField === f.name) {
         // The member that names the item is a declaration, not a reference.
         const before = refs.length;
-        check(ty, v[f.name], [...path, f.name]);
+        check(ty, v[key], [...path, key]);
         refs.length = before;
-      } else check(ty, v[f.name], [...path, f.name]);
+      } else check(ty, v[key], [...path, key]);
     }
   };
 
@@ -262,7 +242,7 @@ export function checkTypedItem(types, file, section, id, item) {
     } else { shape(); return; }
     const variant = variants.find((x) => tagOf(x) === tag);
     if (!variant) {
-      problems.push({ code: 'layer.outside-catalogue', path, message: `"${id}" in ${file} names "${tag}" at ${path.length === 0 ? 'its value' : path.join('.')}, which is outside the published catalogue (INT-153): the platform's union "${name}" has the variants ${listing}. Use one of them; a kind the catalogue lacks belongs in the platform specification, not in a product.` });
+      outside(path, tag, name, listing);
       return;
     }
     /** @type {any[]} */
@@ -281,6 +261,67 @@ export function checkTypedItem(types, file, section, id, item) {
     } else strukt(fields, payload, at, null);
   };
 
-  declared(section.type, root, value, [], section.idField);
+  return { check, declared };
+}
+
+/**
+ * Check one item of a typed section against its platform type.
+ *
+ * @param {(name: string) => any} types the declaration of a platform type, or undefined
+ * @param {string} file the product file
+ * @param {TypedSection} section
+ * @param {string} id the item's id
+ * @param {any} item the item as a plain value
+ * @returns {{problems: Problem[], refs: Ref[], exprs: ExprText[]}}
+ */
+export function checkTypedItem(types, file, section, id, item) {
+  /** @type {Problem[]} */
+  const problems = [];
+  /** @type {Ref[]} */
+  const refs = [];
+  /** @type {ExprText[]} */
+  const exprs = [];
+  if (item === null || typeof item !== 'object' || Array.isArray(item)) return { problems, refs, exprs };
+  const bad = (/** @type {(string|number)[]} */ path, /** @type {string} */ problem) => {
+    problems.push({ code: 'layer.value-invalid', path, message: `"${id}" in ${file}: ${place(path)} ${problem}. A value in this section has the platform type "${section.type}"; correct it to match that type in the platform specification.` });
+  };
+  const value = { ...item };
+  if (section.idField !== 'id') delete value.id;
+  if (section.idField && section.idField !== 'id') {
+    if (value[section.idField] === undefined) value[section.idField] = id;
+    else if (value[section.idField] !== id) bad([section.idField], `is ${JSON.stringify(value[section.idField])}, but must be the id "${id}" of the item, or be left out`);
+  }
+  const root = types(section.type);
+  if (!root) {
+    bad([], `cannot be checked: the platform specification declares no type "${section.type}"`);
+    return { problems, refs, exprs };
+  }
+
+  const outside = (/** @type {(string|number)[]} */ path, /** @type {string} */ tag, /** @type {string} */ name, /** @type {string} */ listing) => {
+    problems.push({ code: 'layer.outside-catalogue', path, message: `"${id}" in ${file} names "${tag}" at ${path.length === 0 ? 'its value' : path.join('.')}, which is outside the published catalogue (INT-153): the platform's union "${name}" has the variants ${listing}. Use one of them; a kind the catalogue lacks belongs in the platform specification, not in a product.` });
+  };
+  makeChecker(types, { bad, outside, refs, exprs }).declared(section.type, root, value, [], section.idField);
   return { problems, refs, exprs };
+}
+
+/** A value path as written in a message, such as jobs[0].created_at. @param {(string|number)[]} path */
+export const pathText = (path) => path.map((p, i) => (typeof p === 'number' ? `[${p}]` : i === 0 ? p : `.${p}`)).join('');
+
+/**
+ * The problems of a value against a declared type, each with its path; the same checker as the typed sections of a
+ * product file. A struct is closed. `fieldName` maps a declared field name to the member name on the wire.
+ * @param {(name: string) => any} types the declaration of a type, or undefined
+ * @param {string} typeName @param {any} value
+ * @param {{fieldName?: (name: string) => string, path?: (string|number)[]}} [opts]
+ * @returns {{path: (string|number)[], problem: string, message: string}[]} message: the problem with its path in front
+ */
+export function valueTypeProblems(types, typeName, value, opts = {}) {
+  /** @type {{path: (string|number)[], problem: string, message: string}[]} */
+  const problems = [];
+  /** @param {(string|number)[]} path @param {string} problem */
+  const bad = (path, problem) => problems.push({ path, problem, message: `${path.length ? pathText(path) : 'the value'} ${problem}` });
+  /** @param {(string|number)[]} path @param {string} tag @param {string} name @param {string} listing */
+  const outside = (path, tag, name, listing) => bad(path, `names the variant "${tag}", which the union "${name}" lacks; its variants are ${listing}`);
+  makeChecker(types, { bad, outside, refs: [], exprs: [], fieldName: opts.fieldName }).check(typeName, value, opts.path ?? []);
+  return problems;
 }

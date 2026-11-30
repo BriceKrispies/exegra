@@ -372,15 +372,18 @@
       "runsIn": "both",
       "purpose": "Lets an event be a request, a response or an error of a contract at a boundary, so that a simulated trace is checked and reads like a request log. Holds the type-string parser shared by the static and the trace checks.",
       "responsibilities": [
-        "Parse the type strings of payload fields and contract inputs and outputs (string, number, boolean, null, literals, unions, arrays); a type it cannot read is opaque and every value fits it",
+        "Parse the type strings of payload fields and contract inputs and outputs (string, number, boolean, null, literals, unions, arrays); a type it cannot read is opaque and every value fits it, unless it resolves and names declared types",
+        "Resolve a type text that names declared types against the types section with the value checker of src/core/layer-values.js, struct fields closed, naming each misfit by its path",
         "Derive from a contract the fields and error codes it allows for a request, a response and an error",
         "Check a trace: for each step whose event is a contract event, the payload values fit the declared types, a request carries every input that is not optional, an error code is among the contract's errors, and a response or error answers an earlier unanswered request of the same contract (matched by the correlation field when the event declares one, otherwise by count); each violation is a failed automatic check carrying the step",
+        "Check payloads observed from the implementation against a contract in its wire case (observedProblems), for the interface conformance stage",
         "Render a trace as request-log lines (src/core/contract-trace.js, requestLog): the contract's binding (method and path, or operation) or else the event name for a request, 'ok' for a response and 'refused <code>' for an error; steps that are not contract events give no line",
         "Read traces and models only: the engine, its Lean semantics and the engine input format are untouched"
       ],
       "unknowns": [
-        "Object and generic types (for example {text, hash} or Operation[]) are opaque to the type check: their values are accepted unchecked.",
-        "A response is paired with its request by one correlation field or by count; there is no timeout or ordering rule for unanswered requests at the end of a run."
+        "Object type texts (for example {text, hash}) and generic texts that name no declared type (Operation[]) are opaque to the type check: their values are accepted unchecked.",
+        "A response is paired with its request by one correlation field or by count; there is no timeout or ordering rule for unanswered requests at the end of a run.",
+        "Observed payloads reach the interface stage only as the observed member of a recorded result (a realisation root's results); a JUnit report carries none, so a test in another repository cannot yet hand its reply to the check (EX-8)."
       ],
       "implementation": {
         "status": "manual",

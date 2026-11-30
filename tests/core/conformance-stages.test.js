@@ -73,3 +73,22 @@ test('the verified-refinement stage names its stage and is proved with subject i
   assert.equal(r.verdict?.strength, 'proved');
   assert.equal(r.verdict?.subject, 'implementation');
 });
+
+// An interface-stage claim that names a contract checks the payloads a passing test recorded as observed: a reply
+// row with a member its named type does not declare refutes the claim, and the detail names the path.
+// @evidence contract-replies-nested-closed
+test('the interface stage checks observed replies against the contract, nested types closed', () => {
+  const run = (/** @type {any} */ observed) => {
+    const model = modelOf([
+      ent('type', 'job-summary', { name: 'Job summary', kind: 'struct', fields: [{ name: 'job', type: 'string' }, { name: 'due-at', type: 'timestamp', optional: true }] }),
+      ent('contract', 'list-jobs', { name: 'List jobs', binding: { method: 'GET', path: '/jobs', case: 'snake_case' }, outputs: [{ name: 'jobs', type: 'list<job-summary>' }] }),
+      ent('claim', 'c', { kind: 'invariant', statement: 'Each row of a list-jobs reply carries exactly the fields of job-summary.', evaluate: { method: 'conformance-interface', contract: 'list-jobs' } }),
+      ent('evidence', 'ev-t', { claim: 'c', kind: 'test', ref: 'tests/core/x.test.js#lists' }),
+    ]);
+    return evaluateClaims(model, { recorded: { results: { 'ev-t': { outcome: 'pass', stamp: 'TREE', observed } } }, stamps: STAMPS })[0];
+  };
+  assert.equal(run({ jobs: [{ job: 'a', due_at: 3 }] }).status, 'supported');
+  const bad = run({ jobs: [{ job: 'a', created_at: 3 }] });
+  assert.equal(bad.status, 'violated', bad.explanation);
+  assert.match(JSON.stringify(bad), /jobs\[0\]\.created_at is not a field of its type/);
+});

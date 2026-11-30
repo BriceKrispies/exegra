@@ -912,6 +912,23 @@
       "evaluate": {
         "method": "external-evidence"
       }
+    },
+    {
+      "id": "contract-guard-on-write",
+      "kind": "invariant",
+      "statement": "A contract may declare write guards (guards, of which tenant-generation is the one value); a guard on a contract marked readOnly, bound to GET or HEAD, or derived as a read or pure is the validation error contract.guard-on-write at its guards, a guard on a contract that writes validates, and an unknown guard is a property.enum error.",
+      "rationale": "A contract-level guard declaration with a refusing rule (EX-8). Checked by tests/core/contract-trace.test.js, whose negative cases are the guarded contract made read-only and bound to GET.",
+      "subjects": [
+        "validator",
+        "contract-conformance"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "evaluate": {
+        "method": "external-evidence"
+      }
     }
   ]
 }
