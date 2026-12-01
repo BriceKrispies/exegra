@@ -1969,7 +1969,7 @@
       "id": "engine-flow",
       "name": "Engine: load the WebAssembly, run a scenario",
       "subject": "simulation-engine",
-      "description": "src/core/engine.js, the one engine module in both of its entries: initEngine in a page (asynchronous: engine-load-requested settles as engine-load-settled) and runScenario for the command line in Node (synchronous: engine-run-called finishes as engine-run-finished). Both need src/engine/pkg to have been built: one built flag, cleared by engine-not-built, makes the load settle with ok false and the run fail (initEngine throws \"run npm run build:engine\").",
+      "description": "src/core/engine.js, the one engine module in both of its entries: initEngine in a page (asynchronous: engine-load-requested settles as engine-load-settled) and runScenario for the command line in Node (synchronous: engine-run-called finishes as engine-run-finished). Both need the Lean core in src/engine/lean to have been built: one built flag, cleared by engine-not-built, makes the load settle with ok false and the run fail (the error says to run npm run build:formal-wasm).",
       "initial": "engine-ready",
       "variables": [
         {
@@ -2050,7 +2050,7 @@
           "to": "engine-ready",
           "on": "engine-run-called",
           "guard": "!built",
-          "description": "initEngine throws \"run npm run build:engine\".",
+          "description": "initEngine throws: the Lean core is not built, run npm run build:formal-wasm.",
           "effects": [
             {
               "emit": "engine-run-failed"

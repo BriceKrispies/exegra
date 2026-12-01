@@ -74,8 +74,11 @@ jobs:
 
       - run: npm ci
 
-      - name: Check the Lean proofs and build the Lean core to WebAssembly
+      - name: Build the Lean core to WebAssembly
         run: node tools/build-formal-wasm.js --jobs 4
+
+      - name: Check the Lean proofs
+        run: cd formal && lake build
 
       - name: Build the Rust oracle (WebAssembly and the native exegra-sim)
         run: |

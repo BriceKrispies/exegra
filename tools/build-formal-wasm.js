@@ -9,8 +9,8 @@
 // Exegra.Api (formal/Exegra/Api.lean), bound in JS by src/core/lean.js.
 //
 // Inputs, all pinned (PINS below) and checked:
-//   - the Lean toolchain of formal/lean-toolchain (installed by elan); `lake build` emits the C of
-//     every Exegra module, and the toolchain's `lean -c` emits the C of the Init/Std modules that
+//   - the Lean toolchain of formal/lean-toolchain (installed by elan); `lake build <module>:c` emits the
+//     C of the Exegra modules Exegra.Api imports (not a full proof check: that is `lake build`), and the toolchain's `lean -c` emits the C of the Init/Std modules that
 //     Exegra.Api imports, from the sources the toolchain ships;
 //   - the Lean runtime sources (src/runtime, src/include) of the lean4 repository at the toolchain's
 //     tag, verified by commit, with formal/wasm/patches/*.patch applied;
@@ -285,14 +285,15 @@ async function main() {
   const uv = path.join(cache, `libuv-${PINS.libuv.tag}`);
   gitCheckout(uv, PINS.libuv.repo, `refs/tags/${PINS.libuv.tag}`, PINS.libuv.commit);
 
-  // formal/ itself: lake emits the C of every Exegra module.
-  log('lake build');
-  run('lake', ['build'], { cwd: FORMAL, quiet: true });
   const modules = importClosure(ENTRY_MODULE, path.join(tc.prefix, 'src', 'lean'));
   const stdMods = modules.filter((m) => /^(Init|Std)\b/.test(m));
   const exegraMods = modules.filter((m) => m === 'Exegra' || m.startsWith('Exegra.'));
   const other = modules.filter((m) => !stdMods.includes(m) && !exegraMods.includes(m));
   if (other.length) fail(`${ENTRY_MODULE} imports modules outside Init, Std and Exegra: ${other.join(', ')} (their C is not generated)`);
+
+  // formal/ itself: only the C of Exegra.Api's closure; `lake build` (every proof) is test:proofs' and verify's job.
+  log(`lake build: the C of ${exegraMods.length} Exegra modules`);
+  run('lake', ['build', ...exegraMods.map((m) => `${m}:c`)], { cwd: FORMAL, quiet: true });
 
   // Init/Std C from the toolchain's own `lean -c` (the toolchain's .olean files serve the imports).
   const stdC = path.join(cache, `stdlib-c-v${tc.version}`);

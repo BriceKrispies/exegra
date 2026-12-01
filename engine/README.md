@@ -21,9 +21,16 @@ npm run build:engine
 ```
 
 runs `cargo build --release --target wasm32-unknown-unknown -p exegra-engine-wasm` here and then
-`wasm-bindgen --target web --out-dir src/engine/pkg` on the result (`tools/build-engine.js`). `src/core/engine.js`
-loads `src/engine/pkg/` (synchronously in Node, asynchronously in a page or a Web Worker) and is the only module that
-touches it.
+`wasm-bindgen --target web --out-dir src/engine/pkg` on the result (`tools/build-engine.js`). Exegra itself never
+loads it: `src/core/engine.js` runs the Lean core. `tools/rust-engine.js` loads `src/engine/pkg/` in Node for the
+differential tests (`tests/proofs/conformance-rust.test.js`), which skip when it is not built. Only `test:proofs` and
+`verify` build it first.
+
+## Frozen
+
+The oracle is frozen: a new engine construct is defined in Lean and not ported here. Each golden or input it changes
+is listed in `tests/conformance/expected-differences.json` with the reason, and the differential checks report it
+instead of failing.
 
 ## Native build
 
@@ -69,6 +76,9 @@ run to goldens whose `<source>/<name>` contains the text.
 | `src/lib.rs` | `run_input`: the format and version check, then `v2::run`. |
 
 ## Matching JavaScript
+
+The crate was written to reproduce the former JavaScript engine, which no longer exists; these rules are why its
+numbers and objects behave as they do.
 
 - Numbers are doubles throughout. Input numbers are parsed to the nearest double (`serde_json` with
   `float_roundtrip`), and written as JavaScript writes them (shortest round-trip digits; integral values without a

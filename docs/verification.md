@@ -6,8 +6,8 @@ How to run every check, what it establishes, and where results are recorded. A c
 
 | Command | Establishes | Result goes to |
 |---|---|---|
-| `npm run build:engine` | the Rust engine, kept as the differential oracle, compiles to WebAssembly and is bound into `src/engine/pkg/` (run first by `dev`, `build`, `test`, `test:browser`, `typecheck`, `generate` and `verify`) | `src/engine/pkg/` (generated, not committed) |
-| `npm run build:formal-wasm` | the Lean core compiles to WebAssembly (wasm64) from pinned inputs into `src/engine/lean/`; this is the engine Exegra runs (run first by `dev`, `build`, `test`, `test:browser`, `generate` and `verify`) | `src/engine/lean/` (generated, not committed), with `build-info.json` naming every pinned input |
+| `npm run build:engine` | the Rust engine, kept as the differential oracle, compiles to WebAssembly and is bound into `src/engine/pkg/` (run first only by `test:proofs` and `verify`, the differential tests that use it; nothing else needs it, and `typecheck` passes without it). The oracle is frozen: a new engine construct is defined in Lean and not ported to Rust; each golden or input it changes is listed with its reason in `tests/conformance/expected-differences.json`, which the differential checks report instead of failing | `src/engine/pkg/` (generated, not committed) |
+| `npm run build:formal-wasm` | the Lean core compiles to WebAssembly (wasm64) from pinned inputs into `src/engine/lean/`; this is the engine Exegra runs (run first by `dev`, `build`, `test`, `test:browser`, `generate`, `test:proofs` and `verify`). It builds only the Lean modules `Exegra.Api` imports; `npm run build:formal` (`lake build`, every proof) is run first by `test:proofs` and `verify`, and by the Check workflow | `src/engine/lean/` (generated, not committed), with `build-info.json` naming every pinned input |
 | `npm run typecheck` | `tsc` with `checkJs` and `strict` over `src/core`, `src/persist`, `tools`, `cli` | terminal |
 | `npm test` | semantic core, workspace service and CLI behave as tested | terminal |
 | `npm run test:browser` | the running application, end to end, in Chrome | terminal, `screenshots/` |

@@ -21,6 +21,7 @@ export const BUDGET_SECONDS = 35;
 /** The budget of the first run after a source change, when every specification is derived again. */
 export const COLD_BUDGET_SECONDS = 150;
 const SLOWEST_SHOWN = 15;
+const SLOWEST_FILES_SHOWN = 10;
 /** How many batches the files are dealt into, two running at a time. */
 const BATCHES = 10;
 
@@ -37,6 +38,17 @@ export function slowestTests(output, limit = SLOWEST_SHOWN) {
     if (m) tests.push({ name: m[1], ms: Number(m[2]) });
   }
   return tests.sort((a, b) => b.ms - a.ms).slice(0, limit);
+}
+
+/**
+ * The files of an outcome record (tools/outcomes-node-reporter.js), slowest first, each the sum of its top-level tests.
+ * @param {{files?: Record<string, {tests: {nesting: number, ms?: number}[]}>}} doc
+ * @returns {{file: string, ms: number}[]}
+ */
+export function slowestFiles(doc, limit = SLOWEST_FILES_SHOWN) {
+  return Object.entries(doc.files ?? {})
+    .map(([file, e]) => ({ file, ms: e.tests.reduce((s, t) => s + (t.nesting === 0 ? t.ms ?? 0 : 0), 0) }))
+    .sort((a, b) => b.ms - a.ms).slice(0, limit);
 }
 
 /** Kill a process and everything it started. @param {number} pid */
@@ -146,6 +158,11 @@ function main() {
       try { mergeOutcomes(outDir, runs.map((r) => r.record)); } catch (e) { console.error('unit tests: could not merge the outcome records: ' + /** @type {Error} */ (e).message); failed = true; }
     }
     if (!failed && !narrowed) fs.closeSync(fs.openSync(marker, 'w'));
+    try {
+      const slow = slowestFiles(JSON.parse(fs.readFileSync(path.join(outDir, 'node.json'), 'utf8')));
+      if (slow.length) console.error(`unit tests: the ${slow.length} slowest files`);
+      for (const f of slow) console.error(`  ${(f.ms / 1000).toFixed(1).padStart(6)} s  ${f.file}`);
+    } catch { /* no outcome record: nothing to rank */ }
     console.error(`unit tests: ${((Date.now() - started) / 1000).toFixed(1)} s of the ${budget} s budget (${warm ? 'warm' : 'cold'} model cache)`);
     process.exit(failed ? 1 : 0);
   };
