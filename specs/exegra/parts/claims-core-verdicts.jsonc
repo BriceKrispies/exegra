@@ -795,6 +795,57 @@
       "evaluate": {
         "method": "external-evidence"
       }
+    },
+    {
+      "id": "claims-explore-nondeterministic-scenarios",
+      "kind": "invariant",
+      "statement": "A trace claim whose scenarios have faults, drawn delays or simultaneous deliveries is also checked by the bounded explorer over the other runs of those scenarios, under a state and time budget. A counterexample makes it violated, and the explanation says the explorer found it. A complete exploration that holds makes it verified, with the exploration stated in its scope. An incomplete or skipped exploration leaves it not verified, and the reason is given.",
+      "subjects": [
+        "claim-evaluator",
+        "verdict-boundary"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "rationale": "EX-22: one scripted run decides nothing about the other orders, draws and fault subsets of a scenario, so a trace claim that read only that run could be reported verified while the explorer finds a violating run. Supported by tests/core/false-greens.test.js (lost-update-draw.jsonc).",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "claims-vacuous-not-verified",
+      "kind": "invariant",
+      "statement": "A trace claim whose trigger is never reached in its runs or in the states the explorer visits is not verified, and its explanation says vacuous. An implication whose antecedent is never true is likewise not verified and says vacuous.",
+      "subjects": [
+        "claim-evaluator",
+        "verdict-boundary"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "rationale": "EX-22: a claim that holds only because nothing it is about happens checks nothing and must not read as verified. Supported by tests/core/false-greens.test.js (vacuous-invariant.jsonc).",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "claims-sole-writer-negatives-weak",
+      "kind": "invariant",
+      "statement": "A trace claim whose negatives all enable faultOnly defect transitions that are the only writers of the variables it reads is not verified, because those negatives break it by construction and show only that the model agrees with itself. Its explanation names the defect transitions.",
+      "subjects": [
+        "claim-evaluator",
+        "claim-strength"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "rationale": "EX-22: a negative that only enables the one defect that can break a claim is not evidence that the protection works. Supported by tests/core/false-greens.test.js (sole-writer-defect.jsonc).",
+      "evaluate": {
+        "method": "external-evidence"
+      }
     }
   ]
 }
