@@ -8,7 +8,7 @@
    "kind": "subsystem",
    "implicit": false,
    "knowledge": "transparent",
-   "elements": 11
+   "elements": 20
   },
   {
    "id": "ai-coding-agent",
@@ -522,25 +522,27 @@
    "lifted": true,
    "witnesses": [
     "extracted:imports:cli/admit.js=>src/core/impact.js",
-    "extracted:imports:cli/commands.js=>src/core/impact.js"
+    "extracted:imports:cli/change-commands.js=>src/core/impact.js",
+    "extracted:imports:cli/verify.js=>src/core/impact.js"
    ],
    "summary": {
-    "count": 2,
+    "count": 3,
     "kinds": {
-     "imports": 2
+     "imports": 3
     },
     "contracts": [],
     "carries": [],
     "delivery": [],
     "provenance": {
-     "extracted": 2
+     "extracted": 3
     },
     "ports": []
    },
    "footprint": {
     "witnesses": [
      "extracted:imports:cli/admit.js=>src/core/impact.js",
-     "extracted:imports:cli/commands.js=>src/core/impact.js"
+     "extracted:imports:cli/change-commands.js=>src/core/impact.js",
+     "extracted:imports:cli/verify.js=>src/core/impact.js"
     ],
     "reads": [],
     "query": {
@@ -593,30 +595,40 @@
    "class": "static",
    "lifted": true,
    "witnesses": [
-    "extracted:imports:cli/admit.js=>src/core/refinement-explore.js",
-    "extracted:imports:cli/commands.js=>src/core/claims.js",
-    "extracted:imports:cli/commands.js=>src/core/concordance.js",
-    "extracted:imports:cli/composition-commands.js=>src/core/claims.js"
+    "extracted:imports:cli/admit-product.js=>src/core/refinement-explore.js",
+    "extracted:imports:cli/change-commands.js=>src/core/claims.js",
+    "extracted:imports:cli/claim-commands.js=>src/core/claims.js",
+    "extracted:imports:cli/composition-commands.js=>src/core/claims.js",
+    "extracted:imports:cli/context.js=>src/core/concordance.js",
+    "extracted:imports:cli/model-commands.js=>src/core/claims.js",
+    "extracted:imports:cli/recorded.js=>src/core/claims.js",
+    "extracted:imports:cli/sim-commands.js=>src/core/claims.js",
+    "extracted:imports:cli/verify.js=>src/core/claims.js"
    ],
    "summary": {
-    "count": 4,
+    "count": 9,
     "kinds": {
-     "imports": 4
+     "imports": 9
     },
     "contracts": [],
     "carries": [],
     "delivery": [],
     "provenance": {
-     "extracted": 4
+     "extracted": 9
     },
     "ports": []
    },
    "footprint": {
     "witnesses": [
-     "extracted:imports:cli/admit.js=>src/core/refinement-explore.js",
-     "extracted:imports:cli/commands.js=>src/core/claims.js",
-     "extracted:imports:cli/commands.js=>src/core/concordance.js",
-     "extracted:imports:cli/composition-commands.js=>src/core/claims.js"
+     "extracted:imports:cli/admit-product.js=>src/core/refinement-explore.js",
+     "extracted:imports:cli/change-commands.js=>src/core/claims.js",
+     "extracted:imports:cli/claim-commands.js=>src/core/claims.js",
+     "extracted:imports:cli/composition-commands.js=>src/core/claims.js",
+     "extracted:imports:cli/context.js=>src/core/concordance.js",
+     "extracted:imports:cli/model-commands.js=>src/core/claims.js",
+     "extracted:imports:cli/recorded.js=>src/core/claims.js",
+     "extracted:imports:cli/sim-commands.js=>src/core/claims.js",
+     "extracted:imports:cli/verify.js=>src/core/claims.js"
     ],
     "reads": [],
     "query": {
@@ -672,7 +684,7 @@
    "lifted": true,
    "witnesses": [
     "extracted:imports:cli/admit.js=>src/core/claim-methods.js",
-    "extracted:imports:cli/commands.js=>src/core/claim-methods.js"
+    "extracted:imports:cli/claim-commands.js=>src/core/claim-methods.js"
    ],
    "summary": {
     "count": 2,
@@ -690,7 +702,7 @@
    "footprint": {
     "witnesses": [
      "extracted:imports:cli/admit.js=>src/core/claim-methods.js",
-     "extracted:imports:cli/commands.js=>src/core/claim-methods.js"
+     "extracted:imports:cli/claim-commands.js=>src/core/claim-methods.js"
     ],
     "reads": [],
     "query": {
@@ -709,7 +721,7 @@
    "lifted": true,
    "witnesses": [
     "extracted:imports:cli/admit.js=>src/core/claim-strength.js",
-    "extracted:imports:cli/commands.js=>src/core/claim-strength.js"
+    "extracted:imports:cli/claim-commands.js=>src/core/claim-strength.js"
    ],
    "summary": {
     "count": 2,
@@ -727,7 +739,7 @@
    "footprint": {
     "witnesses": [
      "extracted:imports:cli/admit.js=>src/core/claim-strength.js",
-     "extracted:imports:cli/commands.js=>src/core/claim-strength.js"
+     "extracted:imports:cli/claim-commands.js=>src/core/claim-strength.js"
     ],
     "reads": [],
     "query": {
@@ -780,7 +792,7 @@
    "class": "static",
    "lifted": true,
    "witnesses": [
-    "extracted:imports:cli/commands.js=>src/core/contract-trace.js"
+    "extracted:imports:cli/sim-commands.js=>src/core/contract-trace.js"
    ],
    "summary": {
     "count": 1,
@@ -797,7 +809,7 @@
    },
    "footprint": {
     "witnesses": [
-     "extracted:imports:cli/commands.js=>src/core/contract-trace.js"
+     "extracted:imports:cli/sim-commands.js=>src/core/contract-trace.js"
     ],
     "reads": [],
     "query": {
@@ -850,7 +862,7 @@
    "class": "static",
    "lifted": true,
    "witnesses": [
-    "extracted:imports:cli/commands.js=>src/core/decomposition.js"
+    "extracted:imports:cli/model-commands.js=>src/core/decomposition.js"
    ],
    "summary": {
     "count": 1,
@@ -867,7 +879,7 @@
    },
    "footprint": {
     "witnesses": [
-     "extracted:imports:cli/commands.js=>src/core/decomposition.js"
+     "extracted:imports:cli/model-commands.js=>src/core/decomposition.js"
     ],
     "reads": [],
     "query": {
@@ -920,7 +932,7 @@
    "class": "static",
    "lifted": true,
    "witnesses": [
-    "extracted:imports:cli/admit.js=>src/core/expr.js"
+    "extracted:imports:cli/admit-product.js=>src/core/expr.js"
    ],
    "summary": {
     "count": 1,
@@ -937,7 +949,7 @@
    },
    "footprint": {
     "witnesses": [
-     "extracted:imports:cli/admit.js=>src/core/expr.js"
+     "extracted:imports:cli/admit-product.js=>src/core/expr.js"
     ],
     "reads": [],
     "query": {
@@ -994,8 +1006,8 @@
    "witnesses": [
     "extracted:imports:cli/admit.js=>src/core/constructs.js",
     "extracted:imports:cli/admit.js=>src/core/readiness.js",
-    "extracted:imports:cli/commands.js=>src/core/function-coverage.js",
-    "extracted:imports:cli/commands.js=>src/core/readiness.js"
+    "extracted:imports:cli/model-commands.js=>src/core/function-coverage.js",
+    "extracted:imports:cli/model-commands.js=>src/core/readiness.js"
    ],
    "summary": {
     "count": 4,
@@ -1014,8 +1026,8 @@
     "witnesses": [
      "extracted:imports:cli/admit.js=>src/core/constructs.js",
      "extracted:imports:cli/admit.js=>src/core/readiness.js",
-     "extracted:imports:cli/commands.js=>src/core/function-coverage.js",
-     "extracted:imports:cli/commands.js=>src/core/readiness.js"
+     "extracted:imports:cli/model-commands.js=>src/core/function-coverage.js",
+     "extracted:imports:cli/model-commands.js=>src/core/readiness.js"
     ],
     "reads": [],
     "query": {
@@ -1069,8 +1081,8 @@
    "lifted": true,
    "witnesses": [
     "extracted:imports:cli/admit.js=>src/core/integrity.js",
-    "extracted:imports:cli/commands.js=>src/core/integrity.js",
-    "extracted:imports:cli/commands.js=>tools/prove-integrity.js"
+    "extracted:imports:cli/sim-commands.js=>src/core/integrity.js",
+    "extracted:imports:cli/sim-commands.js=>tools/prove-integrity.js"
    ],
    "summary": {
     "count": 3,
@@ -1088,8 +1100,8 @@
    "footprint": {
     "witnesses": [
      "extracted:imports:cli/admit.js=>src/core/integrity.js",
-     "extracted:imports:cli/commands.js=>src/core/integrity.js",
-     "extracted:imports:cli/commands.js=>tools/prove-integrity.js"
+     "extracted:imports:cli/sim-commands.js=>src/core/integrity.js",
+     "extracted:imports:cli/sim-commands.js=>tools/prove-integrity.js"
     ],
     "reads": [],
     "query": {
@@ -1212,7 +1224,7 @@
    "class": "static",
    "lifted": true,
    "witnesses": [
-    "extracted:imports:cli/commands.js=>src/core/machine-coverage.js"
+    "extracted:imports:cli/model-commands.js=>src/core/machine-coverage.js"
    ],
    "summary": {
     "count": 1,
@@ -1229,7 +1241,7 @@
    },
    "footprint": {
     "witnesses": [
-     "extracted:imports:cli/commands.js=>src/core/machine-coverage.js"
+     "extracted:imports:cli/model-commands.js=>src/core/machine-coverage.js"
     ],
     "reads": [],
     "query": {
@@ -1352,27 +1364,31 @@
    "class": "static",
    "lifted": true,
    "witnesses": [
-    "extracted:imports:cli/commands.js=>tools/spec-store.js",
-    "extracted:imports:cli/commands.js=>tools/workspace.js",
+    "extracted:imports:cli/context.js=>tools/workspace.js",
+    "extracted:imports:cli/model-commands.js=>tools/spec-store.js",
+    "extracted:imports:cli/model-commands.js=>tools/workspace.js",
+    "extracted:imports:cli/recorded.js=>tools/workspace.js",
     "extracted:imports:tools/spec-guard.js=>tools/spec-manifest.js"
    ],
    "summary": {
-    "count": 3,
+    "count": 5,
     "kinds": {
-     "imports": 3
+     "imports": 5
     },
     "contracts": [],
     "carries": [],
     "delivery": [],
     "provenance": {
-     "extracted": 3
+     "extracted": 5
     },
     "ports": []
    },
    "footprint": {
     "witnesses": [
-     "extracted:imports:cli/commands.js=>tools/spec-store.js",
-     "extracted:imports:cli/commands.js=>tools/workspace.js",
+     "extracted:imports:cli/context.js=>tools/workspace.js",
+     "extracted:imports:cli/model-commands.js=>tools/spec-store.js",
+     "extracted:imports:cli/model-commands.js=>tools/workspace.js",
+     "extracted:imports:cli/recorded.js=>tools/workspace.js",
      "extracted:imports:tools/spec-guard.js=>tools/spec-manifest.js"
     ],
     "reads": [],
@@ -1465,7 +1481,7 @@
    "class": "static",
    "lifted": true,
    "witnesses": [
-    "extracted:imports:cli/commands.js=>tools/prove.js"
+    "extracted:imports:cli/sim-commands.js=>tools/prove.js"
    ],
    "summary": {
     "count": 1,
@@ -1482,7 +1498,7 @@
    },
    "footprint": {
     "witnesses": [
-     "extracted:imports:cli/commands.js=>tools/prove.js"
+     "extracted:imports:cli/sim-commands.js=>tools/prove.js"
     ],
     "reads": [],
     "query": {
@@ -1535,26 +1551,32 @@
    "class": "static",
    "lifted": true,
    "witnesses": [
-    "extracted:imports:cli/commands.js=>src/core/interactions.js",
-    "extracted:imports:cli/commands.js=>src/core/query.js"
+    "extracted:imports:cli/claim-commands.js=>src/core/query.js",
+    "extracted:imports:cli/context.js=>src/core/query.js",
+    "extracted:imports:cli/model-commands.js=>src/core/interactions.js",
+    "extracted:imports:cli/model-commands.js=>src/core/query.js",
+    "extracted:imports:cli/read-commands.js=>src/core/query.js"
    ],
    "summary": {
-    "count": 2,
+    "count": 5,
     "kinds": {
-     "imports": 2
+     "imports": 5
     },
     "contracts": [],
     "carries": [],
     "delivery": [],
     "provenance": {
-     "extracted": 2
+     "extracted": 5
     },
     "ports": []
    },
    "footprint": {
     "witnesses": [
-     "extracted:imports:cli/commands.js=>src/core/interactions.js",
-     "extracted:imports:cli/commands.js=>src/core/query.js"
+     "extracted:imports:cli/claim-commands.js=>src/core/query.js",
+     "extracted:imports:cli/context.js=>src/core/query.js",
+     "extracted:imports:cli/model-commands.js=>src/core/interactions.js",
+     "extracted:imports:cli/model-commands.js=>src/core/query.js",
+     "extracted:imports:cli/read-commands.js=>src/core/query.js"
     ],
     "reads": [],
     "query": {
@@ -1607,24 +1629,26 @@
    "class": "static",
    "lifted": true,
    "witnesses": [
-    "extracted:imports:cli/commands.js=>src/core/recorded-trace.js"
+    "extracted:imports:cli/context.js=>src/core/recorded-trace.js",
+    "extracted:imports:cli/sim-commands.js=>src/core/recorded-trace.js"
    ],
    "summary": {
-    "count": 1,
+    "count": 2,
     "kinds": {
-     "imports": 1
+     "imports": 2
     },
     "contracts": [],
     "carries": [],
     "delivery": [],
     "provenance": {
-     "extracted": 1
+     "extracted": 2
     },
     "ports": []
    },
    "footprint": {
     "witnesses": [
-     "extracted:imports:cli/commands.js=>src/core/recorded-trace.js"
+     "extracted:imports:cli/context.js=>src/core/recorded-trace.js",
+     "extracted:imports:cli/sim-commands.js=>src/core/recorded-trace.js"
     ],
     "reads": [],
     "query": {
@@ -1677,8 +1701,8 @@
    "class": "static",
    "lifted": true,
    "witnesses": [
-    "extracted:imports:cli/commands.js=>src/core/composition.js",
-    "extracted:imports:cli/composition-commands.js=>src/core/composition.js"
+    "extracted:imports:cli/composition-commands.js=>src/core/composition.js",
+    "extracted:imports:cli/sim-commands.js=>src/core/composition.js"
    ],
    "summary": {
     "count": 2,
@@ -1695,8 +1719,8 @@
    },
    "footprint": {
     "witnesses": [
-     "extracted:imports:cli/commands.js=>src/core/composition.js",
-     "extracted:imports:cli/composition-commands.js=>src/core/composition.js"
+     "extracted:imports:cli/composition-commands.js=>src/core/composition.js",
+     "extracted:imports:cli/sim-commands.js=>src/core/composition.js"
     ],
     "reads": [],
     "query": {
@@ -1714,8 +1738,8 @@
    "class": "static",
    "lifted": true,
    "witnesses": [
-    "extracted:imports:cli/commands.js=>src/core/edit-history.js",
-    "extracted:imports:cli/commands.js=>src/core/replay.js"
+    "extracted:imports:cli/change-commands.js=>src/core/edit-history.js",
+    "extracted:imports:cli/sim-commands.js=>src/core/replay.js"
    ],
    "summary": {
     "count": 2,
@@ -1732,8 +1756,8 @@
    },
    "footprint": {
     "witnesses": [
-     "extracted:imports:cli/commands.js=>src/core/edit-history.js",
-     "extracted:imports:cli/commands.js=>src/core/replay.js"
+     "extracted:imports:cli/change-commands.js=>src/core/edit-history.js",
+     "extracted:imports:cli/sim-commands.js=>src/core/replay.js"
     ],
     "reads": [],
     "query": {
@@ -1786,32 +1810,34 @@
    "class": "static",
    "lifted": true,
    "witnesses": [
-    "extracted:imports:cli/commands.js=>src/core/abstraction.js",
-    "extracted:imports:cli/commands.js=>src/core/coherence.js",
-    "extracted:imports:cli/commands.js=>src/core/extraction.js",
-    "extracted:imports:cli/commands.js=>src/core/fault-lifting.js",
-    "extracted:imports:cli/commands.js=>src/core/function-composition.js"
+    "extracted:imports:cli/claim-commands.js=>src/core/abstraction.js",
+    "extracted:imports:cli/model-commands.js=>src/core/abstraction.js",
+    "extracted:imports:cli/model-commands.js=>src/core/coherence.js",
+    "extracted:imports:cli/model-commands.js=>src/core/extraction.js",
+    "extracted:imports:cli/model-commands.js=>src/core/fault-lifting.js",
+    "extracted:imports:cli/model-commands.js=>src/core/function-composition.js"
    ],
    "summary": {
-    "count": 5,
+    "count": 6,
     "kinds": {
-     "imports": 5
+     "imports": 6
     },
     "contracts": [],
     "carries": [],
     "delivery": [],
     "provenance": {
-     "extracted": 5
+     "extracted": 6
     },
     "ports": []
    },
    "footprint": {
     "witnesses": [
-     "extracted:imports:cli/commands.js=>src/core/abstraction.js",
-     "extracted:imports:cli/commands.js=>src/core/coherence.js",
-     "extracted:imports:cli/commands.js=>src/core/extraction.js",
-     "extracted:imports:cli/commands.js=>src/core/fault-lifting.js",
-     "extracted:imports:cli/commands.js=>src/core/function-composition.js"
+     "extracted:imports:cli/claim-commands.js=>src/core/abstraction.js",
+     "extracted:imports:cli/model-commands.js=>src/core/abstraction.js",
+     "extracted:imports:cli/model-commands.js=>src/core/coherence.js",
+     "extracted:imports:cli/model-commands.js=>src/core/extraction.js",
+     "extracted:imports:cli/model-commands.js=>src/core/fault-lifting.js",
+     "extracted:imports:cli/model-commands.js=>src/core/function-composition.js"
     ],
     "reads": [],
     "query": {
@@ -1899,26 +1925,28 @@
    "class": "static",
    "lifted": true,
    "witnesses": [
-    "extracted:imports:cli/commands.js=>src/core/engine.js",
-    "extracted:imports:cli/composition-commands.js=>src/core/engine.js"
+    "extracted:imports:cli/composition-commands.js=>src/core/engine.js",
+    "extracted:imports:cli/context.js=>src/core/engine.js",
+    "extracted:imports:cli/sim-commands.js=>src/core/engine.js"
    ],
    "summary": {
-    "count": 2,
+    "count": 3,
     "kinds": {
-     "imports": 2
+     "imports": 3
     },
     "contracts": [],
     "carries": [],
     "delivery": [],
     "provenance": {
-     "extracted": 2
+     "extracted": 3
     },
     "ports": []
    },
    "footprint": {
     "witnesses": [
-     "extracted:imports:cli/commands.js=>src/core/engine.js",
-     "extracted:imports:cli/composition-commands.js=>src/core/engine.js"
+     "extracted:imports:cli/composition-commands.js=>src/core/engine.js",
+     "extracted:imports:cli/context.js=>src/core/engine.js",
+     "extracted:imports:cli/sim-commands.js=>src/core/engine.js"
     ],
     "reads": [],
     "query": {
@@ -1973,9 +2001,9 @@
    "class": "static",
    "lifted": true,
    "witnesses": [
-    "extracted:imports:cli/admit.js=>src/core/layer-values.js",
-    "extracted:imports:cli/admit.js=>src/core/layers.js",
-    "extracted:imports:cli/commands.js=>src/core/layers.js"
+    "extracted:imports:cli/admit-product.js=>src/core/layer-values.js",
+    "extracted:imports:cli/admit-product.js=>src/core/layers.js",
+    "extracted:imports:cli/context.js=>src/core/layers.js"
    ],
    "summary": {
     "count": 3,
@@ -1992,9 +2020,9 @@
    },
    "footprint": {
     "witnesses": [
-     "extracted:imports:cli/admit.js=>src/core/layer-values.js",
-     "extracted:imports:cli/admit.js=>src/core/layers.js",
-     "extracted:imports:cli/commands.js=>src/core/layers.js"
+     "extracted:imports:cli/admit-product.js=>src/core/layer-values.js",
+     "extracted:imports:cli/admit-product.js=>src/core/layers.js",
+     "extracted:imports:cli/context.js=>src/core/layers.js"
     ],
     "reads": [],
     "query": {
@@ -2047,7 +2075,7 @@
    "class": "static",
    "lifted": true,
    "witnesses": [
-    "extracted:imports:cli/commands.js=>src/core/stable-json.js"
+    "extracted:imports:cli/sim-commands.js=>src/core/stable-json.js"
    ],
    "summary": {
     "count": 1,
@@ -2064,7 +2092,7 @@
    },
    "footprint": {
     "witnesses": [
-     "extracted:imports:cli/commands.js=>src/core/stable-json.js"
+     "extracted:imports:cli/sim-commands.js=>src/core/stable-json.js"
     ],
     "reads": [],
     "query": {
@@ -2117,46 +2145,56 @@
    "class": "static",
    "lifted": true,
    "witnesses": [
-    "extracted:imports:cli/commands.js=>cli/evidence-run.js",
-    "extracted:imports:cli/commands.js=>cli/outcomes.js",
-    "extracted:imports:cli/commands.js=>cli/test-batch.js",
-    "extracted:imports:cli/commands.js=>tools/cargo-outcomes.js",
-    "extracted:imports:cli/commands.js=>tools/extract.js",
-    "extracted:imports:cli/commands.js=>tools/import-markdown.js",
-    "extracted:imports:cli/commands.js=>tools/import-scan.js",
-    "extracted:imports:cli/commands.js=>tools/lean-theorems.js",
-    "extracted:imports:cli/commands.js=>tools/realisation-roots.js",
-    "extracted:imports:cli/commands.js=>tools/test-names.js",
-    "extracted:imports:cli/commands.js=>tools/traceability.js",
-    "extracted:imports:cli/commands.js=>tools/tree-stamp.js"
+    "extracted:imports:cli/change-commands.js=>cli/test-batch.js",
+    "extracted:imports:cli/context.js=>tools/cargo-outcomes.js",
+    "extracted:imports:cli/context.js=>tools/realisation-roots.js",
+    "extracted:imports:cli/model-commands.js=>tools/extract.js",
+    "extracted:imports:cli/model-commands.js=>tools/import-markdown.js",
+    "extracted:imports:cli/model-commands.js=>tools/traceability.js",
+    "extracted:imports:cli/recorded.js=>tools/lean-theorems.js",
+    "extracted:imports:cli/recorded.js=>tools/tree-stamp.js",
+    "extracted:imports:cli/verify.js=>cli/evidence-run.js",
+    "extracted:imports:cli/verify.js=>cli/outcomes.js",
+    "extracted:imports:cli/verify.js=>cli/test-batch.js",
+    "extracted:imports:cli/verify.js=>tools/cargo-outcomes.js",
+    "extracted:imports:cli/verify.js=>tools/import-scan.js",
+    "extracted:imports:cli/verify.js=>tools/realisation-roots.js",
+    "extracted:imports:cli/verify.js=>tools/test-names.js",
+    "extracted:imports:cli/verify.js=>tools/traceability.js",
+    "extracted:imports:cli/verify.js=>tools/tree-stamp.js"
    ],
    "summary": {
-    "count": 12,
+    "count": 17,
     "kinds": {
-     "imports": 12
+     "imports": 17
     },
     "contracts": [],
     "carries": [],
     "delivery": [],
     "provenance": {
-     "extracted": 12
+     "extracted": 17
     },
     "ports": []
    },
    "footprint": {
     "witnesses": [
-     "extracted:imports:cli/commands.js=>cli/evidence-run.js",
-     "extracted:imports:cli/commands.js=>cli/outcomes.js",
-     "extracted:imports:cli/commands.js=>cli/test-batch.js",
-     "extracted:imports:cli/commands.js=>tools/cargo-outcomes.js",
-     "extracted:imports:cli/commands.js=>tools/extract.js",
-     "extracted:imports:cli/commands.js=>tools/import-markdown.js",
-     "extracted:imports:cli/commands.js=>tools/import-scan.js",
-     "extracted:imports:cli/commands.js=>tools/lean-theorems.js",
-     "extracted:imports:cli/commands.js=>tools/realisation-roots.js",
-     "extracted:imports:cli/commands.js=>tools/test-names.js",
-     "extracted:imports:cli/commands.js=>tools/traceability.js",
-     "extracted:imports:cli/commands.js=>tools/tree-stamp.js"
+     "extracted:imports:cli/change-commands.js=>cli/test-batch.js",
+     "extracted:imports:cli/context.js=>tools/cargo-outcomes.js",
+     "extracted:imports:cli/context.js=>tools/realisation-roots.js",
+     "extracted:imports:cli/model-commands.js=>tools/extract.js",
+     "extracted:imports:cli/model-commands.js=>tools/import-markdown.js",
+     "extracted:imports:cli/model-commands.js=>tools/traceability.js",
+     "extracted:imports:cli/recorded.js=>tools/lean-theorems.js",
+     "extracted:imports:cli/recorded.js=>tools/tree-stamp.js",
+     "extracted:imports:cli/verify.js=>cli/evidence-run.js",
+     "extracted:imports:cli/verify.js=>cli/outcomes.js",
+     "extracted:imports:cli/verify.js=>cli/test-batch.js",
+     "extracted:imports:cli/verify.js=>tools/cargo-outcomes.js",
+     "extracted:imports:cli/verify.js=>tools/import-scan.js",
+     "extracted:imports:cli/verify.js=>tools/realisation-roots.js",
+     "extracted:imports:cli/verify.js=>tools/test-names.js",
+     "extracted:imports:cli/verify.js=>tools/traceability.js",
+     "extracted:imports:cli/verify.js=>tools/tree-stamp.js"
     ],
     "reads": [],
     "query": {
@@ -2217,26 +2255,28 @@
    "class": "static",
    "lifted": true,
    "witnesses": [
-    "extracted:imports:cli/commands.js=>src/core/operations.js",
-    "extracted:imports:cli/commands.js=>src/core/project.js"
+    "extracted:imports:cli/change-commands.js=>src/core/operations.js",
+    "extracted:imports:cli/context.js=>src/core/operations.js",
+    "extracted:imports:cli/context.js=>src/core/project.js"
    ],
    "summary": {
-    "count": 2,
+    "count": 3,
     "kinds": {
-     "imports": 2
+     "imports": 3
     },
     "contracts": [],
     "carries": [],
     "delivery": [],
     "provenance": {
-     "extracted": 2
+     "extracted": 3
     },
     "ports": []
    },
    "footprint": {
     "witnesses": [
-     "extracted:imports:cli/commands.js=>src/core/operations.js",
-     "extracted:imports:cli/commands.js=>src/core/project.js"
+     "extracted:imports:cli/change-commands.js=>src/core/operations.js",
+     "extracted:imports:cli/context.js=>src/core/operations.js",
+     "extracted:imports:cli/context.js=>src/core/project.js"
     ],
     "reads": [],
     "query": {
@@ -2291,26 +2331,24 @@
    "class": "static",
    "lifted": true,
    "witnesses": [
-    "extracted:imports:cli/commands.js=>src/core/analyze.js",
-    "extracted:imports:cli/commands.js=>src/core/evidence-ref.js"
+    "extracted:imports:cli/context.js=>src/core/analyze.js"
    ],
    "summary": {
-    "count": 2,
+    "count": 1,
     "kinds": {
-     "imports": 2
+     "imports": 1
     },
     "contracts": [],
     "carries": [],
     "delivery": [],
     "provenance": {
-     "extracted": 2
+     "extracted": 1
     },
     "ports": []
    },
    "footprint": {
     "witnesses": [
-     "extracted:imports:cli/commands.js=>src/core/analyze.js",
-     "extracted:imports:cli/commands.js=>src/core/evidence-ref.js"
+     "extracted:imports:cli/context.js=>src/core/analyze.js"
     ],
     "reads": [],
     "query": {
@@ -2363,24 +2401,26 @@
    "class": "static",
    "lifted": true,
    "witnesses": [
-    "extracted:imports:cli/admit.js=>src/core/verdict.js"
+    "extracted:imports:cli/admit.js=>src/core/verdict.js",
+    "extracted:imports:cli/verify-baseline.js=>src/core/verdict.js"
    ],
    "summary": {
-    "count": 1,
+    "count": 2,
     "kinds": {
-     "imports": 1
+     "imports": 2
     },
     "contracts": [],
     "carries": [],
     "delivery": [],
     "provenance": {
-     "extracted": 1
+     "extracted": 2
     },
     "ports": []
    },
    "footprint": {
     "witnesses": [
-     "extracted:imports:cli/admit.js=>src/core/verdict.js"
+     "extracted:imports:cli/admit.js=>src/core/verdict.js",
+     "extracted:imports:cli/verify-baseline.js=>src/core/verdict.js"
     ],
     "reads": [],
     "query": {
@@ -16689,13 +16729,31 @@
  ],
  "fibres": {
   "agent-interface": [
-   "extracted:imports:cli/commands.js=>cli/admit.js",
-   "extracted:imports:cli/commands.js=>cli/composition-commands.js",
-   "extracted:imports:cli/commands.js=>cli/locations.js",
-   "extracted:imports:cli/commands.js=>cli/mutate.js",
-   "extracted:imports:cli/commands.js=>cli/read-commands.js",
+   "extracted:imports:cli/admit-product.js=>cli/verify-baseline.js",
+   "extracted:imports:cli/admit.js=>cli/admit-product.js",
+   "extracted:imports:cli/admit.js=>cli/verify-baseline.js",
+   "extracted:imports:cli/change-commands.js=>cli/admit.js",
+   "extracted:imports:cli/change-commands.js=>cli/context.js",
+   "extracted:imports:cli/change-commands.js=>cli/mutate.js",
+   "extracted:imports:cli/change-commands.js=>cli/recorded.js",
+   "extracted:imports:cli/change-commands.js=>cli/verify.js",
+   "extracted:imports:cli/claim-commands.js=>cli/context.js",
+   "extracted:imports:cli/claim-commands.js=>cli/recorded.js",
+   "extracted:imports:cli/commands.js=>cli/context.js",
+   "extracted:imports:cli/commands.js=>cli/verify.js",
+   "extracted:imports:cli/composition-commands.js=>cli/context.js",
+   "extracted:imports:cli/context.js=>cli/locations.js",
    "extracted:imports:cli/exegra.js=>cli/commands.js",
-   "extracted:imports:cli/read-commands.js=>cli/locations.js"
+   "extracted:imports:cli/model-commands.js=>cli/context.js",
+   "extracted:imports:cli/model-commands.js=>cli/recorded.js",
+   "extracted:imports:cli/read-commands.js=>cli/context.js",
+   "extracted:imports:cli/read-commands.js=>cli/locations.js",
+   "extracted:imports:cli/recorded.js=>cli/context.js",
+   "extracted:imports:cli/sim-commands.js=>cli/composition-commands.js",
+   "extracted:imports:cli/sim-commands.js=>cli/context.js",
+   "extracted:imports:cli/verify.js=>cli/context.js",
+   "extracted:imports:cli/verify.js=>cli/recorded.js",
+   "extracted:imports:cli/verify.js=>cli/verify-baseline.js"
   ],
   "ai-coding-agent": [],
   "application": [
@@ -17101,66 +17159,86 @@
     "agent-cli-depends-on-nodejs-runtime",
     "agent-cli-invokes-semantic-abstraction",
     "agent-cli-submits-edits-transactions",
+    "extracted:imports:cli/admit-product.js=>src/core/expr.js",
+    "extracted:imports:cli/admit-product.js=>src/core/layer-values.js",
+    "extracted:imports:cli/admit-product.js=>src/core/layers.js",
+    "extracted:imports:cli/admit-product.js=>src/core/refinement-explore.js",
     "extracted:imports:cli/admit.js=>src/core/claim-methods.js",
     "extracted:imports:cli/admit.js=>src/core/claim-strength.js",
     "extracted:imports:cli/admit.js=>src/core/constructs.js",
-    "extracted:imports:cli/admit.js=>src/core/expr.js",
     "extracted:imports:cli/admit.js=>src/core/impact.js",
     "extracted:imports:cli/admit.js=>src/core/integrity.js",
-    "extracted:imports:cli/admit.js=>src/core/layer-values.js",
-    "extracted:imports:cli/admit.js=>src/core/layers.js",
     "extracted:imports:cli/admit.js=>src/core/lean.js",
     "extracted:imports:cli/admit.js=>src/core/readiness.js",
-    "extracted:imports:cli/admit.js=>src/core/refinement-explore.js",
     "extracted:imports:cli/admit.js=>src/core/verdict.js",
-    "extracted:imports:cli/commands.js=>cli/evidence-run.js",
-    "extracted:imports:cli/commands.js=>cli/outcomes.js",
-    "extracted:imports:cli/commands.js=>cli/test-batch.js",
-    "extracted:imports:cli/commands.js=>src/core/abstraction.js",
-    "extracted:imports:cli/commands.js=>src/core/analyze.js",
-    "extracted:imports:cli/commands.js=>src/core/claim-methods.js",
-    "extracted:imports:cli/commands.js=>src/core/claim-strength.js",
-    "extracted:imports:cli/commands.js=>src/core/claims.js",
-    "extracted:imports:cli/commands.js=>src/core/coherence.js",
-    "extracted:imports:cli/commands.js=>src/core/composition.js",
-    "extracted:imports:cli/commands.js=>src/core/concordance.js",
-    "extracted:imports:cli/commands.js=>src/core/contract-trace.js",
-    "extracted:imports:cli/commands.js=>src/core/decomposition.js",
-    "extracted:imports:cli/commands.js=>src/core/edit-history.js",
-    "extracted:imports:cli/commands.js=>src/core/engine.js",
-    "extracted:imports:cli/commands.js=>src/core/evidence-ref.js",
-    "extracted:imports:cli/commands.js=>src/core/extraction.js",
-    "extracted:imports:cli/commands.js=>src/core/fault-lifting.js",
-    "extracted:imports:cli/commands.js=>src/core/function-composition.js",
-    "extracted:imports:cli/commands.js=>src/core/function-coverage.js",
-    "extracted:imports:cli/commands.js=>src/core/impact.js",
-    "extracted:imports:cli/commands.js=>src/core/integrity.js",
-    "extracted:imports:cli/commands.js=>src/core/interactions.js",
-    "extracted:imports:cli/commands.js=>src/core/layers.js",
-    "extracted:imports:cli/commands.js=>src/core/machine-coverage.js",
-    "extracted:imports:cli/commands.js=>src/core/operations.js",
-    "extracted:imports:cli/commands.js=>src/core/project.js",
-    "extracted:imports:cli/commands.js=>src/core/query.js",
-    "extracted:imports:cli/commands.js=>src/core/readiness.js",
-    "extracted:imports:cli/commands.js=>src/core/recorded-trace.js",
-    "extracted:imports:cli/commands.js=>src/core/replay.js",
-    "extracted:imports:cli/commands.js=>src/core/stable-json.js",
-    "extracted:imports:cli/commands.js=>tools/cargo-outcomes.js",
-    "extracted:imports:cli/commands.js=>tools/extract.js",
-    "extracted:imports:cli/commands.js=>tools/import-markdown.js",
-    "extracted:imports:cli/commands.js=>tools/import-scan.js",
-    "extracted:imports:cli/commands.js=>tools/lean-theorems.js",
-    "extracted:imports:cli/commands.js=>tools/prove-integrity.js",
-    "extracted:imports:cli/commands.js=>tools/prove.js",
-    "extracted:imports:cli/commands.js=>tools/realisation-roots.js",
-    "extracted:imports:cli/commands.js=>tools/spec-store.js",
-    "extracted:imports:cli/commands.js=>tools/test-names.js",
-    "extracted:imports:cli/commands.js=>tools/traceability.js",
-    "extracted:imports:cli/commands.js=>tools/tree-stamp.js",
-    "extracted:imports:cli/commands.js=>tools/workspace.js",
+    "extracted:imports:cli/change-commands.js=>cli/test-batch.js",
+    "extracted:imports:cli/change-commands.js=>src/core/claims.js",
+    "extracted:imports:cli/change-commands.js=>src/core/edit-history.js",
+    "extracted:imports:cli/change-commands.js=>src/core/impact.js",
+    "extracted:imports:cli/change-commands.js=>src/core/operations.js",
+    "extracted:imports:cli/claim-commands.js=>src/core/abstraction.js",
+    "extracted:imports:cli/claim-commands.js=>src/core/claim-methods.js",
+    "extracted:imports:cli/claim-commands.js=>src/core/claim-strength.js",
+    "extracted:imports:cli/claim-commands.js=>src/core/claims.js",
+    "extracted:imports:cli/claim-commands.js=>src/core/query.js",
     "extracted:imports:cli/composition-commands.js=>src/core/claims.js",
     "extracted:imports:cli/composition-commands.js=>src/core/composition.js",
     "extracted:imports:cli/composition-commands.js=>src/core/engine.js",
+    "extracted:imports:cli/context.js=>src/core/analyze.js",
+    "extracted:imports:cli/context.js=>src/core/concordance.js",
+    "extracted:imports:cli/context.js=>src/core/engine.js",
+    "extracted:imports:cli/context.js=>src/core/layers.js",
+    "extracted:imports:cli/context.js=>src/core/operations.js",
+    "extracted:imports:cli/context.js=>src/core/project.js",
+    "extracted:imports:cli/context.js=>src/core/query.js",
+    "extracted:imports:cli/context.js=>src/core/recorded-trace.js",
+    "extracted:imports:cli/context.js=>tools/cargo-outcomes.js",
+    "extracted:imports:cli/context.js=>tools/realisation-roots.js",
+    "extracted:imports:cli/context.js=>tools/workspace.js",
+    "extracted:imports:cli/model-commands.js=>src/core/abstraction.js",
+    "extracted:imports:cli/model-commands.js=>src/core/claims.js",
+    "extracted:imports:cli/model-commands.js=>src/core/coherence.js",
+    "extracted:imports:cli/model-commands.js=>src/core/decomposition.js",
+    "extracted:imports:cli/model-commands.js=>src/core/extraction.js",
+    "extracted:imports:cli/model-commands.js=>src/core/fault-lifting.js",
+    "extracted:imports:cli/model-commands.js=>src/core/function-composition.js",
+    "extracted:imports:cli/model-commands.js=>src/core/function-coverage.js",
+    "extracted:imports:cli/model-commands.js=>src/core/interactions.js",
+    "extracted:imports:cli/model-commands.js=>src/core/machine-coverage.js",
+    "extracted:imports:cli/model-commands.js=>src/core/query.js",
+    "extracted:imports:cli/model-commands.js=>src/core/readiness.js",
+    "extracted:imports:cli/model-commands.js=>tools/extract.js",
+    "extracted:imports:cli/model-commands.js=>tools/import-markdown.js",
+    "extracted:imports:cli/model-commands.js=>tools/spec-store.js",
+    "extracted:imports:cli/model-commands.js=>tools/traceability.js",
+    "extracted:imports:cli/model-commands.js=>tools/workspace.js",
+    "extracted:imports:cli/read-commands.js=>src/core/query.js",
+    "extracted:imports:cli/recorded.js=>src/core/claims.js",
+    "extracted:imports:cli/recorded.js=>tools/lean-theorems.js",
+    "extracted:imports:cli/recorded.js=>tools/tree-stamp.js",
+    "extracted:imports:cli/recorded.js=>tools/workspace.js",
+    "extracted:imports:cli/sim-commands.js=>src/core/claims.js",
+    "extracted:imports:cli/sim-commands.js=>src/core/composition.js",
+    "extracted:imports:cli/sim-commands.js=>src/core/contract-trace.js",
+    "extracted:imports:cli/sim-commands.js=>src/core/engine.js",
+    "extracted:imports:cli/sim-commands.js=>src/core/integrity.js",
+    "extracted:imports:cli/sim-commands.js=>src/core/recorded-trace.js",
+    "extracted:imports:cli/sim-commands.js=>src/core/replay.js",
+    "extracted:imports:cli/sim-commands.js=>src/core/stable-json.js",
+    "extracted:imports:cli/sim-commands.js=>tools/prove-integrity.js",
+    "extracted:imports:cli/sim-commands.js=>tools/prove.js",
+    "extracted:imports:cli/verify-baseline.js=>src/core/verdict.js",
+    "extracted:imports:cli/verify.js=>cli/evidence-run.js",
+    "extracted:imports:cli/verify.js=>cli/outcomes.js",
+    "extracted:imports:cli/verify.js=>cli/test-batch.js",
+    "extracted:imports:cli/verify.js=>src/core/claims.js",
+    "extracted:imports:cli/verify.js=>src/core/impact.js",
+    "extracted:imports:cli/verify.js=>tools/cargo-outcomes.js",
+    "extracted:imports:cli/verify.js=>tools/import-scan.js",
+    "extracted:imports:cli/verify.js=>tools/realisation-roots.js",
+    "extracted:imports:cli/verify.js=>tools/test-names.js",
+    "extracted:imports:cli/verify.js=>tools/traceability.js",
+    "extracted:imports:cli/verify.js=>tools/tree-stamp.js",
     "extracted:imports:tools/spec-guard.js=>tools/spec-manifest.js",
     "spec-guard-calls-filesystem"
    ],
@@ -17345,7 +17423,8 @@
    "in": [
     "agent-cli-calls-change-impact",
     "extracted:imports:cli/admit.js=>src/core/impact.js",
-    "extracted:imports:cli/commands.js=>src/core/impact.js"
+    "extracted:imports:cli/change-commands.js=>src/core/impact.js",
+    "extracted:imports:cli/verify.js=>src/core/impact.js"
    ]
   },
   "chaos-aspect": {
@@ -17405,10 +17484,15 @@
    ],
    "in": [
     "agent-cli-calls-claim-evaluator",
-    "extracted:imports:cli/admit.js=>src/core/refinement-explore.js",
-    "extracted:imports:cli/commands.js=>src/core/claims.js",
-    "extracted:imports:cli/commands.js=>src/core/concordance.js",
+    "extracted:imports:cli/admit-product.js=>src/core/refinement-explore.js",
+    "extracted:imports:cli/change-commands.js=>src/core/claims.js",
+    "extracted:imports:cli/claim-commands.js=>src/core/claims.js",
     "extracted:imports:cli/composition-commands.js=>src/core/claims.js",
+    "extracted:imports:cli/context.js=>src/core/concordance.js",
+    "extracted:imports:cli/model-commands.js=>src/core/claims.js",
+    "extracted:imports:cli/recorded.js=>src/core/claims.js",
+    "extracted:imports:cli/sim-commands.js=>src/core/claims.js",
+    "extracted:imports:cli/verify.js=>src/core/claims.js",
     "extracted:imports:src/app/session.js=>src/core/claims.js",
     "extracted:imports:src/app/session.js=>src/core/concordance.js",
     "extracted:imports:tools/check-spec.js=>src/core/claims.js",
@@ -17423,7 +17507,7 @@
     "claim-evaluator-reads-claim-method-registry",
     "explorer-reads-claim-method-registry",
     "extracted:imports:cli/admit.js=>src/core/claim-methods.js",
-    "extracted:imports:cli/commands.js=>src/core/claim-methods.js",
+    "extracted:imports:cli/claim-commands.js=>src/core/claim-methods.js",
     "extracted:imports:src/app/session.js=>src/core/claim-methods.js",
     "extracted:imports:src/core/claims.js=>src/core/claim-methods.js",
     "extracted:imports:src/core/extraction.js=>src/core/claim-methods.js",
@@ -17458,7 +17542,7 @@
    "in": [
     "agent-cli-calls-claim-strength",
     "extracted:imports:cli/admit.js=>src/core/claim-strength.js",
-    "extracted:imports:cli/commands.js=>src/core/claim-strength.js",
+    "extracted:imports:cli/claim-commands.js=>src/core/claim-strength.js",
     "extracted:imports:src/core/generate/claims-report.js=>src/core/claim-strength.js",
     "extracted:imports:src/core/generate/index.js=>src/core/claim-strength.js",
     "generators-calls-claim-strength",
@@ -17524,7 +17608,7 @@
    "in": [
     "agent-cli-calls-contract-conformance",
     "claim-evaluator-calls-contract-conformance",
-    "extracted:imports:cli/commands.js=>src/core/contract-trace.js",
+    "extracted:imports:cli/sim-commands.js=>src/core/contract-trace.js",
     "extracted:imports:src/app/session.js=>src/core/contract-trace.js",
     "extracted:imports:src/core/claims.js=>src/core/contract-trace.js",
     "extracted:imports:src/core/codegen-model.js=>src/core/type-expr.js",
@@ -17600,7 +17684,7 @@
    ],
    "in": [
     "agent-cli-calls-decomposition-evaluator",
-    "extracted:imports:cli/commands.js=>src/core/decomposition.js"
+    "extracted:imports:cli/model-commands.js=>src/core/decomposition.js"
    ]
   },
   "deployment-model": {
@@ -17644,7 +17728,7 @@
    "in": [
     "claim-evaluator-calls-expression-language",
     "claim-strength-calls-expression-language",
-    "extracted:imports:cli/admit.js=>src/core/expr.js",
+    "extracted:imports:cli/admit-product.js=>src/core/expr.js",
     "extracted:imports:src/core/claim-strength.js=>src/core/expr.js",
     "extracted:imports:src/core/claims.js=>src/core/expr.js",
     "extracted:imports:src/core/composition.js=>src/core/expr.js",
@@ -17825,8 +17909,8 @@
     "data-cases-evaluator-calls-generation-readiness",
     "extracted:imports:cli/admit.js=>src/core/constructs.js",
     "extracted:imports:cli/admit.js=>src/core/readiness.js",
-    "extracted:imports:cli/commands.js=>src/core/function-coverage.js",
-    "extracted:imports:cli/commands.js=>src/core/readiness.js",
+    "extracted:imports:cli/model-commands.js=>src/core/function-coverage.js",
+    "extracted:imports:cli/model-commands.js=>src/core/readiness.js",
     "extracted:imports:src/core/contract-trace.js=>src/core/builtin-types.js",
     "extracted:imports:src/core/contract-trace.js=>src/core/codegen-model.js",
     "extracted:imports:src/core/contract-trace.js=>src/core/wire.js",
@@ -17899,8 +17983,8 @@
     "claim-strength-calls-integrity-rules",
     "data-cases-evaluator-calls-integrity-rules",
     "extracted:imports:cli/admit.js=>src/core/integrity.js",
-    "extracted:imports:cli/commands.js=>src/core/integrity.js",
-    "extracted:imports:cli/commands.js=>tools/prove-integrity.js",
+    "extracted:imports:cli/sim-commands.js=>src/core/integrity.js",
+    "extracted:imports:cli/sim-commands.js=>tools/prove-integrity.js",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Integrity.lean",
     "extracted:imports:formal/Main.lean=>formal/Exegra/Integrity.lean",
     "extracted:imports:src/core/claim-strength.js=>src/core/integrity.js",
@@ -18044,7 +18128,7 @@
    ],
    "in": [
     "agent-cli-calls-machine-coverage",
-    "extracted:imports:cli/commands.js=>src/core/machine-coverage.js"
+    "extracted:imports:cli/model-commands.js=>src/core/machine-coverage.js"
    ]
   },
   "markdown-specification-source": {
@@ -18189,8 +18273,10 @@
     "benchmark-generator-writes-specification-file",
     "build-system-calls-dev-server-plugin",
     "composition-root-calls-persistence-client",
-    "extracted:imports:cli/commands.js=>tools/spec-store.js",
-    "extracted:imports:cli/commands.js=>tools/workspace.js",
+    "extracted:imports:cli/context.js=>tools/workspace.js",
+    "extracted:imports:cli/model-commands.js=>tools/spec-store.js",
+    "extracted:imports:cli/model-commands.js=>tools/workspace.js",
+    "extracted:imports:cli/recorded.js=>tools/workspace.js",
     "extracted:imports:src/app/main.js=>src/persist/client.js",
     "extracted:imports:src/app/session.js=>src/persist/client.js",
     "extracted:imports:src/ui/realisation-panel.js=>src/persist/client.js",
@@ -18246,7 +18332,7 @@
    "in": [
     "agent-cli-calls-proof-export",
     "claim-evaluator-calls-proof-export",
-    "extracted:imports:cli/commands.js=>tools/prove.js",
+    "extracted:imports:cli/sim-commands.js=>tools/prove.js",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Proofs/VisualEditFlow.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/ProveB.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/ProveKernel.lean",
@@ -18270,8 +18356,11 @@
     "decomposition-evaluator-calls-queries",
     "dialogs-calls-queries",
     "explorer-calls-queries",
-    "extracted:imports:cli/commands.js=>src/core/interactions.js",
-    "extracted:imports:cli/commands.js=>src/core/query.js",
+    "extracted:imports:cli/claim-commands.js=>src/core/query.js",
+    "extracted:imports:cli/context.js=>src/core/query.js",
+    "extracted:imports:cli/model-commands.js=>src/core/interactions.js",
+    "extracted:imports:cli/model-commands.js=>src/core/query.js",
+    "extracted:imports:cli/read-commands.js=>src/core/query.js",
     "extracted:imports:src/app/session.js=>src/core/query.js",
     "extracted:imports:src/core/abstraction.js=>src/core/interactions.js",
     "extracted:imports:src/core/abstraction.js=>src/core/own.js",
@@ -18351,7 +18440,8 @@
    "in": [
     "agent-cli-calls-recorded-traces",
     "claim-evaluator-calls-recorded-traces",
-    "extracted:imports:cli/commands.js=>src/core/recorded-trace.js",
+    "extracted:imports:cli/context.js=>src/core/recorded-trace.js",
+    "extracted:imports:cli/sim-commands.js=>src/core/recorded-trace.js",
     "extracted:imports:src/core/claims.js=>src/core/recorded-trace.js",
     "extracted:imports:src/core/engine.js=>src/core/recorded-trace.js",
     "simulation-engine-calls-recorded-traces"
@@ -18368,8 +18458,8 @@
    "in": [
     "claim-evaluator-calls-refinement-checker",
     "decomposition-evaluator-calls-refinement-checker",
-    "extracted:imports:cli/commands.js=>src/core/composition.js",
     "extracted:imports:cli/composition-commands.js=>src/core/composition.js",
+    "extracted:imports:cli/sim-commands.js=>src/core/composition.js",
     "extracted:imports:src/core/claims.js=>src/core/composition.js",
     "extracted:imports:src/core/decomposition.js=>src/core/composition.js",
     "extracted:imports:src/core/validate.js=>src/core/composition.js"
@@ -18408,8 +18498,8 @@
    "in": [
     "agent-cli-calls-edit-history-replay",
     "claim-evaluator-calls-self-model-replay",
-    "extracted:imports:cli/commands.js=>src/core/edit-history.js",
-    "extracted:imports:cli/commands.js=>src/core/replay.js",
+    "extracted:imports:cli/change-commands.js=>src/core/edit-history.js",
+    "extracted:imports:cli/sim-commands.js=>src/core/replay.js",
     "extracted:imports:src/app/session.js=>src/core/replay.js",
     "extracted:imports:src/core/claims.js=>src/core/replay.js",
     "extracted:imports:src/core/refinement-explore.js=>src/core/replay.js",
@@ -18439,11 +18529,12 @@
     "agent-cli-invokes-semantic-abstraction",
     "claim-evaluator-invokes-semantic-abstraction",
     "decomposition-evaluator-calls-semantic-abstraction",
-    "extracted:imports:cli/commands.js=>src/core/abstraction.js",
-    "extracted:imports:cli/commands.js=>src/core/coherence.js",
-    "extracted:imports:cli/commands.js=>src/core/extraction.js",
-    "extracted:imports:cli/commands.js=>src/core/fault-lifting.js",
-    "extracted:imports:cli/commands.js=>src/core/function-composition.js",
+    "extracted:imports:cli/claim-commands.js=>src/core/abstraction.js",
+    "extracted:imports:cli/model-commands.js=>src/core/abstraction.js",
+    "extracted:imports:cli/model-commands.js=>src/core/coherence.js",
+    "extracted:imports:cli/model-commands.js=>src/core/extraction.js",
+    "extracted:imports:cli/model-commands.js=>src/core/fault-lifting.js",
+    "extracted:imports:cli/model-commands.js=>src/core/function-composition.js",
     "extracted:imports:src/app/session.js=>src/core/abstraction.js",
     "extracted:imports:src/core/claim-strength.js=>src/core/extraction.js",
     "extracted:imports:src/core/claims.js=>src/core/abstraction.js",
@@ -18522,8 +18613,9 @@
     "claim-strength-calls-simulation-engine",
     "composition-root-calls-simulation-engine",
     "exhaustive-explorer-calls-simulation-engine",
-    "extracted:imports:cli/commands.js=>src/core/engine.js",
     "extracted:imports:cli/composition-commands.js=>src/core/engine.js",
+    "extracted:imports:cli/context.js=>src/core/engine.js",
+    "extracted:imports:cli/sim-commands.js=>src/core/engine.js",
     "extracted:imports:src/app/main.js=>src/core/engine.js",
     "extracted:imports:src/app/session.js=>src/app/engine-runner.js",
     "extracted:imports:src/app/session.js=>src/core/engine.js",
@@ -18564,9 +18656,9 @@
    ],
    "in": [
     "agent-cli-calls-spec-layers",
-    "extracted:imports:cli/admit.js=>src/core/layer-values.js",
-    "extracted:imports:cli/admit.js=>src/core/layers.js",
-    "extracted:imports:cli/commands.js=>src/core/layers.js",
+    "extracted:imports:cli/admit-product.js=>src/core/layer-values.js",
+    "extracted:imports:cli/admit-product.js=>src/core/layers.js",
+    "extracted:imports:cli/context.js=>src/core/layers.js",
     "extracted:imports:src/core/contract-trace.js=>src/core/layer-values.js",
     "extracted:imports:src/core/project.js=>src/core/layers.js",
     "transactions-calls-spec-layers"
@@ -18582,7 +18674,7 @@
    "out": [],
    "in": [
     "agent-cli-calls-stable-serialization",
-    "extracted:imports:cli/commands.js=>src/core/stable-json.js",
+    "extracted:imports:cli/sim-commands.js=>src/core/stable-json.js",
     "extracted:imports:src/app/session.js=>src/core/sha256.js",
     "extracted:imports:src/core/extraction.js=>src/core/sha256.js",
     "extracted:imports:src/core/generate/architecture-doc.js=>src/core/stable-json.js",
@@ -18707,18 +18799,23 @@
     "agent-cli-calls-markdown-importer",
     "agent-cli-calls-test-suites",
     "agent-cli-calls-verification-pipeline",
-    "extracted:imports:cli/commands.js=>cli/evidence-run.js",
-    "extracted:imports:cli/commands.js=>cli/outcomes.js",
-    "extracted:imports:cli/commands.js=>cli/test-batch.js",
-    "extracted:imports:cli/commands.js=>tools/cargo-outcomes.js",
-    "extracted:imports:cli/commands.js=>tools/extract.js",
-    "extracted:imports:cli/commands.js=>tools/import-markdown.js",
-    "extracted:imports:cli/commands.js=>tools/import-scan.js",
-    "extracted:imports:cli/commands.js=>tools/lean-theorems.js",
-    "extracted:imports:cli/commands.js=>tools/realisation-roots.js",
-    "extracted:imports:cli/commands.js=>tools/test-names.js",
-    "extracted:imports:cli/commands.js=>tools/traceability.js",
-    "extracted:imports:cli/commands.js=>tools/tree-stamp.js",
+    "extracted:imports:cli/change-commands.js=>cli/test-batch.js",
+    "extracted:imports:cli/context.js=>tools/cargo-outcomes.js",
+    "extracted:imports:cli/context.js=>tools/realisation-roots.js",
+    "extracted:imports:cli/model-commands.js=>tools/extract.js",
+    "extracted:imports:cli/model-commands.js=>tools/import-markdown.js",
+    "extracted:imports:cli/model-commands.js=>tools/traceability.js",
+    "extracted:imports:cli/recorded.js=>tools/lean-theorems.js",
+    "extracted:imports:cli/recorded.js=>tools/tree-stamp.js",
+    "extracted:imports:cli/verify.js=>cli/evidence-run.js",
+    "extracted:imports:cli/verify.js=>cli/outcomes.js",
+    "extracted:imports:cli/verify.js=>cli/test-batch.js",
+    "extracted:imports:cli/verify.js=>tools/cargo-outcomes.js",
+    "extracted:imports:cli/verify.js=>tools/import-scan.js",
+    "extracted:imports:cli/verify.js=>tools/realisation-roots.js",
+    "extracted:imports:cli/verify.js=>tools/test-names.js",
+    "extracted:imports:cli/verify.js=>tools/traceability.js",
+    "extracted:imports:cli/verify.js=>tools/tree-stamp.js",
     "extracted:imports:src/ui/realisation-panel.js=>src/core/generate/index.js",
     "markdown-specification-source-data-flow-markdown-importer",
     "markdown-specification-source-data-flow-register-importer",
@@ -18753,8 +18850,9 @@
     "composition-root-submits-edits-transactions",
     "decomposition-evaluator-calls-transactions",
     "dialogs-submits-edits-transactions",
-    "extracted:imports:cli/commands.js=>src/core/operations.js",
-    "extracted:imports:cli/commands.js=>src/core/project.js",
+    "extracted:imports:cli/change-commands.js=>src/core/operations.js",
+    "extracted:imports:cli/context.js=>src/core/operations.js",
+    "extracted:imports:cli/context.js=>src/core/project.js",
     "extracted:imports:src/app/session.js=>src/core/project.js",
     "extracted:imports:src/ui/dialogs.js=>src/core/operations.js",
     "inspector-submits-edits-transactions",
@@ -18826,8 +18924,7 @@
    "in": [
     "agent-cli-calls-validator",
     "benchmark-generator-calls-validator",
-    "extracted:imports:cli/commands.js=>src/core/analyze.js",
-    "extracted:imports:cli/commands.js=>src/core/evidence-ref.js",
+    "extracted:imports:cli/context.js=>src/core/analyze.js",
     "extracted:imports:cli/test-batch.js=>src/core/evidence-ref.js",
     "extracted:imports:src/core/claims.js=>src/core/pool-rules.js",
     "extracted:imports:src/core/extraction.js=>src/core/evidence-ref.js",
@@ -18863,6 +18960,7 @@
     "claim-evaluator-calls-verdict-boundary",
     "extracted:imports:cli/admit.js=>src/core/verdict.js",
     "extracted:imports:cli/outcomes.js=>src/core/facts.js",
+    "extracted:imports:cli/verify-baseline.js=>src/core/verdict.js",
     "extracted:imports:src/core/claims.js=>src/core/facts.js",
     "extracted:imports:src/core/claims.js=>src/core/verdict.js",
     "extracted:imports:src/core/impact.js=>src/core/facts.js",
@@ -19001,66 +19099,86 @@
      "kind": "imports",
      "contract": null,
      "witnesses": [
+      "extracted:imports:cli/admit-product.js=>src/core/expr.js",
+      "extracted:imports:cli/admit-product.js=>src/core/layer-values.js",
+      "extracted:imports:cli/admit-product.js=>src/core/layers.js",
+      "extracted:imports:cli/admit-product.js=>src/core/refinement-explore.js",
       "extracted:imports:cli/admit.js=>src/core/claim-methods.js",
       "extracted:imports:cli/admit.js=>src/core/claim-strength.js",
       "extracted:imports:cli/admit.js=>src/core/constructs.js",
-      "extracted:imports:cli/admit.js=>src/core/expr.js",
       "extracted:imports:cli/admit.js=>src/core/impact.js",
       "extracted:imports:cli/admit.js=>src/core/integrity.js",
-      "extracted:imports:cli/admit.js=>src/core/layer-values.js",
-      "extracted:imports:cli/admit.js=>src/core/layers.js",
       "extracted:imports:cli/admit.js=>src/core/lean.js",
       "extracted:imports:cli/admit.js=>src/core/readiness.js",
-      "extracted:imports:cli/admit.js=>src/core/refinement-explore.js",
       "extracted:imports:cli/admit.js=>src/core/verdict.js",
-      "extracted:imports:cli/commands.js=>cli/evidence-run.js",
-      "extracted:imports:cli/commands.js=>cli/outcomes.js",
-      "extracted:imports:cli/commands.js=>cli/test-batch.js",
-      "extracted:imports:cli/commands.js=>src/core/abstraction.js",
-      "extracted:imports:cli/commands.js=>src/core/analyze.js",
-      "extracted:imports:cli/commands.js=>src/core/claim-methods.js",
-      "extracted:imports:cli/commands.js=>src/core/claim-strength.js",
-      "extracted:imports:cli/commands.js=>src/core/claims.js",
-      "extracted:imports:cli/commands.js=>src/core/coherence.js",
-      "extracted:imports:cli/commands.js=>src/core/composition.js",
-      "extracted:imports:cli/commands.js=>src/core/concordance.js",
-      "extracted:imports:cli/commands.js=>src/core/contract-trace.js",
-      "extracted:imports:cli/commands.js=>src/core/decomposition.js",
-      "extracted:imports:cli/commands.js=>src/core/edit-history.js",
-      "extracted:imports:cli/commands.js=>src/core/engine.js",
-      "extracted:imports:cli/commands.js=>src/core/evidence-ref.js",
-      "extracted:imports:cli/commands.js=>src/core/extraction.js",
-      "extracted:imports:cli/commands.js=>src/core/fault-lifting.js",
-      "extracted:imports:cli/commands.js=>src/core/function-composition.js",
-      "extracted:imports:cli/commands.js=>src/core/function-coverage.js",
-      "extracted:imports:cli/commands.js=>src/core/impact.js",
-      "extracted:imports:cli/commands.js=>src/core/integrity.js",
-      "extracted:imports:cli/commands.js=>src/core/interactions.js",
-      "extracted:imports:cli/commands.js=>src/core/layers.js",
-      "extracted:imports:cli/commands.js=>src/core/machine-coverage.js",
-      "extracted:imports:cli/commands.js=>src/core/operations.js",
-      "extracted:imports:cli/commands.js=>src/core/project.js",
-      "extracted:imports:cli/commands.js=>src/core/query.js",
-      "extracted:imports:cli/commands.js=>src/core/readiness.js",
-      "extracted:imports:cli/commands.js=>src/core/recorded-trace.js",
-      "extracted:imports:cli/commands.js=>src/core/replay.js",
-      "extracted:imports:cli/commands.js=>src/core/stable-json.js",
-      "extracted:imports:cli/commands.js=>tools/cargo-outcomes.js",
-      "extracted:imports:cli/commands.js=>tools/extract.js",
-      "extracted:imports:cli/commands.js=>tools/import-markdown.js",
-      "extracted:imports:cli/commands.js=>tools/import-scan.js",
-      "extracted:imports:cli/commands.js=>tools/lean-theorems.js",
-      "extracted:imports:cli/commands.js=>tools/prove-integrity.js",
-      "extracted:imports:cli/commands.js=>tools/prove.js",
-      "extracted:imports:cli/commands.js=>tools/realisation-roots.js",
-      "extracted:imports:cli/commands.js=>tools/spec-store.js",
-      "extracted:imports:cli/commands.js=>tools/test-names.js",
-      "extracted:imports:cli/commands.js=>tools/traceability.js",
-      "extracted:imports:cli/commands.js=>tools/tree-stamp.js",
-      "extracted:imports:cli/commands.js=>tools/workspace.js",
+      "extracted:imports:cli/change-commands.js=>cli/test-batch.js",
+      "extracted:imports:cli/change-commands.js=>src/core/claims.js",
+      "extracted:imports:cli/change-commands.js=>src/core/edit-history.js",
+      "extracted:imports:cli/change-commands.js=>src/core/impact.js",
+      "extracted:imports:cli/change-commands.js=>src/core/operations.js",
+      "extracted:imports:cli/claim-commands.js=>src/core/abstraction.js",
+      "extracted:imports:cli/claim-commands.js=>src/core/claim-methods.js",
+      "extracted:imports:cli/claim-commands.js=>src/core/claim-strength.js",
+      "extracted:imports:cli/claim-commands.js=>src/core/claims.js",
+      "extracted:imports:cli/claim-commands.js=>src/core/query.js",
       "extracted:imports:cli/composition-commands.js=>src/core/claims.js",
       "extracted:imports:cli/composition-commands.js=>src/core/composition.js",
       "extracted:imports:cli/composition-commands.js=>src/core/engine.js",
+      "extracted:imports:cli/context.js=>src/core/analyze.js",
+      "extracted:imports:cli/context.js=>src/core/concordance.js",
+      "extracted:imports:cli/context.js=>src/core/engine.js",
+      "extracted:imports:cli/context.js=>src/core/layers.js",
+      "extracted:imports:cli/context.js=>src/core/operations.js",
+      "extracted:imports:cli/context.js=>src/core/project.js",
+      "extracted:imports:cli/context.js=>src/core/query.js",
+      "extracted:imports:cli/context.js=>src/core/recorded-trace.js",
+      "extracted:imports:cli/context.js=>tools/cargo-outcomes.js",
+      "extracted:imports:cli/context.js=>tools/realisation-roots.js",
+      "extracted:imports:cli/context.js=>tools/workspace.js",
+      "extracted:imports:cli/model-commands.js=>src/core/abstraction.js",
+      "extracted:imports:cli/model-commands.js=>src/core/claims.js",
+      "extracted:imports:cli/model-commands.js=>src/core/coherence.js",
+      "extracted:imports:cli/model-commands.js=>src/core/decomposition.js",
+      "extracted:imports:cli/model-commands.js=>src/core/extraction.js",
+      "extracted:imports:cli/model-commands.js=>src/core/fault-lifting.js",
+      "extracted:imports:cli/model-commands.js=>src/core/function-composition.js",
+      "extracted:imports:cli/model-commands.js=>src/core/function-coverage.js",
+      "extracted:imports:cli/model-commands.js=>src/core/interactions.js",
+      "extracted:imports:cli/model-commands.js=>src/core/machine-coverage.js",
+      "extracted:imports:cli/model-commands.js=>src/core/query.js",
+      "extracted:imports:cli/model-commands.js=>src/core/readiness.js",
+      "extracted:imports:cli/model-commands.js=>tools/extract.js",
+      "extracted:imports:cli/model-commands.js=>tools/import-markdown.js",
+      "extracted:imports:cli/model-commands.js=>tools/spec-store.js",
+      "extracted:imports:cli/model-commands.js=>tools/traceability.js",
+      "extracted:imports:cli/model-commands.js=>tools/workspace.js",
+      "extracted:imports:cli/read-commands.js=>src/core/query.js",
+      "extracted:imports:cli/recorded.js=>src/core/claims.js",
+      "extracted:imports:cli/recorded.js=>tools/lean-theorems.js",
+      "extracted:imports:cli/recorded.js=>tools/tree-stamp.js",
+      "extracted:imports:cli/recorded.js=>tools/workspace.js",
+      "extracted:imports:cli/sim-commands.js=>src/core/claims.js",
+      "extracted:imports:cli/sim-commands.js=>src/core/composition.js",
+      "extracted:imports:cli/sim-commands.js=>src/core/contract-trace.js",
+      "extracted:imports:cli/sim-commands.js=>src/core/engine.js",
+      "extracted:imports:cli/sim-commands.js=>src/core/integrity.js",
+      "extracted:imports:cli/sim-commands.js=>src/core/recorded-trace.js",
+      "extracted:imports:cli/sim-commands.js=>src/core/replay.js",
+      "extracted:imports:cli/sim-commands.js=>src/core/stable-json.js",
+      "extracted:imports:cli/sim-commands.js=>tools/prove-integrity.js",
+      "extracted:imports:cli/sim-commands.js=>tools/prove.js",
+      "extracted:imports:cli/verify-baseline.js=>src/core/verdict.js",
+      "extracted:imports:cli/verify.js=>cli/evidence-run.js",
+      "extracted:imports:cli/verify.js=>cli/outcomes.js",
+      "extracted:imports:cli/verify.js=>cli/test-batch.js",
+      "extracted:imports:cli/verify.js=>src/core/claims.js",
+      "extracted:imports:cli/verify.js=>src/core/impact.js",
+      "extracted:imports:cli/verify.js=>tools/cargo-outcomes.js",
+      "extracted:imports:cli/verify.js=>tools/import-scan.js",
+      "extracted:imports:cli/verify.js=>tools/realisation-roots.js",
+      "extracted:imports:cli/verify.js=>tools/test-names.js",
+      "extracted:imports:cli/verify.js=>tools/traceability.js",
+      "extracted:imports:cli/verify.js=>tools/tree-stamp.js",
       "extracted:imports:tools/spec-guard.js=>tools/spec-manifest.js"
      ],
      "events": [],
@@ -19608,7 +19726,8 @@
      "contract": null,
      "witnesses": [
       "extracted:imports:cli/admit.js=>src/core/impact.js",
-      "extracted:imports:cli/commands.js=>src/core/impact.js"
+      "extracted:imports:cli/change-commands.js=>src/core/impact.js",
+      "extracted:imports:cli/verify.js=>src/core/impact.js"
      ],
      "events": [],
      "ports": [],
@@ -19694,10 +19813,15 @@
      "kind": "imports",
      "contract": null,
      "witnesses": [
-      "extracted:imports:cli/admit.js=>src/core/refinement-explore.js",
-      "extracted:imports:cli/commands.js=>src/core/claims.js",
-      "extracted:imports:cli/commands.js=>src/core/concordance.js",
+      "extracted:imports:cli/admit-product.js=>src/core/refinement-explore.js",
+      "extracted:imports:cli/change-commands.js=>src/core/claims.js",
+      "extracted:imports:cli/claim-commands.js=>src/core/claims.js",
       "extracted:imports:cli/composition-commands.js=>src/core/claims.js",
+      "extracted:imports:cli/context.js=>src/core/concordance.js",
+      "extracted:imports:cli/model-commands.js=>src/core/claims.js",
+      "extracted:imports:cli/recorded.js=>src/core/claims.js",
+      "extracted:imports:cli/sim-commands.js=>src/core/claims.js",
+      "extracted:imports:cli/verify.js=>src/core/claims.js",
       "extracted:imports:src/app/session.js=>src/core/claims.js",
       "extracted:imports:src/app/session.js=>src/core/concordance.js",
       "extracted:imports:tools/check-spec.js=>src/core/claims.js"
@@ -19845,7 +19969,7 @@
      "contract": null,
      "witnesses": [
       "extracted:imports:cli/admit.js=>src/core/claim-methods.js",
-      "extracted:imports:cli/commands.js=>src/core/claim-methods.js",
+      "extracted:imports:cli/claim-commands.js=>src/core/claim-methods.js",
       "extracted:imports:src/app/session.js=>src/core/claim-methods.js",
       "extracted:imports:src/core/claims.js=>src/core/claim-methods.js",
       "extracted:imports:src/core/extraction.js=>src/core/claim-methods.js",
@@ -19908,7 +20032,7 @@
      "contract": null,
      "witnesses": [
       "extracted:imports:cli/admit.js=>src/core/claim-strength.js",
-      "extracted:imports:cli/commands.js=>src/core/claim-strength.js",
+      "extracted:imports:cli/claim-commands.js=>src/core/claim-strength.js",
       "extracted:imports:src/core/generate/claims-report.js=>src/core/claim-strength.js",
       "extracted:imports:src/core/generate/index.js=>src/core/claim-strength.js"
      ],
@@ -20152,7 +20276,7 @@
      "kind": "imports",
      "contract": null,
      "witnesses": [
-      "extracted:imports:cli/commands.js=>src/core/contract-trace.js",
+      "extracted:imports:cli/sim-commands.js=>src/core/contract-trace.js",
       "extracted:imports:src/app/session.js=>src/core/contract-trace.js",
       "extracted:imports:src/core/claims.js=>src/core/contract-trace.js",
       "extracted:imports:src/core/codegen-model.js=>src/core/type-expr.js",
@@ -20387,7 +20511,7 @@
      "kind": "imports",
      "contract": null,
      "witnesses": [
-      "extracted:imports:cli/commands.js=>src/core/decomposition.js"
+      "extracted:imports:cli/model-commands.js=>src/core/decomposition.js"
      ],
      "events": [],
      "ports": [],
@@ -20596,7 +20720,7 @@
      "kind": "imports",
      "contract": null,
      "witnesses": [
-      "extracted:imports:cli/admit.js=>src/core/expr.js",
+      "extracted:imports:cli/admit-product.js=>src/core/expr.js",
       "extracted:imports:src/core/claim-strength.js=>src/core/expr.js",
       "extracted:imports:src/core/claims.js=>src/core/expr.js",
       "extracted:imports:src/core/composition.js=>src/core/expr.js",
@@ -20942,8 +21066,8 @@
      "witnesses": [
       "extracted:imports:cli/admit.js=>src/core/constructs.js",
       "extracted:imports:cli/admit.js=>src/core/readiness.js",
-      "extracted:imports:cli/commands.js=>src/core/function-coverage.js",
-      "extracted:imports:cli/commands.js=>src/core/readiness.js",
+      "extracted:imports:cli/model-commands.js=>src/core/function-coverage.js",
+      "extracted:imports:cli/model-commands.js=>src/core/readiness.js",
       "extracted:imports:src/core/contract-trace.js=>src/core/builtin-types.js",
       "extracted:imports:src/core/contract-trace.js=>src/core/codegen-model.js",
       "extracted:imports:src/core/contract-trace.js=>src/core/wire.js",
@@ -21147,8 +21271,8 @@
      "contract": null,
      "witnesses": [
       "extracted:imports:cli/admit.js=>src/core/integrity.js",
-      "extracted:imports:cli/commands.js=>src/core/integrity.js",
-      "extracted:imports:cli/commands.js=>tools/prove-integrity.js",
+      "extracted:imports:cli/sim-commands.js=>src/core/integrity.js",
+      "extracted:imports:cli/sim-commands.js=>tools/prove-integrity.js",
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/Integrity.lean",
       "extracted:imports:formal/Main.lean=>formal/Exegra/Integrity.lean",
       "extracted:imports:src/core/claim-strength.js=>src/core/integrity.js",
@@ -21511,7 +21635,7 @@
      "kind": "imports",
      "contract": null,
      "witnesses": [
-      "extracted:imports:cli/commands.js=>src/core/machine-coverage.js"
+      "extracted:imports:cli/model-commands.js=>src/core/machine-coverage.js"
      ],
      "events": [],
      "ports": [],
@@ -22056,8 +22180,10 @@
      "kind": "imports",
      "contract": null,
      "witnesses": [
-      "extracted:imports:cli/commands.js=>tools/spec-store.js",
-      "extracted:imports:cli/commands.js=>tools/workspace.js",
+      "extracted:imports:cli/context.js=>tools/workspace.js",
+      "extracted:imports:cli/model-commands.js=>tools/spec-store.js",
+      "extracted:imports:cli/model-commands.js=>tools/workspace.js",
+      "extracted:imports:cli/recorded.js=>tools/workspace.js",
       "extracted:imports:src/app/main.js=>src/persist/client.js",
       "extracted:imports:src/app/session.js=>src/persist/client.js",
       "extracted:imports:src/ui/realisation-panel.js=>src/persist/client.js",
@@ -22253,7 +22379,7 @@
      "kind": "imports",
      "contract": null,
      "witnesses": [
-      "extracted:imports:cli/commands.js=>tools/prove.js",
+      "extracted:imports:cli/sim-commands.js=>tools/prove.js",
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/Proofs/VisualEditFlow.lean",
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/ProveB.lean",
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/ProveKernel.lean",
@@ -22329,8 +22455,11 @@
      "kind": "imports",
      "contract": null,
      "witnesses": [
-      "extracted:imports:cli/commands.js=>src/core/interactions.js",
-      "extracted:imports:cli/commands.js=>src/core/query.js",
+      "extracted:imports:cli/claim-commands.js=>src/core/query.js",
+      "extracted:imports:cli/context.js=>src/core/query.js",
+      "extracted:imports:cli/model-commands.js=>src/core/interactions.js",
+      "extracted:imports:cli/model-commands.js=>src/core/query.js",
+      "extracted:imports:cli/read-commands.js=>src/core/query.js",
       "extracted:imports:src/app/session.js=>src/core/query.js",
       "extracted:imports:src/core/abstraction.js=>src/core/interactions.js",
       "extracted:imports:src/core/abstraction.js=>src/core/own.js",
@@ -22465,7 +22594,8 @@
      "kind": "imports",
      "contract": null,
      "witnesses": [
-      "extracted:imports:cli/commands.js=>src/core/recorded-trace.js",
+      "extracted:imports:cli/context.js=>src/core/recorded-trace.js",
+      "extracted:imports:cli/sim-commands.js=>src/core/recorded-trace.js",
       "extracted:imports:src/core/claims.js=>src/core/recorded-trace.js",
       "extracted:imports:src/core/engine.js=>src/core/recorded-trace.js"
      ],
@@ -22525,8 +22655,8 @@
      "kind": "imports",
      "contract": null,
      "witnesses": [
-      "extracted:imports:cli/commands.js=>src/core/composition.js",
       "extracted:imports:cli/composition-commands.js=>src/core/composition.js",
+      "extracted:imports:cli/sim-commands.js=>src/core/composition.js",
       "extracted:imports:src/core/claims.js=>src/core/composition.js",
       "extracted:imports:src/core/decomposition.js=>src/core/composition.js",
       "extracted:imports:src/core/validate.js=>src/core/composition.js"
@@ -22663,8 +22793,8 @@
      "kind": "imports",
      "contract": null,
      "witnesses": [
-      "extracted:imports:cli/commands.js=>src/core/edit-history.js",
-      "extracted:imports:cli/commands.js=>src/core/replay.js",
+      "extracted:imports:cli/change-commands.js=>src/core/edit-history.js",
+      "extracted:imports:cli/sim-commands.js=>src/core/replay.js",
       "extracted:imports:src/app/session.js=>src/core/replay.js",
       "extracted:imports:src/core/claims.js=>src/core/replay.js",
       "extracted:imports:src/core/refinement-explore.js=>src/core/replay.js"
@@ -22727,11 +22857,12 @@
      "kind": "imports",
      "contract": null,
      "witnesses": [
-      "extracted:imports:cli/commands.js=>src/core/abstraction.js",
-      "extracted:imports:cli/commands.js=>src/core/coherence.js",
-      "extracted:imports:cli/commands.js=>src/core/extraction.js",
-      "extracted:imports:cli/commands.js=>src/core/fault-lifting.js",
-      "extracted:imports:cli/commands.js=>src/core/function-composition.js",
+      "extracted:imports:cli/claim-commands.js=>src/core/abstraction.js",
+      "extracted:imports:cli/model-commands.js=>src/core/abstraction.js",
+      "extracted:imports:cli/model-commands.js=>src/core/coherence.js",
+      "extracted:imports:cli/model-commands.js=>src/core/extraction.js",
+      "extracted:imports:cli/model-commands.js=>src/core/fault-lifting.js",
+      "extracted:imports:cli/model-commands.js=>src/core/function-composition.js",
       "extracted:imports:src/app/session.js=>src/core/abstraction.js",
       "extracted:imports:src/core/claim-strength.js=>src/core/extraction.js",
       "extracted:imports:src/core/claims.js=>src/core/abstraction.js",
@@ -22970,8 +23101,9 @@
      "kind": "imports",
      "contract": null,
      "witnesses": [
-      "extracted:imports:cli/commands.js=>src/core/engine.js",
       "extracted:imports:cli/composition-commands.js=>src/core/engine.js",
+      "extracted:imports:cli/context.js=>src/core/engine.js",
+      "extracted:imports:cli/sim-commands.js=>src/core/engine.js",
       "extracted:imports:src/app/main.js=>src/core/engine.js",
       "extracted:imports:src/app/session.js=>src/app/engine-runner.js",
       "extracted:imports:src/app/session.js=>src/core/engine.js",
@@ -23112,9 +23244,9 @@
      "kind": "imports",
      "contract": null,
      "witnesses": [
-      "extracted:imports:cli/admit.js=>src/core/layer-values.js",
-      "extracted:imports:cli/admit.js=>src/core/layers.js",
-      "extracted:imports:cli/commands.js=>src/core/layers.js",
+      "extracted:imports:cli/admit-product.js=>src/core/layer-values.js",
+      "extracted:imports:cli/admit-product.js=>src/core/layers.js",
+      "extracted:imports:cli/context.js=>src/core/layers.js",
       "extracted:imports:src/core/contract-trace.js=>src/core/layer-values.js",
       "extracted:imports:src/core/project.js=>src/core/layers.js"
      ],
@@ -23232,7 +23364,7 @@
      "kind": "imports",
      "contract": null,
      "witnesses": [
-      "extracted:imports:cli/commands.js=>src/core/stable-json.js",
+      "extracted:imports:cli/sim-commands.js=>src/core/stable-json.js",
       "extracted:imports:src/app/session.js=>src/core/sha256.js",
       "extracted:imports:src/core/extraction.js=>src/core/sha256.js",
       "extracted:imports:src/core/generate/architecture-doc.js=>src/core/stable-json.js",
@@ -23309,18 +23441,23 @@
      "kind": "imports",
      "contract": null,
      "witnesses": [
-      "extracted:imports:cli/commands.js=>cli/evidence-run.js",
-      "extracted:imports:cli/commands.js=>cli/outcomes.js",
-      "extracted:imports:cli/commands.js=>cli/test-batch.js",
-      "extracted:imports:cli/commands.js=>tools/cargo-outcomes.js",
-      "extracted:imports:cli/commands.js=>tools/extract.js",
-      "extracted:imports:cli/commands.js=>tools/import-markdown.js",
-      "extracted:imports:cli/commands.js=>tools/import-scan.js",
-      "extracted:imports:cli/commands.js=>tools/lean-theorems.js",
-      "extracted:imports:cli/commands.js=>tools/realisation-roots.js",
-      "extracted:imports:cli/commands.js=>tools/test-names.js",
-      "extracted:imports:cli/commands.js=>tools/traceability.js",
-      "extracted:imports:cli/commands.js=>tools/tree-stamp.js",
+      "extracted:imports:cli/change-commands.js=>cli/test-batch.js",
+      "extracted:imports:cli/context.js=>tools/cargo-outcomes.js",
+      "extracted:imports:cli/context.js=>tools/realisation-roots.js",
+      "extracted:imports:cli/model-commands.js=>tools/extract.js",
+      "extracted:imports:cli/model-commands.js=>tools/import-markdown.js",
+      "extracted:imports:cli/model-commands.js=>tools/traceability.js",
+      "extracted:imports:cli/recorded.js=>tools/lean-theorems.js",
+      "extracted:imports:cli/recorded.js=>tools/tree-stamp.js",
+      "extracted:imports:cli/verify.js=>cli/evidence-run.js",
+      "extracted:imports:cli/verify.js=>cli/outcomes.js",
+      "extracted:imports:cli/verify.js=>cli/test-batch.js",
+      "extracted:imports:cli/verify.js=>tools/cargo-outcomes.js",
+      "extracted:imports:cli/verify.js=>tools/import-scan.js",
+      "extracted:imports:cli/verify.js=>tools/realisation-roots.js",
+      "extracted:imports:cli/verify.js=>tools/test-names.js",
+      "extracted:imports:cli/verify.js=>tools/traceability.js",
+      "extracted:imports:cli/verify.js=>tools/tree-stamp.js",
       "extracted:imports:src/ui/realisation-panel.js=>src/core/generate/index.js"
      ],
      "events": [],
@@ -23568,8 +23705,9 @@
      "kind": "imports",
      "contract": null,
      "witnesses": [
-      "extracted:imports:cli/commands.js=>src/core/operations.js",
-      "extracted:imports:cli/commands.js=>src/core/project.js",
+      "extracted:imports:cli/change-commands.js=>src/core/operations.js",
+      "extracted:imports:cli/context.js=>src/core/operations.js",
+      "extracted:imports:cli/context.js=>src/core/project.js",
       "extracted:imports:src/app/session.js=>src/core/project.js",
       "extracted:imports:src/ui/dialogs.js=>src/core/operations.js"
      ],
@@ -23757,8 +23895,7 @@
      "kind": "imports",
      "contract": null,
      "witnesses": [
-      "extracted:imports:cli/commands.js=>src/core/analyze.js",
-      "extracted:imports:cli/commands.js=>src/core/evidence-ref.js",
+      "extracted:imports:cli/context.js=>src/core/analyze.js",
       "extracted:imports:cli/test-batch.js=>src/core/evidence-ref.js",
       "extracted:imports:src/core/claims.js=>src/core/pool-rules.js",
       "extracted:imports:src/core/extraction.js=>src/core/evidence-ref.js",
@@ -23898,6 +24035,7 @@
      "witnesses": [
       "extracted:imports:cli/admit.js=>src/core/verdict.js",
       "extracted:imports:cli/outcomes.js=>src/core/facts.js",
+      "extracted:imports:cli/verify-baseline.js=>src/core/verdict.js",
       "extracted:imports:src/core/claims.js=>src/core/facts.js",
       "extracted:imports:src/core/claims.js=>src/core/verdict.js",
       "extracted:imports:src/core/impact.js=>src/core/facts.js",

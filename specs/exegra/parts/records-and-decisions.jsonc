@@ -91,7 +91,7 @@
         {
           "name": "ran-at",
           "type": "iso-timestamp",
-          "description": "Wall-clock time of the run (new Date().toISOString() in cli/commands.js runVerify); display only, never read by the claim evaluator."
+          "description": "Wall-clock time of the run (new Date().toISOString() in cli/verify.js runVerify); display only, never read by the claim evaluator."
         },
         {
           "name": "traceability",
@@ -148,7 +148,7 @@
           "description": "The top-level tool key of evidence/results.json."
         }
       ],
-      "retention": "The claims key of specs/<project>/evidence/results.json; exegra verify keeps it unchanged (cli/commands.js runVerify) and an import overwrites it with the rest of the file.",
+      "retention": "The claims key of specs/<project>/evidence/results.json; exegra verify keeps it unchanged (cli/verify.js runVerify) and an import overwrites it with the rest of the file.",
       "description": "Outcomes of claims an external verification tool checked (recorded.claims). Read by evaluateOne (src/core/claims.js) and reported as supported or violated with the statement that Exegra did not check it. DISCREPANCY (WG-4775, finding F03): nothing in this repository writes it; exegra prove writes only formal/generated/<scenario>.lean (tools/prove.js). Only a tool outside Exegra can produce it."
     },
     {
@@ -1065,7 +1065,7 @@
           "description": "Each import with its resolved target or external specifier, and whether it is dynamic."
         }
       ],
-      "retention": "specs/<project>/extracted/facts.json, written by tools/extract.js and by exegra extract (cli/commands.js), committed beside the specification; the observed facts of a recording go to the file given to tools/observe.js --out, not committed.",
+      "retention": "specs/<project>/extracted/facts.json, written by tools/extract.js and by exegra extract (cli/model-commands.js), committed beside the specification; the observed facts of a recording go to the file given to tools/observe.js --out, not committed.",
       "description": "Facts read from the implementation (exegra-extracted-facts/1, provenance extracted) and from a recorded session (provenance observed). Derived from the code and the recording, never authored; extract --check reports when the committed file is stale."
     }
   ],
@@ -1096,7 +1096,7 @@
         "bound": "read at the start of one invocation",
         "mechanism": "--expect-hash refuses an apply on a changed specification"
       },
-      "description": "One invocation of the agent command line reads the project with tools/workspace.js read() (spec, layout and recorded results with their hashes), builds a fresh Project (cli/commands.js loadProject) and, after an apply, writes the spec and then the layout with the hashes read at the start. There is no undo history across invocations."
+      "description": "One invocation of the agent command line reads the project with tools/workspace.js read() (spec, layout and recorded results with their hashes), builds a fresh Project (cli/context.js loadProject) and, after an apply, writes the spec and then the layout with the hashes read at the start. There is no undo history across invocations."
     },
     {
       "id": "generated-documents",
@@ -1116,7 +1116,7 @@
         "bound": "the last run of npm run generate",
         "mechanism": "npm run generate rewrites them; each document records the semantic hash it was derived from"
       },
-      "description": "specs/<project>/generated/ (manifest.json, ARCHITECTURE.md, claims-report.md, claims-report.json, tasks.json): derived by generateAll (src/core/generate/index.js) from the model, the claim results evaluated with the recorded results, the diagnostics and the traceability check, and written by exegra generate --write (cli/commands.js) or the Realisation panel (POST /__exegra/generated), each through tools/workspace.js writeGenerated(), which skips files whose content is unchanged and writes no journal line."
+      "description": "specs/<project>/generated/ (manifest.json, ARCHITECTURE.md, claims-report.md, claims-report.json, tasks.json): derived by generateAll (src/core/generate/index.js) from the model, the claim results evaluated with the recorded results, the diagnostics and the traceability check, and written by exegra generate --write (cli/model-commands.js) or the Realisation panel (POST /__exegra/generated), each through tools/workspace.js writeGenerated(), which skips files whose content is unchanged and writes no journal line."
     },
     {
       "id": "parsed-layout",
@@ -1360,7 +1360,7 @@
       "scope": "per-session",
       "freshness": {
         "bound": "the run that wrote it",
-        "mechanism": "exegra markdown --out (cli/commands.js), tools/import-markdown.js --export-md, tools/import-register.js --export-md and tools/import-register.js --render --out rewrite their output"
+        "mechanism": "exegra markdown --out (cli/model-commands.js), tools/import-markdown.js --export-md, tools/import-register.js --export-md and tools/import-register.js --render --out rewrite their output"
       },
       "description": "One Markdown file per document of a specification that holds documents (reconstructMarkdown); the importer's coverage check compares rebuilt text with the source files."
     },

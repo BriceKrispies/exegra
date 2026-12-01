@@ -1,4 +1,4 @@
-// `exegra admit` (cli/commands.js, cli/admit.js): a change set is folded in only when the specification
+// `exegra admit` (cli/change-commands.js, cli/admit.js): a change set is folded in only when the specification
 // still holds what it held and the change's own claims hold. Each test works in a temporary specs/ directory.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
