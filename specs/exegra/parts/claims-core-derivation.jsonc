@@ -1317,6 +1317,42 @@
       "evaluate": {
         "method": "external-evidence"
       }
+    },
+    {
+      "id": "replay-checks-time",
+      "kind": "invariant",
+      "statement": "Replaying a recorded trace whose rows carry times checks the recorded time of each matched output against the window the model predicts for it (the delay of the effect that emitted it: a fixed delay exactly, a distribution within its lowered support, in model ticks times the declared time scale) widened by the declared tolerance (exegra replay --tolerance and --time-scale, the replays claim's tolerance and timeScale); outside it is a divergence of kind time, early or late, with the expected window and the recorded time. A replays claim with such a divergence is violated, a time-shifted copy of the recording is a negative that diverges, and a recording whose rows carry no time, or a replay asked to be untimed, is not checked for time and says so.",
+      "subjects": [
+        "self-model-replay",
+        "recorded-traces",
+        "claim-evaluator"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "rationale": "A replay that matched events, payloads and missing outputs but ignored time accepted an implementation that waited 3 ticks where its model waits 20, and so published an unchecked item (EX-26). Supported by tests/core/replay-timing.test.js.",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "replay-evaluates-scenario-claims",
+      "kind": "invariant",
+      "statement": "exegra replay and the replays claim evaluate the state-invariant and temporal claims that list the replayed scenario on the replayed run, as on a simulated trace, and report each violation with the claim id, the recorded row and why; a replays claim whose recording replays but violates one is violated, and exegra replay reads violates.",
+      "subjects": [
+        "self-model-replay",
+        "claim-evaluator",
+        "agent-cli"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "rationale": "A replayed trace that broke a safety claim was not reported unless an event diverged (EX-26). Supported by tests/core/replay-timing.test.js.",
+      "evaluate": {
+        "method": "external-evidence"
+      }
     }
   ]
 }
