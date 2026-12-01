@@ -30,6 +30,9 @@ export const WORKSPACE_FILES = {
 /** Facts read from outside the specification (src/core/extraction.js): extracted by tools/extract.js, observed by tools/observe.js. */
 export const FACT_FILES = { extracted: 'extracted/facts.json', observed: 'extracted/observed.json' };
 
+/** The recorded model-mutation result of `exegra mutate --record` (a verdict input: src/core/claims/mutation.js). */
+export const MUTATION_FILE = 'mutation/results.json';
+
 const BUNDLE_FORMAT = 'exegra-project';
 const BUNDLE_VERSION = 1;
 const BUNDLE_KEYS = new Set(Object.values(WORKSPACE_FILES));
@@ -525,6 +528,7 @@ export function createWorkspace(rootDir) {
       concordance: await concordanceOf(name, specText),
       extracted: parseJsonOrNull(await readOptional(resolve(name, FACT_FILES.extracted))),
       observed: parseJsonOrNull(await readOptional(resolve(name, FACT_FILES.observed))),
+      mutation: parseJsonOrNull(await readOptional(resolve(name, MUTATION_FILE))),
     };
   }
 
@@ -668,6 +672,17 @@ export function createWorkspace(rootDir) {
     const target = resolve(name, WORKSPACE_FILES.recorded);
     await withProjectLock(projectKey(name), () => atomicWrite(target, text));
     return { ok: true };
+  }
+
+  /** @param {string} name @param {object} object */
+  async function writeMutation(name, object) {
+    assertName(name);
+    if (!isPlainObject(object)) throw new WorkspaceError('input.invalid', 'A mutation record must be an object.');
+    const text = `${JSON.stringify(object, null, 2)}\n`;
+    assertText(text, 'mutation record');
+    const target = resolve(name, MUTATION_FILE);
+    await withProjectLock(projectKey(name), () => atomicWrite(target, text));
+    return { ok: true, file: target };
   }
 
   async function exportProject(name) {
@@ -948,6 +963,7 @@ export function createWorkspace(rootDir) {
     write,
     writeGenerated,
     writeRecorded,
+    writeMutation,
     exportProject,
     importProject,
     watch,

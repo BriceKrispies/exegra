@@ -1154,6 +1154,100 @@ def decodeValue (args : Value) : Except String String :=
     | .ok _ => .obj 0 [("ok", .bool true)]
     | .error e => .obj 0 [("error", .str e)])))
 
+/-! ## Mutation adequacy (EX-22)
+
+A recorded model-mutation result (`exegra mutate --record`) about one claim: how many valid model
+mutants on what the claim reads were evaluated, how many the claim killed (its status fell from
+positive), and whether the record is about the current model (equal semantic hashes). A claim shown
+`verified` or `model-holds` all of whose mutants survived is shown `weak`: its check is not told apart
+from one that passes whatever those behaviours do. A record of another model is ignored. Only the
+label changes; the status tuple is the one `status` decides. -/
+
+section Mutation
+
+structure MutationRecord where
+  mutants : Nat
+  killed : Nat
+  current : Bool
+
+/-- The labels shown as positive. -/
+def positiveLabel (label : String) : Bool :=
+  label == "proved" || label == "verified" || label == "supported" || label == "model-holds"
+
+/-- The labels a mutation record can weaken: those decided over the model. -/
+def mutationWeakens (label : String) : Bool := label == "verified" || label == "model-holds"
+
+/-- The label with a claim's mutation record applied, and why: `none` (no record), `stale`,
+`no-mutants`, `killed`, `all-survived` (shown `weak`) or `not-positive`. -/
+def mutationLabel (label : String) : Option MutationRecord → String × String
+  | none => (label, "none")
+  | some r =>
+    if !r.current then (label, "stale")
+    else if r.mutants == 0 then (label, "no-mutants")
+    else if r.killed != 0 then (label, "killed")
+    else if mutationWeakens label then ("weak", "all-survived")
+    else (label, "not-positive")
+
+/-- **A mutation record never makes a label positive.** -/
+theorem mutationLabel_never_raises (label : String) (m : Option MutationRecord)
+    (h : positiveLabel (mutationLabel label m).1 = true) : positiveLabel label = true := by
+  cases m with
+  | none => simpa [mutationLabel] using h
+  | some r =>
+    simp only [mutationLabel] at h
+    split at h
+    · exact h
+    · split at h
+      · exact h
+      · split at h
+        · exact h
+        · split at h
+          · simp [positiveLabel] at h
+          · exact h
+
+/-- **A record of another model is ignored.** -/
+theorem mutationLabel_stale (label : String) (r : MutationRecord) (h : r.current = false) :
+    (mutationLabel label (some r)).1 = label := by
+  simp [mutationLabel, h]
+
+/-- **A current record whose mutants all survived makes a model-decided positive `weak`.** -/
+theorem mutationLabel_weak (label : String) (r : MutationRecord) (hc : r.current = true)
+    (hm : r.mutants ≠ 0) (hk : r.killed = 0) (hw : mutationWeakens label = true) :
+    (mutationLabel label (some r)).1 = "weak" := by
+  simp [mutationLabel, hc, hm, hk, hw]
+
+/-- **A killed mutant keeps the label.** -/
+theorem mutationLabel_killed (label : String) (r : MutationRecord) (hk : r.killed ≠ 0) :
+    (mutationLabel label (some r)).1 = label := by
+  simp only [mutationLabel]
+  split <;> (try split) <;> simp_all
+
+def natField? (v : Value) (k : String) : Option Nat :=
+  match field v k with
+  | .num x => if x.den == 1 && 0 ≤ x.num then some x.num.toNat else none
+  | _ => none
+
+def decodeMutationRecord (v : Value) : Except String (Option MutationRecord) :=
+  match v with
+  | .null | .undef => .ok none
+  | .obj _ _ =>
+    match natField? v "mutants", natField? v "killed", field v "current" with
+    | some m, some k, .bool c => .ok (some { mutants := m, killed := k, current := c })
+    | _, _, _ => .error "a mutation record must be {mutants, killed: whole numbers, current: boolean}"
+  | _ => .error "a mutation record must be an object or null"
+
+/-- `verdict.mutation`: `{items: [{label, record: {mutants, killed, current} | null}]}` to
+`[{label, reason}]`, in order (`mutationLabel`). -/
+def mutationValue (args : Value) : Except String String := do
+  let out ← (items (field args "items")).mapM fun it => do
+    let some label := strField it "label" | throw "an item must have a label"
+    let r ← decodeMutationRecord (field it "record")
+    let (l, why) := mutationLabel label r
+    return Value.obj 0 [("label", .str l), ("reason", .str why)]
+  return Json.write (.arr 0 out)
+
+end Mutation
+
 /-! ## Axioms -/
 
 /-- info: 'Exegra.Verdict.status_conj' depends on axioms: [propext] -/

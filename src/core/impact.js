@@ -4,7 +4,7 @@
 //
 // Nodes: claim, assumption, specEntity, leanDecl, file, measurement, evidence. Edges (a depends on b):
 //   claim -> each assumption it cites; assumption -> each claim that discharges it (`discharges`);
-//   claim -> each specification entity its `evaluate` names;
+//   claim -> each specification entity its `evaluate` names; scenario -> each behaviour it runs;
 //   claim -> each of its evidence entities; test evidence -> its test file and the files the run of its test
 //     covered (recorded by verify as `covers`, from the runner's coverage of that test);
 //   measurement evidence -> a measurement node -> its file;
@@ -32,6 +32,12 @@ import { methodNeedsLean } from './claim-methods.js';
 function entityNode(e) {
   const kind = e.kind === 'claim' ? 'claim' : e.kind === 'assumption' ? 'assumption' : e.kind === 'evidence' ? 'evidence' : 'specEntity';
   return { kind, id: e.id };
+}
+
+/** The node of the entity with this id in a model (a specification entity when it has none). @param {Model} model @param {string} id @returns {ImpactNode} */
+export function changedNode(model, id) {
+  const e = model.entities.get(id);
+  return e ? entityNode(e) : { kind: 'specEntity', id };
 }
 
 /** The file of a test reference (before its `#pattern`). @param {string} ref */
@@ -90,6 +96,12 @@ export function dependencyGraph(model, opts = {}) {
           if (typeof d.file === 'string' && d.file) edge(decl, { kind: 'file', id: d.file });
         }
       }
+    }
+  }
+  // A scenario runs its behaviours, so a claim over a scenario depends on what they do.
+  for (const s of model.byKind.scenario ?? []) {
+    for (const b of Array.isArray(s.data.behaviors) ? s.data.behaviors : []) {
+      if (typeof b === 'string' && model.entities.get(b)?.kind === 'behavior') edge({ kind: 'specEntity', id: s.id }, { kind: 'specEntity', id: b });
     }
   }
   for (const e of model.byKind.evidence ?? []) {
