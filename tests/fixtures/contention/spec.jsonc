@@ -1,0 +1,98 @@
+{
+  "exegra": "0.1",
+  "system": { "id": "contention", "name": "Versioned store under concurrent writers" },
+  "components": [
+    { "id": "c-store", "name": "Store", "category": "computational" },
+    { "id": "c-writer", "name": "Writer", "category": "computational" }
+  ],
+  "events": [
+    { "id": "write", "name": "Write", "payload": [ { "name": "request", "type": "string" }, { "name": "entity", "type": "u32" } ] },
+    { "id": "snapshot", "name": "Snapshot", "payload": [ { "name": "request", "type": "string" }, { "name": "entity", "type": "u32" }, { "name": "base", "type": "u32" } ] },
+    { "id": "work-done", "name": "Work done", "payload": [ { "name": "request", "type": "string" }, { "name": "entity", "type": "u32" }, { "name": "base", "type": "u32" } ] },
+    { "id": "commit", "name": "Commit", "payload": [ { "name": "request", "type": "string" }, { "name": "entity", "type": "u32" }, { "name": "base", "type": "u32" } ] },
+    { "id": "committed", "name": "Committed", "payload": [ { "name": "request", "type": "string" } ] },
+    { "id": "conflict", "name": "Conflict", "payload": [ { "name": "request", "type": "string" } ] }
+  ],
+  "behaviors": [
+    {
+      "id": "writer", "name": "Writer", "subject": "c-writer", "initial": "w-idle", "states": [{ "id": "w-idle", "name": "Idle" }],
+      "transitions": [
+        { "id": "writer-start", "from": "w-idle", "to": "w-idle", "on": "snapshot",
+          "effects": [{ "use": "writer-work", "demand": { "uniform": { "lo": "2 ms", "hi": "10 ms" } }, "then": "work-done",
+                        "payload": { "request": "event.request", "entity": "event.entity", "base": "event.base" } }] },
+        { "id": "writer-send", "from": "w-idle", "to": "w-idle", "on": "work-done",
+          "effects": [{ "emit": "commit", "payload": { "request": "event.request", "entity": "event.entity", "base": "event.base" } }] }
+      ]
+    },
+    {
+      "id": "store-shared", "name": "Store with one version key", "subject": "c-store", "initial": "s-idle", "states": [{ "id": "s-idle", "name": "Idle" }],
+      "variables": [ { "name": "version", "type": "number", "initial": 0, "repr": "u32" } ],
+      "transitions": [
+        { "id": "shared-read", "from": "s-idle", "to": "s-idle", "on": "write",
+          "effects": [{ "emit": "snapshot", "payload": { "request": "event.request", "entity": "event.entity", "base": "version" } }] },
+        { "id": "shared-commit", "from": "s-idle", "to": "s-idle", "on": "commit", "guard": "event.base == version",
+          "effects": [{ "set": "version", "to": "version + 1" }, { "emit": "committed", "payload": { "request": "event.request" } }] },
+        { "id": "shared-conflict", "from": "s-idle", "to": "s-idle", "on": "commit", "guard": "event.base != version",
+          "effects": [{ "emit": "conflict", "payload": { "request": "event.request" } }] }
+      ]
+    },
+    {
+      "id": "store-entity", "name": "Store with a version per entity", "subject": "c-store", "initial": "e-idle", "states": [{ "id": "e-idle", "name": "Idle" }],
+      "instances": { "key": "entity", "max": 16 },
+      "variables": [ { "name": "version", "type": "number", "initial": 0, "repr": "u32" } ],
+      "transitions": [
+        { "id": "entity-read", "from": "e-idle", "to": "e-idle", "on": "write",
+          "effects": [{ "emit": "snapshot", "payload": { "request": "event.request", "entity": "event.entity", "base": "version" } }] },
+        { "id": "entity-commit", "from": "e-idle", "to": "e-idle", "on": "commit", "guard": "event.base == version",
+          "effects": [{ "set": "version", "to": "version + 1" }, { "emit": "committed", "payload": { "request": "event.request" } }] },
+        { "id": "entity-conflict", "from": "e-idle", "to": "e-idle", "on": "commit", "guard": "event.base != version",
+          "effects": [{ "emit": "conflict", "payload": { "request": "event.request" } }] }
+      ]
+    }
+  ],
+  "resources": [
+    { "id": "writer-work", "kind": "threads", "capacity": 100000, "discipline": "fifo",
+      "source": { "kind": "assumed", "ref": "writers do not queue for a worker; the work is a delay, not a shared resource" } }
+  ],
+  "workloads": [
+    { "id": "writes", "kind": "open", "event": "write", "process": "poisson", "rate": "60/s",
+      "payload": { "entity": { "sample": { "uniform": { "lo": 0, "hi": 15 } } } },
+      "legitimate": true, "source": { "kind": "assumed", "ref": "illustrative rate; the fixture tests the method, not a system" } }
+  ],
+  "requestClasses": [
+    { "id": "write-req", "start": { "event": "write" }, "key": "request",
+      "ends": [{ "event": "committed", "outcome": "ok" }, { "event": "conflict", "outcome": "refused" }] }
+  ],
+  "scenarios": [
+    { "id": "contention-shared", "name": "One version key", "behaviors": ["writer", "store-shared"], "steps": [], "workloads": ["writes"],
+      "seed": "4731", "warmup": "1 s", "horizon": "13 s", "stopAt": "14 s", "maxSteps": 200000 },
+    { "id": "contention-per-entity", "name": "A version per entity", "behaviors": ["writer", "store-entity"], "steps": [], "workloads": ["writes"],
+      "routes": [
+        { "event": "write", "behavior": "store-entity", "by": "key", "field": "entity" },
+        { "event": "commit", "behavior": "store-entity", "by": "key", "field": "entity" }
+      ],
+      "seed": "4731", "warmup": "1 s", "horizon": "13 s", "stopAt": "14 s", "maxSteps": 200000 }
+  ],
+  "claims": [
+    { "id": "conflict-ratio-bounded-shared", "kind": "measured",
+      "statement": "With one version key for the whole store, the conflict ratio of writes stays at most 0.05.",
+      "evaluate": { "method": "metric-bound", "scenarios": ["contention-shared"],
+        "metric": { "kind": "outcomes", "of": "write-req", "statistic": "ratio", "outcomes": ["refused"] },
+        "op": "<=", "bound": "0.05", "fraction": "0.95", "confidence": "0.95", "runs": 59, "seed": "4731" } },
+    { "id": "conflict-ratio-bounded-per-entity", "kind": "measured",
+      "statement": "With a version per entity, the conflict ratio of writes stays at most 0.05.",
+      "evaluate": { "method": "metric-bound", "scenarios": ["contention-per-entity"],
+        "metric": { "kind": "outcomes", "of": "write-req", "statistic": "ratio", "outcomes": ["refused"] },
+        "op": "<=", "bound": "0.05", "fraction": "0.95", "confidence": "0.95", "runs": 59, "seed": "4731" } },
+    { "id": "throughput-bounded-shared", "kind": "measured",
+      "statement": "With one version key for the whole store, committed writes per second stay at least 50.",
+      "evaluate": { "method": "metric-bound", "scenarios": ["contention-shared"],
+        "metric": { "kind": "throughput", "of": "write-req", "statistic": "ratio" },
+        "op": ">=", "bound": "50/s", "fraction": "0.95", "confidence": "0.95", "runs": 59, "seed": "4731" } },
+    { "id": "throughput-bounded-per-entity", "kind": "measured",
+      "statement": "With a version per entity, committed writes per second stay at least 50.",
+      "evaluate": { "method": "metric-bound", "scenarios": ["contention-per-entity"],
+        "metric": { "kind": "throughput", "of": "write-req", "statistic": "ratio" },
+        "op": ">=", "bound": "50/s", "fraction": "0.95", "confidence": "0.95", "runs": 59, "seed": "4731" } }
+  ]
+}

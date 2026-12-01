@@ -949,6 +949,23 @@
       "evaluate": {
         "method": "external-evidence"
       }
+    },
+    {
+      "id": "metric-contention-discriminates",
+      "kind": "invariant",
+      "statement": "The metric-bound method tells a store with one shared version key from one with a version per entity: at the same seeds the shared key's conflict ratio exceeds the bound and the per-entity store's does not; the result is a statistical estimate over seeded runs, never a proof.",
+      "subjects": [
+        "metric-claims",
+        "workload-model"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "seeded-streams-independent"
+      ],
+      "rationale": "A fixture whose shared key and per-entity keys both read the same verdict would show the method cannot tell write contention apart. docs/simulation.md, Claims over metrics and Contention: one version key versus per-entity keys.",
+      "evaluate": {
+        "method": "external-evidence"
+      }
     }
   ]
 }

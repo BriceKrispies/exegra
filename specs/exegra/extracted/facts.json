@@ -10250,6 +10250,12 @@
    "line": 257
   },
   {
+   "claim": "metric-contention-discriminates",
+   "ref": "tests/core/contention.test.js#the conflict-ratio claim is violated for one shared version key and holds per entity, at the same seeds",
+   "file": "tests/core/contention.test.js",
+   "line": 25
+  },
+  {
    "claim": "contract-events-validated",
    "ref": "tests/core/contract-trace.test.js#validate reports contract events that do not fit their contract",
    "file": "tests/core/contract-trace.test.js",
