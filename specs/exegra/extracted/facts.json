@@ -3172,7 +3172,7 @@
   {
    "path": "formal/Exegra/V2/Decode.lean",
    "language": "lean",
-   "digest": "sha256:430b5edf5ecccfbf48658b431a2512b1572adc81b42647787c0b639a57497521",
+   "digest": "sha256:b7798f283e0bcffab1379b9110e255738f3aefd6977e5c88511ca62d9ff903f3",
    "imports": [
     {
      "spec": "Exegra.V2.Input",
@@ -3211,7 +3211,7 @@
   {
    "path": "formal/Exegra/V2/Encode.lean",
    "language": "lean",
-   "digest": "sha256:8032e03bcab9d32d95367004aa6a47d226bdadc0c4d8c49bc38771647701c26d",
+   "digest": "sha256:4ee56d5df27b5cdd4c2c36d461a4084291d7083eeb29289e727539846b28e6fa",
    "imports": [
     {
      "spec": "Exegra.V2.Metrics",
@@ -3224,7 +3224,7 @@
   {
    "path": "formal/Exegra/V2/Input.lean",
    "language": "lean",
-   "digest": "sha256:55c0abeb90bb32fc522c3fa0efa4f54704e04fa566b740fc4ac84dd403a423a8",
+   "digest": "sha256:079180569af77c07784ca4427cc69a9aa5b9c1eea9a52e29a5065ea937773457",
    "imports": [
     {
      "spec": "Exegra.Expr",
@@ -3293,7 +3293,7 @@
   {
    "path": "formal/Exegra/V2/Refuse.lean",
    "language": "lean",
-   "digest": "sha256:50f0729013485ef52d29c71cad6a3ba195f6ad5a1ff81e795c1d9357b1dba40f",
+   "digest": "sha256:488cb8c768234988dbdeb6321d4e34284d361e19cb8f496398c230d0ab86116c",
    "imports": [
     {
      "spec": "Exegra.V2.Interp",
@@ -3725,7 +3725,7 @@
   {
    "path": "src/core/claim-methods.js",
    "language": "js",
-   "digest": "sha256:b95e453cfe3c5004be923d0077ab058479fea81d8dbb28a815712c0c431146d6",
+   "digest": "sha256:c901f29f015f1d6f95810e2f19945bc56c1ff29c29ccd7b69575f1ba942f9ff2",
    "imports": []
   },
   {
@@ -4108,7 +4108,7 @@
   {
    "path": "src/core/claims/metric.js",
    "language": "js",
-   "digest": "sha256:9a379930494a642f829e3e6deebe57c7ff3dc7a78453d69661b7ccc48a371f92",
+   "digest": "sha256:31686eff63a5fb600b52f1d36957c2b579114903ed8d0b9232ea070566b6dece",
    "imports": [
     {
      "spec": "../engine.js",
@@ -4195,7 +4195,7 @@
   {
    "path": "src/core/claims/prepare.js",
    "language": "js",
-   "digest": "sha256:5cdbe0434be969e73c8a5f8c3c1cc351cfd0d8284c723a0b1f022004a2c49bf9",
+   "digest": "sha256:ecf6de0d5eafcc58baf63e0ab3ed54a1d0865c75c673da7e8dd472474ac176d0",
    "imports": [
     {
      "spec": "../claim-methods.js",
@@ -5782,7 +5782,7 @@
   {
    "path": "src/core/metric-claims.js",
    "language": "js",
-   "digest": "sha256:58483689672027ff341e8cc3f7b2e2c30e3c45388f234a6c481b526e3eb27254",
+   "digest": "sha256:46518e85e1ae3680895ea7fdadc5503457a596bd2c5fca6df924d699af64446b",
    "imports": [
     {
      "spec": "./verdict.js",
@@ -6461,7 +6461,7 @@
   {
    "path": "src/core/validate.js",
    "language": "js",
-   "digest": "sha256:9ecaecd285cad6ed48e15c7cf722a89ce01e8ba09b695e97df715597618195c5",
+   "digest": "sha256:040b6c5198367ab7d941f1fef797f8ac98d58d776c5ab6235a75b04adba0c1f5",
    "imports": [
     {
      "spec": "./expr.js",
@@ -12120,6 +12120,24 @@
    "ref": "tests/core/metric-spec.test.js",
    "file": "tests/core/metric-spec.test.js",
    "line": 54
+  },
+  {
+   "claim": "metric-claim-window",
+   "ref": "tests/core/metric-windows.test.js#a window over the second half reports fewer firings and leaves the run unchanged",
+   "file": "tests/core/metric-windows.test.js",
+   "line": 50
+  },
+  {
+   "claim": "metric-claim-relative-to",
+   "ref": "tests/core/metric-windows.test.js#relativeTo gives the exact ratio of two windows of each run",
+   "file": "tests/core/metric-windows.test.js",
+   "line": 66
+  },
+  {
+   "claim": "metric-claim-run-summary",
+   "ref": "tests/core/metric-windows.test.js#the per-run summary orders min, median and max",
+   "file": "tests/core/metric-windows.test.js",
+   "line": 84
   },
   {
    "claim": "metrics-runs-keep-resources-only",
