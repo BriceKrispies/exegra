@@ -174,13 +174,17 @@ inductive Form where
   | never (m : Matcher)
   | precedes (first thn : Matcher)
   | eventually (occurs : Option Matcher) (expr : Option String)
+  | within (trig resp : Matcher) (d : Nat)
+  | quietAfter (trig forb : Matcher) (d : Nat)
   deriving DecidableEq, Repr
 
 /-- What a step of the calculus shows to a matcher: the event it delivers (a delivery that is
-neither dropped nor delayed, committed or failed) and the transitions that fire in it (committed). -/
+neither dropped nor delayed, committed or failed), the transitions that fire in it (committed) and
+the model time of the step. -/
 structure Occ where
   delivered : Option String
   fired : List String
+  time : Nat
 
 /-- The occurrences of the step labelled `l` from configuration `c` to state `t`. -/
 def occOf (I : Info) (sys : Core.Behav.Sys) (mask : List Bool) (c : Core.Behav.Cfg) (l : Core.Behav.Label)
@@ -188,9 +192,9 @@ def occOf (I : Info) (sys : Core.Behav.Sys) (mask : List Bool) (c : Core.Behav.C
   let e := l.entry
   let act := sys.active mask
   let att := c.attemptsOf e.event + 1
-  if act.any (fun p => p.2.hits [.drop, .lose] e.event att e.time) then { delivered := none, fired := [] }
+  if act.any (fun p => p.2.hits [.drop, .lose] e.event att e.time) then { delivered := none, fired := [], time := e.time }
   else match Core.Behav.delayFault act e att with
-    | some _ => { delivered := none, fired := [] }
+    | some _ => { delivered := none, fired := [], time := e.time }
     | none =>
       let fired := match t with
         | .run _ _ =>
@@ -198,17 +202,20 @@ def occOf (I : Info) (sys : Core.Behav.Sys) (mask : List Bool) (c : Core.Behav.C
           | .ok ws => ws.map fun w => (((I.beh w.mach.val).transitions[w.idx.val]?).map (·.id)).getD ""
           | .error _ => []
         | .err _ _ => []
-      { delivered := some (I.event e.event), fired }
+      { delivered := some (I.event e.event), fired, time := e.time }
 
 def Matcher.hit : Matcher → Occ → Bool
   | .event e, o => o.delivered == some e
   | .transition tr, o => o.fired.contains tr
 
 /-- The monitor of a run: whether the watched occurrence (`first` of `precedes`, `occurs` of
-`eventually`) has been seen, and whether the run already violates the form. -/
+`eventually`) has been seen, whether the run already violates the form, the time of the earliest
+unanswered trigger of `within`, and the deadline `quietAfter` sets at its first trigger. -/
 structure Mon where
   seen : Bool := false
   viol : Bool := false
+  pending : Option Nat := none
+  deadline : Option Nat := none
   deriving DecidableEq, Hashable, Repr
 
 def Form.step : Form → Mon → Occ → Mon
@@ -220,6 +227,22 @@ def Form.step : Form → Mon → Occ → Mon
     let seenNow := mo.seen || (sameOk && a.hit o)
     { seen := mo.seen || a.hit o, viol := mo.viol || (b.hit o && !seenNow) }
   | .eventually occ _, mo, o => { mo with seen := mo.seen || (occ.map (·.hit o)).getD false }
+  | .within tr rs d, mo, o =>
+    let late := match mo.pending with
+      | some t => decide (o.time > t + d)
+      | none => false
+    let answered := rs.hit o && !late
+    let p1 := if answered then none else mo.pending
+    let p2 := if tr.hit o && p1.isNone then some o.time else p1
+    { mo with pending := p2, viol := mo.viol || late }
+  | .quietAfter tr fb d, mo, o =>
+    let dl := match mo.deadline with
+      | some x => some x
+      | none => if tr.hit o then some (o.time + d) else none
+    let v := match mo.deadline with
+      | some x => fb.hit o && decide (o.time > x)
+      | none => false
+    { mo with deadline := dl, viol := mo.viol || v }
 
 /-- The product of the calculus with a monitor. -/
 abbrev TNode := State × Mon
@@ -237,12 +260,14 @@ def tsysB (I : Info) (sys : Core.Behav.Sys) (f : Form) : Gen.Sys TNode where
     intro n k t h
     exact (List.getElem?_eq_some_iff.mp h).1
 
-/-- A product node that violates the form: a violation of `never` or `precedes`; for `eventually`,
-a state with no successor (the run ends) where the occurrence was not seen or the expression is
-not true in the final configuration. -/
+/-- A product node that violates the form: a violation of `never`, `precedes` or `quietAfter`; for
+`within`, also a run that ends with its trigger unanswered; for `eventually`, a state with no
+successor (the run ends) where the occurrence was not seen or the expression is not true in the
+final configuration. -/
 def bad (I : Info) (sys : Core.Behav.Sys) (f : Form) (n : TNode) : Bool :=
   match f with
-  | .never _ | .precedes _ _ => n.2.viol
+  | .never _ | .precedes _ _ | .quietAfter _ _ _ => n.2.viol
+  | .within _ _ _ => n.2.viol || ((tsucc I sys f n).isEmpty && n.2.pending.isSome)
   | .eventually occ expr =>
     (tsucc I sys f n).isEmpty &&
       ((occ.isSome && !n.2.seen) || (expr.map (fun x => evalB I x n.1.cfg != some true)).getD false)
