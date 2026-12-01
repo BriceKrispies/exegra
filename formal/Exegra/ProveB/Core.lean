@@ -1,5 +1,6 @@
 import Exegra.Format2B
 import Exegra.Core.BehavCheck
+import Exegra.ClaimAgg
 
 /-!
 The explorer of `exegra prove` on the behaviour calculus: claim invariants (`claimInvB`),
@@ -29,7 +30,8 @@ def supportSize : Core.Behav.Dist → Nat
 /-! ### State invariants of claims -/
 
 /-- Reference resolution of a claim expression in a calculus configuration (`configResolver` of
-`src/core/claims.js`): `time`, `<behavior>.state`, `<behavior>.<variable>`. -/
+`src/core/claims.js`): `time`, `<behavior>.state`, `<behavior>.<variable>`, and the aggregates
+over the live instances of a counted or keyed behaviour. -/
 def claimResolveB (I : Info) (c : Core.Behav.Cfg) : List String → Value
   | ["time"] => .num (↑c.time : Rat)
   | [b, name] =>
@@ -45,6 +47,18 @@ def claimResolveB (I : Info) (c : Core.Behav.Cfg) : List String → Value
           else match bh.variables.findIdx? (·.name == name) with
             | some k => (ms.vars[k]?.map toValue).getD .undef
             | none => .undef
+  | [b, op, x] =>
+    match I.behs.findIdx? (·.id == b) with
+    | none => .undef
+    | some j =>
+      let bh := I.behs.getD j default
+      if bh.instances matches .single then .undef
+      else ClaimAgg.aggregate (((List.range (Elab.instCount bh)).filterMap fun k =>
+        c.machines[Elab.machineOf I.behs j k]?).filter (·.live) |>.map fun ms =>
+          { state := (Elab.statesOf bh).getD ms.ctrl "",
+            var := fun n => match bh.variables.findIdx? (·.name == n) with
+              | some k => (ms.vars[k]?.map toValue).getD .undef
+              | none => .undef }) op x
   | _ => .undef
 
 /-- **The evaluator of claim expressions** (the one `exegra prove` and the live view share): the
@@ -94,6 +108,15 @@ def configResolve (cfg : Value) : List String → Value
     | some m =>
       if x == "state" then (fieldOf? m "state").getD .undef
       else ((fieldOf? m "vars").bind (fieldOf? · x)).getD .undef
+  | [b, op, x] =>
+    -- Instances are the machines keyed `b#<instance>`; a behaviour with one instance is keyed `b`.
+    match fieldOf? cfg "machines" with
+    | some (.obj _ ms) =>
+      if ms.any (·.1 == b) then .undef
+      else ClaimAgg.aggregate ((ms.filter (·.1.startsWith (b ++ "#"))).map fun (_, m) =>
+        { state := match fieldOf? m "state" with | some (.str s) => s | _ => "",
+          var := fun n => ((fieldOf? m "vars").bind (fieldOf? · n)).getD .undef }) op x
+    | _ => .undef
   | _ => .undef
 
 /-! ### Elaborated inputs -/

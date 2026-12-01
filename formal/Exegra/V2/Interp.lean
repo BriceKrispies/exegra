@@ -794,18 +794,28 @@ structure Run where
   config : Config
   stepsRev : List Step2
   outcome : Outcome2
+  /-- `stepsRev.length`, kept so that a step does not walk the list. -/
+  count : Nat := 0
+
+/-- A step record as kept for a run in metrics mode: its configuration holds only the time and the
+resources, all the measured outputs read of it (`signalPoints`), so a long run does not keep every
+configuration of every machine. -/
+def keepRec (env : Env) (rec : Step2) : Step2 :=
+  if env.input.scenario.output == "metrics" then
+    { rec with config := { rec.config with machines := [], insts := [], pending := [], lqueues := [], workloads := [] } }
+  else rec
 
 def advance (env : Env) (bound : Nat) (r : Run) : Run :=
   match step env r.config with
   | .idle => { r with outcome := .quiescent }
   | .stopped => { r with outcome := .stopped }
   | .committed rec next =>
-    { config := next, stepsRev := rec :: r.stepsRev,
+    { config := next, stepsRev := keepRec env rec :: r.stepsRev, count := r.count + 1,
       outcome :=
         if next.conf.pending.isEmpty then .quiescent
-        else if r.stepsRev.length + 1 ≥ bound then .stepLimit
+        else if r.count + 1 ≥ bound then .stepLimit
         else .running }
-  | .failed rec => { r with stepsRev := rec :: r.stepsRev, outcome := .error }
+  | .failed rec => { r with stepsRev := keepRec env rec :: r.stepsRev, count := r.count + 1, outcome := .error }
 
 def loop (env : Env) (bound : Nat) : Nat → Run → Run
   | 0, r => r
