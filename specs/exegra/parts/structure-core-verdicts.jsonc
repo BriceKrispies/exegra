@@ -94,7 +94,10 @@
           "src/core/claims/text.js",
           "src/core/claims/trace-monitors.js",
           "src/core/claims/trace.js",
-          "src/core/claims/types.js"
+          "src/core/claims/types.js",
+          "src/core/claims/exploration.js",
+          "src/core/claims/vacuity.js",
+          "src/core/claims/qualify.js"
         ],
         "language": "js",
         "notes": "src/core/claims.js is the entry point (evaluateClaims, evaluateClaim, and checkTrace, verdictsOn and theoremRequests re-exported); the evaluators live in src/core/claims/: prepare.js dispatches on the family of each method's evaluation descriptor and builds the facts, present.js and describe.js word the result, one module per family of evaluator (structural.js with graph.js and at-cut.js, trace.js with trace-monitors.js and check-trace.js, journey.js, replays.js, refines.js, composition.js, metric.js), negatives.js runs the negatives of trace, journey and replays claims, and run-cache.js holds the traces of one evaluation pass. src/core/trace-facts.js reads what can produce a trace occurrence, for the trace claims and the claim strength analysis."
@@ -508,6 +511,13 @@
       "from": "claim-evaluator",
       "to": "validator",
       "description": "A metric-bound result names in its scope the assumed or to-be-measured parameters its runs read with no calibratedBy (src/core/parameter-sources.js)."
+    },
+    {
+      "id": "claim-evaluator-invokes-claim-strength",
+      "kind": "invokes",
+      "from": "claim-evaluator",
+      "to": "claim-strength",
+      "description": "The qualifiers of a trace claim take the defect-only transitions of a claim from claim-strength (src/core/claims/qualify.js), so that a sole-writer negative reads as weak."
     }
   ]
 }

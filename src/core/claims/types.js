@@ -5,8 +5,9 @@
 
 /**
  * @typedef {{ summary: string, entities: string[], path?: string[], scenario?: string, stepIndex?: number,
- *   reason?: string, trace?: import('../refinement.js').RefinementStep[] }} Counterexample
+ *   reason?: string, trace?: import('../refinement.js').RefinementStep[], run?: string[] }} Counterexample
  *   reason and trace: a refines claim's failing check and the steps of the implementation behavior up to it
+ *   run: an explored counterexample's steps, as exegra prove lists them
  * @typedef {{ id: string, kind: string, ref: string, supports: boolean, recorded: 'pass'|'fail'|'none', detail?: string,
  *   title?: string, proofs?: string[], derived?: boolean, revision?: 'matches'|'unknown', stale?: boolean, freshness?: 'fresh'|'unverifiable' }} EvidenceItem
  *   derived: a Concordance result applied from the project's results file (src/core/concordance.js), not a spec entity;
@@ -24,7 +25,7 @@
  *   status: 'proved'|'verified'|'supported'|'model-holds'|'weak'|'asserted'|'violated'|'inconclusive'|'not-evaluated',
  *   evaluator: string, semanticHash: string, scope: string, explanation: string,
  *   assumptions: string[], involved: string[], counterexample?: Counterexample,
- *   evidence: EvidenceItem[], negatives?: NegativeRun[], modelledBy?: {claimId: string, status: string}[],
+ *   evidence: EvidenceItem[], negatives?: NegativeRun[], qualifiers?: import('./qualify.js').Qualifiers, modelledBy?: {claimId: string, status: string}[],
  *   freshness?: 'fresh'|'stale'|'unverifiable', diagnostics?: ClaimDiagnostic[], stage?: string,
  *   notModelled?: {index: number, kind: string, why: string}[],
  *   dataCases?: ReturnType<typeof import('../data-cases.js').evaluateDataCases>['dataCases'],
@@ -38,8 +39,10 @@
  *   freshness: present when the status rests on recorded facts (evidence results, a Lean theorem check, an external
  *   tool's outcome): fresh when each was recorded on the current stamps, stale when one was not (the status is then
  *   never positive: not-evaluated, or violated by a contradicting fact), unverifiable when no current stamp was given
- * @typedef {{ scenario: string, faults: string[], violated: boolean, outcome: string, stepIndex?: number, explanation: string }} NegativeRun
- *   one declared negative of a trace claim: its scenario run with the scenario's faults plus `faults`
+ * @typedef {{ scenario: string, faults: string[], violated: boolean, outcome: string, stepIndex?: number, explanation: string,
+ *   kind?: 'environmental'|'defect'|'sole-writer-defect' }} NegativeRun
+ *   one declared negative of a trace claim: its scenario run with the scenario's faults plus `faults`; kind: what its
+ *   faults are (an environmental fault, a defect transition, or one that is the only way to violate the claim)
  * @typedef {Object} Recorded
  * @property {Record<string, { outcome: 'pass'|'fail'|'not-run', detail?: string, ranAt?: string, stamp?: string, observed?: unknown }>} [results]
  *   outcomes of executing evidence entities, keyed by evidence id (written by `exegra verify`);
@@ -75,9 +78,12 @@
  */
 
 /**
- * @typedef {{recorded?: Recorded|null, stamps?: Stamps|null, assumptionFacts?: AssumptionFact[], atCut?: string|{hierarchy: string, blocks: string[]}|null}} EvalOptions
+ * @typedef {{recorded?: Recorded|null, stamps?: Stamps|null, assumptionFacts?: AssumptionFact[], atCut?: string|{hierarchy: string, blocks: string[]}|null,
+ *   explorations?: import('./qualify.js').ExplorationInput|null}} EvalOptions
  *   atCut: evaluate every claim stated at a cut at this cut instead (a declared cut id, or a hierarchy and the blocks of an
  *   interactive cut): what a view shows for a level-bound claim at the cut it draws (WG-5695). Other claims are unaffected.
+ *   explorations: the explorer's results for trace claims whose scenarios have other runs than the scripted one
+ *   (cli/explorations.js); a claim with no result for such a scenario is not verified (EX-22)
  * @typedef {{assumption: string, outcome: 'pass'|'fail'|'not-run', kind?: import('../verdict.js').FactKind,
  *   stamp?: string|null, detail?: string}} AssumptionFact
  *   a fact about an assumption: the assumption holds (pass) or is refuted (fail), with the stamp it was recorded on
@@ -92,7 +98,7 @@
  */
 
 /**
- * @typedef {{model: Model, hash: string, recorded: Recorded|undefined, stamps: Stamps|null, assumptionFacts: AssumptionFact[], atCut?: EvalOptions['atCut'],
+ * @typedef {{model: Model, hash: string, recorded: Recorded|undefined, stamps: Stamps|null, assumptionFacts: AssumptionFact[], atCut?: EvalOptions['atCut'], explorations?: EvalOptions['explorations'],
  *   evaluateClaim: (model: Model, claimId: string) => ClaimResult}} Ctx
  *   evaluateClaim: evaluates another claim (a transfers claim reads its source's status); passed in to keep the modules acyclic
  */

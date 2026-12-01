@@ -5,6 +5,7 @@ import path from 'node:path';
 import { checkTraceability } from '../tools/traceability.js';
 import { splitRootRef, collectExternalResults } from '../tools/realisation-roots.js';
 import { evaluateClaims } from '../src/core/claims.js';
+import { explorationsFor, EXPLORE_OPTIONS } from '../tools/claim-explorer.js';
 import { treeStamp } from '../tools/tree-stamp.js';
 import { scanImports, importScanRecord, IMPORT_ASSUMPTION } from '../tools/import-scan.js';
 import { dependencyGraph, impactedClaims, fileNodes } from '../src/core/impact.js';
@@ -218,7 +219,8 @@ export async function runVerify(ctx) {
   await ws.writeRecorded(ctx.projectName, recordedNow);
 
   // (5) evaluate the claims with the new results, against the stamps they were recorded with
-  const claimResults = evaluateClaims(model, { recorded: withMeasurements(model, { results, theorems, assumptions, ...(data.recorded?.derived ? { derived: data.recorded.derived } : {}), ...(data.recorded?.mutation ? { mutation: data.recorded.mutation } : {}) }, ctx), stamps });
+  const explorations = await explorationsFor(model, ctx);
+  const claimResults = evaluateClaims(model, { recorded: withMeasurements(model, { results, theorems, assumptions, ...(data.recorded?.derived ? { derived: data.recorded.derived } : {}), ...(data.recorded?.mutation ? { mutation: data.recorded.mutation } : {}) }, ctx), stamps, explorations });
   const violated = claimResults.filter((r) => r.status === 'violated').map((r) => r.claimId);
   const unexpectedViolated = violated.filter((id) => !expectViolated.includes(id));
   const failedEvidence = evidence.filter((e) => e.outcome === 'fail');
@@ -269,7 +271,7 @@ export const VERIFY_COMMANDS = {
   verify: {
     usage: 'verify [--skip-browser] [--ingest-only] [--fresh] [--expect-violated a,b] [--accept-change a,b] [--change <change.json>]',
     summary: "Validate, check traceability, execute test evidence (reusing outcomes recorded on the same tree unless --fresh), record the results with the tree stamp and re-evaluate the claims. Fails on a claim that fell from a positive status or was removed since the last passing run, and on a changed counterexample of an expected-violated claim, unless --accept-change names it. Evidence in a realisation root is read from its JUnit reports; --ingest-only reads them without running the roots' test commands. With --change (a change set naming the entities and files changed since the last verification), only the evidence of the claims the change re-marks runs; the others keep the results the last verification recorded fresh.",
-    options: { 'skip-browser': { type: 'boolean' }, 'ingest-only': { type: 'boolean' }, fresh: { type: 'boolean' }, 'expect-violated': { type: 'string' }, 'accept-change': { type: 'string' }, change: { type: 'string' } },
+    options: { 'skip-browser': { type: 'boolean' }, 'ingest-only': { type: 'boolean' }, fresh: { type: 'boolean' }, 'expect-violated': { type: 'string' }, 'accept-change': { type: 'string' }, change: { type: 'string' }, ...EXPLORE_OPTIONS },
     run: async (ctx) => {
       const result = await runVerify(ctx);
       return result;

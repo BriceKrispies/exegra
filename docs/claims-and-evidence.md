@@ -383,6 +383,18 @@ What it does not find: the value analysis ignores guards when it collects values
 
 `exegra claims` and `evaluate` add `check`, `grounding` and `strength` (the details) to each result; the claims report shows them per claim and counts them; `exegra admit` counts them before and after a change and gives each claim the change creates that is vacuous, single-trace or self-contained an acknowledgeable reason ([agent-interface.md](agent-interface.md)). Tests: `tests/core/claim-strength.test.js`.
 
+## Exploration inside claims, vacuity and sole-writer negatives (EX-22)
+
+A trace claim whose scenarios have other runs than the scripted one is also checked by the bounded explorer that `exegra prove` uses. The other runs are: each subset of the scenario's faults, every value of its random delays (uniform, table or choice draws), and every order of deliveries the scripted run made at the same time. A scenario with one run has nothing to explore and says so. The shell runs the explorer calls in worker threads under a budget and caches each result on disk (`claim-explore` under the exegra cache directory, keyed by the Lean build and the call). `--explore-max-states` (default 20000) bounds the states per call, `--explore-timeout` (default 10 s) the wall-clock time per call, and `--no-explore` skips exploration, so such claims read not explored.
+
+A claim is violated when the explorer finds a run that breaks it, and the explanation says the explorer found it. It is verified with its scope stating the exploration when every other run was explored to the end. It is not verified (inconclusive) when the exploration was incomplete (the state or time budget ran out, or a draw has more values than the explorer tries) or was not run.
+
+A trace claim is vacuous when its trigger is never reached: an implication whose antecedent is never true, a `never` whose event cannot occur, a `precedes` whose then-event never happens. Vacuous claims are not verified, and the explanation says vacuous. For a trigger the scripted run missed, the explorer probes the other runs for it, so a run that reaches it counts.
+
+A negative is sole-writer weak when it only enables faultOnly defect transitions, and those transitions are the only writers of the variables the claim reads (`defectOnlyTransitions` in `src/core/claim-strength.js`). Such a negative breaks the claim by construction, so the claim is not verified (its explanation begins "Weak:"). A negative with an environmental fault (drop, delay, duplicate, crash) counts as evidence.
+
+The browser application runs no explorations, so in the application a trace claim with other runs reads not verified, "not explored", rather than holding on its scripted run. Qualifiers are decided in Lean (`Exegra.Verdict.qualifiedOutcome`); `src/core/claims/qualify.js` gathers them. Tests: `tests/core/false-greens.test.js`.
+
 ## Where results are shown
 
 The *Verification* tab lists claims by status with scope, explanation, assumptions, evidence (declared versus recorded) and counterexample, and selecting a claim highlights its involved entities in the 3D scene; the `claims` projection draws a claim's entities colour-coded by status. Author-entered evidence is never drawn in a verified or supported colour: an evidence edge that supports is steel and one that contradicts is red. `node cli/exegra.js claims --project <name>` and `evaluate [<claimId>]` print the same results; `generate` writes `claims-report.md` and `.json`, with the check and grounding of each claim. The *Verification* panel shows recorded results loaded with the project and cannot execute tests.

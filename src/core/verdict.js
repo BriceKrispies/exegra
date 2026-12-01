@@ -13,13 +13,15 @@ import { call } from './lean.js';
  * @typedef {'model'|'implementation'|'reality'} Subject
  * @typedef {'pass'|'fail'|'not-run'|'undecided'} FactOutcome
  * @typedef {{kind: FactKind, subject: Subject, target: {part: string}|{assumption: string},
- *   stamps: {recorded: string|null, current: string|null}, outcome?: FactOutcome, check?: any, about?: string[]}} Fact
- *   a leanTheorem fact may carry the recorded check and the claim's `about` instead of `outcome`: Lean decides it
+ *   stamps: {recorded: string|null, current: string|null}, outcome?: FactOutcome, check?: any, about?: string[], qualifiers?: any}} Fact
+ *   a leanTheorem fact may carry the recorded check and the claim's `about` instead of `outcome`: Lean decides it;
+ *   a traceCheck fact may carry qualifiers (src/core/claims/qualify.js): Lean decides its outcome and kind from them
  * @typedef {{part: string, subject: Subject, assumptions: string[]} | {all: VerdictClaim[]}} VerdictClaim
  * @typedef {'refuted'|'undecided'|'asserted'|'checkedOnInstances'|'exploredToBound'|'proved'} Strength
  * @typedef {{strength: Strength, subject: Subject, openAssumptions: string[], freshness: 'fresh'|'stale'|'unverifiable'}} Status
  * @typedef {Status & {established: boolean, label: string, refused: {index: number, error: string}[],
  *   theorems: {index: number, outcome: FactOutcome, reason: string, detail: string}[],
+ *   qualified: {index: number, outcome: FactOutcome, kind: FactKind, reason: string}[],
  *   factFreshness: (string|null)[]}} Verdict
  */
 

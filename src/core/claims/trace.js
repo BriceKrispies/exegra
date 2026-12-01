@@ -7,6 +7,7 @@ import { runScenarioOnce } from './run-cache.js';
 import { evalTraceProperty, orderDecisions, antecedentText } from './trace-monitors.js';
 import { TRACE } from './types.js';
 import { unique, list, plural } from './text.js';
+import { qualify } from './qualify.js';
 
 /** @typedef {import('../types.js').Model} Model */
 /** @typedef {import('../types.js').Entity} Entity */
@@ -14,10 +15,10 @@ import { unique, list, plural } from './text.js';
 /** @typedef {import('./types.js').Counterexample} Counterexample */
 
 /**
- * Evaluate one trace method over each listed scenario and aggregate.
+ * Evaluate one trace method over the scripted run of each listed scenario and aggregate.
  * @param {Model} model @param {any} ev @returns {Outcome & {evaluator: string}}
  */
-export function evaluateTraceClaim(model, ev) {
+function scriptedTraceClaim(model, ev) {
   const ids = typeof ev.scenarios === 'string' ? [ev.scenarios] : Array.isArray(ev.scenarios) ? ev.scenarios : [];
   /** @type {Entity[]} */
   const scenarios = [];
@@ -132,4 +133,15 @@ export function evaluateTraceClaim(model, ev) {
     never: 'The forbidden occurrence did not happen in',
   }[/** @type {'state-invariant'} */ (ev.method)];
   return { outcome: 'pass', evaluator: TRACE, scope, selected, negatives: neg.runs, explanation: `${what} each of the ${plural(ran.length, 'trace', 'traces')} of ${list(ran.map((t) => `"${t.id}"`))}.${notes.length ? ` ${notes.join(' ')}` : ''}${negText} Other executions, faults or inputs were not examined.` };
+}
+
+/**
+ * Evaluate a trace claim: its scripted runs, qualified by the exploration of the other runs of its scenarios, the
+ * vacuity of its trigger and the kinds of its negatives (qualify.js); Lean decides the outcome from the qualifiers.
+ * @param {Model} model @param {any} ev @param {{claimId?: string, explorations?: import('./qualify.js').ExplorationInput|null}} [opts]
+ * @returns {Outcome & {evaluator: string}}
+ */
+export function evaluateTraceClaim(model, ev, opts = {}) {
+  const res = scriptedTraceClaim(model, ev);
+  return opts.claimId ? qualify(model, ev, opts.claimId, res, opts.explorations ?? null) : res;
 }
