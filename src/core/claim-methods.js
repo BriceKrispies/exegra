@@ -184,6 +184,30 @@ export const CLAIM_METHODS = {
       then: { type: 'matcher', required: true },
     },
   },
+  within: {
+    kinds: ['temporal'],
+    evaluation: evaluation('trace', 'traceCheck'),
+    doc: 'In each listed scenario, every occurrence of `trigger` is followed by an occurrence of `response` at a time at most `bound` model time units after it. A run that ends with a trigger unanswered violates the claim.',
+    params: {
+      scenarios: { type: 'ids:scenario', required: true },
+      negatives: { type: 'negatives', doc: 'Runs that must violate the claim: [{scenario, faults}], one of the listed scenarios with extra faults. Verified needs at least one, and every one must violate the claim.' },
+      trigger: { type: 'matcher', required: true },
+      response: { type: 'matcher', required: true },
+      bound: { type: 'any', required: true, doc: 'A whole number of model time units (0 or more).' },
+    },
+  },
+  'quiet-after': {
+    kinds: ['temporal'],
+    evaluation: evaluation('trace', 'traceCheck'),
+    doc: 'In each listed scenario, after the first occurrence of `trigger` at time t, no occurrence of `forbidden` happens at a time later than t + `bound`.',
+    params: {
+      scenarios: { type: 'ids:scenario', required: true },
+      negatives: { type: 'negatives', doc: 'Runs that must violate the claim: [{scenario, faults}], one of the listed scenarios with extra faults. Verified needs at least one, and every one must violate the claim.' },
+      trigger: { type: 'matcher', required: true },
+      forbidden: { type: 'matcher', required: true },
+      bound: { type: 'any', required: true, doc: 'A whole number of model time units (0 or more).' },
+    },
+  },
   eventually: {
     kinds: ['temporal'],
     evaluation: evaluation('trace', 'traceCheck'),
