@@ -1,0 +1,5 @@
+{"time": 0, "event": "put", "payload": {"infected": true}}
+{"time": 1, "event": "created", "payload": {"infected": true}}
+{"time": 4, "event": "wait-expired"}
+{"time": 5, "event": "publish"}
+{"time": 9, "event": "checked", "payload": {"clean": false}}

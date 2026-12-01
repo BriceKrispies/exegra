@@ -28,6 +28,7 @@ import { checkAccessConsistency } from './access.js';
 import { checkCapabilityConsistency } from './capabilities.js';
 import { checkResidency } from './residency.js';
 import { allPoolMachines, checkPools, scenarioMachineIds, POOL_VARIABLES } from './pool-rules.js';
+import { realityParameters, uncalibratedParameters, parameterText } from './parameter-sources.js';
 import { READINESS_RULES } from './readiness.js';
 import { notImplemented } from './realisation.js';
 import { checkDataConsistency, dataRuleDiagnostics, RULE_IDS } from './data-model.js';
@@ -393,11 +394,13 @@ export function validateModel(model, opts = {}) {
       if ((ev.scenario === undefined) === (ev.behaviors === undefined)) report('error', 'claim.replays.target', c, 'A replays claim names either a scenario or behaviors to replay the recording through, not both.', ['evaluate']);
       if (typeof ev.scenario !== 'undefined' && typeof ev.scenario !== 'string') report('error', 'claim.param.type', c, 'Parameter "scenario" names one scenario.', ['evaluate', 'scenario']);
       if (ev.bound !== undefined && !(Number.isInteger(ev.bound) && ev.bound > 0)) report('error', 'claim.param.type', c, 'Parameter "bound" must be a positive whole number.', ['evaluate', 'bound']);
+      if (ev.tolerance !== undefined && !(typeof ev.tolerance === 'number' && Number.isFinite(ev.tolerance) && ev.tolerance >= 0)) report('error', 'claim.param.type', c, 'Parameter "tolerance" must be a number of at least 0 (recorded time units).', ['evaluate', 'tolerance']);
+      if (ev.timeScale !== undefined && !(typeof ev.timeScale === 'number' && Number.isFinite(ev.timeScale) && ev.timeScale > 0)) report('error', 'claim.param.type', c, 'Parameter "timeScale" must be a positive number (recorded time units per model tick).', ['evaluate', 'timeScale']);
       if (ev.negatives !== undefined && !Array.isArray(ev.negatives)) report('error', 'claim.param.type', c, 'Parameter "negatives" must be a list of {"mutate": ...}.', ['evaluate', 'negatives']);
       (Array.isArray(ev.negatives) ? ev.negatives : []).forEach((/** @type {any} */ n, /** @type {number} */ i) => {
         const m = n && typeof n === 'object' ? n.mutate : undefined;
         const kinds = m && typeof m === 'object' && !Array.isArray(m) ? Object.keys(m) : [];
-        if (kinds.length !== 1 || !['drop', 'swap', 'replace', 'insert'].includes(kinds[0])) report('error', 'claim.negative.mutate', c, `Negative ${i} changes the recording with "mutate": one of {"drop": i}, {"swap": [i, j]}, {"replace": {index, event?, payload?}}, {"insert": {index, event, payload?, time?}}.`, ['evaluate', 'negatives', i]);
+        if (kinds.length !== 1 || !['drop', 'swap', 'replace', 'insert', 'shift'].includes(kinds[0])) report('error', 'claim.negative.mutate', c, `Negative ${i} changes the recording with "mutate": one of {"drop": i}, {"swap": [i, j]}, {"replace": {index, event?, payload?}}, {"insert": {index, event, payload?, time?}}, {"shift": {index, by}}.`, ['evaluate', 'negatives', i]);
         for (const k of Object.keys(n && typeof n === 'object' ? n : {})) if (k !== 'mutate' && k !== 'note') report('error', 'claim.negative.unknown', c, `Negative ${i} has no field "${k}" (fields: mutate, note).`, ['evaluate', 'negatives', i, k]);
       });
     }
@@ -798,6 +801,19 @@ export function validateModel(model, opts = {}) {
   // A logged domain event is emitted by the running system, which writes it to a service's log (telemetry.js).
   for (const ev of kind('event')) if (ev.data.domain === true && ev.data.logging?.logged === true) usedEvents.add(ev.id);
   for (const ev of kind('event')) if (!usedEvents.has(ev.id)) report('info', 'gap.unused-event', ev, `Event "${ev.id}" is never triggered, emitted or awaited.`);
+  // Reality parameters: info only, so a specification with many unsourced numbers gains no error or warning.
+  const params = realityParameters(model);
+  /** @type {Map<string, string[]>} */
+  const unsourced = new Map();
+  for (const p of params) if (!p.source) unsourced.set(p.entity, [...(unsourced.get(p.entity) ?? []), parameterText(p)]);
+  for (const [id, what] of unsourced) {
+    const e = model.entities.get(id);
+    if (e) report('info', 'gap.parameter-unsourced', e, `${what.length === 1 ? 'Parameter' : 'Parameters'} ${what.join(', ')} of "${id}" ${what.length === 1 ? 'names' : 'name'} no source: a requirement, a measurement, or assumed or to-be-measured ({kind, ref?, date?}).`);
+  }
+  for (const { parameter: p, claims } of uncalibratedParameters(model, params)) {
+    const e = model.entities.get(p.entity);
+    if (e) report('info', 'gap.parameter-uncalibrated', e, `Parameter ${parameterText(p)} of "${p.entity}" is ${p.source?.kind}, and metric-bound claim${claims.length === 1 ? '' : 's'} ${claims.map((c) => `"${c}"`).join(', ')} ${claims.length === 1 ? 'reads' : 'read'} it with no calibratedBy.`);
+  }
   if (kind('faultModel').length) {
     for (const c of kind('claim')) {
       if (['invariant', 'temporal', 'measured'].includes(c.data.kind) && c.data.faultModel === undefined) report('info', 'gap.no-fault-model', c, `Claim "${c.id}" is evaluated under no fault model, though this specification declares ${kind('faultModel').length === 1 ? 'one' : 'some'}.`);

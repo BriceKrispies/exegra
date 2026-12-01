@@ -929,6 +929,24 @@
       "evaluate": {
         "method": "external-evidence"
       }
+    },
+    {
+      "id": "reality-parameters-sourced-gaps",
+      "kind": "invariant",
+      "statement": "Validation lists every reality parameter (a resource capacity, a workload, a link latency or bandwidth, a service demand, an effect delay or timer, a contract timeout, a failure rate) without a source as the information gap gap.parameter-unsourced on its entity, and each assumed or to-be-measured parameter that a metric-bound claim without calibratedBy reads through its scenarios as gap.parameter-uncalibrated, never as an error or warning; exegra parameters lists them per entity, and the metric-bound result's scope names the uncalibrated parameters its runs read.",
+      "subjects": [
+        "validator",
+        "metric-claims",
+        "agent-cli"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "rationale": "Most reality parameters of a large specification named no source and nothing reported it (EX-26). Information, not an error, so existing specifications gain no error or warning; load-parameters-sourced (an error for a load parameter without a source, WG-4668) stays planned. Supported by tests/core/parameter-sources.test.js.",
+      "evaluate": {
+        "method": "external-evidence"
+      }
     }
   ]
 }

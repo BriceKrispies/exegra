@@ -27,13 +27,17 @@
 //                   closed stream);
 //   error           an expression of the model failed on the recorded payload;
 //   state           the recording states the state a behavior is in after the event (an outside trace's `states`),
-//                   and the model is in another.
+//                   and the model is in another;
+//   time            with timing on (a recorded trace, src/core/recorded-trace.js), a matched output was recorded
+//                   earlier or later than the delay of the effect that emitted it allows, beyond the tolerance.
 // Calibration: a variable declared `environment: true`, whose initial value stands for the environment at
 // the start of the stream (a hash of a file on disk, a stored preference), and that no transition has
 // written yet takes the recorded value the first time a prediction that reads it is compared. That is
 // reported on the step, not as a divergence. Any other variable is never calibrated (WG-5685).
 //
-// Pure and deterministic: no clock (time is the recorded sequence number), no I/O.
+// Pure and deterministic: no clock (time is the recorded time, or sequence number, divided by the time scale), no I/O.
+// Timing is checked here, not in Lean: the Lean replay (formal/Exegra/ProveB.lean) replays search paths, not
+// recorded streams (EX-26).
 
 import { engineInput } from './engine.js';
 import { evaluate, parseExpr } from './expr.js';
@@ -47,9 +51,10 @@ export const REPLAY_SCENARIO = 'live-session';
 export const DEFAULT_BOUND = 200;
 
 /**
- * @typedef {{seq:number, id:string, payload?:Record<string, any>, inferred?:boolean, states?:Record<string, string>}} RecordedEvent
- * @typedef {{kind:'unknown-event'|'unpredicted'|'not-allowed'|'payload'|'missing'|'error'|'state', stepIndex:number, seq:number, event:string, explanation:string, behavior?:string, transition?:string, field?:string}} Divergence
- * @typedef {{seq:number, time:number, event:string, payload:Record<string, any>, source:{kind:'transition', transition:string, behavior:string}, stepIndex:number, bindings:Record<string, string[]>, literals:string[]}} Prediction
+ * @typedef {{seq:number, id:string, payload?:Record<string, any>, inferred?:boolean, states?:Record<string, string>, untimed?:boolean}} RecordedEvent
+ * @typedef {{kind:'unknown-event'|'unpredicted'|'not-allowed'|'payload'|'missing'|'error'|'state'|'time', stepIndex:number, seq:number, event:string, explanation:string, behavior?:string, transition?:string, field?:string, direction?:'early'|'late', expected?:{earliest:number, latest:number}, recorded?:number}} Divergence
+ * @typedef {{seq:number, time:number, earliest:number, latest:number, event:string, payload:Record<string, any>, source:{kind:'transition', transition:string, behavior:string}, stepIndex:number, bindings:Record<string, string[]>, literals:string[]}} Prediction
+ * @typedef {{tolerance:number, scale:number}} Timing
  */
 
 /** @template T @param {T} v @returns {T} */
@@ -58,17 +63,39 @@ const copy = (v) => (v === undefined ? v : JSON.parse(JSON.stringify(v)));
 const typesOf = (b) => (/** @type {string[]} */ path) => (b.types && Object.hasOwn(b.types, path.join('.')) ? b.types[path.join('.')] : undefined);
 /** A delay of the engine input: a number, or a fixed distribution ({kind: 'fixed', value}); 0 when absent. @param {any} after */
 export const delayOf = (after) => (typeof after === 'number' ? after : after && typeof after === 'object' && after.kind === 'fixed' && typeof after.value === 'number' ? after.value : 0);
+/**
+ * The delays a lowered delay allows, in model ticks: a number or fixed value exactly, a uniform its bounds, a table its
+ * least and greatest value; [0, Infinity] for anything else. @param {any} after @returns {[number, number]}
+ */
+export function delayWindow(after) {
+  if (after === undefined || after === null) return [0, 0];
+  if (typeof after === 'number') return [after, after];
+  if (after && typeof after === 'object') {
+    if (after.kind === 'fixed' && typeof after.value === 'number') return [after.value, after.value];
+    if (after.kind === 'uniform' && typeof after.lo === 'number' && typeof after.hi === 'number') return [after.lo, after.hi];
+    if (after.kind === 'table' && Array.isArray(after.points) && after.points.length) {
+      const xs = after.points.map((/** @type {any} */ p) => (Array.isArray(p) ? p[1] : NaN)).filter((/** @type {any} */ x) => typeof x === 'number' && Number.isFinite(x));
+      if (xs.length) return [Math.min(...xs), Math.max(...xs)];
+    }
+  }
+  return [0, Infinity];
+}
 /** @param {unknown} v */
 const scalar = (v) => v === null || typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean';
 
 /**
  * Start a replay of the behaviors of `scenarioId` (default live-session).
  * @param {Model} model
- * @param {{scenarioId?: string, bound?: number}} [opts]
+ * `timing` checks the recorded time of each matched output against the delay of the effect that emitted it
+ * (recorded time units: `scale` per model tick; `tolerance` in recorded units either side); without it time is
+ * not checked, as for a stream numbered by sequence.
+ * @param {{scenarioId?: string, bound?: number, timing?: Timing|null}} [opts]
  */
 export function createReplay(model, opts = {}) {
   const scenarioId = opts.scenarioId ?? REPLAY_SCENARIO;
   const bound = opts.bound ?? DEFAULT_BOUND;
+  const timing = opts.timing ?? null;
+  const scale = timing ? timing.scale : 1;
   const input = engineInput(model, scenarioId, []);
   /** @type {InputBehavior[]} */
   const behaviors = input.behaviors;
@@ -162,15 +189,28 @@ export function createReplay(model, opts = {}) {
     if (!same.length) return null;
     const exact = same.find((p) => keys.some((k) => k in payload && k in p.payload && p.payload[k] === payload[k]));
     if (exact) return exact;
-    // Otherwise the prediction whose payload agrees with the recorded one on the most scalar fields; the oldest on a tie.
+    // Otherwise the prediction whose payload agrees with the recorded one on the most scalar fields, then (with timing)
+    // one whose window holds the recorded time; the oldest on a tie.
     let best = same[0];
     let bestScore = -1;
     for (const p of same) {
       let score = 0;
       for (const [k, v] of Object.entries(p.payload)) if (scalar(v) && k in payload && payload[k] === v) score++;
+      if (timing && !ev.untimed && !timeOff(p, ev.seq)) score += 0.5;
       if (score > bestScore) { best = p; bestScore = score; }
     }
     return best;
+  }
+
+  /**
+   * Whether a recorded time is outside a prediction's window by more than the tolerance: 'early', 'late' or null.
+   * @param {Prediction} p @param {number} recorded
+   */
+  function timeOff(p, recorded) {
+    if (!timing) return null;
+    if (recorded < p.earliest * scale - timing.tolerance) return 'early';
+    if (recorded > p.latest * scale + timing.tolerance) return 'late';
+    return null;
   }
 
   /**
@@ -179,7 +219,7 @@ export function createReplay(model, opts = {}) {
    */
   function consume(ev) {
     const index = steps.length;
-    time = ev.seq;
+    time = ev.seq / scale;
     const payload = copy(ev.payload ?? {});
     /** @type {Divergence[]} */
     const here = [];
@@ -202,6 +242,13 @@ export function createReplay(model, opts = {}) {
       } else {
         pending = pending.filter((x) => x !== p);
         source = { ...p.source };
+        const off = ev.untimed ? null : timeOff(p, ev.seq);
+        if (off) {
+          const at = (/** @type {number} */ t) => (t === Infinity ? 'unbounded' : String(t * scale));
+          const window = p.earliest === p.latest ? `at ${at(p.earliest)}` : `between ${at(p.earliest)} and ${at(p.latest)}`;
+          const tol = timing?.tolerance ? ` (tolerance ${timing.tolerance})` : '';
+          here.push(diverge({ kind: 'time', direction: off, expected: { earliest: p.earliest * scale, latest: p.latest * scale }, recorded: ev.seq, stepIndex: index, seq: ev.seq, event: ev.id, behavior: p.source.behavior, transition: p.source.transition, explanation: `${ev.id} was recorded at ${ev.seq}, ${off}: transition ${p.source.transition} predicted it ${window}${tol}.` }));
+        }
         const skip = correlationOf(ev.id);
         for (const [k, want] of Object.entries(p.payload)) {
           if (skip.includes(k) || p.literals.includes(k) || !scalar(want)) continue;
@@ -282,7 +329,8 @@ export function createReplay(model, opts = {}) {
               const ref = typeof v === 'string' ? varRef(v, b.id) : null;
               if (ref) bindings[k] = ref;
             }
-            const pr = { seq: predictionSeq++, time: time + delayOf(fx.after), event: fx.emit, payload: out, source: { kind: /** @type {'transition'} */ ('transition'), transition: t.id, behavior: b.id }, stepIndex: index, bindings, literals };
+            const [lo, hi] = delayWindow(fx.after);
+            const pr = { seq: predictionSeq++, time: time + delayOf(fx.after), earliest: time + lo, latest: time + hi, event: fx.emit, payload: out, source: { kind: /** @type {'transition'} */ ('transition'), transition: t.id, behavior: b.id }, stepIndex: index, bindings, literals };
             born.push(pr);
             emitted.push({ event: fx.emit, time: pr.time, seq: pr.seq, payload: copy(out) });
           }
@@ -344,7 +392,7 @@ export function createReplay(model, opts = {}) {
       if (b?.subject) add(b.subject);
     }
     void winners;
-    const step = { index, time: ev.seq, kind: 'deliver', event: { id: ev.id, payload, seq: ev.seq, source }, fired, ignored, faults: [], responsible, config: configOf(), divergences: here, calibrated };
+    const step = { index, time, kind: 'deliver', event: { id: ev.id, payload, seq: ev.seq, source }, fired, ignored, faults: [], responsible, config: configOf(), divergences: here, calibrated };
     steps.push(step);
     return step;
   }
@@ -376,7 +424,7 @@ export function createReplay(model, opts = {}) {
 /**
  * Replay a whole recorded stream. `closed` marks the stream as ended, so outstanding predictions are missing.
  * @param {Model} model @param {RecordedEvent[]} events
- * @param {{scenarioId?: string, bound?: number, closed?: boolean}} [opts]
+ * @param {{scenarioId?: string, bound?: number, closed?: boolean, timing?: Timing|null}} [opts]
  */
 export function replayStream(model, events, opts = {}) {
   const r = createReplay(model, opts);
@@ -402,10 +450,12 @@ export function replayChecks(model, divergences, stepCount) {
  * Replay a trace recorded outside Exegra (src/core/recorded-trace.js rows) through the behaviors of a scenario, or
  * of a list of behaviors: each row is delivered at its recorded time, and the stream is closed at the end unless
  * `open`. The first divergence is the one at the earliest recorded event (detection order on a tie); for a missing
- * output that is the event whose transition predicted it.
+ * output that is the event whose transition predicted it. Recorded times are checked against the model's delays
+ * (`tolerance` recorded units either side, default 0; `timeScale` recorded units per model tick, default 1) unless
+ * `untimed`, or some row carries no time of its own (`timing.checked` false, with the reason).
  * @param {Model} model @param {{scenario?: string, behaviors?: string[]}} target
- * @param {{index: number, time: number, event: string, payload: Record<string, any>, states?: Record<string, string>}[]} rows
- * @param {{bound?: number, open?: boolean}} [opts]
+ * @param {{index: number, time: number, event: string, payload: Record<string, any>, states?: Record<string, string>, untimed?: boolean}[]} rows
+ * @param {{bound?: number, open?: boolean, tolerance?: number, timeScale?: number, untimed?: boolean}} [opts]
  */
 export function replayRecordedTrace(model, target, rows, opts = {}) {
   let m = model;
@@ -417,9 +467,14 @@ export function replayRecordedTrace(model, target, rows, opts = {}) {
     m = { ...model, entities };
   }
   const events = rows.map((r) => ({ seq: r.time, id: r.event, payload: r.payload, ...(r.states ? { states: r.states } : {}) }));
-  const out = replayStream(m, events, { scenarioId, bound: opts.bound, closed: !opts.open });
+  const tolerance = opts.tolerance ?? 0;
+  const scale = opts.timeScale ?? 1;
+  const untimedRow = rows.find((r) => r.untimed);
+  const reason = opts.untimed ? 'the replay was asked not to check time' : untimedRow ? `row ${untimedRow.index} carries no time of its own (time or t)` : null;
+  const timing = reason ? null : { tolerance, scale };
+  const out = replayStream(m, events, { scenarioId, bound: opts.bound, closed: !opts.open, timing });
   /** @type {Divergence|null} */
   let first = null;
   for (const d of out.divergences) if (!first || d.stepIndex < first.stepIndex) first = d;
-  return { ...out, first, events: events.length };
+  return { ...out, first, events: events.length, timing: timing ? { checked: true, tolerance, timeScale: scale } : { checked: false, reason } };
 }

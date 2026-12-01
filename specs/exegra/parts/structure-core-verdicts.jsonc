@@ -501,6 +501,13 @@
       "from": "claim-strength",
       "to": "claim-evaluator",
       "description": "Reads what can produce a trace occurrence through src/core/trace-facts.js, the same reading the trace claims use."
+    },
+    {
+      "id": "claim-evaluator-calls-validator",
+      "kind": "invokes",
+      "from": "claim-evaluator",
+      "to": "validator",
+      "description": "A metric-bound result names in its scope the assumed or to-be-measured parameters its runs read with no calibratedBy (src/core/parameter-sources.js)."
     }
   ]
 }
