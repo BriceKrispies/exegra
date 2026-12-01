@@ -1,0 +1,60 @@
+// An edge cache that serves its copy, and on a purge refetches from the origin: the refresh
+// arrives after a delay (3 time units; the delay-refresh fault makes it 9).
+{
+  "exegra": "0.1",
+  "system": { "id": "edge", "name": "Edge cache" },
+  "components": [
+    { "id": "origin", "name": "Origin", "category": "computational" },
+    { "id": "edge", "name": "Edge cache", "category": "computational" }
+  ],
+  "relationships": [ { "id": "r-fill", "kind": "calls", "from": "edge", "to": "origin" } ],
+  "events": [
+    { "id": "purge", "name": "Purge" },
+    { "id": "refresh", "name": "Refresh" },
+    { "id": "request", "name": "Request" }
+  ],
+  "behaviors": [
+    { "id": "edge-cache", "name": "Edge cache", "subject": "edge", "initial": "e-serving",
+      "states": [ { "id": "e-serving", "name": "Serving" }, { "id": "e-refreshing", "name": "Refreshing" } ],
+      "transitions": [
+        { "id": "e-purge", "from": "e-serving", "to": "e-refreshing", "on": "purge", "effects": [ { "emit": "refresh", "after": 3 } ] },
+        { "id": "e-refreshed", "from": "e-refreshing", "to": "e-serving", "on": "refresh" },
+        { "id": "e-serve", "from": "e-serving", "to": "e-serving", "on": "request" },
+        { "id": "e-serve-stale", "from": "e-refreshing", "to": "e-refreshing", "on": "request" }
+      ] }
+  ],
+  "faults": [
+    { "id": "delay-refresh", "name": "Slow origin refresh", "kind": "delay-event", "event": "refresh", "by": 6 },
+    { "id": "drop-refresh", "name": "Lost origin refresh", "kind": "drop-event", "event": "refresh" }
+  ],
+  "scenarios": [
+    { "id": "happy", "name": "Purge, then a request", "behaviors": ["edge-cache"],
+      "steps": [ { "at": 0, "event": "purge" }, { "at": 7, "event": "request" } ] },
+    { "id": "slow", "name": "Purge with a slow refresh", "behaviors": ["edge-cache"], "faults": ["delay-refresh"],
+      "steps": [ { "at": 0, "event": "purge" }, { "at": 7, "event": "request" } ] },
+    { "id": "lost", "name": "Purge with a lost refresh", "behaviors": ["edge-cache"], "faults": ["drop-refresh"],
+      "steps": [ { "at": 0, "event": "purge" } ] }
+  ],
+  "claims": [
+    { "id": "within-ok", "kind": "temporal", "statement": "Every purge is answered by the refresh within five time units.",
+      "evaluate": { "method": "within", "scenarios": ["happy"], "trigger": { "event": "purge" },
+        "response": { "transition": "e-refreshed" }, "bound": 5,
+        "negatives": [ { "scenario": "happy", "faults": ["delay-refresh"] } ] } },
+    { "id": "within-slow", "kind": "temporal", "statement": "Every purge is answered by the refresh within five time units, even with a slow origin.",
+      "evaluate": { "method": "within", "scenarios": ["slow"], "trigger": { "event": "purge" },
+        "response": { "transition": "e-refreshed" }, "bound": 5 } },
+    { "id": "within-lost", "kind": "temporal", "statement": "Every purge is answered when the refresh is lost.",
+      "evaluate": { "method": "within", "scenarios": ["lost"], "trigger": { "event": "purge" },
+        "response": { "transition": "e-refreshed" }, "bound": 5 } },
+    { "id": "within-vacuous", "kind": "temporal", "statement": "Every stale serve is answered within five time units.",
+      "evaluate": { "method": "within", "scenarios": ["happy"], "trigger": { "transition": "e-serve-stale" },
+        "response": { "transition": "e-serve" }, "bound": 5 } },
+    { "id": "quiet-ok", "kind": "temporal", "statement": "After a purge, no stale copy is served more than five time units later.",
+      "evaluate": { "method": "quiet-after", "scenarios": ["happy"], "trigger": { "event": "purge" },
+        "forbidden": { "transition": "e-serve-stale" }, "bound": 5,
+        "negatives": [ { "scenario": "happy", "faults": ["delay-refresh"] } ] } },
+    { "id": "quiet-slow", "kind": "temporal", "statement": "After a purge, no stale copy is served more than five time units later, even with a slow origin.",
+      "evaluate": { "method": "quiet-after", "scenarios": ["slow"], "trigger": { "event": "purge" },
+        "forbidden": { "transition": "e-serve-stale" }, "bound": 5 } }
+  ]
+}
