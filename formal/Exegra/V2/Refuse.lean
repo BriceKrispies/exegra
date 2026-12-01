@@ -229,5 +229,11 @@ def validate (i : Input) : Except String Unit := do
   | some b, some h =>
     if (h - i.scenario.warmup.getD 0) % b != 0 then throw "Metrics series bucket must divide the window."
   | _, _ => pure ()
+  let mut xi := 0
+  for (lo, hi) in i.windows do
+    if lo ≥ hi then throw s!"Metrics window {xi} is empty."
+    if let some h := i.scenario.horizon then
+      if hi > h then throw s!"Metrics window {xi} ends after the horizon."
+    xi := xi + 1
 
 end Exegra.V2

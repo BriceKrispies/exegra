@@ -20,9 +20,12 @@ import { METRIC } from './types.js';
  * shell read it (`measurements`, keyed by the path the calibration names); one that does not pass leaves the claim
  * inconclusive.
  * @param {Model} model @param {any} ev @param {Record<string, import('../metric-claims.js').MeasurementFile>} [measurements]
+ * @param {string} [claimId] named in the errors of the window parameters
  */
-export function evaluateMetricBound(model, ev, measurements) {
+export function evaluateMetricBound(model, ev, measurements, claimId = 'metric-bound') {
   const sids = Array.isArray(ev.scenarios) ? ev.scenarios : [ev.scenarios];
+  /** The windows the runs measure beyond the scenario window (metrics.windows); set once the unit is known. @type {{from: number, until: number}[]} */
+  let windows = [];
   /** @param {string} sid @param {string[]} extra */
   const inputOf = (sid, extra) => {
     const sc = /** @type {any} */ (model.entities.get(sid));
@@ -37,16 +40,39 @@ export function evaluateMetricBound(model, ev, measurements) {
       const qs = input.metrics?.quantiles ?? ['0.5', '0.9', '0.99'];
       input.metrics = { ...(input.metrics ?? {}), quantiles: [...new Set([...qs, quantileKey(st)])] };
     }
+    if (windows.length) input.metrics = { ...(input.metrics ?? {}), windows };
     return input;
   };
   const first = inputOf(sids[0], []);
   const unit = first.time.unit;
   /** @param {any} v */
   const num = (v) => (typeof v === 'string' && /[a-z]$/.test(v.trim()) ? String(durationIn(v, unit, 'bound')) : String(v));
+  /** @param {any} v @param {string} what */
+  const time = (v, what) => {
+    if (typeof v === 'number') return v;
+    if (typeof v === 'string' && /[a-z]$/.test(v.trim())) return durationIn(v, unit, what);
+    throw new Error(`Claim "${claimId}": ${what} "${v}" is neither a duration nor a number (a phase window is not built).`);
+  };
+  /** @param {any} w @param {string} what */
+  const windowOf = (w, what) => {
+    if (!w || typeof w !== 'object' || Array.isArray(w)) throw new Error(`Claim "${claimId}": ${what} must be {from, until} (a phase window is not built).`);
+    const from = time(w.from, `${what}.from`);
+    const until = time(w.until, `${what}.until`);
+    if (!(from < until)) throw new Error(`Claim "${claimId}": ${what} must have from below until.`);
+    return { from, until };
+  };
+  const claimWindow = ev.window === undefined ? undefined : windowOf(ev.window, 'window');
+  const relWindow = ev.relativeTo?.window === undefined ? undefined : windowOf(ev.relativeTo.window, 'relativeTo.window');
+  // Windows are listed once for every input: index 0 the claim's, then the relative metric's own window.
+  windows = [];
+  const windowIndex = claimWindow ? windows.push(claimWindow) - 1 : undefined;
+  const relIndex = relWindow ? windows.push(relWindow) - 1 : windowIndex;
   const claim = {
     metric: ev.metric, op: ev.op, bound: ev.bound === undefined ? undefined : num(ev.bound),
     approx: ev.approx ? { value: num(ev.approx.value), tolerance: String(ev.approx.tolerance) } : undefined,
     runs: Number(ev.runs ?? 59), fraction: ev.fraction ?? '0.95', confidence: ev.confidence ?? '0.95', seed: String(ev.seed ?? '0'),
+    windowIndex,
+    relativeTo: ev.relativeTo === undefined ? undefined : { metric: ev.relativeTo.metric, windowIndex: relIndex },
   };
   const run = (/** @type {string} */ text) => JSON.parse(runEngineText(text));
   const neg = (/** @type {any[]} */ xs) => (Array.isArray(xs) ? xs : []).map((n) => inputOf(n.scenario, n.faults ?? []));
@@ -60,7 +86,7 @@ export function evaluateMetricBound(model, ev, measurements) {
     return calibrate(s.statistics, cal, file, { statistic: String(ev.metric?.statistic ?? ''), confidence: parseRational(claim.confidence), openStarted: s.openStarted, unit });
   });
   if (calibrations.length) res.calibrations = calibrations;
-  const show = (/** @type {any} */ s, /** @type {string} */ what) => `${what}: ${s.verdict} over ${s.kept} of ${s.runs} runs${s.passes !== undefined ? ` (${s.passes} pass)` : ''}${s.leftOut ? `, ${s.leftOut} left out as underpowered` : ''}${s.underpowered > s.leftOut ? `, ${s.underpowered - s.leftOut} underpowered counted as not satisfying (${s.openStarted ? 'duplicate starts' : 'the class is not open-started'})` : ''}${s.truncated ? `, ${s.truncated} truncated` : ''}`;
+  const show = (/** @type {any} */ s, /** @type {string} */ what) => `${what}: ${s.verdict} over ${s.kept} of ${s.runs} runs${s.passes !== undefined ? ` (${s.passes} pass)` : ''}${s.leftOut ? `, ${s.leftOut} left out as underpowered` : ''}${s.underpowered > s.leftOut ? `, ${s.underpowered - s.leftOut} underpowered counted as not satisfying (${s.openStarted ? 'duplicate starts' : 'the class is not open-started'})` : ''}${s.truncated ? `, ${s.truncated} truncated` : ''}${s.summary ? `; per run min ${s.summary.min}, median ${s.summary.median}, max ${s.summary.max}` : ''}`;
   const parts = [
     ...res.scenarios.map((s, i) => show(s, `scenario "${sids[i]}"`)),
     ...res.negatives.map((s, i) => show(s, `negative ${i} (${ev.negatives[i].scenario} with ${ev.negatives[i].faults.join(', ')})`)),

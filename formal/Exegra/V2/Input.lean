@@ -274,6 +274,8 @@ structure Input where
   metrics : Option (List (String × Nat × Nat)) := none
   /-- `metrics.series.bucket`. -/
   series : Option Nat := none
+  /-- `metrics.windows`: extra `[from, until)` windows measured over the same run. -/
+  windows : List (Nat × Nat) := []
   requests : List ReqClassIn := []
   /-- The resources with wake handoff (`handoff.wake`), each with its wake-up delay. -/
   wakes : List (String × Dist) := []

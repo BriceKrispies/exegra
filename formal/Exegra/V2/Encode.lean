@@ -174,40 +174,49 @@ def transitionsValue (i : Input) (steps : List Step2) (lo hi : Nat) : Value :=
   o (i.behaviors.flatMap fun b => b.transitions.map fun tr =>
     (s!"{b.id}.{tr.id}", n (fired.filter fun f => f.base.behavior == b.id && f.base.transition == tr.id).length))
 
+/-- The requests, transitions and resources measured in `[w, h)`. -/
+def windowMetrics (t : Trace2) (w h : Nat) : List (String × Value) :=
+  let i := t.input
+  let qs := i.metrics.getD [("0.5", 1, 2), ("0.9", 9, 10), ("0.99", 99, 100)]
+  let pts := signalPoints t.initial t.steps
+  let recs := t.steps.flatMap (·.resources)
+  let accs := i.requests.map fun c => (c, lifecycle i c t.steps)
+  [("requests", o (accs.map fun (c, acc) =>
+     (c.id, match classValue qs acc w h with
+       | .obj k fs => .obj k (fs ++ [("unkeyed", n acc.unkeyed), ("duplicate", n acc.duplicate),
+                                     ("lateEnds", n acc.lateEnds), ("window", n (h - w))])
+       | v => v))),
+   ("transitions", transitionsValue i t.steps w h),
+   ("resources", o (i.resources.map fun d =>
+     let sg := integrate d w h pts {}
+     let ws := waitSamples d.id w h recs
+     let fin := ws.filterMap id
+     (d.id, o [
+       ("utilisation", o [("busy", n sg.busy), ("capacityTime", n sg.capTime), ("max", n sg.maxHeld)]),
+       ("queueLength", o [("integral", n sg.queueInt), ("window", n (h - w)), ("max", n sg.maxWaiting)]),
+       ("waitingTime", o [("count", n ws.length), ("finite", n fin.length),
+                          ("infinite", n (ws.length - fin.length)), ("sum", n (fin.foldl (· + ·) 0)),
+                          ("max", match fin.max? with | some m => n m | none => .null),
+                          ("quantiles", o (qs.map fun (key, a, b) => (key, quantileValue (nearestRank ws a b))))])])))]
+
 def metrics (t : Trace2) : Value :=
   let i := t.input
   let w := i.scenario.warmup.getD 0
   let h := i.scenario.horizon.getD 0
   let qs := i.metrics.getD [("0.5", 1, 2), ("0.9", 9, 10), ("0.99", 99, 100)]
-  let pts := signalPoints t.initial t.steps
-  let recs := t.steps.flatMap (·.resources)
   let accs := i.requests.map fun c => (c, lifecycle i c t.steps)
-  o ([("window", o [("from", n w), ("until", n h)]),
-     ("requests", o (accs.map fun (c, acc) =>
-        (c.id, match classValue qs acc w h with
-          | .obj k fs => .obj k (fs ++ [("unkeyed", n acc.unkeyed), ("duplicate", n acc.duplicate),
-                                        ("lateEnds", n acc.lateEnds), ("window", n (h - w))])
-          | v => v))),
-     ("transitions", transitionsValue i t.steps w h),
-     ("resources", o (i.resources.map fun d =>
-        let sg := integrate d w h pts {}
-        let ws := waitSamples d.id w h recs
-        let fin := ws.filterMap id
-        (d.id, o [
-          ("utilisation", o [("busy", n sg.busy), ("capacityTime", n sg.capTime), ("max", n sg.maxHeld)]),
-          ("queueLength", o [("integral", n sg.queueInt), ("window", n (h - w)), ("max", n sg.maxWaiting)]),
-          ("waitingTime", o [("count", n ws.length), ("finite", n fin.length),
-                             ("infinite", n (ws.length - fin.length)), ("sum", n (fin.foldl (· + ·) 0)),
-                             ("max", match fin.max? with | some m => n m | none => .null),
-                             ("quantiles", o (qs.map fun (key, a, b) => (key, quantileValue (nearestRank ws a b))))])])))] ++
-     match i.series with
+  o ([("window", o [("from", n w), ("until", n h)])] ++ windowMetrics t w h ++
+     (match i.series with
      | some b =>
        [("series", o [("bucket", n b), ("buckets", a ((List.range ((h - w) / b)).map fun k =>
           let lo := w + k * b
           o [("from", n lo), ("until", n (lo + b)),
              ("requests", o (accs.map fun (c, acc) => (c.id, classValue qs acc lo (lo + b)))),
              ("transitions", transitionsValue i t.steps lo (lo + b))]))])]
-     | none => [])
+     | none => []) ++
+     (if i.windows.isEmpty then [] else
+       [("windows", a (i.windows.map fun (lo, hi) =>
+          o ([("from", n lo), ("until", n hi)] ++ windowMetrics t lo hi)))]))
 
 def trace (t : Trace2) : Value :=
   let i := t.input
