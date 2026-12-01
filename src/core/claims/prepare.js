@@ -130,7 +130,7 @@ export function prepare(ctx, claim) {
   } else if (desc.family === 'metric') {
     family = 'metric';
     try {
-      r = evaluateMetricBound(model, ev, recorded?.measurements);
+      r = evaluateMetricBound(model, ev, recorded?.measurements, claim.id);
     } catch (e) {
       r = { evaluator: METRIC, scope: 'The metric claim could not be completed.', explanation: `The evaluator failed: ${/** @type {Error} */ (e).message}`, selected: [], failed: true };
     }
