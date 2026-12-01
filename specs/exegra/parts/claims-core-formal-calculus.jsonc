@@ -1654,6 +1654,23 @@
       "evaluate": {
         "method": "external-evidence"
       }
+    },
+    {
+      "id": "prove-wall-clock-budget",
+      "kind": "invariant",
+      "statement": "With --timeout S, prove stops the explorer after S seconds and reports every claim of the scenario incomplete with reason time; an explorer process that ends abnormally makes every claim incomplete with reason crash instead of failing the command; neither is ever reported as holding.",
+      "subjects": [
+        "exhaustive-explorer",
+        "proof-export"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "rationale": "EX-28 adds a wall-clock budget to exegra prove, answering fidelity finding E-4: small models with drawn delays ran 16-35 minutes with no verdict, --max-states did not bound wall time, and one run died with exit status 4294967295. A stopped run must end in an honest incomplete result. Supported by tests/core/prove-budget.test.js (every claim incomplete with the given reason, never holds).",
+      "evaluate": {
+        "method": "external-evidence"
+      }
     }
   ]
 }
