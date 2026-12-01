@@ -126,17 +126,18 @@ export const SIM_COMMANDS = {
     },
   },
   prove: {
-    usage: 'prove <scenarioId> [--bound N] [--max-states N] [--steps] [--module]',
+    usage: 'prove <scenarioId> [--bound N] [--max-states N] [--timeout S] [--steps] [--module]',
     summary: 'Explore every configuration of a scenario within a bound (every order of simultaneous events, every subset of its faults) with the verified explorer of the Lean semantics, and check each state-invariant claim that lists it in Lean: holds for all N configurations (with a closed-set certificate of the states visited), or a counterexample run, or incomplete because a run hit the bound or the state budget truncated the search. Temporal claims (never, precedes, eventually) are checked on every complete run: holds, a violating run, or incomplete. Liveness claims (GF, FG under the weak fairness their assumptions declare) are proved by a ranking, violated by a lasso (flagged when it is a Zeno run), incomplete or not supported. --module writes formal/Exegra/Proofs/<Scenario>.lean, a module the kernel checks with the standard axioms only, stating the invariant of each state-invariant claim that holds. Needs lake.',
-    options: { bound: { type: 'string' }, 'max-states': { type: 'string' }, steps: { type: 'boolean' }, module: { type: 'boolean' }, ...INLINE_OPTIONS },
+    options: { bound: { type: 'string' }, 'max-states': { type: 'string' }, timeout: { type: 'string' }, steps: { type: 'boolean' }, module: { type: 'boolean' }, ...INLINE_OPTIONS },
     run: async (ctx) => {
       const { project } = await loadProject(ctx);
       const model = requireModel(project);
       const id = requireEntity(model, positional(ctx, 0, 'scenarioId'), 'scenario').id;
       /** @param {string} name */
       const count = (name) => positiveInt(ctx.values[name], `--${name}`);
+      const timeout = count('timeout');
       try {
-        const result = proveScenario(model, id, { bound: count('bound'), maxStates: count('max-states'), withSteps: ctx.values.steps === true, module: ctx.values.module === true, log: ctx.log });
+        const result = proveScenario(model, id, { bound: count('bound'), maxStates: count('max-states'), timeoutMs: timeout === undefined ? undefined : timeout * 1000, withSteps: ctx.values.steps === true, module: ctx.values.module === true, log: ctx.log });
         return { result, semanticHash: project.semanticHash };
       } catch (err) {
         if (err instanceof ProveError) throw new CliError(err.code, err.message);

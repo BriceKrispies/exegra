@@ -15,7 +15,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { exploreRequest, temporalRequest, livenessRequest, certificateRequest, sysName, leanProofFile, parseAxioms, proofFileName, proofNamespace, proofPlan, proofResults, PROOF_IMPORTS } from '../src/core/proof-export.js';
+import { exploreRequest, temporalRequest, livenessRequest, certificateRequest, sysName, leanProofFile, parseAxioms, proofFileName, proofNamespace, proofPlan, proofResults, PROOF_IMPORTS, PROOF_METHOD } from '../src/core/proof-export.js';
 
 /** @typedef {import('../src/core/types.js').Model} Model */
 
@@ -118,13 +118,97 @@ const leanErrors = (text) => {
 };
 
 /**
+ * The result of every claim of a plan as incomplete, for an explorer run that stopped before deciding.
+ * Nothing is claimed: no claim reads as holding.
+ * @param {ReturnType<typeof proofPlan>} plan @param {'time'|'crash'} reason @param {string} detail the explanation
+ */
+export function incompleteResults(plan, reason, detail) {
+  const results = plan.claims.map((c) => ({ claimId: c.claimId, method: PROOF_METHOD, bound: plan.bound, states: null, result: 'incomplete', reason, explanation: detail }));
+  return [...results, ...(plan.skipped ?? [])];
+}
+
+/** An explorer call that stopped before deciding: the budget ran out ('time') or the process died ('crash'). */
+class ExplorerStop extends Error {
+  /** @param {'time'|'crash'} reason @param {unknown} status the exit status, or the signal @param {string} [output] what it printed */
+  constructor(reason, status, output = '') {
+    super(`explorer ${reason}: ${status}`);
+    this.reason = reason;
+    this.status = status;
+    this.output = output;
+  }
+}
+
+/** @param {string | null | undefined} text */
+const isJson = (text) => {
+  try {
+    JSON.parse(text ?? '');
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * One explorer call, parsed. Throws ExplorerStop when it stops before deciding, and ProveError when it
+ * refuses (a non-zero exit that still reports JSON on stdout).
+ * @param {string} cmd @param {string} request @param {number | undefined} deadline epoch ms, or none
+ */
+function explorerCall(cmd, request, deadline) {
+  const timeout = deadline === undefined ? undefined : Math.max(1, deadline - Date.now());
+  const run = spawnSync(LEAN_BIN, [cmd], { ...SPAWN, input: request, ...(timeout === undefined ? {} : { timeout }) });
+  if (run.error?.code === 'ETIMEDOUT') throw new ExplorerStop('time', run.signal ?? 'timeout');
+  if (run.status !== 0 && !run.error) {
+    if (run.status === -1 || run.status === 4294967295 || !isJson(run.stdout)) throw new ExplorerStop('crash', run.status ?? run.signal, tail(`${run.stderr}${run.stdout}`, 10));
+  }
+  if (run.status !== 0) throw new ProveError('prove.explore-failed', `exegra-lean ${cmd} failed: ${tail(`${run.stderr}${run.stdout}`, 10) || `exit status ${run.status}`}`);
+  return JSON.parse(run.stdout);
+}
+
+/**
+ * The explorer's answers for a plan's claims: the explore run, the temporal and liveness runs, and the
+ * closed-set certificate of the invariants that hold.
+ * @param {ReturnType<typeof proofPlan>} plan @param {number | undefined} deadline
+ */
+function exploreClaims(plan, deadline) {
+  const explored = explorerCall('explore', exploreRequest(plan), deadline);
+  /** @type {Map<string, any>} */
+  const byId = new Map(explored.results.map((/** @type {any} */ r) => [r.id, r]));
+  /** @param {string} cmd @param {string} request @param {Record<string, any>} mark */
+  const runMore = (cmd, request, mark) => {
+    for (const r of explorerCall(cmd, request, deadline).results) byId.set(r.id, { ...r, ...mark });
+  };
+  if (plan.claims.some((c) => c.temporal)) runMore('temporal', temporalRequest(plan), { temporal: true });
+  if (plan.claims.some((c) => c.live)) runMore('liveness', livenessRequest(plan), { live: true });
+  explored.results = plan.claims.map((c) => byId.get(c.claimId));
+  // The closed-set certificate of the invariants that hold: the states the explorer visited.
+  if (plan.claims.some((c, i) => !c.temporal && !c.live && explored.results[i]?.verdict === 'holds')) {
+    explored.certificate = explorerCall('certificate', certificateRequest(plan), deadline).states;
+  }
+  return explored;
+}
+
+/**
+ * The wall-clock budget in ms from EXEGRA_PROVE_TIMEOUT_S, or none when it is unset.
+ * @returns {number | undefined}
+ */
+function envTimeoutMs() {
+  const raw = process.env.EXEGRA_PROVE_TIMEOUT_S;
+  if (raw === undefined || raw === '') return undefined;
+  const s = Number(raw);
+  if (!(Number.isFinite(s) && s > 0)) throw new ProveError('prove.bad-timeout', 'EXEGRA_PROVE_TIMEOUT_S must be a positive number of seconds.');
+  return Math.round(s * 1000);
+}
+
+/**
  * Prove the state-invariant claims of one scenario.
  * @param {Model} model
  * @param {string} scenarioId
- * @param {{bound?: number, maxStates?: number, withSteps?: boolean, module?: boolean, log?: (m: string) => void}} [opts]
+ * @param {{bound?: number, maxStates?: number, timeoutMs?: number, withSteps?: boolean, module?: boolean, log?: (m: string) => void}} [opts]
+ *   timeoutMs: wall-clock budget for the explorer calls; a call that runs out makes every claim incomplete.
  */
 export function proveScenario(model, scenarioId, opts = {}) {
   const log = opts.log ?? (() => {});
+  const timeoutMs = opts.timeoutMs ?? envTimeoutMs();
   const plan = proofPlan(model, scenarioId, { bound: opts.bound, maxStates: opts.maxStates });
   const base = {
     scenarioId,
@@ -144,27 +228,18 @@ export function proveScenario(model, scenarioId, opts = {}) {
 
   log(`prove: exploring ${scenarioId} (${plan.claims.length} claim${plan.claims.length === 1 ? '' : 's'}, bound ${plan.bound})`);
   const t0 = Date.now();
-  const run = spawnSync(LEAN_BIN, ['explore'], { ...SPAWN, input: exploreRequest(plan) });
-  const exploreMs = Date.now() - t0;
-  if (run.status !== 0) throw new ProveError('prove.explore-failed', `exegra-lean explore failed: ${tail(`${run.stderr}${run.stdout}`, 10) || `exit status ${run.status}`}`);
-  const explored = JSON.parse(run.stdout);
-  /** @type {Map<string, any>} */
-  const byId = new Map(explored.results.map((/** @type {any} */ r) => [r.id, r]));
-  /** @param {string} cmd @param {string} request @param {Record<string, any>} mark */
-  const runMore = (cmd, request, mark) => {
-    const more = spawnSync(LEAN_BIN, [cmd], { ...SPAWN, input: request });
-    if (more.status !== 0) throw new ProveError('prove.explore-failed', `exegra-lean ${cmd} failed: ${tail(`${more.stderr}${more.stdout}`, 10) || `exit status ${more.status}`}`);
-    for (const r of JSON.parse(more.stdout).results) byId.set(r.id, { ...r, ...mark });
-  };
-  if (plan.claims.some((c) => c.temporal)) runMore('temporal', temporalRequest(plan), { temporal: true });
-  if (plan.claims.some((c) => c.live)) runMore('liveness', livenessRequest(plan), { live: true });
-  explored.results = plan.claims.map((c) => byId.get(c.claimId));
-  // The closed-set certificate of the invariants that hold: the states the explorer visited.
-  if (plan.claims.some((c, i) => !c.temporal && !c.live && explored.results[i]?.verdict === 'holds')) {
-    const cert = spawnSync(LEAN_BIN, ['certificate'], { ...SPAWN, input: certificateRequest(plan) });
-    if (cert.status !== 0) throw new ProveError('prove.explore-failed', `exegra-lean certificate failed: ${tail(`${cert.stderr}${cert.stdout}`, 10) || `exit status ${cert.status}`}`);
-    explored.certificate = JSON.parse(cert.stdout).states;
+  const deadline = timeoutMs === undefined ? undefined : t0 + timeoutMs;
+  let explored;
+  try {
+    explored = exploreClaims(plan, deadline);
+  } catch (err) {
+    if (!(err instanceof ExplorerStop)) throw err;
+    const explanation = err.reason === 'time'
+      ? `The explorer stopped after ${timeoutMs / 1000} s (the --timeout budget) before deciding; nothing is claimed.`
+      : `The explorer process ended abnormally (exit status ${err.status}) before deciding; nothing is claimed.${err.output ? ` Its last output: ${err.output}` : ''}`;
+    return { ...base, exploreMs: Date.now() - t0, claims: incompleteResults(plan, err.reason, explanation) };
   }
+  const exploreMs = Date.now() - t0;
 
   const rel = proofFileName(scenarioId);
   const file = path.join(FORMAL, rel);
