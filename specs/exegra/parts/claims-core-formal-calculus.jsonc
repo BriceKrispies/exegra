@@ -1636,6 +1636,24 @@
       "evaluate": {
         "method": "external-evidence"
       }
+    },
+    {
+      "id": "scenario-premises-active-in-exploration",
+      "kind": "invariant",
+      "statement": "A premise fault is active in every explored run of its scenario. Only enable-transition and disable-transition faults can be premises, and each must be one of the scenario's faults. The result scope of an exploration names the premise faults, and every other fault of the scenario stays optional.",
+      "subjects": [
+        "exhaustive-explorer",
+        "proof-export",
+        "validator"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "rationale": "EX-31: the fault-free run of rejected-edit and edit-with-disk-conflict was explored as an ordinary run, which refuted the claims meant only for the premise (rejected-edit-changes-nothing, rejected-edit-never-refreshes, rejected-edit-never-persists, conflict-is-flagged). Supported by tests/core/scenario-premises.test.js.",
+      "evaluate": {
+        "method": "external-evidence"
+      }
     }
   ]
 }
