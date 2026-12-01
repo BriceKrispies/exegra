@@ -8207,7 +8207,7 @@
   {
    "path": "tools/prove.js",
    "language": "js",
-   "digest": "sha256:dbc5590aa6d884e1601b424849ef82ad26b182a32b6e9b9aca175e6732905ff9",
+   "digest": "sha256:f0164f4957cda5e479bfe75a9931c4cecfce49951fd8db35e19e727b5329a2d1",
    "imports": [
     {
      "spec": "node:fs",
