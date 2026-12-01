@@ -25,14 +25,7 @@ function load(text) {
 
 // Claims the bounded exploration or the vacuity check shows are not established yet, each with the task that
 // fixes it. They must stay unverified until then; a fixed one must leave this list.
-const KNOWN_FINDINGS = {
-  'markdown-written-only-when-covered': 'EX-32',
-  'reload-adopts-disk-text': 'EX-32',
-  'rejected-edit-never-refreshes': 'EX-33',
-  'rejected-edit-never-persists': 'EX-33',
-  'read-only-build-never-writes': 'EX-33',
-  'unparseable-bundle-never-sent': 'EX-33',
-};
+const KNOWN_FINDINGS = /** @type {Record<string, string>} */ ({});
 
 // Loads specs/exegra/spec.jsonc and checks that every trace claim declares negatives and is verified, with the
 // bounded exploration the claims command uses.
