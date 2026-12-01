@@ -185,7 +185,7 @@ In the specification:
   "ref": "platform:apps/api/test/auth/database-adapter.test.ts#database adapter > tenant scoping > rejects a cross-tenant read" }
 ```
 
-A `project.jsonc` may also declare `leanPackages`, the Lean packages of the system whose theorems `lean-theorem` claims name with `package` ([claims-and-evidence.md](claims-and-evidence.md#lean-theorems)).
+A `project.jsonc` may also declare `leanPackages`, the Lean packages of the system (each with a `module`, a list of `modules` or both, every one built and imported by the check) whose theorems `lean-theorem` claims name with `package` ([claims-and-evidence.md](claims-and-evidence.md#lean-theorems)).
 
 **Why project.jsonc and not the specification.** A root's path, its globs and the command that runs its tests describe where a checkout sits on one machine and how to run it there; the specification describes the system and is shared. project.jsonc is already the machine-local binding of a project (it names where the specification is), it is ignored by git for linked projects, and keeping roots out of the specification needs no change to the meta-model. The specification carries only the alias, which is stable across machines. A `project.jsonc` may declare `roots` without `spec`; the specification is then `spec.jsonc` in the project directory.
 

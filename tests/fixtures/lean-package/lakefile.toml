@@ -4,3 +4,4 @@ defaultTargets = ["LeanPkgFixture"]
 
 [[lean_lib]]
 name = "LeanPkgFixture"
+roots = ["LeanPkgFixture", "LeanPkgFixture.Extra"]

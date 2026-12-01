@@ -41,9 +41,9 @@ const NAME = /^[A-Za-z_][A-Za-z0-9_'.]*$/;
 
 /**
  * @typedef {{theorem: string, about?: string[], supersedes?: string, package?: string}} TheoremRequest
- * @typedef {{name: string, root: string, module: string}} LeanPackage
+ * @typedef {{name: string, root: string, module: string, modules?: string[]}} LeanPackage
  *   a project's Lean package (project.jsonc leanPackages): root is the absolute directory of its lakefile,
- *   module the root module that `lake build` builds and the check imports
+ *   modules the modules that `lake build` builds and the check imports (module alone when absent), module the first
  * @typedef {{found: boolean, kind?: string, kernel?: string, axioms?: string[], about?: Record<string, {kind: string, inStatement: boolean}>, lean?: string, checkedAt?: string,
  *   statementHash?: string, hashVersion?: number, formalHash?: string, stamp?: string, file?: string|null,
  *   declarations?: {name: string, file: string|null}[],
@@ -61,12 +61,15 @@ function leanName(n) {
 const leanString = (s) => JSON.stringify(s);
 
 /**
- * The Lean checker. `rootModule` is the library the theorems are in; `filePrefix` is put before a module's path
- * to name its file; `exegraDefault` keeps the dependency filter of formal/ (constants named Exegra.*), where a
- * package's filter is the constants its own modules define.
- * @param {string} rootModule @param {string} filePrefix @param {boolean} exegraDefault
+ * The Lean checker. `roots` are the root names of the modules the theorems are in; `filePrefix` is put before a
+ * module's path to name its file; `exegraDefault` keeps the dependency filter of formal/ (constants named Exegra.*),
+ * where a package's filter is the constants its own modules define.
+ * @param {string[]} roots @param {string} filePrefix @param {boolean} exegraDefault
  */
-const checker = (rootModule, filePrefix, exegraDefault) => String.raw`
+const checker = (roots, filePrefix, exegraDefault) => String.raw`
+/-- A module of the checked library: its root is one of the roots of the imported modules. -/
+def exegraOwn (m : Lean.Name) : Bool := ([${roots.map((r) => `.mkSimple ${leanString(r)}`).join(', ')}] : List Lean.Name).contains m.getRoot
+
 open Lean Elab Command in
 def exegraKind : ConstantInfo → String
   | .thmInfo _ => "theorem" | .defnInfo _ => "definition" | .opaqueInfo _ => "opaque"
@@ -89,7 +92,7 @@ def exegraFile (env : Environment) (n : Name) : Json :=
   match env.getModuleIdxFor? n with
   | some idx =>
     let m := env.header.moduleNames[idx.toNat]!
-    if m.getRoot == .mkSimple ${leanString(rootModule)} then toJson (${leanString(filePrefix)} ++ "/".intercalate (m.components.map (·.toString)) ++ ".lean") else Json.null
+    if exegraOwn m then toJson (${leanString(filePrefix)} ++ "/".intercalate (m.components.map (·.toString)) ++ ".lean") else Json.null
   | none => Json.null
 
 open Lean Elab Command Meta in
@@ -140,7 +143,7 @@ def exegraCheck (thm : Name) (about : List Name) (supersedes : Option Name := no
         | some c => exegraKind c
         | none => "missing"
       (n.toString, Json.mkObj [("kind", toJson kind), ("inStatement", toJson (used.contains n))])
-    let decls := (used.toList.filter fun n => ${exegraDefault ? '(n.toString.startsWith "Exegra.")' : `(match env.getModuleIdxFor? n with | some idx => env.header.moduleNames[idx.toNat]!.getRoot == .mkSimple ${leanString(rootModule)} | none => false)`}).map fun n =>
+    let decls := (used.toList.filter fun n => ${exegraDefault ? '(n.toString.startsWith "Exegra.")' : '(match env.getModuleIdxFor? n with | some idx => exegraOwn env.header.moduleNames[idx.toNat]! | none => false)'}).map fun n =>
       Json.mkObj [("name", toJson n.toString), ("file", exegraFile env n)]
     let sup ← match supersedes with
       | none => pure Json.null
@@ -152,6 +155,8 @@ def exegraCheck (thm : Name) (about : List Name) (supersedes : Option Name := no
 `;
 
 const PACKAGE_NAME = /^[a-z][a-z0-9_-]*$/;
+const ROOT_MODULE = /^[A-Za-z_][A-Za-z0-9_']*$/;
+const MODULE = /^[A-Za-z_][A-Za-z0-9_']*(\.[A-Za-z_][A-Za-z0-9_']*)*$/;
 
 /** Error with a stable code, raised for a malformed leanPackages declaration. */
 export class LeanPackagesError extends Error {
@@ -165,24 +170,31 @@ export class LeanPackagesError extends Error {
 
 /**
  * The Lean packages a project.jsonc declares: {"leanPackages": {"<name>": {"root": "<dir of its lakefile,
- * relative to the project directory>", "module": "<root module>"}}}. A lean-theorem claim names one with
- * evaluate.package. Empty when there is no project.jsonc or no leanPackages.
+ * relative to the project directory>", "module": "<root module>", "modules": ["<module>", ...]}}}. `module`,
+ * `modules` or both: the check builds and imports each of them (`module` first), so a theorem in a module the
+ * root module does not import is reachable. A lean-theorem claim names a package with evaluate.package. Empty when
+ * there is no project.jsonc or no leanPackages.
  * @param {{dir: string, value: Record<string, any>}|null} config
  * @returns {Record<string, LeanPackage>}
  */
 export function resolveLeanPackages(config) {
   const raw = config?.value?.leanPackages;
   if (raw === undefined) return {};
-  if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) throw new LeanPackagesError('"leanPackages" must be an object of name -> {root, module}.');
+  if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) throw new LeanPackagesError('"leanPackages" must be an object of name -> {root, module or modules}.');
   /** @type {Record<string, LeanPackage>} */
   const out = {};
   for (const name of Object.keys(raw).sort()) {
     const p = raw[name];
     if (!PACKAGE_NAME.test(name)) throw new LeanPackagesError(`Lean package name "${name}" must be lower case letters, digits, "-" or "_", starting with a letter.`);
-    if (p === null || typeof p !== 'object' || Array.isArray(p)) throw new LeanPackagesError(`leanPackages.${name} must be an object {root, module}.`);
+    if (p === null || typeof p !== 'object' || Array.isArray(p)) throw new LeanPackagesError(`leanPackages.${name} must be an object {root, module or modules}.`);
     if (typeof p.root !== 'string' || p.root === '' || path.posix.isAbsolute(p.root) || path.win32.isAbsolute(p.root)) throw new LeanPackagesError(`leanPackages.${name}.root must be a path relative to the project directory.`);
-    if (typeof p.module !== 'string' || !/^[A-Za-z_][A-Za-z0-9_']*$/.test(p.module)) throw new LeanPackagesError(`leanPackages.${name}.module must be the package's root module name, e.g. "Strata".`);
-    out[name] = { name, root: path.resolve(/** @type {any} */ (config).dir, p.root), module: p.module };
+    if (p.module !== undefined && (typeof p.module !== 'string' || !ROOT_MODULE.test(p.module))) throw new LeanPackagesError(`leanPackages.${name}.module must be the package's root module name, e.g. "Strata".`);
+    if (p.modules !== undefined && (!Array.isArray(p.modules) || !p.modules.length || p.modules.some((/** @type {any} */ m) => typeof m !== 'string' || !MODULE.test(m)))) {
+      throw new LeanPackagesError(`leanPackages.${name}.modules must be a non-empty list of module names, e.g. ["Strata", "Strata.Claims"].`);
+    }
+    if (p.module === undefined && p.modules === undefined) throw new LeanPackagesError(`leanPackages.${name} must name its module (or modules), e.g. "module": "Strata".`);
+    const modules = [...new Set([...(p.module !== undefined ? [p.module] : []), ...(p.modules ?? [])])];
+    out[name] = { name, root: path.resolve(/** @type {any} */ (config).dir, p.root), module: modules[0], modules };
   }
   return out;
 }
@@ -203,7 +215,9 @@ export function checkTheorems(requests, opts = {}) {
   const pkg = opts.package;
   const dir = pkg ? pkg.root : FORMAL;
   const where = pkg ? `Lean package "${pkg.name}" (${pkg.root})` : 'formal/';
-  if (pkg && (!NAME.test(pkg.module) || pkg.module.includes('.'))) return { available: false, reason: `Lean package "${pkg.name}": module "${pkg.module}" is not a root module name` };
+  const modules = pkg ? (pkg.modules ?? [pkg.module]) : ['Exegra'];
+  const badModule = modules.find((m) => typeof m !== 'string' || !MODULE.test(m));
+  if (pkg && (!modules.length || badModule !== undefined)) return { available: false, reason: `Lean package "${pkg.name}": module "${badModule}" is not a module name` };
   if (pkg && !fs.existsSync(path.join(dir, 'lean-toolchain'))) return { available: false, reason: `${where} has no lean-toolchain` };
   // Asked from formal/, where formal/lean-toolchain selects the toolchain: elan's lake proxy fails
   // elsewhere when no default toolchain is set, though lake works for the Lean project.
@@ -213,11 +227,12 @@ export function checkTheorems(requests, opts = {}) {
     for (const n of [r.theorem, ...(r.about ?? []), ...(r.supersedes ? [r.supersedes] : [])]) if (!NAME.test(n)) return { available: false, reason: `"${n}" is not a Lean constant name` };
   }
   if (opts.build !== false) {
-    const b = spawnSync('lake', ['build', pkg ? pkg.module : 'Exegra'], { cwd: dir, encoding: 'utf8', windowsHide: true, maxBuffer: 1 << 26 });
+    const b = spawnSync('lake', ['build', ...modules], { cwd: dir, encoding: 'utf8', windowsHide: true, maxBuffer: 1 << 26 });
     if (b.status !== 0) return { available: false, reason: `lake build failed in ${where}:\n${String(b.stdout ?? '').slice(-2000)}${String(b.stderr ?? '').slice(-1000)}` };
   }
   const calls = requests.map((r) => `#eval exegraCheck ${leanName(r.theorem)} [${(r.about ?? []).map(leanName).join(', ')}]${r.supersedes ? ` (some ${leanName(r.supersedes)})` : ''}`);
-  const text = [`import ${pkg ? pkg.module : 'Exegra'}`, 'import Lean', '', opts.prelude ?? '', pkg ? checker(pkg.module, `${pkg.name}:`, false) : checker('Exegra', 'formal/', true), ...calls, ''].join('\n');
+  const roots = [...new Set(modules.map((m) => m.split('.')[0]))];
+  const text = [...modules.map((m) => `import ${m}`), 'import Lean', '', opts.prelude ?? '', pkg ? checker(roots, `${pkg.name}:`, false) : checker(roots, 'formal/', true), ...calls, ''].join('\n');
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'exegra-theorems-'));
   try {
     const file = path.join(tmp, 'Check.lean');
