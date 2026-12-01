@@ -8,16 +8,17 @@ import { engineInput } from './engine.js';
 import { parseExpr, evalExpr, exprRefs, ExprError } from './expr.js';
 import { requestLog } from './contract-trace.js';
 import { scenarioMachineIds } from './pool-rules.js';
+import { methodsOf } from './claim-methods.js';
 
 /** @typedef {import('./types.js').Model} Model */
 
 export const PROOF_METHOD = 'lean-exhaustive';
 /** Default budget of distinct states one claim's search may visit. */
 export const DEFAULT_MAX_STATES = 200000;
-const TRACE_METHODS = ['state-invariant', 'precedes', 'eventually', 'never', 'liveness'];
+const TRACE_METHODS = methodsOf('trace', 'liveness');
 
 // Claim expressions are read exactly as the trace check reads them (configResolver and the
-// applicability rule of src/core/claims.js; the Lean side is claimResolveB in formal/Exegra/ProveB.lean):
+// applicability rule of src/core/claims/trace-monitors.js; the Lean side is claimResolveB in formal/Exegra/ProveB.lean):
 // `time`, `<behavior>.state` and `<behavior>.<variable>`, every behavior one the scenario runs.
 
 /** @param {any} config */

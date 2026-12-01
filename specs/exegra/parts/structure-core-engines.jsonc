@@ -941,6 +941,13 @@
       "from": "simulation-engine",
       "to": "recorded-traces",
       "description": "Before the Lean lowering, a scenario's trace workloads become explicit input steps."
+    },
+    {
+      "id": "proof-export-reads-claim-method-registry",
+      "kind": "reads",
+      "from": "proof-export",
+      "to": "claim-method-registry",
+      "description": "Takes the trace and liveness methods it exports from the evaluation descriptors."
     }
   ]
 }

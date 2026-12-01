@@ -15,6 +15,8 @@ import { parseExpr, exprRefs, valueEquals } from './expr.js';
 import { claimBasis } from './extraction.js';
 import { parseRule } from './integrity.js';
 import { runScenario as engineRunScenario } from './engine.js';
+import { methodsOf } from './claim-methods.js';
+import { effectsOf, emittedEvent, matcherText, enabledTransitions, scenarioSupplies } from './trace-facts.js';
 
 /** @typedef {import('./types.js').Model} Model */
 /** @typedef {import('./types.js').Entity} Entity */
@@ -50,8 +52,8 @@ export const GROUNDINGS = /** @type {const} */ (['bound', 'partly-bound', 'self-
 /** The checks that cannot fail on a correct model: admit.claim-vacuous. */
 export const VACUOUS_CHECKS = new Set(['holds-by-construction', 'restated-scenario']);
 
-const TRACE_METHODS = new Set(['state-invariant', 'precedes', 'eventually', 'never']);
-const STRUCTURAL_METHODS = new Set(['no-relationship', 'reachable', 'only-via', 'has-port', 'property-defined', 'acyclic', 'implementation-language', 'abstraction-well-formed', 'abstraction-invariants', 'extraction-reconciled']);
+const TRACE_METHODS = new Set(methodsOf('trace'));
+const STRUCTURAL_METHODS = new Set(methodsOf('structural'));
 /** Most combinations of values the value analysis enumerates before it gives up. */
 const MAX_COMBINATIONS = 4096;
 
@@ -237,15 +239,7 @@ function traceEntry(ctx, claim, ev, entry) {
 
 /** The faultOnly transitions that faults of the scenarios enable. @param {Ctx} ctx @param {string[]} scenarioIds */
 function enabledBy(ctx, scenarioIds) {
-  /** @type {Set<string>} */
-  const out = new Set();
-  for (const s of scenarioIds) {
-    for (const f of arr(ctx.model.entities.get(s)?.data.faults)) {
-      const fault = entityOf(ctx, f, 'fault');
-      if (fault?.data.kind === 'enable-transition' && typeof fault.data.transition === 'string') out.add(fault.data.transition);
-    }
-  }
-  return out;
+  return enabledTransitions(ctx.model, scenarioIds.flatMap((s) => arr(ctx.model.entities.get(s)?.data.faults)));
 }
 
 /** @param {Entity} t @param {Set<string>} enabled */
@@ -278,7 +272,7 @@ function readBehaviors(ctx, ev, scenarioIds) {
       if (t?.owner) out.push(t.owner);
     } else if (typeof m.event === 'string') {
       for (const b of inScenarios) {
-        if ((ctx.transitions.get(b) ?? []).some((t) => t.data.on === m.event || effectsOf(t).some((fx) => emitsEvent(fx) === m.event))) out.push(b);
+        if ((ctx.transitions.get(b) ?? []).some((t) => t.data.on === m.event || effectsOf(t).some((fx) => emittedEvent(fx) === m.event))) out.push(b);
       }
     }
   };
@@ -288,11 +282,6 @@ function readBehaviors(ctx, ev, scenarioIds) {
   fromMatcher(ev.then);
   return out.length ? uniq(out) : inScenarios;
 }
-
-/** @param {Entity} t @returns {any[]} */
-const effectsOf = (t) => arr(t.data.effects).filter((fx) => fx && typeof fx === 'object');
-/** The event an effect emits (an emit, a timer, or a resource outcome), or undefined. @param {any} fx */
-const emitsEvent = (fx) => (typeof fx.emit === 'string' ? fx.emit : typeof fx.then === 'string' ? fx.then : typeof fx.refused === 'string' ? fx.refused : undefined);
 
 // ---------------------------------------------------------------------------
 // holds-by-construction
@@ -319,8 +308,6 @@ function holdsByConstruction(ctx, ev, scenarioIds, enabled) {
   return null;
 }
 
-/** @param {any} m */
-const matcherText = (m) => (m && typeof m.event === 'string' ? `event "${m.event}"` : `transition "${m?.transition}"`);
 /** @param {{faults: string[], blocked: string[]}} p */
 function producersText(p) {
   const parts = [];
@@ -345,12 +332,8 @@ function onlyFaultProduces(ctx, m, scenarioIds, enabled) {
     if (!t) return null;
     producers = [t];
   } else if (typeof m.event === 'string') {
-    for (const s of scenarioIds) {
-      const sc = ctx.model.entities.get(s);
-      if (arr(sc?.data.steps).some((st) => st?.event === m.event)) return null;
-      if (arr(sc?.data.faults).some((f) => { const d = entityOf(ctx, f, 'fault')?.data; return d?.kind === 'inject-event' && d.event === m.event; })) return null;
-    }
-    producers = scenarioBehaviors(ctx, scenarioIds).flatMap((b) => (ctx.transitions.get(b) ?? []).filter((t) => effectsOf(t).some((fx) => emitsEvent(fx) === m.event)));
+    if (scenarioIds.some((s) => scenarioSupplies(ctx.model, ctx.model.entities.get(s), m.event))) return null;
+    producers = scenarioBehaviors(ctx, scenarioIds).flatMap((b) => (ctx.transitions.get(b) ?? []).filter((t) => effectsOf(t).some((fx) => emittedEvent(fx) === m.event)));
     if (!producers.length) return null;
   } else return null;
   /** @type {string[]} */ const faults = [];
@@ -664,7 +647,7 @@ function behaviorGroundings(ctx) {
       const onContract = on ? contractOf(ctx, on) : null;
       if (on && onContract) binds.push(`reacts to event "${on}" of contract "${onContract}"${requiresText(ctx, onContract)}`);
       for (const fx of effectsOf(t)) {
-        const e = emitsEvent(fx);
+        const e = emittedEvent(fx);
         const c = e ? contractOf(ctx, e) : null;
         if (e && c) binds.push(`emits event "${e}" of contract "${c}"${requiresText(ctx, c)}`);
       }
