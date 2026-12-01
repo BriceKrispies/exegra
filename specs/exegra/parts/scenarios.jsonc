@@ -1155,9 +1155,9 @@
           "event": "markdown-source-unmapped"
         },
         {
-          "at": 0,
+          "at": 1,
           "event": "markdown-import-run",
-          "note": "node tools/import-markdown.js"
+          "note": "node tools/import-markdown.js, run on a source that already holds unmapped content"
         }
       ],
       "faultModel": "local-workstation"

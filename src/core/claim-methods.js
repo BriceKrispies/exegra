@@ -227,6 +227,7 @@ export const CLAIM_METHODS = {
       scenarios: { type: 'ids:scenario', required: true },
       negatives: { type: 'negatives', doc: 'Runs that must violate the claim: [{scenario, faults}], one of the listed scenarios with extra faults. Verified needs at least one, and every one must violate the claim.' },
       occurs: { type: 'matcher', required: true },
+      trigger: { type: 'matcher', doc: 'The attempt the claim is about. When given, the claim is vacuous only if the trigger never occurs (in the scripted run or an explored one); otherwise vacuity is judged by whether a producer of `occurs` that runs without a defect was offered its event.' },
     },
   },
   journey: {
