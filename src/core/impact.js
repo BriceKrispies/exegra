@@ -16,6 +16,7 @@
 import { call } from './lean.js';
 import { stableStringify } from './stable-json.js';
 import { theoremKey } from './facts.js';
+import { methodNeedsLean } from './claim-methods.js';
 
 /** @typedef {import('./types.js').Model} Model */
 /** @typedef {'claim'|'assumption'|'specEntity'|'leanDecl'|'file'|'measurement'|'evidence'} NodeKind */
@@ -76,7 +77,7 @@ export function dependencyGraph(model, opts = {}) {
         const e = model.entities.get(s);
         if (e && e.id !== c.id) edge(node, entityNode(e));
       }
-      if ((ev.method === 'lean-theorem' || ev.method === 'conformance-verified-refinement') && typeof ev.theorem === 'string' && ev.theorem) {
+      if (methodNeedsLean(ev.method) && typeof ev.theorem === 'string' && ev.theorem) {
         const thm = /** @type {ImpactNode} */ ({ kind: 'leanDecl', id: ev.theorem });
         edge(node, thm);
         const key = theoremKey(ev);

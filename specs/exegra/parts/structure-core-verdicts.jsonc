@@ -13,7 +13,8 @@
         "List each method, the claim kinds it can evaluate and its typed parameters",
         "Define the claim status labels and tones that every consumer shows",
         "Declare `negatives` as a parameter of every trace method (state-invariant, precedes, eventually, never): a list of {scenario, faults}, each one of the claim's scenarios run with extra faults",
-        "Declare the refines method: one implementation behavior and optionally the scenarios whose traces are checked"
+        "Declare the refines method: one implementation behavior and optionally the scenarios whose traces are checked",
+        "Give each method an evaluation descriptor, as data: its family of evaluator, the kind of fact its check gives the verdict, what its result reads (footprint), whether its status rests on a Lean theorem check, whether it may name a theorem, and whether its result reports the provenance of the relationships it reads; the evaluator, the claim strength analysis, the proof export, the change impact graph and the extraction basis derive their method lists from it"
       ],
       "unknowns": ["The registry declares methods but the evaluator implements them separately; adding an entry without code leaves the claim not evaluated."],
       "implementation": {
@@ -70,9 +71,32 @@
           "src/core/claims.js",
           "src/core/concordance.js",
           "src/core/refinement.js",
-          "src/core/refinement-explore.js"
+          "src/core/refinement-explore.js",
+          "src/core/trace-facts.js",
+          "src/core/claims/at-cut.js",
+          "src/core/claims/check-trace.js",
+          "src/core/claims/composition.js",
+          "src/core/claims/describe.js",
+          "src/core/claims/evidence.js",
+          "src/core/claims/graph.js",
+          "src/core/claims/journey.js",
+          "src/core/claims/lean-theorems.js",
+          "src/core/claims/metric.js",
+          "src/core/claims/negatives.js",
+          "src/core/claims/outcome.js",
+          "src/core/claims/prepare.js",
+          "src/core/claims/present.js",
+          "src/core/claims/refines.js",
+          "src/core/claims/replays.js",
+          "src/core/claims/run-cache.js",
+          "src/core/claims/structural.js",
+          "src/core/claims/text.js",
+          "src/core/claims/trace-monitors.js",
+          "src/core/claims/trace.js",
+          "src/core/claims/types.js"
         ],
-        "language": "js"
+        "language": "js",
+        "notes": "src/core/claims.js is the entry point (evaluateClaims, evaluateClaim, and checkTrace, verdictsOn and theoremRequests re-exported); the evaluators live in src/core/claims/: prepare.js dispatches on the family of each method's evaluation descriptor and builds the facts, present.js and describe.js word the result, one module per family of evaluator (structural.js with graph.js and at-cut.js, trace.js with trace-monitors.js and check-trace.js, journey.js, replays.js, refines.js, composition.js, metric.js), negatives.js runs the negatives of trace, journey and replays claims, and run-cache.js holds the traces of one evaluation pass. src/core/trace-facts.js reads what can produce a trace occurrence, for the trace claims and the claim strength analysis."
       },
       "tags": [
         "verdict-kernel"
@@ -462,6 +486,20 @@
       "from": "claim-evaluator",
       "to": "self-model-replay",
       "description": "A replays claim replays the recording, and each changed recording, through the behaviours."
+    },
+    {
+      "id": "claim-strength-reads-claim-method-registry",
+      "kind": "reads",
+      "from": "claim-strength",
+      "to": "claim-method-registry",
+      "description": "Takes the trace and structural methods from the evaluation descriptors."
+    },
+    {
+      "id": "claim-strength-invokes-claim-evaluator",
+      "kind": "invokes",
+      "from": "claim-strength",
+      "to": "claim-evaluator",
+      "description": "Reads what can produce a trace occurrence through src/core/trace-facts.js, the same reading the trace claims use."
     }
   ]
 }

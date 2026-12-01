@@ -459,6 +459,7 @@ test('checkTrace: a vacuous implication is pending on a finished trace, holds on
   const done = checkTrace(tmodel, trace).find((x) => x.claimId === 'inv-impl-vacuous');
   assert.equal(done.holds, false);
   assert.equal(done.pending, true);
+  assert.equal(done.vacuous, true);
   assert.match(done.explanation, /never true/);
   const running = checkTrace(tmodel, { ...trace, outcome: 'running' }).find((x) => x.claimId === 'inv-impl-vacuous');
   assert.equal(running.holds, true);
