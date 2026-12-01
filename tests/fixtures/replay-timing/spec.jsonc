@@ -1,0 +1,78 @@
+{
+  // A publisher that waits for a check before it publishes, and publishes anyway when its 20-tick wait runs out. The
+  // check takes 1 to 12 ticks, so a faithful implementation never publishes an unchecked item. Used by
+  // tests/core/replay-timing.test.js: faithful.jsonl replays, short-wait.jsonl (a 3-tick wait) must not.
+  "exegra": "0.1",
+  "system": { "id": "timed-wait", "name": "Check-then-publish with a timed wait", "version": "0.1.0", "illustrative": true },
+  "components": [
+    { "id": "store", "name": "Store", "category": "storage", "purpose": "Holds uploaded items.", "illustrative": true },
+    { "id": "checker", "name": "Checker", "category": "computational", "purpose": "Checks each item asynchronously.", "illustrative": true },
+    { "id": "publisher", "name": "Publisher", "category": "computational", "purpose": "Publishes checked items.", "illustrative": true },
+    { "id": "public", "name": "Public copy", "category": "storage", "purpose": "What readers see.", "illustrative": true }
+  ],
+  "relationships": [
+    { "id": "store-notifies-checker", "kind": "invokes", "from": "store", "to": "checker" },
+    { "id": "store-notifies-publisher", "kind": "invokes", "from": "store", "to": "publisher" },
+    { "id": "checker-reports", "kind": "invokes", "from": "checker", "to": "publisher" },
+    { "id": "publisher-writes", "kind": "invokes", "from": "publisher", "to": "public" }
+  ],
+  "events": [
+    { "id": "put", "name": "An item is uploaded", "payload": [{ "name": "infected", "type": "boolean" }] },
+    { "id": "created", "name": "The store announces the item", "payload": [{ "name": "infected", "type": "boolean" }] },
+    { "id": "checked", "name": "The check finishes", "payload": [{ "name": "clean", "type": "boolean" }] },
+    { "id": "wait-expired", "name": "The publisher's wait runs out" },
+    { "id": "publish", "name": "The item is copied to the public copy" }
+  ],
+  "behaviors": [
+    {
+      "id": "store-flow", "name": "Store", "subject": "store", "initial": "up",
+      "states": [{ "id": "up", "name": "Up" }],
+      "transitions": [
+        { "id": "st-put", "from": "up", "to": "up", "on": "put", "effects": [{ "emit": "created", "after": 1, "payload": { "infected": "event.infected" } }] }
+      ]
+    },
+    {
+      "id": "checker-flow", "name": "Checker", "subject": "checker", "initial": "idle",
+      "variables": [{ "name": "verdict", "type": "number", "initial": 0 }],
+      "states": [{ "id": "idle", "name": "Idle" }],
+      "transitions": [
+        { "id": "ck-start", "from": "idle", "to": "idle", "on": "created",
+          "effects": [{ "emit": "checked", "after": { "kind": "uniform", "lo": 1, "hi": 12 }, "payload": { "clean": "!event.infected" } }] },
+        { "id": "ck-clean", "from": "idle", "to": "idle", "on": "checked", "guard": "event.clean", "effects": [{ "set": "verdict", "to": "1" }] },
+        { "id": "ck-bad", "from": "idle", "to": "idle", "on": "checked", "guard": "!event.clean", "effects": [{ "set": "verdict", "to": "2" }] }
+      ]
+    },
+    {
+      "id": "publisher-flow", "name": "Publisher", "subject": "publisher", "initial": "waiting",
+      "variables": [{ "name": "decided", "type": "boolean", "initial": false }],
+      "states": [{ "id": "waiting", "name": "Waiting" }],
+      "transitions": [
+        { "id": "pub-arm", "from": "waiting", "to": "waiting", "on": "created", "effects": [{ "emit": "wait-expired", "after": 20 }] },
+        { "id": "pub-clean", "from": "waiting", "to": "waiting", "on": "checked", "guard": "event.clean",
+          "effects": [{ "set": "decided", "to": "true" }, { "emit": "publish", "after": 1 }] },
+        { "id": "pub-refused", "from": "waiting", "to": "waiting", "on": "checked", "guard": "!event.clean",
+          "effects": [{ "set": "decided", "to": "true" }] },
+        { "id": "pub-give-up", "from": "waiting", "to": "waiting", "on": "wait-expired", "guard": "!decided",
+          "effects": [{ "set": "decided", "to": "true" }, { "emit": "publish", "after": 1 }] },
+        { "id": "pub-expired-done", "from": "waiting", "to": "waiting", "on": "wait-expired", "guard": "decided" }
+      ]
+    },
+    {
+      "id": "public-flow", "name": "Public copy", "subject": "public", "initial": "serving",
+      "variables": [{ "name": "published", "type": "boolean", "initial": false }],
+      "states": [{ "id": "serving", "name": "Serving" }],
+      "transitions": [
+        { "id": "pu-publish", "from": "serving", "to": "serving", "on": "publish", "effects": [{ "set": "published", "to": "true" }] }
+      ]
+    }
+  ],
+  "scenarios": [
+    { "id": "timed-wait-run", "name": "One infected item", "behaviors": ["store-flow", "checker-flow", "publisher-flow", "public-flow"], "seed": "1",
+      "steps": [{ "at": 0, "event": "put", "payload": { "infected": true } }] }
+  ],
+  "claims": [
+    { "id": "no-unchecked-public", "kind": "invariant", "statement": "Nothing is public before its check found it clean.",
+      "subjects": ["public-flow", "checker-flow"],
+      "evaluate": { "method": "state-invariant", "scenarios": ["timed-wait-run"], "expr": "!public-flow.published || checker-flow.verdict == 1" } }
+  ]
+}

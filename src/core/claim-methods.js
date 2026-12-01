@@ -234,7 +234,7 @@ export const CLAIM_METHODS = {
   replays: {
     kinds: ['temporal', 'requirement'],
     evaluation: evaluation('replay', 'traceCheck'),
-    doc: 'A trace recorded outside Exegra (a JSON Lines file of observed events with times, named by its sha-256 digest) replayed through the behaviours of `scenario`, or of `behaviors`: each row is delivered at its recorded time (src/core/replay.js), and the first divergence is reported with the event, its index and why (not-allowed: no behaviour that consumes the event accepts it in its state; state: a behaviour is not in the state the row records; missing: an output the model emits never appears; unpredicted, payload, unknown-event, error). Verified only when the recording replays without a divergence and each negative, the recording changed on purpose (a row dropped, swapped, replaced or inserted), diverges. A missing file, or one whose digest is not the declared one, leaves the claim inconclusive (docs/claims-and-evidence.md, section Replay claims).',
+    doc: 'A trace recorded outside Exegra (a JSON Lines file of observed events with times, named by its sha-256 digest) replayed through the behaviours of `scenario`, or of `behaviors`: each row is delivered at its recorded time (src/core/replay.js), and the first divergence is reported with the event, its index and why (not-allowed: no behaviour that consumes the event accepts it in its state; state: a behaviour is not in the state the row records; missing: an output the model emits never appears; time: an output recorded earlier or later than the delay of the effect that emitted it allows, beyond the tolerance; unpredicted, payload, unknown-event, error). The state-invariant and temporal claims that list the scenario are evaluated on the replayed run, and a violation fails the claim too. Verified only when the recording replays without a divergence or a violated claim and each negative, the recording changed on purpose (a row dropped, swapped, replaced, inserted or shifted in time), diverges or violates one. A missing file, or one whose digest is not the declared one, leaves the claim inconclusive (docs/claims-and-evidence.md, section Replay claims).',
     params: {
       trace: { type: 'any', required: true, doc: '{file, digest}: the recorded trace, relative to the specification file\'s directory, and the "sha256:<hex>" of its text (exegra replay prints it).' },
       scenario: { type: 'ids:scenario', doc: 'The scenario whose behaviours replay the trace (one id); or give behaviors.' },
@@ -242,7 +242,10 @@ export const CLAIM_METHODS = {
       eventMap: { type: 'any', doc: 'Recorded event name -> event id, or {event, fields?, payload?}; only the mapped rows are replayed.' },
       bound: { type: 'any', doc: 'A predicted output not seen within this many recorded events is missing. Default 200.' },
       open: { type: 'boolean', doc: 'true: the recording may stop mid-run, so outputs still awaited at its end are not missing.' },
-      negatives: { type: 'any', doc: '[{mutate: {drop: i} | {swap: [i, j]} | {replace: {index, event?, payload?}} | {insert: {index, event, payload?, time?}}, note?}]: the recording changed so that it must diverge. Verified needs at least one.' },
+      tolerance: { type: 'any', doc: 'How far, in recorded time units, an output may be recorded outside the delay the model predicts for it. Default 0.' },
+      timeScale: { type: 'any', doc: 'Recorded time units per model tick. Default 1.' },
+      untimed: { type: 'boolean', doc: 'true: do not check recorded times (a recording whose rows carry no time is never checked).' },
+      negatives: { type: 'any', doc: '[{mutate: {drop: i} | {swap: [i, j]} | {replace: {index, event?, payload?}} | {insert: {index, event, payload?, time?}} | {shift: {index, by}}, note?}]: the recording changed so that it must diverge. Verified needs at least one.' },
     },
   },
   liveness: {
