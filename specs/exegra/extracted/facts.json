@@ -3126,7 +3126,7 @@
   {
    "path": "src/core/claim-methods.js",
    "language": "js",
-   "digest": "sha256:2678fa33327e95142e687ff4509f9282b54a388ff75489ba9c4d266072f0cdf7",
+   "digest": "sha256:01368ae0cd65d022cb788ad940015cadbba0103953c72732211cb47393e4cde4",
    "imports": []
   },
   {
@@ -5275,7 +5275,7 @@
   {
    "path": "src/core/proof-export.js",
    "language": "js",
-   "digest": "sha256:315ea921f48da65a505c91499e71b3da56f095e1f1c7f39846a18e868e1061a8",
+   "digest": "sha256:06d79b0dbda2b13fc891e3f53011bae128c36406ca9229081a5109b454157697",
    "imports": [
     {
      "spec": "./engine.js",
