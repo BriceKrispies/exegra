@@ -355,6 +355,11 @@
           "formal/Exegra/Trace.lean",
           "formal/Exegra/Value.lean",
           "formal/Exegra/Format2B.lean",
+          "formal/Exegra/V2/B/Info.lean",
+          "formal/Exegra/V2/B/Settle.lean",
+          "formal/Exegra/V2/B/Step.lean",
+          "formal/Exegra/V2/B/Run.lean",
+          "formal/Exegra/V2/Dispatch.lean",
           "tools/gen-engine-inputs.js",
           "formal/Exegra/Boundary.lean",
           "formal/Exegra/BoundaryExplore.lean",
@@ -500,7 +505,15 @@
         "modules": [
           "formal/Exegra/Resource.lean",
           "formal/Exegra/Random.lean",
-          "formal/Exegra/Format2.lean"
+          "formal/Exegra/Format2.lean",
+          "formal/Exegra/V2/Input.lean",
+          "formal/Exegra/V2/Decode.lean",
+          "formal/Exegra/V2/Conf.lean",
+          "formal/Exegra/V2/Effects.lean",
+          "formal/Exegra/V2/Interp.lean",
+          "formal/Exegra/V2/Refuse.lean",
+          "formal/Exegra/V2/Metrics.lean",
+          "formal/Exegra/V2/Encode.lean"
         ],
         "notes": "WG-4664 part of format 2: defined in Lean (Resource, Random, Format2), ported to Rust (v2.rs, random.rs), and checked differentially on generated version-2 inputs (tools/gen-engine-inputs.js --v2, tools/differential.js). Resources are outside the behaviour calculus, so an input that uses them runs on the legacy format-2 interpreter. Its claims stay not evaluated until recorded evidence supports them.",
         "language": "lean"
