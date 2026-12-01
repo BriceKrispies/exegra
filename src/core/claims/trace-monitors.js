@@ -19,6 +19,8 @@ export function evalTraceProperty(model, ev, trace) {
   switch (ev.method) {
     case 'state-invariant': return traceInvariant(ev, trace);
     case 'precedes': return tracePrecedes(ev, trace);
+    case 'within': return traceWithin(ev, trace);
+    case 'quiet-after': return traceQuietAfter(ev, trace);
     case 'never': return traceNever(model, ev, trace);
     case 'eventually': return traceEventually(ev, trace);
   }
@@ -49,7 +51,7 @@ export function evalBools(src, configs) {
 
 /** The part of the steps of a trace an occurrence depends on: kind, event and fired transitions. @param {any} trace */
 function occSteps(trace) {
-  return trace.steps.map((/** @type {any} */ s) => ({ kind: s.kind, event: { id: s.event?.id }, fired: (Array.isArray(s.fired) ? s.fired : []).map((/** @type {any} */ f) => ({ transition: f.transition })) }));
+  return trace.steps.map((/** @type {any} */ s) => ({ kind: s.kind, time: s.time, event: { id: s.event?.id }, fired: (Array.isArray(s.fired) ? s.fired : []).map((/** @type {any} */ f) => ({ transition: f.transition })) }));
 }
 
 /** @param {any} step */
@@ -202,6 +204,40 @@ function tracePrecedes(ev, trace) {
 }
 
 /**
+ * Within: the monitor of the form (Form.step, formal/Exegra/ProveB/Core.lean) over the steps. A trace that
+ * ended with a trigger unanswered is a violation only once it is finished (absence).
+ * @param {any} ev @param {any} trace @returns {ReturnType<typeof evalTraceProperty>}
+ */
+function traceWithin(ev, trace) {
+  const mon = leanClaims('claims.formViolation', { form: { method: 'within', trigger: ev.trigger, response: ev.response, bound: ev.bound }, steps: occSteps(trace) });
+  const triggers = occurrences(trace, ev.trigger);
+  const entities = [matcherId(ev.trigger), matcherId(ev.response)];
+  if (typeof mon.violatedAt === 'number') {
+    const step = trace.steps[mon.violatedAt];
+    return { verdict: 'violated', stepIndex: step.index ?? mon.violatedAt, entities: unique([...(step.responsible ?? []), ...entities]), exercised: true, explanation: `The ${matcherText(ev.response)} did not follow an occurrence of the ${matcherText(ev.trigger)} within ${ev.bound} time units: ${stepText(step)} is past that bound.` };
+  }
+  if (mon.pending) {
+    return { verdict: 'violated', absence: true, entities, exercised: true, explanation: `The ${matcherText(ev.trigger)} occurred, and no ${matcherText(ev.response)} followed it within ${ev.bound} time units before the trace ended.` };
+  }
+  return { verdict: 'holds', exercised: triggers.length > 0, explanation: triggers.length ? `Each occurrence of the ${matcherText(ev.trigger)} was followed by the ${matcherText(ev.response)} within ${ev.bound} time units.` : `The ${matcherText(ev.trigger)} did not occur, so the bound was not exercised.` };
+}
+
+/**
+ * Quiet after: the monitor of the form over the steps. No forbidden occurrence is later than the first
+ * trigger's time plus the bound.
+ * @param {any} ev @param {any} trace @returns {ReturnType<typeof evalTraceProperty>}
+ */
+function traceQuietAfter(ev, trace) {
+  const mon = leanClaims('claims.formViolation', { form: { method: 'quiet-after', trigger: ev.trigger, forbidden: ev.forbidden, bound: ev.bound }, steps: occSteps(trace) });
+  const triggers = occurrences(trace, ev.trigger);
+  if (typeof mon.violatedAt === 'number') {
+    const step = trace.steps[mon.violatedAt];
+    return { verdict: 'violated', stepIndex: step.index ?? mon.violatedAt, entities: unique([...(step.responsible ?? []), matcherId(ev.trigger), matcherId(ev.forbidden)]), exercised: true, explanation: `The ${matcherText(ev.forbidden)} occurs in ${stepText(step)}, more than ${ev.bound} time units after the ${matcherText(ev.trigger)}.` };
+  }
+  return { verdict: 'holds', exercised: triggers.length > 0, explanation: triggers.length ? `No ${matcherText(ev.forbidden)} occurred more than ${ev.bound} time units after the ${matcherText(ev.trigger)}.` : `The ${matcherText(ev.trigger)} did not occur, so the bound was not exercised.` };
+}
+
+/**
  * Why a matcher cannot occur in the scenario of a trace, or null when it can.
  * @param {Model} model @param {any} matcher @param {any} trace
  * @returns {string|null}
@@ -289,6 +325,8 @@ export function applicable(model, ev, behaviors) {
   switch (ev.method) {
     case 'state-invariant': return exprOk(ev.expr);
     case 'precedes': return matcherOk(ev.first) && matcherOk(ev.then);
+    case 'within': return matcherOk(ev.trigger) && matcherOk(ev.response);
+    case 'quiet-after': return matcherOk(ev.trigger) && matcherOk(ev.forbidden);
     case 'never': return matcherOk(ev.occurs);
     case 'eventually': return (ev.occurs !== undefined || ev.expr !== undefined) && (ev.occurs === undefined || matcherOk(ev.occurs)) && (ev.expr === undefined || exprOk(ev.expr));
   }
