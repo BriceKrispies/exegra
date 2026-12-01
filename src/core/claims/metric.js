@@ -4,6 +4,7 @@ import { engineInput, runEngineText } from '../engine.js';
 import { calibrate, evaluateMetricClaim, quantileKey } from '../metric-claims.js';
 import { parseRational } from '../metric-stats.js';
 import { durationIn } from '../time-units.js';
+import { uncalibratedFor, parameterText } from '../parameter-sources.js';
 import { weakOf } from './negatives.js';
 import { METRIC } from './types.js';
 
@@ -66,9 +67,12 @@ export function evaluateMetricBound(model, ev, measurements) {
     ...res.controlNegatives.map((s, i) => show(s, `control negative ${i} (${ev.controlNegatives[i].scenario} with ${ev.controlNegatives[i].faults.join(', ')})`)),
     ...calibrations.map((c) => `calibration "${c.id}": ${c.outcome === 'pass' ? 'passes' : c.outcome}, ${c.detail}`),
   ];
+  // The assumed numbers the runs read, so the scope says what the verdict rests on when nothing calibrates it.
+  const uncalibrated = uncalibratedFor(model, ev);
+  const resting = uncalibrated.length ? ` Uncalibrated parameters the runs read (assumed or to be measured, no calibratedBy): ${uncalibrated.map((p) => `${parameterText(p)} of "${p.entity}" (${p.source?.kind})`).join(', ')}.` : '';
   return {
     evaluator: METRIC, result: res, claim, parts, vacuous: false, weak: weakOf(res.negatives, (/** @type {any} */ n) => n.verdict === 'fails'),
-    scope: `Model only; parameters as stated. Seeded runs: N = ${claim.runs}, β = ${claim.fraction}, confidence ${claim.confidence}, base seed ${claim.seed}${ev.asOf ? `, as of ${ev.asOf}` : ''}. Never verified, never counted as evidence.`,
+    scope: `Model only; parameters as stated. Seeded runs: N = ${claim.runs}, β = ${claim.fraction}, confidence ${claim.confidence}, base seed ${claim.seed}${ev.asOf ? `, as of ${ev.asOf}` : ''}. Never verified, never counted as evidence.${resting}`,
     selected: [...sids],
   };
 }

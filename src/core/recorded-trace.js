@@ -16,7 +16,7 @@ import { sha256Hex } from './sha256.js';
 import { durationIn } from './time-units.js';
 
 /**
- * @typedef {{index:number, time:number, event:string, payload:Record<string, any>, states?:Record<string, string>}} TraceRow
+ * @typedef {{index:number, time:number, event:string, payload:Record<string, any>, states?:Record<string, string>, untimed?:boolean}} TraceRow
  * @typedef {{file:string, digest?:string}} TraceRef
  * @typedef {{ok:true, file:string, digest:string, rows:TraceRow[]} | {ok:false, file:string, reason:'no-reader'|'missing'|'unreadable'|'unstamped'|'changed'|'malformed', digest?:string, explanation:string}} LoadedTrace
  */
@@ -39,7 +39,8 @@ const isObj = (/** @type {unknown} */ v) => !!v && typeof v === 'object' && !Arr
 /**
  * The rows of a recorded trace: JSON Lines (one object per line, blank lines skipped) or one JSON array. Each row
  * has `event` (or `id`), a time `time` (or `t`, or `seq`; its position when none), an optional `payload` object and
- * an optional `states` object (behaviour id -> the state it is in after the event).
+ * an optional `states` object (behaviour id -> the state it is in after the event). A row ordered only by `seq` or
+ * its position is marked `untimed`: its number orders it but is not a time, so a replay does not check its timing.
  * @param {string} text
  * @returns {{rows: TraceRow[], problems: string[]}}
  */
@@ -73,6 +74,7 @@ export function parseRecordedTrace(text) {
     /** @type {TraceRow} */
     const row = { index: rows.length, time: t, event, payload: r.payload ?? {} };
     if (r.states) row.states = r.states;
+    if (r.time === undefined && r.t === undefined) row.untimed = true;
     rows.push(row);
   }
   return { rows, problems };
@@ -141,8 +143,9 @@ export function mapTraceRows(rows, eventMap) {
 
 /**
  * A recorded trace changed on purpose, for a negative: `{drop: i}`, `{swap: [i, j]}`, `{replace: {index, event?,
- * payload?}}` (payload fields merged over the row's) or `{insert: {index, event, payload?, time?}}` (before row
- * `index`, at its time unless `time` is given). Indices are of the mapped rows, from 0.
+ * payload?}}` (payload fields merged over the row's), `{insert: {index, event, payload?, time?}}` (before row
+ * `index`, at its time unless `time` is given) or `{shift: {index, by}}` (the row's time moved by `by`, order kept).
+ * Indices are of the mapped rows, from 0.
  * @param {TraceRow[]} rows @param {any} m
  * @returns {{ok: true, rows: TraceRow[], text: string} | {ok: false, explanation: string}}
  */
@@ -181,7 +184,15 @@ export function mutateTrace(rows, m) {
     out.splice(r.index, 0, { index: r.index, time, event: r.event, payload: { ...(r.payload ?? {}) } });
     return { ok: true, rows: renumber(out), text: `${r.event} inserted before row ${r.index}` };
   }
-  return { ok: false, explanation: 'a mutation is one of drop, swap, replace or insert' };
+  if (m.shift !== undefined) {
+    const r = m.shift;
+    if (!isObj(r) || !at(r.index) || typeof r.by !== 'number' || !Number.isFinite(r.by) || r.by === 0) return { ok: false, explanation: `shift needs an index below ${n} and a non-zero number by` };
+    const time = out[r.index].time + r.by;
+    if (time < 0) return { ok: false, explanation: `shift moves row ${r.index} before time 0` };
+    out[r.index] = { ...out[r.index], time };
+    return { ok: true, rows: out, text: `row ${r.index} (${rows[r.index].event}) shifted by ${r.by} to ${time}` };
+  }
+  return { ok: false, explanation: 'a mutation is one of drop, swap, replace, insert or shift' };
 }
 
 /** @param {TraceRow[]} rows */

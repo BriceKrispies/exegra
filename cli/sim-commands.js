@@ -9,6 +9,7 @@ import { requestLog } from '../src/core/contract-trace.js';
 import { runEngine } from '../src/core/engine.js';
 import { parseRecordedTrace, mapTraceRows, traceDigest } from '../src/core/recorded-trace.js';
 import { replayRecordedTrace } from '../src/core/replay.js';
+import { replayClaimViolations, replayTimingOpts } from '../src/core/claims/replays.js';
 import { proveScenario, ProveError } from '../tools/prove.js';
 import { stableStringify } from '../src/core/stable-json.js';
 import { parseLevels } from './composition-commands.js';
@@ -80,9 +81,9 @@ export const SIM_COMMANDS = {
   },
 
   replay: {
-    usage: 'replay <scenarioId | behavior,behavior,...> --trace <file.jsonl> [--event-map <file.json>] [--bound N] [--open]',
-    summary: 'Replay a trace recorded outside Exegra (JSON Lines rows {time, event, payload?, states?}) through the behaviours of a scenario, or of the listed behaviours, one recorded event at a time, and report the first divergence: the event, its index and why (not-allowed, state, missing, unpredicted, payload, unknown-event, error). Prints the digest of the file, which a replays claim or a trace workload names. --event-map is a JSON file mapping recorded event names to event ids; --open keeps outputs still awaited at the end from counting as missing. Changes nothing.',
-    options: { trace: { type: 'string' }, 'event-map': { type: 'string' }, bound: { type: 'string' }, open: { type: 'boolean' }, ...INLINE_OPTIONS },
+    usage: 'replay <scenarioId | behavior,behavior,...> --trace <file.jsonl> [--event-map <file.json>] [--bound N] [--open] [--tolerance T] [--time-scale S] [--untimed]',
+    summary: 'Replay a trace recorded outside Exegra (JSON Lines rows {time, event, payload?, states?}) through the behaviours of a scenario, or of the listed behaviours, one recorded event at a time, and report the first divergence: the event, its index and why (not-allowed, state, missing, unpredicted, payload, unknown-event, error, time). Each output the model predicts must be recorded within the delay of the effect that emitted it (a fixed delay exactly, a distribution within its support), give or take --tolerance recorded time units (default 0); --time-scale is recorded time units per model tick (default 1); --untimed, or a row without a time, turns the time check off. The state-invariant and temporal claims that list the scenario are evaluated on the replayed run, and each violation is listed (claims: claim id, row index, why); the verdict is diverges, violates or replays. Prints the digest of the file, which a replays claim or a trace workload names. --event-map is a JSON file mapping recorded event names to event ids; --open keeps outputs still awaited at the end from counting as missing. Changes nothing.',
+    options: { trace: { type: 'string' }, 'event-map': { type: 'string' }, bound: { type: 'string' }, open: { type: 'boolean' }, tolerance: { type: 'string' }, 'time-scale': { type: 'string' }, untimed: { type: 'boolean' }, ...INLINE_OPTIONS },
     run: async (ctx) => {
       const { project } = await loadProject(ctx);
       const model = requireModel(project);
@@ -103,16 +104,22 @@ export const SIM_COMMANDS = {
       if (mapped.problems.length) throw new CliError('replay.event-map', mapped.problems.join('; '));
       const bound = ctx.values.bound === undefined ? undefined : Number(ctx.values.bound);
       if (bound !== undefined && !(Number.isInteger(bound) && bound > 0)) throw usage('invalid-argument', '--bound takes a positive whole number.');
-      const r = replayRecordedTrace(model, target, mapped.rows, { bound, open: ctx.values.open === true });
-      const where = (/** @type {any} */ d) => ({ index: d.stepIndex, event: d.event, time: mapped.rows[d.stepIndex]?.time ?? null, kind: d.kind, explanation: d.explanation, ...(d.behavior ? { behavior: d.behavior } : {}), ...(d.transition ? { transition: d.transition } : {}) });
+      const num = (/** @type {string} */ flag) => (ctx.values[flag] === undefined ? undefined : Number(ctx.values[flag]));
+      const timingOpts = replayTimingOpts({ tolerance: num('tolerance'), timeScale: num('time-scale'), untimed: ctx.values.untimed === true });
+      if (!timingOpts.ok) throw usage('invalid-argument', timingOpts.explanation);
+      const r = replayRecordedTrace(model, target, mapped.rows, { bound, open: ctx.values.open === true, ...timingOpts.opts });
+      const violations = replayClaimViolations(model, r.trace);
+      const where = (/** @type {any} */ d) => ({ index: d.stepIndex, event: d.event, time: mapped.rows[d.stepIndex]?.time ?? null, kind: d.kind, explanation: d.explanation, ...(d.behavior ? { behavior: d.behavior } : {}), ...(d.transition ? { transition: d.transition } : {}), ...(d.kind === 'time' ? { direction: d.direction, expected: d.expected, recorded: d.recorded } : {}) });
       return {
         result: {
           trace: { file: ctx.values.trace, digest: traceDigest(text), rows: parsed.rows.length, replayed: mapped.rows.length, skipped: mapped.skipped },
           ...target,
-          verdict: r.first ? 'diverges' : 'replays',
+          verdict: r.first ? 'diverges' : violations.length ? 'violates' : 'replays',
           first: r.first ? where(r.first) : null,
           divergences: r.divergences.map(where),
           pending: r.pending,
+          timing: r.timing,
+          claims: violations.map((v) => ({ ...v, time: v.index === null ? null : mapped.rows[v.index]?.time ?? null })),
         },
         semanticHash: project.semanticHash,
       };
