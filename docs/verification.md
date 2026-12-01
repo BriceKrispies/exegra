@@ -212,6 +212,14 @@ An external reference is `<alias>:<file>[#<describe> > ... > <test name>]`. The 
 `not-run` is recorded in `results.json` but is never a failure: `verify` fails only on `fail`, and the claim evaluator treats `not-run` as no recorded result (a claim resting only on it is *inconclusive*). The verify result lists those ids in `notRun` and each root's `ran`, `reports` and `problems` in `roots`. bun writes JUnit with `bun test --reporter=junit --reporter-outfile=<file>`; a test file that fails to load is absent from bun's report and so is `not-run`.
 
 
+## Exploration inside claims, vacuity and sole-writer negatives (EX-22)
+
+`exegra claims`, `evaluate` and `verify` explore the other runs of trace claims before they decide them (see [claims-and-evidence.md](claims-and-evidence.md)). The explorer is the one `exegra prove` uses, run per claim and scenario in worker threads under a time budget, and its results are cached on disk in the exegra cache directory (`claim-explore`), keyed by the Lean build and the call, so an unchanged claim is not explored again. The budget flags are `--explore-max-states` (default 20000) and `--explore-timeout` (default 10 s per call); `--no-explore` runs no exploration at all.
+
+The outcomes for a trace claim with other runs are: violated, when a run the scripted check missed breaks it; verified, with the exploration stated in the scope, when every run was explored to the end; not verified, when the state or time budget stopped the exploration, or it was not run. Vacuous claims (the trigger never reached) and claims whose negatives only enable a sole-writer defect are not verified too, and say so.
+
+The browser application runs no explorations, so there such claims read not verified ("not explored") and never as holding on their scripted run. Use `exegra claims` or `verify` for the full result. Tests: `tests/core/false-greens.test.js`; fixtures in `tests/fixtures/false-greens/`.
+
 ## Where results live
 
 - `specs/<project>/evidence/results.json`: recorded test results with their tree stamps, Lean theorem checks with the hash of the `formal/` sources, the claim baseline of the last passing `verify`, and traceability.
