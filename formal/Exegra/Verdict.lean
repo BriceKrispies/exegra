@@ -1047,6 +1047,119 @@ def theoremOutcome (check : Value) (about : List String) : Outcome × String × 
           | none => (.pass, "ok", "")
   | _ => (.notRun, "no-check", "")
 
+/-! ## Trace check qualifiers (EX-22: false greens, vacuity, weak negatives)
+
+A trace check passes on the scripted runs of its scenarios. What else is known qualifies that pass:
+whether those runs are every run (`single`), what the bounded explorer found over every order of
+simultaneous events, fault subset and draw (`holds`, `counterexample`, `incomplete`, or `notRun`
+when the scenarios have other runs and no exploration result exists), whether the claim's trigger
+was ever reached (`vacuous`), and the kind of each negative that broke it. The outcome is decided
+here: an explored counterexample refutes; a pass stands only when every run was covered, the
+trigger was reached and some negative is not a defect transition that is the sole writer of what
+the claim reads. -/
+
+/-- What exploration says about the runs of a trace check's scenarios. -/
+inductive Exploration where
+  | single
+  | holds
+  | counterexample
+  | incomplete
+  | notRun
+  deriving DecidableEq, Repr, Inhabited
+
+def Exploration.ofName? : String → Option Exploration
+  | "single" => some .single
+  | "holds" => some .holds
+  | "counterexample" => some .counterexample
+  | "incomplete" => some .incomplete
+  | "not-run" => some .notRun
+  | _ => none
+
+/-- The kind of a negative that broke a trace check: an environmental fault (drop, delay, crash,
+...), a hand-written defect transition, or a defect transition that is the only writer of what the
+claim reads (the claim is then a tautology of the model without the defect). -/
+inductive NegativeKind where
+  | environmental
+  | defect
+  | soleWriterDefect
+  deriving DecidableEq, Repr, Inhabited
+
+def NegativeKind.ofName? : String → Option NegativeKind
+  | "environmental" => some .environmental
+  | "defect" => some .defect
+  | "sole-writer-defect" => some .soleWriterDefect
+  | _ => none
+
+structure Qualifiers where
+  exploration : Exploration
+  vacuous : Bool
+  negatives : List NegativeKind
+  deriving DecidableEq, Repr, Inhabited
+
+/-- Every negative that broke the check is a sole-writer defect (and there is one). -/
+def Qualifiers.weak (q : Qualifiers) : Bool :=
+  !q.negatives.isEmpty && q.negatives.all (· == .soleWriterDefect)
+
+/-- The qualified outcome of a trace check, with the reason. -/
+def qualifiedOutcome (raw : Outcome) (q : Qualifiers) : Outcome × String :=
+  if q.exploration = .counterexample then (.fail, "explored-counterexample")
+  else if raw ≠ .pass then (raw, "scripted")
+  else if q.vacuous then (.undecided, "vacuous")
+  else if q.weak then (.undecided, "weak-negatives")
+  else if q.exploration = .incomplete then (.undecided, "exploration-incomplete")
+  else if q.exploration = .notRun then (.undecided, "not-explored")
+  else if q.exploration = .holds then (.pass, "explored")
+  else (.pass, "single-run")
+
+/-- A pass the explorer confirmed over every run is a bounded exploration; any other stays a trace check. -/
+def qualifiedKind (raw : Outcome) (q : Qualifiers) : FactKind :=
+  if q.exploration = .holds ∧ (qualifiedOutcome raw q).1 = .pass then .boundedExploration else .traceCheck
+
+/-- A qualified trace check passes exactly when the scripted runs passed, every run was covered
+(one run only, or the explorer held), the trigger was reached and the negatives are not all
+sole-writer defects. -/
+theorem qualified_pass_iff (raw : Outcome) (q : Qualifiers) :
+    (qualifiedOutcome raw q).1 = .pass ↔
+      raw = .pass ∧ (q.exploration = .single ∨ q.exploration = .holds) ∧ q.vacuous = false ∧
+        q.weak = false := by
+  obtain ⟨e, v, n⟩ := q
+  cases hw : Qualifiers.weak ⟨e, v, n⟩ <;> cases raw <;> cases e <;> cases v <;>
+    simp_all [qualifiedOutcome]
+
+/-- An explored counterexample refutes the check, whatever the scripted runs showed. -/
+theorem qualified_cex_fails (raw : Outcome) (q : Qualifiers) (h : q.exploration = .counterexample) :
+    (qualifiedOutcome raw q).1 = .fail := by
+  simp [qualifiedOutcome, h]
+
+/-- Qualifying never turns a scripted outcome that was not a pass into a pass. -/
+theorem qualified_never_raises (raw : Outcome) (q : Qualifiers) (h : raw ≠ .pass) :
+    (qualifiedOutcome raw q).1 ≠ .pass := by
+  intro hp
+  exact h ((qualified_pass_iff raw q).1 hp).1
+
+/-- Only a pass the explorer held over every run is promoted to a bounded exploration. -/
+theorem qualified_kind_explored (raw : Outcome) (q : Qualifiers)
+    (h : qualifiedKind raw q = .boundedExploration) :
+    q.exploration = .holds ∧ (qualifiedOutcome raw q).1 = .pass := by
+  unfold qualifiedKind at h
+  split at h
+  · assumption
+  · cases h
+
+def decodeQualifiers (v : Value) : Except String Qualifiers := do
+  let .obj _ _ := v | throw "qualifiers must be an object {exploration, vacuous, negatives}"
+  let some exploration := (field v "exploration").asString? >>= Exploration.ofName?
+    | throw "qualifiers.exploration must be \"single\", \"holds\", \"counterexample\", \"incomplete\" or \"not-run\""
+  let vacuous ← match field v "vacuous" with
+    | .bool b => pure b
+    | .undef => pure false
+    | _ => throw "qualifiers.vacuous must be a Boolean"
+  let negatives ← (items (field v "negatives")).mapM fun k =>
+    match k.asString? >>= NegativeKind.ofName? with
+    | some n => pure n
+    | none => throw "qualifiers.negatives must list \"environmental\", \"defect\" or \"sole-writer-defect\""
+  pure { exploration, vacuous, negatives }
+
 /-! ## Decoding (criterion 4: a fact that does not decode is refused with a diagnostic) -/
 
 def decodeSubject (v : Value) : Except String Subject :=
@@ -1084,7 +1197,15 @@ def decodeFact (v : Value) : Except String (Fact × Option (String × String)) :
     | o, _ => match o.asString? >>= Outcome.ofName? with
       | some o => pure (o, none)
       | none => throw "outcome must be \"pass\", \"fail\", \"not-run\" or \"undecided\""
-  pure ({ kind, subject, target, stamps := { recorded, current }, outcome }, why)
+  -- A trace check may carry qualifiers (EX-22): Lean decides its outcome and kind from them.
+  match field v "qualifiers", kind with
+  | .undef, _ => pure ({ kind, subject, target, stamps := { recorded, current }, outcome }, why)
+  | qv, .traceCheck =>
+    let q ← decodeQualifiers qv
+    let (o, code) := qualifiedOutcome outcome q
+    pure ({ kind := qualifiedKind outcome q, subject, target, stamps := { recorded, current }, outcome := o },
+      some (code, "qualified"))
+  | _, _ => throw "qualifiers apply only to a traceCheck fact"
 
 /-- A claim as JSON: `{part, subject, assumptions}` for an atom, `{all: [claims]}` for a
 conjunction. -/
@@ -1119,8 +1240,13 @@ def verdictJson (item : Value) : Except String Value := do
     | .error e => some (Value.obj 0 [("index", .num (↑i : Rat)), ("error", .str e)])
     | .ok _ => none
   let reasons := decoded.filterMap fun (i, r) => match r with
-    | .ok (f, some (code, d)) => some (Value.obj 0 [("index", .num (↑i : Rat)), ("outcome", .str f.outcome.name),
+    | .ok (f, some (code, d)) => if d == "qualified" then none else
+        some (Value.obj 0 [("index", .num (↑i : Rat)), ("outcome", .str f.outcome.name),
         ("reason", .str code), ("detail", .str d)])
+    | _ => none
+  let qualified := decoded.filterMap fun (i, r) => match r with
+    | .ok (f, some (code, "qualified")) => some (Value.obj 0 [("index", .num (↑i : Rat)),
+        ("outcome", .str f.outcome.name), ("kind", .str f.kind.name), ("reason", .str code)])
     | _ => none
   let fresh := decoded.map fun (_, r) => match r with
     | .ok (f, _) => Value.str f.freshness.name
@@ -1128,7 +1254,8 @@ def verdictJson (item : Value) : Except String Value := do
   let s := status c facts
   return .obj 0 (statusJson s ++
     [("established", .bool (shownEstablished s)), ("label", .str (label c facts)),
-     ("refused", .arr 0 refused), ("theorems", .arr 0 reasons), ("factFreshness", .arr 0 fresh)])
+     ("refused", .arr 0 refused), ("theorems", .arr 0 reasons), ("qualified", .arr 0 qualified),
+     ("factFreshness", .arr 0 fresh)])
 
 /-- `claims.status`: `{claims: [{claim, facts}]}` to `[verdict]`, in order; each verdict is
 `{strength, subject, openAssumptions, freshness, established, label, refused, theorems,
@@ -1172,5 +1299,13 @@ def decodeValue (args : Value) : Except String String :=
 #guard_msgs in #print axioms regression_iff
 /-- info: 'Exegra.Verdict.Status.le_antisymm' depends on axioms: [propext] -/
 #guard_msgs in #print axioms Status.le_antisymm
+/-- info: 'Exegra.Verdict.qualified_pass_iff' depends on axioms: [propext] -/
+#guard_msgs in #print axioms qualified_pass_iff
+/-- info: 'Exegra.Verdict.qualified_cex_fails' depends on axioms: [propext] -/
+#guard_msgs in #print axioms qualified_cex_fails
+/-- info: 'Exegra.Verdict.qualified_never_raises' depends on axioms: [propext] -/
+#guard_msgs in #print axioms qualified_never_raises
+/-- info: 'Exegra.Verdict.qualified_kind_explored' does not depend on any axioms -/
+#guard_msgs in #print axioms qualified_kind_explored
 
 end Exegra.Verdict

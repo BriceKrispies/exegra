@@ -98,6 +98,7 @@ export function present(ctx, p, v) {
   }
   if (text.counterexample) result.counterexample = text.counterexample;
   if (p.r?.negatives) result.negatives = p.r.negatives;
+  if (p.r?.qualifiers) result.qualifiers = p.r.qualifiers;
   if (p.r?.stage) result.stage = p.r.stage;
   if (p.r?.notModelled) result.notModelled = p.r.notModelled;
   if (p.r?.dataCases) result.dataCases = p.r.dataCases;

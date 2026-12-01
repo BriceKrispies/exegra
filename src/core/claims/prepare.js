@@ -40,7 +40,7 @@ const MODEL_EVALUATORS = {
   replay: (ctx, claim, ev) => evaluateReplaysClaim(ctx.model, ev),
   refinement: (ctx, claim, ev) => evaluateRefines(ctx.model, ev),
   composition: (ctx, claim, ev) => ({ ...evaluateComposition(ctx.model, ev, ctx.evaluateClaim), evaluator: COMPOSITION }),
-  trace: (ctx, claim, ev) => evaluateTraceClaim(ctx.model, ev),
+  trace: (ctx, claim, ev) => evaluateTraceClaim(ctx.model, ev, { claimId: claim.id, explorations: ctx.explorations ?? null }),
   structural: (ctx, claim, ev) => ({ ...evaluateStructural(ctx.model, ev), evaluator: STRUCTURAL }),
   'data-model': (ctx, claim, ev) => ({ ...evaluateStructural(ctx.model, ev), evaluator: STRUCTURAL }),
 };
@@ -59,7 +59,7 @@ const MODEL_EVALUATOR_IDS = {
  */
 export function decide(model, claims, hash, opts, evaluateClaim) {
   /** @type {Ctx} */
-  const ctx = { model, hash, recorded: opts.recorded ?? undefined, stamps: opts.stamps ?? null, assumptionFacts: opts.assumptionFacts ?? [], atCut: opts.atCut ?? null, evaluateClaim };
+  const ctx = { model, hash, recorded: opts.recorded ?? undefined, stamps: opts.stamps ?? null, assumptionFacts: opts.assumptionFacts ?? [], atCut: opts.atCut ?? null, explorations: opts.explorations ?? null, evaluateClaim };
   const prepared = claims.map((c) => prepare(ctx, c));
   const verdicts = decideStatuses(prepared.map((p) => ({ claim: p.claim, facts: p.facts })));
   return prepared.map((p, i) => present(ctx, p, verdicts[i]));
@@ -172,7 +172,9 @@ export function prepare(ctx, claim) {
 
   if (family === 'model') {
     if (r.outcome === 'pass' || r.outcome === 'fail' || r.outcome === 'undecided') {
-      add(checkFact(claim.id, /** @type {'traceCheck'|'modelCheck'} */ (desc?.factKind), r.outcome, hash), { role: 'check', id: claim.id });
+      const fact = checkFact(claim.id, /** @type {'traceCheck'|'modelCheck'} */ (desc?.factKind), r.outcome, hash);
+      // A trace check's qualifiers (EX-22): Lean decides its outcome from them.
+      add(r.qualifiers && fact.kind === 'traceCheck' ? { ...fact, qualifiers: r.qualifiers } : fact, { role: 'check', id: claim.id });
     }
     // A state invariant may name the Lean theorem that proves it for the scenario's calculus system (a module
     // `exegra prove --module` writes): the recorded check of that theorem is a fact about the model.
