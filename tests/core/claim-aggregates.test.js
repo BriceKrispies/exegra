@@ -45,7 +45,7 @@ const CLAIMS = {
 // @evidence claim-expressions-read-aggregates
 test('aggregates in claim expressions validate; a wrong state, variable or single-instance behavior is refused', () => {
   assert.deepEqual(refErrors(spec(CLAIMS)), []);
-  const bad = refErrors(spec({ a: 'worker.count.sleeping == 0', b: 'worker.max.nope == 0', c: 'single.sum.v == 0', d: 'worker.max.load.x == 0' }));
+  const bad = refErrors(spec({ 'bad-a': 'worker.count.sleeping == 0', 'bad-b': 'worker.max.nope == 0', 'bad-c': 'single.sum.v == 0', 'bad-d': 'worker.max.load.x == 0' }));
   assert.equal(bad.length, 4, bad.join('\n'));
   assert.match(bad.join('\n'), /no state "sleeping"/);
   assert.match(bad.join('\n'), /no variable "nope"/);
