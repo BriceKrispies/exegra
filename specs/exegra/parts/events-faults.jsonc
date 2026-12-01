@@ -1568,7 +1568,7 @@
     {
       "id": "engine-not-built",
       "name": "Engine not built",
-      "description": "The WebAssembly module is missing (npm run build:engine has not run); initEngine and runEngine throw. Environment, not code."
+      "description": "The Lean core's WebAssembly module is missing (npm run build:formal-wasm has not run); initEngine and runEngine throw. Environment, not code."
     },
     {
       "id": "engine-run-called",

@@ -22,6 +22,6 @@ lean --version                                     # its commit must match PINS.
 - `cd formal && lake build Exegra` checks every proof (about 35 s once built). Ask `lake` from `formal/`, where `formal/lean-toolchain` applies.
 - `node tools/build-formal-wasm.js --jobs 4` builds `src/engine/lean/` (about 6 minutes the first time). It fetches emsdk, the Lean runtime and libuv with git and from storage.googleapis.com, both allowed.
 - After that, `node cli/exegra.js validate --project exegra`, `traceability`, `claims` (which re-checks the lean-theorem claims when `lake` is on the PATH) and `verify` run locally.
-- `npm run …` scripts with a `pre…` hook also build the Rust oracle. Call the underlying `node` commands directly when you only need the Lean engine.
+- `node tools/build-formal-wasm.js` builds only the Lean modules `Exegra.Api` imports; `lake build` is the proof check. `npm run test:proofs` and `verify` also build the Rust oracle (a `pre…` hook). Call the underlying `node` commands directly when you only need the Lean engine.
 
 The `Check` workflow (`.github/workflows/check.yml`) runs the same checks on every development branch and is the record of what is proved. A local run is for fast iteration, not a substitute for it.

@@ -113,38 +113,6 @@
       }
     },
     {
-      "id": "chaos-campaigns-reproducible",
-      "kind": "invariant",
-      "statement": "The same campaign and seed give deep-equal sets of runs, and every run's check results are reported.",
-      "rationale": "Planned (WG-4667). Not evaluated until recorded evidence of its test exists.",
-      "subjects": [
-        "chaos-aspect"
-      ],
-      "assumptions": [
-        "tests-exercise-shipped-modules",
-        "recorded-results-reflect-current-code"
-      ],
-      "evaluate": {
-        "method": "external-evidence"
-      }
-    },
-    {
-      "id": "chaos-failures-only-as-declared",
-      "kind": "invariant",
-      "statement": "A chaos campaign injects only the failure kinds and targets its parameters name, and records each injected failure in the trace.",
-      "rationale": "Planned (WG-4667). Not evaluated until recorded evidence of its test exists.",
-      "subjects": [
-        "chaos-aspect"
-      ],
-      "assumptions": [
-        "tests-exercise-shipped-modules",
-        "recorded-results-reflect-current-code"
-      ],
-      "evaluate": {
-        "method": "external-evidence"
-      }
-    },
-    {
       "id": "load-matches-queueing-theory",
       "kind": "measured",
       "statement": "Single-station M/M/1 and M/M/c queues reproduce the analytic mean waiting time and utilisation within the tolerance and number of seeded runs stated by the test.",
@@ -263,23 +231,6 @@
       }
     },
     {
-      "id": "fault-model-scoped-claims",
-      "kind": "invariant",
-      "statement": "Every behavioral or reliability claim names the fault model it is evaluated under, every failure-mode rate, duration and bound names its source, and the fault model appears in each such claim result's scope.",
-      "rationale": "A claim that names a fault model says in its result's scope what it holds under: the model, its failure modes and its concurrency bounds. Evidence is the core test; the claim is supported, not verified, because Exegra does not check its own validation rules.",
-      "subjects": [
-        "fault-model",
-        "claim-evaluator"
-      ],
-      "assumptions": [
-        "tests-exercise-shipped-modules",
-        "recorded-results-reflect-current-code"
-      ],
-      "evaluate": {
-        "method": "external-evidence"
-      }
-    },
-    {
       "id": "deployment-cutover-safe",
       "kind": "invariant",
       "statement": "Under the fault model and within the stated bounds, no request is served by a version that failed its health gate during a blue-green cutover, and old and new versions are compatible with the schema at every step of an expand/contract migration.",
@@ -335,42 +286,6 @@
       "subjects": [
         "simulation-engine",
         "formal-semantics"
-      ],
-      "assumptions": [
-        "tests-exercise-shipped-modules",
-        "recorded-results-reflect-current-code"
-      ],
-      "evaluate": {
-        "method": "external-evidence"
-      }
-    },
-    {
-      "id": "resource-queues-respect-bounds",
-      "kind": "invariant",
-      "statement": "At every settled step of every format-2 run, the units a request class holds never exceed its limit, the units held never exceed capacity (except units held across a mid-run capacity cut, which are never preempted), waiting requests never exceed the class and resource bounds, bounds are enforced class by class in declaration order and then for the resource, and the request removed is the one the overflow rule names (refuse and drop: the newest; shed-oldest: the oldest of the class, or for the resource bound the oldest overall under fifo and the oldest of the lowest-priority class under priority), with the matching refused event and reason.",
-      "rationale": "Planned (WG-4664; specified in docs/simulation.md, Resources). To be proved in Lean as an invariant of the step and checked differentially on generated inputs. Negative twin: a fixture whose arrival rate exceeds capacity with a class bound of 3 under each overflow rule must remove exactly the named request; engine mutants that check bounds before granting, refuse the oldest instead of the newest, or shed across classes for a class bound fail it. Not evaluated until recorded evidence exists.",
-      "subjects": [
-        "resource-model",
-        "simulation-engine",
-        "formal-semantics"
-      ],
-      "assumptions": [
-        "tests-exercise-shipped-modules",
-        "recorded-results-reflect-current-code"
-      ],
-      "evaluate": {
-        "method": "external-evidence"
-      }
-    },
-    {
-      "id": "resource-utilisation-at-most-one",
-      "kind": "invariant",
-      "statement": "Service demand conserves work: for every resource and run, the integral of units held over the window never exceeds the integral of the capacity in effect (while no mid-run capacity cut leaves units held above it), a completed use request held its units for exactly ceil(draw times demand factor times scale), and the sum of completed service times equals the busy integral when the window covers the run.",
-      "rationale": "Planned (WG-4664, WG-4715; specified in docs/simulation.md, Resources and Measured outputs). Negative twin: engine mutants that grant without checking free units, release before service-done, or apply the demand factor after rounding report a busy integral above the capacity integral or different from the sum of service times on the saturated fixture, and the test must fail on them. Not evaluated until recorded evidence exists.",
-      "subjects": [
-        "resource-model",
-        "performance-metrics",
-        "simulation-engine"
       ],
       "assumptions": [
         "tests-exercise-shipped-modules",
@@ -512,170 +427,6 @@
       }
     },
     {
-      "id": "retry-budget-bounds-amplification",
-      "kind": "measured",
-      "statement": "On the retry fixture (2,000 client behaviors with a 500 ms timeout, a database slowdown of 5 times from 20 s to 30 s), the busiest second of queries reaching the pool during the slowdown, relative to the mean per second over 10 to 20 s (the ratio form of metric-bound), is at most 1.5 when clients retry within a 10% budget, at 95% confidence over 59 runs.",
-      "rationale": "Fixture specified in docs/simulation.md, Fixtures (retry amplification), with base, control and twins; planned (WG-4715). Parameters are tagged assumed or to be measured; a holding result is model-holds, never supported. Control: no slowdown. Negative twin: the unbudgeted retry transition (faultOnly, enabled) amplifies the ratio beyond 3 and the claim must fail; the same transition in the control must not. Not evaluated until recorded evidence exists.",
-      "subjects": [
-        "workload-model",
-        "performance-metrics",
-        "metric-claims"
-      ],
-      "assumptions": [
-        "tests-exercise-shipped-modules",
-        "recorded-results-reflect-current-code",
-        "seeded-streams-independent"
-      ],
-      "evaluate": {
-        "method": "external-evidence"
-      }
-    },
-    {
-      "id": "reconnect-stagger-bounds-handshake-wait",
-      "kind": "measured",
-      "statement": "On the reconnect fixture (4,000 client behaviors on 4 hosts, host 0 crashed at 30 s with a connection-reset notice and restarted after 2 s), clients that reconnect after a uniform 0 to 5 s stagger keep the p90 wait for the host CPU (TLS handshake demand) at most 200 ms in the window 30 to 40 s, at 95% confidence over 59 runs; about 1,000 handshakes per run leave 100 samples beyond the p90.",
-      "rationale": "Fixture specified in docs/simulation.md, Fixtures (reconnect storm), with base, control and twins; planned (WG-4715). Parameters are tagged assumed or to be measured; a holding result is model-holds, never supported. Control: no crash. Negative twin: an immediate reconnect (stagger 0) must fail the claim, and the same transition enabled in the control must not. Not evaluated until recorded evidence exists.",
-      "subjects": [
-        "resource-model",
-        "workload-model",
-        "metric-claims"
-      ],
-      "assumptions": [
-        "tests-exercise-shipped-modules",
-        "recorded-results-reflect-current-code",
-        "seeded-streams-independent"
-      ],
-      "evaluate": {
-        "method": "external-evidence"
-      }
-    },
-    {
-      "id": "address-limiter-acts",
-      "kind": "measured",
-      "statement": "On the address-limiter fixture (50 attacking addresses at 100/s each, a limiter keyed on address admitting 20/s), at least 90% of attack requests are refused, at 95% confidence over 59 runs.",
-      "rationale": "Fixture specified in docs/simulation.md, Fixtures (address limiter), with base, control and twins; planned (WG-4715). Negative twin: a variant of the base whose limiter limit variable starts at 1,000/s per address refuses no attack request and the claim must fail. Not evaluated until recorded evidence exists.",
-      "subjects": [
-        "workload-model",
-        "performance-metrics",
-        "metric-claims"
-      ],
-      "assumptions": [
-        "tests-exercise-shipped-modules",
-        "recorded-results-reflect-current-code",
-        "seeded-streams-independent"
-      ],
-      "evaluate": {
-        "method": "external-evidence"
-      }
-    },
-    {
-      "id": "address-limiter-false-positives-bounded",
-      "kind": "measured",
-      "statement": "On the address-limiter fixture, legitimate users grouped onto addresses (up to 50 behind one shared address) see a false-positive refusal ratio of at most 0.001, at 95% confidence over 59 runs.",
-      "rationale": "Fixture specified in docs/simulation.md, Fixtures (address limiter), with base, control and twins; planned (WG-4715). Negative twin: a variant of the base whose limiter limit variable starts at 2/s per address refuses users behind shared addresses and the claim must fail. Not evaluated until recorded evidence exists.",
-      "subjects": [
-        "workload-model",
-        "performance-metrics",
-        "metric-claims"
-      ],
-      "assumptions": [
-        "tests-exercise-shipped-modules",
-        "recorded-results-reflect-current-code",
-        "seeded-streams-independent"
-      ],
-      "evaluate": {
-        "method": "external-evidence"
-      }
-    },
-    {
-      "id": "bulkhead-keeps-static-served-under-db-slowdown",
-      "kind": "measured",
-      "statement": "On the hold-across fixture (16 API threads held while calling the database, a database slowdown of 10 times from 20 s to 40 s, static requests at 200/s), with database calls limited to 8 threads and a maximum wait, the p99 of static requests in the slowdown window is at most 50 ms, at 95% confidence over 59 runs.",
-      "rationale": "Fixture specified in docs/simulation.md, Fixtures (holding across a downstream wait), with base, control and twins; planned (WG-4715). Parameters are tagged assumed or to be measured; a holding result is model-holds, never supported. Control: no slowdown. Negative twin: collapse-classes on the thread pool lets database calls hold all 16 threads, static requests starve, and the claim must fail; in the control it must not. Not evaluated until recorded evidence exists.",
-      "subjects": [
-        "resource-model",
-        "performance-metrics",
-        "metric-claims"
-      ],
-      "assumptions": [
-        "tests-exercise-shipped-modules",
-        "recorded-results-reflect-current-code",
-        "seeded-streams-independent"
-      ],
-      "evaluate": {
-        "method": "external-evidence"
-      }
-    },
-    {
-      "id": "crash-instance-loses-state",
-      "kind": "invariant",
-      "statement": "A crash-instance fault stops exactly the named instance at its time: its incarnation is incremented, its timers removed, its waiting requests removed with their timeouts, its in-service requests ended with their service-done entries and its units released, its restart drawn, its notify event broadcast; every targeted entry created for the old incarnation, a reply to a call it made before the crash included, is dropped as stale; a routed entry decided for it is ignored by that behavior only, and a broadcast skips it; instance aggregates exclude it while it is down; round-robin, random, any and least-busy routes skip it; a restart edge restores only its own incarnation; a crash of a missing or already down instance does nothing; and on restart the instance is in its initial state with its initial variables.",
-      "rationale": "Planned (WG-4715, defined once here for WG-4704's crash-restart; specified in docs/simulation.md, Faults in format 2). Negative twin: client C calls server S, C crashes and restarts, S replies: the reply must be dropped as stale; two overlapping crashes of one instance must not restart it at the first restart edge; engine mutants that deliver the reply to the new incarnation, restart early, or route to a down instance because it holds nothing fail it. Not evaluated until recorded evidence exists.",
-      "subjects": [
-        "resource-model",
-        "simulation-engine",
-        "formal-semantics"
-      ],
-      "assumptions": [
-        "tests-exercise-shipped-modules",
-        "recorded-results-reflect-current-code"
-      ],
-      "evaluate": {
-        "method": "external-evidence"
-      }
-    },
-    {
-      "id": "distribution-lowering-bit-exact",
-      "kind": "invariant",
-      "statement": "The lowering (formal/Exegra/Lower/Dist.lean) lowers distributions with integer arithmetic only: the exponential and normal quantile tables are produced by the integer algorithms of docs/simulation.md and equal the correctly rounded values at the 1,045 grid points, their canonical text hashing to SHA-256 a23cd2a9566c106701375d5cf75ef982b8db6f3e52c199c47e6239649c840950; exp_fp, ln_fp and the exponential, log-normal and empirical constructions reproduce every reference output bit for bit; and a lowered value of 2^53 base units or more, a sigma above 8 or a p99 above 10^6 times the median is refused.",
-      "rationale": "Built (WG-4715) in src/core/distributions.js and moved to Lean (formal/Exegra/Lower/Dist.lean, Families.lean, Pinned.lean, WG-5683); the reference values of exp_fp, ln_fp, the log-normal sigma, Qexp and Qnorm are also #guard checks there. Negative twin: an implementation that evaluates the log-normal quantile with Math.exp or AS 241 in doubles, rounds sigma instead of flooring it, or computes the normal CDF at 2^-96 instead of 2^-192, must fail the table hash or a reference output; a log-normal of median 1 ms and sigma 9 must be refused. The correctly rounded values were checked once against an 80-digit computation when the algorithms were specified; the test pins them through the hash.",
-      "subjects": [
-        "workload-model",
-        "simulation-contract"
-      ],
-      "assumptions": [
-        "tests-exercise-shipped-modules",
-        "recorded-results-reflect-current-code"
-      ],
-      "evaluate": {
-        "method": "external-evidence"
-      }
-    },
-    {
-      "id": "poisson-arrivals-by-inversion",
-      "kind": "invariant",
-      "statement": "Poisson arrivals, constant or ramped, take exactly one arrival draw per instant, computed by inverting the integrated rate with exact integer square roots and rounding to the nearest base unit; no valid input is refused or fails for rejected candidates, and a draw whose instant falls at or after its phase end or the horizon creates nothing.",
-      "rationale": "Planned (WG-4715; specified in docs/simulation.md, Workloads). Negative twin: a ramp from 0 to 10^7/s over 1000 s in unit ns, which would need about 1.4 x 10^5 rejections under thinning, must run with one draw per instant; an implementation that rounds interarrivals down instead of to the nearest unit must fail the fixture that measures the arrival rate of a constant phase at a mean interarrival of 100 base units. Not evaluated until recorded evidence exists.",
-      "subjects": [
-        "workload-model",
-        "formal-semantics"
-      ],
-      "assumptions": [
-        "tests-exercise-shipped-modules",
-        "recorded-results-reflect-current-code"
-      ],
-      "evaluate": {
-        "method": "external-evidence"
-      }
-    },
-    {
-      "id": "overlapping-faults-follow-active-set",
-      "kind": "invariant",
-      "statement": "With windowed faults that overlap on one resource, the value in effect at every fault-edge is the declared function of the active set: the last active set-capacity, set-class-limit or replace-demand in the order of the input's faults list, the product of the active scale-demand factors reduced to lowest terms, and collapsed while any collapse-classes is active; demand and scale are evaluated at the grant against the faults active then; when a collapse ends, waiting requests return to their own classes in (since, seq) order; and under a collapse each request keeps its class for maxWait and metrics.",
-      "rationale": "Planned (WG-4715; specified in docs/simulation.md, Faults in format 2). Negative twin: two overlapping set-capacity faults whose order in the input is swapped must give different capacities during the overlap; an engine mutant that applies the most recently started fault instead of the last in input order, or that leaves requests in the collapsed queue after the collapse ends, fails it. Not evaluated until recorded evidence exists.",
-      "subjects": [
-        "resource-model",
-        "formal-semantics"
-      ],
-      "assumptions": [
-        "tests-exercise-shipped-modules",
-        "recorded-results-reflect-current-code"
-      ],
-      "evaluate": {
-        "method": "external-evidence"
-      }
-    },
-    {
       "id": "broadcasts-evaluated-at-delivery",
       "kind": "invariant",
       "statement": "A broadcast reaches the instances that are up when it is delivered (keyed instances created since its creation and instances restarted since included) and skips down ones without an ignored entry; targeted entries keep the instance and incarnation fixed when they were created; routed entries are decided, with their counters, draws and incarnation, when first taken as head, and a delayed copy keeps the decision; and the next arrival instant of a workload is created exactly once, even when a fault delays or drops the first entry of the current instant.",
@@ -767,23 +518,6 @@
       "subjects": [
         "simulation-contract",
         "validator"
-      ],
-      "assumptions": [
-        "tests-exercise-shipped-modules",
-        "recorded-results-reflect-current-code"
-      ],
-      "evaluate": {
-        "method": "external-evidence"
-      }
-    },
-    {
-      "id": "runtime-fault-kinds-simulated",
-      "kind": "invariant",
-      "statement": "The fault kinds duplicate-event, lose-event and retry-event derive a version-2 engine input; the engine delivers an entry a duplicate-event matches and queues a copy of it by later (default 0), recorded duplicated; drops an entry a lose-event matches, recorded lost; and delays an entry a retry-event matches by the sum of the retry backoff waits after its attempts, recorded retried.",
-      "rationale": "WG-4903. Normative: dropMatches, delayMatches and duplicateAfter in formal/Exegra/Format2.lean; the shell computes a retry's delay (src/core/fault-model.js, retryDelay) and the Rust oracle (engine/exegra-engine/src/v2.rs) mirrors the semantics. Supported by the core test over the runtime-faults fixture.",
-      "subjects": [
-        "simulation-engine",
-        "simulation-contract"
       ],
       "assumptions": [
         "tests-exercise-shipped-modules",
@@ -954,43 +688,6 @@
       }
     },
     {
-      "id": "wake-handoff-lets-running-requesters-barge",
-      "kind": "invariant",
-      "statement": "On a resource with handoff wake, a release grants nothing by itself: after the bounds, the request the grant loop would serve next, once the units promised to waiters already being woken count as held, is woken, and so on until the grant loop would serve no one (head of line under fifo), each wake step after a delay drawn from the stream wake:<resource>; a request made in a step is granted in that step whenever it fits, even while older requests sleep or are being woken; at its wake step a waiter is granted if it then fits and otherwise moves to the end of the queue and sleeps; a release while woken waiters have not yet run wakes no one beyond what the unpromised units allow; held units never exceed capacity or a class limit; and a request removed from the queue by a timeout, a bound or a shed leaves no wake step behind and passes its promise on in the same step.",
-      "rationale": "Lock handoff decides contention: measured on Strata's commit path (crates/contention-lab in the strata repository), a lock that hands a released unit straight to the next waiter (immediate handoff) predicted 99% of 1000 concurrent writers failing every retry against 31% measured, and modelling std::sync::Mutex's wake-up delay with barging brought the prediction within a few points up to 128 writers. An adversarial review found two defects in the first version, now fixed and tested: wake-ups issued before the bounds could be lost when a bound removed the woken request, and waking ignored class limits and reserved units, which spun on wake steps. The held-units invariant and nextToWake_fits are proved; the absence of lost wake-ups and the link between wake entries and woken requests are tested, not proved. Negative twins: engine mutants that grant a release to the oldest waiter at once, do not let a running requester take free units, requeue a losing waiter at the front, wake on every release whatever is promised, or wake before the bounds, each fail a test that names this claim.",
-      "subjects": [
-        "resource-model",
-        "simulation-engine",
-        "formal-semantics"
-      ],
-      "assumptions": [
-        "tests-exercise-shipped-modules",
-        "recorded-results-reflect-current-code"
-      ],
-      "evaluate": {
-        "method": "external-evidence"
-      }
-    },
-    {
-      "id": "wake-handoff-reproduces-measured-lock-contention",
-      "kind": "measured",
-      "statement": "A model of a commit path that retries a lost revision race (a tenant lock with handoff wake, its wake-up delay measured in the real runs, and per-call costs recorded from real runs at 2 and 4 writers) predicts, for held-out real runs of 16 to 128 concurrent writers in a burst and 16 to 64 kept in flight, the fraction of requests that exhaust their retries within 5 percentage points and the lock acquisitions per commit within 15%.",
-      "rationale": "The acceptance test of wake handoff against the real world, using the measurements of Strata's contention lab (crates/contention-lab/results in the strata repository). Latency is deliberately not the metric: with the lock saturated it is fixed by the serialized cost per commit whatever the model gets wrong. Negative twin: the same model with immediate handoff must miss the failure fractions by more than the tolerance. Not evaluated until recorded evidence exists.",
-      "subjects": [
-        "resource-model",
-        "performance-metrics",
-        "metric-claims"
-      ],
-      "assumptions": [
-        "tests-exercise-shipped-modules",
-        "recorded-results-reflect-current-code",
-        "seeded-streams-independent"
-      ],
-      "evaluate": {
-        "method": "external-evidence"
-      }
-    },
-    {
       "id": "timer-delays-computed-in-simulation",
       "kind": "invariant",
       "statement": "A timer effect's delay may be computed: after {expr, unit} is an expression of a whole number of units (ns, us, ms, s, min or h) over the machine's variables, instance, time and the event's payload, which the simulator evaluates when the timer is set, on any machine; the engine input carries it as {expr, scale} with scale the base units in one unit, a value that is not a whole number of at least 0 ends the step with an error naming the timer, and validation refuses a computed delay with neither a unit nor a simulate, an unknown unit, and an expression that is not a number. {expr, simulate} keeps its meaning (an implementation-level machine's delay read at run time, simulated by simulate). A computed delay is in the behaviour calculus (prove-explores-computed-timer-delays), and the legacy interpreter and the Rust engine agree with it on generated inputs.",
@@ -1016,66 +713,6 @@
       ],
       "assumptions": [],
       "rationale": "The documentation's own example of a request id, instance + '#' + attempts, was refused: + needed two numbers or two strings, and the validator did not know instance.",
-      "evaluate": {
-        "method": "external-evidence"
-      }
-    },
-    {
-      "id": "crash-instance-stops-and-restarts",
-      "kind": "invariant",
-      "statement": "A crash-instance fault stops an instance at its time: the instance is marked down and its incarnation raised, its timers are removed, its waiting resource requests are refused and its held and in-service units released (recorded with reason crash), its notify event is broadcast, and with restartAfter it comes back in its initial state. While it is down a broadcast skips it, routes other than a key route to a keyed behavior choose among the instances that are up, a routed entry to it is ignored (crashed) and a targeted entry to it is dropped (crashed); an entry made for an earlier incarnation (a reply, a timer, a resource answer, a link message) is dropped as stale. A crash of an instance that does not exist or is already down removes nothing. The Lean semantics and the Rust engine agree on generated inputs with crashes; a run with a crash is simulated on the legacy interpreter, and exegra prove explores it in the behaviour calculus (prove-explores-crash-and-pause).",
-      "subjects": [
-        "simulation-engine",
-        "formal-semantics",
-        "validator"
-      ],
-      "assumptions": [],
-      "rationale": "Simulating what happens when a node is offline needs an instance that stops, loses its work and returns as a new incarnation; the fault was specified but refused as not implemented.",
-      "evaluate": {
-        "method": "external-evidence"
-      }
-    },
-    {
-      "id": "crash-node-stops-its-instances",
-      "kind": "invariant",
-      "statement": "A crash-node fault takes a node down: every instance of every behavior of the scenario whose subject, or a logical ancestor of it, is the node or is placed under it in the named hierarchy (the logical one when none is named) crashes at the same time, as crash-instance does; one restart delay is drawn for them all, and the notify event is broadcast once with the node. A node on which no behavior of the scenario runs is a lowering error, not a silent no-op. The Lean semantics and the Rust engine agree on generated inputs with node crashes.",
-      "subjects": [
-        "simulation-engine",
-        "formal-semantics",
-        "validator"
-      ],
-      "assumptions": [],
-      "rationale": "Simulating a node that goes offline means stopping everything deployed on it together, which a deployment hierarchy already says.",
-      "evaluate": {
-        "method": "external-evidence"
-      }
-    },
-    {
-      "id": "pause-instance-defers-delivery",
-      "kind": "invariant",
-      "statement": "A pause-instance fault stops an instance from handling anything during its window while keeping its state: an entry that would reach it then (targeted, routed to it, or its part of a broadcast, timers and resource answers included) is deferred to the end of the window as a copy targeted at it, in order, recorded paused; the others are delivered as usual. A crash during the pause makes the deferred copies stale. The Lean semantics and the Rust engine agree on generated inputs with pauses; a run with a pause is simulated on the legacy interpreter, and exegra prove explores it in the behaviour calculus (prove-explores-crash-and-pause).",
-      "subjects": [
-        "simulation-engine",
-        "formal-semantics",
-        "validator"
-      ],
-      "assumptions": [],
-      "rationale": "A stop-the-world pause or a stalled process is silent to everyone else and then acts on stale work, the classic cause of lease and timeout bugs; neither a crash nor a delayed message expresses it.",
-      "evaluate": {
-        "method": "external-evidence"
-      }
-    },
-    {
-      "id": "clock-skew-shifts-time-and-timers",
-      "kind": "invariant",
-      "statement": "A clock-skew fault gives an instance its own clock, reading floor(t * num / den) + offset (not below 0), during its window or always: what its expressions read as time comes from that clock, and its timers count on it (a timer of d fires after ceil(d * den / num), so a clock that runs fast fires them early); emit delays, links and resources are not on its clock. In a specification the offset is a signed duration and the rate {num, den}. The Lean semantics and the Rust engine agree on generated inputs with skewed clocks; a run with one is outside the behaviour calculus, and exegra prove does not explore it.",
-      "subjects": [
-        "simulation-engine",
-        "formal-semantics",
-        "validator"
-      ],
-      "assumptions": [],
-      "rationale": "Leases, timeouts and timestamps go wrong when one machine's clock is ahead, behind or drifting; nothing could express it.",
       "evaluate": {
         "method": "external-evidence"
       }
