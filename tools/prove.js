@@ -129,11 +129,12 @@ export function incompleteResults(plan, reason, detail) {
 
 /** An explorer call that stopped before deciding: the budget ran out ('time') or the process died ('crash'). */
 class ExplorerStop extends Error {
-  /** @param {'time'|'crash'} reason @param {unknown} status the exit status, or the signal */
-  constructor(reason, status) {
+  /** @param {'time'|'crash'} reason @param {unknown} status the exit status, or the signal @param {string} [output] what it printed */
+  constructor(reason, status, output = '') {
     super(`explorer ${reason}: ${status}`);
     this.reason = reason;
     this.status = status;
+    this.output = output;
   }
 }
 
@@ -157,7 +158,7 @@ function explorerCall(cmd, request, deadline) {
   const run = spawnSync(LEAN_BIN, [cmd], { ...SPAWN, input: request, ...(timeout === undefined ? {} : { timeout }) });
   if (run.error?.code === 'ETIMEDOUT') throw new ExplorerStop('time', run.signal ?? 'timeout');
   if (run.status !== 0 && !run.error) {
-    if (run.status === -1 || run.status === 4294967295 || !isJson(run.stdout)) throw new ExplorerStop('crash', run.status ?? run.signal);
+    if (run.status === -1 || run.status === 4294967295 || !isJson(run.stdout)) throw new ExplorerStop('crash', run.status ?? run.signal, tail(`${run.stderr}${run.stdout}`, 10));
   }
   if (run.status !== 0) throw new ProveError('prove.explore-failed', `exegra-lean ${cmd} failed: ${tail(`${run.stderr}${run.stdout}`, 10) || `exit status ${run.status}`}`);
   return JSON.parse(run.stdout);
@@ -235,7 +236,7 @@ export function proveScenario(model, scenarioId, opts = {}) {
     if (!(err instanceof ExplorerStop)) throw err;
     const explanation = err.reason === 'time'
       ? `The explorer stopped after ${timeoutMs / 1000} s (the --timeout budget) before deciding; nothing is claimed.`
-      : `The explorer process ended abnormally (exit status ${err.status}) before deciding; nothing is claimed.`;
+      : `The explorer process ended abnormally (exit status ${err.status}) before deciding; nothing is claimed.${err.output ? ` Its last output: ${err.output}` : ''}`;
     return { ...base, exploreMs: Date.now() - t0, claims: incompleteResults(plan, err.reason, explanation) };
   }
   const exploreMs = Date.now() - t0;
