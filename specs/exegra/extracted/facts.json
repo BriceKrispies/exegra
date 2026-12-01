@@ -5770,7 +5770,7 @@
   {
    "path": "src/core/metamodel.json",
    "language": "json",
-   "digest": "sha256:85d1465bb8ca291e03e2119139a8d5b21bf5633db74123f263eb6f7ee2e89df5",
+   "digest": "sha256:93291216731989f7c4ecf598009ee8a74b69e97ddb88ae0bc430f708d45128a6",
    "imports": []
   },
   {
@@ -6023,7 +6023,7 @@
   {
    "path": "src/core/proof-export.js",
    "language": "js",
-   "digest": "sha256:e87ca3d68c24fbee799fb7be514f56c135ee2e79e1feb7624a40ef4094859331",
+   "digest": "sha256:7d66492e3969570295c434f1d27e518a5ed472bb6fd452be4a406aad443e664a",
    "imports": [
     {
      "spec": "./engine.js",
@@ -6455,7 +6455,7 @@
   {
    "path": "src/core/validate.js",
    "language": "js",
-   "digest": "sha256:0d7bd55c16048d37e41acf770c921f1992496eea6d61fd19a0e698597fc0e289",
+   "digest": "sha256:9ecaecd285cad6ed48e15c7cf722a89ce01e8ba09b695e97df715597618195c5",
    "imports": [
     {
      "spec": "./expr.js",
@@ -13328,6 +13328,24 @@
    "line": 79
   },
   {
+   "claim": "scenario-premises-active-in-exploration",
+   "ref": "tests/core/scenario-premises.test.js#a premise must be one of the scenario faults, and must enable or disable a transition",
+   "file": "tests/core/scenario-premises.test.js",
+   "line": 22
+  },
+  {
+   "claim": "scenario-premises-active-in-exploration",
+   "ref": "tests/core/scenario-premises.test.js#applyPremises makes the faultOnly transition ordinary and removes the premise fault from the input",
+   "file": "tests/core/scenario-premises.test.js",
+   "line": 36
+  },
+  {
+   "claim": "scenario-premises-active-in-exploration",
+   "ref": "tests/core/scenario-premises.test.js#the exploration plan keeps the premise active and names it apart from the optional faults",
+   "file": "tests/core/scenario-premises.test.js",
+   "line": 54
+  },
+  {
    "claim": "scenario-steps-target-instances",
    "ref": "tests/core/scenario-step-target.test.js#a step target names a running behavior and an instance it has",
    "file": "tests/core/scenario-step-target.test.js",
@@ -14213,13 +14231,13 @@
    "claim": "own-behavioral-claims-falsifiable",
    "ref": "tests/proofs/claims-live.test.js#negatives: every behavioral claim of the exegra specification is verified with a violating negative",
    "file": "tests/proofs/claims-live.test.js",
-   "line": 26
+   "line": 39
   },
   {
    "claim": "trace-claims-share-prove-evaluator",
    "ref": "tests/proofs/claims-live.test.js#prove and the live view agree on an evaluation error",
    "file": "tests/proofs/claims-live.test.js",
-   "line": 41
+   "line": 61
   },
   {
    "claim": "composition-order-independent",
