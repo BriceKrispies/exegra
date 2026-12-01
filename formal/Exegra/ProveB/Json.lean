@@ -85,6 +85,12 @@ def decodeForm (v : Value) : Except String Form :=
     match fieldOr fs "method" with
     | .str "never" => do pure (.never (← decodeMatcher (fieldOr fs "occurs")))
     | .str "precedes" => do pure (.precedes (← decodeMatcher (fieldOr fs "first")) (← decodeMatcher (fieldOr fs "then")))
+    | .str "within" => do
+      pure (.within (← decodeMatcher (fieldOr fs "trigger")) (← decodeMatcher (fieldOr fs "response"))
+        (← natField fs "bound" "temporal"))
+    | .str "quiet-after" => do
+      pure (.quietAfter (← decodeMatcher (fieldOr fs "trigger")) (← decodeMatcher (fieldOr fs "forbidden"))
+        (← natField fs "bound" "temporal"))
     | .str "eventually" => do
       let o ← match fieldOr fs "occurs" with
         | .undef => pure none
@@ -94,7 +100,7 @@ def decodeForm (v : Value) : Except String Form :=
         | .str x => pure (some x)
         | _ => throw "temporal: \"expr\" must be a string"
       pure (.eventually o e)
-    | _ => throw "temporal: \"method\" must be never, precedes or eventually"
+    | _ => throw "temporal: \"method\" must be never, precedes, eventually, within or quiet-after"
   | _ => throw "temporal: a claim form must be an object"
 
 /-- `{input, claims: [{id, evaluate}], bound, maxStates}`: the temporal check's result per claim. -/
@@ -131,7 +137,10 @@ def occOfStep (step : Value) : Occ :=
       | some (.str t) => some t
       | _ => none
     | _ => []
-  { delivered, fired }
+  let time := match fieldOf? step "time" with
+    | some (.num x) => x.floor.toNat
+    | _ => 0
+  { delivered, fired, time }
 
 open Encode in
 /-- `{expr, configs: [config]}`: per configuration `{value: b}` or `{error: message}` (`claimTruth`). -/
@@ -158,8 +167,8 @@ def matcherHitsValue (args : Value) : Except String String := do
   pure (Json.write (Encode.a (steps.map fun st => .bool (m.hit (occOfStep st)))))
 
 /-- `{form, steps: [step]}`: the monitor of a temporal form (`Form.step`) over the steps: the index of
-the first step after which the run violates the form (or `null`), and whether the watched occurrence
-was seen. -/
+the first step after which the run violates the form (or `null`), whether the watched occurrence
+was seen, and whether a `within` trigger is still unanswered at the end of the steps. -/
 def formViolationValue (args : Value) : Except String String := do
   let f ← decodeForm ((fieldOf? args "form").getD .undef)
   let steps ← match fieldOf? args "steps" with
@@ -168,6 +177,7 @@ def formViolationValue (args : Value) : Except String String := do
   let (mo, at_) := steps.zipIdx.foldl (fun (acc : Mon × Option Nat) (st, i) =>
     let mo' := f.step acc.1 (occOfStep st)
     (mo', match acc.2 with | some k => some k | none => if mo'.viol then some i else none)) ({}, none)
-  pure (Json.write (Encode.o [("violatedAt", match at_ with | some k => Encode.nat k | none => .null), ("seen", .bool mo.seen)]))
+  pure (Json.write (Encode.o [("violatedAt", match at_ with | some k => Encode.nat k | none => .null),
+    ("seen", .bool mo.seen), ("pending", .bool mo.pending.isSome)]))
 
 end Exegra.V2.ProveB
