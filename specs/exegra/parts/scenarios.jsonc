@@ -139,7 +139,10 @@
             "level": "abstract"
           }
         ]
-      }
+      },
+      "premises": [
+        "validation-fails"
+      ]
     },
     {
       "id": "edit-with-disk-conflict",
@@ -186,7 +189,10 @@
             "level": "abstract"
           }
         ]
-      }
+      },
+      "premises": [
+        "disk-changed-externally"
+      ]
     },
     {
       "id": "write-with-stale-base-hash",
