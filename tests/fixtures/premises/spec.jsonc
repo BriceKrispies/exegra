@@ -1,0 +1,82 @@
+{
+  // A validator that accepts a submitted edit, and a fault that makes it reject. The reject transition is
+  // faultOnly and listed first, so when the fault is active it wins over accept. The scenario names that
+  // fault as a premise: exploration must keep it active, not explore the run where it does not act.
+  "exegra": "0.1",
+  "system": {
+    "id": "premises-fixture",
+    "name": "Validator with a premise fault",
+    "version": "0.1.0",
+    "description": "A submitted edit is accepted or rejected; the rejected scenario assumes the rejection.",
+    "illustrative": true
+  },
+
+  "components": [
+    { "id": "client", "name": "Client", "category": "client", "purpose": "Submits an edit.", "illustrative": true },
+    { "id": "validator", "name": "Validator", "category": "service", "purpose": "Accepts or rejects an edit.", "illustrative": true },
+    { "id": "store", "name": "Store", "category": "storage", "purpose": "Holds the saved edit.", "illustrative": true }
+  ],
+
+  "relationships": [
+    { "id": "client-calls-validator", "kind": "calls", "from": "client", "to": "validator" },
+    { "id": "validator-calls-store", "kind": "calls", "from": "validator", "to": "store" }
+  ],
+
+  "events": [
+    { "id": "submit", "name": "Edit submitted", "payload": [{ "name": "v", "type": "number" }] },
+    { "id": "accepted", "name": "Edit accepted", "payload": [{ "name": "v", "type": "number" }] },
+    { "id": "stored", "name": "Edit stored", "payload": [{ "name": "v", "type": "number" }] }
+  ],
+
+  "behaviors": [
+    {
+      "id": "validator-flow",
+      "name": "Validation",
+      "subject": "validator",
+      "initial": "v-idle",
+      "states": [{ "id": "v-idle", "name": "Idle" }, { "id": "v-done", "name": "Done", "terminal": true }],
+      "transitions": [
+        { "id": "v-reject", "from": "v-idle", "to": "v-done", "on": "submit", "faultOnly": true, "effects": [] },
+        { "id": "v-accept", "from": "v-idle", "to": "v-done", "on": "submit", "faultOnly": false, "effects": [{ "emit": "accepted", "payload": { "v": "event.v" } }] }
+      ]
+    },
+    {
+      "id": "store-flow",
+      "name": "Store",
+      "subject": "store",
+      "initial": "s-serving",
+      "variables": [{ "name": "value", "type": "number", "initial": 0 }],
+      "states": [{ "id": "s-serving", "name": "Serving" }],
+      "transitions": [
+        { "id": "s-save", "from": "s-serving", "to": "s-serving", "on": "accepted", "effects": [{ "set": "value", "to": "event.v" }, { "emit": "stored", "payload": { "v": "event.v" } }] }
+      ]
+    }
+  ],
+
+  "faults": [
+    { "id": "validation-fails", "name": "Validation rejects the edit", "kind": "enable-transition", "transition": "v-reject", "description": "The validator rejects the submitted edit." },
+    { "id": "submit-dropped", "name": "The submission is lost", "kind": "drop-event", "event": "submit", "description": "The submitted edit never reaches the validator." }
+  ],
+
+  "scenarios": [
+    {
+      "id": "rejected",
+      "name": "A submitted edit that validation rejects",
+      "behaviors": ["validator-flow", "store-flow"],
+      "faults": ["validation-fails", "submit-dropped"],
+      "premises": ["validation-fails"],
+      "steps": [{ "at": 0, "event": "submit", "payload": { "v": 1 } }]
+    }
+  ],
+
+  "claims": [
+    {
+      "id": "rejected-edit-never-stored",
+      "kind": "invariant",
+      "statement": "An edit that validation rejects is never stored.",
+      "rationale": "Holds only when the rejection acts: the fault-free run accepts and stores the edit.",
+      "subjects": ["store"],
+      "evaluate": { "method": "never", "scenarios": ["rejected"], "occurs": { "event": "stored" } }
+    }
+  ]
+}
