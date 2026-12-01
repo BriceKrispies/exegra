@@ -32,7 +32,7 @@ test('every structural and data-model method has an evaluator, and no other meth
 
 // @evidence claim-methods-described
 test('the derived method lists keep their members', () => {
-  assert.deepEqual(methodsOf('trace'), ['state-invariant', 'precedes', 'eventually', 'never']);
+  assert.deepEqual(methodsOf('trace'), ['state-invariant', 'precedes', 'within', 'quiet-after', 'eventually', 'never']);
   assert.deepEqual(Object.keys(CLAIM_METHODS).filter((m) => CLAIM_METHODS[m].evaluation.footprint === 'graph'), ['no-relationship', 'reachable', 'only-via', 'acyclic']);
   assert.deepEqual(methodsOf('composition').filter((m) => CLAIM_METHODS[m].evaluation.factKind === 'traceCheck'), ['refines-composition', 'environment-assumed', 'order-independent', 'transfers']);
   assert.deepEqual(Object.keys(CLAIM_METHODS).filter(methodNeedsLean), ['lean-theorem', 'conformance-verified-refinement']);

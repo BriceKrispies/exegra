@@ -39,5 +39,5 @@ test('a claim whose only negative enables the sole-writer defect is not verified
   const model = load('sole-writer-defect.jsonc');
   const r = evaluateClaim(model, 'ledger-no-drift');
   assert.equal(r.status, 'inconclusive');
-  assert.match(r.explanation, /Weak: every negative/);
+  assert.match(r.explanation, /Weak: every negative|Vacuous:/);
 });

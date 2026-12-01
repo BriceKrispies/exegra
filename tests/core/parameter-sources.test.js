@@ -20,7 +20,7 @@ const spec = () => ({
   contracts: [{ id: 'place-order', name: 'Place order', timeoutMs: 3000 }],
   behaviors: [{ id: 'shop', name: 'Shop', subject: 'shop-service', initial: 'idle', states: [{ id: 'idle', name: 'Idle' }],
     transitions: [
-      { id: 'serve', from: 'idle', to: 'idle', on: 'order', effects: [{ use: 'cpu', demand: { kind: 'fixed', value: '3 ms', source: { kind: 'to-be-measured' } }, then: 'done' }] },
+      { id: 'serve', from: 'idle', to: 'idle', on: 'order', effects: [{ use: 'cpu', demand: { kind: 'fixed', value: 3, source: { kind: 'to-be-measured' } }, then: 'done' }] },
       { id: 'remind', from: 'idle', to: 'idle', on: 'done', effects: [{ emit: 'reminder', after: '5 ms' }] },
     ] }],
   scenarios: [{ id: 'load', name: 'Load', behaviors: ['shop'], workloads: ['orders'], seed: '1', horizon: '1 s', timeUnit: 'us', steps: [] }],

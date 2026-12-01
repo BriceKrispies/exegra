@@ -1067,6 +1067,58 @@
       ],
       "retention": "specs/<project>/extracted/facts.json, written by tools/extract.js and by exegra extract (cli/model-commands.js), committed beside the specification; the observed facts of a recording go to the file given to tools/observe.js --out, not committed.",
       "description": "Facts read from the implementation (exegra-extracted-facts/1, provenance extracted) and from a recorded session (provenance observed). Derived from the code and the recording, never authored; extract --check reports when the committed file is stale."
+    },
+    {
+      "id": "claim-exploration-cache-entry",
+      "name": "Claim exploration cache entry",
+      "owner": "proof-export",
+      "key": [
+        "digest"
+      ],
+      "fields": [
+        {
+          "name": "digest",
+          "type": "hash"
+        },
+        {
+          "name": "result",
+          "type": "text"
+        }
+      ],
+      "retention": "One JSON file per explorer call under claim-explore/ in the cache directory (EXEGRA_CACHE_DIR, else %LOCALAPPDATA%/exegra/cache or the XDG cache), outside the repository, named by the digest of the call and the build of the Lean core, so a result made by another build is never reused. Written through a temporary sibling and a rename; deleting the directory loses nothing.",
+      "description": "The result of one bounded exploration that claims, evaluate or verify ran for a trace claim whose scenarios have other runs (tools/claim-explorer.js)."
+    },
+    {
+      "id": "mutation-record",
+      "name": "Mutation record",
+      "owner": "workspace-service",
+      "key": [
+        "claimId"
+      ],
+      "fields": [
+        {
+          "name": "semanticHash",
+          "type": "hash"
+        },
+        {
+          "name": "claimId",
+          "type": "text"
+        },
+        {
+          "name": "mutants",
+          "type": "number"
+        },
+        {
+          "name": "killed",
+          "type": "number"
+        },
+        {
+          "name": "survivors",
+          "type": "text"
+        }
+      ],
+      "retention": "specs/<project>/mutation/results.json, written by exegra mutate --record through the workspace service's atomicWrite under the project lock; merged per claim on each run; stale when the semantic hash it names differs from the model's, and then ignored.",
+      "description": "Per claim, the behaviour mutants applicable to its footprint, how many a claim result killed, and the survivors; a verified claim whose current record has mutants and no kill reads weak."
     }
   ],
   "copies": [

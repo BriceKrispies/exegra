@@ -32,8 +32,8 @@
       "variables": [{ "name": "drift", "type": "number", "initial": 0 }],
       "states": [{ "id": "l-open", "name": "Open" }],
       "transitions": [
-        { "id": "ledger-post", "from": "l-open", "to": "l-open", "on": "post", "effects": [] },
-        { "id": "ledger-skew", "from": "l-open", "to": "l-open", "on": "post", "faultOnly": true, "effects": [{ "set": "drift", "to": "1" }] }
+        { "id": "ledger-skew", "from": "l-open", "to": "l-open", "on": "post", "faultOnly": true, "effects": [{ "set": "drift", "to": "1" }] },
+        { "id": "ledger-post", "from": "l-open", "to": "l-open", "on": "post", "effects": [] }
       ]
     }
   ],

@@ -120,7 +120,9 @@ test('precedes between two scripted deliveries is not verified and one the syste
 // @evidence trace-claims-state-how-decided
 test('a never over an occurrence only a faultOnly transition produces says it holds for fault-free runs', () => {
   const r = results['nv-leak'];
-  assert.equal(r.status, 'verified', r.explanation);
+  // Fault-free runs cannot produce the occurrence, so the claim is vacuous there and not verified (EX-22).
+  assert.equal(r.status, 'inconclusive', r.explanation);
+  assert.match(r.explanation, /^Vacuous:/);
   assert.match(r.scope, /can only be produced through faultOnly transition "r-defect"/);
   assert.match(r.scope, /no listed scenario enables it/);
   // A claim whose own scenario enables the defect says nothing of the kind.
@@ -142,10 +144,10 @@ test('an implication with a constant consequent is not exercised', () => {
 // @evidence models-property-evaluated
 test('a requirement shows the model claims that name it and their statuses', () => {
   assert.deepEqual(results['req-1'].modelledBy, [{ claimId: 'ord', status: 'verified' }]);
-  assert.deepEqual(results['req-2'].modelledBy, [{ claimId: 'nv-leak', status: 'verified' }]);
+  assert.deepEqual(results['req-2'].modelledBy, [{ claimId: 'nv-leak', status: 'inconclusive' }]);
   assert.equal(results.ord.modelledBy, undefined);
   // The same through evaluating the requirement alone.
-  assert.deepEqual(evaluateClaim(model, 'req-2').modelledBy, [{ claimId: 'nv-leak', status: 'verified' }]);
+  assert.deepEqual(evaluateClaim(model, 'req-2').modelledBy, [{ claimId: 'nv-leak', status: 'inconclusive' }]);
   // It is information: the requirement's own status is unchanged.
   assert.equal(results['req-1'].status, 'not-evaluated');
 });

@@ -375,12 +375,13 @@ const TRACE_SPEC = `{
 const tmodel = load(TRACE_SPEC);
 const tclaim = (id) => evaluateClaim(tmodel, id);
 
-test('state-invariant holding: verified, and the scope says it covers only these traces', () => {
+test('state-invariant holding: verified, and the scope says which runs it covers', () => {
   const r = tclaim('inv-ok');
   assert.equal(r.status, 'verified');
   assert.equal(r.evaluator, 'exegra.trace/0.1');
   assert.match(r.scope, /happy \(3 steps\)/);
-  assert.match(r.scope, /not of all possible executions/);
+  // A scenario with no faults, draws or simultaneous deliveries has one run, and the scope says so (EX-22).
+  assert.match(r.scope, /has one run \(no faults, draws or simultaneous deliveries\), so its scripted run is every run/);
   assert.equal(r.counterexample, undefined);
 });
 
@@ -420,7 +421,10 @@ test('eventually holding and violated', () => {
 });
 
 test('never holding and violated', () => {
-  assert.equal(tclaim('never-ok').status, 'verified');
+  // Only the injected duplicate produces a second request, so in the fault-free run the claim is vacuous (EX-22).
+  const ok = tclaim('never-ok');
+  assert.equal(ok.status, 'inconclusive');
+  assert.match(ok.explanation, /^Vacuous:/);
   const bad = tclaim('never-bad');
   assert.equal(bad.status, 'violated');
   assert.equal(bad.counterexample.stepIndex, 3);

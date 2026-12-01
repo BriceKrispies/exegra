@@ -233,9 +233,10 @@ export function sampleMutants(candidates, seed, count) {
 }
 
 /**
- * @typedef {{mutant: Mutant, killedBy: string[], refusedBy?: string[], claims?: string[], kills?: {claim: string, status: string}[]}} MutantOutcome
+ * @typedef {{mutant: Mutant, killedBy: string[], refusedBy?: string[], claims?: string[], kills?: {claim: string, status: string}[], blurred?: {claim: string, status: string}[]}} MutantOutcome
  *   killedBy: what killed it (validation codes, or claim.regressed); refusedBy: the validation codes that refused
- *   it; claims: the positive claims it was evaluated against; kills: those it turned non-positive, with the status
+ *   it; claims: the positive claims it was evaluated against; kills: those it turned violated, with the status;
+ *   blurred: those it turned inconclusive (vacuous or undecided), which did not detect it
  */
 
 /**

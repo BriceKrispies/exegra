@@ -2,7 +2,7 @@
 // arrives after a delay (3 time units; the delay-refresh fault makes it 9).
 {
   "exegra": "0.1",
-  "system": { "id": "edge", "name": "Edge cache" },
+  "system": { "id": "edge-system", "name": "Edge cache" },
   "components": [
     { "id": "origin", "name": "Origin", "category": "computational" },
     { "id": "edge", "name": "Edge cache", "category": "computational" }

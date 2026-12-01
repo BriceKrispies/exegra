@@ -91,6 +91,7 @@
       "id": "lost-update-draw",
       "name": "Two increments, read-modify-write store, A's write after a random delay",
       "behaviors": ["writer-a-flow", "writer-b-flow", "store-flow"],
+      "seed": "1",
       "steps": [{ "at": 0, "event": "go-a" }, { "at": 0, "event": "go-b" }]
     }
   ],

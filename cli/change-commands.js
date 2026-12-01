@@ -12,6 +12,7 @@ import { snapshot, compare, sideCounts, NON_ACKNOWLEDGEABLE, withClaimStrength, 
 import { mutationCandidates, sampleMutants, mutationReport, mutationScope, inScope, perClaim, mergeRecord, MUTATION_OPERATORS, BEHAVIOUR_OPERATORS } from './mutate.js';
 import { CliError, usage, INLINE_OPTIONS, serializeDiagnostic, listValue, requireEntity, requireModel, positional, loadProject, readOperations, writeProjectFiles } from './context.js';
 import { stampsFor, withLean } from './recorded.js';
+import { exploreClaims } from '../tools/claim-explorer.js';
 import { readChangeSet, changedEntityNodes } from './verify.js';
 
 /** @typedef {import('../src/core/types.js').Model} Model */
@@ -94,7 +95,7 @@ export const CHANGE_COMMANDS = {
 
   mutate: {
     usage: 'mutate [--seed <n>] [--count <n>] [--operator <name>[,...]] [--scope <id>[,...]] [--claims] [--record]',
-    summary: "A mutation score for the checks and the claims: applies a seeded sample of generic breakages one at a time through the transaction pipeline. Behaviour operators change what a non-faultOnly transition does (drop-guard, negate-guard, drop-transition, drop-effect, drop-emit, drop-timer, drop-cancel, shift-delay, swap-emits); the others widen or drop a reference, a contract's auth or exposure, an error or a precondition. A mutant refused by validation or the integrity ratchet is reported as refused, apart from one a claim kills (a claim that was proved, verified, supported or model-holds is no longer). With --claims, --scope or --record each committed mutant re-evaluates only the claims it can change: those the change-impact graph reaches from the mutated transition and its behaviour (a scenario depends on the behaviours it runs), and those whose footprint the edit touches; Lean theorem checks are read once, since a specification mutant changes no Lean source. --scope names the entities to mutate (a behaviour, transition, scenario, claim (the behaviours of its scenarios), component (the behaviours whose subject it is) or any other entity). Reports per operator the mutants, those refused and those killed by a claim, per claim the mutants on its footprint, those that killed it (with the status it fell to) and the survivors, and the wall time. --record merges the per-claim result into specs/<project>/mutation/results.json for the current semantic hash; a claim whose recorded mutants all survived then reads weak. --count 0 runs every candidate (default 40, seed 1). Changes nothing in the specification; always exits 0.",
+    summary: "A mutation score for the checks and the claims: applies a seeded sample of generic breakages one at a time through the transaction pipeline. Behaviour operators change what a non-faultOnly transition does (drop-guard, negate-guard, drop-transition, drop-effect, drop-emit, drop-timer, drop-cancel, shift-delay, swap-emits); the others widen or drop a reference, a contract's auth or exposure, an error or a precondition. A mutant refused by validation or the integrity ratchet is reported as refused, apart from one a claim kills (a claim that was proved, verified, supported or model-holds becomes violated; one that only becomes inconclusive, for example vacuous, did not detect the mutant and is listed under blurred). With --claims, --scope or --record each committed mutant re-evaluates only the claims it can change: those the change-impact graph reaches from the mutated transition and its behaviour (a scenario depends on the behaviours it runs), and those whose footprint the edit touches; Lean theorem checks are read once, since a specification mutant changes no Lean source. --scope names the entities to mutate (a behaviour, transition, scenario, claim (the behaviours of its scenarios), component (the behaviours whose subject it is) or any other entity). Reports per operator the mutants, those refused and those killed by a claim, per claim the mutants on its footprint, those that killed it (with the status it fell to) and the survivors, and the wall time. --record merges the per-claim result into specs/<project>/mutation/results.json for the current semantic hash; a claim whose recorded mutants all survived then reads weak. --count 0 runs every candidate (default 40, seed 1). Changes nothing in the specification; always exits 0.",
     options: { seed: { type: 'string' }, count: { type: 'string' }, operator: { type: 'string', multiple: true }, scope: { type: 'string', multiple: true }, claims: { type: 'boolean' }, record: { type: 'boolean' } },
     run: async (ctx) => {
       const started = Date.now();
@@ -143,7 +144,9 @@ export const CHANGE_COMMANDS = {
       };
       const needFootprints = withClaims && sample.some((m) => !BEHAVIOUR_OPERATORS.has(m.operator));
       const baseIds = new Set(withClaims ? (needFootprints ? (model.byKind.claim ?? []).map((c) => c.id) : sample.flatMap(reached)) : []);
-      const baseline = withClaims ? evaluateClaimsIn(model, baseIds, { recorded, stamps }) : [];
+      // Claims whose scenarios have other runs are decided with the bounded exploration, as claims does.
+      const baseExplorations = withClaims ? await exploreClaims(model, { claims: [...baseIds] }) : undefined;
+      const baseline = withClaims ? evaluateClaimsIn(model, baseIds, { recorded, stamps, explorations: baseExplorations }) : [];
       const positive = new Set(baseline.filter((r) => POSITIVE_STATUSES.has(r.status)).map((r) => r.claimId));
       const narrow = baseline.filter((r) => positive.has(r.claimId) && r.footprint && !r.footprint.all);
       let evaluations = 0;
@@ -167,11 +170,15 @@ export const CHANGE_COMMANDS = {
         const after = requireModel(project);
         const ids = new Set(reached(mutant).filter((id) => positive.has(id)));
         for (const id of claimsToRecompute(narrow, model, after, tx.affected)) if (positive.has(id)) ids.add(id);
-        const results = evaluateClaimsIn(after, ids, { recorded, stamps });
+        const explorations = ids.size ? await exploreClaims(after, { claims: [...ids] }) : undefined;
+        const results = evaluateClaimsIn(after, ids, { recorded, stamps, explorations });
         evaluations += results.length;
         project.undo();
-        const kills = results.filter((r) => !POSITIVE_STATUSES.has(r.status)).map((r) => ({ claim: r.claimId, status: r.status }));
-        outcomes.push({ mutant, killedBy: kills.length ? ['claim.regressed'] : [], claims: [...ids].sort(), kills });
+        // A claim kills a mutant only by becoming violated; one that merely loses its trigger (vacuous) or cannot
+        // be decided did not detect it, and is reported apart.
+        const kills = results.filter((r) => r.status === 'violated').map((r) => ({ claim: r.claimId, status: r.status }));
+        const blurred = results.filter((r) => r.status !== 'violated' && !POSITIVE_STATUSES.has(r.status)).map((r) => ({ claim: r.claimId, status: r.status }));
+        outcomes.push({ mutant, killedBy: kills.length ? ['claim.regressed'] : [], claims: [...ids].sort(), kills, ...(blurred.length ? { blurred } : {}) });
       }
       if (project.semanticHash !== hash) throw new CliError('mutate.not-restored', 'A mutant was not undone; the project no longer has the hash it was loaded with.');
       const claims = withClaims ? perClaim(outcomes) : null;
