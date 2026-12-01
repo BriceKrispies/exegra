@@ -139,7 +139,7 @@
           "src/core/metric-stats.js",
           "src/core/metric-claims.js"
         ],
-        "notes": "Built: the statistics (src/core/metric-stats.js: exact binomial tails and verdicts, the minimum run count, passes to hold and to fail, runs to decide, the sign-test interval, underpowered statistics, the margin, run seeds and the claim status with negatives; tests/core/metric-stats.test.js) and the metric-bound runner over engine inputs (src/core/metric-claims.js: one metrics-mode run per run seed through runEngineText, on the thread that evaluates claims, which in the application is the main thread). The method is registered and simulationInput derives format 2 for it. Calibration against a recorded measurement file is built (calibratedBy: calibrate in src/core/metric-claims.js, medianInterval in src/core/metric-stats.js; the shell reads the files, cli/commands.js withMeasurements). Load-run evidence, sensitivity, asOf and revision binding are not built (WG-4741).",
+        "notes": "Built: the statistics (src/core/metric-stats.js: exact binomial tails and verdicts, the minimum run count, passes to hold and to fail, runs to decide, the sign-test interval, underpowered statistics, the margin, run seeds and the claim status with negatives; tests/core/metric-stats.test.js) and the metric-bound runner over engine inputs (src/core/metric-claims.js: one metrics-mode run per run seed through runEngineText, on the thread that evaluates claims, which in the application is the main thread). The method is registered and simulationInput derives format 2 for it. Calibration against a recorded measurement file is built (calibratedBy: calibrate in src/core/metric-claims.js, medianInterval in src/core/metric-stats.js; the shell reads the files, cli/recorded.js withMeasurements). Load-run evidence, sensitivity, asOf and revision binding are not built (WG-4741).",
         "language": "js"
       },
       "tags": [
@@ -172,7 +172,7 @@
         "modules": [
           "src/core/machine-coverage.js"
         ],
-        "notes": "Run by the cover-machines command of cli/commands.js."
+        "notes": "Run by the cover-machines command of cli/model-commands.js."
       }
     },
     {

@@ -79,13 +79,22 @@
         "modules": [
           "cli/exegra.js",
           "cli/commands.js",
+          "cli/context.js",
+          "cli/recorded.js",
+          "cli/verify.js",
+          "cli/claim-commands.js",
+          "cli/change-commands.js",
+          "cli/sim-commands.js",
+          "cli/model-commands.js",
           "cli/admit.js",
+          "cli/verify-baseline.js",
+          "cli/admit-product.js",
           "cli/mutate.js",
           "cli/read-commands.js",
           "cli/locations.js",
           "cli/composition-commands.js"
         ],
-        "notes": "The `verify` command's pipeline (runVerify, runTestReference) lives in cli/commands.js; the traceability check it uses is in tools/traceability.js, claimed by verification-pipeline.",
+        "notes": "cli/commands.js is the command registry and dispatcher; the commands live in cli/*-commands.js, with shared helpers in cli/context.js and the recorded facts claims are evaluated with in cli/recorded.js. The `verify` command's pipeline (runVerify) lives in cli/verify.js and its regression gating in cli/verify-baseline.js; the traceability check it uses is in tools/traceability.js, claimed by verification-pipeline.",
         "language": "js"
       }
     },
