@@ -30,10 +30,18 @@ export function quantileKey(st) {
  * The statistic of one run: from `trace.metrics`, for a metric `{kind, of, statistic}` with kind
  * `utilisation` (statistic `ratio` or `max`), `queue-length` (`ratio`, `mean` or `max`) or
  * `waiting-time` (`mean`, `count`, `max` or `p<q>` with `q` among the input's quantiles).
- * @param {any} trace @param {{kind: string, of: string, statistic: string}} metric
+ * With a windowIndex, the statistic is read from `trace.metrics.windows[windowIndex]`, the same fields over
+ * that window.
+ * @param {any} trace @param {{kind: string, of: string, statistic: string}} metric @param {number} [windowIndex]
  * @returns {RunStatistic}
  */
-export function runStatistic(trace, metric) {
+export function runStatistic(trace, metric, windowIndex) {
+  if (windowIndex !== undefined) {
+    const w = trace.metrics?.windows?.[windowIndex];
+    if (!w) throw new Error(`The run measured no window ${windowIndex}.`);
+    const { from, until, ...measured } = w;
+    return runStatistic({ ...trace, metrics: { ...trace.metrics, ...measured, window: { from, until } } }, metric);
+  }
   const seed = String(trace.seed);
   const truncated = trace.truncated === true;
   if (['response-time', 'outcomes', 'throughput', 'false-positives'].includes(metric.kind)) return requestStatistic(trace, metric, seed, truncated);
@@ -174,7 +182,8 @@ export function openStartedClass(input, metric) {
  * @param {EngineRun} run
  * @param {any} input a version-2 engine input
  * @param {{metric: any, op?: string, bound?: any, approx?: {value: any, tolerance: any},
- *   runs: number, fraction: any, confidence: any, seed: string, openStarted?: boolean}} claim
+ *   runs: number, fraction: any, confidence: any, seed: string, openStarted?: boolean, windowIndex?: number,
+ *   relativeTo?: {metric: any, windowIndex?: number}}} claim
  */
 export function evaluateScenario(run, input, claim) {
   /** @type {RunStatistic[]} */
@@ -182,7 +191,8 @@ export function evaluateScenario(run, input, claim) {
   for (let r = 0; r < claim.runs; r++) {
     const seeded = { ...input, scenario: { ...input.scenario, seed: runSeed(claim.seed, r), output: 'metrics' } };
     const trace = run(JSON.stringify(seeded));
-    stats.push(runStatistic(trace, claim.metric));
+    const stat = runStatistic(trace, claim.metric, claim.windowIndex);
+    stats.push(claim.relativeTo ? ratioStatistic(stat, runStatistic(trace, claim.relativeTo.metric, claim.relativeTo.windowIndex)) : stat);
   }
   const spec = {
     op: claim.op,
@@ -192,7 +202,22 @@ export function evaluateScenario(run, input, claim) {
     confidence: parseRational(claim.confidence ?? '0.95'),
     openStarted: typeof claim.openStarted === 'boolean' ? claim.openStarted : openStartedClass(input, claim.metric),
   };
-  return { ...evaluateRuns(stats, spec), openStarted: spec.openStarted, seeds: stats.map((s) => s.seed), statistics: stats };
+  const res = evaluateRuns(stats, spec);
+  const summary = res.spread ? { kept: res.kept, min: toDecimal(res.spread.min, 4), median: toDecimal(res.spread.median, 4), max: toDecimal(res.spread.max, 4) } : null;
+  return { ...res, summary, openStarted: spec.openStarted, seeds: stats.map((s) => s.seed), statistics: stats };
+}
+
+/**
+ * The exact ratio of a run's statistic to another of the same run (relativeTo). Undefined, infinite or a zero
+ * denominator gives no value, and an underpowered side makes the run underpowered.
+ * @param {RunStatistic} a @param {RunStatistic} b
+ * @returns {RunStatistic}
+ */
+function ratioStatistic(a, b) {
+  const defined = (/** @type {any} */ v) => v !== null && v !== 'inf';
+  const ok = defined(a.value) && defined(b.value) && /** @type {Rational} */ (b.value).n !== 0n;
+  const value = ok ? rat(/** @type {Rational} */ (a.value).n * /** @type {Rational} */ (b.value).d, /** @type {Rational} */ (a.value).d * /** @type {Rational} */ (b.value).n) : null;
+  return { ...a, value, truncated: a.truncated || b.truncated, underpowered: !!(a.underpowered || b.underpowered), duplicates: a.duplicates || b.duplicates };
 }
 
 /**
