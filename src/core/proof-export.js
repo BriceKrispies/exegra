@@ -63,6 +63,8 @@ function temporalApplicable(model, ev, behaviors) {
   };
   switch (ev.method) {
     case 'precedes': return matcherOk(ev.first) && matcherOk(ev.then);
+    case 'within': return matcherOk(ev.trigger) && matcherOk(ev.response);
+    case 'quiet-after': return matcherOk(ev.trigger) && matcherOk(ev.forbidden);
     case 'never': return matcherOk(ev.occurs);
     case 'eventually':
       return (ev.occurs !== undefined || ev.expr !== undefined) && (ev.occurs === undefined || matcherOk(ev.occurs)) && (ev.expr === undefined || applicable(ev.expr, behaviors));
@@ -123,8 +125,8 @@ export function proofPlan(model, scenarioId, opts = {}) {
       }
     } else if (ev.method !== 'state-invariant') {
       if (temporalApplicable(model, ev, behaviors)) {
-        const { method, occurs, first, then, expr } = ev;
-        claims.push({ claimId: claim.id, expr: expr ?? '', temporal: { method, ...(occurs !== undefined ? { occurs } : {}), ...(first !== undefined ? { first } : {}), ...(then !== undefined ? { then } : {}), ...(expr !== undefined ? { expr } : {}) } });
+        const { method, occurs, first, then, expr, trigger, response, forbidden, bound } = ev;
+        claims.push({ claimId: claim.id, expr: expr ?? '', temporal: { method, ...(occurs !== undefined ? { occurs } : {}), ...(first !== undefined ? { first } : {}), ...(then !== undefined ? { then } : {}), ...(expr !== undefined ? { expr } : {}), ...(trigger !== undefined ? { trigger } : {}), ...(response !== undefined ? { response } : {}), ...(forbidden !== undefined ? { forbidden } : {}), ...(bound !== undefined ? { bound } : {}) } });
       } else {
         skipped.push({ claimId: claim.id, method: PROOF_METHOD, result: 'not-evaluable', explanation: `The "${ev.method}" claim names an occurrence or an expression that does not belong to this scenario's behaviors (or does not parse), so it was not explored.` });
       }
@@ -219,6 +221,8 @@ function leanMatcher(m) {
 export function leanForm(ev) {
   if (ev.method === 'never') return `(V2.ProveB.Form.never ${leanMatcher(ev.occurs)})`;
   if (ev.method === 'precedes') return `(V2.ProveB.Form.precedes ${leanMatcher(ev.first)} ${leanMatcher(ev.then)})`;
+  if (ev.method === 'within') return `(V2.ProveB.Form.within ${leanMatcher(ev.trigger)} ${leanMatcher(ev.response)} ${ev.bound})`;
+  if (ev.method === 'quiet-after') return `(V2.ProveB.Form.quietAfter ${leanMatcher(ev.trigger)} ${leanMatcher(ev.forbidden)} ${ev.bound})`;
   return `(V2.ProveB.Form.eventually ${ev.occurs === undefined ? 'none' : `(some ${leanMatcher(ev.occurs)})`} ${ev.expr === undefined ? 'none' : `(some ${leanString(ev.expr)})`})`;
 }
 
@@ -460,6 +464,14 @@ function temporalWhy(ev, steps, last) {
     const i = steps.findIndex((/** @type {any} */ s, /** @type {number} */ k) => stepHas(ev.then, s) && !steps.some((/** @type {any} */ q, /** @type {number} */ j) => (j < k || (same && j === k)) && stepHas(ev.first, q)));
     return `The ${matcherText(ev.then)} occurs in step ${i} with no earlier occurrence of the ${matcherText(ev.first)}.`;
   }
+  if (ev.method === 'within') {
+    return `The ${matcherText(ev.response)} did not follow an occurrence of the ${matcherText(ev.trigger)} within ${ev.bound} time units, or the run ended with one unanswered.`;
+  }
+  if (ev.method === 'quiet-after') {
+    const t0 = steps.find((/** @type {any} */ s) => stepHas(ev.trigger, s))?.time;
+    const i = steps.findIndex((/** @type {any} */ s) => t0 !== undefined && stepHas(ev.forbidden, s) && s.time > t0 + ev.bound);
+    return `The ${matcherText(ev.forbidden)} occurs in step ${i} (time ${steps[i]?.time}), more than ${ev.bound} time units after the ${matcherText(ev.trigger)} at time ${t0}.`;
+  }
   const parts = [];
   if (ev.occurs !== undefined && !steps.some((/** @type {any} */ s) => stepHas(ev.occurs, s))) parts.push(`The ${matcherText(ev.occurs)} never occurs in the ${steps.length} steps of this run, which ends with nothing left to deliver.`);
   if (ev.expr !== undefined) {
@@ -491,7 +503,7 @@ function incompleteWhy(reason, bound, maxStates) {
 function temporalResult(model, plan, c, r, base, faultText, withSteps) {
   const ev = c.temporal;
   const runs = `every complete run of the scenario in the behaviour calculus (${faultText}; every order of delivery of simultaneous events; every draw; each run ending with nothing left to deliver or in a failed step)`;
-  const what = { never: 'the occurrence never happens', precedes: 'every "then" occurrence has a "first" occurrence before it', eventually: 'the required occurrence happens and the expression holds in the final configuration' }[/** @type {'never'} */ (ev.method)];
+  const what = { never: 'the occurrence never happens', precedes: 'every "then" occurrence has a "first" occurrence before it', within: 'every occurrence of the trigger is answered by the response within the bound, and no run ends with a trigger unanswered', 'quiet-after': 'no forbidden occurrence comes more than the bound after the first trigger', eventually: 'the required occurrence happens and the expression holds in the final configuration' }[/** @type {'never'} */ (ev.method)];
   if (r.verdict === 'holds') {
     return { ...base, states: r.states, result: 'holds', explanation: `Verified by Lean over ${runs}: ${what}. ${r.states} distinct search states were visited and the frontier emptied. The temporal meaning is tcheckB_holds (formal/Exegra/ProveB.lean).` };
   }

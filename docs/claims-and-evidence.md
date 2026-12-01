@@ -46,6 +46,8 @@ A claim may name a fault model (`faultModel`, an entity of kind `faultModel`, se
 | `precedes` | temporal | In each listed scenario, every occurrence of `then` has an earlier `first`. |
 | `eventually` | temporal | In each listed scenario, `occurs` happens, or `expr` holds in the final configuration. |
 | `never` | temporal | In each listed scenario, `occurs` never happens. |
+| `within` | temporal | In each listed scenario, every occurrence of `trigger` is followed by an occurrence of `response` at most `bound` model time units later. See [Timed temporal claims](#timed-temporal-claims). |
+| `quiet-after` | temporal | In each listed scenario, after the first occurrence of `trigger` at time t, no `forbidden` occurrence happens after t + `bound`. |
 | `lean-theorem` | structural, invariant, temporal, requirement | A theorem of the Lean core (`theorem`, fully qualified) states the claim, and Lean checks it: the constant exists and is a theorem, the kernel accepts its proof again (re-added under a fresh name), it depends on no axiom beyond `propext`, `Classical.choice` and `Quot.sound`, and each implementation constant in `about` is a definition that occurs in its statement. See [Lean theorems](#lean-theorems). |
 | `implementation-language` | structural | Every selected implemented component (`select`, minus `exclude` taken exactly) records `implementation.language` equal to `language`. Violated with the components that are not, by language, with progress and the task named in `plannedBy`. |
 | `abstraction-well-formed` | structural | Every listed hierarchy (`hierarchies`, default all, `logical` included) is laminar and acyclic with every module element under one element, and every listed cut (`cuts`, default all) is an antichain covering every element whose abstraction map sends each element at or below it to exactly one block (docs/model-and-format.md, "Elements, hierarchies, facets and cuts"). Violated with the offending elements. |
@@ -87,6 +89,29 @@ Every trace method (`state-invariant`, `precedes`, `eventually`, `never`) takes 
 The fault usually enables a `faultOnly` transition that models a defect the system must not have (here: the workspace writes despite the conflict), or drops, delays, injects or disables something. The validator reports a negative whose scenario is not one of the claim's (`claim.negative.scenario`), whose `faults` is missing or empty or names a fault its scenario already activates (`claim.negative.faults`), or that has another field (`claim.negative.unknown`); an undeclared fault is a reference error. Renaming a scenario or fault rewrites the negatives that name it.
 
 Each result of a trace claim lists its negatives under `negatives`: `scenario`, `faults`, `violated`, the run's `outcome`, the `stepIndex` of the violation and an `explanation`.
+
+## Timed temporal claims
+
+`within` and `quiet-after` are checked by the same Lean monitor on a trace (`claims.formViolation`) and by `exegra prove` (`Form.within`, `Form.quietAfter` in `formal/Exegra/ProveB/Core.lean`). Each takes two matchers (`{"event": id}` or `{"transition": id}`) and `bound`, a whole number of model time units; time is the step time of the trace or of the explored state.
+
+```json
+{ "id": "purge-answered", "kind": "temporal", "statement": "Every purge is answered by the refresh within five time units.",
+  "evaluate": { "method": "within", "scenarios": ["happy"], "trigger": { "event": "purge" },
+    "response": { "transition": "e-refreshed" }, "bound": 5,
+    "negatives": [ { "scenario": "happy", "faults": ["delay-refresh"] } ] } }
+```
+
+```json
+{ "id": "no-stale-after-purge", "kind": "temporal", "statement": "After a purge, no stale copy is served more than five time units later.",
+  "evaluate": { "method": "quiet-after", "scenarios": ["happy"], "trigger": { "event": "purge" },
+    "forbidden": { "transition": "e-serve-stale" }, "bound": 5 } }
+```
+
+- `within`: each occurrence of `trigger` must be followed by `response` at a time at most `trigger time + bound`. A response in the same step as its trigger does not answer it. A run that ends with a trigger unanswered violates the claim (when the trace has finished; a trace still running is not yet judged).
+- `quiet-after`: the first occurrence of `trigger` sets a deadline; a `forbidden` occurrence strictly after it is a violation. A forbidden occurrence in the same step as the first trigger is not.
+- A trigger that never occurs makes the claim vacuous: `inconclusive`, as for `precedes`.
+- The bound is about model time only. Time is absolute in the explored states, so an unbounded scenario with a repeating timer has unboundedly many states: `prove` finishes only with a `bound`, or with a scenario that stops (`stopAt`, for format-2 scenarios).
+- Both claims are checked on the scenario's own runs, with the negatives, as the other trace methods are.
 
 ## Journey claims
 

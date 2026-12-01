@@ -499,6 +499,7 @@ export function validateModel(model, opts = {}) {
     }
     if (ev.method === 'liveness' && ev.form !== undefined && ev.form !== 'GF' && ev.form !== 'FG') report('error', 'claim.param.value', c, 'Method "liveness" takes form "GF" (always eventually) or "FG" (eventually always).', ['evaluate', 'form']);
     if (ev.method === 'eventually' && ev.occurs === undefined && ev.expr === undefined) report('error', 'claim.param.required', c, 'Method "eventually" needs "occurs" or "expr".', ['evaluate']);
+    if ((ev.method === 'within' || ev.method === 'quiet-after') && !(Number.isInteger(ev.bound) && ev.bound >= 0)) report('error', 'claim.param.type', c, 'Parameter "bound" must be a whole number of model time units, 0 or more.', ['evaluate', 'bound']);
   }
   };
 

@@ -1,7 +1,7 @@
 // Trace claims: a trace method (state-invariant, precedes, eventually, never) checked on the run of each listed
 // scenario, verified only when each declared negative breaks it.
 
-import { faultOnlyProducers, enablesAny } from '../trace-facts.js';
+import { faultOnlyProducers, enablesAny, matcherText } from '../trace-facts.js';
 import { runNegatives, weakOf } from './negatives.js';
 import { runScenarioOnce } from './run-cache.js';
 import { evalTraceProperty, orderDecisions, antecedentText } from './trace-monitors.js';
@@ -97,6 +97,9 @@ function scriptedTraceClaim(model, ev) {
     return { outcome: 'fail', evaluator: TRACE, scope, selected: unique([...selected, ...counter.entities]), counterexample: counter, explanation: `${counter.summary} (scenario "${counter.scenario}"${counter.stepIndex !== undefined ? `, ${counter.stepIndex < 0 ? 'initial configuration' : `step ${counter.stepIndex}`}` : ''}).` };
   }
   if (reasons.length) return { outcome: 'undecided', evaluator: TRACE, scope, selected, explanation: reasons.join(' ') };
+  if ((ev.method === 'within' || ev.method === 'quiet-after') && !exercised) {
+    return { outcome: 'undecided', evaluator: TRACE, scope, selected, vacuous: true, explanation: `The ${matcherText(ev.trigger)} never occurs in any listed trace, so the bound was never exercised and the check is vacuous. It is not reported as verified.` };
+  }
   if (ev.method === 'precedes' && !exercised) {
     const why = vacuousWhy.length ? `The ordering was never witnessed by the system: ${vacuousWhy.join('; ')}.` : 'The "then" occurrence never happens in any listed trace, so the ordering was never exercised and the check is vacuous.';
     return { outcome: 'undecided', evaluator: TRACE, scope, selected, vacuous: true, explanation: `${why} It is not reported as verified.` };
@@ -114,6 +117,8 @@ function scriptedTraceClaim(model, ev) {
   const holdsText = {
     'state-invariant': 'The expression held on every listed trace',
     precedes: 'The ordering held on every listed trace',
+    within: 'Every trigger was answered within the bound on every listed trace',
+    'quiet-after': 'Nothing forbidden came after the bound on any listed trace',
     eventually: 'The expected occurrence or final state was observed on every listed trace',
     never: 'The forbidden occurrence did not happen on any listed trace',
   }[/** @type {'state-invariant'} */ (ev.method)];
@@ -129,6 +134,8 @@ function scriptedTraceClaim(model, ev) {
   const what = {
     'state-invariant': `The expression held in the initial configuration and after every step of`,
     precedes: 'Every occurrence of the "then" matcher had an earlier occurrence of the "first" matcher in',
+    within: 'Every occurrence of the trigger was answered by the response within the bound in',
+    'quiet-after': 'Nothing forbidden came more than the bound after the trigger in',
     eventually: 'The expected occurrence or final state was observed in',
     never: 'The forbidden occurrence did not happen in',
   }[/** @type {'state-invariant'} */ (ev.method)];
