@@ -236,6 +236,8 @@ def tsysB (I : Info) (sys : Core.Behav.Sys) (f : Form) : Gen.Sys TNode where
   lt := by
     intro n k t h
     exact (List.getElem?_eq_some_iff.mp h).1
+  all n := Gen.indexed (tsucc I sys f n)
+  mem_all _ _ _ := Gen.mem_indexed
 
 /-- A product node that violates the form: a violation of `never` or `precedes`; for `eventually`,
 a state with no successor (the run ends) where the occurrence was not seen or the expression is

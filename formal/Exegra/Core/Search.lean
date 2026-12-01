@@ -76,6 +76,8 @@ def Enum.toSys {M : LTS σ α} (E : Enum M) : Gen.Sys σ where
   lt := by
     intro s k t h
     exact (List.getElem?_eq_some_iff.mp h).1
+  all s := Gen.indexed (E.succ s)
+  mem_all _ _ _ := Gen.mem_indexed
 
 omit [DecidableEq σ] [Hashable σ] in
 theorem Enum.toSys_covers {M : LTS σ α} (E : Enum M) : Covers E.toSys M where
