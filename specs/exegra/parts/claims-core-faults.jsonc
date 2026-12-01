@@ -363,6 +363,19 @@
       "evaluate": {
         "method": "external-evidence"
       }
+    },
+    {
+      "id": "metrics-runs-keep-resources-only",
+      "kind": "invariant",
+      "statement": "A run in metrics mode gives the same measured outputs as the same run with a full trace, while each retained step keeps of its configuration only the time and the resources the measured outputs read, and the step bound is checked without walking the steps, so memory and time grow with the steps and the resources, not with the machines times the steps.",
+      "subjects": [
+        "resource-model"
+      ],
+      "assumptions": [],
+      "rationale": "Supported by tests/core/metrics-mode.test.js. A population of 200 clients ran the Lean core out of memory in metric claims (fidelity finding E-12): every step kept a full configuration of every machine, and the step limit walked the step list at every step.",
+      "evaluate": {
+        "method": "external-evidence"
+      }
     }
   ]
 }
