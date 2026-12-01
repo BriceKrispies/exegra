@@ -532,7 +532,8 @@ export function witnessBasis(relationships) {
   return { counts, basis, text };
 }
 
-const GRAPH_METHODS = ['no-relationship', 'reachable', 'only-via', 'acyclic'];
+// The graph methods: those whose result reports the provenance of the relationships it reads.
+const GRAPH_METHODS = Object.keys(CLAIM_METHODS).filter((m) => CLAIM_METHODS[m].evaluation.basis);
 
 /**
  * What the relationships a graph claim reads rest on: the relationships of the kinds and classes the claim follows,

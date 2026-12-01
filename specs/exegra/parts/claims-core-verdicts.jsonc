@@ -781,6 +781,20 @@
       "evaluate": {
         "method": "external-evidence"
       }
+    },
+    {
+      "id": "claim-methods-described",
+      "kind": "invariant",
+      "statement": "Every claim method of the registry carries an evaluation descriptor (family, fact kind, footprint, needsLean, theorem, basis) as data, every structural and data-model method has a structural evaluator and no other method does, and the method lists the evaluator, the claim strength analysis and the proof export dispatch on are derived from the descriptors.",
+      "subjects": [
+        "claim-method-registry",
+        "claim-evaluator"
+      ],
+      "assumptions": [],
+      "rationale": "Supported by tests/core/claim-methods.test.js. The method lists were restated in several modules (EX-18); deriving them from one descriptor per method keeps a new method from being dispatched in one place and missed in another.",
+      "evaluate": {
+        "method": "external-evidence"
+      }
     }
   ]
 }

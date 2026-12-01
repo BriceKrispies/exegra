@@ -14,7 +14,7 @@
 // except: [{id, reason}] removes those elements (and what they contain) from the selection; each needs a reason.
 //
 // The graph methods (no-relationship, reachable, only-via, acyclic) may state a level: `cut` names a declared cut,
-// and the claim is evaluated on the derived model of that cut under the transfer rules (claims.js, "Claims stated
+// and the claim is evaluated on the derived model of that cut under the transfer rules (claims/at-cut.js, "Claims stated
 // at a cut"; src/core/abstraction.js).
 //
 // A matcher picks trace occurrences: { event: <event id> } or { transition: <transition id> }.
@@ -54,9 +54,33 @@ export function conformanceStage(method) {
   return typeof method === 'string' && method.startsWith('conformance-') && CONFORMANCE_STAGES.includes(method.slice(12)) ? method.slice(12) : null;
 }
 
+/**
+ * How a method is evaluated, as data: the UI reads this module, so it stays free of the engine.
+ * family: the evaluator that decides it; factKind: the fact its check gives the verdict (null: none);
+ * footprint: what a result reads (graph: the relationship graph and the selection; a list: the selection and every
+ * entity of those kinds; all: everything); needsLean: the status rests on a recorded Lean theorem check;
+ * theorem: it may name a Lean theorem that is checked for it; basis: the result reports the provenance of the
+ * relationships it reads (extraction.js claimBasis).
+ * @typedef {'structural'|'data-model'|'trace'|'journey'|'replay'|'data-cases'|'refinement'|'composition'|'metric'|'liveness'|'lean'|'conformance'|'evidence'} MethodFamily
+ * @typedef {{family: MethodFamily, factKind: 'modelCheck'|'traceCheck'|'statistical'|'leanTheorem'|'test'|null,
+ *   footprint: 'graph'|'all'|string[], needsLean: boolean, theorem: boolean, basis: boolean}} MethodEvaluation
+ */
+
+/**
+ * @param {MethodFamily} family @param {MethodEvaluation['factKind']} factKind @param {Partial<MethodEvaluation>} [more]
+ * @returns {MethodEvaluation}
+ */
+function evaluation(family, factKind, more = {}) {
+  return { family, factKind, footprint: 'all', needsLean: false, theorem: false, basis: false, ...more };
+}
+
+/** @typedef {{kinds: string[], evaluation: MethodEvaluation, doc: string, params: Record<string, any>}} MethodDef */
+
+/** @type {Record<string, MethodDef>} */
 export const CLAIM_METHODS = {
   'no-relationship': {
     kinds: ['structural'],
+    evaluation: evaluation('structural', 'modelCheck', { footprint: 'graph', basis: true }),
     doc: 'No relationship (optionally: no transitive path) leads from any `from` component to any `to` component.',
     params: {
       cut: { type: 'ids:cut', doc: 'The level the claim is stated at: a declared cut. The claim is evaluated on the derived model of that cut (blocks and lifted interactions with witnesses), and its verdict transfers to the base only by the transfer rules (absence exactly; a coarse path only when a chain between members witnesses it; acyclicity as a statement about blocks). Naming an element hidden inside a block of the cut, or selecting part of a block, is not expressible at that level.' },
@@ -70,6 +94,7 @@ export const CLAIM_METHODS = {
   },
   reachable: {
     kinds: ['structural'],
+    evaluation: evaluation('structural', 'modelCheck', { footprint: 'graph', basis: true }),
     doc: 'Every `from` component reaches at least one `to` component along directed relationships.',
     params: {
       cut: { type: 'ids:cut', doc: 'The level the claim is stated at: a declared cut. The claim is evaluated on the derived model of that cut (blocks and lifted interactions with witnesses), and its verdict transfers to the base only by the transfer rules (absence exactly; a coarse path only when a chain between members witnesses it; acyclicity as a statement about blocks). Naming an element hidden inside a block of the cut, or selecting part of a block, is not expressible at that level.' },
@@ -82,6 +107,7 @@ export const CLAIM_METHODS = {
   },
   'only-via': {
     kinds: ['structural'],
+    evaluation: evaluation('structural', 'modelCheck', { footprint: 'graph', basis: true }),
     doc: 'Every directed path from a `from` component to a `to` component passes through a `via` component.',
     params: {
       cut: { type: 'ids:cut', doc: 'The level the claim is stated at: a declared cut. The claim is evaluated on the derived model of that cut (blocks and lifted interactions with witnesses), and its verdict transfers to the base only by the transfer rules (absence exactly; a coarse path only when a chain between members witnesses it; acyclicity as a statement about blocks). Naming an element hidden inside a block of the cut, or selecting part of a block, is not expressible at that level.' },
@@ -95,6 +121,7 @@ export const CLAIM_METHODS = {
   },
   'has-port': {
     kinds: ['structural'],
+    evaluation: evaluation('structural', 'modelCheck', { footprint: ['port'] }),
     doc: 'Every selected component declares a port matching the given direction / contract / name.',
     params: {
       select: { type: 'selector', required: true },
@@ -105,6 +132,7 @@ export const CLAIM_METHODS = {
   },
   'property-defined': {
     kinds: ['structural'],
+    evaluation: evaluation('structural', 'modelCheck', { footprint: ['component'] }),
     doc: 'Every selected component has a non-empty value for the property (dot path allowed).',
     params: {
       select: { type: 'selector', required: true },
@@ -113,6 +141,7 @@ export const CLAIM_METHODS = {
   },
   acyclic: {
     kinds: ['structural'],
+    evaluation: evaluation('structural', 'modelCheck', { footprint: 'graph', basis: true }),
     doc: 'The directed graph of the given relationship kinds has no cycle (stated at a cut: the blocks form no cycle).',
     params: {
       cut: { type: 'ids:cut', doc: 'The level the claim is stated at: a declared cut. The claim is evaluated on the derived model of that cut (blocks and lifted interactions with witnesses), and its verdict transfers to the base only by the transfer rules (absence exactly; a coarse path only when a chain between members witnesses it; acyclicity as a statement about blocks). Naming an element hidden inside a block of the cut, or selecting part of a block, is not expressible at that level.' },
@@ -124,6 +153,7 @@ export const CLAIM_METHODS = {
   },
   'data-model': {
     kinds: ['structural'],
+    evaluation: evaluation('data-model', 'modelCheck'),
     doc: 'The data rules hold on the records and copies of the model (src/core/data-model.js): erasure-point, record-erasure-point, no-principal-in-shared, party-by-id, freshness-bound, holder-reaches-owner, and, when listed, principal-not-anonymous-readable, key-covers-dependencies, erased-form-admissible, subject-reference-erasure. Inconclusive when a listed rule has nothing to check.',
     params: {
       rules: { type: 'strings', doc: 'Rules to check. Default: the six core rules; the four declarative rules run only when listed.' },
@@ -132,6 +162,7 @@ export const CLAIM_METHODS = {
   },
   'state-invariant': {
     kinds: ['invariant'],
+    evaluation: evaluation('trace', 'traceCheck', { theorem: true }),
     doc: 'The expression holds in the initial configuration and after every step of each listed scenario. A trace-level check, not a proof over all executions.',
     params: {
       scenarios: { type: 'ids:scenario', required: true },
@@ -143,6 +174,7 @@ export const CLAIM_METHODS = {
   },
   precedes: {
     kinds: ['temporal'],
+    evaluation: evaluation('trace', 'traceCheck'),
     doc: 'In each listed scenario, every occurrence of `then` has an earlier occurrence of `first`.',
     params: {
       scenarios: { type: 'ids:scenario', required: true },
@@ -153,6 +185,7 @@ export const CLAIM_METHODS = {
   },
   eventually: {
     kinds: ['temporal'],
+    evaluation: evaluation('trace', 'traceCheck'),
     doc: 'In each listed scenario, `occurs` happens at least once (or `expr` holds in the final configuration).',
     params: {
       scenarios: { type: 'ids:scenario', required: true },
@@ -163,6 +196,7 @@ export const CLAIM_METHODS = {
   },
   never: {
     kinds: ['temporal'],
+    evaluation: evaluation('trace', 'traceCheck'),
     doc: 'In each listed scenario, `occurs` never happens.',
     params: {
       scenarios: { type: 'ids:scenario', required: true },
@@ -172,6 +206,7 @@ export const CLAIM_METHODS = {
   },
   journey: {
     kinds: ['temporal', 'requirement'],
+    evaluation: evaluation('journey', 'traceCheck'),
     doc: "A user journey (uiScenario) run against the model: its acting steps become the input events of a scenario over `behaviors` (goto delivers the request of the screen's view-model contract and opens the screen; submit, clickAction and a click on an action's or form's label deliver the request of its contract with the values filled in; goOffline and goOnline deliver the `link` events; `acts` maps any other acting step to an event), one every `gap` ticks, which the engine runs. Each expectation step then waits, from where the journey is up to the next acting step, for a configuration where it holds: expectScreen (the open screen, moved by a form's or action's onSuccess.navigate when its contract's response is delivered), waitFor (a delivery of the event), expectNoEvent (no delivery), and any expectation step `expect` maps to an expression over the behaviours (a pending, settled or reverted state). Steps the model does not represent (text, layout, attributes, cookies, requests, logs) are listed as not modelled, never counted as held. Verified only when it holds and each negative (the journey with extra faults, such as a refused or lost response) violates it (docs/claims-and-evidence.md, section Journey claims).",
     params: {
       journey: { type: 'ids:uiScenario', required: true, doc: 'The uiScenario run (one id).' },
@@ -186,6 +221,7 @@ export const CLAIM_METHODS = {
   },
   'data-cases': {
     kinds: ['structural', 'invariant', 'requirement'],
+    evaluation: evaluation('data-cases', 'modelCheck'),
     doc: 'Integrity relations over example data: each case lowers a typed example fixture (or an inline {type, value}) into entities of its own scope (`entities` says which lists or maps of the value become which kinds; by default every list or map field of a struct value, named after the field), computes the claim\'s `relations` there as least models (a cycle in the data terminates), and compares its expectations: {relation, tuples} (the derived relation is exactly these tuples) or {rule, holds}. Verified only when every case matches and each negative (a case with a mutated value or a wrong expectation) is detected as a mismatch; violated on a mismatch, naming the first differing tuple (docs/integrity-rules.md, section Data cases).',
     params: {
       relations: { type: 'any', required: true, doc: 'The derived relations, each {id, statement, params, clauses} as an integrityRelation, with parameter kinds of the lowered scope.' },
@@ -196,6 +232,7 @@ export const CLAIM_METHODS = {
   },
   replays: {
     kinds: ['temporal', 'requirement'],
+    evaluation: evaluation('replay', 'traceCheck'),
     doc: 'A trace recorded outside Exegra (a JSON Lines file of observed events with times, named by its sha-256 digest) replayed through the behaviours of `scenario`, or of `behaviors`: each row is delivered at its recorded time (src/core/replay.js), and the first divergence is reported with the event, its index and why (not-allowed: no behaviour that consumes the event accepts it in its state; state: a behaviour is not in the state the row records; missing: an output the model emits never appears; unpredicted, payload, unknown-event, error). Verified only when the recording replays without a divergence and each negative, the recording changed on purpose (a row dropped, swapped, replaced or inserted), diverges. A missing file, or one whose digest is not the declared one, leaves the claim inconclusive (docs/claims-and-evidence.md, section Replay claims).',
     params: {
       trace: { type: 'any', required: true, doc: '{file, digest}: the recorded trace, relative to the specification file\'s directory, and the "sha256:<hex>" of its text (exegra replay prints it).' },
@@ -209,6 +246,7 @@ export const CLAIM_METHODS = {
   },
   liveness: {
     kinds: ['temporal'],
+    evaluation: evaluation('liveness', null),
     doc: 'Over the infinite runs of each listed scenario in the behaviour calculus (a run that ends stutters in its last state), the state predicate `expr` holds infinitely often (`form` "GF") or from some point on forever (`form` "FG"), on every run that is weakly fair to the transitions the fairness assumptions the claim cites name. Decided only by `exegra prove` (a ranking proof, a lasso counterexample, incomplete or not supported); a trace check never decides it, so the claim stays not evaluated in the live view (docs/simulation.md, "Liveness").',
     params: {
       scenarios: { type: 'ids:scenario', required: true },
@@ -218,6 +256,7 @@ export const CLAIM_METHODS = {
   },
   'metric-bound': {
     kinds: ['measured'],
+    evaluation: evaluation('metric', 'statistical'),
     doc: 'A measured output of seeded format-2 runs (response time, outcomes, throughput, false positives, transitions, utilisation, queue length, waiting time) meets a bound (op and bound: exact binomial test over the runs) or agrees with an analytic value (approx: sign-test interval of the median). Model results only: model-holds, violated or inconclusive with N, k and the confidence; never verified or supported (docs/simulation.md, "Claims over metrics").',
     params: {
       scenarios: { type: 'ids:scenario', required: true },
@@ -237,6 +276,7 @@ export const CLAIM_METHODS = {
   },
   refines: {
     kinds: ['temporal'],
+    evaluation: evaluation('refinement', 'traceCheck'),
     doc: 'The implementation behavior refines the model behavior it names in `refines`, through its `refinement` mapping: in the trace of each scenario that runs it (or of each listed scenario), every initial configuration of the behavior maps to the model\'s initial configuration, and every transition it fires maps either to the transition the model would fire from the mapped configuration on the same event (same from and to under the state mapping, guard true and first in declaration order, effects giving the mapped post-variables, the same emitted events) or to a stutter that changes no mapped state or variable and emits nothing. Violated with the first failing step; a check of these traces, not of all executions (docs/claims-and-evidence.md, "Refinement").',
     params: {
       behavior: { type: 'ids:behavior', required: true, doc: 'The implementation behavior (one id); it declares `refines` and `refinement`.' },
@@ -245,6 +285,7 @@ export const CLAIM_METHODS = {
   },
   'refines-composition': {
     kinds: ['temporal'],
+    evaluation: evaluation('composition', 'traceCheck'),
     doc: 'The declared abstraction `behavior` (a behavior with `abstracts`) is refined by the composition of its members: in each listed scenario (default: every scenario that runs it, else every scenario that runs all its members) the run with the abstraction and the run with its members (with `finest`, members of member abstractions too) give the same boundary trace once the members\' internal events are hidden: the same events, kinds and payloads at times related by the time scale, the same outcome and the same final configuration of every machine outside the region, up to the order of simultaneous steps of events that no running machine consumes both of (their deliveries commute). The runs are the Lean engine\'s and the comparison is decided in Lean (engine.refineBoundary, sound by commMatch_sound). Violated with the first boundary counterexample; verified with a step correspondence and strength conservative; undecided when the strength is incomplete. Each negative (a listed scenario with extra faults, applied at whichever level has the transition, or with pairs of events treated as dependent) must break the refinement. A check of these runs, not of every interleaving: exegra refine --explore explores every interleaving and fault mask (docs/composition.md).',
     params: {
       behavior: { type: 'ids:behavior', required: true, doc: 'The abstraction (one id).' },
@@ -255,6 +296,7 @@ export const CLAIM_METHODS = {
   },
   'environment-assumed': {
     kinds: ['structural', 'temporal'],
+    evaluation: evaluation('composition', 'traceCheck'),
     doc: 'In the run of each listed scenario, every delivered event that no running machine reacts to and that an element the scenario omits would receive (an element with a behavior that consumes it, or whose declared interface lists it as an input) is covered by an environment assumption of the scenario\'s cut naming that element and event. Violated with the first unassumed delivery. Each negative ({scenario, without: [elements]}) drops the environment assumptions for those elements and must then report one (docs/composition.md, "Behavioural cuts").',
     params: {
       scenarios: { type: 'ids:scenario', required: true, doc: 'The scenarios checked.' },
@@ -263,6 +305,7 @@ export const CLAIM_METHODS = {
   },
   'order-independent': {
     kinds: ['invariant', 'temporal'],
+    evaluation: evaluation('composition', 'traceCheck'),
     doc: 'Composition does not depend on the order in which a scenario lists its behaviors (invariant I2): each listed scenario (default: every scenario), and each negative run of the claims that list it, run with its behaviors reversed and in every rotation, gives every invariant and temporal claim that lists the scenario the same verdict as the scenario\'s own order. invariant_rename (formal/Exegra/Core/BehavRename.lean) proves the same of the calculus\'s relation; this checks the scheduler\'s runs (docs/composition.md, "Order independence").',
     params: {
       scenarios: { type: 'ids:scenario', doc: 'The scenarios checked. Default: every scenario.' },
@@ -270,6 +313,7 @@ export const CLAIM_METHODS = {
   },
   transfers: {
     kinds: ['temporal', 'invariant'],
+    evaluation: evaluation('composition', 'traceCheck'),
     doc: 'The preservation rules applied to `claim` and the declared abstraction `abstraction` give the outcome `expect` (transferred, the default, or not-transferred): a safety claim (never, precedes, state-invariant) over the abstraction\'s boundary alphabet that holds where the abstraction runs transfers down to its members when the refinement check certifies the abstraction; a liveness claim (eventually, liveness) never transfers without a declared fairness hypothesis; anything else is not transferred, with the reason (docs/composition.md, "Claim transfer").',
     params: {
       claim: { type: 'ids:claim', required: true, doc: 'The claim established at the abstraction\'s level.' },
@@ -279,6 +323,7 @@ export const CLAIM_METHODS = {
   },
   'alternatives-reconciled': {
     kinds: ['structural'],
+    evaluation: evaluation('composition', 'modelCheck'),
     doc: 'No element has alternative machines: two behaviors of one subject that consume a common event either run together in some scenario or are related by a declared abstraction (one a member, at any depth, of the other) or by refines. Violated with the pairs (docs/composition.md, "One behaviour per element per level").',
     params: {
       subjects: { type: 'ids:component', doc: 'The elements checked. Default: every element.' },
@@ -286,11 +331,13 @@ export const CLAIM_METHODS = {
   },
   'interfaces-closed': {
     kinds: ['structural'],
+    evaluation: evaluation('composition', 'modelCheck'),
     doc: 'Every event belongs to an interface (declared by an element or port, inferred from a behavior that consumes or emits it, or the element producedBy names), every cross-element state read crosses a declared interface that exports it, and every declared interface lists its members\' boundary events (docs/composition.md, "Interfaces"). Violated with the faults.',
     params: {},
   },
   'lean-theorem': {
     kinds: ['structural', 'invariant', 'temporal', 'requirement'],
+    evaluation: evaluation('lean', 'leanTheorem', { needsLean: true, theorem: true }),
     doc: 'A theorem of the Lean core (formal/), or of a Lean package the project declares (package), states the claim. Lean checks it (tools/lean-theorems.js, recorded by exegra verify): the theorem exists, the kernel accepts its proof again, it depends on no axiom beyond propext, Classical.choice and Quot.sound (no sorry, no native_decide, no axiom of our own), and each named implementation constant occurs in its statement. Proved when all hold; violated when Lean refuses; not evaluated without a recorded check.',
     params: {
       theorem: { type: 'string', required: true, doc: 'The fully qualified theorem name, e.g. Exegra.runInput_terminates.' },
@@ -301,6 +348,7 @@ export const CLAIM_METHODS = {
   },
   'implementation-language': {
     kinds: ['structural'],
+    evaluation: evaluation('structural', 'modelCheck', { footprint: ['component'] }),
     doc: 'Every selected component that is implemented (implementation.status other than not-implemented) records implementation.language equal to `language`. Violated with the components that are not, listed with progress; inconclusive when nothing is selected or a selected component records no language.',
     params: {
       select: { type: 'selector', required: true },
@@ -311,6 +359,7 @@ export const CLAIM_METHODS = {
   },
   'abstraction-well-formed': {
     kinds: ['structural'],
+    evaluation: evaluation('structural', 'modelCheck', { footprint: ['component', 'hierarchy', 'cut', 'system', 'facet'] }),
     doc: 'The abstraction structure is well formed: every listed hierarchy (default: logical and every declared one) is laminar and acyclic, with every element under at most one parent and every module element under exactly one element, and every listed cut (default: every declared cut) is an antichain that covers every element of its hierarchy, so its abstraction map sends each element at or below it to exactly one block. Violated with the offending elements; decided by the model.',
     params: {
       hierarchies: { type: 'strings', doc: 'The hierarchy ids checked (logical is the one component.parent declares). Default: every hierarchy.' },
@@ -319,6 +368,7 @@ export const CLAIM_METHODS = {
   },
   'abstraction-invariants': {
     kinds: ['structural'],
+    evaluation: evaluation('structural', 'modelCheck', { footprint: ['relationship', 'component', 'port', 'hierarchy', 'cut', 'system', 'event'] }),
     doc: 'The derived models of the listed cuts (default: every declared cut), with kinds as declared and coarsened to the top kinds, satisfy the listed invariants of an abstraction (default: all; src/core/abstraction.js, abstractionInvariants): witness-completeness (I1), boundary-accounting (I2), recoverability (I3), interfaces-from-boundaries (I4), functoriality over every comparable pair of the listed cuts (I5), kind-preservation (I6) and determinism (I7). Each is recomputed from the relationships independently of how the derived model is assembled. Violated with the faults; decided by the model.',
     params: {
       cuts: { type: 'ids:cut', doc: 'The cuts checked. Default: every declared cut.' },
@@ -327,6 +377,7 @@ export const CLAIM_METHODS = {
   },
   'extraction-reconciled': {
     kinds: ['structural'],
+    evaluation: evaluation('structural', 'modelCheck', { footprint: ['relationship', 'component', 'event', 'behavior', 'transition'] }),
     doc: 'The declared relationships agree with the facts extracted from the implementation (tools/extract.js, read as data with provenance extracted): inside the extraction surface no declared static dependency is redundant (the extracted fact carries the edge), unwitnessed, reversed or of another kind, and every extracted file belongs to a module element. An extracted dependency with no declared counterpart is not a discrepancy, since the extracted fact is the dependency. Static structure only: runtime wiring stays declared and is not compared. Violated with the discrepancies; decided by the model and the facts.',
     params: {},
   },
@@ -335,19 +386,35 @@ export const CLAIM_METHODS = {
   // first five rest on executed test evidence and give at most checkedOnInstances; verified-refinement rests on a
   // Lean theorem and gives proved, with subject implementation.
   ...Object.fromEntries(CONFORMANCE_STAGES_DATA().map(([stage, doc]) => [`conformance-${stage}`, stage === 'verified-refinement'
-    ? { kinds: ['structural', 'invariant', 'temporal', 'requirement'], doc, params: {
+    ? { kinds: ['structural', 'invariant', 'temporal', 'requirement'], evaluation: evaluation('conformance', 'leanTheorem', { needsLean: true, theorem: true }), doc, params: {
       theorem: { type: 'string', required: true, doc: 'The Lean theorem stating that the implementation refines its specification, e.g. one built on Exegra.Core.LTS.Simulates.' },
       about: { type: 'strings', doc: 'Implementation constants (compiled definitions) the statement must mention.' },
     } }
     : stage === 'interface'
-      ? { kinds: ['structural', 'invariant', 'temporal', 'requirement'], doc, params: {
+      ? { kinds: ['structural', 'invariant', 'temporal', 'requirement'], evaluation: evaluation('conformance', 'test'), doc, params: {
         contract: { type: 'ids:contract', doc: 'The contract the observed payloads are checked against: a passing test result that recorded what it observed ("observed", one payload or a list) fails when one does not fit, nested named types checked closed, each misfit named by its path.' },
         role: { type: 'string', doc: 'response (default) or request: which side of the contract the observed payloads are.' },
       } }
-      : { kinds: ['structural', 'invariant', 'temporal', 'requirement'], doc, params: {} }])),
+      : { kinds: ['structural', 'invariant', 'temporal', 'requirement'], evaluation: evaluation('conformance', 'test'), doc, params: {} }])),
   'external-evidence': {
     kinds: ['measured', 'structural', 'invariant', 'temporal'],
+    evaluation: evaluation('evidence', 'test'),
     doc: 'The model cannot establish this claim. Its status comes only from evidence entities and recorded results of executing them.',
     params: {},
   },
 };
+
+/** The evaluation descriptor of a built-in method, or null. @param {string|null|undefined} method @returns {MethodEvaluation|null} */
+export function methodEvaluation(method) {
+  return typeof method === 'string' && Object.hasOwn(CLAIM_METHODS, method) ? CLAIM_METHODS[method].evaluation : null;
+}
+
+/** Whether a method's status rests on a recorded Lean theorem check. @param {string|null|undefined} method */
+export function methodNeedsLean(method) {
+  return methodEvaluation(method)?.needsLean === true;
+}
+
+/** The built-in methods of the given families, in declaration order. @param {...MethodFamily} families @returns {string[]} */
+export function methodsOf(...families) {
+  return Object.keys(CLAIM_METHODS).filter((m) => families.includes(CLAIM_METHODS[m].evaluation.family));
+}
