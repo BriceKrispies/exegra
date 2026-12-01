@@ -117,7 +117,7 @@ function traceInvariant(ev, trace) {
  * Indices of the steps in which a matcher occurs.
  * @param {any} trace @param {any} matcher
  */
-function occurrences(trace, matcher) {
+export function occurrences(trace, matcher) {
   // Matcher.hit of formal/Exegra/ProveB.lean, the matcher exegra prove uses.
   const m = matcher.event !== undefined ? { event: matcher.event } : { transition: matcher.transition };
   /** @type {boolean[]} */

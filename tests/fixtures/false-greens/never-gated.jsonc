@@ -1,0 +1,86 @@
+{
+  // A form whose submit button is disabled: a click is made, the form never submits, so the store never writes.
+  // The only producer of the write is gated upstream (it is never offered its event). Without a named trigger the
+  // never claim reads vacuous; naming the click as its trigger judges vacuity on the attempt, which is made.
+  "exegra": "0.1",
+  "system": {
+    "id": "false-greens-never-gated",
+    "name": "Never claim gated upstream",
+    "version": "0.1.0",
+    "description": "A disabled form in front of a store.",
+    "illustrative": true
+  },
+
+  "components": [
+    { "id": "form", "name": "Form", "category": "computational", "purpose": "Submits when enabled.", "illustrative": true },
+    { "id": "store", "name": "Store", "category": "computational", "purpose": "Writes what is submitted.", "illustrative": true }
+  ],
+
+  "relationships": [
+    { "id": "form-calls-store", "kind": "calls", "from": "form", "to": "store" }
+  ],
+
+  "events": [
+    { "id": "click", "name": "Submit clicked" },
+    { "id": "submit", "name": "Form submitted" },
+    { "id": "write", "name": "Store wrote" }
+  ],
+
+  "faults": [
+    { "id": "form-ignores-disabled", "name": "Form submits while disabled", "kind": "enable-transition", "transition": "form-submit-anyway", "description": "A defect: the disabled form submits." }
+  ],
+
+  "behaviors": [
+    {
+      "id": "form-flow",
+      "name": "Form",
+      "subject": "form",
+      "initial": "fm-ready",
+      "variables": [{ "name": "enabled", "type": "boolean", "initial": false }],
+      "states": [{ "id": "fm-ready", "name": "Ready" }],
+      "transitions": [
+        { "id": "form-submit", "from": "fm-ready", "to": "fm-ready", "on": "click", "guard": "enabled", "effects": [{ "emit": "submit" }] },
+        { "id": "form-submit-anyway", "from": "fm-ready", "to": "fm-ready", "on": "click", "faultOnly": true, "effects": [{ "emit": "submit" }] },
+        { "id": "form-disabled", "from": "fm-ready", "to": "fm-ready", "on": "click", "guard": "!enabled" }
+      ]
+    },
+    {
+      "id": "store-flow",
+      "name": "Store",
+      "subject": "store",
+      "initial": "st-ready",
+      "states": [{ "id": "st-ready", "name": "Ready" }],
+      "transitions": [
+        { "id": "store-write", "from": "st-ready", "to": "st-ready", "on": "submit", "effects": [{ "emit": "write" }] }
+      ]
+    }
+  ],
+
+  "scenarios": [
+    {
+      "id": "disabled-click",
+      "name": "A click on the disabled form",
+      "behaviors": ["form-flow", "store-flow"],
+      "steps": [{ "at": 0, "event": "click" }]
+    }
+  ],
+
+  "claims": [
+    {
+      "id": "disabled-never-writes-untriggered",
+      "kind": "temporal",
+      "statement": "A disabled form never makes the store write.",
+      "subjects": ["form", "store"],
+      "evaluate": { "method": "never", "scenarios": ["disabled-click"], "occurs": { "event": "write" },
+        "negatives": [{ "scenario": "disabled-click", "faults": ["form-ignores-disabled"] }] }
+    },
+    {
+      "id": "disabled-never-writes",
+      "kind": "temporal",
+      "statement": "A disabled form never makes the store write, even when clicked.",
+      "subjects": ["form", "store"],
+      "evaluate": { "method": "never", "scenarios": ["disabled-click"], "occurs": { "event": "write" }, "trigger": { "event": "click" },
+        "negatives": [{ "scenario": "disabled-click", "faults": ["form-ignores-disabled"] }] }
+    }
+  ]
+}

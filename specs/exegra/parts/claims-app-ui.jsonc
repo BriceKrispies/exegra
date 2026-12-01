@@ -118,7 +118,10 @@
               "rejection-refreshes"
             ]
           }
-        ]
+        ],
+        "trigger": {
+          "event": "transaction-rejected"
+        }
       },
       "faultModel": "local-workstation"
     },
@@ -148,7 +151,10 @@
               "rejection-saves"
             ]
           }
-        ]
+        ],
+        "trigger": {
+          "event": "transaction-rejected"
+        }
       },
       "faultModel": "local-workstation"
     },
@@ -388,7 +394,10 @@
               "readonly-build-writes"
             ]
           }
-        ]
+        ],
+        "trigger": {
+          "event": "commit-notified"
+        }
       },
       "faultModel": "local-workstation"
     },
@@ -409,7 +418,7 @@
         "scenarios": [
           "conflict-resolved-by-reload"
         ],
-        "expr": "project-session-flow.textHash == workspace-disk-flow.diskSpec && project-session-flow.saveState == 'saved' && workspace-disk-flow.specWrites == 0",
+        "expr": "project-session-flow.textHash == workspace-disk-flow.diskSpec && project-session-flow.saveState == 'saved' && workspace-disk-flow.diskSpec == 'hx'",
         "negatives": [
           {
             "scenario": "conflict-resolved-by-reload",
@@ -419,7 +428,8 @@
           }
         ]
       },
-      "faultModel": "local-workstation"
+      "faultModel": "local-workstation",
+      "rationale": "EX-32: the external replacement and the session commit are simultaneous, so either may land first. When the session write lands first it is not a conflict: the other process then replaces it, and the session adopts that text. The claim therefore asks that the other process text is what ends on disk and in the session, not that the session never wrote (specWrites == 0 held only in the scripted order)."
     },
     {
       "id": "overwrite-writes-session-text",
@@ -664,7 +674,10 @@
               "toolbar-import-skips-syntax-check"
             ]
           }
-        ]
+        ],
+        "trigger": {
+          "event": "import-file-chosen"
+        }
       },
       "faultModel": "local-workstation"
     },

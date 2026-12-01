@@ -41,3 +41,14 @@ test('a claim whose only negative enables the sole-writer defect is not verified
   assert.equal(r.status, 'inconclusive');
   assert.match(r.explanation, /Weak: every negative|Vacuous:/);
 });
+
+// @evidence never-trigger-judges-vacuity
+test('a never claim that names its trigger is judged on the attempt, not on an upstream-gated producer', () => {
+  const model = load('never-gated.jsonc');
+  const plain = evaluateClaim(model, 'disabled-never-writes-untriggered');
+  assert.equal(plain.status, 'inconclusive');
+  assert.match(plain.explanation, /vacuous/i);
+  const named = evaluateClaim(model, 'disabled-never-writes');
+  assert.doesNotMatch(named.explanation, /vacuous/i);
+  assert.equal(named.status, 'verified', named.explanation);
+});

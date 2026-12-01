@@ -4,6 +4,7 @@
 
 import { parseExpr, exprRefs } from '../expr.js';
 import { effectsOf, effectEmits, enabledTransitions, scenarioSupplies, matcherText } from '../trace-facts.js';
+import { occurrences } from './trace-monitors.js';
 
 /** @typedef {import('../types.js').Model} Model */
 /** @typedef {{kind: 'invariant', expr: string} | {kind: 'temporal', evaluate: any}} Probe
@@ -74,8 +75,23 @@ export function triggerOn(model, ev, trace) {
     const r = unchanged(refs, trace, configs);
     return r.reached === false ? { ...r, why: `the expression already held initially and ${r.why}` } : r;
   }
+  if (ev.method === 'never' && ev.trigger && typeof ev.trigger === 'object') return namedTrigger(ev.trigger, trace);
   if (ev.method === 'never' && ev.occurs && typeof ev.occurs === 'object') return neverTrigger(model, ev.occurs, trace);
   return { reached: null };
+}
+
+/**
+ * A `never` that names its trigger (the attempt the claim is about) is judged on that occurrence, so a forbidden
+ * producer gated upstream does not make it vacuous while the attempt is made.
+ * @param {any} matcher @param {any} trace @returns {Trigger}
+ */
+function namedTrigger(matcher, trace) {
+  if (occurrences(trace, matcher).length) return { reached: true };
+  return {
+    reached: false,
+    why: `the trigger it names, the ${matcherText(matcher)}, never occurs`,
+    probes: [{ kind: 'temporal', evaluate: { method: 'never', occurs: matcher } }],
+  };
 }
 
 /** @param {Model} model @param {any} matcher @param {any} trace @returns {Trigger} */
