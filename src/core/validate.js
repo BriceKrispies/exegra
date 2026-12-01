@@ -47,6 +47,66 @@ import { checkComposition } from './composition.js';
 
 const VAR_RE = /^[A-Za-z_][A-Za-z0-9_]*$/;
 const RESERVED_VARS = ['state', 'event', 'time', 'true', 'false', 'null'];
+/** The aggregates over instances an expression may read as `<behavior>.<aggregate>.<name>`. */
+const AGGREGATES = ['count', 'sum', 'min', 'max'];
+
+const DURATION_RE = /^(\d+(\.\d+)?)\s*(ns|us|ms|s|min|h)$/;
+const DIST_FAMILIES = ['constant', 'uniform', 'exponential', 'lognormal', 'empirical', 'choice'];
+const nonNegInt = (/** @type {unknown} */ v) => typeof v === 'number' && Number.isInteger(v) && v >= 0;
+
+/**
+ * Why a value is not a duration as the lowering reads one (`durationIn`, formal/Exegra/Lower/Input.lean), or null.
+ * @param {unknown} v @returns {string|null}
+ */
+export function durationProblem(v) {
+  if (nonNegInt(v)) return null;
+  if (typeof v === 'string' && DURATION_RE.test(v.trim())) return null;
+  return `${JSON.stringify(v)} is not a duration ("<decimal> <unit>" with unit ns, us, ms, s, min or h, or a whole number of base units)`;
+}
+
+/**
+ * Why a value is not a delay or distribution the lowering accepts (`lowerSpecDistribution`,
+ * formal/Exegra/Lower/Input.lean, and the engine forms of `dist`, formal/Exegra/V2/Decode.lean), or null.
+ * @param {unknown} v @returns {string|null}
+ */
+export function distributionProblem(v) {
+  if (typeof v === 'number' || typeof v === 'string') return durationProblem(v);
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return `${JSON.stringify(v)} is not a duration or a distribution`;
+  const d = /** @type {any} */ (v);
+  const durs = (/** @type {unknown} */ xs, /** @type {string} */ what) => {
+    if (!Array.isArray(xs) || !xs.length) return `${what} needs a non-empty list`;
+    for (const x of xs) { const p = durationProblem(x); if (p) return `${what}: ${p}`; }
+    return null;
+  };
+  if ('kind' in d) {
+    switch (d.kind) {
+      case 'fixed': return nonNegInt(d.value) ? null : 'a "fixed" distribution needs "value", a whole number of base units';
+      case 'uniform': return nonNegInt(d.lo) && nonNegInt(d.hi) && d.lo <= d.hi ? null : 'a "uniform" distribution needs whole numbers "lo" <= "hi"';
+      case 'choice': return Array.isArray(d.values) && d.values.length && d.values.every(nonNegInt) ? null : 'a "choice" distribution needs "values", a non-empty list of whole numbers';
+      case 'table': return Array.isArray(d.points) ? null : 'a "table" distribution needs "points"';
+      default: return `${JSON.stringify(d.kind)} is not a distribution kind (fixed, uniform, choice or table)`;
+    }
+  }
+  // The families in the order the lowering tries them: the first present decides.
+  const fam = DIST_FAMILIES.find((k) => k in d);
+  const sub = (/** @type {unknown} */ o) => (o && typeof o === 'object' && !Array.isArray(o) ? /** @type {any} */ (o) : {});
+  switch (fam) {
+    case 'constant': return durationProblem(d.constant);
+    case 'uniform': return durationProblem(sub(d.uniform).lo) ?? durationProblem(sub(d.uniform).hi);
+    case 'exponential': return durationProblem(sub(d.exponential).mean);
+    case 'lognormal': {
+      const l = sub(d.lognormal);
+      return durationProblem(l.median) ?? (l.p99 !== undefined ? durationProblem(l.p99) : l.sigma !== undefined ? null : 'a lognormal needs "p99" or "sigma"');
+    }
+    case 'empirical': {
+      const e = sub(d.empirical);
+      if (e.samples) return durs(e.samples, 'empirical samples');
+      return Array.isArray(e.quantiles) && e.quantiles.length ? durs(e.quantiles.map((/** @type {any} */ q) => (Array.isArray(q) ? q[1] : q)), 'empirical quantiles') : 'an empirical distribution needs "samples" or "quantiles"';
+    }
+    case 'choice': return durs(d.choice, '"choice"');
+  }
+  return `${JSON.stringify(v)} is not a distribution: write a duration, {constant}, {uniform: {lo, hi}}, {exponential: {mean}}, {lognormal: {median, p99 | sigma}}, {empirical: {samples | quantiles}}, {choice: [durations]}, or an engine distribution {kind: fixed | uniform | choice | table}`;
+}
 
 /**
  * `claimsOnly` runs only the checks of claims (parameters, scenarios, negatives, `models`): they read
@@ -155,6 +215,14 @@ export function validateModel(model, opts = {}) {
         if (!b || b.kind !== 'behavior') { report('error', 'expr.reference', entity, `Expression "${src}": "${path[0]}" is not a behavior.`, sub); continue; }
         if (scope.allowedBehaviors && !scope.allowedBehaviors.has(b.id)) { report('error', 'expr.reference', entity, `Expression "${src}": behavior "${b.id}" is not part of every listed scenario.`, sub); continue; }
         if (path[1] !== 'state' && !varsOf(b).has(path[1])) report('error', 'expr.reference', entity, `Expression "${src}": behavior "${b.id}" has no variable "${path[1]}".`, sub);
+      } else if (path.length === 3 && (AGGREGATES.includes(path[1]) || (path[1] === 'instances' && path[2] === 'count'))) {
+        // An aggregate over the instances of a counted or keyed behavior (docs/simulation.md, "Aggregates over instances").
+        const b = get(path[0]);
+        if (!b || b.kind !== 'behavior') { report('error', 'expr.reference', entity, `Expression "${src}": "${path[0]}" is not a behavior.`, sub); continue; }
+        if (scope.allowedBehaviors && !scope.allowedBehaviors.has(b.id)) { report('error', 'expr.reference', entity, `Expression "${src}": behavior "${b.id}" is not part of every listed scenario.`, sub); continue; }
+        if (!b.data.instances || typeof b.data.instances !== 'object') { report('error', 'expr.reference', entity, `Expression "${src}": "${text}" aggregates over instances, and behavior "${b.id}" has one instance (declare "instances": {count} or {key, max}).`, sub); continue; }
+        if (path[1] === 'count' && !kind('state').some((s) => s.owner === b.id && s.id === path[2]) && b.data.initial !== path[2]) report('error', 'expr.reference', entity, `Expression "${src}": behavior "${b.id}" has no state "${path[2]}".`, sub);
+        if (path[1] !== 'count' && path[1] !== 'instances' && !varsOf(b).has(path[2])) report('error', 'expr.reference', entity, `Expression "${src}": behavior "${b.id}" has no variable "${path[2]}".`, sub);
       } else {
         report('error', 'expr.reference', entity, `Expression "${src}": "${text}" is too deeply qualified.`, sub);
       }
@@ -177,7 +245,8 @@ export function validateModel(model, opts = {}) {
     if ('simulate' in a) {
       if (b.data.level !== 'implementation') report('error', 'effect.after', t, `Timer "${fx.timer}" reads its delay at run time with a simulated stand-in, which only an implementation-level machine may do; behavior "${b.id}" is not one (give the delay a "unit" and no "simulate" to have the simulator compute it).`, at);
       const sim = a.simulate;
-      if (!((typeof sim === 'number' && sim >= 0) || typeof sim === 'string' || (sim && typeof sim === 'object' && !Array.isArray(sim)))) report('error', 'effect.after', t, `The "simulate" of timer "${fx.timer}" is the delay a simulated run uses: a non-negative number, a duration or a distribution.`, [...at, 'simulate']);
+      const p = distributionProblem(sim);
+      if (p) report('error', 'effect.after', t, `The "simulate" of timer "${fx.timer}" is the delay a simulated run uses: a whole number of base units, a duration or a distribution; ${p}.`, [...at, 'simulate']);
     } else if (!['ns', 'us', 'ms', 's', 'min', 'h'].includes(a.unit)) {
       report('error', 'effect.after', t, `Timer "${fx.timer}" computes its delay and needs "unit", the unit its expression counts (ns, us, ms, s, min or h), or "simulate", the delay a simulated run uses instead.`, [...at, 'unit']);
     }
@@ -514,7 +583,10 @@ export function validateModel(model, opts = {}) {
         if (!v) { report('error', 'effect.variable', t, `Effect sets "${fx.set}", which is not a variable of behavior "${b.id}".`, sub); return; }
         if (!('to' in fx)) report('error', 'effect.value', t, `Effect on "${fx.set}" needs a "to" value.`, sub);
         else if (typeof fx.to === 'string') checkExpr(fx.to, t, [...sub, 'to'], scope);
-        else if (fx.to && typeof fx.to === 'object' && 'sample' in fx.to) { /* format 2: a sampled number */ }
+        else if (fx.to && typeof fx.to === 'object' && 'sample' in fx.to) {
+          const p = distributionProblem(fx.to.sample);
+          if (p) report('error', 'effect.value', t, `Effect on "${fx.set}" samples something that is not a distribution: ${p}.`, [...sub, 'to', 'sample']);
+        }
         else if (typeof fx.to !== v.type) report('error', 'effect.value', t, `Effect sets ${v.type} variable "${fx.set}" to ${JSON.stringify(fx.to)}.`, sub);
       } else if ('timer' in fx) {
         // Format 2 (docs/simulation.md, "Latency, timeouts and timers").
@@ -524,6 +596,7 @@ export function validateModel(model, opts = {}) {
         if (!e || e.kind !== 'event') report('error', 'effect.emit', t, `Timer "${fx.timer}" emits "${fx.emit}", which is not an event.`, sub);
         if (fx.after === undefined) report('error', 'effect.after', t, `Timer "${fx.timer}" needs "after".`, sub);
         else if (fx.after && typeof fx.after === 'object' && !Array.isArray(fx.after) && 'expr' in fx.after) checkTimerDelay(fx, t, b, scope, sub);
+        else { const p = distributionProblem(fx.after); if (p) report('error', 'effect.after', t, `Timer "${fx.timer}": "after" must be a duration or a distribution: ${p}.`, [...sub, 'after']); }
       } else if ('cancel' in fx) {
         for (const k of keys) if (k !== 'cancel') report('error', 'effect.unknown', t, `Unsupported field "${k}" in a "cancel" effect.`, sub);
       } else if ('use' in fx || 'acquire' in fx || 'release' in fx) {
@@ -543,6 +616,7 @@ export function validateModel(model, opts = {}) {
         }
         if (verb !== 'release' && fx.then === undefined) report('error', 'effect.then', t, `A "${verb}" effect needs "then".`, sub);
         if (verb === 'use' && fx.demand === undefined) report('error', 'effect.demand', t, 'A "use" effect needs "demand".', sub);
+        else if (verb === 'use') { const p = distributionProblem(fx.demand); if (p) report('error', 'effect.demand', t, `The "demand" of a "use" effect must be a duration or a distribution: ${p}.`, [...sub, 'demand']); }
       } else if ('emit' in fx) {
         for (const k of keys) if (!['emit', 'after', 'payload', 'target', 'via', 'size', 'fanout', 'to'].includes(k)) report('error', 'effect.unknown', t, `Unsupported field "${k}" in an "emit" effect.`, sub);
         if (typeof fx.emit !== 'string') report('error', 'effect.emit', t, 'Effect "emit" must be an event id.', sub);
@@ -556,7 +630,8 @@ export function validateModel(model, opts = {}) {
           if (!rcv || (rcv.kind !== 'component' && rcv.kind !== 'contract')) report('error', 'effect.to', t, `Effect "to" must name a component or a contract; "${fx.to}" is neither.`, sub);
         }
         if ('target' in fx && fx.target !== 'reply') report('error', 'effect.target', t, 'Effect "target" must be "reply".', sub);
-        if ('after' in fx && !(typeof fx.after === 'number' && fx.after >= 0) && !(typeof fx.after === 'string' || (fx.after && typeof fx.after === 'object'))) report('error', 'effect.after', t, 'Effect "after" must be a non-negative number of logical ticks, a duration or a distribution.', sub);
+        const afterProblem = 'after' in fx ? distributionProblem(fx.after) : null;
+        if (afterProblem) report('error', 'effect.after', t, `Effect "after" must be a whole number of logical ticks, a duration or a distribution: ${afterProblem}.`, [...sub, 'after']);
         if ('payload' in fx) {
           if (!fx.payload || typeof fx.payload !== 'object' || Array.isArray(fx.payload)) report('error', 'effect.payload', t, 'Effect "payload" must be an object.', sub);
           else for (const [k, v] of Object.entries(fx.payload)) if (typeof v === 'string') checkExpr(v, t, [...sub, 'payload', k], scope);
@@ -655,6 +730,23 @@ export function validateModel(model, opts = {}) {
     }
     if (typeof f.data.occurrence === 'number' && (f.data.occurrence < 1 || !Number.isInteger(f.data.occurrence))) report('error', 'fault.value', f, '"occurrence" must be a positive integer.', ['occurrence']);
   }
+
+  // --- delays and distributions outside effects: the forms the lowering accepts --------
+  /** @param {Entity} e @param {string} code @param {unknown} v @param {(string|number)[]} at */
+  const checkDist = (e, code, v, at) => {
+    if (v === undefined || v === null) return;
+    const p = distributionProblem(v);
+    if (p) report('error', code, e, `"${at.join('.')}" must be a duration or a distribution: ${p}.`, at);
+  };
+  for (const w of kind('workload')) {
+    if (w.data.kind === 'closed') { checkDist(w, 'workload.distribution', w.data.think, ['think']); checkDist(w, 'workload.distribution', w.data.start, ['start']); }
+    if (w.data.kind === 'population' && w.data.start && typeof w.data.start === 'object') checkDist(w, 'workload.distribution', w.data.start.at, ['start', 'at']);
+    const pl = w.data.payload && typeof w.data.payload === 'object' ? w.data.payload : {};
+    for (const [k, v] of Object.entries(pl)) if (v && typeof v === 'object' && 'sample' in v) checkDist(w, 'workload.distribution', /** @type {any} */ (v).sample, ['payload', k, 'sample']);
+  }
+  for (const l of kind('link')) checkDist(l, 'link.latency', l.data.latency, ['latency']);
+  for (const r of kind('resource')) if (r.data.handoff && typeof r.data.handoff === 'object') checkDist(r, 'resource.handoff', r.data.handoff.wake, ['handoff', 'wake']);
+  for (const f of kind('fault')) for (const k of ['restartAfter', 'demand']) checkDist(f, 'fault.value', f.data[k], [k]);
 
   // --- trace workloads (recorded arrivals, src/core/recorded-trace.js) ---------
   const traceWorkloads = new Set();

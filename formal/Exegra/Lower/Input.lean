@@ -259,6 +259,10 @@ def lowerSpecDistribution (d : Value) (unit what : String) : L (Option Value) :=
             pure (.arr 0 [p, ← dur x])
           pure (obj [("quantiles", .arr 0 qs)])
       return some (← lowerDistribution (obj [("empirical", inner)]) what)
+    if hasMem d "choice" then
+      let vs ← (itemsOf (mem d "choice")).mapM fun x => do pure (numV (← durationIn x unit what))
+      if vs.isEmpty then throw s!"{what}: a choice needs at least one value."
+      return some (obj [("kind", .str "choice"), ("values", .arr 0 vs)])
     throw s!"{what}: unknown distribution."
   | _ => return some d
 
@@ -539,9 +543,17 @@ def inputEffect (fx : Value) : Value :=
       if k == "to" && objHas fs "emit" then none else (objGet? fs k).map (k, ·))
   | v => v
 
+/-- An effect whose `after` is a duration or a specification-level distribution, which only the
+timed input lowers (the untimed one counts ticks and passes `after` to the engine as it is). -/
+def unitAfter (fx : Value) : Bool :=
+  match mem fx "after" with
+  | .str _ => true
+  | .obj .. => !hasMem (mem fx "after") "kind"
+  | _ => false
+
 /-- Whether a scenario needs the timed input: it names workloads, a seed or a horizon, one of its
 faults is a duplicate, lose or retry fault, or one of its behaviors has instances or an effect only
-the timed input has. -/
+the timed input has or lowers (`unitAfter`). -/
 def needsTimedInput (m : Model) (sdata : Value) : Bool :=
   (isArr (mem sdata "workloads") && !(itemsOf (mem sdata "workloads")).isEmpty) ||
   hasMem sdata "seed" || hasMem sdata "horizon" ||
@@ -556,7 +568,7 @@ def needsTimedInput (m : Model) (sdata : Value) : Bool :=
      | none => false) ||
     (match bid with
      | .str bid => (ownedBy m "transition" bid).any fun t =>
-        (itemsOf (mem t.data "effects")).any fun fx => isObj fx && v2Effects.any (hasMem fx ·)
+        (itemsOf (mem t.data "effects")).any fun fx => isObj fx && (v2Effects.any (hasMem fx ·) || unitAfter fx)
      | _ => false)
 
 /-- An effect of the timed input: distributions lowered, sizes in bytes, notes left out. -/
