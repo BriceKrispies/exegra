@@ -27673,6 +27673,41 @@
    }
   },
   {
+   "key": "module:src/core/claims/vacuity.js->module:src/core/claims/trace-monitors.js:imports",
+   "from": "module:src/core/claims/vacuity.js",
+   "to": "module:src/core/claims/trace-monitors.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/claims/vacuity.js=>src/core/claims/trace-monitors.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/claims/vacuity.js=>src/core/claims/trace-monitors.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/claims/vacuity.js",
+     "to": "module:src/core/claims/trace-monitors.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
    "key": "module:src/core/claims/vacuity.js->module:src/core/expr.js:imports",
    "from": "module:src/core/claims/vacuity.js",
    "to": "module:src/core/expr.js",
@@ -50263,7 +50298,8 @@
     "extracted:imports:src/core/claims/check-trace.js=>src/core/claims/trace-monitors.js",
     "extracted:imports:src/core/claims/journey.js=>src/core/claims/trace-monitors.js",
     "extracted:imports:src/core/claims/negatives.js=>src/core/claims/trace-monitors.js",
-    "extracted:imports:src/core/claims/trace.js=>src/core/claims/trace-monitors.js"
+    "extracted:imports:src/core/claims/trace.js=>src/core/claims/trace-monitors.js",
+    "extracted:imports:src/core/claims/vacuity.js=>src/core/claims/trace-monitors.js"
    ]
   },
   "module:src/core/claims/trace.js": {
@@ -50294,6 +50330,7 @@
   },
   "module:src/core/claims/vacuity.js": {
    "out": [
+    "extracted:imports:src/core/claims/vacuity.js=>src/core/claims/trace-monitors.js",
     "extracted:imports:src/core/claims/vacuity.js=>src/core/expr.js",
     "extracted:imports:src/core/claims/vacuity.js=>src/core/trace-facts.js"
    ],
@@ -60418,7 +60455,8 @@
       "extracted:imports:src/core/claims/check-trace.js=>src/core/claims/trace-monitors.js",
       "extracted:imports:src/core/claims/journey.js=>src/core/claims/trace-monitors.js",
       "extracted:imports:src/core/claims/negatives.js=>src/core/claims/trace-monitors.js",
-      "extracted:imports:src/core/claims/trace.js=>src/core/claims/trace-monitors.js"
+      "extracted:imports:src/core/claims/trace.js=>src/core/claims/trace-monitors.js",
+      "extracted:imports:src/core/claims/vacuity.js=>src/core/claims/trace-monitors.js"
      ],
      "events": [],
      "ports": [],
@@ -60524,6 +60562,7 @@
      "kind": "imports",
      "contract": null,
      "witnesses": [
+      "extracted:imports:src/core/claims/vacuity.js=>src/core/claims/trace-monitors.js",
       "extracted:imports:src/core/claims/vacuity.js=>src/core/expr.js",
       "extracted:imports:src/core/claims/vacuity.js=>src/core/trace-facts.js"
      ],

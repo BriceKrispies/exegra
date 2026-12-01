@@ -36,7 +36,7 @@
   "resources": {},
   "routeCounters": {},
   "streams": {},
-  "time": 0,
+  "time": 1,
   "timers": {},
   "workloads": {}
  },
@@ -87,13 +87,13 @@
    {
     "event": "markdown-import-run",
     "payload": {},
-    "scheduledAt": 0,
+    "scheduledAt": 1,
     "seq": 1,
     "source": {
      "kind": "scenario",
      "step": 1
     },
-    "time": 0
+    "time": 1
    }
   ],
   "resources": {},
@@ -145,13 +145,13 @@
      {
       "event": "markdown-import-run",
       "payload": {},
-      "scheduledAt": 0,
+      "scheduledAt": 1,
       "seq": 1,
       "source": {
        "kind": "scenario",
        "step": 1
       },
-      "time": 0
+      "time": 1
      }
     ],
     "resources": {},
@@ -255,20 +255,20 @@
       "payload": {
        "coverage": false
       },
-      "scheduledAt": 0,
+      "scheduledAt": 1,
       "seq": 2,
       "source": {
        "behavior": "markdown-import-flow",
        "kind": "transition",
        "transition": "md-build"
       },
-      "time": 0
+      "time": 1
      }
     ],
     "resources": {},
     "routeCounters": {},
     "streams": {},
-    "time": 0,
+    "time": 1,
     "timers": {},
     "workloads": {}
    },
@@ -276,7 +276,7 @@
    "event": {
     "id": "markdown-import-run",
     "payload": {},
-    "scheduledAt": 0,
+    "scheduledAt": 1,
     "seq": 1,
     "source": {
      "kind": "scenario",
@@ -294,7 +294,7 @@
         "coverage": false
        },
        "seq": 2,
-       "time": 0
+       "time": 1
       }
      ],
      "from": "md-idle",
@@ -323,7 +323,7 @@
     "markdown-import-flow",
     "markdown-importer"
    ],
-   "time": 0
+   "time": 1
   },
   {
    "config": {
@@ -367,20 +367,20 @@
        "instance": 0
       },
       "payload": {},
-      "scheduledAt": 0,
+      "scheduledAt": 1,
       "seq": 3,
       "source": {
        "behavior": "markdown-import-flow",
        "kind": "transition",
        "transition": "md-refuse"
       },
-      "time": 0
+      "time": 1
      }
     ],
     "resources": {},
     "routeCounters": {},
     "streams": {},
-    "time": 0,
+    "time": 1,
     "timers": {},
     "workloads": {}
    },
@@ -395,7 +395,7 @@
     "payload": {
      "coverage": false
     },
-    "scheduledAt": 0,
+    "scheduledAt": 1,
     "seq": 2,
     "source": {
      "behavior": "markdown-import-flow",
@@ -412,7 +412,7 @@
        "event": "markdown-report-printed",
        "payload": {},
        "seq": 3,
-       "time": 0
+       "time": 1
       }
      ],
      "from": "md-idle",
@@ -441,7 +441,7 @@
     "markdown-import-flow",
     "markdown-importer"
    ],
-   "time": 0
+   "time": 1
   },
   {
    "config": {
@@ -480,7 +480,7 @@
     "resources": {},
     "routeCounters": {},
     "streams": {},
-    "time": 0,
+    "time": 1,
     "timers": {},
     "workloads": {}
    },
@@ -493,7 +493,7 @@
     },
     "id": "markdown-report-printed",
     "payload": {},
-    "scheduledAt": 0,
+    "scheduledAt": 1,
     "seq": 3,
     "source": {
      "behavior": "markdown-import-flow",
@@ -524,7 +524,7 @@
    "responsible": [
     "markdown-report-printed"
    ],
-   "time": 0
+   "time": 1
   }
  ],
  "stepsTaken": 4,
