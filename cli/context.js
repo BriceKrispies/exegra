@@ -125,7 +125,7 @@ export function strengthFields(strength, claimId) {
 /** @param {{status: string, verdict?: {established: boolean}}[]} results */
 export function summarize(results) {
   /** @type {Record<string, number>} */
-  const summary = { total: results.length, proved: 0, verified: 0, supported: 0, 'model-holds': 0, asserted: 0, violated: 0, inconclusive: 0, 'not-evaluated': 0, established: 0 };
+  const summary = { total: results.length, proved: 0, verified: 0, supported: 0, 'model-holds': 0, weak: 0, asserted: 0, violated: 0, inconclusive: 0, 'not-evaluated': 0, established: 0 };
   for (const r of results) {
     if (r.status in summary) summary[r.status] += 1;
     if (r.verdict?.established) summary.established += 1;
@@ -241,6 +241,8 @@ export async function loadProject(ctx) {
   const applied = applyConcordance(project.model, data.recorded, data.concordance);
   data.recorded = applied.recorded;
   data.concordanceDiagnostics = applied.diagnostics;
+  // The mutation record is read with the recorded results so every claim evaluation sees it; never written back.
+  if (data.mutation && typeof data.mutation === 'object') data.recorded = { ...(data.recorded ?? {}), mutation: data.mutation };
   return { ws, data, project };
 }
 

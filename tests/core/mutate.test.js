@@ -54,14 +54,16 @@ test('the operators find their candidates and a seeded sample covers every opera
   const all = mutationCandidates(model);
   const by = (/** @type {string} */ op) => all.filter((m) => m.operator === op).map((m) => m.description);
   assert.deepEqual(by('drop-guard'), ['transition "t-go" loses its guard']);
+  assert.deepEqual(by('negate-guard'), ['transition "t-go" has its guard negated to !(true)']);
   assert.deepEqual(by('widen-auth'), ['contract "place" loses auth.roles', 'contract "place" becomes anonymous']);
   assert.deepEqual(by('widen-exposure'), ['contract "place" becomes public']);
   assert.equal(by('drop-error').length, 2);
   assert.equal(by('drop-precondition').length, 1);
   assert.ok(by('drop-ref').some((d) => d.includes('"r-web-api" to')));
-  const a = sampleMutants(all, 3, 6), b = sampleMutants(all, 3, 6);
+  const withCandidates = Object.keys(MUTATION_OPERATORS).filter((op) => all.some((m) => m.operator === op));
+  const a = sampleMutants(all, 3, withCandidates.length), b = sampleMutants(all, 3, withCandidates.length);
   assert.deepEqual(a, b);
-  assert.deepEqual(new Set(a.map((m) => m.operator)), new Set(Object.keys(MUTATION_OPERATORS)));
+  assert.deepEqual(new Set(a.map((m) => m.operator)), new Set(withCandidates));
   assert.equal(sampleMutants(all, 3, 0).length, all.length);
 });
 
