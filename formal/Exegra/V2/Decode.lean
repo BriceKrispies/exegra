@@ -584,6 +584,19 @@ def seriesOf (v : Value) : R (Option Nat) :=
       pure (some (← intIn (field so "bucket") "metrics.series.bucket" 1 (two53 - 1)))
   | _ => .ok none
 
+/-- `metrics.windows`: extra `[from, until)` windows of the same run. -/
+def windowsOf (v : Value) : R (List (Nat × Nat)) :=
+  match v with
+  | .obj _ o => match field o "windows" with
+    | .undef | .null => .ok []
+    | .arr _ ws => mapIdx (fun i w => do
+        let wo ← object w s!"metrics.windows[{i}]"
+        let lo ← intIn (field wo "from") s!"metrics.windows[{i}].from" 0 (two53 - 1)
+        let hi ← intIn (field wo "until") s!"metrics.windows[{i}].until" 0 (two53 - 1)
+        pure (lo, hi)) ws
+    | _ => .error "Field \"metrics.windows\" must be an array."
+  | _ => .ok []
+
 def units : List (String × Option Nat) :=
   [("tick", none), ("s", some 1), ("ms", some 1000), ("us", some 1000000), ("ns", some 1000000000)]
 
@@ -629,6 +642,7 @@ def input (root : List (String × Value)) : R Input := do
   let unitExp ← unitExp (field root "unitExponential")
   let metrics ← metricsSpec (field root "metrics")
   let series ← seriesOf (field root "metrics")
+  let windows ← windowsOf (field root "metrics")
   let requests ← mapIdx (fun i r => reqClass r i) (arrayOrEmpty root "requests")
   let sc ← object (field root "scenario") "scenario"
   let id ← string sc "id" "scenario"
@@ -656,7 +670,7 @@ def input (root : List (String × Value)) : R Input := do
   let stopAt ← optInt sc "stopAt" "scenario.stopAt" 0 (two53 - 1)
   let output := ((field sc "output").asString?).getD "trace"
   pure { unit, perSecond, behaviors, events, faults, routes, resources, links, workloads, unitExp, metrics,
-         series, requests, wakes,
+         series, windows, requests, wakes,
          scenario := { id, steps, faults := faultIds, stepLimit, seed, horizon, warmup, stopAt, output } }
 
 end Decode

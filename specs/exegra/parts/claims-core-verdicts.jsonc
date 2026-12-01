@@ -966,6 +966,56 @@
       "evaluate": {
         "method": "external-evidence"
       }
+    },
+    {
+      "id": "metric-claim-window",
+      "kind": "invariant",
+      "statement": "A metric-bound claim's window measures the same seeded run over [from, until) instead of the scenario window; the run itself is unchanged.",
+      "subjects": [
+        "metric-claims",
+        "claim-evaluator"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "seeded-streams-independent"
+      ],
+      "rationale": "A window over the second half of a run must report that half and nothing else, and must not change the run (the horizon also stops arrivals, so the window is read from the engine's metrics.windows output). Supported by tests/core/metric-windows.test.js.",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "metric-claim-relative-to",
+      "kind": "invariant",
+      "statement": "A relativeTo claim's per-run statistic is the exact ratio of its metric to the other metric of the same run; a null or zero denominator does not satisfy.",
+      "subjects": [
+        "metric-claims",
+        "claim-evaluator"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "seeded-streams-independent"
+      ],
+      "rationale": "The ratio must be exact rational arithmetic over the same run, not a difference of floating-point values, so a busiest-window ratio can be compared with a bound without rounding. Supported by tests/core/metric-windows.test.js.",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "metric-claim-run-summary",
+      "kind": "invariant",
+      "statement": "A metric-bound result reports the minimum, median and maximum of the per-run statistic over its kept runs, as decimals, with min <= median <= max.",
+      "subjects": [
+        "metric-claims",
+        "claim-evaluator"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules"
+      ],
+      "rationale": "The spread lets a reader see how far one run's statistic moves without re-running the claim (E-11 of the fidelity review). Supported by tests/core/metric-windows.test.js.",
+      "evaluate": {
+        "method": "external-evidence"
+      }
     }
   ]
 }

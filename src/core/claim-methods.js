@@ -290,6 +290,8 @@ export const CLAIM_METHODS = {
     params: {
       scenarios: { type: 'ids:scenario', required: true },
       metric: { type: 'any', required: true, doc: '{kind, of, statistic, outcomes?}.' },
+      window: { type: 'any', doc: '{from, until}: the claim window over the same run, instead of the scenario window.' },
+      relativeTo: { type: 'any', doc: '{metric, window?}: the per-run statistic is the exact ratio of metric to this one; window defaults to the claim window.' },
       op: { type: 'string', doc: '<=, <, >= or >.' },
       bound: { type: 'string', doc: 'The bound, a duration ("30 ms") or an exact decimal.' },
       approx: { type: 'any', doc: '{value, tolerance} instead of op and bound.' },

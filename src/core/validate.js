@@ -373,6 +373,19 @@ export function validateModel(model, opts = {}) {
         report('error', 'claim.param.value', c, `Claim "${c.id}": ${/** @type {Error} */ (e).message}`, ['evaluate']);
       }
       if ((ev.op === undefined) === (ev.approx === undefined)) report('error', 'claim.param.value', c, 'A metric-bound claim needs either "op" and "bound" or "approx".', ['evaluate']);
+      const isWindow = (/** @type {any} */ w) => w && typeof w === 'object' && !Array.isArray(w) && w.from !== undefined && w.until !== undefined;
+      if (ev.window !== undefined) {
+        if (!isWindow(ev.window)) report('error', 'claim.param.type', c, 'Parameter "window" must be {"from": time, "until": time}.', ['evaluate', 'window']);
+        else if (typeof ev.window.from === 'number' && typeof ev.window.until === 'number' && !(ev.window.from < ev.window.until)) report('error', 'claim.param.value', c, 'The window of a metric-bound claim must have from below until.', ['evaluate', 'window']);
+      }
+      if (ev.relativeTo !== undefined) {
+        const rel = ev.relativeTo;
+        if (!rel || typeof rel !== 'object' || Array.isArray(rel) || !rel.metric || typeof rel.metric !== 'object') report('error', 'claim.param.type', c, 'Parameter "relativeTo" must be {"metric": {...}, "window"?: {...}}.', ['evaluate', 'relativeTo']);
+        else if (rel.window !== undefined) {
+          if (!isWindow(rel.window)) report('error', 'claim.param.type', c, 'Parameter "relativeTo.window" must be {"from": time, "until": time}.', ['evaluate', 'relativeTo', 'window']);
+          else if (typeof rel.window.from === 'number' && typeof rel.window.until === 'number' && !(rel.window.from < rel.window.until)) report('error', 'claim.param.value', c, 'The relativeTo window must have from below until.', ['evaluate', 'relativeTo', 'window']);
+        }
+      }
     }
     /** @type {Set<string>|undefined} */
     let allowedBehaviors;
