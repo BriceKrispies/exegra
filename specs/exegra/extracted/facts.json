@@ -2570,13 +2570,13 @@
   {
    "path": "src/core/claim-methods.js",
    "language": "js",
-   "digest": "sha256:55330bbf0725beffcd1666f32bce22997a223d12a1c2ae72eef2e3f46ebd1996",
+   "digest": "sha256:2678fa33327e95142e687ff4509f9282b54a388ff75489ba9c4d266072f0cdf7",
    "imports": []
   },
   {
    "path": "src/core/claim-strength.js",
    "language": "js",
-   "digest": "sha256:24449013396fd7ab53f62393280f4c7b5c60cf0a91f68efc6f7ff97a68363a2c",
+   "digest": "sha256:9fd4970af920d14c6b8be37971747f4c07257ac2482d91a2c1c7573ea49f15ba",
    "imports": [
     {
      "spec": "./expr.js",
@@ -2601,19 +2601,6 @@
      "how": "static",
      "resolved": "src/core/engine.js",
      "external": false
-    }
-   ]
-  },
-  {
-   "path": "src/core/claims.js",
-   "language": "js",
-   "digest": "sha256:3935d18d1b15886cb924e6493d397541437969498e88b37d7693b304f27fd157",
-   "imports": [
-    {
-     "spec": "./fault-model.js",
-     "how": "static",
-     "resolved": "src/core/fault-model.js",
-     "external": false
     },
     {
      "spec": "./claim-methods.js",
@@ -2622,35 +2609,18 @@
      "external": false
     },
     {
-     "spec": "./own.js",
+     "spec": "./trace-facts.js",
      "how": "static",
-     "resolved": "src/core/own.js",
+     "resolved": "src/core/trace-facts.js",
      "external": false
-    },
-    {
-     "spec": "./interactions.js",
-     "how": "static",
-     "resolved": "src/core/interactions.js",
-     "external": false
-    },
-    {
-     "spec": "./query.js",
-     "how": "static",
-     "resolved": "src/core/query.js",
-     "external": false
-    },
-    {
-     "spec": "./abstraction.js",
-     "how": "static",
-     "resolved": "src/core/abstraction.js",
-     "external": false
-    },
-    {
-     "spec": "./expr.js",
-     "how": "static",
-     "resolved": "src/core/expr.js",
-     "external": false
-    },
+    }
+   ]
+  },
+  {
+   "path": "src/core/claims.js",
+   "language": "js",
+   "digest": "sha256:bc328e1e7a54b862146f8bd169fa0fc0d6922492c0e27929a959b4fe3eba7ff1",
+   "imports": [
     {
      "spec": "./hash.js",
      "how": "static",
@@ -2658,114 +2628,738 @@
      "external": false
     },
     {
-     "spec": "./engine.js",
+     "spec": "./claims/prepare.js",
      "how": "static",
-     "resolved": "src/core/engine.js",
+     "resolved": "src/core/claims/prepare.js",
      "external": false
     },
     {
-     "spec": "./metric-claims.js",
+     "spec": "./claims/present.js",
      "how": "static",
-     "resolved": "src/core/metric-claims.js",
+     "resolved": "src/core/claims/present.js",
      "external": false
     },
     {
-     "spec": "./metric-stats.js",
+     "spec": "./claims/run-cache.js",
      "how": "static",
-     "resolved": "src/core/metric-stats.js",
+     "resolved": "src/core/claims/run-cache.js",
      "external": false
     },
     {
-     "spec": "./verdict.js",
-     "how": "static",
-     "resolved": "src/core/verdict.js",
+     "spec": "./claims/check-trace.js",
+     "how": "reexport",
+     "resolved": "src/core/claims/check-trace.js",
      "external": false
     },
     {
-     "spec": "./extraction.js",
+     "spec": "./claims/lean-theorems.js",
+     "how": "reexport",
+     "resolved": "src/core/claims/lean-theorems.js",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "src/core/claims/at-cut.js",
+   "language": "js",
+   "digest": "sha256:2e16b529582858143843d86a4ee9ddcecdc1c7a3b7d64e4104762e554eeaa409",
+   "imports": [
+    {
+     "spec": "../own.js",
      "how": "static",
-     "resolved": "src/core/extraction.js",
+     "resolved": "src/core/own.js",
      "external": false
     },
     {
-     "spec": "./facts.js",
+     "spec": "../interactions.js",
      "how": "static",
-     "resolved": "src/core/facts.js",
+     "resolved": "src/core/interactions.js",
      "external": false
     },
     {
-     "spec": "./time-units.js",
+     "spec": "../query.js",
      "how": "static",
-     "resolved": "src/core/time-units.js",
+     "resolved": "src/core/query.js",
      "external": false
     },
     {
-     "spec": "./lean.js",
+     "spec": "../abstraction.js",
      "how": "static",
-     "resolved": "src/core/lean.js",
+     "resolved": "src/core/abstraction.js",
      "external": false
     },
     {
-     "spec": "./contract-trace.js",
+     "spec": "./graph.js",
      "how": "static",
-     "resolved": "src/core/contract-trace.js",
+     "resolved": "src/core/claims/graph.js",
      "external": false
     },
     {
-     "spec": "./data-model.js",
+     "spec": "./outcome.js",
      "how": "static",
-     "resolved": "src/core/data-model.js",
+     "resolved": "src/core/claims/outcome.js",
      "external": false
     },
     {
-     "spec": "./refinement.js",
+     "spec": "./text.js",
      "how": "static",
-     "resolved": "src/core/refinement.js",
+     "resolved": "src/core/claims/text.js",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "src/core/claims/check-trace.js",
+   "language": "js",
+   "digest": "sha256:0e0cb567735e7b76e833168eaceab9275c40d4845b0887f664892f5dfd1fa4cd",
+   "imports": [
+    {
+     "spec": "../claim-methods.js",
+     "how": "static",
+     "resolved": "src/core/claim-methods.js",
      "external": false
     },
     {
-     "spec": "./refinement-explore.js",
-     "how": "static",
-     "resolved": "src/core/refinement-explore.js",
-     "external": false
-    },
-    {
-     "spec": "./pool-rules.js",
+     "spec": "../pool-rules.js",
      "how": "static",
      "resolved": "src/core/pool-rules.js",
      "external": false
     },
     {
-     "spec": "./journey.js",
+     "spec": "../contract-trace.js",
+     "how": "static",
+     "resolved": "src/core/contract-trace.js",
+     "external": false
+    },
+    {
+     "spec": "./trace-monitors.js",
+     "how": "static",
+     "resolved": "src/core/claims/trace-monitors.js",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "src/core/claims/composition.js",
+   "language": "js",
+   "digest": "sha256:83511c861f4d8318bfc32953f1f73f0009d930099f3b262949a713b86f6a35d4",
+   "imports": [
+    {
+     "spec": "../composition.js",
+     "how": "static",
+     "resolved": "src/core/composition.js",
+     "external": false
+    },
+    {
+     "spec": "./check-trace.js",
+     "how": "static",
+     "resolved": "src/core/claims/check-trace.js",
+     "external": false
+    },
+    {
+     "spec": "./outcome.js",
+     "how": "static",
+     "resolved": "src/core/claims/outcome.js",
+     "external": false
+    },
+    {
+     "spec": "./negatives.js",
+     "how": "static",
+     "resolved": "src/core/claims/negatives.js",
+     "external": false
+    },
+    {
+     "spec": "./run-cache.js",
+     "how": "static",
+     "resolved": "src/core/claims/run-cache.js",
+     "external": false
+    },
+    {
+     "spec": "./text.js",
+     "how": "static",
+     "resolved": "src/core/claims/text.js",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "src/core/claims/describe.js",
+   "language": "js",
+   "digest": "sha256:9d13243eb26c6ba1b1a333c54aa36a7cdadcffc5dfa63ac899c839580f2371e0",
+   "imports": [
+    {
+     "spec": "./lean-theorems.js",
+     "how": "static",
+     "resolved": "src/core/claims/lean-theorems.js",
+     "external": false
+    },
+    {
+     "spec": "./types.js",
+     "how": "static",
+     "resolved": "src/core/claims/types.js",
+     "external": false
+    },
+    {
+     "spec": "./text.js",
+     "how": "static",
+     "resolved": "src/core/claims/text.js",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "src/core/claims/evidence.js",
+   "language": "js",
+   "digest": "sha256:db30659e9f64035695451c0b137d5aa31ca19a461256bf95ec32699d113cc276",
+   "imports": [
+    {
+     "spec": "../contract-trace.js",
+     "how": "static",
+     "resolved": "src/core/contract-trace.js",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "src/core/claims/graph.js",
+   "language": "js",
+   "digest": "sha256:5d486a8eb6eef88fb9577b1f9f917b79a904b62e8e33956f7c39e549861e62c3",
+   "imports": [
+    {
+     "spec": "../interactions.js",
+     "how": "static",
+     "resolved": "src/core/interactions.js",
+     "external": false
+    },
+    {
+     "spec": "../query.js",
+     "how": "static",
+     "resolved": "src/core/query.js",
+     "external": false
+    },
+    {
+     "spec": "./text.js",
+     "how": "static",
+     "resolved": "src/core/claims/text.js",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "src/core/claims/journey.js",
+   "language": "js",
+   "digest": "sha256:d02fe16284500dfcd76bd42664951174cef411dd09b38f17eec7f70efcac1370",
+   "imports": [
+    {
+     "spec": "../journey.js",
      "how": "static",
      "resolved": "src/core/journey.js",
      "external": false
     },
     {
-     "spec": "./data-cases.js",
+     "spec": "./negatives.js",
+     "how": "static",
+     "resolved": "src/core/claims/negatives.js",
+     "external": false
+    },
+    {
+     "spec": "./run-cache.js",
+     "how": "static",
+     "resolved": "src/core/claims/run-cache.js",
+     "external": false
+    },
+    {
+     "spec": "./trace-monitors.js",
+     "how": "static",
+     "resolved": "src/core/claims/trace-monitors.js",
+     "external": false
+    },
+    {
+     "spec": "./types.js",
+     "how": "static",
+     "resolved": "src/core/claims/types.js",
+     "external": false
+    },
+    {
+     "spec": "./text.js",
+     "how": "static",
+     "resolved": "src/core/claims/text.js",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "src/core/claims/lean-theorems.js",
+   "language": "js",
+   "digest": "sha256:570cf39ccfcc293d1ad7e4cfb5aa30fca759ba4398291f9ca778760f2f928501",
+   "imports": [
+    {
+     "spec": "../claim-methods.js",
+     "how": "static",
+     "resolved": "src/core/claim-methods.js",
+     "external": false
+    },
+    {
+     "spec": "../facts.js",
+     "how": "static",
+     "resolved": "src/core/facts.js",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "src/core/claims/metric.js",
+   "language": "js",
+   "digest": "sha256:bb5ec3ebc29f16a36a8300dceff30bab47bf0b0bef7ceb8aaa9f30b5be45bff2",
+   "imports": [
+    {
+     "spec": "../engine.js",
+     "how": "static",
+     "resolved": "src/core/engine.js",
+     "external": false
+    },
+    {
+     "spec": "../metric-claims.js",
+     "how": "static",
+     "resolved": "src/core/metric-claims.js",
+     "external": false
+    },
+    {
+     "spec": "../metric-stats.js",
+     "how": "static",
+     "resolved": "src/core/metric-stats.js",
+     "external": false
+    },
+    {
+     "spec": "../time-units.js",
+     "how": "static",
+     "resolved": "src/core/time-units.js",
+     "external": false
+    },
+    {
+     "spec": "./negatives.js",
+     "how": "static",
+     "resolved": "src/core/claims/negatives.js",
+     "external": false
+    },
+    {
+     "spec": "./types.js",
+     "how": "static",
+     "resolved": "src/core/claims/types.js",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "src/core/claims/negatives.js",
+   "language": "js",
+   "digest": "sha256:d7410e0e4dedb433bdd228cbe8553408c1c2f65a89ffa23db686282eb12d8352",
+   "imports": [
+    {
+     "spec": "./run-cache.js",
+     "how": "static",
+     "resolved": "src/core/claims/run-cache.js",
+     "external": false
+    },
+    {
+     "spec": "./trace-monitors.js",
+     "how": "static",
+     "resolved": "src/core/claims/trace-monitors.js",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "src/core/claims/outcome.js",
+   "language": "js",
+   "digest": "sha256:49d70991960691c7c783ba0a9eb89057a5a43eec8645ed86272e3d9e55be1217",
+   "imports": []
+  },
+  {
+   "path": "src/core/claims/prepare.js",
+   "language": "js",
+   "digest": "sha256:1652c7e68a90fbada59e3c533ff4a0179e79fb90299427c7f2ea627fe7458f81",
+   "imports": [
+    {
+     "spec": "../claim-methods.js",
+     "how": "static",
+     "resolved": "src/core/claim-methods.js",
+     "external": false
+    },
+    {
+     "spec": "../own.js",
+     "how": "static",
+     "resolved": "src/core/own.js",
+     "external": false
+    },
+    {
+     "spec": "../metric-claims.js",
+     "how": "static",
+     "resolved": "src/core/metric-claims.js",
+     "external": false
+    },
+    {
+     "spec": "../verdict.js",
+     "how": "static",
+     "resolved": "src/core/verdict.js",
+     "external": false
+    },
+    {
+     "spec": "../extraction.js",
+     "how": "static",
+     "resolved": "src/core/extraction.js",
+     "external": false
+    },
+    {
+     "spec": "../facts.js",
+     "how": "static",
+     "resolved": "src/core/facts.js",
+     "external": false
+    },
+    {
+     "spec": "../data-cases.js",
      "how": "static",
      "resolved": "src/core/data-cases.js",
      "external": false
     },
     {
-     "spec": "./recorded-trace.js",
+     "spec": "./composition.js",
+     "how": "static",
+     "resolved": "src/core/claims/composition.js",
+     "external": false
+    },
+    {
+     "spec": "./evidence.js",
+     "how": "static",
+     "resolved": "src/core/claims/evidence.js",
+     "external": false
+    },
+    {
+     "spec": "./journey.js",
+     "how": "static",
+     "resolved": "src/core/claims/journey.js",
+     "external": false
+    },
+    {
+     "spec": "./lean-theorems.js",
+     "how": "static",
+     "resolved": "src/core/claims/lean-theorems.js",
+     "external": false
+    },
+    {
+     "spec": "./metric.js",
+     "how": "static",
+     "resolved": "src/core/claims/metric.js",
+     "external": false
+    },
+    {
+     "spec": "./outcome.js",
+     "how": "static",
+     "resolved": "src/core/claims/outcome.js",
+     "external": false
+    },
+    {
+     "spec": "./present.js",
+     "how": "static",
+     "resolved": "src/core/claims/present.js",
+     "external": false
+    },
+    {
+     "spec": "./refines.js",
+     "how": "static",
+     "resolved": "src/core/claims/refines.js",
+     "external": false
+    },
+    {
+     "spec": "./replays.js",
+     "how": "static",
+     "resolved": "src/core/claims/replays.js",
+     "external": false
+    },
+    {
+     "spec": "./structural.js",
+     "how": "static",
+     "resolved": "src/core/claims/structural.js",
+     "external": false
+    },
+    {
+     "spec": "./trace.js",
+     "how": "static",
+     "resolved": "src/core/claims/trace.js",
+     "external": false
+    },
+    {
+     "spec": "./types.js",
+     "how": "static",
+     "resolved": "src/core/claims/types.js",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "src/core/claims/present.js",
+   "language": "js",
+   "digest": "sha256:b83650c8abc099409c89206eda931346f1d740baff123dc35c4005fd1321c770",
+   "imports": [
+    {
+     "spec": "../fault-model.js",
+     "how": "static",
+     "resolved": "src/core/fault-model.js",
+     "external": false
+    },
+    {
+     "spec": "../claim-methods.js",
+     "how": "static",
+     "resolved": "src/core/claim-methods.js",
+     "external": false
+    },
+    {
+     "spec": "../query.js",
+     "how": "static",
+     "resolved": "src/core/query.js",
+     "external": false
+    },
+    {
+     "spec": "./describe.js",
+     "how": "static",
+     "resolved": "src/core/claims/describe.js",
+     "external": false
+    },
+    {
+     "spec": "./text.js",
+     "how": "static",
+     "resolved": "src/core/claims/text.js",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "src/core/claims/refines.js",
+   "language": "js",
+   "digest": "sha256:8fd0b2ad5eb82cefb0151350f16c085e16483bda1b51b0264af6779fb55953bf",
+   "imports": [
+    {
+     "spec": "../refinement.js",
+     "how": "static",
+     "resolved": "src/core/refinement.js",
+     "external": false
+    },
+    {
+     "spec": "../refinement-explore.js",
+     "how": "static",
+     "resolved": "src/core/refinement-explore.js",
+     "external": false
+    },
+    {
+     "spec": "./run-cache.js",
+     "how": "static",
+     "resolved": "src/core/claims/run-cache.js",
+     "external": false
+    },
+    {
+     "spec": "./types.js",
+     "how": "static",
+     "resolved": "src/core/claims/types.js",
+     "external": false
+    },
+    {
+     "spec": "./text.js",
+     "how": "static",
+     "resolved": "src/core/claims/text.js",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "src/core/claims/replays.js",
+   "language": "js",
+   "digest": "sha256:3fc6298c2e63454e3ffdf61e363f15fc0aa860e876da6a37e7b66d39c5ca06ae",
+   "imports": [
+    {
+     "spec": "../recorded-trace.js",
      "how": "static",
      "resolved": "src/core/recorded-trace.js",
      "external": false
     },
     {
-     "spec": "./replay.js",
+     "spec": "../replay.js",
      "how": "static",
      "resolved": "src/core/replay.js",
      "external": false
     },
     {
-     "spec": "./composition.js",
+     "spec": "./negatives.js",
      "how": "static",
-     "resolved": "src/core/composition.js",
+     "resolved": "src/core/claims/negatives.js",
+     "external": false
+    },
+    {
+     "spec": "./types.js",
+     "how": "static",
+     "resolved": "src/core/claims/types.js",
+     "external": false
+    },
+    {
+     "spec": "./text.js",
+     "how": "static",
+     "resolved": "src/core/claims/text.js",
      "external": false
     }
    ]
+  },
+  {
+   "path": "src/core/claims/run-cache.js",
+   "language": "js",
+   "digest": "sha256:6b84c6cea1b35b157ea61a39b04c23d058807f59592a19da78fce447de6d76a6",
+   "imports": [
+    {
+     "spec": "../engine.js",
+     "how": "static",
+     "resolved": "src/core/engine.js",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "src/core/claims/structural.js",
+   "language": "js",
+   "digest": "sha256:446b42bd6698ae3dc1b91a0ee8e138294ffb532bd8bee8fc2be02501a3ca635e",
+   "imports": [
+    {
+     "spec": "../query.js",
+     "how": "static",
+     "resolved": "src/core/query.js",
+     "external": false
+    },
+    {
+     "spec": "../abstraction.js",
+     "how": "static",
+     "resolved": "src/core/abstraction.js",
+     "external": false
+    },
+    {
+     "spec": "../extraction.js",
+     "how": "static",
+     "resolved": "src/core/extraction.js",
+     "external": false
+    },
+    {
+     "spec": "../data-model.js",
+     "how": "static",
+     "resolved": "src/core/data-model.js",
+     "external": false
+    },
+    {
+     "spec": "./at-cut.js",
+     "how": "static",
+     "resolved": "src/core/claims/at-cut.js",
+     "external": false
+    },
+    {
+     "spec": "./graph.js",
+     "how": "static",
+     "resolved": "src/core/claims/graph.js",
+     "external": false
+    },
+    {
+     "spec": "./outcome.js",
+     "how": "static",
+     "resolved": "src/core/claims/outcome.js",
+     "external": false
+    },
+    {
+     "spec": "./text.js",
+     "how": "static",
+     "resolved": "src/core/claims/text.js",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "src/core/claims/text.js",
+   "language": "js",
+   "digest": "sha256:17181ae20418ff8493d349b2f7248cafa69bea875308599265a4488dda4f96fd",
+   "imports": []
+  },
+  {
+   "path": "src/core/claims/trace-monitors.js",
+   "language": "js",
+   "digest": "sha256:5f1114784964c30f93801fcc0911af14bc34301c2cc481dff63d82e8395c30b5",
+   "imports": [
+    {
+     "spec": "../expr.js",
+     "how": "static",
+     "resolved": "src/core/expr.js",
+     "external": false
+    },
+    {
+     "spec": "../lean.js",
+     "how": "static",
+     "resolved": "src/core/lean.js",
+     "external": false
+    },
+    {
+     "spec": "../trace-facts.js",
+     "how": "static",
+     "resolved": "src/core/trace-facts.js",
+     "external": false
+    },
+    {
+     "spec": "./text.js",
+     "how": "static",
+     "resolved": "src/core/claims/text.js",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "src/core/claims/trace.js",
+   "language": "js",
+   "digest": "sha256:a90d9b2d39b61642f3d92e6ebb018e3b81ef2baad13ed331ba265bb2c4be7aa6",
+   "imports": [
+    {
+     "spec": "../trace-facts.js",
+     "how": "static",
+     "resolved": "src/core/trace-facts.js",
+     "external": false
+    },
+    {
+     "spec": "./negatives.js",
+     "how": "static",
+     "resolved": "src/core/claims/negatives.js",
+     "external": false
+    },
+    {
+     "spec": "./run-cache.js",
+     "how": "static",
+     "resolved": "src/core/claims/run-cache.js",
+     "external": false
+    },
+    {
+     "spec": "./trace-monitors.js",
+     "how": "static",
+     "resolved": "src/core/claims/trace-monitors.js",
+     "external": false
+    },
+    {
+     "spec": "./types.js",
+     "how": "static",
+     "resolved": "src/core/claims/types.js",
+     "external": false
+    },
+    {
+     "spec": "./text.js",
+     "how": "static",
+     "resolved": "src/core/claims/text.js",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "src/core/claims/types.js",
+   "language": "js",
+   "digest": "sha256:1d51b3286e8a9a564e7d55e81cd2640b3244be624f6837905158194dc76380eb",
+   "imports": []
   },
   {
    "path": "src/core/codegen-model.js",
@@ -3106,7 +3700,7 @@
   {
    "path": "src/core/extraction.js",
    "language": "js",
-   "digest": "sha256:3d05b7ec9fb301b2c6b3dfd4d0464333e9a2ee48f483d62d7865ae24f39f5514",
+   "digest": "sha256:fa7eb0133bdff45dd0ac60fd7e9317e9ae080f9ceaf819e98f3b90643960420d",
    "imports": [
     {
      "spec": "./query.js",
@@ -3541,7 +4135,7 @@
   {
    "path": "src/core/impact.js",
    "language": "js",
-   "digest": "sha256:c0db9f3ec1c5a9182ee13c493813e2f5d4b6a48f28f998026342a40f64e12732",
+   "digest": "sha256:049e2d6adfe1b0c5bcc8a4798fcdecd5ccd0f82c80cf275a39600f34b8c96f7c",
    "imports": [
     {
      "spec": "./lean.js",
@@ -3559,6 +4153,12 @@
      "spec": "./facts.js",
      "how": "static",
      "resolved": "src/core/facts.js",
+     "external": false
+    },
+    {
+     "spec": "./claim-methods.js",
+     "how": "static",
+     "resolved": "src/core/claim-methods.js",
      "external": false
     }
    ]
@@ -4119,7 +4719,7 @@
   {
    "path": "src/core/proof-export.js",
    "language": "js",
-   "digest": "sha256:1086b23d2c734d9a03fbaa0f554295f341568dbcf78c33066320e27db7921eb7",
+   "digest": "sha256:315ea921f48da65a505c91499e71b3da56f095e1f1c7f39846a18e868e1061a8",
    "imports": [
     {
      "spec": "./engine.js",
@@ -4143,6 +4743,12 @@
      "spec": "./pool-rules.js",
      "how": "static",
      "resolved": "src/core/pool-rules.js",
+     "external": false
+    },
+    {
+     "spec": "./claim-methods.js",
+     "how": "static",
+     "resolved": "src/core/claim-methods.js",
      "external": false
     }
    ]
@@ -4466,6 +5072,12 @@
      "external": false
     }
    ]
+  },
+  {
+   "path": "src/core/trace-facts.js",
+   "language": "js",
+   "digest": "sha256:adbac11b61dcfacb934642574f7877743d40374ee5b62c1bf59c479e427bec99",
+   "imports": []
   },
   {
    "path": "src/core/type-expr.js",
@@ -7504,6 +8116,24 @@
    "line": 188
   },
   {
+   "claim": "claim-methods-described",
+   "ref": "tests/core/claim-methods.test.js#every claim method has a complete evaluation descriptor",
+   "file": "tests/core/claim-methods.test.js",
+   "line": 12
+  },
+  {
+   "claim": "claim-methods-described",
+   "ref": "tests/core/claim-methods.test.js#every structural and data-model method has an evaluator, and no other method does",
+   "file": "tests/core/claim-methods.test.js",
+   "line": 28
+  },
+  {
+   "claim": "claim-methods-described",
+   "ref": "tests/core/claim-methods.test.js#the derived method lists keep their members",
+   "file": "tests/core/claim-methods.test.js",
+   "line": 33
+  },
+  {
    "claim": "claim-strength-names-weak-checks",
    "ref": "tests/core/claim-strength.test.js#a state invariant whose variable only a fault transition changes holds by construction and names the variable and the transition",
    "file": "tests/core/claim-strength.test.js",
@@ -7561,13 +8191,13 @@
    "claim": "trace-claim-verified-needs-negative",
    "ref": "tests/core/claims.test.js#negatives: verified needs a violating negative",
    "file": "tests/core/claims.test.js",
-   "line": 506
+   "line": 507
   },
   {
    "claim": "negatives-are-validated",
    "ref": "tests/core/claims.test.js#negatives: malformed negatives are validation errors and follow renames",
    "file": "tests/core/claims.test.js",
-   "line": 542
+   "line": 543
   },
   {
    "claim": "cli-runs-metrics-scenarios",

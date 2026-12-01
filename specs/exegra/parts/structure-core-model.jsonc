@@ -1078,6 +1078,13 @@
       "from": "recorded-traces",
       "to": "simulation-contract",
       "description": "Recorded times and the horizon are converted to the scenario's base unit (durationIn)."
+    },
+    {
+      "id": "change-impact-reads-claim-method-registry",
+      "kind": "reads",
+      "from": "change-impact",
+      "to": "claim-method-registry",
+      "description": "Links a claim to its Lean theorem when the method's descriptor says its status rests on one."
     }
   ]
 }
