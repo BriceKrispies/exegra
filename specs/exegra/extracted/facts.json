@@ -7,46 +7,9 @@
  },
  "files": [
   {
-   "path": "cli/admit-product.js",
-   "language": "js",
-   "digest": "sha256:62b735333e4487b36df8b3c113f6f70e30ce43e0a0da8f753e5364aad64d4b48",
-   "imports": [
-    {
-     "spec": "../src/core/layers.js",
-     "how": "static",
-     "resolved": "src/core/layers.js",
-     "external": false
-    },
-    {
-     "spec": "../src/core/layer-values.js",
-     "how": "static",
-     "resolved": "src/core/layer-values.js",
-     "external": false
-    },
-    {
-     "spec": "../src/core/refinement-explore.js",
-     "how": "static",
-     "resolved": "src/core/refinement-explore.js",
-     "external": false
-    },
-    {
-     "spec": "../src/core/expr.js",
-     "how": "static",
-     "resolved": "src/core/expr.js",
-     "external": false
-    },
-    {
-     "spec": "./verify-baseline.js",
-     "how": "static",
-     "resolved": "cli/verify-baseline.js",
-     "external": false
-    }
-   ]
-  },
-  {
    "path": "cli/admit.js",
    "language": "js",
-   "digest": "sha256:58c9dab61d2280687792208a6adb3b80efbcbac5e52f928d75a0d4b1f70a7946",
+   "digest": "sha256:6223279465e41d585fa8ce8aa0ed146b5d8f847e6a93c3bf8536b9fb041c0cb2",
    "imports": [
     {
      "spec": "../src/core/integrity.js",
@@ -97,137 +60,27 @@
      "external": false
     },
     {
-     "spec": "./verify-baseline.js",
+     "spec": "../src/core/layers.js",
      "how": "static",
-     "resolved": "cli/verify-baseline.js",
+     "resolved": "src/core/layers.js",
      "external": false
     },
     {
-     "spec": "./admit-product.js",
-     "how": "reexport",
-     "resolved": "cli/admit-product.js",
-     "external": false
-    }
-   ]
-  },
-  {
-   "path": "cli/change-commands.js",
-   "language": "js",
-   "digest": "sha256:c72e38b58ed1ccaceea3919bdf801751277c873f7f5743e094b414f039b4e348",
-   "imports": [
-    {
-     "spec": "node:fs",
+     "spec": "../src/core/layer-values.js",
      "how": "static",
-     "resolved": null,
-     "external": true
-    },
-    {
-     "spec": "../src/core/operations.js",
-     "how": "static",
-     "resolved": "src/core/operations.js",
+     "resolved": "src/core/layer-values.js",
      "external": false
     },
     {
-     "spec": "../src/core/claims.js",
+     "spec": "../src/core/refinement-explore.js",
      "how": "static",
-     "resolved": "src/core/claims.js",
+     "resolved": "src/core/refinement-explore.js",
      "external": false
     },
     {
-     "spec": "../src/core/edit-history.js",
+     "spec": "../src/core/expr.js",
      "how": "static",
-     "resolved": "src/core/edit-history.js",
-     "external": false
-    },
-    {
-     "spec": "../src/core/impact.js",
-     "how": "static",
-     "resolved": "src/core/impact.js",
-     "external": false
-    },
-    {
-     "spec": "./test-batch.js",
-     "how": "static",
-     "resolved": "cli/test-batch.js",
-     "external": false
-    },
-    {
-     "spec": "./admit.js",
-     "how": "static",
-     "resolved": "cli/admit.js",
-     "external": false
-    },
-    {
-     "spec": "./mutate.js",
-     "how": "static",
-     "resolved": "cli/mutate.js",
-     "external": false
-    },
-    {
-     "spec": "./context.js",
-     "how": "static",
-     "resolved": "cli/context.js",
-     "external": false
-    },
-    {
-     "spec": "./recorded.js",
-     "how": "static",
-     "resolved": "cli/recorded.js",
-     "external": false
-    },
-    {
-     "spec": "./verify.js",
-     "how": "static",
-     "resolved": "cli/verify.js",
-     "external": false
-    }
-   ]
-  },
-  {
-   "path": "cli/claim-commands.js",
-   "language": "js",
-   "digest": "sha256:2658f4ae6269f6842a44e5d908fd1a965ac5950d6b9042dc8ab99788484175cc",
-   "imports": [
-    {
-     "spec": "../src/core/query.js",
-     "how": "static",
-     "resolved": "src/core/query.js",
-     "external": false
-    },
-    {
-     "spec": "../src/core/claims.js",
-     "how": "static",
-     "resolved": "src/core/claims.js",
-     "external": false
-    },
-    {
-     "spec": "../src/core/claim-methods.js",
-     "how": "static",
-     "resolved": "src/core/claim-methods.js",
-     "external": false
-    },
-    {
-     "spec": "../src/core/claim-strength.js",
-     "how": "static",
-     "resolved": "src/core/claim-strength.js",
-     "external": false
-    },
-    {
-     "spec": "../src/core/abstraction.js",
-     "how": "static",
-     "resolved": "src/core/abstraction.js",
-     "external": false
-    },
-    {
-     "spec": "./context.js",
-     "how": "static",
-     "resolved": "cli/context.js",
-     "external": false
-    },
-    {
-     "spec": "./recorded.js",
-     "how": "static",
-     "resolved": "cli/recorded.js",
+     "resolved": "src/core/expr.js",
      "external": false
     }
    ]
@@ -235,57 +88,7 @@
   {
    "path": "cli/commands.js",
    "language": "js",
-   "digest": "sha256:6ed155c40ce83541a9d165f824941cc1f4833b42a62955084c7fd4cc6ba6b36b",
-   "imports": [
-    {
-     "spec": "./context.js",
-     "how": "reexport",
-     "resolved": "cli/context.js",
-     "external": false
-    },
-    {
-     "spec": "./verify.js",
-     "how": "reexport",
-     "resolved": "cli/verify.js",
-     "external": false
-    }
-   ]
-  },
-  {
-   "path": "cli/composition-commands.js",
-   "language": "js",
-   "digest": "sha256:f4d5ebcf677b3ad85ba04369f49fd052a68659a964f8754a161b1d52001bb843",
-   "imports": [
-    {
-     "spec": "../src/core/composition.js",
-     "how": "static",
-     "resolved": "src/core/composition.js",
-     "external": false
-    },
-    {
-     "spec": "../src/core/engine.js",
-     "how": "static",
-     "resolved": "src/core/engine.js",
-     "external": false
-    },
-    {
-     "spec": "../src/core/claims.js",
-     "how": "static",
-     "resolved": "src/core/claims.js",
-     "external": false
-    },
-    {
-     "spec": "./context.js",
-     "how": "static",
-     "resolved": "cli/context.js",
-     "external": false
-    }
-   ]
-  },
-  {
-   "path": "cli/context.js",
-   "language": "js",
-   "digest": "sha256:a26f3499ad9a2a5a01788c7fb31bf3eb9d9ce643d19876a663d3fbcccd354e8f",
+   "digest": "sha256:fd99f0ea2b4d51f0507d168bd00862638b21ce1b3d4c6e6db705cd383a241a80",
    "imports": [
     {
      "spec": "node:crypto",
@@ -294,7 +97,19 @@
      "external": true
     },
     {
+     "spec": "node:child_process",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
      "spec": "node:fs",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "node:os",
      "how": "static",
      "resolved": null,
      "external": true
@@ -312,123 +127,7 @@
      "external": true
     },
     {
-     "spec": "../tools/workspace.js",
-     "how": "static",
-     "resolved": "tools/workspace.js",
-     "external": false
-    },
-    {
-     "spec": "../tools/realisation-roots.js",
-     "how": "static",
-     "resolved": "tools/realisation-roots.js",
-     "external": false
-    },
-    {
-     "spec": "../src/core/project.js",
-     "how": "static",
-     "resolved": "src/core/project.js",
-     "external": false
-    },
-    {
-     "spec": "./locations.js",
-     "how": "static",
-     "resolved": "cli/locations.js",
-     "external": false
-    },
-    {
-     "spec": "../src/core/operations.js",
-     "how": "static",
-     "resolved": "src/core/operations.js",
-     "external": false
-    },
-    {
-     "spec": "../src/core/analyze.js",
-     "how": "static",
-     "resolved": "src/core/analyze.js",
-     "external": false
-    },
-    {
-     "spec": "../src/core/layers.js",
-     "how": "static",
-     "resolved": "src/core/layers.js",
-     "external": false
-    },
-    {
-     "spec": "../src/core/query.js",
-     "how": "static",
-     "resolved": "src/core/query.js",
-     "external": false
-    },
-    {
-     "spec": "../src/core/concordance.js",
-     "how": "static",
-     "resolved": "src/core/concordance.js",
-     "external": false
-    },
-    {
-     "spec": "../src/core/engine.js",
-     "how": "static",
-     "resolved": "src/core/engine.js",
-     "external": false
-    },
-    {
-     "spec": "../src/core/recorded-trace.js",
-     "how": "static",
-     "resolved": "src/core/recorded-trace.js",
-     "external": false
-    },
-    {
-     "spec": "../tools/cargo-outcomes.js",
-     "how": "static",
-     "resolved": "tools/cargo-outcomes.js",
-     "external": false
-    }
-   ]
-  },
-  {
-   "path": "cli/evidence-run.js",
-   "language": "js",
-   "digest": "sha256:0dac5c998d7de8db7687570e5288b833125b08b777512becb8857d67c35b5c9d",
-   "imports": []
-  },
-  {
-   "path": "cli/exegra.js",
-   "language": "js",
-   "digest": "sha256:0261c0366b6b50150677a883bc58873ebc35e8d58e64d478641bfb4157c592f9",
-   "imports": [
-    {
-     "spec": "./commands.js",
-     "how": "static",
-     "resolved": "cli/commands.js",
-     "external": false
-    }
-   ]
-  },
-  {
-   "path": "cli/locations.js",
-   "language": "js",
-   "digest": "sha256:053cd13a5c92c570c60a89c455a2375103ae748d2cc3a73e3009008b1dca7815",
-   "imports": []
-  },
-  {
-   "path": "cli/model-commands.js",
-   "language": "js",
-   "digest": "sha256:8cc68ae6e2c4455463f6f7390687c3f7361d0274639251ce127ddd20fbf715d1",
-   "imports": [
-    {
-     "spec": "node:fs",
-     "how": "static",
-     "resolved": null,
-     "external": true
-    },
-    {
-     "spec": "node:path",
-     "how": "static",
-     "resolved": null,
-     "external": true
-    },
-    {
-     "spec": "node:url",
+     "spec": "node:util",
      "how": "static",
      "resolved": null,
      "external": true
@@ -476,6 +175,54 @@
      "external": false
     },
     {
+     "spec": "../tools/realisation-roots.js",
+     "how": "static",
+     "resolved": "tools/realisation-roots.js",
+     "external": false
+    },
+    {
+     "spec": "../src/core/project.js",
+     "how": "static",
+     "resolved": "src/core/project.js",
+     "external": false
+    },
+    {
+     "spec": "./locations.js",
+     "how": "static",
+     "resolved": "cli/locations.js",
+     "external": false
+    },
+    {
+     "spec": "../src/core/operations.js",
+     "how": "static",
+     "resolved": "src/core/operations.js",
+     "external": false
+    },
+    {
+     "spec": "../src/core/analyze.js",
+     "how": "static",
+     "resolved": "src/core/analyze.js",
+     "external": false
+    },
+    {
+     "spec": "../src/core/layers.js",
+     "how": "static",
+     "resolved": "src/core/layers.js",
+     "external": false
+    },
+    {
+     "spec": "../src/core/integrity.js",
+     "how": "static",
+     "resolved": "src/core/integrity.js",
+     "external": false
+    },
+    {
+     "spec": "../tools/prove-integrity.js",
+     "how": "static",
+     "resolved": "tools/prove-integrity.js",
+     "external": false
+    },
+    {
      "spec": "../src/core/query.js",
      "how": "static",
      "resolved": "src/core/query.js",
@@ -485,6 +232,156 @@
      "spec": "../src/core/claims.js",
      "how": "static",
      "resolved": "src/core/claims.js",
+     "external": false
+    },
+    {
+     "spec": "../src/core/concordance.js",
+     "how": "static",
+     "resolved": "src/core/concordance.js",
+     "external": false
+    },
+    {
+     "spec": "../tools/lean-theorems.js",
+     "how": "static",
+     "resolved": "tools/lean-theorems.js",
+     "external": false
+    },
+    {
+     "spec": "../src/core/contract-trace.js",
+     "how": "static",
+     "resolved": "src/core/contract-trace.js",
+     "external": false
+    },
+    {
+     "spec": "../src/core/engine.js",
+     "how": "static",
+     "resolved": "src/core/engine.js",
+     "external": false
+    },
+    {
+     "spec": "../src/core/recorded-trace.js",
+     "how": "static",
+     "resolved": "src/core/recorded-trace.js",
+     "external": false
+    },
+    {
+     "spec": "../src/core/replay.js",
+     "how": "static",
+     "resolved": "src/core/replay.js",
+     "external": false
+    },
+    {
+     "spec": "../src/core/edit-history.js",
+     "how": "static",
+     "resolved": "src/core/edit-history.js",
+     "external": false
+    },
+    {
+     "spec": "../tools/prove.js",
+     "how": "static",
+     "resolved": "tools/prove.js",
+     "external": false
+    },
+    {
+     "spec": "../src/core/claim-methods.js",
+     "how": "static",
+     "resolved": "src/core/claim-methods.js",
+     "external": false
+    },
+    {
+     "spec": "../src/core/stable-json.js",
+     "how": "static",
+     "resolved": "src/core/stable-json.js",
+     "external": false
+    },
+    {
+     "spec": "../src/core/evidence-ref.js",
+     "how": "static",
+     "resolved": "src/core/evidence-ref.js",
+     "external": false
+    },
+    {
+     "spec": "../tools/tree-stamp.js",
+     "how": "static",
+     "resolved": "tools/tree-stamp.js",
+     "external": false
+    },
+    {
+     "spec": "../tools/import-scan.js",
+     "how": "static",
+     "resolved": "tools/import-scan.js",
+     "external": false
+    },
+    {
+     "spec": "../src/core/impact.js",
+     "how": "static",
+     "resolved": "src/core/impact.js",
+     "external": false
+    },
+    {
+     "spec": "./evidence-run.js",
+     "how": "static",
+     "resolved": "cli/evidence-run.js",
+     "external": false
+    },
+    {
+     "spec": "./outcomes.js",
+     "how": "static",
+     "resolved": "cli/outcomes.js",
+     "external": false
+    },
+    {
+     "spec": "../tools/cargo-outcomes.js",
+     "how": "static",
+     "resolved": "tools/cargo-outcomes.js",
+     "external": false
+    },
+    {
+     "spec": "../tools/test-names.js",
+     "how": "static",
+     "resolved": "tools/test-names.js",
+     "external": false
+    },
+    {
+     "spec": "./test-batch.js",
+     "how": "static",
+     "resolved": "cli/test-batch.js",
+     "external": false
+    },
+    {
+     "spec": "./admit.js",
+     "how": "static",
+     "resolved": "cli/admit.js",
+     "external": false
+    },
+    {
+     "spec": "./mutate.js",
+     "how": "static",
+     "resolved": "cli/mutate.js",
+     "external": false
+    },
+    {
+     "spec": "../src/core/claim-strength.js",
+     "how": "static",
+     "resolved": "src/core/claim-strength.js",
+     "external": false
+    },
+    {
+     "spec": "./read-commands.js",
+     "how": "static",
+     "resolved": "cli/read-commands.js",
+     "external": false
+    },
+    {
+     "spec": "./composition-commands.js",
+     "how": "static",
+     "resolved": "cli/composition-commands.js",
+     "external": false
+    },
+    {
+     "spec": "../src/core/composition.js",
+     "how": "static",
+     "resolved": "src/core/composition.js",
      "external": false
     },
     {
@@ -524,18 +421,6 @@
      "external": false
     },
     {
-     "spec": "./context.js",
-     "how": "static",
-     "resolved": "cli/context.js",
-     "external": false
-    },
-    {
-     "spec": "./recorded.js",
-     "how": "static",
-     "resolved": "cli/recorded.js",
-     "external": false
-    },
-    {
      "spec": "jsonc-parser",
      "how": "dynamic",
      "resolved": null,
@@ -554,6 +439,56 @@
      "external": false
     }
    ]
+  },
+  {
+   "path": "cli/composition-commands.js",
+   "language": "js",
+   "digest": "sha256:fb750b0059d4fae7e4e68f82ab6afc1c8c4f3681f80d5b892c134cbfde7b5944",
+   "imports": [
+    {
+     "spec": "../src/core/composition.js",
+     "how": "static",
+     "resolved": "src/core/composition.js",
+     "external": false
+    },
+    {
+     "spec": "../src/core/engine.js",
+     "how": "static",
+     "resolved": "src/core/engine.js",
+     "external": false
+    },
+    {
+     "spec": "../src/core/claims.js",
+     "how": "static",
+     "resolved": "src/core/claims.js",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "cli/evidence-run.js",
+   "language": "js",
+   "digest": "sha256:0dac5c998d7de8db7687570e5288b833125b08b777512becb8857d67c35b5c9d",
+   "imports": []
+  },
+  {
+   "path": "cli/exegra.js",
+   "language": "js",
+   "digest": "sha256:0261c0366b6b50150677a883bc58873ebc35e8d58e64d478641bfb4157c592f9",
+   "imports": [
+    {
+     "spec": "./commands.js",
+     "how": "static",
+     "resolved": "cli/commands.js",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "cli/locations.js",
+   "language": "js",
+   "digest": "sha256:053cd13a5c92c570c60a89c455a2375103ae748d2cc3a73e3009008b1dca7815",
+   "imports": []
   },
   {
    "path": "cli/mutate.js",
@@ -595,170 +530,12 @@
   {
    "path": "cli/read-commands.js",
    "language": "js",
-   "digest": "sha256:272ab0c112e1a6df03355e9c50d47e31e33b68b431ab868089836d6885e26c48",
+   "digest": "sha256:c241a845478f78cd99981310466a6de11bd69f349b7c5cdca0cff0e08e836d98",
    "imports": [
     {
      "spec": "./locations.js",
      "how": "static",
      "resolved": "cli/locations.js",
-     "external": false
-    },
-    {
-     "spec": "../src/core/query.js",
-     "how": "static",
-     "resolved": "src/core/query.js",
-     "external": false
-    },
-    {
-     "spec": "./context.js",
-     "how": "static",
-     "resolved": "cli/context.js",
-     "external": false
-    }
-   ]
-  },
-  {
-   "path": "cli/recorded.js",
-   "language": "js",
-   "digest": "sha256:aa10567866b5af35d7b28eae8861d07dde5bc712a5aba3726c408bbe5db4b902",
-   "imports": [
-    {
-     "spec": "node:crypto",
-     "how": "static",
-     "resolved": null,
-     "external": true
-    },
-    {
-     "spec": "node:fs",
-     "how": "static",
-     "resolved": null,
-     "external": true
-    },
-    {
-     "spec": "node:path",
-     "how": "static",
-     "resolved": null,
-     "external": true
-    },
-    {
-     "spec": "../tools/workspace.js",
-     "how": "static",
-     "resolved": "tools/workspace.js",
-     "external": false
-    },
-    {
-     "spec": "../src/core/claims.js",
-     "how": "static",
-     "resolved": "src/core/claims.js",
-     "external": false
-    },
-    {
-     "spec": "../tools/lean-theorems.js",
-     "how": "static",
-     "resolved": "tools/lean-theorems.js",
-     "external": false
-    },
-    {
-     "spec": "../tools/tree-stamp.js",
-     "how": "static",
-     "resolved": "tools/tree-stamp.js",
-     "external": false
-    },
-    {
-     "spec": "./context.js",
-     "how": "static",
-     "resolved": "cli/context.js",
-     "external": false
-    }
-   ]
-  },
-  {
-   "path": "cli/sim-commands.js",
-   "language": "js",
-   "digest": "sha256:fe9464eb053a7b65c0e04ea5b348fa36b796a8afd368465d187ecb5d32192397",
-   "imports": [
-    {
-     "spec": "node:fs",
-     "how": "static",
-     "resolved": null,
-     "external": true
-    },
-    {
-     "spec": "node:path",
-     "how": "static",
-     "resolved": null,
-     "external": true
-    },
-    {
-     "spec": "../src/core/integrity.js",
-     "how": "static",
-     "resolved": "src/core/integrity.js",
-     "external": false
-    },
-    {
-     "spec": "../tools/prove-integrity.js",
-     "how": "static",
-     "resolved": "tools/prove-integrity.js",
-     "external": false
-    },
-    {
-     "spec": "../src/core/claims.js",
-     "how": "static",
-     "resolved": "src/core/claims.js",
-     "external": false
-    },
-    {
-     "spec": "../src/core/contract-trace.js",
-     "how": "static",
-     "resolved": "src/core/contract-trace.js",
-     "external": false
-    },
-    {
-     "spec": "../src/core/engine.js",
-     "how": "static",
-     "resolved": "src/core/engine.js",
-     "external": false
-    },
-    {
-     "spec": "../src/core/recorded-trace.js",
-     "how": "static",
-     "resolved": "src/core/recorded-trace.js",
-     "external": false
-    },
-    {
-     "spec": "../src/core/replay.js",
-     "how": "static",
-     "resolved": "src/core/replay.js",
-     "external": false
-    },
-    {
-     "spec": "../tools/prove.js",
-     "how": "static",
-     "resolved": "tools/prove.js",
-     "external": false
-    },
-    {
-     "spec": "../src/core/stable-json.js",
-     "how": "static",
-     "resolved": "src/core/stable-json.js",
-     "external": false
-    },
-    {
-     "spec": "./composition-commands.js",
-     "how": "static",
-     "resolved": "cli/composition-commands.js",
-     "external": false
-    },
-    {
-     "spec": "../src/core/composition.js",
-     "how": "static",
-     "resolved": "src/core/composition.js",
-     "external": false
-    },
-    {
-     "spec": "./context.js",
-     "how": "static",
-     "resolved": "cli/context.js",
      "external": false
     }
    ]
@@ -826,122 +603,6 @@
      "spec": "./outcomes.js",
      "how": "static",
      "resolved": "cli/outcomes.js",
-     "external": false
-    }
-   ]
-  },
-  {
-   "path": "cli/verify-baseline.js",
-   "language": "js",
-   "digest": "sha256:67181b30cda64e52a8f3f65cbc7c99762d6004ce3e44c2f7afca77acb1e21b92",
-   "imports": [
-    {
-     "spec": "../src/core/verdict.js",
-     "how": "static",
-     "resolved": "src/core/verdict.js",
-     "external": false
-    }
-   ]
-  },
-  {
-   "path": "cli/verify.js",
-   "language": "js",
-   "digest": "sha256:b44c4178d94541d72ef579dee9b83c2c4ea34348698a1fb76a3de3f955d2c999",
-   "imports": [
-    {
-     "spec": "node:fs",
-     "how": "static",
-     "resolved": null,
-     "external": true
-    },
-    {
-     "spec": "node:path",
-     "how": "static",
-     "resolved": null,
-     "external": true
-    },
-    {
-     "spec": "../tools/traceability.js",
-     "how": "static",
-     "resolved": "tools/traceability.js",
-     "external": false
-    },
-    {
-     "spec": "../tools/realisation-roots.js",
-     "how": "static",
-     "resolved": "tools/realisation-roots.js",
-     "external": false
-    },
-    {
-     "spec": "../src/core/claims.js",
-     "how": "static",
-     "resolved": "src/core/claims.js",
-     "external": false
-    },
-    {
-     "spec": "../tools/tree-stamp.js",
-     "how": "static",
-     "resolved": "tools/tree-stamp.js",
-     "external": false
-    },
-    {
-     "spec": "../tools/import-scan.js",
-     "how": "static",
-     "resolved": "tools/import-scan.js",
-     "external": false
-    },
-    {
-     "spec": "../src/core/impact.js",
-     "how": "static",
-     "resolved": "src/core/impact.js",
-     "external": false
-    },
-    {
-     "spec": "./evidence-run.js",
-     "how": "static",
-     "resolved": "cli/evidence-run.js",
-     "external": false
-    },
-    {
-     "spec": "./outcomes.js",
-     "how": "static",
-     "resolved": "cli/outcomes.js",
-     "external": false
-    },
-    {
-     "spec": "../tools/cargo-outcomes.js",
-     "how": "static",
-     "resolved": "tools/cargo-outcomes.js",
-     "external": false
-    },
-    {
-     "spec": "../tools/test-names.js",
-     "how": "static",
-     "resolved": "tools/test-names.js",
-     "external": false
-    },
-    {
-     "spec": "./test-batch.js",
-     "how": "static",
-     "resolved": "cli/test-batch.js",
-     "external": false
-    },
-    {
-     "spec": "./verify-baseline.js",
-     "how": "static",
-     "resolved": "cli/verify-baseline.js",
-     "external": false
-    },
-    {
-     "spec": "./context.js",
-     "how": "static",
-     "resolved": "cli/context.js",
-     "external": false
-    },
-    {
-     "spec": "./recorded.js",
-     "how": "static",
-     "resolved": "cli/recorded.js",
      "external": false
     }
    ]
@@ -1263,7 +924,7 @@
   {
    "path": "formal/Exegra.lean",
    "language": "lean",
-   "digest": "sha256:23c128702d8bf9a963dcb3276632f51356f619774089e2047aad7cb1b04cea3c",
+   "digest": "sha256:488a0dda97bcc573d2b827cc60e2209b6edcf37f0d99c1652792f38797c63afd",
    "imports": [
     {
      "spec": "Exegra.Number",
@@ -1434,6 +1095,102 @@
      "external": false
     },
     {
+     "spec": "Exegra.Core.Behav.Syntax",
+     "how": "import",
+     "resolved": "formal/Exegra/Core/Behav/Syntax.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Core.Behav.Eval",
+     "how": "import",
+     "resolved": "formal/Exegra/Core/Behav/Eval.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Core.Behav.System",
+     "how": "import",
+     "resolved": "formal/Exegra/Core/Behav/System.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Core.Behav.Step",
+     "how": "import",
+     "resolved": "formal/Exegra/Core/Behav/Step.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Core.Behav.Settle",
+     "how": "import",
+     "resolved": "formal/Exegra/Core/Behav/Settle.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Core.Behav.Links",
+     "how": "import",
+     "resolved": "formal/Exegra/Core/Behav/Links.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Core.Behav.Routes",
+     "how": "import",
+     "resolved": "formal/Exegra/Core/Behav/Routes.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Core.Behav.Rel",
+     "how": "import",
+     "resolved": "formal/Exegra/Core/Behav/Rel.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Core.Behav.Facts",
+     "how": "import",
+     "resolved": "formal/Exegra/Core/Behav/Facts.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Core.Behav.OrderIndep",
+     "how": "import",
+     "resolved": "formal/Exegra/Core/Behav/OrderIndep.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Core.Behav.PendingPerm",
+     "how": "import",
+     "resolved": "formal/Exegra/Core/Behav/PendingPerm.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Core.Behav.SettleFacts",
+     "how": "import",
+     "resolved": "formal/Exegra/Core/Behav/SettleFacts.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Core.Behav.Shape",
+     "how": "import",
+     "resolved": "formal/Exegra/Core/Behav/Shape.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Core.Behav.SortSound",
+     "how": "import",
+     "resolved": "formal/Exegra/Core/Behav/SortSound.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Core.Behav.Time",
+     "how": "import",
+     "resolved": "formal/Exegra/Core/Behav/Time.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Core.Behav.WF",
+     "how": "import",
+     "resolved": "formal/Exegra/Core/Behav/WF.lean",
+     "external": false
+    },
+    {
      "spec": "Exegra.Core.Behav",
      "how": "import",
      "resolved": "formal/Exegra/Core/Behav.lean",
@@ -1443,6 +1200,12 @@
      "spec": "Exegra.Core.BehavExec",
      "how": "import",
      "resolved": "formal/Exegra/Core/BehavExec.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Core.BehavExecSound",
+     "how": "import",
+     "resolved": "formal/Exegra/Core/BehavExecSound.lean",
      "external": false
     },
     {
@@ -1470,6 +1233,12 @@
      "external": false
     },
     {
+     "spec": "Exegra.ElabSound",
+     "how": "import",
+     "resolved": "formal/Exegra/ElabSound.lean",
+     "external": false
+    },
+    {
      "spec": "Exegra.Core.BehavCheck",
      "how": "import",
      "resolved": "formal/Exegra/Core/BehavCheck.lean",
@@ -1482,9 +1251,27 @@
      "external": false
     },
     {
+     "spec": "Exegra.ProveB.Core",
+     "how": "import",
+     "resolved": "formal/Exegra/ProveB/Core.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.ProveB.Json",
+     "how": "import",
+     "resolved": "formal/Exegra/ProveB/Json.lean",
+     "external": false
+    },
+    {
      "spec": "Exegra.ProveB",
      "how": "import",
      "resolved": "formal/Exegra/ProveB.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.ProveBSound",
+     "how": "import",
+     "resolved": "formal/Exegra/ProveBSound.lean",
      "external": false
     },
     {
@@ -1521,6 +1308,12 @@
      "spec": "Exegra.ProveLive",
      "how": "import",
      "resolved": "formal/Exegra/ProveLive.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.ProveLiveSound",
+     "how": "import",
+     "resolved": "formal/Exegra/ProveLiveSound.lean",
      "external": false
     },
     {
@@ -1777,7 +1570,266 @@
   {
    "path": "formal/Exegra/Core/Behav.lean",
    "language": "lean",
-   "digest": "sha256:d4fd2321df0bc3c5612c4880b89169be6388db54502872d0883c4bcdcba7e004",
+   "digest": "sha256:602f0887588fa7e87ee3c1cfe2e9857a089c5adebe20b8998f74caeba70230fe",
+   "imports": [
+    {
+     "spec": "Exegra.Core.Behav.Syntax",
+     "how": "import",
+     "resolved": "formal/Exegra/Core/Behav/Syntax.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Core.Behav.Eval",
+     "how": "import",
+     "resolved": "formal/Exegra/Core/Behav/Eval.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Core.Behav.System",
+     "how": "import",
+     "resolved": "formal/Exegra/Core/Behav/System.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Core.Behav.Step",
+     "how": "import",
+     "resolved": "formal/Exegra/Core/Behav/Step.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Core.Behav.Settle",
+     "how": "import",
+     "resolved": "formal/Exegra/Core/Behav/Settle.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Core.Behav.Links",
+     "how": "import",
+     "resolved": "formal/Exegra/Core/Behav/Links.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Core.Behav.Routes",
+     "how": "import",
+     "resolved": "formal/Exegra/Core/Behav/Routes.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Core.Behav.Rel",
+     "how": "import",
+     "resolved": "formal/Exegra/Core/Behav/Rel.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Core.Behav.Facts",
+     "how": "import",
+     "resolved": "formal/Exegra/Core/Behav/Facts.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Core.Behav.OrderIndep",
+     "how": "import",
+     "resolved": "formal/Exegra/Core/Behav/OrderIndep.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Core.Behav.PendingPerm",
+     "how": "import",
+     "resolved": "formal/Exegra/Core/Behav/PendingPerm.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Core.Behav.SettleFacts",
+     "how": "import",
+     "resolved": "formal/Exegra/Core/Behav/SettleFacts.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Core.Behav.Shape",
+     "how": "import",
+     "resolved": "formal/Exegra/Core/Behav/Shape.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Core.Behav.SortSound",
+     "how": "import",
+     "resolved": "formal/Exegra/Core/Behav/SortSound.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Core.Behav.Time",
+     "how": "import",
+     "resolved": "formal/Exegra/Core/Behav/Time.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Core.Behav.WF",
+     "how": "import",
+     "resolved": "formal/Exegra/Core/Behav/WF.lean",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "formal/Exegra/Core/Behav/Eval.lean",
+   "language": "lean",
+   "digest": "sha256:5600fa6899ef1fd708ce8d9426ea9c0ecc78c41a80c43619b804dc17a0ac277a",
+   "imports": [
+    {
+     "spec": "Exegra.Core.Behav.Syntax",
+     "how": "import",
+     "resolved": "formal/Exegra/Core/Behav/Syntax.lean",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "formal/Exegra/Core/Behav/Facts.lean",
+   "language": "lean",
+   "digest": "sha256:153b01b7ca01ed7bda3c813a906dd8ab6b42975d912d0fae84ce7035695c2b6f",
+   "imports": [
+    {
+     "spec": "Exegra.Core.Behav.Rel",
+     "how": "import",
+     "resolved": "formal/Exegra/Core/Behav/Rel.lean",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "formal/Exegra/Core/Behav/Links.lean",
+   "language": "lean",
+   "digest": "sha256:c85efdf4b25c6f0cff8b38de545201c799435f3627b5cbe1ea5ad54c698601e5",
+   "imports": [
+    {
+     "spec": "Exegra.Core.Behav.Settle",
+     "how": "import",
+     "resolved": "formal/Exegra/Core/Behav/Settle.lean",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "formal/Exegra/Core/Behav/OrderIndep.lean",
+   "language": "lean",
+   "digest": "sha256:d4aa31e3c4b390d87cd30fd3d8b20f1a53f3f0eb223bc843d329e85e295979ce",
+   "imports": [
+    {
+     "spec": "Exegra.Core.Behav.Facts",
+     "how": "import",
+     "resolved": "formal/Exegra/Core/Behav/Facts.lean",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "formal/Exegra/Core/Behav/PendingPerm.lean",
+   "language": "lean",
+   "digest": "sha256:c9838edb9093bea6d30b90da601ea83589d520863e3ad7641944c0bc18a2fb48",
+   "imports": [
+    {
+     "spec": "Exegra.Core.Behav.Facts",
+     "how": "import",
+     "resolved": "formal/Exegra/Core/Behav/Facts.lean",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "formal/Exegra/Core/Behav/Rel.lean",
+   "language": "lean",
+   "digest": "sha256:da7828f4fccdcb8f5e2c982037dc2fba0cf5e59e6f775e802e4b1d53a8bda54b",
+   "imports": [
+    {
+     "spec": "Exegra.Core.Behav.Routes",
+     "how": "import",
+     "resolved": "formal/Exegra/Core/Behav/Routes.lean",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "formal/Exegra/Core/Behav/Routes.lean",
+   "language": "lean",
+   "digest": "sha256:620c85756722e767a4947f61e4b72254547b51a61c8a181525aa94bbd9c6da44",
+   "imports": [
+    {
+     "spec": "Exegra.Core.Behav.Links",
+     "how": "import",
+     "resolved": "formal/Exegra/Core/Behav/Links.lean",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "formal/Exegra/Core/Behav/Settle.lean",
+   "language": "lean",
+   "digest": "sha256:88073db291389695cd5a4c1d355cd6419557732564ee8b63d144ede962c0cacc",
+   "imports": [
+    {
+     "spec": "Exegra.Core.Behav.Step",
+     "how": "import",
+     "resolved": "formal/Exegra/Core/Behav/Step.lean",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "formal/Exegra/Core/Behav/SettleFacts.lean",
+   "language": "lean",
+   "digest": "sha256:047155f2913fd84f15178c2570c0982e95cf706a120fab54fc4f71d3535aba12",
+   "imports": [
+    {
+     "spec": "Exegra.Core.Behav.OrderIndep",
+     "how": "import",
+     "resolved": "formal/Exegra/Core/Behav/OrderIndep.lean",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "formal/Exegra/Core/Behav/Shape.lean",
+   "language": "lean",
+   "digest": "sha256:74e9217e9a47a397946aee7c6140f199ebb74fb64a71f212ea857e38568357e3",
+   "imports": [
+    {
+     "spec": "Exegra.Core.Behav.SettleFacts",
+     "how": "import",
+     "resolved": "formal/Exegra/Core/Behav/SettleFacts.lean",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "formal/Exegra/Core/Behav/SortSound.lean",
+   "language": "lean",
+   "digest": "sha256:c22d6efb93e59815c80561a32efca03232c663c429b65164c16351c6c6bd7ae9",
+   "imports": [
+    {
+     "spec": "Exegra.Core.Behav.Shape",
+     "how": "import",
+     "resolved": "formal/Exegra/Core/Behav/Shape.lean",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "formal/Exegra/Core/Behav/Step.lean",
+   "language": "lean",
+   "digest": "sha256:65b69ec4d2366c468cd8bf488b1d226fed1caebd6cd25a4446096c2d447557ac",
+   "imports": [
+    {
+     "spec": "Exegra.Core.Behav.System",
+     "how": "import",
+     "resolved": "formal/Exegra/Core/Behav/System.lean",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "formal/Exegra/Core/Behav/Syntax.lean",
+   "language": "lean",
+   "digest": "sha256:a7b2f9d13935c6f5f6e4af2e1a6d1177277cabdbc32d06994fab1a63a2c1eeff",
    "imports": [
     {
      "spec": "Exegra.Core.LTS",
@@ -1800,6 +1852,57 @@
    ]
   },
   {
+   "path": "formal/Exegra/Core/Behav/System.lean",
+   "language": "lean",
+   "digest": "sha256:4a1e950655698686f8ca392a21d1b247d2c5fefa5fbf61e6538d14a3c19a98f0",
+   "imports": [
+    {
+     "spec": "Exegra.Core.Behav.Eval",
+     "how": "import",
+     "resolved": "formal/Exegra/Core/Behav/Eval.lean",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "formal/Exegra/Core/Behav/Time.lean",
+   "language": "lean",
+   "digest": "sha256:6791addcb34a859cbda8c90004b3d23a3600b31a759f4fd70923e5554bc2111f",
+   "imports": [
+    {
+     "spec": "Exegra.Core.Behav.SettleFacts",
+     "how": "import",
+     "resolved": "formal/Exegra/Core/Behav/SettleFacts.lean",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "formal/Exegra/Core/Behav/WF.lean",
+   "language": "lean",
+   "digest": "sha256:2293cf208e29b3e55babe1c99c3390a9fc59c2dedbdd5ece94a03db369837ca8",
+   "imports": [
+    {
+     "spec": "Exegra.Core.Behav.SortSound",
+     "how": "import",
+     "resolved": "formal/Exegra/Core/Behav/SortSound.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Core.Behav.Time",
+     "how": "import",
+     "resolved": "formal/Exegra/Core/Behav/Time.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Core.Behav.PendingPerm",
+     "how": "import",
+     "resolved": "formal/Exegra/Core/Behav/PendingPerm.lean",
+     "external": false
+    }
+   ]
+  },
+  {
    "path": "formal/Exegra/Core/BehavCheck.lean",
    "language": "lean",
    "digest": "sha256:e52b06fd1426b48faa11e1155cc9d78dcec4fbe528bd6d82cd6392926b8a8f72",
@@ -1815,12 +1918,12 @@
   {
    "path": "formal/Exegra/Core/BehavExamples.lean",
    "language": "lean",
-   "digest": "sha256:485f8677349d66f18dc42eac9810a0901657ffc3c97afd1743744c7a5d19743f",
+   "digest": "sha256:8f018da92fd9497efcb0420f276640e310d5a59faa19019e652e99e98fe1145c",
    "imports": [
     {
-     "spec": "Exegra.Core.BehavExec",
+     "spec": "Exegra.Core.BehavExecSound",
      "how": "import",
-     "resolved": "formal/Exegra/Core/BehavExec.lean",
+     "resolved": "formal/Exegra/Core/BehavExecSound.lean",
      "external": false
     }
    ]
@@ -1828,12 +1931,12 @@
   {
    "path": "formal/Exegra/Core/BehavExec.lean",
    "language": "lean",
-   "digest": "sha256:ab1f6084b7123522b19ab998a1ea6bbc347c07737872d966eed9243a4e7f0ea3",
+   "digest": "sha256:e6e00e07a00ae77122299966e5cd30c597966f4a2f8e6db297a02dffef3a82a6",
    "imports": [
     {
-     "spec": "Exegra.Core.Behav",
+     "spec": "Exegra.Core.Behav.Facts",
      "how": "import",
-     "resolved": "formal/Exegra/Core/Behav.lean",
+     "resolved": "formal/Exegra/Core/Behav/Facts.lean",
      "external": false
     },
     {
@@ -1846,6 +1949,25 @@
      "spec": "Exegra.Random",
      "how": "import",
      "resolved": "formal/Exegra/Random.lean",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "formal/Exegra/Core/BehavExecSound.lean",
+   "language": "lean",
+   "digest": "sha256:d07cfc197318d1044bd5c3839342c45b81ce202498dc4072161b5ddbced6ccc8",
+   "imports": [
+    {
+     "spec": "Exegra.Core.BehavExec",
+     "how": "import",
+     "resolved": "formal/Exegra/Core/BehavExec.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Core.Behav",
+     "how": "import",
+     "resolved": "formal/Exegra/Core/Behav.lean",
      "external": false
     }
    ]
@@ -2013,7 +2135,7 @@
   {
    "path": "formal/Exegra/Elab.lean",
    "language": "lean",
-   "digest": "sha256:d40a348fd6a272a3d6daa273ad8a587c1e8cd80ab7c1c21765b45a26d257716f",
+   "digest": "sha256:cda3385f9015d99575e232e7352a83663203041caea724d9bd82922415ced620",
    "imports": [
     {
      "spec": "Exegra.Format2",
@@ -2025,6 +2147,25 @@
      "spec": "Exegra.Core.BehavExec",
      "how": "import",
      "resolved": "formal/Exegra/Core/BehavExec.lean",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "formal/Exegra/ElabSound.lean",
+   "language": "lean",
+   "digest": "sha256:28c37b33aafc5e1fc122f896baf2141543747115cecdc24a0341dc5ec9a33ce0",
+   "imports": [
+    {
+     "spec": "Exegra.Elab",
+     "how": "import",
+     "resolved": "formal/Exegra/Elab.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Core.BehavExecSound",
+     "how": "import",
+     "resolved": "formal/Exegra/Core/BehavExecSound.lean",
      "external": false
     }
    ]
@@ -2045,54 +2186,42 @@
   {
    "path": "formal/Exegra/Format2.lean",
    "language": "lean",
-   "digest": "sha256:d055c6030e004d7e4c1d6509a53801cb9783d89ebb97fc046e85b4180e74420c",
+   "digest": "sha256:05c5be2c9605b0cd20d26e146921e7a11424c2758de9218fd6c3b9c3417cc67e",
    "imports": [
     {
-     "spec": "Exegra.V2.Input",
+     "spec": "Exegra.Expr",
      "how": "import",
-     "resolved": "formal/Exegra/V2/Input.lean",
+     "resolved": "formal/Exegra/Expr.lean",
      "external": false
     },
     {
-     "spec": "Exegra.V2.Decode",
+     "spec": "Exegra.Input",
      "how": "import",
-     "resolved": "formal/Exegra/V2/Decode.lean",
+     "resolved": "formal/Exegra/Input.lean",
      "external": false
     },
     {
-     "spec": "Exegra.V2.Conf",
+     "spec": "Exegra.Trace",
      "how": "import",
-     "resolved": "formal/Exegra/V2/Conf.lean",
+     "resolved": "formal/Exegra/Trace.lean",
      "external": false
     },
     {
-     "spec": "Exegra.V2.Effects",
+     "spec": "Exegra.Random",
      "how": "import",
-     "resolved": "formal/Exegra/V2/Effects.lean",
+     "resolved": "formal/Exegra/Random.lean",
      "external": false
     },
     {
-     "spec": "Exegra.V2.Interp",
+     "spec": "Exegra.Resource",
      "how": "import",
-     "resolved": "formal/Exegra/V2/Interp.lean",
+     "resolved": "formal/Exegra/Resource.lean",
      "external": false
     },
     {
-     "spec": "Exegra.V2.Refuse",
+     "spec": "Exegra.Workload",
      "how": "import",
-     "resolved": "formal/Exegra/V2/Refuse.lean",
-     "external": false
-    },
-    {
-     "spec": "Exegra.V2.Metrics",
-     "how": "import",
-     "resolved": "formal/Exegra/V2/Metrics.lean",
-     "external": false
-    },
-    {
-     "spec": "Exegra.V2.Encode",
-     "how": "import",
-     "resolved": "formal/Exegra/V2/Encode.lean",
+     "resolved": "formal/Exegra/Workload.lean",
      "external": false
     }
    ]
@@ -2100,18 +2229,12 @@
   {
    "path": "formal/Exegra/Format2B.lean",
    "language": "lean",
-   "digest": "sha256:0feb2d3b0f9ef34ce7170fee902a132585cc559aafb4739f8e2d718dce77963e",
+   "digest": "sha256:c9c666c2b4d61b3045c0b859e539d5682753ebbcd241c02831ab2493fe205df0",
    "imports": [
     {
-     "spec": "Exegra.V2.B.Run",
+     "spec": "Exegra.Elab",
      "how": "import",
-     "resolved": "formal/Exegra/V2/B/Run.lean",
-     "external": false
-    },
-    {
-     "spec": "Exegra.V2.Dispatch",
-     "how": "import",
-     "resolved": "formal/Exegra/V2/Dispatch.lean",
+     "resolved": "formal/Exegra/Elab.lean",
      "external": false
     }
    ]
@@ -2419,7 +2542,26 @@
   {
    "path": "formal/Exegra/ProveB.lean",
    "language": "lean",
-   "digest": "sha256:2241ce11ebecc81fb671212b8c80ea0378a2b220317f4388cc89524c1f167f6b",
+   "digest": "sha256:3e9f5ca53353d411d06aac2e0cd7c04936356b9058b001e63c20c3ed8d10c9b1",
+   "imports": [
+    {
+     "spec": "Exegra.ProveB.Core",
+     "how": "import",
+     "resolved": "formal/Exegra/ProveB/Core.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.ProveB.Json",
+     "how": "import",
+     "resolved": "formal/Exegra/ProveB/Json.lean",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "formal/Exegra/ProveB/Core.lean",
+   "language": "lean",
+   "digest": "sha256:4cbddef969bd20a3f22684b8a36e35d6965fe5020bf7f4f95e2a3d14b9bdf6ea",
    "imports": [
     {
      "spec": "Exegra.Format2B",
@@ -2431,6 +2573,32 @@
      "spec": "Exegra.Core.BehavCheck",
      "how": "import",
      "resolved": "formal/Exegra/Core/BehavCheck.lean",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "formal/Exegra/ProveB/Json.lean",
+   "language": "lean",
+   "digest": "sha256:8f7800e82dfb17638c749298b41839cd8b5c2ab29b3d18861e5e6bbaa9a85fa9",
+   "imports": [
+    {
+     "spec": "Exegra.ProveB.Core",
+     "how": "import",
+     "resolved": "formal/Exegra/ProveB/Core.lean",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "formal/Exegra/ProveBSound.lean",
+   "language": "lean",
+   "digest": "sha256:bd42d294fb2cbf9c80b1d58245532f0f003c105108eccbc08d3f03a097fdf4e7",
+   "imports": [
+    {
+     "spec": "Exegra.ProveB",
+     "how": "import",
+     "resolved": "formal/Exegra/ProveB.lean",
      "external": false
     }
    ]
@@ -2451,7 +2619,7 @@
   {
    "path": "formal/Exegra/ProveLive.lean",
    "language": "lean",
-   "digest": "sha256:9a222ab1958ace05be73c74ee97413c33e779dd8c47f3b46921f78b9cbac17f6",
+   "digest": "sha256:8a158838c2d0a1a5f0f244a85002202dfa19f71bbe0e404859918968ced8a281",
    "imports": [
     {
      "spec": "Exegra.ProveB",
@@ -2463,6 +2631,25 @@
      "spec": "Exegra.Core.BehavLive",
      "how": "import",
      "resolved": "formal/Exegra/Core/BehavLive.lean",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "formal/Exegra/ProveLiveSound.lean",
+   "language": "lean",
+   "digest": "sha256:0eff6a8807aa73f073205753250471c72c572c8f544a309e21f41d42b965a9a3",
+   "imports": [
+    {
+     "spec": "Exegra.ProveLive",
+     "how": "import",
+     "resolved": "formal/Exegra/ProveLive.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.ProveBSound",
+     "how": "import",
+     "resolved": "formal/Exegra/ProveBSound.lean",
      "external": false
     }
    ]
@@ -2501,205 +2688,6 @@
      "spec": "Exegra.Json",
      "how": "import",
      "resolved": "formal/Exegra/Json.lean",
-     "external": false
-    }
-   ]
-  },
-  {
-   "path": "formal/Exegra/V2/B/Info.lean",
-   "language": "lean",
-   "digest": "sha256:df64bdc18d9b63aebceb20a13a7e64fe7e5608b24d9dce244ad2d3a025cf434e",
-   "imports": [
-    {
-     "spec": "Exegra.Elab",
-     "how": "import",
-     "resolved": "formal/Exegra/Elab.lean",
-     "external": false
-    }
-   ]
-  },
-  {
-   "path": "formal/Exegra/V2/B/Run.lean",
-   "language": "lean",
-   "digest": "sha256:91075812a45bf458b31b9e9ef37d2c39b6cde81c6cf2ec83f64abfb7a76a01f4",
-   "imports": [
-    {
-     "spec": "Exegra.V2.B.Step",
-     "how": "import",
-     "resolved": "formal/Exegra/V2/B/Step.lean",
-     "external": false
-    }
-   ]
-  },
-  {
-   "path": "formal/Exegra/V2/B/Settle.lean",
-   "language": "lean",
-   "digest": "sha256:a1acbfb921157487d4eb3cc099a957c3fb25e9e1bc2106827bdf914107e738ce",
-   "imports": [
-    {
-     "spec": "Exegra.V2.B.Info",
-     "how": "import",
-     "resolved": "formal/Exegra/V2/B/Info.lean",
-     "external": false
-    }
-   ]
-  },
-  {
-   "path": "formal/Exegra/V2/B/Step.lean",
-   "language": "lean",
-   "digest": "sha256:a36d05c0e917d11c6cb31ef234bae107bdf2909f6b66f3dac281ec0569f0d139",
-   "imports": [
-    {
-     "spec": "Exegra.V2.B.Settle",
-     "how": "import",
-     "resolved": "formal/Exegra/V2/B/Settle.lean",
-     "external": false
-    }
-   ]
-  },
-  {
-   "path": "formal/Exegra/V2/Conf.lean",
-   "language": "lean",
-   "digest": "sha256:e917cf62e3cfba85db3084c8a19cf9dd85076ffdad4c073b67d664369df313a0",
-   "imports": [
-    {
-     "spec": "Exegra.V2.Input",
-     "how": "import",
-     "resolved": "formal/Exegra/V2/Input.lean",
-     "external": false
-    }
-   ]
-  },
-  {
-   "path": "formal/Exegra/V2/Decode.lean",
-   "language": "lean",
-   "digest": "sha256:430b5edf5ecccfbf48658b431a2512b1572adc81b42647787c0b639a57497521",
-   "imports": [
-    {
-     "spec": "Exegra.V2.Input",
-     "how": "import",
-     "resolved": "formal/Exegra/V2/Input.lean",
-     "external": false
-    }
-   ]
-  },
-  {
-   "path": "formal/Exegra/V2/Dispatch.lean",
-   "language": "lean",
-   "digest": "sha256:754fb78b13cda03be6aef18eb8f98096832af5c13a704de24ffd8aa0f014fce1",
-   "imports": [
-    {
-     "spec": "Exegra.V2.B.Run",
-     "how": "import",
-     "resolved": "formal/Exegra/V2/B/Run.lean",
-     "external": false
-    }
-   ]
-  },
-  {
-   "path": "formal/Exegra/V2/Effects.lean",
-   "language": "lean",
-   "digest": "sha256:86a0dfdf84b6642a37f12c33435f5ef78fd938efddf732babbcbdf7d47b861a9",
-   "imports": [
-    {
-     "spec": "Exegra.V2.Conf",
-     "how": "import",
-     "resolved": "formal/Exegra/V2/Conf.lean",
-     "external": false
-    }
-   ]
-  },
-  {
-   "path": "formal/Exegra/V2/Encode.lean",
-   "language": "lean",
-   "digest": "sha256:8032e03bcab9d32d95367004aa6a47d226bdadc0c4d8c49bc38771647701c26d",
-   "imports": [
-    {
-     "spec": "Exegra.V2.Metrics",
-     "how": "import",
-     "resolved": "formal/Exegra/V2/Metrics.lean",
-     "external": false
-    }
-   ]
-  },
-  {
-   "path": "formal/Exegra/V2/Input.lean",
-   "language": "lean",
-   "digest": "sha256:55c0abeb90bb32fc522c3fa0efa4f54704e04fa566b740fc4ac84dd403a423a8",
-   "imports": [
-    {
-     "spec": "Exegra.Expr",
-     "how": "import",
-     "resolved": "formal/Exegra/Expr.lean",
-     "external": false
-    },
-    {
-     "spec": "Exegra.Input",
-     "how": "import",
-     "resolved": "formal/Exegra/Input.lean",
-     "external": false
-    },
-    {
-     "spec": "Exegra.Trace",
-     "how": "import",
-     "resolved": "formal/Exegra/Trace.lean",
-     "external": false
-    },
-    {
-     "spec": "Exegra.Random",
-     "how": "import",
-     "resolved": "formal/Exegra/Random.lean",
-     "external": false
-    },
-    {
-     "spec": "Exegra.Resource",
-     "how": "import",
-     "resolved": "formal/Exegra/Resource.lean",
-     "external": false
-    },
-    {
-     "spec": "Exegra.Workload",
-     "how": "import",
-     "resolved": "formal/Exegra/Workload.lean",
-     "external": false
-    }
-   ]
-  },
-  {
-   "path": "formal/Exegra/V2/Interp.lean",
-   "language": "lean",
-   "digest": "sha256:db18b28680f5d45f47c6c17b080e7fe23282386ecd1dac36f1f2959bade1bad4",
-   "imports": [
-    {
-     "spec": "Exegra.V2.Effects",
-     "how": "import",
-     "resolved": "formal/Exegra/V2/Effects.lean",
-     "external": false
-    }
-   ]
-  },
-  {
-   "path": "formal/Exegra/V2/Metrics.lean",
-   "language": "lean",
-   "digest": "sha256:0c370995bff3c077ad76edf9a5f56180641a565cb741748a3522f53b9b3b2710",
-   "imports": [
-    {
-     "spec": "Exegra.V2.Refuse",
-     "how": "import",
-     "resolved": "formal/Exegra/V2/Refuse.lean",
-     "external": false
-    }
-   ]
-  },
-  {
-   "path": "formal/Exegra/V2/Refuse.lean",
-   "language": "lean",
-   "digest": "sha256:50f0729013485ef52d29c71cad6a3ba195f6ad5a1ff81e795c1d9357b1dba40f",
-   "imports": [
-    {
-     "spec": "Exegra.V2.Interp",
-     "how": "import",
-     "resolved": "formal/Exegra/V2/Interp.lean",
      "external": false
     }
    ]
@@ -3126,13 +3114,13 @@
   {
    "path": "src/core/claim-methods.js",
    "language": "js",
-   "digest": "sha256:2678fa33327e95142e687ff4509f9282b54a388ff75489ba9c4d266072f0cdf7",
+   "digest": "sha256:55330bbf0725beffcd1666f32bce22997a223d12a1c2ae72eef2e3f46ebd1996",
    "imports": []
   },
   {
    "path": "src/core/claim-strength.js",
    "language": "js",
-   "digest": "sha256:9fd4970af920d14c6b8be37971747f4c07257ac2482d91a2c1c7573ea49f15ba",
+   "digest": "sha256:24449013396fd7ab53f62393280f4c7b5c60cf0a91f68efc6f7ff97a68363a2c",
    "imports": [
     {
      "spec": "./expr.js",
@@ -3157,6 +3145,19 @@
      "how": "static",
      "resolved": "src/core/engine.js",
      "external": false
+    }
+   ]
+  },
+  {
+   "path": "src/core/claims.js",
+   "language": "js",
+   "digest": "sha256:3935d18d1b15886cb924e6493d397541437969498e88b37d7693b304f27fd157",
+   "imports": [
+    {
+     "spec": "./fault-model.js",
+     "how": "static",
+     "resolved": "src/core/fault-model.js",
+     "external": false
     },
     {
      "spec": "./claim-methods.js",
@@ -3165,18 +3166,35 @@
      "external": false
     },
     {
-     "spec": "./trace-facts.js",
+     "spec": "./own.js",
      "how": "static",
-     "resolved": "src/core/trace-facts.js",
+     "resolved": "src/core/own.js",
      "external": false
-    }
-   ]
-  },
-  {
-   "path": "src/core/claims.js",
-   "language": "js",
-   "digest": "sha256:bc328e1e7a54b862146f8bd169fa0fc0d6922492c0e27929a959b4fe3eba7ff1",
-   "imports": [
+    },
+    {
+     "spec": "./interactions.js",
+     "how": "static",
+     "resolved": "src/core/interactions.js",
+     "external": false
+    },
+    {
+     "spec": "./query.js",
+     "how": "static",
+     "resolved": "src/core/query.js",
+     "external": false
+    },
+    {
+     "spec": "./abstraction.js",
+     "how": "static",
+     "resolved": "src/core/abstraction.js",
+     "external": false
+    },
+    {
+     "spec": "./expr.js",
+     "how": "static",
+     "resolved": "src/core/expr.js",
+     "external": false
+    },
     {
      "spec": "./hash.js",
      "how": "static",
@@ -3184,738 +3202,114 @@
      "external": false
     },
     {
-     "spec": "./claims/prepare.js",
-     "how": "static",
-     "resolved": "src/core/claims/prepare.js",
-     "external": false
-    },
-    {
-     "spec": "./claims/present.js",
-     "how": "static",
-     "resolved": "src/core/claims/present.js",
-     "external": false
-    },
-    {
-     "spec": "./claims/run-cache.js",
-     "how": "static",
-     "resolved": "src/core/claims/run-cache.js",
-     "external": false
-    },
-    {
-     "spec": "./claims/check-trace.js",
-     "how": "reexport",
-     "resolved": "src/core/claims/check-trace.js",
-     "external": false
-    },
-    {
-     "spec": "./claims/lean-theorems.js",
-     "how": "reexport",
-     "resolved": "src/core/claims/lean-theorems.js",
-     "external": false
-    }
-   ]
-  },
-  {
-   "path": "src/core/claims/at-cut.js",
-   "language": "js",
-   "digest": "sha256:2e16b529582858143843d86a4ee9ddcecdc1c7a3b7d64e4104762e554eeaa409",
-   "imports": [
-    {
-     "spec": "../own.js",
-     "how": "static",
-     "resolved": "src/core/own.js",
-     "external": false
-    },
-    {
-     "spec": "../interactions.js",
-     "how": "static",
-     "resolved": "src/core/interactions.js",
-     "external": false
-    },
-    {
-     "spec": "../query.js",
-     "how": "static",
-     "resolved": "src/core/query.js",
-     "external": false
-    },
-    {
-     "spec": "../abstraction.js",
-     "how": "static",
-     "resolved": "src/core/abstraction.js",
-     "external": false
-    },
-    {
-     "spec": "./graph.js",
-     "how": "static",
-     "resolved": "src/core/claims/graph.js",
-     "external": false
-    },
-    {
-     "spec": "./outcome.js",
-     "how": "static",
-     "resolved": "src/core/claims/outcome.js",
-     "external": false
-    },
-    {
-     "spec": "./text.js",
-     "how": "static",
-     "resolved": "src/core/claims/text.js",
-     "external": false
-    }
-   ]
-  },
-  {
-   "path": "src/core/claims/check-trace.js",
-   "language": "js",
-   "digest": "sha256:0e0cb567735e7b76e833168eaceab9275c40d4845b0887f664892f5dfd1fa4cd",
-   "imports": [
-    {
-     "spec": "../claim-methods.js",
-     "how": "static",
-     "resolved": "src/core/claim-methods.js",
-     "external": false
-    },
-    {
-     "spec": "../pool-rules.js",
-     "how": "static",
-     "resolved": "src/core/pool-rules.js",
-     "external": false
-    },
-    {
-     "spec": "../contract-trace.js",
-     "how": "static",
-     "resolved": "src/core/contract-trace.js",
-     "external": false
-    },
-    {
-     "spec": "./trace-monitors.js",
-     "how": "static",
-     "resolved": "src/core/claims/trace-monitors.js",
-     "external": false
-    }
-   ]
-  },
-  {
-   "path": "src/core/claims/composition.js",
-   "language": "js",
-   "digest": "sha256:83511c861f4d8318bfc32953f1f73f0009d930099f3b262949a713b86f6a35d4",
-   "imports": [
-    {
-     "spec": "../composition.js",
-     "how": "static",
-     "resolved": "src/core/composition.js",
-     "external": false
-    },
-    {
-     "spec": "./check-trace.js",
-     "how": "static",
-     "resolved": "src/core/claims/check-trace.js",
-     "external": false
-    },
-    {
-     "spec": "./outcome.js",
-     "how": "static",
-     "resolved": "src/core/claims/outcome.js",
-     "external": false
-    },
-    {
-     "spec": "./negatives.js",
-     "how": "static",
-     "resolved": "src/core/claims/negatives.js",
-     "external": false
-    },
-    {
-     "spec": "./run-cache.js",
-     "how": "static",
-     "resolved": "src/core/claims/run-cache.js",
-     "external": false
-    },
-    {
-     "spec": "./text.js",
-     "how": "static",
-     "resolved": "src/core/claims/text.js",
-     "external": false
-    }
-   ]
-  },
-  {
-   "path": "src/core/claims/describe.js",
-   "language": "js",
-   "digest": "sha256:9d13243eb26c6ba1b1a333c54aa36a7cdadcffc5dfa63ac899c839580f2371e0",
-   "imports": [
-    {
-     "spec": "./lean-theorems.js",
-     "how": "static",
-     "resolved": "src/core/claims/lean-theorems.js",
-     "external": false
-    },
-    {
-     "spec": "./types.js",
-     "how": "static",
-     "resolved": "src/core/claims/types.js",
-     "external": false
-    },
-    {
-     "spec": "./text.js",
-     "how": "static",
-     "resolved": "src/core/claims/text.js",
-     "external": false
-    }
-   ]
-  },
-  {
-   "path": "src/core/claims/evidence.js",
-   "language": "js",
-   "digest": "sha256:db30659e9f64035695451c0b137d5aa31ca19a461256bf95ec32699d113cc276",
-   "imports": [
-    {
-     "spec": "../contract-trace.js",
-     "how": "static",
-     "resolved": "src/core/contract-trace.js",
-     "external": false
-    }
-   ]
-  },
-  {
-   "path": "src/core/claims/graph.js",
-   "language": "js",
-   "digest": "sha256:5d486a8eb6eef88fb9577b1f9f917b79a904b62e8e33956f7c39e549861e62c3",
-   "imports": [
-    {
-     "spec": "../interactions.js",
-     "how": "static",
-     "resolved": "src/core/interactions.js",
-     "external": false
-    },
-    {
-     "spec": "../query.js",
-     "how": "static",
-     "resolved": "src/core/query.js",
-     "external": false
-    },
-    {
-     "spec": "./text.js",
-     "how": "static",
-     "resolved": "src/core/claims/text.js",
-     "external": false
-    }
-   ]
-  },
-  {
-   "path": "src/core/claims/journey.js",
-   "language": "js",
-   "digest": "sha256:d02fe16284500dfcd76bd42664951174cef411dd09b38f17eec7f70efcac1370",
-   "imports": [
-    {
-     "spec": "../journey.js",
-     "how": "static",
-     "resolved": "src/core/journey.js",
-     "external": false
-    },
-    {
-     "spec": "./negatives.js",
-     "how": "static",
-     "resolved": "src/core/claims/negatives.js",
-     "external": false
-    },
-    {
-     "spec": "./run-cache.js",
-     "how": "static",
-     "resolved": "src/core/claims/run-cache.js",
-     "external": false
-    },
-    {
-     "spec": "./trace-monitors.js",
-     "how": "static",
-     "resolved": "src/core/claims/trace-monitors.js",
-     "external": false
-    },
-    {
-     "spec": "./types.js",
-     "how": "static",
-     "resolved": "src/core/claims/types.js",
-     "external": false
-    },
-    {
-     "spec": "./text.js",
-     "how": "static",
-     "resolved": "src/core/claims/text.js",
-     "external": false
-    }
-   ]
-  },
-  {
-   "path": "src/core/claims/lean-theorems.js",
-   "language": "js",
-   "digest": "sha256:570cf39ccfcc293d1ad7e4cfb5aa30fca759ba4398291f9ca778760f2f928501",
-   "imports": [
-    {
-     "spec": "../claim-methods.js",
-     "how": "static",
-     "resolved": "src/core/claim-methods.js",
-     "external": false
-    },
-    {
-     "spec": "../facts.js",
-     "how": "static",
-     "resolved": "src/core/facts.js",
-     "external": false
-    }
-   ]
-  },
-  {
-   "path": "src/core/claims/metric.js",
-   "language": "js",
-   "digest": "sha256:bb5ec3ebc29f16a36a8300dceff30bab47bf0b0bef7ceb8aaa9f30b5be45bff2",
-   "imports": [
-    {
-     "spec": "../engine.js",
+     "spec": "./engine.js",
      "how": "static",
      "resolved": "src/core/engine.js",
      "external": false
     },
     {
-     "spec": "../metric-claims.js",
+     "spec": "./metric-claims.js",
      "how": "static",
      "resolved": "src/core/metric-claims.js",
      "external": false
     },
     {
-     "spec": "../metric-stats.js",
+     "spec": "./metric-stats.js",
      "how": "static",
      "resolved": "src/core/metric-stats.js",
      "external": false
     },
     {
-     "spec": "../time-units.js",
-     "how": "static",
-     "resolved": "src/core/time-units.js",
-     "external": false
-    },
-    {
-     "spec": "./negatives.js",
-     "how": "static",
-     "resolved": "src/core/claims/negatives.js",
-     "external": false
-    },
-    {
-     "spec": "./types.js",
-     "how": "static",
-     "resolved": "src/core/claims/types.js",
-     "external": false
-    }
-   ]
-  },
-  {
-   "path": "src/core/claims/negatives.js",
-   "language": "js",
-   "digest": "sha256:d7410e0e4dedb433bdd228cbe8553408c1c2f65a89ffa23db686282eb12d8352",
-   "imports": [
-    {
-     "spec": "./run-cache.js",
-     "how": "static",
-     "resolved": "src/core/claims/run-cache.js",
-     "external": false
-    },
-    {
-     "spec": "./trace-monitors.js",
-     "how": "static",
-     "resolved": "src/core/claims/trace-monitors.js",
-     "external": false
-    }
-   ]
-  },
-  {
-   "path": "src/core/claims/outcome.js",
-   "language": "js",
-   "digest": "sha256:49d70991960691c7c783ba0a9eb89057a5a43eec8645ed86272e3d9e55be1217",
-   "imports": []
-  },
-  {
-   "path": "src/core/claims/prepare.js",
-   "language": "js",
-   "digest": "sha256:1652c7e68a90fbada59e3c533ff4a0179e79fb90299427c7f2ea627fe7458f81",
-   "imports": [
-    {
-     "spec": "../claim-methods.js",
-     "how": "static",
-     "resolved": "src/core/claim-methods.js",
-     "external": false
-    },
-    {
-     "spec": "../own.js",
-     "how": "static",
-     "resolved": "src/core/own.js",
-     "external": false
-    },
-    {
-     "spec": "../metric-claims.js",
-     "how": "static",
-     "resolved": "src/core/metric-claims.js",
-     "external": false
-    },
-    {
-     "spec": "../verdict.js",
+     "spec": "./verdict.js",
      "how": "static",
      "resolved": "src/core/verdict.js",
      "external": false
     },
     {
-     "spec": "../extraction.js",
+     "spec": "./extraction.js",
      "how": "static",
      "resolved": "src/core/extraction.js",
      "external": false
     },
     {
-     "spec": "../facts.js",
+     "spec": "./facts.js",
      "how": "static",
      "resolved": "src/core/facts.js",
      "external": false
     },
     {
-     "spec": "../data-cases.js",
+     "spec": "./time-units.js",
      "how": "static",
-     "resolved": "src/core/data-cases.js",
+     "resolved": "src/core/time-units.js",
      "external": false
     },
     {
-     "spec": "./composition.js",
-     "how": "static",
-     "resolved": "src/core/claims/composition.js",
-     "external": false
-    },
-    {
-     "spec": "./evidence.js",
-     "how": "static",
-     "resolved": "src/core/claims/evidence.js",
-     "external": false
-    },
-    {
-     "spec": "./journey.js",
-     "how": "static",
-     "resolved": "src/core/claims/journey.js",
-     "external": false
-    },
-    {
-     "spec": "./lean-theorems.js",
-     "how": "static",
-     "resolved": "src/core/claims/lean-theorems.js",
-     "external": false
-    },
-    {
-     "spec": "./metric.js",
-     "how": "static",
-     "resolved": "src/core/claims/metric.js",
-     "external": false
-    },
-    {
-     "spec": "./outcome.js",
-     "how": "static",
-     "resolved": "src/core/claims/outcome.js",
-     "external": false
-    },
-    {
-     "spec": "./present.js",
-     "how": "static",
-     "resolved": "src/core/claims/present.js",
-     "external": false
-    },
-    {
-     "spec": "./refines.js",
-     "how": "static",
-     "resolved": "src/core/claims/refines.js",
-     "external": false
-    },
-    {
-     "spec": "./replays.js",
-     "how": "static",
-     "resolved": "src/core/claims/replays.js",
-     "external": false
-    },
-    {
-     "spec": "./structural.js",
-     "how": "static",
-     "resolved": "src/core/claims/structural.js",
-     "external": false
-    },
-    {
-     "spec": "./trace.js",
-     "how": "static",
-     "resolved": "src/core/claims/trace.js",
-     "external": false
-    },
-    {
-     "spec": "./types.js",
-     "how": "static",
-     "resolved": "src/core/claims/types.js",
-     "external": false
-    }
-   ]
-  },
-  {
-   "path": "src/core/claims/present.js",
-   "language": "js",
-   "digest": "sha256:b83650c8abc099409c89206eda931346f1d740baff123dc35c4005fd1321c770",
-   "imports": [
-    {
-     "spec": "../fault-model.js",
-     "how": "static",
-     "resolved": "src/core/fault-model.js",
-     "external": false
-    },
-    {
-     "spec": "../claim-methods.js",
-     "how": "static",
-     "resolved": "src/core/claim-methods.js",
-     "external": false
-    },
-    {
-     "spec": "../query.js",
-     "how": "static",
-     "resolved": "src/core/query.js",
-     "external": false
-    },
-    {
-     "spec": "./describe.js",
-     "how": "static",
-     "resolved": "src/core/claims/describe.js",
-     "external": false
-    },
-    {
-     "spec": "./text.js",
-     "how": "static",
-     "resolved": "src/core/claims/text.js",
-     "external": false
-    }
-   ]
-  },
-  {
-   "path": "src/core/claims/refines.js",
-   "language": "js",
-   "digest": "sha256:8fd0b2ad5eb82cefb0151350f16c085e16483bda1b51b0264af6779fb55953bf",
-   "imports": [
-    {
-     "spec": "../refinement.js",
-     "how": "static",
-     "resolved": "src/core/refinement.js",
-     "external": false
-    },
-    {
-     "spec": "../refinement-explore.js",
-     "how": "static",
-     "resolved": "src/core/refinement-explore.js",
-     "external": false
-    },
-    {
-     "spec": "./run-cache.js",
-     "how": "static",
-     "resolved": "src/core/claims/run-cache.js",
-     "external": false
-    },
-    {
-     "spec": "./types.js",
-     "how": "static",
-     "resolved": "src/core/claims/types.js",
-     "external": false
-    },
-    {
-     "spec": "./text.js",
-     "how": "static",
-     "resolved": "src/core/claims/text.js",
-     "external": false
-    }
-   ]
-  },
-  {
-   "path": "src/core/claims/replays.js",
-   "language": "js",
-   "digest": "sha256:3fc6298c2e63454e3ffdf61e363f15fc0aa860e876da6a37e7b66d39c5ca06ae",
-   "imports": [
-    {
-     "spec": "../recorded-trace.js",
-     "how": "static",
-     "resolved": "src/core/recorded-trace.js",
-     "external": false
-    },
-    {
-     "spec": "../replay.js",
-     "how": "static",
-     "resolved": "src/core/replay.js",
-     "external": false
-    },
-    {
-     "spec": "./negatives.js",
-     "how": "static",
-     "resolved": "src/core/claims/negatives.js",
-     "external": false
-    },
-    {
-     "spec": "./types.js",
-     "how": "static",
-     "resolved": "src/core/claims/types.js",
-     "external": false
-    },
-    {
-     "spec": "./text.js",
-     "how": "static",
-     "resolved": "src/core/claims/text.js",
-     "external": false
-    }
-   ]
-  },
-  {
-   "path": "src/core/claims/run-cache.js",
-   "language": "js",
-   "digest": "sha256:6b84c6cea1b35b157ea61a39b04c23d058807f59592a19da78fce447de6d76a6",
-   "imports": [
-    {
-     "spec": "../engine.js",
-     "how": "static",
-     "resolved": "src/core/engine.js",
-     "external": false
-    }
-   ]
-  },
-  {
-   "path": "src/core/claims/structural.js",
-   "language": "js",
-   "digest": "sha256:446b42bd6698ae3dc1b91a0ee8e138294ffb532bd8bee8fc2be02501a3ca635e",
-   "imports": [
-    {
-     "spec": "../query.js",
-     "how": "static",
-     "resolved": "src/core/query.js",
-     "external": false
-    },
-    {
-     "spec": "../abstraction.js",
-     "how": "static",
-     "resolved": "src/core/abstraction.js",
-     "external": false
-    },
-    {
-     "spec": "../extraction.js",
-     "how": "static",
-     "resolved": "src/core/extraction.js",
-     "external": false
-    },
-    {
-     "spec": "../data-model.js",
-     "how": "static",
-     "resolved": "src/core/data-model.js",
-     "external": false
-    },
-    {
-     "spec": "./at-cut.js",
-     "how": "static",
-     "resolved": "src/core/claims/at-cut.js",
-     "external": false
-    },
-    {
-     "spec": "./graph.js",
-     "how": "static",
-     "resolved": "src/core/claims/graph.js",
-     "external": false
-    },
-    {
-     "spec": "./outcome.js",
-     "how": "static",
-     "resolved": "src/core/claims/outcome.js",
-     "external": false
-    },
-    {
-     "spec": "./text.js",
-     "how": "static",
-     "resolved": "src/core/claims/text.js",
-     "external": false
-    }
-   ]
-  },
-  {
-   "path": "src/core/claims/text.js",
-   "language": "js",
-   "digest": "sha256:17181ae20418ff8493d349b2f7248cafa69bea875308599265a4488dda4f96fd",
-   "imports": []
-  },
-  {
-   "path": "src/core/claims/trace-monitors.js",
-   "language": "js",
-   "digest": "sha256:5f1114784964c30f93801fcc0911af14bc34301c2cc481dff63d82e8395c30b5",
-   "imports": [
-    {
-     "spec": "../expr.js",
-     "how": "static",
-     "resolved": "src/core/expr.js",
-     "external": false
-    },
-    {
-     "spec": "../lean.js",
+     "spec": "./lean.js",
      "how": "static",
      "resolved": "src/core/lean.js",
      "external": false
     },
     {
-     "spec": "../trace-facts.js",
+     "spec": "./contract-trace.js",
      "how": "static",
-     "resolved": "src/core/trace-facts.js",
+     "resolved": "src/core/contract-trace.js",
      "external": false
     },
     {
-     "spec": "./text.js",
+     "spec": "./data-model.js",
      "how": "static",
-     "resolved": "src/core/claims/text.js",
+     "resolved": "src/core/data-model.js",
+     "external": false
+    },
+    {
+     "spec": "./refinement.js",
+     "how": "static",
+     "resolved": "src/core/refinement.js",
+     "external": false
+    },
+    {
+     "spec": "./refinement-explore.js",
+     "how": "static",
+     "resolved": "src/core/refinement-explore.js",
+     "external": false
+    },
+    {
+     "spec": "./pool-rules.js",
+     "how": "static",
+     "resolved": "src/core/pool-rules.js",
+     "external": false
+    },
+    {
+     "spec": "./journey.js",
+     "how": "static",
+     "resolved": "src/core/journey.js",
+     "external": false
+    },
+    {
+     "spec": "./data-cases.js",
+     "how": "static",
+     "resolved": "src/core/data-cases.js",
+     "external": false
+    },
+    {
+     "spec": "./recorded-trace.js",
+     "how": "static",
+     "resolved": "src/core/recorded-trace.js",
+     "external": false
+    },
+    {
+     "spec": "./replay.js",
+     "how": "static",
+     "resolved": "src/core/replay.js",
+     "external": false
+    },
+    {
+     "spec": "./composition.js",
+     "how": "static",
+     "resolved": "src/core/composition.js",
      "external": false
     }
    ]
-  },
-  {
-   "path": "src/core/claims/trace.js",
-   "language": "js",
-   "digest": "sha256:a90d9b2d39b61642f3d92e6ebb018e3b81ef2baad13ed331ba265bb2c4be7aa6",
-   "imports": [
-    {
-     "spec": "../trace-facts.js",
-     "how": "static",
-     "resolved": "src/core/trace-facts.js",
-     "external": false
-    },
-    {
-     "spec": "./negatives.js",
-     "how": "static",
-     "resolved": "src/core/claims/negatives.js",
-     "external": false
-    },
-    {
-     "spec": "./run-cache.js",
-     "how": "static",
-     "resolved": "src/core/claims/run-cache.js",
-     "external": false
-    },
-    {
-     "spec": "./trace-monitors.js",
-     "how": "static",
-     "resolved": "src/core/claims/trace-monitors.js",
-     "external": false
-    },
-    {
-     "spec": "./types.js",
-     "how": "static",
-     "resolved": "src/core/claims/types.js",
-     "external": false
-    },
-    {
-     "spec": "./text.js",
-     "how": "static",
-     "resolved": "src/core/claims/text.js",
-     "external": false
-    }
-   ]
-  },
-  {
-   "path": "src/core/claims/types.js",
-   "language": "js",
-   "digest": "sha256:1d51b3286e8a9a564e7d55e81cd2640b3244be624f6837905158194dc76380eb",
-   "imports": []
   },
   {
    "path": "src/core/codegen-model.js",
@@ -4256,7 +3650,7 @@
   {
    "path": "src/core/extraction.js",
    "language": "js",
-   "digest": "sha256:fa7eb0133bdff45dd0ac60fd7e9317e9ae080f9ceaf819e98f3b90643960420d",
+   "digest": "sha256:3d05b7ec9fb301b2c6b3dfd4d0464333e9a2ee48f483d62d7865ae24f39f5514",
    "imports": [
     {
      "spec": "./query.js",
@@ -4691,7 +4085,7 @@
   {
    "path": "src/core/impact.js",
    "language": "js",
-   "digest": "sha256:049e2d6adfe1b0c5bcc8a4798fcdecd5ccd0f82c80cf275a39600f34b8c96f7c",
+   "digest": "sha256:c0db9f3ec1c5a9182ee13c493813e2f5d4b6a48f28f998026342a40f64e12732",
    "imports": [
     {
      "spec": "./lean.js",
@@ -4709,12 +4103,6 @@
      "spec": "./facts.js",
      "how": "static",
      "resolved": "src/core/facts.js",
-     "external": false
-    },
-    {
-     "spec": "./claim-methods.js",
-     "how": "static",
-     "resolved": "src/core/claim-methods.js",
      "external": false
     }
    ]
@@ -5275,7 +4663,7 @@
   {
    "path": "src/core/proof-export.js",
    "language": "js",
-   "digest": "sha256:315ea921f48da65a505c91499e71b3da56f095e1f1c7f39846a18e868e1061a8",
+   "digest": "sha256:9845c09235ca19742b8ec321d89228687c01f41afd7a680b9c942eb726e72aa1",
    "imports": [
     {
      "spec": "./engine.js",
@@ -5299,12 +4687,6 @@
      "spec": "./pool-rules.js",
      "how": "static",
      "resolved": "src/core/pool-rules.js",
-     "external": false
-    },
-    {
-     "spec": "./claim-methods.js",
-     "how": "static",
-     "resolved": "src/core/claim-methods.js",
      "external": false
     }
    ]
@@ -5628,12 +5010,6 @@
      "external": false
     }
    ]
-  },
-  {
-   "path": "src/core/trace-facts.js",
-   "language": "js",
-   "digest": "sha256:adbac11b61dcfacb934642574f7877743d40374ee5b62c1bf59c479e427bec99",
-   "imports": []
   },
   {
    "path": "src/core/type-expr.js",
@@ -6751,7 +6127,7 @@
   {
    "path": "tools/build-formal-wasm.js",
    "language": "js",
-   "digest": "sha256:0ce51521c8e03fadbd51d985a661ed49609c64d6d53c1b0c28090619bec646fb",
+   "digest": "sha256:6c50647395fbe64599039c1ab33fbccaf862d1c725c976ea620ff9e67ca1fa61",
    "imports": []
   },
   {
@@ -7286,7 +6662,7 @@
   {
    "path": "tools/outcomes-node-reporter.js",
    "language": "js",
-   "digest": "sha256:047b4aed38c518da47c4232d4571fc897cbb97970a22e2f100028c9cee3b6570",
+   "digest": "sha256:b122d7f78ed10aca57c0a9df906584b9f1c52b7af54ed9377710cee9fe4a3220",
    "imports": [
     {
      "spec": "node:path",
@@ -7385,7 +6761,7 @@
   {
    "path": "tools/prove.js",
    "language": "js",
-   "digest": "sha256:9eb605c65b1859392f3c95a92e135e29ac23dc524472ec5f4b845bf0dbe655c4",
+   "digest": "sha256:23a35bf3ab39f562fb5fb95c43b45ecf3d322b86477ef94f071c0b88db651095",
    "imports": [
     {
      "spec": "node:fs",
@@ -7483,7 +6859,7 @@
   {
    "path": "tools/run-unit-tests.js",
    "language": "js",
-   "digest": "sha256:aefd84016c2a98c63087f705f72d807b12021fc0e70315bb6ea29492716c165a",
+   "digest": "sha256:9c2d64e07759ddff5e31786a8de84ed2392d221d675524bf4779d21afcb7f0fb",
    "imports": [
     {
      "spec": "node:child_process",
@@ -7668,7 +7044,7 @@
   {
    "path": "tools/split-spec.js",
    "language": "js",
-   "digest": "sha256:96e9503101cc2e5ae4e7b7f1f26b2be5152cc86633565a8cf1cb08f17c7fa275",
+   "digest": "sha256:adc0fe5cf718a740f7ae37d5ac50aeb65681412710fde9fcc68121244be50442",
    "imports": []
   },
   {
@@ -8672,24 +8048,6 @@
    "line": 188
   },
   {
-   "claim": "claim-methods-described",
-   "ref": "tests/core/claim-methods.test.js#every claim method has a complete evaluation descriptor",
-   "file": "tests/core/claim-methods.test.js",
-   "line": 12
-  },
-  {
-   "claim": "claim-methods-described",
-   "ref": "tests/core/claim-methods.test.js#every structural and data-model method has an evaluator, and no other method does",
-   "file": "tests/core/claim-methods.test.js",
-   "line": 28
-  },
-  {
-   "claim": "claim-methods-described",
-   "ref": "tests/core/claim-methods.test.js#the derived method lists keep their members",
-   "file": "tests/core/claim-methods.test.js",
-   "line": 33
-  },
-  {
    "claim": "claim-strength-names-weak-checks",
    "ref": "tests/core/claim-strength.test.js#a state invariant whose variable only a fault transition changes holds by construction and names the variable and the transition",
    "file": "tests/core/claim-strength.test.js",
@@ -8747,13 +8105,13 @@
    "claim": "trace-claim-verified-needs-negative",
    "ref": "tests/core/claims.test.js#negatives: verified needs a violating negative",
    "file": "tests/core/claims.test.js",
-   "line": 507
+   "line": 506
   },
   {
    "claim": "negatives-are-validated",
    "ref": "tests/core/claims.test.js#negatives: malformed negatives are validation errors and follow renames",
    "file": "tests/core/claims.test.js",
-   "line": 543
+   "line": 542
   },
   {
    "claim": "cli-runs-metrics-scenarios",

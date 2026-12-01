@@ -1,4 +1,4 @@
-import Exegra.Core.BehavExec
+import Exegra.Core.BehavExecSound
 
 /-
 Examples of the behaviour calculus (plan-M2, M2.1 to M2.3). Each is proved, not tested; the
