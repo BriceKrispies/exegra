@@ -267,7 +267,7 @@
    "kind": "component",
    "implicit": false,
    "knowledge": "transparent",
-   "elements": 12
+   "elements": 30
   },
   {
    "id": "machine-coverage",
@@ -358,7 +358,7 @@
    "kind": "component",
    "implicit": false,
    "knowledge": "transparent",
-   "elements": 7
+   "elements": 11
   },
   {
    "id": "queries",
@@ -7891,8 +7891,25 @@
    "lifted": true,
    "witnesses": [
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/Eval.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/Facts.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/Links.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/OrderIndep.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/PendingPerm.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/Rel.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/Routes.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/Settle.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/SettleFacts.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/Shape.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/SortSound.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/Step.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/Syntax.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/System.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/Time.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/WF.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/BehavExamples.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/BehavExec.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/BehavExecSound.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/BehavRename.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/BehavRes.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Calculus.lean",
@@ -7901,26 +7918,44 @@
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Live.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Search.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Elab.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/ElabSound.lean",
     "extracted:imports:formal/Main.lean=>formal/Exegra/Elab.lean"
    ],
    "summary": {
-    "count": 12,
+    "count": 30,
     "kinds": {
-     "imports": 12
+     "imports": 30
     },
     "contracts": [],
     "carries": [],
     "delivery": [],
     "provenance": {
-     "extracted": 12
+     "extracted": 30
     },
     "ports": []
    },
    "footprint": {
     "witnesses": [
      "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav.lean",
+     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/Eval.lean",
+     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/Facts.lean",
+     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/Links.lean",
+     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/OrderIndep.lean",
+     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/PendingPerm.lean",
+     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/Rel.lean",
+     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/Routes.lean",
+     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/Settle.lean",
+     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/SettleFacts.lean",
+     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/Shape.lean",
+     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/SortSound.lean",
+     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/Step.lean",
+     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/Syntax.lean",
+     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/System.lean",
+     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/Time.lean",
+     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/WF.lean",
      "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/BehavExamples.lean",
      "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/BehavExec.lean",
+     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/BehavExecSound.lean",
      "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/BehavRename.lean",
      "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/BehavRes.lean",
      "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Calculus.lean",
@@ -7929,6 +7964,7 @@
      "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Live.lean",
      "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Search.lean",
      "extracted:imports:formal/Exegra.lean=>formal/Exegra/Elab.lean",
+     "extracted:imports:formal/Exegra.lean=>formal/Exegra/ElabSound.lean",
      "extracted:imports:formal/Main.lean=>formal/Exegra/Elab.lean"
     ],
     "reads": [],
@@ -8025,22 +8061,26 @@
    "witnesses": [
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Proofs/VisualEditFlow.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/ProveB.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/ProveB/Core.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/ProveB/Json.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/ProveBSound.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/ProveKernel.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/ProveLive.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/ProveLiveSound.lean",
     "extracted:imports:formal/Main.lean=>formal/Exegra/ProveB.lean",
     "extracted:imports:formal/Main.lean=>formal/Exegra/ProveKernel.lean",
     "extracted:imports:formal/Main.lean=>formal/Exegra/ProveLive.lean"
    ],
    "summary": {
-    "count": 7,
+    "count": 11,
     "kinds": {
-     "imports": 7
+     "imports": 11
     },
     "contracts": [],
     "carries": [],
     "delivery": [],
     "provenance": {
-     "extracted": 7
+     "extracted": 11
     },
     "ports": []
    },
@@ -8048,8 +8088,12 @@
     "witnesses": [
      "extracted:imports:formal/Exegra.lean=>formal/Exegra/Proofs/VisualEditFlow.lean",
      "extracted:imports:formal/Exegra.lean=>formal/Exegra/ProveB.lean",
+     "extracted:imports:formal/Exegra.lean=>formal/Exegra/ProveB/Core.lean",
+     "extracted:imports:formal/Exegra.lean=>formal/Exegra/ProveB/Json.lean",
+     "extracted:imports:formal/Exegra.lean=>formal/Exegra/ProveBSound.lean",
      "extracted:imports:formal/Exegra.lean=>formal/Exegra/ProveKernel.lean",
      "extracted:imports:formal/Exegra.lean=>formal/Exegra/ProveLive.lean",
+     "extracted:imports:formal/Exegra.lean=>formal/Exegra/ProveLiveSound.lean",
      "extracted:imports:formal/Main.lean=>formal/Exegra/ProveB.lean",
      "extracted:imports:formal/Main.lean=>formal/Exegra/ProveKernel.lean",
      "extracted:imports:formal/Main.lean=>formal/Exegra/ProveLive.lean"
@@ -9185,7 +9229,7 @@
    "class": "static",
    "lifted": true,
    "witnesses": [
-    "extracted:imports:formal/Exegra/Core/Behav.lean=>formal/Exegra/Number.lean"
+    "extracted:imports:formal/Exegra/Core/Behav/Syntax.lean=>formal/Exegra/Number.lean"
    ],
    "summary": {
     "count": 1,
@@ -9202,7 +9246,7 @@
    },
    "footprint": {
     "witnesses": [
-     "extracted:imports:formal/Exegra/Core/Behav.lean=>formal/Exegra/Number.lean"
+     "extracted:imports:formal/Exegra/Core/Behav/Syntax.lean=>formal/Exegra/Number.lean"
     ],
     "reads": [],
     "query": {
@@ -9220,7 +9264,7 @@
    "class": "static",
    "lifted": true,
    "witnesses": [
-    "extracted:imports:formal/Exegra/Core/Behav.lean=>formal/Exegra/Resource.lean",
+    "extracted:imports:formal/Exegra/Core/Behav/Syntax.lean=>formal/Exegra/Resource.lean",
     "extracted:imports:formal/Exegra/Core/BehavExec.lean=>formal/Exegra/Random.lean",
     "extracted:imports:formal/Exegra/Elab.lean=>formal/Exegra/Format2.lean"
    ],
@@ -9239,7 +9283,7 @@
    },
    "footprint": {
     "witnesses": [
-     "extracted:imports:formal/Exegra/Core/Behav.lean=>formal/Exegra/Resource.lean",
+     "extracted:imports:formal/Exegra/Core/Behav/Syntax.lean=>formal/Exegra/Resource.lean",
      "extracted:imports:formal/Exegra/Core/BehavExec.lean=>formal/Exegra/Random.lean",
      "extracted:imports:formal/Exegra/Elab.lean=>formal/Exegra/Format2.lean"
     ],
@@ -10879,7 +10923,7 @@
    "class": "static",
    "lifted": true,
    "witnesses": [
-    "extracted:imports:formal/Exegra/ProveB.lean=>formal/Exegra/Core/BehavCheck.lean",
+    "extracted:imports:formal/Exegra/ProveB/Core.lean=>formal/Exegra/Core/BehavCheck.lean",
     "extracted:imports:formal/Exegra/ProveLive.lean=>formal/Exegra/Core/BehavLive.lean"
    ],
    "summary": {
@@ -10897,7 +10941,7 @@
    },
    "footprint": {
     "witnesses": [
-     "extracted:imports:formal/Exegra/ProveB.lean=>formal/Exegra/Core/BehavCheck.lean",
+     "extracted:imports:formal/Exegra/ProveB/Core.lean=>formal/Exegra/Core/BehavCheck.lean",
      "extracted:imports:formal/Exegra/ProveLive.lean=>formal/Exegra/Core/BehavLive.lean"
     ],
     "reads": [],
@@ -10986,7 +11030,7 @@
    "class": "static",
    "lifted": true,
    "witnesses": [
-    "extracted:imports:formal/Exegra/ProveB.lean=>formal/Exegra/Format2B.lean"
+    "extracted:imports:formal/Exegra/ProveB/Core.lean=>formal/Exegra/Format2B.lean"
    ],
    "summary": {
     "count": 1,
@@ -11003,7 +11047,7 @@
    },
    "footprint": {
     "witnesses": [
-     "extracted:imports:formal/Exegra/ProveB.lean=>formal/Exegra/Format2B.lean"
+     "extracted:imports:formal/Exegra/ProveB/Core.lean=>formal/Exegra/Format2B.lean"
     ],
     "reads": [],
     "query": {
@@ -17316,10 +17360,45 @@
    "extracted:imports:formal/Exegra/Core/Refine.lean=>formal/Exegra/Core/Compose.lean"
   ],
   "lts-foundation": [
-   "extracted:imports:formal/Exegra/Core/Behav.lean=>formal/Exegra/Core/LTS.lean",
-   "extracted:imports:formal/Exegra/Core/BehavExamples.lean=>formal/Exegra/Core/BehavExec.lean",
-   "extracted:imports:formal/Exegra/Core/BehavExec.lean=>formal/Exegra/Core/Behav.lean",
+   "extracted:imports:formal/Exegra/Core/Behav.lean=>formal/Exegra/Core/Behav/Eval.lean",
+   "extracted:imports:formal/Exegra/Core/Behav.lean=>formal/Exegra/Core/Behav/Facts.lean",
+   "extracted:imports:formal/Exegra/Core/Behav.lean=>formal/Exegra/Core/Behav/Links.lean",
+   "extracted:imports:formal/Exegra/Core/Behav.lean=>formal/Exegra/Core/Behav/OrderIndep.lean",
+   "extracted:imports:formal/Exegra/Core/Behav.lean=>formal/Exegra/Core/Behav/PendingPerm.lean",
+   "extracted:imports:formal/Exegra/Core/Behav.lean=>formal/Exegra/Core/Behav/Rel.lean",
+   "extracted:imports:formal/Exegra/Core/Behav.lean=>formal/Exegra/Core/Behav/Routes.lean",
+   "extracted:imports:formal/Exegra/Core/Behav.lean=>formal/Exegra/Core/Behav/Settle.lean",
+   "extracted:imports:formal/Exegra/Core/Behav.lean=>formal/Exegra/Core/Behav/SettleFacts.lean",
+   "extracted:imports:formal/Exegra/Core/Behav.lean=>formal/Exegra/Core/Behav/Shape.lean",
+   "extracted:imports:formal/Exegra/Core/Behav.lean=>formal/Exegra/Core/Behav/SortSound.lean",
+   "extracted:imports:formal/Exegra/Core/Behav.lean=>formal/Exegra/Core/Behav/Step.lean",
+   "extracted:imports:formal/Exegra/Core/Behav.lean=>formal/Exegra/Core/Behav/Syntax.lean",
+   "extracted:imports:formal/Exegra/Core/Behav.lean=>formal/Exegra/Core/Behav/System.lean",
+   "extracted:imports:formal/Exegra/Core/Behav.lean=>formal/Exegra/Core/Behav/Time.lean",
+   "extracted:imports:formal/Exegra/Core/Behav.lean=>formal/Exegra/Core/Behav/WF.lean",
+   "extracted:imports:formal/Exegra/Core/Behav/Eval.lean=>formal/Exegra/Core/Behav/Syntax.lean",
+   "extracted:imports:formal/Exegra/Core/Behav/Facts.lean=>formal/Exegra/Core/Behav/Rel.lean",
+   "extracted:imports:formal/Exegra/Core/Behav/Links.lean=>formal/Exegra/Core/Behav/Settle.lean",
+   "extracted:imports:formal/Exegra/Core/Behav/OrderIndep.lean=>formal/Exegra/Core/Behav/Facts.lean",
+   "extracted:imports:formal/Exegra/Core/Behav/PendingPerm.lean=>formal/Exegra/Core/Behav/Facts.lean",
+   "extracted:imports:formal/Exegra/Core/Behav/Rel.lean=>formal/Exegra/Core/Behav/Routes.lean",
+   "extracted:imports:formal/Exegra/Core/Behav/Routes.lean=>formal/Exegra/Core/Behav/Links.lean",
+   "extracted:imports:formal/Exegra/Core/Behav/Settle.lean=>formal/Exegra/Core/Behav/Step.lean",
+   "extracted:imports:formal/Exegra/Core/Behav/SettleFacts.lean=>formal/Exegra/Core/Behav/OrderIndep.lean",
+   "extracted:imports:formal/Exegra/Core/Behav/Shape.lean=>formal/Exegra/Core/Behav/SettleFacts.lean",
+   "extracted:imports:formal/Exegra/Core/Behav/SortSound.lean=>formal/Exegra/Core/Behav/Shape.lean",
+   "extracted:imports:formal/Exegra/Core/Behav/Step.lean=>formal/Exegra/Core/Behav/System.lean",
+   "extracted:imports:formal/Exegra/Core/Behav/Syntax.lean=>formal/Exegra/Core/LTS.lean",
+   "extracted:imports:formal/Exegra/Core/Behav/System.lean=>formal/Exegra/Core/Behav/Eval.lean",
+   "extracted:imports:formal/Exegra/Core/Behav/Time.lean=>formal/Exegra/Core/Behav/SettleFacts.lean",
+   "extracted:imports:formal/Exegra/Core/Behav/WF.lean=>formal/Exegra/Core/Behav/PendingPerm.lean",
+   "extracted:imports:formal/Exegra/Core/Behav/WF.lean=>formal/Exegra/Core/Behav/SortSound.lean",
+   "extracted:imports:formal/Exegra/Core/Behav/WF.lean=>formal/Exegra/Core/Behav/Time.lean",
+   "extracted:imports:formal/Exegra/Core/BehavExamples.lean=>formal/Exegra/Core/BehavExecSound.lean",
+   "extracted:imports:formal/Exegra/Core/BehavExec.lean=>formal/Exegra/Core/Behav/Facts.lean",
    "extracted:imports:formal/Exegra/Core/BehavExec.lean=>formal/Exegra/Core/Search.lean",
+   "extracted:imports:formal/Exegra/Core/BehavExecSound.lean=>formal/Exegra/Core/Behav.lean",
+   "extracted:imports:formal/Exegra/Core/BehavExecSound.lean=>formal/Exegra/Core/BehavExec.lean",
    "extracted:imports:formal/Exegra/Core/BehavRename.lean=>formal/Exegra/Core/Behav.lean",
    "extracted:imports:formal/Exegra/Core/BehavRes.lean=>formal/Exegra/Core/Behav.lean",
    "extracted:imports:formal/Exegra/Core/Calculus.lean=>formal/Exegra/Core/LTS.lean",
@@ -17327,7 +17406,9 @@
    "extracted:imports:formal/Exegra/Core/Examples.lean=>formal/Exegra/Core/Search.lean",
    "extracted:imports:formal/Exegra/Core/Live.lean=>formal/Exegra/Core/LTS.lean",
    "extracted:imports:formal/Exegra/Core/Search.lean=>formal/Exegra/Core/LTS.lean",
-   "extracted:imports:formal/Exegra/Elab.lean=>formal/Exegra/Core/BehavExec.lean"
+   "extracted:imports:formal/Exegra/Elab.lean=>formal/Exegra/Core/BehavExec.lean",
+   "extracted:imports:formal/Exegra/ElabSound.lean=>formal/Exegra/Core/BehavExecSound.lean",
+   "extracted:imports:formal/Exegra/ElabSound.lean=>formal/Exegra/Elab.lean"
   ],
   "machine-coverage": [],
   "markdown-specification-source": [],
@@ -17371,8 +17452,14 @@
   "playwright-runner": [],
   "proof-export": [
    "extracted:imports:formal/Exegra/Proofs/VisualEditFlow.lean=>formal/Exegra/ProveKernel.lean",
+   "extracted:imports:formal/Exegra/ProveB.lean=>formal/Exegra/ProveB/Core.lean",
+   "extracted:imports:formal/Exegra/ProveB.lean=>formal/Exegra/ProveB/Json.lean",
+   "extracted:imports:formal/Exegra/ProveB/Json.lean=>formal/Exegra/ProveB/Core.lean",
+   "extracted:imports:formal/Exegra/ProveBSound.lean=>formal/Exegra/ProveB.lean",
    "extracted:imports:formal/Exegra/ProveKernel.lean=>formal/Exegra/ProveLive.lean",
    "extracted:imports:formal/Exegra/ProveLive.lean=>formal/Exegra/ProveB.lean",
+   "extracted:imports:formal/Exegra/ProveLiveSound.lean=>formal/Exegra/ProveBSound.lean",
+   "extracted:imports:formal/Exegra/ProveLiveSound.lean=>formal/Exegra/ProveLive.lean",
    "extracted:imports:tools/prove.js=>src/core/proof-export.js"
   ],
   "queries": [
@@ -18139,7 +18226,7 @@
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/BehavLive.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Search.lean",
     "extracted:imports:formal/Exegra/Core/Search.lean=>formal/Exegra/Search.lean",
-    "extracted:imports:formal/Exegra/ProveB.lean=>formal/Exegra/Core/BehavCheck.lean",
+    "extracted:imports:formal/Exegra/ProveB/Core.lean=>formal/Exegra/Core/BehavCheck.lean",
     "extracted:imports:formal/Exegra/ProveLive.lean=>formal/Exegra/Core/BehavLive.lean"
    ]
   },
@@ -18207,9 +18294,26 @@
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Boundary.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/BoundaryExplore.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/Eval.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/Facts.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/Links.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/OrderIndep.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/PendingPerm.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/Rel.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/Routes.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/Settle.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/SettleFacts.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/Shape.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/SortSound.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/Step.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/Syntax.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/System.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/Time.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/WF.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/BehavCheck.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/BehavExamples.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/BehavExec.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/BehavExecSound.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/BehavLive.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/BehavRename.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/BehavRes.lean",
@@ -18222,6 +18326,7 @@
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Refine.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Search.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Elab.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/ElabSound.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Expr.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Format2.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Format2B.lean",
@@ -18240,8 +18345,12 @@
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Number.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Proofs/VisualEditFlow.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/ProveB.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/ProveB/Core.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/ProveB/Json.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/ProveBSound.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/ProveKernel.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/ProveLive.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/ProveLiveSound.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Random.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Resource.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Search.lean",
@@ -18287,12 +18396,12 @@
     "extracted:imports:formal/Exegra/Api/Boundary.lean=>formal/Exegra/BoundaryExplore.lean",
     "extracted:imports:formal/Exegra/Api/Engine.lean=>formal/Exegra/Impl/Refinement.lean",
     "extracted:imports:formal/Exegra/Api/Structure.lean=>formal/Exegra/Multiscale.lean",
-    "extracted:imports:formal/Exegra/Core/Behav.lean=>formal/Exegra/Number.lean",
+    "extracted:imports:formal/Exegra/Core/Behav/Syntax.lean=>formal/Exegra/Number.lean",
     "extracted:imports:formal/Exegra/Hash.lean=>formal/Exegra/Impl/Json.lean",
     "extracted:imports:formal/Exegra/Hash.lean=>formal/Exegra/Json.lean",
     "extracted:imports:formal/Exegra/Integrity.lean=>formal/Exegra/Json.lean",
     "extracted:imports:formal/Exegra/Lower/Dist.lean=>formal/Exegra/Value.lean",
-    "extracted:imports:formal/Exegra/ProveB.lean=>formal/Exegra/Format2B.lean",
+    "extracted:imports:formal/Exegra/ProveB/Core.lean=>formal/Exegra/Format2B.lean",
     "extracted:imports:formal/Exegra/V2/Input.lean=>formal/Exegra/Expr.lean",
     "extracted:imports:formal/Exegra/V2/Input.lean=>formal/Exegra/Input.lean",
     "extracted:imports:formal/Exegra/V2/Input.lean=>formal/Exegra/Trace.lean",
@@ -18506,16 +18615,33 @@
   },
   "lts-foundation": {
    "out": [
-    "extracted:imports:formal/Exegra/Core/Behav.lean=>formal/Exegra/Number.lean",
-    "extracted:imports:formal/Exegra/Core/Behav.lean=>formal/Exegra/Resource.lean",
+    "extracted:imports:formal/Exegra/Core/Behav/Syntax.lean=>formal/Exegra/Number.lean",
+    "extracted:imports:formal/Exegra/Core/Behav/Syntax.lean=>formal/Exegra/Resource.lean",
     "extracted:imports:formal/Exegra/Core/BehavExec.lean=>formal/Exegra/Random.lean",
     "extracted:imports:formal/Exegra/Core/Search.lean=>formal/Exegra/Search.lean",
     "extracted:imports:formal/Exegra/Elab.lean=>formal/Exegra/Format2.lean"
    ],
    "in": [
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/Eval.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/Facts.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/Links.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/OrderIndep.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/PendingPerm.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/Rel.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/Routes.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/Settle.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/SettleFacts.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/Shape.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/SortSound.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/Step.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/Syntax.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/System.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/Time.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/WF.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/BehavExamples.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/BehavExec.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/BehavExecSound.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/BehavRename.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/BehavRes.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Calculus.lean",
@@ -18524,6 +18650,7 @@
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Live.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Search.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Elab.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/ElabSound.lean",
     "extracted:imports:formal/Exegra/Api/Engine.lean=>formal/Exegra/Elab.lean",
     "extracted:imports:formal/Exegra/Core/BehavCheck.lean=>formal/Exegra/Core/BehavExec.lean",
     "extracted:imports:formal/Exegra/Core/BehavLive.lean=>formal/Exegra/Core/BehavExec.lean",
@@ -18738,8 +18865,8 @@
   },
   "proof-export": {
    "out": [
-    "extracted:imports:formal/Exegra/ProveB.lean=>formal/Exegra/Core/BehavCheck.lean",
-    "extracted:imports:formal/Exegra/ProveB.lean=>formal/Exegra/Format2B.lean",
+    "extracted:imports:formal/Exegra/ProveB/Core.lean=>formal/Exegra/Core/BehavCheck.lean",
+    "extracted:imports:formal/Exegra/ProveB/Core.lean=>formal/Exegra/Format2B.lean",
     "extracted:imports:formal/Exegra/ProveLive.lean=>formal/Exegra/Core/BehavLive.lean",
     "extracted:imports:src/core/proof-export.js=>src/core/claim-methods.js",
     "extracted:imports:src/core/proof-export.js=>src/core/contract-trace.js",
@@ -18758,8 +18885,12 @@
     "extracted:imports:cli/sim-commands.js=>tools/prove.js",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Proofs/VisualEditFlow.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/ProveB.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/ProveB/Core.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/ProveB/Json.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/ProveBSound.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/ProveKernel.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/ProveLive.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/ProveLiveSound.lean",
     "extracted:imports:formal/Exegra/Api/Engine.lean=>formal/Exegra/ProveB.lean",
     "extracted:imports:formal/Exegra/Api/Engine.lean=>formal/Exegra/ProveLive.lean",
     "extracted:imports:formal/Exegra/BoundaryExplore.lean=>formal/Exegra/ProveB.lean",
@@ -18905,7 +19036,7 @@
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Random.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Resource.lean",
     "extracted:imports:formal/Exegra/Api/Engine.lean=>formal/Exegra/Format2.lean",
-    "extracted:imports:formal/Exegra/Core/Behav.lean=>formal/Exegra/Resource.lean",
+    "extracted:imports:formal/Exegra/Core/Behav/Syntax.lean=>formal/Exegra/Resource.lean",
     "extracted:imports:formal/Exegra/Core/BehavExec.lean=>formal/Exegra/Random.lean",
     "extracted:imports:formal/Exegra/Elab.lean=>formal/Exegra/Format2.lean",
     "extracted:imports:formal/Main.lean=>formal/Exegra/Format2.lean",
@@ -21137,7 +21268,7 @@
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/BehavLive.lean",
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/Search.lean",
       "extracted:imports:formal/Exegra/Core/Search.lean=>formal/Exegra/Search.lean",
-      "extracted:imports:formal/Exegra/ProveB.lean=>formal/Exegra/Core/BehavCheck.lean",
+      "extracted:imports:formal/Exegra/ProveB/Core.lean=>formal/Exegra/Core/BehavCheck.lean",
       "extracted:imports:formal/Exegra/ProveLive.lean=>formal/Exegra/Core/BehavLive.lean"
      ],
      "events": [],
@@ -21370,9 +21501,26 @@
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/Boundary.lean",
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/BoundaryExplore.lean",
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav.lean",
+      "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/Eval.lean",
+      "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/Facts.lean",
+      "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/Links.lean",
+      "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/OrderIndep.lean",
+      "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/PendingPerm.lean",
+      "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/Rel.lean",
+      "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/Routes.lean",
+      "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/Settle.lean",
+      "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/SettleFacts.lean",
+      "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/Shape.lean",
+      "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/SortSound.lean",
+      "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/Step.lean",
+      "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/Syntax.lean",
+      "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/System.lean",
+      "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/Time.lean",
+      "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/WF.lean",
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/BehavCheck.lean",
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/BehavExamples.lean",
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/BehavExec.lean",
+      "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/BehavExecSound.lean",
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/BehavLive.lean",
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/BehavRename.lean",
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/BehavRes.lean",
@@ -21385,6 +21533,7 @@
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Refine.lean",
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Search.lean",
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/Elab.lean",
+      "extracted:imports:formal/Exegra.lean=>formal/Exegra/ElabSound.lean",
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/Expr.lean",
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/Format2.lean",
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/Format2B.lean",
@@ -21403,8 +21552,12 @@
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/Number.lean",
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/Proofs/VisualEditFlow.lean",
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/ProveB.lean",
+      "extracted:imports:formal/Exegra.lean=>formal/Exegra/ProveB/Core.lean",
+      "extracted:imports:formal/Exegra.lean=>formal/Exegra/ProveB/Json.lean",
+      "extracted:imports:formal/Exegra.lean=>formal/Exegra/ProveBSound.lean",
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/ProveKernel.lean",
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/ProveLive.lean",
+      "extracted:imports:formal/Exegra.lean=>formal/Exegra/ProveLiveSound.lean",
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/Random.lean",
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/Resource.lean",
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/Search.lean",
@@ -21483,12 +21636,12 @@
       "extracted:imports:formal/Exegra/Api/Boundary.lean=>formal/Exegra/BoundaryExplore.lean",
       "extracted:imports:formal/Exegra/Api/Engine.lean=>formal/Exegra/Impl/Refinement.lean",
       "extracted:imports:formal/Exegra/Api/Structure.lean=>formal/Exegra/Multiscale.lean",
-      "extracted:imports:formal/Exegra/Core/Behav.lean=>formal/Exegra/Number.lean",
+      "extracted:imports:formal/Exegra/Core/Behav/Syntax.lean=>formal/Exegra/Number.lean",
       "extracted:imports:formal/Exegra/Hash.lean=>formal/Exegra/Impl/Json.lean",
       "extracted:imports:formal/Exegra/Hash.lean=>formal/Exegra/Json.lean",
       "extracted:imports:formal/Exegra/Integrity.lean=>formal/Exegra/Json.lean",
       "extracted:imports:formal/Exegra/Lower/Dist.lean=>formal/Exegra/Value.lean",
-      "extracted:imports:formal/Exegra/ProveB.lean=>formal/Exegra/Format2B.lean",
+      "extracted:imports:formal/Exegra/ProveB/Core.lean=>formal/Exegra/Format2B.lean",
       "extracted:imports:formal/Exegra/V2/Input.lean=>formal/Exegra/Expr.lean",
       "extracted:imports:formal/Exegra/V2/Input.lean=>formal/Exegra/Input.lean",
       "extracted:imports:formal/Exegra/V2/Input.lean=>formal/Exegra/Trace.lean",
@@ -22070,8 +22223,25 @@
      "contract": null,
      "witnesses": [
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav.lean",
+      "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/Eval.lean",
+      "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/Facts.lean",
+      "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/Links.lean",
+      "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/OrderIndep.lean",
+      "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/PendingPerm.lean",
+      "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/Rel.lean",
+      "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/Routes.lean",
+      "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/Settle.lean",
+      "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/SettleFacts.lean",
+      "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/Shape.lean",
+      "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/SortSound.lean",
+      "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/Step.lean",
+      "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/Syntax.lean",
+      "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/System.lean",
+      "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/Time.lean",
+      "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/WF.lean",
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/BehavExamples.lean",
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/BehavExec.lean",
+      "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/BehavExecSound.lean",
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/BehavRename.lean",
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/BehavRes.lean",
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Calculus.lean",
@@ -22080,6 +22250,7 @@
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Live.lean",
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Search.lean",
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/Elab.lean",
+      "extracted:imports:formal/Exegra.lean=>formal/Exegra/ElabSound.lean",
       "extracted:imports:formal/Exegra/Api/Engine.lean=>formal/Exegra/Elab.lean",
       "extracted:imports:formal/Exegra/Core/BehavCheck.lean=>formal/Exegra/Core/BehavExec.lean",
       "extracted:imports:formal/Exegra/Core/BehavLive.lean=>formal/Exegra/Core/BehavExec.lean",
@@ -22099,8 +22270,8 @@
      "kind": "imports",
      "contract": null,
      "witnesses": [
-      "extracted:imports:formal/Exegra/Core/Behav.lean=>formal/Exegra/Number.lean",
-      "extracted:imports:formal/Exegra/Core/Behav.lean=>formal/Exegra/Resource.lean",
+      "extracted:imports:formal/Exegra/Core/Behav/Syntax.lean=>formal/Exegra/Number.lean",
+      "extracted:imports:formal/Exegra/Core/Behav/Syntax.lean=>formal/Exegra/Resource.lean",
       "extracted:imports:formal/Exegra/Core/BehavExec.lean=>formal/Exegra/Random.lean",
       "extracted:imports:formal/Exegra/Core/Search.lean=>formal/Exegra/Search.lean",
       "extracted:imports:formal/Exegra/Elab.lean=>formal/Exegra/Format2.lean"
@@ -22869,8 +23040,12 @@
       "extracted:imports:cli/sim-commands.js=>tools/prove.js",
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/Proofs/VisualEditFlow.lean",
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/ProveB.lean",
+      "extracted:imports:formal/Exegra.lean=>formal/Exegra/ProveB/Core.lean",
+      "extracted:imports:formal/Exegra.lean=>formal/Exegra/ProveB/Json.lean",
+      "extracted:imports:formal/Exegra.lean=>formal/Exegra/ProveBSound.lean",
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/ProveKernel.lean",
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/ProveLive.lean",
+      "extracted:imports:formal/Exegra.lean=>formal/Exegra/ProveLiveSound.lean",
       "extracted:imports:formal/Exegra/Api/Engine.lean=>formal/Exegra/ProveB.lean",
       "extracted:imports:formal/Exegra/Api/Engine.lean=>formal/Exegra/ProveLive.lean",
       "extracted:imports:formal/Exegra/BoundaryExplore.lean=>formal/Exegra/ProveB.lean",
@@ -22903,8 +23078,8 @@
      "kind": "imports",
      "contract": null,
      "witnesses": [
-      "extracted:imports:formal/Exegra/ProveB.lean=>formal/Exegra/Core/BehavCheck.lean",
-      "extracted:imports:formal/Exegra/ProveB.lean=>formal/Exegra/Format2B.lean",
+      "extracted:imports:formal/Exegra/ProveB/Core.lean=>formal/Exegra/Core/BehavCheck.lean",
+      "extracted:imports:formal/Exegra/ProveB/Core.lean=>formal/Exegra/Format2B.lean",
       "extracted:imports:formal/Exegra/ProveLive.lean=>formal/Exegra/Core/BehavLive.lean",
       "extracted:imports:src/core/proof-export.js=>src/core/claim-methods.js",
       "extracted:imports:src/core/proof-export.js=>src/core/contract-trace.js",
@@ -23238,7 +23413,7 @@
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/Random.lean",
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/Resource.lean",
       "extracted:imports:formal/Exegra/Api/Engine.lean=>formal/Exegra/Format2.lean",
-      "extracted:imports:formal/Exegra/Core/Behav.lean=>formal/Exegra/Resource.lean",
+      "extracted:imports:formal/Exegra/Core/Behav/Syntax.lean=>formal/Exegra/Resource.lean",
       "extracted:imports:formal/Exegra/Core/BehavExec.lean=>formal/Exegra/Random.lean",
       "extracted:imports:formal/Exegra/Elab.lean=>formal/Exegra/Format2.lean",
       "extracted:imports:formal/Main.lean=>formal/Exegra/Format2.lean"
