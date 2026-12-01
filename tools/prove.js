@@ -156,7 +156,7 @@ const isJson = (text) => {
 function explorerCall(cmd, request, deadline) {
   const timeout = deadline === undefined ? undefined : Math.max(1, deadline - Date.now());
   const run = spawnSync(LEAN_BIN, [cmd], { ...SPAWN, input: request, ...(timeout === undefined ? {} : { timeout }) });
-  if (run.error?.code === 'ETIMEDOUT') throw new ExplorerStop('time', run.signal ?? 'timeout');
+  if (/** @type {NodeJS.ErrnoException|undefined} */ (run.error)?.code === 'ETIMEDOUT') throw new ExplorerStop('time', run.signal ?? 'timeout');
   if (run.status !== 0 && !run.error) {
     if (run.status === -1 || run.status === 4294967295 || !isJson(run.stdout)) throw new ExplorerStop('crash', run.status ?? run.signal, tail(`${run.stderr}${run.stdout}`, 10));
   }
@@ -235,7 +235,7 @@ export function proveScenario(model, scenarioId, opts = {}) {
   } catch (err) {
     if (!(err instanceof ExplorerStop)) throw err;
     const explanation = err.reason === 'time'
-      ? `The explorer stopped after ${timeoutMs / 1000} s (the --timeout budget) before deciding; nothing is claimed.`
+      ? `The explorer stopped after ${(timeoutMs ?? 0) / 1000} s (the --timeout budget) before deciding; nothing is claimed.`
       : `The explorer process ended abnormally (exit status ${err.status}) before deciding; nothing is claimed.${err.output ? ` Its last output: ${err.output}` : ''}`;
     return { ...base, exploreMs: Date.now() - t0, claims: incompleteResults(plan, err.reason, explanation) };
   }
