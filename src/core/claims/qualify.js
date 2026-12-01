@@ -60,7 +60,7 @@ export function qualify(model, ev, claimId, res, input) {
     let trace;
     try { trace = runScenarioOnce(model, sid); } catch { continue; }
     ran++;
-    const why = otherRuns(trace);
+    const why = otherRuns(model, trace);
     const trig = triggerOn(model, ev, trace);
     if (!why.length) {
       coverage.push(`Scenario "${sid}" has one run (no faults, draws or simultaneous deliveries), so its scripted run is every run.`);
@@ -115,13 +115,18 @@ export function qualify(model, ev, claimId, res, input) {
     exploration: cex ? 'counterexample' : incomplete.length ? 'incomplete' : notRun.length ? 'not-run' : explored ? 'holds' : 'single',
     vacuous, negatives: kinds,
   };
-  const scope = `${res.scope} ${coverage.join(' ')}`.trim();
+  // Every run covered: the scripted-trace caveat no longer describes the result.
+  const every = !cex && !incomplete.length && !notRun.length;
+  const base = every ? String(res.scope).replace(' This is a check of these traces, not of all possible executions.', '') : res.scope;
+  const scope = `${base} ${coverage.join(' ')}`.trim();
+  if (every && explored && res.outcome === 'pass') res = { ...res, explanation: String(res.explanation).replace(' Other executions, faults or inputs were not examined.', ' The other runs of the scenarios (fault subsets, delays, orders of simultaneous deliveries) were explored as the scope says.') };
   const only = defectOnlyTransitions(model, ev) ?? [];
   /** @type {Record<string, {explanation: string, counterexample?: any}>} */
   const texts = {
     'explored-counterexample': cex ? {
-      explanation: `The scripted run${ids.length === 1 ? '' : 's'} did not show it, but another run of scenario "${cex.scenario}" violates the claim, found by the bounded explorer of exegra prove: ${cex.text}`,
-      counterexample: { summary: `${cex.text}${cex.cex.stepList.length ? ` Run: ${cex.cex.stepList.join('; ')}.` : ''}`, entities: [...(res.selected ?? [])], scenario: cex.scenario, stepIndex: Math.max(0, cex.cex.stepCount - 1), run: cex.cex.stepList },
+      explanation: res.outcome === 'fail' ? `${res.explanation} The bounded explorer of exegra prove also finds a violating run of scenario "${cex.scenario}": ${cex.text}`
+        : `The scripted run${ids.length === 1 ? '' : 's'} did not show it, but another run of scenario "${cex.scenario}" violates the claim, found by the bounded explorer of exegra prove: ${cex.text}`,
+      counterexample: res.outcome === 'fail' && res.counterexample ? res.counterexample : { summary: `${cex.text}${cex.cex.stepList.length ? ` Run: ${cex.cex.stepList.join('; ')}.` : ''}`, entities: [...(res.selected ?? [])], scenario: cex.scenario, stepIndex: Math.max(0, cex.cex.stepCount - 1), run: cex.cex.stepList },
     } : { explanation: '' },
     vacuous: { explanation: `Vacuous: ${vacuousWhy.join('; ')}. The claim held only because what it is about never happened, so it is not reported as verified. ${res.explanation}` },
     'weak-negatives': { explanation: `${res.explanation} Weak: every negative that broke it only enables the defect transition${only.length === 1 ? '' : 's'} ${list(only.map((t) => `"${t}"`))}, the only way the claim can be violated in its scenarios; without that hand-written defect no run can violate it, so the check shows the model is consistent with itself, not that its protection works. A negative with an environmental fault (a drop, delay, duplicate, crash) or a modelled mechanism that can produce the bad state would make it evidence.` },
