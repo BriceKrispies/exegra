@@ -17529,6 +17529,7 @@
    "extracted:imports:src/core/claims/trace.js=>src/core/claims/trace-monitors.js",
    "extracted:imports:src/core/claims/trace.js=>src/core/claims/types.js",
    "extracted:imports:src/core/claims/trace.js=>src/core/trace-facts.js",
+   "extracted:imports:src/core/claims/vacuity.js=>src/core/claims/trace-monitors.js",
    "extracted:imports:src/core/claims/vacuity.js=>src/core/trace-facts.js",
    "extracted:imports:src/core/refinement-explore.js=>src/core/refinement.js"
   ],

@@ -1421,6 +1421,7 @@
    "extracted:imports:src/core/claims/trace.js=>src/core/claims/trace-monitors.js",
    "extracted:imports:src/core/claims/trace.js=>src/core/claims/types.js",
    "extracted:imports:src/core/claims/trace.js=>src/core/trace-facts.js",
+   "extracted:imports:src/core/claims/vacuity.js=>src/core/claims/trace-monitors.js",
    "extracted:imports:src/core/claims/vacuity.js=>src/core/expr.js",
    "extracted:imports:src/core/claims/vacuity.js=>src/core/trace-facts.js",
    "extracted:imports:src/core/codegen-model.js=>src/core/builtin-types.js",
