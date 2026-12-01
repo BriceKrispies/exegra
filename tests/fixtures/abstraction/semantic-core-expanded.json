@@ -64,7 +64,7 @@
    "kind": "component",
    "implicit": false,
    "knowledge": "transparent",
-   "elements": 27
+   "elements": 31
   },
   {
    "id": "claim-method-registry",
@@ -358,7 +358,7 @@
    "kind": "component",
    "implicit": false,
    "knowledge": "transparent",
-   "elements": 11
+   "elements": 14
   },
   {
    "id": "queries",
@@ -477,7 +477,7 @@
    "kind": "component",
    "implicit": false,
    "knowledge": "transparent",
-   "elements": 9
+   "elements": 10
   },
   {
    "id": "verdict-boundary",
@@ -603,18 +603,19 @@
     "extracted:imports:cli/model-commands.js=>src/core/claims.js",
     "extracted:imports:cli/recorded.js=>src/core/claims.js",
     "extracted:imports:cli/sim-commands.js=>src/core/claims.js",
+    "extracted:imports:cli/sim-commands.js=>src/core/claims/replays.js",
     "extracted:imports:cli/verify.js=>src/core/claims.js"
    ],
    "summary": {
-    "count": 9,
+    "count": 10,
     "kinds": {
-     "imports": 9
+     "imports": 10
     },
     "contracts": [],
     "carries": [],
     "delivery": [],
     "provenance": {
-     "extracted": 9
+     "extracted": 10
     },
     "ports": []
    },
@@ -628,6 +629,7 @@
      "extracted:imports:cli/model-commands.js=>src/core/claims.js",
      "extracted:imports:cli/recorded.js=>src/core/claims.js",
      "extracted:imports:cli/sim-commands.js=>src/core/claims.js",
+     "extracted:imports:cli/sim-commands.js=>src/core/claims/replays.js",
      "extracted:imports:cli/verify.js=>src/core/claims.js"
     ],
     "reads": [],
@@ -1481,24 +1483,28 @@
    "class": "static",
    "lifted": true,
    "witnesses": [
-    "extracted:imports:cli/sim-commands.js=>tools/prove.js"
+    "extracted:imports:cli/claim-commands.js=>tools/claim-explorer.js",
+    "extracted:imports:cli/sim-commands.js=>tools/prove.js",
+    "extracted:imports:cli/verify.js=>tools/claim-explorer.js"
    ],
    "summary": {
-    "count": 1,
+    "count": 3,
     "kinds": {
-     "imports": 1
+     "imports": 3
     },
     "contracts": [],
     "carries": [],
     "delivery": [],
     "provenance": {
-     "extracted": 1
+     "extracted": 3
     },
     "ports": []
    },
    "footprint": {
     "witnesses": [
-     "extracted:imports:cli/sim-commands.js=>tools/prove.js"
+     "extracted:imports:cli/claim-commands.js=>tools/claim-explorer.js",
+     "extracted:imports:cli/sim-commands.js=>tools/prove.js",
+     "extracted:imports:cli/verify.js=>tools/claim-explorer.js"
     ],
     "reads": [],
     "query": {
@@ -1810,6 +1816,7 @@
    "class": "static",
    "lifted": true,
    "witnesses": [
+    "extracted:imports:cli/change-commands.js=>src/core/footprints.js",
     "extracted:imports:cli/claim-commands.js=>src/core/abstraction.js",
     "extracted:imports:cli/model-commands.js=>src/core/abstraction.js",
     "extracted:imports:cli/model-commands.js=>src/core/coherence.js",
@@ -1818,20 +1825,21 @@
     "extracted:imports:cli/model-commands.js=>src/core/function-composition.js"
    ],
    "summary": {
-    "count": 6,
+    "count": 7,
     "kinds": {
-     "imports": 6
+     "imports": 7
     },
     "contracts": [],
     "carries": [],
     "delivery": [],
     "provenance": {
-     "extracted": 6
+     "extracted": 7
     },
     "ports": []
    },
    "footprint": {
     "witnesses": [
+     "extracted:imports:cli/change-commands.js=>src/core/footprints.js",
      "extracted:imports:cli/claim-commands.js=>src/core/abstraction.js",
      "extracted:imports:cli/model-commands.js=>src/core/abstraction.js",
      "extracted:imports:cli/model-commands.js=>src/core/coherence.js",
@@ -2331,24 +2339,26 @@
    "class": "static",
    "lifted": true,
    "witnesses": [
-    "extracted:imports:cli/context.js=>src/core/analyze.js"
+    "extracted:imports:cli/context.js=>src/core/analyze.js",
+    "extracted:imports:cli/read-commands.js=>src/core/parameter-sources.js"
    ],
    "summary": {
-    "count": 1,
+    "count": 2,
     "kinds": {
-     "imports": 1
+     "imports": 2
     },
     "contracts": [],
     "carries": [],
     "delivery": [],
     "provenance": {
-     "extracted": 1
+     "extracted": 2
     },
     "ports": []
    },
    "footprint": {
     "witnesses": [
-     "extracted:imports:cli/context.js=>src/core/analyze.js"
+     "extracted:imports:cli/context.js=>src/core/analyze.js",
+     "extracted:imports:cli/read-commands.js=>src/core/parameter-sources.js"
     ],
     "reads": [],
     "query": {
@@ -4492,26 +4502,28 @@
    "lifted": true,
    "witnesses": [
     "extracted:imports:src/core/claims/check-trace.js=>src/core/claim-methods.js",
+    "extracted:imports:src/core/claims/exploration.js=>src/core/claim-methods.js",
     "extracted:imports:src/core/claims/lean-theorems.js=>src/core/claim-methods.js",
     "extracted:imports:src/core/claims/prepare.js=>src/core/claim-methods.js",
     "extracted:imports:src/core/claims/present.js=>src/core/claim-methods.js"
    ],
    "summary": {
-    "count": 4,
+    "count": 5,
     "kinds": {
-     "imports": 4
+     "imports": 5
     },
     "contracts": [],
     "carries": [],
     "delivery": [],
     "provenance": {
-     "extracted": 4
+     "extracted": 5
     },
     "ports": []
    },
    "footprint": {
     "witnesses": [
      "extracted:imports:src/core/claims/check-trace.js=>src/core/claim-methods.js",
+     "extracted:imports:src/core/claims/exploration.js=>src/core/claim-methods.js",
      "extracted:imports:src/core/claims/lean-theorems.js=>src/core/claim-methods.js",
      "extracted:imports:src/core/claims/prepare.js=>src/core/claim-methods.js",
      "extracted:imports:src/core/claims/present.js=>src/core/claim-methods.js"
@@ -4556,6 +4568,76 @@
      "from": "claim-evaluator",
      "to": "claim-method-registry",
      "kind": "reads"
+    }
+   }
+  },
+  {
+   "key": "claim-evaluator->claim-strength:imports",
+   "from": "claim-evaluator",
+   "to": "claim-strength",
+   "kind": "imports",
+   "class": "static",
+   "lifted": true,
+   "witnesses": [
+    "extracted:imports:src/core/claims/qualify.js=>src/core/claim-strength.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/claims/qualify.js=>src/core/claim-strength.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "claim-evaluator",
+     "to": "claim-strength",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "claim-evaluator->claim-strength:invokes",
+   "from": "claim-evaluator",
+   "to": "claim-strength",
+   "kind": "invokes",
+   "class": "runtime",
+   "lifted": false,
+   "witnesses": [
+    "claim-evaluator-invokes-claim-strength"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "invokes": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "declared": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "claim-evaluator-invokes-claim-strength"
+    ],
+    "reads": [],
+    "query": {
+     "from": "claim-evaluator",
+     "to": "claim-strength",
+     "kind": "invokes"
     }
    }
   },
@@ -4815,24 +4897,26 @@
    "lifted": true,
    "witnesses": [
     "extracted:imports:src/core/claims/trace-monitors.js=>src/core/expr.js",
+    "extracted:imports:src/core/claims/vacuity.js=>src/core/expr.js",
     "extracted:imports:src/core/refinement.js=>src/core/expr.js"
    ],
    "summary": {
-    "count": 2,
+    "count": 3,
     "kinds": {
-     "imports": 2
+     "imports": 3
     },
     "contracts": [],
     "carries": [],
     "delivery": [],
     "provenance": {
-     "extracted": 2
+     "extracted": 3
     },
     "ports": []
    },
    "footprint": {
     "witnesses": [
      "extracted:imports:src/core/claims/trace-monitors.js=>src/core/expr.js",
+     "extracted:imports:src/core/claims/vacuity.js=>src/core/expr.js",
      "extracted:imports:src/core/refinement.js=>src/core/expr.js"
     ],
     "reads": [],
@@ -5194,6 +5278,41 @@
      "from": "claim-evaluator",
      "to": "metric-claims",
      "kind": "invokes"
+    }
+   }
+  },
+  {
+   "key": "claim-evaluator->proof-export:imports",
+   "from": "claim-evaluator",
+   "to": "proof-export",
+   "kind": "imports",
+   "class": "static",
+   "lifted": true,
+   "witnesses": [
+    "extracted:imports:src/core/claims/exploration.js=>src/core/proof-export.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/claims/exploration.js=>src/core/proof-export.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "claim-evaluator",
+     "to": "proof-export",
+     "kind": "imports"
     }
    }
   },
@@ -5682,25 +5801,27 @@
    "class": "static",
    "lifted": true,
    "witnesses": [
+    "extracted:imports:src/core/claims/exploration.js=>src/core/engine.js",
     "extracted:imports:src/core/claims/metric.js=>src/core/engine.js",
     "extracted:imports:src/core/claims/run-cache.js=>src/core/engine.js",
     "extracted:imports:src/core/refinement-explore.js=>src/core/engine.js"
    ],
    "summary": {
-    "count": 3,
+    "count": 4,
     "kinds": {
-     "imports": 3
+     "imports": 4
     },
     "contracts": [],
     "carries": [],
     "delivery": [],
     "provenance": {
-     "extracted": 3
+     "extracted": 4
     },
     "ports": []
    },
    "footprint": {
     "witnesses": [
+     "extracted:imports:src/core/claims/exploration.js=>src/core/engine.js",
      "extracted:imports:src/core/claims/metric.js=>src/core/engine.js",
      "extracted:imports:src/core/claims/run-cache.js=>src/core/engine.js",
      "extracted:imports:src/core/refinement-explore.js=>src/core/engine.js"
@@ -5751,14 +5872,14 @@
    }
   },
   {
-   "key": "claim-evaluator->validator:imports",
+   "key": "claim-evaluator->stable-serialization:imports",
    "from": "claim-evaluator",
-   "to": "validator",
+   "to": "stable-serialization",
    "kind": "imports",
    "class": "static",
    "lifted": true,
    "witnesses": [
-    "extracted:imports:src/core/claims/check-trace.js=>src/core/pool-rules.js"
+    "extracted:imports:src/core/claims/exploration.js=>src/core/sha256.js"
    ],
    "summary": {
     "count": 1,
@@ -5775,13 +5896,85 @@
    },
    "footprint": {
     "witnesses": [
-     "extracted:imports:src/core/claims/check-trace.js=>src/core/pool-rules.js"
+     "extracted:imports:src/core/claims/exploration.js=>src/core/sha256.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "claim-evaluator",
+     "to": "stable-serialization",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "claim-evaluator->validator:imports",
+   "from": "claim-evaluator",
+   "to": "validator",
+   "kind": "imports",
+   "class": "static",
+   "lifted": true,
+   "witnesses": [
+    "extracted:imports:src/core/claims/check-trace.js=>src/core/pool-rules.js",
+    "extracted:imports:src/core/claims/metric.js=>src/core/parameter-sources.js"
+   ],
+   "summary": {
+    "count": 2,
+    "kinds": {
+     "imports": 2
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 2
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/claims/check-trace.js=>src/core/pool-rules.js",
+     "extracted:imports:src/core/claims/metric.js=>src/core/parameter-sources.js"
     ],
     "reads": [],
     "query": {
      "from": "claim-evaluator",
      "to": "validator",
      "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "claim-evaluator->validator:invokes",
+   "from": "claim-evaluator",
+   "to": "validator",
+   "kind": "invokes",
+   "class": "runtime",
+   "lifted": false,
+   "witnesses": [
+    "claim-evaluator-calls-validator"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "invokes": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "declared": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "claim-evaluator-calls-validator"
+    ],
+    "reads": [],
+    "query": {
+     "from": "claim-evaluator",
+     "to": "validator",
+     "kind": "invokes"
     }
    }
   },
@@ -5794,25 +5987,27 @@
    "lifted": true,
    "witnesses": [
     "extracted:imports:src/core/claims/lean-theorems.js=>src/core/facts.js",
+    "extracted:imports:src/core/claims/mutation.js=>src/core/verdict.js",
     "extracted:imports:src/core/claims/prepare.js=>src/core/facts.js",
     "extracted:imports:src/core/claims/prepare.js=>src/core/verdict.js"
    ],
    "summary": {
-    "count": 3,
+    "count": 4,
     "kinds": {
-     "imports": 3
+     "imports": 4
     },
     "contracts": [],
     "carries": [],
     "delivery": [],
     "provenance": {
-     "extracted": 3
+     "extracted": 4
     },
     "ports": []
    },
    "footprint": {
     "witnesses": [
      "extracted:imports:src/core/claims/lean-theorems.js=>src/core/facts.js",
+     "extracted:imports:src/core/claims/mutation.js=>src/core/verdict.js",
      "extracted:imports:src/core/claims/prepare.js=>src/core/facts.js",
      "extracted:imports:src/core/claims/prepare.js=>src/core/verdict.js"
     ],
@@ -10776,6 +10971,41 @@
    }
   },
   {
+   "key": "proof-export->claim-evaluator:imports",
+   "from": "proof-export",
+   "to": "claim-evaluator",
+   "kind": "imports",
+   "class": "static",
+   "lifted": true,
+   "witnesses": [
+    "extracted:imports:tools/claim-explorer.js=>src/core/claims/exploration.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:tools/claim-explorer.js=>src/core/claims/exploration.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "proof-export",
+     "to": "claim-evaluator",
+     "kind": "imports"
+    }
+   }
+  },
+  {
    "key": "proof-export->claim-method-registry:imports",
    "from": "proof-export",
    "to": "claim-method-registry",
@@ -11030,23 +11260,25 @@
    "class": "static",
    "lifted": true,
    "witnesses": [
+    "extracted:imports:formal/Exegra/ClaimAgg.lean=>formal/Exegra/Value.lean",
     "extracted:imports:formal/Exegra/ProveB/Core.lean=>formal/Exegra/Format2B.lean"
    ],
    "summary": {
-    "count": 1,
+    "count": 2,
     "kinds": {
-     "imports": 1
+     "imports": 2
     },
     "contracts": [],
     "carries": [],
     "delivery": [],
     "provenance": {
-     "extracted": 1
+     "extracted": 2
     },
     "ports": []
    },
    "footprint": {
     "witnesses": [
+     "extracted:imports:formal/Exegra/ClaimAgg.lean=>formal/Exegra/Value.lean",
      "extracted:imports:formal/Exegra/ProveB/Core.lean=>formal/Exegra/Format2B.lean"
     ],
     "reads": [],
@@ -11089,6 +11321,41 @@
      "from": "proof-export",
      "to": "formal-semantics",
      "kind": "invokes"
+    }
+   }
+  },
+  {
+   "key": "proof-export->lean-call-boundary:imports",
+   "from": "proof-export",
+   "to": "lean-call-boundary",
+   "kind": "imports",
+   "class": "static",
+   "lifted": true,
+   "witnesses": [
+    "extracted:imports:tools/claim-explorer-worker.js=>src/core/lean.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:tools/claim-explorer-worker.js=>src/core/lean.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "proof-export",
+     "to": "lean-call-boundary",
+     "kind": "imports"
     }
    }
   },
@@ -17207,6 +17474,8 @@
    "extracted:imports:src/core/claims/describe.js=>src/core/claims/lean-theorems.js",
    "extracted:imports:src/core/claims/describe.js=>src/core/claims/text.js",
    "extracted:imports:src/core/claims/describe.js=>src/core/claims/types.js",
+   "extracted:imports:src/core/claims/exploration.js=>src/core/claims/run-cache.js",
+   "extracted:imports:src/core/claims/exploration.js=>src/core/claims/vacuity.js",
    "extracted:imports:src/core/claims/graph.js=>src/core/claims/text.js",
    "extracted:imports:src/core/claims/journey.js=>src/core/claims/negatives.js",
    "extracted:imports:src/core/claims/journey.js=>src/core/claims/run-cache.js",
@@ -17222,6 +17491,7 @@
    "extracted:imports:src/core/claims/prepare.js=>src/core/claims/journey.js",
    "extracted:imports:src/core/claims/prepare.js=>src/core/claims/lean-theorems.js",
    "extracted:imports:src/core/claims/prepare.js=>src/core/claims/metric.js",
+   "extracted:imports:src/core/claims/prepare.js=>src/core/claims/mutation.js",
    "extracted:imports:src/core/claims/prepare.js=>src/core/claims/outcome.js",
    "extracted:imports:src/core/claims/prepare.js=>src/core/claims/present.js",
    "extracted:imports:src/core/claims/prepare.js=>src/core/claims/refines.js",
@@ -17231,11 +17501,16 @@
    "extracted:imports:src/core/claims/prepare.js=>src/core/claims/types.js",
    "extracted:imports:src/core/claims/present.js=>src/core/claims/describe.js",
    "extracted:imports:src/core/claims/present.js=>src/core/claims/text.js",
+   "extracted:imports:src/core/claims/qualify.js=>src/core/claims/exploration.js",
+   "extracted:imports:src/core/claims/qualify.js=>src/core/claims/run-cache.js",
+   "extracted:imports:src/core/claims/qualify.js=>src/core/claims/text.js",
+   "extracted:imports:src/core/claims/qualify.js=>src/core/claims/vacuity.js",
    "extracted:imports:src/core/claims/refines.js=>src/core/claims/run-cache.js",
    "extracted:imports:src/core/claims/refines.js=>src/core/claims/text.js",
    "extracted:imports:src/core/claims/refines.js=>src/core/claims/types.js",
    "extracted:imports:src/core/claims/refines.js=>src/core/refinement-explore.js",
    "extracted:imports:src/core/claims/refines.js=>src/core/refinement.js",
+   "extracted:imports:src/core/claims/replays.js=>src/core/claims/check-trace.js",
    "extracted:imports:src/core/claims/replays.js=>src/core/claims/negatives.js",
    "extracted:imports:src/core/claims/replays.js=>src/core/claims/text.js",
    "extracted:imports:src/core/claims/replays.js=>src/core/claims/types.js",
@@ -17246,11 +17521,13 @@
    "extracted:imports:src/core/claims/trace-monitors.js=>src/core/claims/text.js",
    "extracted:imports:src/core/claims/trace-monitors.js=>src/core/trace-facts.js",
    "extracted:imports:src/core/claims/trace.js=>src/core/claims/negatives.js",
+   "extracted:imports:src/core/claims/trace.js=>src/core/claims/qualify.js",
    "extracted:imports:src/core/claims/trace.js=>src/core/claims/run-cache.js",
    "extracted:imports:src/core/claims/trace.js=>src/core/claims/text.js",
    "extracted:imports:src/core/claims/trace.js=>src/core/claims/trace-monitors.js",
    "extracted:imports:src/core/claims/trace.js=>src/core/claims/types.js",
    "extracted:imports:src/core/claims/trace.js=>src/core/trace-facts.js",
+   "extracted:imports:src/core/claims/vacuity.js=>src/core/trace-facts.js",
    "extracted:imports:src/core/refinement-explore.js=>src/core/refinement.js"
   ],
   "claim-method-registry": [],
@@ -17454,6 +17731,7 @@
    "extracted:imports:formal/Exegra/Proofs/VisualEditFlow.lean=>formal/Exegra/ProveKernel.lean",
    "extracted:imports:formal/Exegra/ProveB.lean=>formal/Exegra/ProveB/Core.lean",
    "extracted:imports:formal/Exegra/ProveB.lean=>formal/Exegra/ProveB/Json.lean",
+   "extracted:imports:formal/Exegra/ProveB/Core.lean=>formal/Exegra/ClaimAgg.lean",
    "extracted:imports:formal/Exegra/ProveB/Json.lean=>formal/Exegra/ProveB/Core.lean",
    "extracted:imports:formal/Exegra/ProveBSound.lean=>formal/Exegra/ProveB.lean",
    "extracted:imports:formal/Exegra/ProveKernel.lean=>formal/Exegra/ProveLive.lean",
@@ -17564,8 +17842,10 @@
   ],
   "validator": [
    "extracted:imports:src/core/analyze.js=>src/core/validate.js",
+   "extracted:imports:src/core/parameter-sources.js=>src/core/pool-rules.js",
    "extracted:imports:src/core/readiness-machines.js=>src/core/readiness-time.js",
    "extracted:imports:src/core/validate.js=>src/core/evidence-ref.js",
+   "extracted:imports:src/core/validate.js=>src/core/parameter-sources.js",
    "extracted:imports:src/core/validate.js=>src/core/pool-rules.js",
    "extracted:imports:src/core/validate.js=>src/core/readiness-machines.js",
    "extracted:imports:src/core/validate.js=>src/core/realisation.js",
@@ -17649,6 +17929,7 @@
     "extracted:imports:cli/change-commands.js=>cli/test-batch.js",
     "extracted:imports:cli/change-commands.js=>src/core/claims.js",
     "extracted:imports:cli/change-commands.js=>src/core/edit-history.js",
+    "extracted:imports:cli/change-commands.js=>src/core/footprints.js",
     "extracted:imports:cli/change-commands.js=>src/core/impact.js",
     "extracted:imports:cli/change-commands.js=>src/core/operations.js",
     "extracted:imports:cli/claim-commands.js=>src/core/abstraction.js",
@@ -17656,6 +17937,7 @@
     "extracted:imports:cli/claim-commands.js=>src/core/claim-strength.js",
     "extracted:imports:cli/claim-commands.js=>src/core/claims.js",
     "extracted:imports:cli/claim-commands.js=>src/core/query.js",
+    "extracted:imports:cli/claim-commands.js=>tools/claim-explorer.js",
     "extracted:imports:cli/composition-commands.js=>src/core/claims.js",
     "extracted:imports:cli/composition-commands.js=>src/core/composition.js",
     "extracted:imports:cli/composition-commands.js=>src/core/engine.js",
@@ -17687,12 +17969,14 @@
     "extracted:imports:cli/model-commands.js=>tools/spec-store.js",
     "extracted:imports:cli/model-commands.js=>tools/traceability.js",
     "extracted:imports:cli/model-commands.js=>tools/workspace.js",
+    "extracted:imports:cli/read-commands.js=>src/core/parameter-sources.js",
     "extracted:imports:cli/read-commands.js=>src/core/query.js",
     "extracted:imports:cli/recorded.js=>src/core/claims.js",
     "extracted:imports:cli/recorded.js=>tools/lean-theorems.js",
     "extracted:imports:cli/recorded.js=>tools/tree-stamp.js",
     "extracted:imports:cli/recorded.js=>tools/workspace.js",
     "extracted:imports:cli/sim-commands.js=>src/core/claims.js",
+    "extracted:imports:cli/sim-commands.js=>src/core/claims/replays.js",
     "extracted:imports:cli/sim-commands.js=>src/core/composition.js",
     "extracted:imports:cli/sim-commands.js=>src/core/contract-trace.js",
     "extracted:imports:cli/sim-commands.js=>src/core/engine.js",
@@ -17709,6 +17993,7 @@
     "extracted:imports:cli/verify.js=>src/core/claims.js",
     "extracted:imports:cli/verify.js=>src/core/impact.js",
     "extracted:imports:cli/verify.js=>tools/cargo-outcomes.js",
+    "extracted:imports:cli/verify.js=>tools/claim-explorer.js",
     "extracted:imports:cli/verify.js=>tools/import-scan.js",
     "extracted:imports:cli/verify.js=>tools/realisation-roots.js",
     "extracted:imports:cli/verify.js=>tools/test-names.js",
@@ -17928,7 +18213,9 @@
     "claim-evaluator-calls-self-model-replay",
     "claim-evaluator-calls-simulation-contract",
     "claim-evaluator-calls-simulation-engine",
+    "claim-evaluator-calls-validator",
     "claim-evaluator-calls-verdict-boundary",
+    "claim-evaluator-invokes-claim-strength",
     "claim-evaluator-invokes-semantic-abstraction",
     "claim-evaluator-reads-claim-method-registry",
     "extracted:imports:src/core/claims.js=>src/core/hash.js",
@@ -17941,6 +18228,10 @@
     "extracted:imports:src/core/claims/check-trace.js=>src/core/pool-rules.js",
     "extracted:imports:src/core/claims/composition.js=>src/core/composition.js",
     "extracted:imports:src/core/claims/evidence.js=>src/core/contract-trace.js",
+    "extracted:imports:src/core/claims/exploration.js=>src/core/claim-methods.js",
+    "extracted:imports:src/core/claims/exploration.js=>src/core/engine.js",
+    "extracted:imports:src/core/claims/exploration.js=>src/core/proof-export.js",
+    "extracted:imports:src/core/claims/exploration.js=>src/core/sha256.js",
     "extracted:imports:src/core/claims/graph.js=>src/core/interactions.js",
     "extracted:imports:src/core/claims/graph.js=>src/core/query.js",
     "extracted:imports:src/core/claims/journey.js=>src/core/journey.js",
@@ -17949,7 +18240,9 @@
     "extracted:imports:src/core/claims/metric.js=>src/core/engine.js",
     "extracted:imports:src/core/claims/metric.js=>src/core/metric-claims.js",
     "extracted:imports:src/core/claims/metric.js=>src/core/metric-stats.js",
+    "extracted:imports:src/core/claims/metric.js=>src/core/parameter-sources.js",
     "extracted:imports:src/core/claims/metric.js=>src/core/time-units.js",
+    "extracted:imports:src/core/claims/mutation.js=>src/core/verdict.js",
     "extracted:imports:src/core/claims/prepare.js=>src/core/claim-methods.js",
     "extracted:imports:src/core/claims/prepare.js=>src/core/data-cases.js",
     "extracted:imports:src/core/claims/prepare.js=>src/core/extraction.js",
@@ -17960,6 +18253,7 @@
     "extracted:imports:src/core/claims/present.js=>src/core/claim-methods.js",
     "extracted:imports:src/core/claims/present.js=>src/core/fault-model.js",
     "extracted:imports:src/core/claims/present.js=>src/core/query.js",
+    "extracted:imports:src/core/claims/qualify.js=>src/core/claim-strength.js",
     "extracted:imports:src/core/claims/replays.js=>src/core/recorded-trace.js",
     "extracted:imports:src/core/claims/replays.js=>src/core/replay.js",
     "extracted:imports:src/core/claims/run-cache.js=>src/core/engine.js",
@@ -17969,6 +18263,7 @@
     "extracted:imports:src/core/claims/structural.js=>src/core/query.js",
     "extracted:imports:src/core/claims/trace-monitors.js=>src/core/expr.js",
     "extracted:imports:src/core/claims/trace-monitors.js=>src/core/lean.js",
+    "extracted:imports:src/core/claims/vacuity.js=>src/core/expr.js",
     "extracted:imports:src/core/refinement-explore.js=>src/core/engine.js",
     "extracted:imports:src/core/refinement-explore.js=>src/core/replay.js",
     "extracted:imports:src/core/refinement.js=>src/core/expr.js"
@@ -17984,11 +18279,13 @@
     "extracted:imports:cli/model-commands.js=>src/core/claims.js",
     "extracted:imports:cli/recorded.js=>src/core/claims.js",
     "extracted:imports:cli/sim-commands.js=>src/core/claims.js",
+    "extracted:imports:cli/sim-commands.js=>src/core/claims/replays.js",
     "extracted:imports:cli/verify.js=>src/core/claims.js",
     "extracted:imports:src/app/session.js=>src/core/claims.js",
     "extracted:imports:src/app/session.js=>src/core/concordance.js",
     "extracted:imports:src/core/claim-strength.js=>src/core/trace-facts.js",
     "extracted:imports:tools/check-spec.js=>src/core/claims.js",
+    "extracted:imports:tools/claim-explorer.js=>src/core/claims/exploration.js",
     "session-calls-claim-evaluator",
     "spec-checker-calls-claim-evaluator",
     "test-suites-calls-claim-evaluator"
@@ -18006,6 +18303,7 @@
     "extracted:imports:src/app/session.js=>src/core/claim-methods.js",
     "extracted:imports:src/core/claim-strength.js=>src/core/claim-methods.js",
     "extracted:imports:src/core/claims/check-trace.js=>src/core/claim-methods.js",
+    "extracted:imports:src/core/claims/exploration.js=>src/core/claim-methods.js",
     "extracted:imports:src/core/claims/lean-theorems.js=>src/core/claim-methods.js",
     "extracted:imports:src/core/claims/prepare.js=>src/core/claim-methods.js",
     "extracted:imports:src/core/claims/present.js=>src/core/claim-methods.js",
@@ -18047,8 +18345,10 @@
    ],
    "in": [
     "agent-cli-calls-claim-strength",
+    "claim-evaluator-invokes-claim-strength",
     "extracted:imports:cli/admit.js=>src/core/claim-strength.js",
     "extracted:imports:cli/claim-commands.js=>src/core/claim-strength.js",
+    "extracted:imports:src/core/claims/qualify.js=>src/core/claim-strength.js",
     "extracted:imports:src/core/generate/claims-report.js=>src/core/claim-strength.js",
     "extracted:imports:src/core/generate/index.js=>src/core/claim-strength.js",
     "generators-calls-claim-strength",
@@ -18238,6 +18538,7 @@
     "extracted:imports:cli/admit-product.js=>src/core/expr.js",
     "extracted:imports:src/core/claim-strength.js=>src/core/expr.js",
     "extracted:imports:src/core/claims/trace-monitors.js=>src/core/expr.js",
+    "extracted:imports:src/core/claims/vacuity.js=>src/core/expr.js",
     "extracted:imports:src/core/composition.js=>src/core/expr.js",
     "extracted:imports:src/core/constructs.js=>src/core/expr.js",
     "extracted:imports:src/core/function-value.js=>src/core/expr.js",
@@ -18396,6 +18697,7 @@
     "extracted:imports:formal/Exegra/Api/Boundary.lean=>formal/Exegra/BoundaryExplore.lean",
     "extracted:imports:formal/Exegra/Api/Engine.lean=>formal/Exegra/Impl/Refinement.lean",
     "extracted:imports:formal/Exegra/Api/Structure.lean=>formal/Exegra/Multiscale.lean",
+    "extracted:imports:formal/Exegra/ClaimAgg.lean=>formal/Exegra/Value.lean",
     "extracted:imports:formal/Exegra/Core/Behav/Syntax.lean=>formal/Exegra/Number.lean",
     "extracted:imports:formal/Exegra/Hash.lean=>formal/Exegra/Impl/Json.lean",
     "extracted:imports:formal/Exegra/Hash.lean=>formal/Exegra/Json.lean",
@@ -18587,6 +18889,7 @@
     "extracted:imports:src/core/impact.js=>src/core/lean.js",
     "extracted:imports:src/core/parse.js=>src/core/lean.js",
     "extracted:imports:src/core/verdict.js=>src/core/lean.js",
+    "extracted:imports:tools/claim-explorer-worker.js=>src/core/lean.js",
     "hash-binding-calls-lean-call-boundary",
     "parser-calls-lean-call-boundary",
     "simulation-engine-calls-lean-call-boundary",
@@ -18865,6 +19168,7 @@
   },
   "proof-export": {
    "out": [
+    "extracted:imports:formal/Exegra/ClaimAgg.lean=>formal/Exegra/Value.lean",
     "extracted:imports:formal/Exegra/ProveB/Core.lean=>formal/Exegra/Core/BehavCheck.lean",
     "extracted:imports:formal/Exegra/ProveB/Core.lean=>formal/Exegra/Format2B.lean",
     "extracted:imports:formal/Exegra/ProveLive.lean=>formal/Exegra/Core/BehavLive.lean",
@@ -18873,6 +19177,8 @@
     "extracted:imports:src/core/proof-export.js=>src/core/engine.js",
     "extracted:imports:src/core/proof-export.js=>src/core/expr.js",
     "extracted:imports:src/core/proof-export.js=>src/core/pool-rules.js",
+    "extracted:imports:tools/claim-explorer-worker.js=>src/core/lean.js",
+    "extracted:imports:tools/claim-explorer.js=>src/core/claims/exploration.js",
     "proof-export-calls-contract-conformance",
     "proof-export-calls-expression-language",
     "proof-export-calls-formal-semantics",
@@ -18882,7 +19188,9 @@
    "in": [
     "agent-cli-calls-proof-export",
     "claim-evaluator-calls-proof-export",
+    "extracted:imports:cli/claim-commands.js=>tools/claim-explorer.js",
     "extracted:imports:cli/sim-commands.js=>tools/prove.js",
+    "extracted:imports:cli/verify.js=>tools/claim-explorer.js",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Proofs/VisualEditFlow.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/ProveB.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/ProveB/Core.lean",
@@ -18897,6 +19205,7 @@
     "extracted:imports:formal/Main.lean=>formal/Exegra/ProveB.lean",
     "extracted:imports:formal/Main.lean=>formal/Exegra/ProveKernel.lean",
     "extracted:imports:formal/Main.lean=>formal/Exegra/ProveLive.lean",
+    "extracted:imports:src/core/claims/exploration.js=>src/core/proof-export.js",
     "extracted:imports:tools/prove-integrity.js=>tools/prove.js",
     "integrity-rules-calls-proof-export"
    ]
@@ -19088,6 +19397,7 @@
     "agent-cli-invokes-semantic-abstraction",
     "claim-evaluator-invokes-semantic-abstraction",
     "decomposition-evaluator-calls-semantic-abstraction",
+    "extracted:imports:cli/change-commands.js=>src/core/footprints.js",
     "extracted:imports:cli/claim-commands.js=>src/core/abstraction.js",
     "extracted:imports:cli/model-commands.js=>src/core/abstraction.js",
     "extracted:imports:cli/model-commands.js=>src/core/coherence.js",
@@ -19181,6 +19491,7 @@
     "extracted:imports:src/app/session.js=>src/app/engine-runner.js",
     "extracted:imports:src/app/session.js=>src/core/engine.js",
     "extracted:imports:src/core/claim-strength.js=>src/core/engine.js",
+    "extracted:imports:src/core/claims/exploration.js=>src/core/engine.js",
     "extracted:imports:src/core/claims/metric.js=>src/core/engine.js",
     "extracted:imports:src/core/claims/run-cache.js=>src/core/engine.js",
     "extracted:imports:src/core/composition.js=>src/core/engine.js",
@@ -19238,6 +19549,7 @@
     "agent-cli-calls-stable-serialization",
     "extracted:imports:cli/sim-commands.js=>src/core/stable-json.js",
     "extracted:imports:src/app/session.js=>src/core/sha256.js",
+    "extracted:imports:src/core/claims/exploration.js=>src/core/sha256.js",
     "extracted:imports:src/core/extraction.js=>src/core/sha256.js",
     "extracted:imports:src/core/generate/architecture-doc.js=>src/core/stable-json.js",
     "extracted:imports:src/core/generate/manifest.js=>src/core/stable-json.js",
@@ -19486,9 +19798,12 @@
    "in": [
     "agent-cli-calls-validator",
     "benchmark-generator-calls-validator",
+    "claim-evaluator-calls-validator",
     "extracted:imports:cli/context.js=>src/core/analyze.js",
+    "extracted:imports:cli/read-commands.js=>src/core/parameter-sources.js",
     "extracted:imports:cli/test-batch.js=>src/core/evidence-ref.js",
     "extracted:imports:src/core/claims/check-trace.js=>src/core/pool-rules.js",
+    "extracted:imports:src/core/claims/metric.js=>src/core/parameter-sources.js",
     "extracted:imports:src/core/extraction.js=>src/core/evidence-ref.js",
     "extracted:imports:src/core/layers.js=>src/core/analyze.js",
     "extracted:imports:src/core/machine-coverage.js=>src/core/realisation.js",
@@ -19524,6 +19839,7 @@
     "extracted:imports:cli/outcomes.js=>src/core/facts.js",
     "extracted:imports:cli/verify-baseline.js=>src/core/verdict.js",
     "extracted:imports:src/core/claims/lean-theorems.js=>src/core/facts.js",
+    "extracted:imports:src/core/claims/mutation.js=>src/core/verdict.js",
     "extracted:imports:src/core/claims/prepare.js=>src/core/facts.js",
     "extracted:imports:src/core/claims/prepare.js=>src/core/verdict.js",
     "extracted:imports:src/core/impact.js=>src/core/facts.js",
@@ -19677,6 +19993,7 @@
       "extracted:imports:cli/change-commands.js=>cli/test-batch.js",
       "extracted:imports:cli/change-commands.js=>src/core/claims.js",
       "extracted:imports:cli/change-commands.js=>src/core/edit-history.js",
+      "extracted:imports:cli/change-commands.js=>src/core/footprints.js",
       "extracted:imports:cli/change-commands.js=>src/core/impact.js",
       "extracted:imports:cli/change-commands.js=>src/core/operations.js",
       "extracted:imports:cli/claim-commands.js=>src/core/abstraction.js",
@@ -19684,6 +20001,7 @@
       "extracted:imports:cli/claim-commands.js=>src/core/claim-strength.js",
       "extracted:imports:cli/claim-commands.js=>src/core/claims.js",
       "extracted:imports:cli/claim-commands.js=>src/core/query.js",
+      "extracted:imports:cli/claim-commands.js=>tools/claim-explorer.js",
       "extracted:imports:cli/composition-commands.js=>src/core/claims.js",
       "extracted:imports:cli/composition-commands.js=>src/core/composition.js",
       "extracted:imports:cli/composition-commands.js=>src/core/engine.js",
@@ -19715,12 +20033,14 @@
       "extracted:imports:cli/model-commands.js=>tools/spec-store.js",
       "extracted:imports:cli/model-commands.js=>tools/traceability.js",
       "extracted:imports:cli/model-commands.js=>tools/workspace.js",
+      "extracted:imports:cli/read-commands.js=>src/core/parameter-sources.js",
       "extracted:imports:cli/read-commands.js=>src/core/query.js",
       "extracted:imports:cli/recorded.js=>src/core/claims.js",
       "extracted:imports:cli/recorded.js=>tools/lean-theorems.js",
       "extracted:imports:cli/recorded.js=>tools/tree-stamp.js",
       "extracted:imports:cli/recorded.js=>tools/workspace.js",
       "extracted:imports:cli/sim-commands.js=>src/core/claims.js",
+      "extracted:imports:cli/sim-commands.js=>src/core/claims/replays.js",
       "extracted:imports:cli/sim-commands.js=>src/core/composition.js",
       "extracted:imports:cli/sim-commands.js=>src/core/contract-trace.js",
       "extracted:imports:cli/sim-commands.js=>src/core/engine.js",
@@ -19737,6 +20057,7 @@
       "extracted:imports:cli/verify.js=>src/core/claims.js",
       "extracted:imports:cli/verify.js=>src/core/impact.js",
       "extracted:imports:cli/verify.js=>tools/cargo-outcomes.js",
+      "extracted:imports:cli/verify.js=>tools/claim-explorer.js",
       "extracted:imports:cli/verify.js=>tools/import-scan.js",
       "extracted:imports:cli/verify.js=>tools/realisation-roots.js",
       "extracted:imports:cli/verify.js=>tools/test-names.js",
@@ -20397,11 +20718,13 @@
       "extracted:imports:cli/model-commands.js=>src/core/claims.js",
       "extracted:imports:cli/recorded.js=>src/core/claims.js",
       "extracted:imports:cli/sim-commands.js=>src/core/claims.js",
+      "extracted:imports:cli/sim-commands.js=>src/core/claims/replays.js",
       "extracted:imports:cli/verify.js=>src/core/claims.js",
       "extracted:imports:src/app/session.js=>src/core/claims.js",
       "extracted:imports:src/app/session.js=>src/core/concordance.js",
       "extracted:imports:src/core/claim-strength.js=>src/core/trace-facts.js",
-      "extracted:imports:tools/check-spec.js=>src/core/claims.js"
+      "extracted:imports:tools/check-spec.js=>src/core/claims.js",
+      "extracted:imports:tools/claim-explorer.js=>src/core/claims/exploration.js"
      ],
      "events": [],
      "ports": [],
@@ -20451,6 +20774,10 @@
       "extracted:imports:src/core/claims/check-trace.js=>src/core/pool-rules.js",
       "extracted:imports:src/core/claims/composition.js=>src/core/composition.js",
       "extracted:imports:src/core/claims/evidence.js=>src/core/contract-trace.js",
+      "extracted:imports:src/core/claims/exploration.js=>src/core/claim-methods.js",
+      "extracted:imports:src/core/claims/exploration.js=>src/core/engine.js",
+      "extracted:imports:src/core/claims/exploration.js=>src/core/proof-export.js",
+      "extracted:imports:src/core/claims/exploration.js=>src/core/sha256.js",
       "extracted:imports:src/core/claims/graph.js=>src/core/interactions.js",
       "extracted:imports:src/core/claims/graph.js=>src/core/query.js",
       "extracted:imports:src/core/claims/journey.js=>src/core/journey.js",
@@ -20459,7 +20786,9 @@
       "extracted:imports:src/core/claims/metric.js=>src/core/engine.js",
       "extracted:imports:src/core/claims/metric.js=>src/core/metric-claims.js",
       "extracted:imports:src/core/claims/metric.js=>src/core/metric-stats.js",
+      "extracted:imports:src/core/claims/metric.js=>src/core/parameter-sources.js",
       "extracted:imports:src/core/claims/metric.js=>src/core/time-units.js",
+      "extracted:imports:src/core/claims/mutation.js=>src/core/verdict.js",
       "extracted:imports:src/core/claims/prepare.js=>src/core/claim-methods.js",
       "extracted:imports:src/core/claims/prepare.js=>src/core/data-cases.js",
       "extracted:imports:src/core/claims/prepare.js=>src/core/extraction.js",
@@ -20470,6 +20799,7 @@
       "extracted:imports:src/core/claims/present.js=>src/core/claim-methods.js",
       "extracted:imports:src/core/claims/present.js=>src/core/fault-model.js",
       "extracted:imports:src/core/claims/present.js=>src/core/query.js",
+      "extracted:imports:src/core/claims/qualify.js=>src/core/claim-strength.js",
       "extracted:imports:src/core/claims/replays.js=>src/core/recorded-trace.js",
       "extracted:imports:src/core/claims/replays.js=>src/core/replay.js",
       "extracted:imports:src/core/claims/run-cache.js=>src/core/engine.js",
@@ -20479,6 +20809,7 @@
       "extracted:imports:src/core/claims/structural.js=>src/core/query.js",
       "extracted:imports:src/core/claims/trace-monitors.js=>src/core/expr.js",
       "extracted:imports:src/core/claims/trace-monitors.js=>src/core/lean.js",
+      "extracted:imports:src/core/claims/vacuity.js=>src/core/expr.js",
       "extracted:imports:src/core/refinement-explore.js=>src/core/engine.js",
       "extracted:imports:src/core/refinement-explore.js=>src/core/replay.js",
       "extracted:imports:src/core/refinement.js=>src/core/expr.js"
@@ -20508,7 +20839,9 @@
       "claim-evaluator-calls-refinement-checker",
       "claim-evaluator-calls-self-model-replay",
       "claim-evaluator-calls-simulation-contract",
+      "claim-evaluator-calls-validator",
       "claim-evaluator-calls-verdict-boundary",
+      "claim-evaluator-invokes-claim-strength",
       "claim-evaluator-invokes-semantic-abstraction"
      ],
      "events": [],
@@ -20565,6 +20898,7 @@
       "extracted:imports:src/app/session.js=>src/core/claim-methods.js",
       "extracted:imports:src/core/claim-strength.js=>src/core/claim-methods.js",
       "extracted:imports:src/core/claims/check-trace.js=>src/core/claim-methods.js",
+      "extracted:imports:src/core/claims/exploration.js=>src/core/claim-methods.js",
       "extracted:imports:src/core/claims/lean-theorems.js=>src/core/claim-methods.js",
       "extracted:imports:src/core/claims/prepare.js=>src/core/claim-methods.js",
       "extracted:imports:src/core/claims/present.js=>src/core/claim-methods.js",
@@ -20634,6 +20968,7 @@
      "witnesses": [
       "extracted:imports:cli/admit.js=>src/core/claim-strength.js",
       "extracted:imports:cli/claim-commands.js=>src/core/claim-strength.js",
+      "extracted:imports:src/core/claims/qualify.js=>src/core/claim-strength.js",
       "extracted:imports:src/core/generate/claims-report.js=>src/core/claim-strength.js",
       "extracted:imports:src/core/generate/index.js=>src/core/claim-strength.js"
      ],
@@ -20648,6 +20983,7 @@
      "contract": null,
      "witnesses": [
       "agent-cli-calls-claim-strength",
+      "claim-evaluator-invokes-claim-strength",
       "generators-calls-claim-strength"
      ],
      "events": [],
@@ -21340,6 +21676,7 @@
       "extracted:imports:cli/admit-product.js=>src/core/expr.js",
       "extracted:imports:src/core/claim-strength.js=>src/core/expr.js",
       "extracted:imports:src/core/claims/trace-monitors.js=>src/core/expr.js",
+      "extracted:imports:src/core/claims/vacuity.js=>src/core/expr.js",
       "extracted:imports:src/core/composition.js=>src/core/expr.js",
       "extracted:imports:src/core/constructs.js=>src/core/expr.js",
       "extracted:imports:src/core/function-value.js=>src/core/expr.js",
@@ -21636,6 +21973,7 @@
       "extracted:imports:formal/Exegra/Api/Boundary.lean=>formal/Exegra/BoundaryExplore.lean",
       "extracted:imports:formal/Exegra/Api/Engine.lean=>formal/Exegra/Impl/Refinement.lean",
       "extracted:imports:formal/Exegra/Api/Structure.lean=>formal/Exegra/Multiscale.lean",
+      "extracted:imports:formal/Exegra/ClaimAgg.lean=>formal/Exegra/Value.lean",
       "extracted:imports:formal/Exegra/Core/Behav/Syntax.lean=>formal/Exegra/Number.lean",
       "extracted:imports:formal/Exegra/Hash.lean=>formal/Exegra/Impl/Json.lean",
       "extracted:imports:formal/Exegra/Hash.lean=>formal/Exegra/Json.lean",
@@ -22064,7 +22402,8 @@
       "extracted:imports:src/core/hash.js=>src/core/lean.js",
       "extracted:imports:src/core/impact.js=>src/core/lean.js",
       "extracted:imports:src/core/parse.js=>src/core/lean.js",
-      "extracted:imports:src/core/verdict.js=>src/core/lean.js"
+      "extracted:imports:src/core/verdict.js=>src/core/lean.js",
+      "extracted:imports:tools/claim-explorer-worker.js=>src/core/lean.js"
      ],
      "events": [],
      "ports": [],
@@ -23037,7 +23376,9 @@
      "kind": "imports",
      "contract": null,
      "witnesses": [
+      "extracted:imports:cli/claim-commands.js=>tools/claim-explorer.js",
       "extracted:imports:cli/sim-commands.js=>tools/prove.js",
+      "extracted:imports:cli/verify.js=>tools/claim-explorer.js",
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/Proofs/VisualEditFlow.lean",
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/ProveB.lean",
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/ProveB/Core.lean",
@@ -23052,6 +23393,7 @@
       "extracted:imports:formal/Main.lean=>formal/Exegra/ProveB.lean",
       "extracted:imports:formal/Main.lean=>formal/Exegra/ProveKernel.lean",
       "extracted:imports:formal/Main.lean=>formal/Exegra/ProveLive.lean",
+      "extracted:imports:src/core/claims/exploration.js=>src/core/proof-export.js",
       "extracted:imports:tools/prove-integrity.js=>tools/prove.js"
      ],
      "events": [],
@@ -23078,6 +23420,7 @@
      "kind": "imports",
      "contract": null,
      "witnesses": [
+      "extracted:imports:formal/Exegra/ClaimAgg.lean=>formal/Exegra/Value.lean",
       "extracted:imports:formal/Exegra/ProveB/Core.lean=>formal/Exegra/Core/BehavCheck.lean",
       "extracted:imports:formal/Exegra/ProveB/Core.lean=>formal/Exegra/Format2B.lean",
       "extracted:imports:formal/Exegra/ProveLive.lean=>formal/Exegra/Core/BehavLive.lean",
@@ -23085,7 +23428,9 @@
       "extracted:imports:src/core/proof-export.js=>src/core/contract-trace.js",
       "extracted:imports:src/core/proof-export.js=>src/core/engine.js",
       "extracted:imports:src/core/proof-export.js=>src/core/expr.js",
-      "extracted:imports:src/core/proof-export.js=>src/core/pool-rules.js"
+      "extracted:imports:src/core/proof-export.js=>src/core/pool-rules.js",
+      "extracted:imports:tools/claim-explorer-worker.js=>src/core/lean.js",
+      "extracted:imports:tools/claim-explorer.js=>src/core/claims/exploration.js"
      ],
      "events": [],
      "ports": [],
@@ -23537,6 +23882,7 @@
      "kind": "imports",
      "contract": null,
      "witnesses": [
+      "extracted:imports:cli/change-commands.js=>src/core/footprints.js",
       "extracted:imports:cli/claim-commands.js=>src/core/abstraction.js",
       "extracted:imports:cli/model-commands.js=>src/core/abstraction.js",
       "extracted:imports:cli/model-commands.js=>src/core/coherence.js",
@@ -23790,6 +24136,7 @@
       "extracted:imports:src/app/session.js=>src/app/engine-runner.js",
       "extracted:imports:src/app/session.js=>src/core/engine.js",
       "extracted:imports:src/core/claim-strength.js=>src/core/engine.js",
+      "extracted:imports:src/core/claims/exploration.js=>src/core/engine.js",
       "extracted:imports:src/core/claims/metric.js=>src/core/engine.js",
       "extracted:imports:src/core/claims/run-cache.js=>src/core/engine.js",
       "extracted:imports:src/core/composition.js=>src/core/engine.js",
@@ -24049,6 +24396,7 @@
      "witnesses": [
       "extracted:imports:cli/sim-commands.js=>src/core/stable-json.js",
       "extracted:imports:src/app/session.js=>src/core/sha256.js",
+      "extracted:imports:src/core/claims/exploration.js=>src/core/sha256.js",
       "extracted:imports:src/core/extraction.js=>src/core/sha256.js",
       "extracted:imports:src/core/generate/architecture-doc.js=>src/core/stable-json.js",
       "extracted:imports:src/core/generate/manifest.js=>src/core/stable-json.js",
@@ -24579,8 +24927,10 @@
      "contract": null,
      "witnesses": [
       "extracted:imports:cli/context.js=>src/core/analyze.js",
+      "extracted:imports:cli/read-commands.js=>src/core/parameter-sources.js",
       "extracted:imports:cli/test-batch.js=>src/core/evidence-ref.js",
       "extracted:imports:src/core/claims/check-trace.js=>src/core/pool-rules.js",
+      "extracted:imports:src/core/claims/metric.js=>src/core/parameter-sources.js",
       "extracted:imports:src/core/extraction.js=>src/core/evidence-ref.js",
       "extracted:imports:src/core/layers.js=>src/core/analyze.js",
       "extracted:imports:src/core/machine-coverage.js=>src/core/realisation.js",
@@ -24607,6 +24957,7 @@
      "witnesses": [
       "agent-cli-calls-validator",
       "benchmark-generator-calls-validator",
+      "claim-evaluator-calls-validator",
       "machine-coverage-calls-validator",
       "source-editor-calls-validator",
       "spec-checker-calls-validator",
@@ -24720,6 +25071,7 @@
       "extracted:imports:cli/outcomes.js=>src/core/facts.js",
       "extracted:imports:cli/verify-baseline.js=>src/core/verdict.js",
       "extracted:imports:src/core/claims/lean-theorems.js=>src/core/facts.js",
+      "extracted:imports:src/core/claims/mutation.js=>src/core/verdict.js",
       "extracted:imports:src/core/claims/prepare.js=>src/core/facts.js",
       "extracted:imports:src/core/claims/prepare.js=>src/core/verdict.js",
       "extracted:imports:src/core/impact.js=>src/core/facts.js",
