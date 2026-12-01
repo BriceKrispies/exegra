@@ -26,29 +26,53 @@ set_option linter.unusedSectionVars false
 
 variable {N : Type} [DecidableEq N] [Hashable N]
 
-structure Sys (N : Type) where
-  init : List N
-  width : N → Nat
-  next : N → Nat → Option N
-  /-- A pick that has a successor is below the width. -/
-  lt : ∀ n k t, next n k = some t → k < width n
+/-- The successors of `next` below `width`, each with its pick, by asking `next` once per pick. -/
+def rangeSuccs {N : Type} (width : N → Nat) (next : N → Nat → Option N) (n : N) : List (Nat × N) :=
+  (List.range (width n)).filterMap fun k => (next n k).map (k, ·)
 
-/-- The successors of a node, each with the pick that leads to it. -/
-def succs (S : Sys N) (n : N) : List (Nat × N) :=
-  (List.range (S.width n)).filterMap fun k => (S.next n k).map (k, ·)
-
-theorem mem_succs {S : Sys N} {n t : N} {k : Nat} :
-    (k, t) ∈ succs S n ↔ S.next n k = some t := by
-  unfold succs
+theorem mem_rangeSuccs {N : Type} {width : N → Nat} {next : N → Nat → Option N}
+    (lt : ∀ n k t, next n k = some t → k < width n) {n t : N} {k : Nat} :
+    (k, t) ∈ rangeSuccs width next n ↔ next n k = some t := by
+  unfold rangeSuccs
   constructor
   · intro h
     simp only [List.mem_filterMap, List.mem_range, Option.map_eq_some_iff, Prod.mk.injEq] at h
     obtain ⟨k', hk, t', h1, rfl, rfl⟩ := h
     exact h1
   · intro h
-    have hk := S.lt _ _ _ h
+    have hk := lt _ _ _ h
     simp only [List.mem_filterMap, List.mem_range, Option.map_eq_some_iff, Prod.mk.injEq]
     exact ⟨k, hk, t, h, rfl, rfl⟩
+
+/-- A list's elements, each with its index: the successors of a system whose `next n k` is the
+`k`-th element of one list, computed once instead of once per pick. -/
+def indexed {N : Type} (L : List N) : List (Nat × N) := L.zipIdx.map fun p => (p.2, p.1)
+
+theorem mem_indexed {N : Type} {L : List N} {k : Nat} {t : N} :
+    (k, t) ∈ indexed L ↔ L[k]? = some t := by
+  unfold indexed
+  simp only [List.mem_map, Prod.mk.injEq]
+  constructor
+  · rintro ⟨⟨a, i⟩, h, rfl, rfl⟩
+    exact List.mem_zipIdx_iff_getElem?.mp h
+  · intro h
+    exact ⟨(t, k), List.mem_zipIdx_iff_getElem?.mpr h, rfl, rfl⟩
+
+structure Sys (N : Type) where
+  init : List N
+  width : N → Nat
+  next : N → Nat → Option N
+  /-- A pick that has a successor is below the width. -/
+  lt : ∀ n k t, next n k = some t → k < width n
+  /-- Every successor with its pick, in one list: what the search iterates. -/
+  all : N → List (Nat × N)
+  mem_all : ∀ n k t, (k, t) ∈ all n ↔ next n k = some t
+
+/-- The successors of a node, each with the pick that leads to it. -/
+def succs (S : Sys N) (n : N) : List (Nat × N) := S.all n
+
+theorem mem_succs {S : Sys N} {n t : N} {k : Nat} :
+    (k, t) ∈ succs S n ↔ S.next n k = some t := S.mem_all n k t
 
 /-- Replay picks from a node. -/
 def greplay (S : Sys N) : N → List Nat → Option N
