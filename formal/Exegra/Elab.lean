@@ -667,13 +667,33 @@ the calculus (`elabProve`); a run that simulates one stays on the legacy interpr
 refuses it), which records it as format 2 does. -/
 def instKinds : List String := ["crash-instance", "crash-node", "pause-instance"]
 
+/-- An effect that makes world state a machine owns: a resource request or release, or a send over
+a link. -/
+def ownsWorld : Effect → Bool
+  | .request .. | .release .. | .send .. => true
+  | _ => false
+
+/-- The input changes its resources or links (EX-13): a transition requests, releases or sends,
+or a scenario fault is a resource fault. A declared resource or link that nothing changes stays at
+its initial state, so a crash or pause has no held unit, queued request or message to act on. -/
+def usesWorld (i : Input) : Bool :=
+  i.behaviors.any (fun b => b.transitions.any fun t => t.effects.any ownsWorld) ||
+  i.scenario.faults.any fun fid => (i.fault? fid).any FaultIn.isResourceKind
+
+/-- With `usesWorld` false, no transition of the input requests, releases or sends. -/
+theorem usesWorld_false {i : Input} (h : usesWorld i = false) :
+    ∀ b ∈ i.behaviors, ∀ t ∈ b.transitions, ∀ e ∈ t.effects, ownsWorld e = false := by
+  intro b hb t ht e he
+  simp only [usesWorld, Bool.or_eq_false_iff, List.any_eq_false] at h
+  exact Bool.eq_false_iff.mpr fun he' => h.1 b hb (List.any_eq_true.mpr ⟨t, ht, List.any_eq_true.mpr ⟨e, he, he'⟩⟩)
+
 /-- An instance fault of the scenario, as a calculus fault: the machines it stops or pauses, the
 crash's time, fixed restart delay, notify event with its payload and the initial states a restart
 brings back, or the pause's window. -/
 def instFault (i : Input) (machines : List Core.Behav.MState) (f : FaultIn) : E Core.Behav.Fault := do
   let behs := i.behaviors
-  if !i.resources.isEmpty || !i.links.isEmpty || !i.routes.isEmpty || behs.any isKeyed then
-    throw (.outOfFragment s!"fault {f.id} ({f.kind.getD ""}) with resources, links, routes or keyed instances (EX-3)")
+  if usesWorld i || !i.routes.isEmpty || behs.any isKeyed then
+    throw (.outOfFragment s!"fault {f.id} ({f.kind.getD ""}) with resources or links the scenario uses, routes or keyed instances (EX-3)")
   let instOf (bid : String) (v : Value) : E (List Nat) := do
     match behs.findIdx? (·.id == bid) with
     | none => throw (.illTyped s!"fault {f.id} names {bid}, which is not a behavior")

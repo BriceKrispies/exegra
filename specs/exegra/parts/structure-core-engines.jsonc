@@ -267,7 +267,7 @@
         "Fairness is per label: with sampled delays every (entry, draws) label is its own action, a stronger assumption than fairness per entry; without sampled delays a label is its entry.",
         "The attempt cap (Cfg.attCap) is argued, not proved, to give the same fault matches as format 2's unbounded attempt counts: no theorem relates the two.",
         "exegra prove does not search for k-inductive strengthenings; kInduction_sound is used only in hand-written proofs.",
-        "Crash and pause act at their declared times: the explorer chooses whether each acts and every order of the entries at that time, not when a crash happens within a window. A drawn restart delay, crash or pause faults in a scenario with resources, links, routes or keyed instances, and clock-skew are not explored; prove reports them not covered (EX-3).",
+        "Crash and pause act at their declared times: the explorer chooses whether each acts and every order of the entries at that time, not when a crash happens within a window. A drawn restart delay, crash or pause faults in a scenario whose transitions use a resource or link (a use, acquire, release or a send over a link) or whose faults include a resource fault, with routes or keyed instances, and clock-skew are not explored; prove reports them not covered (EX-3, EX-13). A resource or link that is declared but not used is no obstacle.",
         "A pause's deferred copies are queued when the entry is delivered, before the winners' emits; format 2 numbers them the same way, but a targeted entry deferred whole is a delivery with no winner here, so a duplicate fault may still copy it (EX-3)."
       ],
       "implementation": {

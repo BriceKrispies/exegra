@@ -2576,6 +2576,23 @@
       "evaluate": {
         "method": "external-evidence"
       }
+    },
+    {
+      "id": "prove-crash-pause-with-unused-resources",
+      "kind": "invariant",
+      "statement": "exegra prove explores a scenario with crash-instance, crash-node or pause-instance faults when the input declares resources or links that the scenario does not use (Elab.usesWorld is false: no transition of its behaviours requests, acquires, releases or sends over a link, and none of its faults is a resource fault). Such a resource or link stays at its initial state in every run, so a crash or pause has no held unit, queued request or in-flight message to act on, and the explored system is the one EX-3 covers. A scenario whose transitions use a resource or link, or whose faults include a resource fault, is still reported not covered by the calculus.",
+      "subjects": [
+        "formal-semantics",
+        "exhaustive-explorer"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "rationale": "The lowering puts every resource and link of the model into every scenario, so one performance resource in a specification made every crash and pause scenario unprovable, though none of them used it (EX-13).",
+      "evaluate": {
+        "method": "external-evidence"
+      }
     }
   ]
 }
