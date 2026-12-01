@@ -932,6 +932,23 @@
       "evaluate": {
         "method": "external-evidence"
       }
+    },
+    {
+      "id": "never-trigger-judges-vacuity",
+      "kind": "invariant",
+      "statement": "A never claim that names its trigger (the attempt it is about) is vacuous only when that trigger never occurs in its scripted runs or in the states the explorer visits; a forbidden producer that is gated upstream then does not make it vacuous. Without a trigger, vacuity is judged by whether a producer of the forbidden occurrence that runs without a defect was offered its event.",
+      "subjects": [
+        "claim-evaluator",
+        "verdict-boundary"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "rationale": "EX-33: read-only-build-never-writes, unparseable-bundle-never-sent and the two rejected-edit never claims read vacuous because their only nominal producer is gated upstream, although the attempt they are about is made. Supported by tests/core/false-greens.test.js (never-gated.jsonc).",
+      "evaluate": {
+        "method": "external-evidence"
+      }
     }
   ]
 }

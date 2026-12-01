@@ -3725,7 +3725,7 @@
   {
    "path": "src/core/claim-methods.js",
    "language": "js",
-   "digest": "sha256:c0ce831df7e330d33eca27fb9b33d818d89a2f6644eeb1832ca3d6b79a37c3bc",
+   "digest": "sha256:b95e453cfe3c5004be923d0077ab058479fea81d8dbb28a815712c0c431146d6",
    "imports": []
   },
   {
@@ -4550,7 +4550,7 @@
   {
    "path": "src/core/claims/trace-monitors.js",
    "language": "js",
-   "digest": "sha256:138839b3a3a07c08558f366321550f11c757ad043e20ca376ead7e5ee7bb66cf",
+   "digest": "sha256:1a52a92ba3021b8ec0f5713078522dcf664307270c5e9a3fe88643e0de2cb37a",
    "imports": [
     {
      "spec": "../expr.js",
@@ -4636,7 +4636,7 @@
   {
    "path": "src/core/claims/vacuity.js",
    "language": "js",
-   "digest": "sha256:ccb2b2c782bbfcb4b49bc100211e1f2455dfe2f2cf3a108cf7360d1b1c59caea",
+   "digest": "sha256:da0f2914157f9d04558a7c41254fc2a0874252e50643de5600dd63cf810e178a",
    "imports": [
     {
      "spec": "../expr.js",
@@ -4648,6 +4648,12 @@
      "spec": "../trace-facts.js",
      "how": "static",
      "resolved": "src/core/trace-facts.js",
+     "external": false
+    },
+    {
+     "spec": "./trace-monitors.js",
+     "how": "static",
+     "resolved": "src/core/claims/trace-monitors.js",
      "external": false
     }
    ]
@@ -10908,6 +10914,12 @@
    "ref": "tests/core/false-greens.test.js#a claim whose only negative enables the sole-writer defect is not verified",
    "file": "tests/core/false-greens.test.js",
    "line": 37
+  },
+  {
+   "claim": "never-trigger-judges-vacuity",
+   "ref": "tests/core/false-greens.test.js#a never claim that names its trigger is judged on the attempt, not on an upstream-gated producer",
+   "file": "tests/core/false-greens.test.js",
+   "line": 45
   },
   {
    "claim": "fault-lifting-through-realisation",
