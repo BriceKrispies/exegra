@@ -1059,7 +1059,7 @@
         {
           "at": 0,
           "event": "engine-not-built",
-          "note": "npm run build:engine has not run."
+          "note": "npm run build:formal-wasm has not run."
         },
         {
           "at": 0,

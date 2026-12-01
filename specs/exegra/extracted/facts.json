@@ -5583,7 +5583,7 @@
   {
    "path": "tools/build-formal-wasm.js",
    "language": "js",
-   "digest": "sha256:6c50647395fbe64599039c1ab33fbccaf862d1c725c976ea620ff9e67ca1fa61",
+   "digest": "sha256:0ce51521c8e03fadbd51d985a661ed49609c64d6d53c1b0c28090619bec646fb",
    "imports": []
   },
   {
@@ -6118,7 +6118,7 @@
   {
    "path": "tools/outcomes-node-reporter.js",
    "language": "js",
-   "digest": "sha256:b122d7f78ed10aca57c0a9df906584b9f1c52b7af54ed9377710cee9fe4a3220",
+   "digest": "sha256:047b4aed38c518da47c4232d4571fc897cbb97970a22e2f100028c9cee3b6570",
    "imports": [
     {
      "spec": "node:path",
@@ -6315,7 +6315,7 @@
   {
    "path": "tools/run-unit-tests.js",
    "language": "js",
-   "digest": "sha256:9c2d64e07759ddff5e31786a8de84ed2392d221d675524bf4779d21afcb7f0fb",
+   "digest": "sha256:aefd84016c2a98c63087f705f72d807b12021fc0e70315bb6ea29492716c165a",
    "imports": [
     {
      "spec": "node:child_process",
@@ -6500,7 +6500,7 @@
   {
    "path": "tools/split-spec.js",
    "language": "js",
-   "digest": "sha256:adc0fe5cf718a740f7ae37d5ac50aeb65681412710fde9fcc68121244be50442",
+   "digest": "sha256:96e9503101cc2e5ae4e7b7f1f26b2be5152cc86633565a8cf1cb08f17c7fa275",
    "imports": []
   },
   {

@@ -41,7 +41,7 @@ Use the command line, which answers from the semantic model and gives source lin
   [--limit N]`; `refs <id>`. `list`, `show`, `deps` and `claims` exist too.
 - **Write:** `apply --project exegra --file ops.json --dry-run`, then `apply` without `--dry-run`.
 - A script that parses the file with `jsonc-parser` and prints only what it needs is allowed.
-- **The self-specification is a manifest.** `specs/exegra/spec.jsonc` lists the part files of `specs/exegra/parts/` (26 files,
+- **The self-specification is a manifest.** `specs/exegra/spec.jsonc` lists the part files of `specs/exegra/parts/` (29 files,
   one per area of components, claims, behaviours and the rest, each at most about 120 KB) and a `specSections` table that
   tells `apply` which part a new component, relationship, claim, evidence record or behaviour is written to; `get`, `find`
   and `refs` print the part file and line. **To add a part:** create `specs/exegra/parts/<name>.jsonc` holding the
@@ -81,9 +81,10 @@ message flows were shown on `visual-edit-flow`, and they exposed a gap in Exegra
 - The simulation engine is the Lean core (`formal/`), run as WebAssembly through `src/core/engine.js` and
   `src/core/lean.js`. `npm run build:formal-wasm` builds it into `src/engine/lean/` (generated, wasm64 only); new Lean
   functions for the shell are registered in `formal/Exegra/Api.lean`. The Rust engine (`engine/`) stays as a
-  differential oracle: `npm run build:engine` builds it into `src/engine/pkg/` (generated); `dev`, `build`, `test`,
-  `test:browser`, `typecheck`, `generate` and
-  `verify` build it first.
+  differential oracle, frozen: `npm run build:engine` builds it into `src/engine/pkg/` (generated), and only
+  `test:proofs` and `verify` build it first. A new engine construct is defined in Lean only; the goldens the oracle no
+  longer matches are listed in `tests/conformance/expected-differences.json` instead of being ported. `build:formal-wasm`
+  builds only what `Exegra.Api` imports; `npm run build:formal` (`lake build`) checks every proof.
 - Test suites: `npm test` (Node, two at a time) and `npm run test:browser` (Playwright). They run once on a stack of
   changes, not after every change. Subagents run only the cheap checks; the coordinator runs the suites and
   `npm run verify`.
