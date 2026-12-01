@@ -1600,6 +1600,42 @@
       "evaluate": {
         "method": "external-evidence"
       }
+    },
+    {
+      "id": "claims-within-bounded-response",
+      "kind": "invariant",
+      "statement": "within(trigger, response, bound): on every run, each occurrence of the trigger matcher is followed by an occurrence of the response matcher at a model time at most bound time units after the trigger's time. An occurrence of the response in the same step as its trigger does not answer it. A run that ends with a trigger still unanswered violates the claim. The same Lean monitor (Form.within, claims.formViolation) decides it for trace claims and for exegra prove's explorer, so a trace verdict and an explorer verdict on the same spec agree; time is in model time units, and a check of a bounded explorer run is incomplete, not holds, when the bound or the state budget cuts a run off.",
+      "subjects": [
+        "exhaustive-explorer",
+        "claim-evaluator",
+        "proof-export"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "rationale": "EX-23 adds the within method so that a bounded response (a refresh after a purge, an acknowledgement after a request) is a claim the explorer and the trace check both decide, not a hand-written trace check; it answers fidelity finding E-2, where bounded timing claims could only be stated by a trace. Supported by tests/core/within-claims.test.js (within-ok, within-slow, within-lost).",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "claims-quiet-after-bound",
+      "kind": "invariant",
+      "statement": "quiet-after(trigger, forbidden, bound): on every run, after the first occurrence of the trigger matcher at model time t, no occurrence of the forbidden matcher happens at a model time later than t + bound. A forbidden occurrence in the same step as the first trigger is not a violation. The same Lean monitor (Form.quietAfter, claims.formViolation) decides it for trace claims and for exegra prove's explorer, so a trace verdict and an explorer verdict on the same spec agree; time is in model time units.",
+      "subjects": [
+        "exhaustive-explorer",
+        "claim-evaluator",
+        "proof-export"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "rationale": "EX-23 adds the quiet-after method so that a stale-serve window after an origin purge is a bounded claim the explorer and the trace check both decide (fidelity finding E-2). Supported by tests/core/within-claims.test.js (quiet-ok, quiet-slow).",
+      "evaluate": {
+        "method": "external-evidence"
+      }
     }
   ]
 }
