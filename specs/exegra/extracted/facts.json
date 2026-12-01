@@ -1706,42 +1706,54 @@
   {
    "path": "formal/Exegra/Format2.lean",
    "language": "lean",
-   "digest": "sha256:05c5be2c9605b0cd20d26e146921e7a11424c2758de9218fd6c3b9c3417cc67e",
+   "digest": "sha256:d055c6030e004d7e4c1d6509a53801cb9783d89ebb97fc046e85b4180e74420c",
    "imports": [
     {
-     "spec": "Exegra.Expr",
+     "spec": "Exegra.V2.Input",
      "how": "import",
-     "resolved": "formal/Exegra/Expr.lean",
+     "resolved": "formal/Exegra/V2/Input.lean",
      "external": false
     },
     {
-     "spec": "Exegra.Input",
+     "spec": "Exegra.V2.Decode",
      "how": "import",
-     "resolved": "formal/Exegra/Input.lean",
+     "resolved": "formal/Exegra/V2/Decode.lean",
      "external": false
     },
     {
-     "spec": "Exegra.Trace",
+     "spec": "Exegra.V2.Conf",
      "how": "import",
-     "resolved": "formal/Exegra/Trace.lean",
+     "resolved": "formal/Exegra/V2/Conf.lean",
      "external": false
     },
     {
-     "spec": "Exegra.Random",
+     "spec": "Exegra.V2.Effects",
      "how": "import",
-     "resolved": "formal/Exegra/Random.lean",
+     "resolved": "formal/Exegra/V2/Effects.lean",
      "external": false
     },
     {
-     "spec": "Exegra.Resource",
+     "spec": "Exegra.V2.Interp",
      "how": "import",
-     "resolved": "formal/Exegra/Resource.lean",
+     "resolved": "formal/Exegra/V2/Interp.lean",
      "external": false
     },
     {
-     "spec": "Exegra.Workload",
+     "spec": "Exegra.V2.Refuse",
      "how": "import",
-     "resolved": "formal/Exegra/Workload.lean",
+     "resolved": "formal/Exegra/V2/Refuse.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.V2.Metrics",
+     "how": "import",
+     "resolved": "formal/Exegra/V2/Metrics.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.V2.Encode",
+     "how": "import",
+     "resolved": "formal/Exegra/V2/Encode.lean",
      "external": false
     }
    ]
@@ -1749,12 +1761,18 @@
   {
    "path": "formal/Exegra/Format2B.lean",
    "language": "lean",
-   "digest": "sha256:c9c666c2b4d61b3045c0b859e539d5682753ebbcd241c02831ab2493fe205df0",
+   "digest": "sha256:0feb2d3b0f9ef34ce7170fee902a132585cc559aafb4739f8e2d718dce77963e",
    "imports": [
     {
-     "spec": "Exegra.Elab",
+     "spec": "Exegra.V2.B.Run",
      "how": "import",
-     "resolved": "formal/Exegra/Elab.lean",
+     "resolved": "formal/Exegra/V2/B/Run.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.V2.Dispatch",
+     "how": "import",
+     "resolved": "formal/Exegra/V2/Dispatch.lean",
      "external": false
     }
    ]
@@ -2144,6 +2162,205 @@
      "spec": "Exegra.Json",
      "how": "import",
      "resolved": "formal/Exegra/Json.lean",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "formal/Exegra/V2/B/Info.lean",
+   "language": "lean",
+   "digest": "sha256:df64bdc18d9b63aebceb20a13a7e64fe7e5608b24d9dce244ad2d3a025cf434e",
+   "imports": [
+    {
+     "spec": "Exegra.Elab",
+     "how": "import",
+     "resolved": "formal/Exegra/Elab.lean",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "formal/Exegra/V2/B/Run.lean",
+   "language": "lean",
+   "digest": "sha256:91075812a45bf458b31b9e9ef37d2c39b6cde81c6cf2ec83f64abfb7a76a01f4",
+   "imports": [
+    {
+     "spec": "Exegra.V2.B.Step",
+     "how": "import",
+     "resolved": "formal/Exegra/V2/B/Step.lean",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "formal/Exegra/V2/B/Settle.lean",
+   "language": "lean",
+   "digest": "sha256:a1acbfb921157487d4eb3cc099a957c3fb25e9e1bc2106827bdf914107e738ce",
+   "imports": [
+    {
+     "spec": "Exegra.V2.B.Info",
+     "how": "import",
+     "resolved": "formal/Exegra/V2/B/Info.lean",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "formal/Exegra/V2/B/Step.lean",
+   "language": "lean",
+   "digest": "sha256:a36d05c0e917d11c6cb31ef234bae107bdf2909f6b66f3dac281ec0569f0d139",
+   "imports": [
+    {
+     "spec": "Exegra.V2.B.Settle",
+     "how": "import",
+     "resolved": "formal/Exegra/V2/B/Settle.lean",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "formal/Exegra/V2/Conf.lean",
+   "language": "lean",
+   "digest": "sha256:e917cf62e3cfba85db3084c8a19cf9dd85076ffdad4c073b67d664369df313a0",
+   "imports": [
+    {
+     "spec": "Exegra.V2.Input",
+     "how": "import",
+     "resolved": "formal/Exegra/V2/Input.lean",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "formal/Exegra/V2/Decode.lean",
+   "language": "lean",
+   "digest": "sha256:430b5edf5ecccfbf48658b431a2512b1572adc81b42647787c0b639a57497521",
+   "imports": [
+    {
+     "spec": "Exegra.V2.Input",
+     "how": "import",
+     "resolved": "formal/Exegra/V2/Input.lean",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "formal/Exegra/V2/Dispatch.lean",
+   "language": "lean",
+   "digest": "sha256:754fb78b13cda03be6aef18eb8f98096832af5c13a704de24ffd8aa0f014fce1",
+   "imports": [
+    {
+     "spec": "Exegra.V2.B.Run",
+     "how": "import",
+     "resolved": "formal/Exegra/V2/B/Run.lean",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "formal/Exegra/V2/Effects.lean",
+   "language": "lean",
+   "digest": "sha256:86a0dfdf84b6642a37f12c33435f5ef78fd938efddf732babbcbdf7d47b861a9",
+   "imports": [
+    {
+     "spec": "Exegra.V2.Conf",
+     "how": "import",
+     "resolved": "formal/Exegra/V2/Conf.lean",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "formal/Exegra/V2/Encode.lean",
+   "language": "lean",
+   "digest": "sha256:8032e03bcab9d32d95367004aa6a47d226bdadc0c4d8c49bc38771647701c26d",
+   "imports": [
+    {
+     "spec": "Exegra.V2.Metrics",
+     "how": "import",
+     "resolved": "formal/Exegra/V2/Metrics.lean",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "formal/Exegra/V2/Input.lean",
+   "language": "lean",
+   "digest": "sha256:55c0abeb90bb32fc522c3fa0efa4f54704e04fa566b740fc4ac84dd403a423a8",
+   "imports": [
+    {
+     "spec": "Exegra.Expr",
+     "how": "import",
+     "resolved": "formal/Exegra/Expr.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Input",
+     "how": "import",
+     "resolved": "formal/Exegra/Input.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Trace",
+     "how": "import",
+     "resolved": "formal/Exegra/Trace.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Random",
+     "how": "import",
+     "resolved": "formal/Exegra/Random.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Resource",
+     "how": "import",
+     "resolved": "formal/Exegra/Resource.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Workload",
+     "how": "import",
+     "resolved": "formal/Exegra/Workload.lean",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "formal/Exegra/V2/Interp.lean",
+   "language": "lean",
+   "digest": "sha256:db18b28680f5d45f47c6c17b080e7fe23282386ecd1dac36f1f2959bade1bad4",
+   "imports": [
+    {
+     "spec": "Exegra.V2.Effects",
+     "how": "import",
+     "resolved": "formal/Exegra/V2/Effects.lean",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "formal/Exegra/V2/Metrics.lean",
+   "language": "lean",
+   "digest": "sha256:0c370995bff3c077ad76edf9a5f56180641a565cb741748a3522f53b9b3b2710",
+   "imports": [
+    {
+     "spec": "Exegra.V2.Refuse",
+     "how": "import",
+     "resolved": "formal/Exegra/V2/Refuse.lean",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "formal/Exegra/V2/Refuse.lean",
+   "language": "lean",
+   "digest": "sha256:50f0729013485ef52d29c71cad6a3ba195f6ad5a1ff81e795c1d9357b1dba40f",
+   "imports": [
+    {
+     "spec": "Exegra.V2.Interp",
+     "how": "import",
+     "resolved": "formal/Exegra/V2/Interp.lean",
      "external": false
     }
    ]
