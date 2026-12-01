@@ -947,6 +947,35 @@
       "evaluate": {
         "method": "external-evidence"
       }
+    },
+    {
+      "id": "claim-expressions-read-aggregates",
+      "kind": "invariant",
+      "statement": "A claim expression may read the aggregates over the instances of a counted or keyed behavior (<b>.count.<state>, <b>.sum.<var>, <b>.min.<var>, <b>.max.<var>, <b>.instances.count, over its live instances, min and max of none being null) wherever it reads a cross-behavior reference: validation accepts them and refuses an unknown state or variable and a behavior with one instance, and the trace check (claims) and the explorer (prove) evaluate them with the same Lean function (ClaimAgg.aggregate), so both decide such a claim alike.",
+      "subjects": [
+        "validator",
+        "claim-evaluator",
+        "proof-export"
+      ],
+      "assumptions": [],
+      "rationale": "Supported by tests/core/claim-aggregates.test.js. Aggregates were readable in guards but refused in claims (too deeply qualified), so a claim over a fleet needed an observer behavior (fidelity finding E-8).",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "delay-forms-validate-as-lowered",
+      "kind": "invariant",
+      "statement": "Validation accepts exactly the delay and distribution forms the lowering accepts (a whole number of base units, a duration, {constant}, {uniform}, {exponential}, {lognormal}, {empirical}, {choice: [durations]}, or an engine distribution {kind: fixed | uniform | choice | table}) at every site (an emit's or a timer's after, a timer's simulate, a use's demand, a sampled set, a workload's think, start and start.at, a link's latency, a resource's handoff.wake, a fault's restartAfter and demand), and refuses any other with a message naming the forms; a duration in an emit's after makes the scenario's input timed, so it lowers with or without instances; a scenario without a seed whose effects or workloads draw is refused by validation as the engine refuses it.",
+      "subjects": [
+        "validator",
+        "simulation-contract"
+      ],
+      "assumptions": [],
+      "rationale": "Supported by tests/core/delay-forms.test.js. validate accepted {choice: [...]} and \"2 ms\" without instances, and simulate then refused them (fidelity finding E-10).",
+      "evaluate": {
+        "method": "external-evidence"
+      }
     }
   ]
 }

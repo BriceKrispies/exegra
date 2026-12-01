@@ -993,6 +993,19 @@
           "Exegra.Multiscale.alpha"
         ]
       }
+    },
+    {
+      "id": "emitted-instance-typed",
+      "kind": "invariant",
+      "statement": "A payload field an emit fills with `instance` carries the emitting machine's instance at its sort: a number for a counted behavior (its index), the key's sort for a keyed one, so a receiver reads it without a sort error.",
+      "subjects": [
+        "lts-foundation"
+      ],
+      "assumptions": [],
+      "rationale": "Supported by tests/core/delay-forms.test.js. payloadFieldTy had no case for instance, and the run failed with \"Payload field of another sort\" (fidelity finding E-9).",
+      "evaluate": {
+        "method": "external-evidence"
+      }
     }
   ]
 }
