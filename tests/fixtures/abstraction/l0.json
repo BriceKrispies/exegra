@@ -926,6 +926,7 @@
    "extracted:imports:cli/change-commands.js=>src/core/footprints.js",
    "extracted:imports:cli/change-commands.js=>src/core/impact.js",
    "extracted:imports:cli/change-commands.js=>src/core/operations.js",
+   "extracted:imports:cli/change-commands.js=>tools/claim-explorer.js",
    "extracted:imports:cli/claim-commands.js=>cli/context.js",
    "extracted:imports:cli/claim-commands.js=>cli/recorded.js",
    "extracted:imports:cli/claim-commands.js=>src/core/abstraction.js",
