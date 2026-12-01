@@ -887,6 +887,12 @@ Rejected: the bootstrap (asymptotic only, poor at extreme quantiles from few run
 
 `model-holds` is a new status, distinct from `supported` and `verified`, always carrying the scope "model only; parameters as stated" and the qualifier `unvalidated` until calibration passes, or `extrapolated` when a scenario lies outside the validated envelope. The vocabulary is coordinated with WG-4703's honest verdicts, which this follows. Every result carries `runs`, the seeds, `k`, β, the confidence, the minimum, median and maximum of `T_r`, per-run sample, +∞, underpowered and truncated counts, `N'`, and the window. A claim that holds while one of its negatives does not fail, or one of its control negatives does not hold, is `inconclusive` (vacuous, or failing for a reason other than the stated one).
 
+#### Contention: one version key versus per-entity keys
+
+`tests/fixtures/contention/spec.jsonc` has an open Poisson workload of 60 writes per second, each for one of 16 entities (uniform), and optimistic writers: a write reads the version, works for a uniform 2 to 10 ms, and commits with compare-and-set on the version it read. A mismatch is a `conflict` (refused). The `contention-shared` scenario has one version variable for the store; `contention-per-entity` keys the store on the entity. The claims bound the conflict ratio at 0.05 and the committed rate at 50 per second. The shared key violates both; the per-entity store holds both.
+
+Not modelled: retries, a closed population of writers, skewed entity choice, and any measured rate or work time (the fixture's parameters are assumed). The verdict is a statistical estimate over 59 seeded runs of this model, not a claim about any store.
+
 #### Parameter sources
 
 The numbers that stand for the world are reality parameters: a resource's capacity, a workload, a link's latency or bandwidth, a `use` effect's service demand, an effect's delay or timer (`after`), a contract's `timeoutMs` and a failure mode's rate (`src/core/parameter-sources.js`). Each names where it comes from with `source`: a map `{kind: requirement | measurement | assumed | to-be-measured, ref?, date?}` (on a resource, workload or link; on an effect as `source` or inside a distribution's `after`/`demand` object; on a contract as `timeoutSource`), or the id of an entity (a failure rate's `rate.source`: an assumption reads as assumed, an evidence entity as a measurement, a claim as a requirement, anything else as a citation).
