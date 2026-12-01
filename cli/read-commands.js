@@ -7,6 +7,7 @@
 /** @typedef {import('../src/core/types.js').Ref} Ref */
 import { locate } from './locations.js';
 import { entityLabel } from '../src/core/query.js';
+import { realityParameters, uncalibratedParameters } from '../src/core/parameter-sources.js';
 import { INLINE_OPTIONS, usage, listValue, requireEntity, requireModel, loadProject, positiveInt } from './context.js';
 
 export const DEFAULT_FIND_LIMIT = 100;
@@ -176,6 +177,36 @@ export const READ_COMMANDS = {
       if (id === undefined || id === '') throw usage('missing-argument', 'Missing argument <id>.');
       requireEntity(model, id);
       return { result: { id, outbound: outboundOf(model, id), inbound: inboundOf(model, id) }, semanticHash: project.semanticHash };
+    },
+  },
+
+  parameters: {
+    usage: 'parameters [--unsourced] [--uncalibrated]',
+    summary: 'The reality parameters of the specification (resource capacities, workloads, links, service demands, delays and timers, contract timeouts, failure rates) per entity, each with its source kind (requirement, measurement, assumed, to-be-measured, citation) or none, and the metric-bound claims that read an assumed or to-be-measured one with no calibratedBy. --unsourced keeps only the parameters without a source, --uncalibrated only the uncalibrated ones. The same lists are the validation gaps gap.parameter-unsourced and gap.parameter-uncalibrated. Changes nothing.',
+    options: { unsourced: { type: 'boolean' }, uncalibrated: { type: 'boolean' }, ...INLINE_OPTIONS },
+    run: async (/** @type {any} */ ctx) => {
+      const { project } = await loadProject(ctx);
+      const model = requireModel(project);
+      const params = realityParameters(model);
+      const readers = new Map(uncalibratedParameters(model, params).map((u) => [u.parameter, u.claims]));
+      const kept = params.filter((p) => (ctx.values.unsourced !== true || !p.source) && (ctx.values.uncalibrated !== true || readers.has(p)));
+      /** @type {Map<string, any>} */
+      const byEntity = new Map();
+      for (const p of kept) {
+        if (!byEntity.has(p.entity)) byEntity.set(p.entity, { id: p.entity, kind: p.entityKind, parameters: [] });
+        byEntity.get(p.entity).parameters.push({ kind: p.kind, field: p.field, value: p.value, source: p.source, ...(readers.has(p) ? { uncalibratedFor: readers.get(p) } : {}) });
+      }
+      const count = (/** @type {(p: any) => boolean} */ f) => params.filter(f).length;
+      return {
+        result: {
+          total: params.length,
+          unsourced: count((p) => !p.source),
+          assumed: count((p) => p.source?.kind === 'assumed' || p.source?.kind === 'to-be-measured'),
+          uncalibrated: readers.size,
+          entities: [...byEntity.values()],
+        },
+        semanticHash: project.semanticHash,
+      };
     },
   },
 };
