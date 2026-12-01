@@ -6,6 +6,7 @@
 
 import { proofPlan, exploreRequest, temporalRequest, proofResults } from '../proof-export.js';
 import { sha256Hex } from '../sha256.js';
+import { engineInput } from '../engine.js';
 import { methodsOf } from '../claim-methods.js';
 import { runScenarioOnce } from './run-cache.js';
 import { triggerOn } from './vacuity.js';
@@ -35,19 +36,29 @@ function tie(c) {
   return p.filter((/** @type {any} */ e) => e.time === t).length > 1;
 }
 
+/** The distributions of an engine input that are not fixed (uniform, table, choice). @param {any} v @returns {number} */
+function draws(v) {
+  if (Array.isArray(v)) return v.reduce((n, x) => n + draws(x), 0);
+  if (!v || typeof v !== 'object') return 0;
+  const own = (v.kind === 'uniform' && 'lo' in v) || (v.kind === 'table' && 'points' in v) || (v.kind === 'choice' && 'values' in v) ? 1 : 0;
+  return own + Object.values(v).reduce((n, x) => n + draws(x), 0);
+}
+
 /**
- * Why the scripted run of a scenario is not its only run: its faults (each subset is a run), random draws, and
+ * Why the scripted run of a scenario is not its only run: its faults (each subset is a run), random delays, and
  * simultaneous deliveries whose order the scripted run fixed. Empty: the scripted run is every run.
- * @param {any} trace @returns {string[]}
+ * @param {Model} model @param {any} trace @returns {string[]}
  */
-export function otherRuns(trace) {
+export function otherRuns(model, trace) {
   /** @type {string[]} */
   const why = [];
   const faults = Array.isArray(trace.faults) ? trace.faults : [];
   if (faults.length) why.push(`each subset of its faults (${faults.join(', ')})`);
-  const draws = (Array.isArray(trace.initialDraws) ? trace.initialDraws.length : 0)
-    + trace.steps.reduce((/** @type {number} */ n, /** @type {any} */ s) => n + (Array.isArray(s.draws) ? s.draws.length : 0), 0);
-  if (draws) why.push(`every value of its ${draws === 1 ? 'random draw' : `${draws} random draws`}`);
+  /** @type {any} */
+  let input = null;
+  try { input = engineInput(model, trace.scenarioId); } catch { /* a scenario that does not lower is not explored */ }
+  const n = input ? draws(input.behaviors ?? []) + draws(input.scenario ?? {}) : 0;
+  if (n) why.push(`every value of its ${n === 1 ? 'random delay' : `${n} random delays`}`);
   if ([trace.initial, ...trace.steps.filter((/** @type {any} */ s) => !s.error).map((/** @type {any} */ s) => s.config)].some(tie)) {
     why.push('every order of the deliveries the scripted run made at the same time');
   }
@@ -124,7 +135,7 @@ export function explorationJobs(model, opts = {}) {
       /** @type {any} */
       let trace;
       try { trace = runScenarioOnce(model, sid); } catch { continue; }
-      if (!otherRuns(trace).length) continue;
+      if (!otherRuns(model, trace).length) continue;
       const add = (/** @type {Probe|null} */ probe) => {
         const j = jobFor(model, sid, claim.id, probe, maxStates);
         if ('key' in j) jobs.set(j.key, j);
