@@ -15,6 +15,7 @@ import { leanStamp } from './lean-theorems.js';
 import { evaluateMetricBound } from './metric.js';
 import { typed } from './outcome.js';
 import { present } from './present.js';
+import { mutationVerdicts, withMutation } from './mutation.js';
 import { evaluateRefines } from './refines.js';
 import { evaluateReplaysClaim } from './replays.js';
 import { evaluateStructural } from './structural.js';
@@ -62,7 +63,8 @@ export function decide(model, claims, hash, opts, evaluateClaim) {
   const ctx = { model, hash, recorded: opts.recorded ?? undefined, stamps: opts.stamps ?? null, assumptionFacts: opts.assumptionFacts ?? [], atCut: opts.atCut ?? null, evaluateClaim };
   const prepared = claims.map((c) => prepare(ctx, c));
   const verdicts = decideStatuses(prepared.map((p) => ({ claim: p.claim, facts: p.facts })));
-  return prepared.map((p, i) => present(ctx, p, verdicts[i]));
+  const mutation = mutationVerdicts(ctx, prepared, verdicts);
+  return prepared.map((p, i) => withMutation(present(ctx, p, verdicts[i]), mutation[i], hash));
 }
 
 /**

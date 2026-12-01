@@ -198,6 +198,7 @@ A status is **shown established** only when it is `proved`, fresh and has no ope
 | `verified` | An evaluator checked the model and found no counterexample, within the stated scope. A trace claim also needs a declared negative, and every one must violate it. |
 | `supported` | No evaluation by Exegra; fresh executed evidence (tests, an external tool) checked the implementation on instances, every part of the claim included. |
 | `model-holds` | A metric claim's statistical tests hold in the model on every scenario, every negative fails and every control negative holds. |
+| `weak` | A `verified` or `model-holds` claim whose recorded model mutants (`exegra mutate --record`, for the current semantic hash) all survived it: no behaviour change on what it reads turned it non-positive ([Model mutation](#model-mutation)). |
 | `asserted` | Only author-entered evidence (a document, a review) backs the claim: written down, not established by anything Exegra checked. |
 | `violated` | A counterexample was found, or recorded or declared evidence contradicts the claim. |
 | `inconclusive` | Something was checked, but not enough to decide. |
@@ -218,6 +219,14 @@ Rules that keep the statuses honest:
 - **A stale fact never makes a claim positive.** A recorded result, an external tool's outcome or a Lean theorem check recorded for other files than the current ones is stale ([Freshness](#freshness-of-recorded-facts)): a stale pass establishes nothing and a stale failure still counts.
 - **Every result carries a scope, an explanation, the assumptions, the entities involved** and, when violated, a counterexample (a path, a relationship set, or scenario and step). Results are stamped with the semantic hash they were evaluated at.
 - **Live checks in the simulator** (`checkTrace`) apply only to claims that list the loaded scenario, and distinguish *undecided* (`pending`) from *violated*: an `eventually` still waiting in an unfinished run is undecided, and so is a vacuous implication on a finished trace. See [simulation.md](simulation.md).
+
+### Model mutation
+
+A check that passes whatever the behaviour does is not evidence about the behaviour. `exegra mutate` measures this with **behaviour mutants**, each one change to a transition that is not `faultOnly` (a `faultOnly` transition is a modelled defect that a negative enables): `drop-guard`, `negate-guard`, `drop-transition` (its guard becomes `false`), `drop-effect` (one `set`), `drop-emit` (one immediate emit), `drop-timer` (a `timer` or delayed emit: a timeout or retry), `drop-cancel`, `shift-delay` (a delay doubled or halved) and `swap-emits` (two consecutive emits or timers). Each mutant goes through the transaction pipeline. One that validation or the integrity ratchet refuses is reported as **refused**, apart from one a **claim kills** (a claim that was positive is not after it). Only the claims a mutant can change are evaluated again: those the change-impact graph reaches from the mutated transition and its behaviour (a scenario depends on the behaviours it runs) and those whose footprint the edit touches. Lean theorem checks are read once, since a specification mutant changes no Lean source.
+
+`--scope <id,...>` mutates only what the ids name: a behaviour, a transition, a scenario (its behaviours), a claim (the behaviours of the scenarios its `evaluate` names) or a component (the behaviours whose subject it is). The result has, per claim, the valid mutants evaluated against it, those that killed it with the status it fell to (`kills`), and the survivors. `--record` merges this into `specs/<project>/mutation/results.json` (`{version, semanticHash, operators, scope, perClaim}`); records of the same semantic hash merge mutant by mutant, so runs per model add up.
+
+The record is a verdict input. A claim shown `verified` or `model-holds` whose current record has mutants and no kill is shown `weak`, with the survivors in its explanation and the warning `claim.mutants-survived`; a record of another semantic hash is ignored and reported with `claim.stale-mutation`. Lean decides the label (`Exegra.Verdict.mutationLabel`): a record never makes a label positive (`mutationLabel_never_raises`), a stale one changes nothing (`mutationLabel_stale`), and a current one whose mutants all survived makes a model-decided positive `weak` (`mutationLabel_weak`). Any edit changes the semantic hash, so the record is made again after one. Kills are measured on the scripted runs of the claim's scenarios and negatives, not by exploration.
 
 ## External verification methods
 

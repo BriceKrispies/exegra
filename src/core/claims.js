@@ -49,6 +49,24 @@ export function evaluateClaims(model, opts = {}) {
 }
 
 /**
+ * Evaluate the named claims only, in declaration order, as evaluateClaims would (requirements get no modelledBy
+ * unless their modelling claims are named too). Unknown ids are skipped.
+ * @param {Model} model @param {Iterable<string>} ids @param {EvalOptions} [opts]
+ * @returns {ClaimResult[]}
+ */
+export function evaluateClaimsIn(model, ids, opts = {}) {
+  const want = new Set(ids);
+  const claims = (model.byKind.claim ?? []).filter((c) => want.has(c.id));
+  if (!claims.length) return [];
+  const hash = semanticHash(model);
+  return withPassRuns(() => {
+    const results = decide(model, claims, hash, opts, evaluateClaim);
+    attachModelledBy(model, results);
+    return results;
+  });
+}
+
+/**
  * Evaluate one claim (and, for a requirement, the claims that model it, for `modelledBy`).
  * @param {Model} model @param {string} claimId @param {EvalOptions} [opts]
  * @returns {ClaimResult}

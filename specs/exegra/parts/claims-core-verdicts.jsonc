@@ -795,6 +795,92 @@
       "evaluate": {
         "method": "external-evidence"
       }
+    },
+    {
+      "id": "mutation-weak-claim-reads-weak",
+      "kind": "structural",
+      "statement": "Claim evaluation reads the recorded mutation result with the recorded results: a claim whose record for the current semantic hash has mutants and no kill, and whose label Lean decided is verified or model-holds, reads weak (Exegra.Verdict.mutationLabel), with the survivors in its explanation and the warning claim.mutants-survived; a claim with a kill keeps its status; a record of another semantic hash is ignored and reported with claim.stale-mutation.",
+      "rationale": "Supported by tests/core/model-mutation.test.js: on a lost-update model with a version check, the claim that every applied write is reflected kills the mutant that drops the check and stays verified, and a claim no behaviour mutant breaks reads weak (EX-22, auditor finding E-15).",
+      "subjects": [
+        "claim-evaluator",
+        "verdict-boundary"
+      ],
+      "assumptions": [],
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "impact-scenario-runs-behaviours",
+      "kind": "structural",
+      "statement": "The change-impact dependency graph has an edge from each scenario to each behaviour it runs, so a change to a behaviour or one of its transitions re-marks the claims whose evaluate names a scenario that runs it.",
+      "rationale": "Supported by tests/core/model-mutation.test.js. Without the edge a behaviour change re-marked no trace claim (EX-22).",
+      "subjects": [
+        "claim-evaluator"
+      ],
+      "assumptions": [],
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "mutation-label-never-raises",
+      "kind": "invariant",
+      "statement": "A recorded mutation result never makes a label positive: if mutationLabel label m is proved, verified, supported or model-holds, so is label.",
+      "subjects": [
+        "claim-verdict"
+      ],
+      "assumptions": [
+        "trusted-lean-kernel"
+      ],
+      "rationale": "Theorem mutationLabel_never_raises of formal/Exegra/Verdict.lean (EX-22).",
+      "evaluate": {
+        "method": "lean-theorem",
+        "theorem": "Exegra.Verdict.mutationLabel_never_raises",
+        "about": [
+          "Exegra.Verdict.mutationLabel",
+          "Exegra.Verdict.positiveLabel"
+        ]
+      }
+    },
+    {
+      "id": "mutation-stale-record-ignored",
+      "kind": "invariant",
+      "statement": "A mutation record of another model (not current) leaves the label unchanged.",
+      "subjects": [
+        "claim-verdict"
+      ],
+      "assumptions": [
+        "trusted-lean-kernel"
+      ],
+      "rationale": "Theorem mutationLabel_stale of formal/Exegra/Verdict.lean (EX-22).",
+      "evaluate": {
+        "method": "lean-theorem",
+        "theorem": "Exegra.Verdict.mutationLabel_stale",
+        "about": [
+          "Exegra.Verdict.mutationLabel"
+        ]
+      }
+    },
+    {
+      "id": "mutation-all-survived-weak",
+      "kind": "invariant",
+      "statement": "A current mutation record with at least one mutant and no kill makes a verified or model-holds label weak.",
+      "subjects": [
+        "claim-verdict"
+      ],
+      "assumptions": [
+        "trusted-lean-kernel"
+      ],
+      "rationale": "Theorem mutationLabel_weak of formal/Exegra/Verdict.lean (EX-22).",
+      "evaluate": {
+        "method": "lean-theorem",
+        "theorem": "Exegra.Verdict.mutationLabel_weak",
+        "about": [
+          "Exegra.Verdict.mutationLabel",
+          "Exegra.Verdict.mutationWeakens"
+        ]
+      }
     }
   ]
 }

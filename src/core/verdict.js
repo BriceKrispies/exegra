@@ -60,6 +60,20 @@ export function decodeFacts(facts) {
   return r.value;
 }
 
+/**
+ * Apply recorded mutation results to shown labels, decided by Exegra.Verdict.mutationLabel: each item's label, or
+ * "weak" when its current record has mutants and none was killed, with the reason (none, stale, no-mutants,
+ * killed, all-survived, not-positive).
+ * @param {{label: string, record: {mutants: number, killed: number, current: boolean}|null}[]} items
+ * @returns {{label: string, reason: string}[]}
+ */
+export function decideMutation(items) {
+  if (!items.length) return [];
+  const r = call('verdict.mutation', { items });
+  if (!r.ok) throw new Error(`The Lean mutation verdict could not be computed: ${r.error}`);
+  return r.value;
+}
+
 /** The status part of a verdict, as stored in baselines and compared for regressions. @param {Status} v @returns {Status} */
 export function statusOf(v) {
   return { strength: v.strength, subject: v.subject, openAssumptions: [...v.openAssumptions], freshness: v.freshness };

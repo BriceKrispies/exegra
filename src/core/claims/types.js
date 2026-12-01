@@ -21,7 +21,7 @@
  *   claim.freshness-unverifiable: recorded facts were read with no current stamp to compare (the browser bundle)
  * @typedef {{
  *   claimId: string, kind: string, method: string|null,
- *   status: 'proved'|'verified'|'supported'|'model-holds'|'asserted'|'violated'|'inconclusive'|'not-evaluated',
+ *   status: 'proved'|'verified'|'supported'|'model-holds'|'weak'|'asserted'|'violated'|'inconclusive'|'not-evaluated',
  *   evaluator: string, semanticHash: string, scope: string, explanation: string,
  *   assumptions: string[], involved: string[], counterexample?: Counterexample,
  *   evidence: EvidenceItem[], negatives?: NegativeRun[], modelledBy?: {claimId: string, status: string}[],
@@ -29,6 +29,7 @@
  *   notModelled?: {index: number, kind: string, why: string}[],
  *   dataCases?: ReturnType<typeof import('../data-cases.js').evaluateDataCases>['dataCases'],
  *   verdict?: import('../verdict.js').Status & {established: boolean}
+ *   mutation?: {mutants: number, killed: number, reason: string, survivors?: string[]},
  *   footprint?: import('../footprints.js').Footprint, level?: {hierarchy: string, cut: string}, basis?: {counts: Record<string, number>, basis: string, text: string}
  * }} ClaimResult
  *   status: the word the Lean verdict is shown with (Exegra.Verdict.label); verdict: the status tuple Lean decided
@@ -52,6 +53,11 @@
  *   facts about assumptions (an import scan), keyed by assumption id, with the records stamp they were recorded on
  * @property {Record<string, import('../metric-claims.js').MeasurementFile>} [measurements]
  *   the measurement files metric claims' calibrations name, as the shell read them now (never written to results.json)
+ * @property {{version?: number, semanticHash?: string, operators?: string[], scope?: string[]|null,
+ *   perClaim?: Record<string, {mutants: number, killed: number, refused?: number, kills?: Record<string, string>, survivors?: string[]}>}} [mutation]
+ *   the recorded model-mutation result (specs/<project>/mutation/results.json, exegra mutate --record), read with
+ *   the results and never written back to results.json; a claim reads weak when its current record has mutants and
+ *   none was killed (src/core/claims/mutation.js)
  * @property {Record<string, TheoremCheck>} [theorems]
  *   what Lean reported about theorems named by lean-theorem claims, keyed by theorem name, or by
  *   "<package>:<theorem name>" for a theorem of a Lean package the project declares (theoremKey)
