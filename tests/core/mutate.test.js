@@ -1,4 +1,4 @@
-// `exegra mutate` (cli/mutate.js, cli/commands.js): a seeded sample of generic breakages, applied one at a time
+// `exegra mutate` (cli/mutate.js, cli/change-commands.js): a seeded sample of generic breakages, applied one at a time
 // through the transaction pipeline, scored by the fraction the checks refuse.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

@@ -1,7 +1,7 @@
 // The two-product ledger (WG-5685, criterion 7; composition F6): each product's claim that the platform ledger
 // holds at most one hold holds on every execution of its own scenario, and installing the second product is
 // refused, naming the composed scenario {ledger, badges__awarder, promotions__awarder} and the counterexample
-// held = 2 (cli/admit.js, admitProduct).
+// held = 2 (cli/admit-product.js, admitProduct).
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

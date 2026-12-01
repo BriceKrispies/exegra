@@ -129,7 +129,7 @@
           "tools/trace-reads.js",
           "tools/cargo-outcomes.js"
         ],
-        "notes": "Orchestrated by the verify command in cli/commands.js (claimed by agent-cli).",
+        "notes": "Orchestrated by the verify command in cli/verify.js (claimed by agent-cli).",
         "language": "js",
         "trusts": [
           "trusted-lean-kernel"
