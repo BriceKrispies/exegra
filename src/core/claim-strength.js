@@ -237,6 +237,24 @@ function traceEntry(ctx, claim, ev, entry) {
   return entry('single-trace', `Decided by running ${n === 1 ? 'one hand-written scenario' : `${n} hand-written scenarios`} (${quoted(scenarioIds)}), with no exhaustive exploration and no refinement: a check of these traces, not of all executions.`, grounding, { scenarios: scenarioIds });
 }
 
+/** @type {WeakMap<Model, Ctx>} */
+const defaultContexts = new WeakMap();
+
+/**
+ * The fault transitions that are the only way a trace claim can be violated in its scenarios (holds-by-construction:
+ * no run without them can violate it), or null when a run without a defect could. A negative that only enables
+ * these shows nothing about the model's protection (EX-22).
+ * @param {Model} model @param {any} ev a trace claim's evaluate
+ * @returns {string[]|null}
+ */
+export function defectOnlyTransitions(model, ev) {
+  let ctx = defaultContexts.get(model);
+  if (!ctx) { ctx = context(model, {}); defaultContexts.set(model, ctx); }
+  const scenarioIds = arr(ev?.scenarios).filter((s) => typeof s === 'string' && entityOf(/** @type {Ctx} */ (ctx), s, 'scenario'));
+  const hbc = holdsByConstruction(ctx, ev, scenarioIds, enabledBy(ctx, scenarioIds));
+  return hbc ? (hbc.more.transitions ?? []) : null;
+}
+
 /** The faultOnly transitions that faults of the scenarios enable. @param {Ctx} ctx @param {string[]} scenarioIds */
 function enabledBy(ctx, scenarioIds) {
   return enabledTransitions(ctx.model, scenarioIds.flatMap((s) => arr(ctx.model.entities.get(s)?.data.faults)));

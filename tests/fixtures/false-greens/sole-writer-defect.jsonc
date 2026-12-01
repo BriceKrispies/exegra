@@ -1,0 +1,69 @@
+{
+  // The only writer of the claimed variable is a faultOnly transition, and the only negative enables it. The
+  // negative breaks the claim by construction, so the claim says nothing about the real ledger: it is weak.
+  "exegra": "0.1",
+  "system": {
+    "id": "false-greens-sole-writer",
+    "name": "Sole-writer defect fixture",
+    "version": "0.1.0",
+    "description": "A ledger whose drift is written only by a defect transition.",
+    "illustrative": true
+  },
+
+  "components": [
+    { "id": "ledger", "name": "Ledger", "category": "storage", "purpose": "Records postings.", "illustrative": true },
+    { "id": "clerk", "name": "Clerk", "category": "client", "purpose": "Posts entries.", "illustrative": true }
+  ],
+
+  "relationships": [
+    { "id": "clerk-calls-ledger", "kind": "calls", "from": "clerk", "to": "ledger" }
+  ],
+
+  "events": [
+    { "id": "post", "name": "Entry posted" }
+  ],
+
+  "behaviors": [
+    {
+      "id": "ledger-flow",
+      "name": "Ledger",
+      "subject": "ledger",
+      "initial": "l-open",
+      "variables": [{ "name": "drift", "type": "number", "initial": 0 }],
+      "states": [{ "id": "l-open", "name": "Open" }],
+      "transitions": [
+        { "id": "ledger-post", "from": "l-open", "to": "l-open", "on": "post", "effects": [] },
+        { "id": "ledger-skew", "from": "l-open", "to": "l-open", "on": "post", "faultOnly": true, "effects": [{ "set": "drift", "to": "1" }] }
+      ]
+    }
+  ],
+
+  "faults": [
+    { "id": "enable-skew", "name": "The ledger skews its entries", "kind": "enable-transition", "transition": "ledger-skew", "description": "Activates the defect transition that writes the drift." }
+  ],
+
+  "scenarios": [
+    {
+      "id": "nominal-postings",
+      "name": "One posting",
+      "behaviors": ["ledger-flow"],
+      "steps": [{ "at": 0, "event": "post" }]
+    }
+  ],
+
+  "claims": [
+    {
+      "id": "ledger-no-drift",
+      "kind": "invariant",
+      "statement": "The ledger never drifts: its drift stays zero.",
+      "rationale": "Drift is written only by the skew defect, which only the negative enables.",
+      "subjects": ["ledger"],
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": ["nominal-postings"],
+        "expr": "ledger-flow.drift == 0",
+        "negatives": [{ "scenario": "nominal-postings", "faults": ["enable-skew"] }]
+      }
+    }
+  ]
+}

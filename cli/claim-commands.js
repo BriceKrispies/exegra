@@ -7,6 +7,7 @@ import { claimStrength } from '../src/core/claim-strength.js';
 import { levelOf } from '../src/core/abstraction.js';
 import { usage, INLINE_OPTIONS, serializeDiagnostic, strengthFields, summarize, listValue, requireEntity, requireModel, loadProject } from './context.js';
 import { stampsFor, withLean, withMeasurements } from './recorded.js';
+import { explorationsFor, EXPLORE_OPTIONS } from '../tools/claim-explorer.js';
 
 /** @typedef {import('../src/core/types.js').Model} Model */
 /** @typedef {import('../src/core/types.js').Entity} Entity */
@@ -16,9 +17,9 @@ import { stampsFor, withLean, withMeasurements } from './recorded.js';
 /** @type {Record<string, CommandDef>} */
 export const CLAIM_COMMANDS = {
   claims: {
-    usage: 'claims [--status <status>]',
-    summary: 'Evaluated claim results, with the recorded evidence results applied.',
-    options: { status: { type: 'string' }, ...INLINE_OPTIONS },
+    usage: 'claims [--status <status>] [--explore-max-states N] [--explore-timeout S] [--no-explore]',
+    summary: 'Evaluated claim results, with the recorded evidence results applied. A trace claim whose scenarios have other runs than the scripted one (fault subsets, draws, simultaneous deliveries) is also explored by the explorer of exegra prove, within a budget per call (--explore-max-states, default 20000; --explore-timeout in seconds, default 10), with the results cached; --no-explore skips it, and such claims are then not verified.',
+    options: { status: { type: 'string' }, ...EXPLORE_OPTIONS, ...INLINE_OPTIONS },
     run: async (ctx) => {
       const { data, project } = await loadProject(ctx);
       const model = requireModel(project);
@@ -27,7 +28,8 @@ export const CLAIM_COMMANDS = {
         throw usage('invalid-argument', `--status must be one of: ${Object.keys(CLAIM_STATUSES).join(', ')}.`);
       }
       const strength = claimStrength(model);
-      const result = evaluateClaims(model, { recorded: withLean(model, data.recorded, ctx), stamps: stampsFor(ctx) })
+      const explorations = await explorationsFor(model, ctx);
+      const result = evaluateClaims(model, { recorded: withLean(model, data.recorded, ctx), stamps: stampsFor(ctx), explorations })
         .map((r) => {
           const claim = model.entities.get(r.claimId);
           return { ...r, statement: claim?.data.statement ?? null, kind: claim?.data.kind ?? r.kind, ...strengthFields(strength, r.claimId) };
@@ -38,9 +40,9 @@ export const CLAIM_COMMANDS = {
   },
 
   evaluate: {
-    usage: 'evaluate [<claimId>] [--cut <id> | --hierarchy <id> --depth N | --expand a,b | --finest]',
+    usage: 'evaluate [<claimId>] [--cut <id> | --hierarchy <id> --depth N | --expand a,b | --finest] [--explore-max-states N] [--explore-timeout S] [--no-explore]',
     summary: 'Evaluate one claim or all claims. A violated claim is a finding; the command still succeeds. With a cut (--cut names a declared one; --hierarchy with --depth, --expand or --finest gives an ad hoc one), every claim stated at a cut is evaluated at that cut instead: what the application shows for it at the cut a view draws.',
-    options: { cut: { type: 'string' }, hierarchy: { type: 'string' }, depth: { type: 'string' }, expand: { type: 'string' }, finest: { type: 'boolean' }, ...INLINE_OPTIONS },
+    options: { cut: { type: 'string' }, hierarchy: { type: 'string' }, depth: { type: 'string' }, expand: { type: 'string' }, finest: { type: 'boolean' }, ...EXPLORE_OPTIONS, ...INLINE_OPTIONS },
     run: async (ctx) => {
       const { data, project } = await loadProject(ctx);
       const model = requireModel(project);
@@ -65,9 +67,11 @@ export const CLAIM_COMMANDS = {
         const level = /** @type {any} */ (levelOf(model, { hierarchy: hid, expand: listValue(expand), depth: d, finest: finest === true }));
         atCut = { hierarchy: hid, blocks: level.blocks };
       }
-      const results = (id !== undefined
-        ? [evaluateClaim(model, requireEntity(model, id, 'claim').id, { recorded, stamps, atCut })]
-        : evaluateClaims(model, { recorded, stamps, atCut })).map((r) => ({ ...r, ...strengthFields(strength, r.claimId) }));
+      const claimId = id !== undefined ? requireEntity(model, id, 'claim').id : undefined;
+      const explorations = await explorationsFor(model, ctx, claimId === undefined ? null : [claimId, ...(model.byKind.claim ?? []).filter((c) => (Array.isArray(c.data.models) ? c.data.models : [c.data.models]).includes(claimId)).map((c) => c.id)]);
+      const results = (claimId !== undefined
+        ? [evaluateClaim(model, claimId, { recorded, stamps, atCut, explorations })]
+        : evaluateClaims(model, { recorded, stamps, atCut, explorations })).map((r) => ({ ...r, ...strengthFields(strength, r.claimId) }));
       return { result: { results, summary: summarize(results) }, semanticHash: project.semanticHash };
     },
   },

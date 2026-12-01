@@ -485,6 +485,8 @@
         "modules": [
           "src/core/proof-export.js",
           "tools/prove.js",
+          "tools/claim-explorer.js",
+          "tools/claim-explorer-worker.js",
           "formal/Exegra/ProveB.lean",
           "formal/Exegra/ProveB/Core.lean",
           "formal/Exegra/ProveB/Json.lean",

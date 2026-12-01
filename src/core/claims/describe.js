@@ -28,6 +28,14 @@ export function describe(ctx, p, v) {
   if (p.family === 'none') return { evaluator: r.evaluator, scope: r.scope, explanation: r.explanation };
   if (p.family === 'model') {
     const out = { evaluator: r.evaluator, scope: r.scope, explanation: r.explanation, counterexample: r.counterexample };
+    // The reason Lean gave a qualified trace check (EX-22) picks its wording.
+    const idx = p.roles.findIndex((role) => role.role === 'check');
+    const q = (v.qualified ?? []).find((x) => x.index === idx);
+    const text = q && r.qualifierTexts?.[q.reason];
+    if (text) {
+      out.explanation = text.explanation;
+      if (text.counterexample) out.counterexample = text.counterexample;
+    }
     if (label === 'violated' && r.outcome !== 'fail' && bad.length) {
       out.explanation += contradicted('this result');
       out.counterexample = badCx();
