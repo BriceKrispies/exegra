@@ -138,28 +138,18 @@ class ExplorerStop extends Error {
   }
 }
 
-/** @param {string | null | undefined} text */
-const isJson = (text) => {
-  try {
-    JSON.parse(text ?? '');
-    return true;
-  } catch {
-    return false;
-  }
-};
-
 /**
  * One explorer call, parsed. Throws ExplorerStop when it stops before deciding, and ProveError when it
- * refuses (a non-zero exit that still reports JSON on stdout).
+ * refuses the input (any other non-zero exit).
  * @param {string} cmd @param {string} request @param {number | undefined} deadline epoch ms, or none
  */
 function explorerCall(cmd, request, deadline) {
   const timeout = deadline === undefined ? undefined : Math.max(1, deadline - Date.now());
   const run = spawnSync(LEAN_BIN, [cmd], { ...SPAWN, input: request, ...(timeout === undefined ? {} : { timeout }) });
   if (/** @type {NodeJS.ErrnoException|undefined} */ (run.error)?.code === 'ETIMEDOUT') throw new ExplorerStop('time', run.signal ?? 'timeout');
-  if (run.status !== 0 && !run.error) {
-    if (run.status === -1 || run.status === 4294967295 || !isJson(run.stdout)) throw new ExplorerStop('crash', run.status ?? run.signal, tail(`${run.stderr}${run.stdout}`, 10));
-  }
+  // An abnormal end (killed by a signal, or the runtime's -1 / 4294967295) is a crash; any other non-zero exit is the
+  // explorer refusing the input, which stays an error.
+  if (!run.error && (run.signal || run.status === -1 || run.status === 4294967295)) throw new ExplorerStop('crash', run.status ?? run.signal, tail(`${run.stderr}${run.stdout}`, 10));
   if (run.status !== 0) throw new ProveError('prove.explore-failed', `exegra-lean ${cmd} failed: ${tail(`${run.stderr}${run.stdout}`, 10) || `exit status ${run.status}`}`);
   return JSON.parse(run.stdout);
 }
