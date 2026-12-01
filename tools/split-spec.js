@@ -22,12 +22,14 @@ const CORE_AREAS = {
   validation: ['validator', 'integrity-rules', 'parser', 'metamodel', 'expression-language', 'queries', 'data-model', 'reader-pages', 'model-hash', 'stable-serialization', 'hash-binding'],
   derivation: ['semantic-core', 'transactions', 'spec-layers', 'semantic-abstraction', 'change-impact', 'model-derivation', 'derivation-cache', 'self-model-replay'],
   verdicts: ['claim-evaluator', 'claim-strength', 'claim-verdict', 'verdict-boundary', 'machine-coverage', 'metric-claims', 'contract-conformance', 'claim-method-registry'],
-  simulation: ['simulation-engine', 'simulation-aspect-registry', 'refinement-checker', 'chaos-aspect', 'load-aspect', 'cost-aspect', 'simulation-contract', 'fault-model', 'deployment-model', 'implementation-refinement', 'resource-model', 'workload-model', 'performance-metrics'],
-  formal: ['exhaustive-explorer', 'formal-semantics', 'lts-foundation', 'proof-export', 'lean-call-boundary'],
+  simulation: ['simulation-engine', 'simulation-aspect-registry', 'refinement-checker', 'load-aspect', 'cost-aspect', 'simulation-contract', 'deployment-model', 'implementation-refinement', 'performance-metrics'],
+  faults: ['chaos-aspect', 'fault-model', 'resource-model', 'workload-model'],
+  formal: ['formal-semantics', 'lts-foundation', 'lean-call-boundary'],
+  'formal-calculus': ['exhaustive-explorer', 'proof-export'],
   generation: ['generation-readiness'],
 };
 /** @type {Record<string, string>} */
-const STRUCTURE_OF_CORE = { validation: 'structure-core-model', derivation: 'structure-core-model', verdicts: 'structure-core-verdicts', simulation: 'structure-core-engines', formal: 'structure-core-engines', generation: 'structure-core-engines' };
+const STRUCTURE_OF_CORE = { validation: 'structure-core-model', derivation: 'structure-core-model', verdicts: 'structure-core-verdicts', simulation: 'structure-core-engines', faults: 'structure-core-engines', formal: 'structure-core-engines', 'formal-calculus': 'structure-core-engines', generation: 'structure-core-engines' };
 // The other top-level subsystems, grouped for claims, evidence and behaviours.
 const OTHER_ASSURANCE = { application: 'claims-app-ui', visualization: 'claims-app-ui', 'composition-root': 'claims-app-ui', persistence: 'claims-persistence-agent-tooling', 'agent-interface': 'claims-persistence-agent-tooling', tooling: 'claims-persistence-agent-tooling' };
 const BEHAVIOUR_PARTS = { application: 'behaviors-app', visualization: 'behaviors-app', 'composition-root': 'behaviors-app', persistence: 'behaviors-persistence', 'browser-storage': 'behaviors-persistence', 'semantic-core': 'behaviors-core-tools', 'agent-interface': 'behaviors-core-tools', tooling: 'behaviors-core-tools' };
@@ -79,7 +81,7 @@ export function exegraPlacement() {
 const PART_ORDER = [
   'system', 'structure-top', 'structure-application', 'structure-visualization', 'structure-persistence', 'structure-agent-interface', 'structure-tooling',
   'structure-core-model', 'structure-core-verdicts', 'structure-core-engines', 'contracts', 'events-faults', 'behaviors-app', 'behaviors-persistence', 'behaviors-core-tools', 'scenarios', 'assumptions',
-  'claims-core-validation', 'claims-core-derivation', 'claims-core-verdicts', 'claims-core-simulation', 'claims-core-formal', 'claims-core-generation',
+  'claims-core-validation', 'claims-core-derivation', 'claims-core-verdicts', 'claims-core-simulation', 'claims-core-faults', 'claims-core-formal', 'claims-core-formal-calculus', 'claims-core-generation',
   'claims-app-ui', 'claims-persistence-agent-tooling', 'records-and-decisions', 'views-and-rest',
 ].map(P);
 
@@ -95,6 +97,8 @@ const DESCRIPTIONS = {
   scenarios: 'Scenarios.',
   assumptions: 'Assumptions.',
   'claims-core-generation': 'Claims of the generation-readiness subsystem.',
+  'claims-core-faults': 'Claims of the fault model, chaos, workloads and resources.',
+  'claims-core-formal-calculus': 'Claims of the behaviour calculus, the exhaustive explorer and proof export.',
   'records-and-decisions': 'Records, copies and decisions.',
   'views-and-rest': 'Views, environments, failure modes, fault models, integrity rules, hierarchies, facets and cuts.',
 };

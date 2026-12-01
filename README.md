@@ -29,7 +29,7 @@ npm install
 npm run dev
 ```
 
-`npm run dev` first builds the Rust oracle and the Lean core (`npm run build:engine`, `npm run build:formal-wasm`, below). Open the URL Vite prints (default `http://127.0.0.1:5173/`). Switch project with the picker in the app bar. Saving works only under `npm run dev`; a production build (`npm run build`, `npm run preview`) bundles the shipped specifications and is read-only.
+`npm run dev` first builds the Lean core (`npm run build:formal-wasm`, below). Open the URL Vite prints (default `http://127.0.0.1:5173/`). Switch project with the picker in the app bar. Saving works only under `npm run dev`; a production build (`npm run build`, `npm run preview`) bundles the shipped specifications and is read-only.
 
 ### Hosted on GitHub Pages
 
@@ -39,8 +39,8 @@ Every push to `main` publishes the production build to the repository's GitHub P
 
 | Script | What it does |
 |---|---|
-| `npm run build:formal-wasm` | Builds the Lean core (`formal/`) to WebAssembly (wasm64) into `src/engine/lean/` from pinned inputs; the engine Exegra runs. Generated, not committed; caches downloads outside the repository ([docs/simulation.md](docs/simulation.md), "Building and loading the engine"). `dev`, `build`, `test`, `test:browser`, `generate` and `verify` run it first. |
-| `npm run build:engine` | Builds the Rust engine, the differential oracle, for WebAssembly (`cargo build --release --target wasm32-unknown-unknown -p exegra-engine-wasm` in `engine/`, then `wasm-bindgen --target web --out-dir src/engine/pkg`). `src/engine/pkg/` is generated and not committed. `dev`, `build`, `test`, `test:browser`, `typecheck`, `generate` and `verify` run it first. |
+| `npm run build:formal-wasm` | Builds the Lean core (`formal/`) to WebAssembly (wasm64) into `src/engine/lean/` from pinned inputs; the engine Exegra runs. Generated, not committed; caches downloads outside the repository ([docs/simulation.md](docs/simulation.md), "Building and loading the engine"). `dev`, `build`, `test`, `test:browser`, `generate`, `test:proofs` and `verify` run it first. It builds only the Lean modules `Exegra.Api` imports; `npm run build:formal` (`lake build`) checks every proof, run first by `test:proofs` and `verify`. |
+| `npm run build:engine` | Builds the Rust engine, the differential oracle, for WebAssembly (`cargo build --release --target wasm32-unknown-unknown -p exegra-engine-wasm` in `engine/`, then `wasm-bindgen --target web --out-dir src/engine/pkg`). `src/engine/pkg/` is generated and not committed. Only `test:proofs` and `verify` run it first. The oracle is frozen: new constructs go into `tests/conformance/expected-differences.json`, not into `engine/`. |
 | `npm run dev` | Vite dev server with the persistence middleware (the only place edits are saved). |
 | `npm run build` | Production build into `dist/`. No write path; the app reports its save state as read-only. |
 | `npm run preview` | Serves the production build. |

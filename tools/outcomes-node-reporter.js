@@ -2,7 +2,8 @@
 // it ran on (tools/tree-stamp.js). `npm test` loads it next to the spec reporter. `exegra verify` reads the
 // file back (cli/outcomes.js) instead of running the same tests again when the stamp is still current.
 // The stamp is taken when the run starts and again when it ends; a run during which the tree changed is
-// recorded as not clean, and verify never uses it.
+// recorded as not clean, and verify never uses it. Each test carries its duration (`ms`), which
+// tools/run-unit-tests.js sums per file to list the slowest files.
 
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -27,7 +28,7 @@ function runIsPartial() {
  */
 export default async function* outcomesReporter(source) {
   const treeBefore = treeStamp(repoRoot);
-  /** @type {Record<string, {fileOutcome: 'pass'|'fail', tests: {name: string, path: string, nesting: number, outcome: 'pass'|'fail'|'skipped'|'todo', suite?: boolean}[]}>} */
+  /** @type {Record<string, {fileOutcome: 'pass'|'fail', tests: {name: string, path: string, nesting: number, outcome: 'pass'|'fail'|'skipped'|'todo', ms?: number, suite?: boolean}[]}>} */
   const files = {};
   /** @type {Map<string, string[]>} */
   const stacks = new Map();
@@ -57,6 +58,7 @@ export default async function* outcomesReporter(source) {
         path: [...stack, String(data.name)].join(' '),
         nesting: data.nesting,
         outcome: failed ? 'fail' : flagged(data.skip) ? 'skipped' : flagged(data.todo) ? 'todo' : 'pass',
+        ...(typeof data.details?.duration_ms === 'number' ? { ms: Math.round(data.details.duration_ms) } : {}),
         ...(data.details?.type === 'suite' ? { suite: true } : {}),
       });
     }
