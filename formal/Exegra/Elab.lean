@@ -210,6 +210,12 @@ def payloadFieldTy (i : Input) : Nat → String → String → Option Core.Behav
             | .ok (.lit v) => sortOfValue v
             | .ok (.bin .add _ _) | .ok (.bin .sub _ _) | .ok (.bin .mul _ _) | .ok (.bin .div _ _)
             | .ok (.bin .rem _ _) | .ok (.un .neg _) => none
+            -- The emitting machine's own instance: its index, or its key (as `Ctx.ty` types it).
+            | .ok (.ref ["instance"]) =>
+              if isKeyed b then i.routes.findSome? fun r =>
+                if r.behavior == b.id && r.rby == "key" then r.field.bind fun g => payloadFieldTy i fuel r.event g
+                else none
+              else some Core.Behav.Ty.num
             | .ok (.ref [x]) => (b.variables.find? (·.name == x)).bind fun var => sortOfValue var.initial
             | .ok (.ref [bn, x]) =>
               if x == "state" then some .str
@@ -230,6 +236,11 @@ def payloadFieldTy (i : Input) : Nat → String → String → Option Core.Behav
               | .str src => match parseExpr src with
                 | .ok (.ref ["event", g]) => payloadFieldTy i fuel t.on g
                 | .ok (.lit v) => sortOfValue v
+                | .ok (.ref ["instance"]) =>
+                  if isKeyed b then i.routes.findSome? fun r =>
+                    if r.behavior == b.id && r.rby == "key" then r.field.bind fun g => payloadFieldTy i fuel r.event g
+                    else none
+                  else some Core.Behav.Ty.num
                 | .ok (.ref [x]) => (b.variables.find? (·.name == x)).bind fun var => sortOfValue var.initial
                 | .ok (.bin .add _ _) | .ok (.bin .sub _ _) | .ok (.bin .mul _ _) | .ok (.bin .div _ _)
                 | .ok (.bin .rem _ _) | .ok (.un .neg _) => none

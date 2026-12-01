@@ -492,7 +492,8 @@
           "formal/Exegra/ProveLive.lean",
           "formal/Exegra/ProveLiveSound.lean",
           "formal/Exegra/ProveKernel.lean",
-          "formal/Exegra/Proofs/VisualEditFlow.lean"
+          "formal/Exegra/Proofs/VisualEditFlow.lean",
+          "formal/Exegra/ClaimAgg.lean"
         ],
         "notes": "src/core/proof-export.js (pure) builds the exploration request, the Lean proof file and the per-claim results; tools/prove.js runs lake build, the exegra-lean explore and temporal protocols and lake env lean on the generated file (formal/generated/, ignored by git), with the modules' shared libraries (precompileModules) loaded; formal/Exegra/ProveB.lean holds prepare (the input elaborated into the calculus; an input outside the fragment is reported as not covered), claimInvB, the verdicts and the protocols. The generated file states each verdict as verdictOf or tverdictOf applied to the input text. The command is exegra prove (cli/sim-commands.js).",
         "language": "mixed"
