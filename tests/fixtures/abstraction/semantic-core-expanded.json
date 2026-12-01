@@ -1483,25 +1483,27 @@
    "class": "static",
    "lifted": true,
    "witnesses": [
+    "extracted:imports:cli/change-commands.js=>tools/claim-explorer.js",
     "extracted:imports:cli/claim-commands.js=>tools/claim-explorer.js",
     "extracted:imports:cli/sim-commands.js=>tools/prove.js",
     "extracted:imports:cli/verify.js=>tools/claim-explorer.js"
    ],
    "summary": {
-    "count": 3,
+    "count": 4,
     "kinds": {
-     "imports": 3
+     "imports": 4
     },
     "contracts": [],
     "carries": [],
     "delivery": [],
     "provenance": {
-     "extracted": 3
+     "extracted": 4
     },
     "ports": []
    },
    "footprint": {
     "witnesses": [
+     "extracted:imports:cli/change-commands.js=>tools/claim-explorer.js",
      "extracted:imports:cli/claim-commands.js=>tools/claim-explorer.js",
      "extracted:imports:cli/sim-commands.js=>tools/prove.js",
      "extracted:imports:cli/verify.js=>tools/claim-explorer.js"
@@ -17932,6 +17934,7 @@
     "extracted:imports:cli/change-commands.js=>src/core/footprints.js",
     "extracted:imports:cli/change-commands.js=>src/core/impact.js",
     "extracted:imports:cli/change-commands.js=>src/core/operations.js",
+    "extracted:imports:cli/change-commands.js=>tools/claim-explorer.js",
     "extracted:imports:cli/claim-commands.js=>src/core/abstraction.js",
     "extracted:imports:cli/claim-commands.js=>src/core/claim-methods.js",
     "extracted:imports:cli/claim-commands.js=>src/core/claim-strength.js",
@@ -19188,6 +19191,7 @@
    "in": [
     "agent-cli-calls-proof-export",
     "claim-evaluator-calls-proof-export",
+    "extracted:imports:cli/change-commands.js=>tools/claim-explorer.js",
     "extracted:imports:cli/claim-commands.js=>tools/claim-explorer.js",
     "extracted:imports:cli/sim-commands.js=>tools/prove.js",
     "extracted:imports:cli/verify.js=>tools/claim-explorer.js",
@@ -19996,6 +20000,7 @@
       "extracted:imports:cli/change-commands.js=>src/core/footprints.js",
       "extracted:imports:cli/change-commands.js=>src/core/impact.js",
       "extracted:imports:cli/change-commands.js=>src/core/operations.js",
+      "extracted:imports:cli/change-commands.js=>tools/claim-explorer.js",
       "extracted:imports:cli/claim-commands.js=>src/core/abstraction.js",
       "extracted:imports:cli/claim-commands.js=>src/core/claim-methods.js",
       "extracted:imports:cli/claim-commands.js=>src/core/claim-strength.js",
@@ -23376,6 +23381,7 @@
      "kind": "imports",
      "contract": null,
      "witnesses": [
+      "extracted:imports:cli/change-commands.js=>tools/claim-explorer.js",
       "extracted:imports:cli/claim-commands.js=>tools/claim-explorer.js",
       "extracted:imports:cli/sim-commands.js=>tools/prove.js",
       "extracted:imports:cli/verify.js=>tools/claim-explorer.js",

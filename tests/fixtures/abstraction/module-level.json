@@ -10348,6 +10348,41 @@
    }
   },
   {
+   "key": "module:cli/change-commands.js->module:tools/claim-explorer.js:imports",
+   "from": "module:cli/change-commands.js",
+   "to": "module:tools/claim-explorer.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:cli/change-commands.js=>tools/claim-explorer.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:cli/change-commands.js=>tools/claim-explorer.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:cli/change-commands.js",
+     "to": "module:tools/claim-explorer.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
    "key": "module:cli/claim-commands.js->module:cli/context.js:imports",
    "from": "module:cli/claim-commands.js",
    "to": "module:cli/context.js",
@@ -48394,7 +48429,8 @@
     "extracted:imports:cli/change-commands.js=>src/core/edit-history.js",
     "extracted:imports:cli/change-commands.js=>src/core/footprints.js",
     "extracted:imports:cli/change-commands.js=>src/core/impact.js",
-    "extracted:imports:cli/change-commands.js=>src/core/operations.js"
+    "extracted:imports:cli/change-commands.js=>src/core/operations.js",
+    "extracted:imports:cli/change-commands.js=>tools/claim-explorer.js"
    ],
    "in": []
   },
@@ -51988,6 +52024,7 @@
     "extracted:imports:tools/claim-explorer.js=>src/core/claims/exploration.js"
    ],
    "in": [
+    "extracted:imports:cli/change-commands.js=>tools/claim-explorer.js",
     "extracted:imports:cli/claim-commands.js=>tools/claim-explorer.js",
     "extracted:imports:cli/verify.js=>tools/claim-explorer.js"
    ]
@@ -55464,7 +55501,8 @@
       "extracted:imports:cli/change-commands.js=>src/core/edit-history.js",
       "extracted:imports:cli/change-commands.js=>src/core/footprints.js",
       "extracted:imports:cli/change-commands.js=>src/core/impact.js",
-      "extracted:imports:cli/change-commands.js=>src/core/operations.js"
+      "extracted:imports:cli/change-commands.js=>src/core/operations.js",
+      "extracted:imports:cli/change-commands.js=>tools/claim-explorer.js"
      ],
      "events": [],
      "ports": [],
@@ -64566,6 +64604,7 @@
      "kind": "imports",
      "contract": null,
      "witnesses": [
+      "extracted:imports:cli/change-commands.js=>tools/claim-explorer.js",
       "extracted:imports:cli/claim-commands.js=>tools/claim-explorer.js",
       "extracted:imports:cli/verify.js=>tools/claim-explorer.js"
      ],
