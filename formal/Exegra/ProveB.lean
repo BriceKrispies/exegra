@@ -18,7 +18,8 @@ calculus's transition system `Sys.lts` through its complete and sound enumeratio
   covered by the calculus`, an ill-typed or non-integer one with the refusal's message.
 
 **State invariants** (`claimInvB`): a claim expression over `time`, `<behavior>.state` and
-`<behavior>.<variable>` (a behaviour with one instance), evaluated as `checkTrace` evaluates it on
+`<behavior>.<variable>` (a behaviour with one instance) and the aggregates over instances
+(`ClaimAgg.aggregate`), evaluated as `checkTrace` evaluates it on
 a configuration. `exploreB sys P` searches for `s.ok ∧ P s`: `explore_holds_invariant` makes a
 `holds` (returned only on an empty frontier) an invariant of `Sys.lts` with no bound,
 `explore_cex_real` makes a counterexample a real run, replayed through the successor function to a

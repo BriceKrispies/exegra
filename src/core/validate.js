@@ -64,6 +64,15 @@ export function durationProblem(v) {
   return `${JSON.stringify(v)} is not a duration ("<decimal> <unit>" with unit ns, us, ms, s, min or h, or a whole number of base units)`;
 }
 
+/** Whether a distribution form samples (needs a seed): fixed, constant, choice and durations do not. @param {unknown} v */
+export function distributionDraws(v) {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return false;
+  const d = /** @type {any} */ (v);
+  if ('kind' in d) return d.kind === 'uniform' || d.kind === 'table';
+  const fam = DIST_FAMILIES.find((k) => k in d);
+  return fam === 'uniform' || fam === 'exponential' || fam === 'lognormal' || fam === 'empirical';
+}
+
 /**
  * Why a value is not a delay or distribution the lowering accepts (`lowerSpecDistribution`,
  * formal/Exegra/Lower/Input.lean, and the engine forms of `dist`, formal/Exegra/V2/Decode.lean), or null.
@@ -747,6 +756,25 @@ export function validateModel(model, opts = {}) {
   for (const l of kind('link')) checkDist(l, 'link.latency', l.data.latency, ['latency']);
   for (const r of kind('resource')) if (r.data.handoff && typeof r.data.handoff === 'object') checkDist(r, 'resource.handoff', r.data.handoff.wake, ['handoff', 'wake']);
   for (const f of kind('fault')) for (const k of ['restartAfter', 'demand']) checkDist(f, 'fault.value', f.data[k], [k]);
+  // A drawing delay needs a seed: the engine refuses the input otherwise (sampledSites, formal/Exegra/V2/Refuse.lean).
+  for (const s of kind('scenario')) {
+    if (s.data.seed !== undefined && s.data.seed !== null) continue;
+    const sites = [];
+    for (const bid of Array.isArray(s.data.behaviors) ? s.data.behaviors : []) {
+      for (const t of kind('transition')) {
+        if (t.owner !== bid) continue;
+        (Array.isArray(t.data.effects) ? t.data.effects : []).forEach((/** @type {any} */ fx, /** @type {number} */ i) => {
+          if (!fx || typeof fx !== 'object') return;
+          for (const v of [fx.after, fx.demand, fx.to?.sample]) if (distributionDraws(v)) sites.push(`${t.id}.effects[${i}]`);
+        });
+      }
+    }
+    for (const wid of Array.isArray(s.data.workloads) ? s.data.workloads : []) {
+      const w = get(wid);
+      if (w?.kind === 'workload' && [w.data.think, w.data.start, w.data.start?.at].some(distributionDraws)) sites.push(`workload ${w.id}`);
+    }
+    if (sites.length) report('error', 'scenario.seed', s, `Scenario "${s.id}" draws from a distribution (${[...new Set(sites)].join(', ')}) and declares no "seed"; simulate refuses such an input. Give it a seed, or use fixed or choice delays.`, ['seed']);
+  }
 
   // --- trace workloads (recorded arrivals, src/core/recorded-trace.js) ---------
   const traceWorkloads = new Set();
