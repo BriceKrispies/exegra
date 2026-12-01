@@ -416,6 +416,8 @@ A claim is violated when the explorer finds a run that breaks it, and the explan
 
 A trace claim is vacuous when its trigger is never reached: an implication whose antecedent is never true, a `never` whose event cannot occur, a `precedes` whose then-event never happens. Vacuous claims are not verified, and the explanation says vacuous. For a trigger the scripted run missed, the explorer probes the other runs for it, so a run that reaches it counts.
 
+A `never` without a trigger is vacuous when no producer of its forbidden occurrence that runs without a defect was offered its event. That rule cannot tell a claim that tests nothing from one whose producer is gated upstream (a disabled button in front of the write). Such a claim names the attempt it is about as `"trigger": {event | transition}`: it is then vacuous only when the trigger never occurs, in the scripted run or an explored one.
+
 A negative is sole-writer weak when it only enables faultOnly defect transitions, and those transitions are the only writers of the variables the claim reads (`defectOnlyTransitions` in `src/core/claim-strength.js`). Such a negative breaks the claim by construction, so the claim is not verified (its explanation begins "Weak:"). A negative with an environmental fault (drop, delay, duplicate, crash) counts as evidence.
 
 The browser application runs no explorations, so in the application a trace claim with other runs reads not verified, "not explored", rather than holding on its scripted run. Qualifiers are decided in Lean (`Exegra.Verdict.qualifiedOutcome`); `src/core/claims/qualify.js` gathers them. Tests: `tests/core/false-greens.test.js`.
