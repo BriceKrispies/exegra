@@ -103,12 +103,12 @@ export function treeStamp(repoRoot, opts = {}) {
 
 /**
  * Whether a file is one Exegra writes from its own results: a project's recorded results
- * (specs/<project>/evidence/results.json) or its generated artifacts (specs/<project>/generated/). Writing them
+ * (specs/<project>/evidence/results.json), its mutation record (mutation/results.json) or its generated artifacts (specs/<project>/generated/). Writing them
  * must not make the results they hold stale, so the records stamp leaves them out.
  * @param {string} rel repo-relative, forward slashes
  */
 export function isRecordFile(rel) {
-  return /^specs\/[^/]+\/evidence\/results\.json$/.test(rel) || /^specs\/[^/]+\/generated\//.test(rel);
+  return /^specs\/[^/]+\/(evidence|mutation)\/results\.json$/.test(rel) || /^specs\/[^/]+\/generated\//.test(rel);
 }
 
 /**

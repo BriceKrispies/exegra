@@ -30,6 +30,7 @@ export const CLAIM_STATUSES = /** @type {const} */ ({
   violated: { label: 'Violated', tone: 'bad' },
   inconclusive: { label: 'Inconclusive', tone: 'warn' },
   'model-holds': { label: 'Holds in the model (parameters assumed)', tone: 'ok-model' },
+  weak: { label: 'Weak: holds in the model, but every recorded model mutant on what it reads survived it', tone: 'warn' },
   asserted: { label: 'Asserted by an author: written down, not established by anything Exegra checked', tone: 'warn' },
   'not-evaluated': { label: 'Not evaluated', tone: 'none' },
 });

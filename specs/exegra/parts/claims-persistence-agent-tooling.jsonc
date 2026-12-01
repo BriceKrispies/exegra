@@ -1213,11 +1213,37 @@
     {
       "id": "mutate-reports-score-and-survivors",
       "kind": "structural",
-      "statement": "The mutate command applies a seeded sample of generic mutants (drop-guard, drop-ref, widen-auth, widen-exposure, drop-error, drop-precondition) one at a time through Project.apply and undoes each one that commits; it counts a mutant as killed when the transaction is refused with an error the specification did not already have (or, with --claims, when a claim that was proved, verified, supported or model-holds is no longer), reports per operator the mutants and those killed, the codes that killed them and the fraction killed, lists every survivor with its operations, gives the same sample for the same seed, and leaves the specification unchanged.",
-      "rationale": "Supported by tests/core/mutate.test.js. A reporting command: it gives a score and the survivors, not a verdict, and refusal rules authored as integrity rules are measured by it without new engine work (EX-12).",
+      "statement": "The mutate command applies a seeded sample of generic mutants (the behaviour operators drop-guard, negate-guard, drop-transition, drop-effect, drop-emit, drop-timer, drop-cancel, shift-delay and swap-emits, and drop-ref, widen-auth, widen-exposure, drop-error, drop-precondition) one at a time through Project.apply and undoes each one that commits; it counts a mutant as killed when the transaction is refused with an error the specification did not already have (reported as refused) or, with --claims, --scope or --record, when a claim that was proved, verified, supported or model-holds is no longer (reported as killed by a claim); it reports per operator the mutants, those killed, refused and killed by a claim, the codes that killed them and the fraction killed, lists every survivor with its operations, gives the same sample for the same seed, and leaves the specification unchanged.",
+      "rationale": "Supported by tests/core/mutate.test.js. A reporting command: it gives a score and the survivors; the per-claim result it records is a verdict input (mutation-weak-claim-reads-weak). Refusal rules authored as integrity rules are measured by it without new engine work (EX-12); behaviour operators and the claim kills separate validation from claims (EX-22).",
       "subjects": [
         "agent-cli",
         "transactions"
+      ],
+      "assumptions": [],
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "mutate-behaviour-operators",
+      "kind": "structural",
+      "statement": "The behaviour operators of mutate change one transition that is not faultOnly: drop-guard (the guard removed), negate-guard (the guard negated), drop-transition (the guard becomes false), drop-effect (one set effect removed), drop-emit (one immediate emit removed), drop-timer (one timer or delayed emit removed), drop-cancel (one cancel removed), shift-delay (the plain delay of a timer or delayed emit doubled or halved) and swap-emits (two consecutive emits or timers swapped); each mutant has an id unique within the model and names the behaviour it changes, and no mutant touches a faultOnly transition (a modelled defect that a negative enables).",
+      "rationale": "Supported by tests/core/model-mutation.test.js. Auditor finding E-15: the only behaviour operator was drop-guard, and mutating a modelled defect tests the negatives, not the claim (EX-22).",
+      "subjects": [
+        "agent-cli"
+      ],
+      "assumptions": [],
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "mutate-scoped-per-claim",
+      "kind": "structural",
+      "statement": "With --claims, --scope or --record, mutate evaluates again for each committed mutant only the positive claims the change-impact graph reaches from the mutated entity and its behaviour, and those whose footprint the edit touches, with Lean theorem checks read once for the whole run; --scope restricts the mutants to the behaviours and entities the ids name (a behaviour, transition, scenario, claim through the scenarios its evaluate names, component through the behaviours whose subject it is, or any other entity) and refuses an unknown id; the result gives per claim the mutants evaluated against it, those that killed it with the status it fell to and the survivors, apart from the mutants validation refused, and the wall time; --record merges the per-claim result into specs/<project>/mutation/results.json ({version, semanticHash, operators, scope, perClaim}) mutant by mutant when the semantic hash is the same and replaces it otherwise.",
+      "rationale": "Supported by tests/core/model-mutation.test.js. On strata every mutant re-ran every claim and 106 Lean theorem checks (auditor finding E-15); the spec orchestrator needs a kill rate per model (EX-22).",
+      "subjects": [
+        "agent-cli"
       ],
       "assumptions": [],
       "evaluate": {

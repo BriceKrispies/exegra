@@ -218,7 +218,7 @@ export async function runVerify(ctx) {
   await ws.writeRecorded(ctx.projectName, recordedNow);
 
   // (5) evaluate the claims with the new results, against the stamps they were recorded with
-  const claimResults = evaluateClaims(model, { recorded: withMeasurements(model, { results, theorems, assumptions, ...(data.recorded?.derived ? { derived: data.recorded.derived } : {}) }, ctx), stamps });
+  const claimResults = evaluateClaims(model, { recorded: withMeasurements(model, { results, theorems, assumptions, ...(data.recorded?.derived ? { derived: data.recorded.derived } : {}), ...(data.recorded?.mutation ? { mutation: data.recorded.mutation } : {}) }, ctx), stamps });
   const violated = claimResults.filter((r) => r.status === 'violated').map((r) => r.claimId);
   const unexpectedViolated = violated.filter((id) => !expectViolated.includes(id));
   const failedEvidence = evidence.filter((e) => e.outcome === 'fail');

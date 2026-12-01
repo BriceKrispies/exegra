@@ -3,12 +3,13 @@
 
 import fs from 'node:fs';
 import { planDelete } from '../src/core/operations.js';
-import { evaluateClaims } from '../src/core/claims.js';
+import { evaluateClaims, evaluateClaimsIn } from '../src/core/claims.js';
+import { claimsToRecompute } from '../src/core/footprints.js';
 import { checkEditHistory } from '../src/core/edit-history.js';
-import { dependencyGraph, impactedClaims, fileNodes, changeImpact } from '../src/core/impact.js';
+import { dependencyGraph, impactedClaims, fileNodes, changeImpact, changedNode } from '../src/core/impact.js';
 import { expandCoverage } from './test-batch.js';
 import { snapshot, compare, sideCounts, NON_ACKNOWLEDGEABLE, withClaimStrength, POSITIVE_STATUSES } from './admit.js';
-import { mutationCandidates, sampleMutants, mutationReport, MUTATION_OPERATORS } from './mutate.js';
+import { mutationCandidates, sampleMutants, mutationReport, mutationScope, inScope, perClaim, mergeRecord, MUTATION_OPERATORS, BEHAVIOUR_OPERATORS } from './mutate.js';
 import { CliError, usage, INLINE_OPTIONS, serializeDiagnostic, listValue, requireEntity, requireModel, positional, loadProject, readOperations, writeProjectFiles } from './context.js';
 import { stampsFor, withLean } from './recorded.js';
 import { readChangeSet, changedEntityNodes } from './verify.js';
@@ -92,10 +93,11 @@ export const CHANGE_COMMANDS = {
   },
 
   mutate: {
-    usage: 'mutate [--seed <n>] [--count <n>] [--operator <name>[,...]] [--claims]',
-    summary: "A mutation score for the checks: applies a seeded sample of generic breakages (a transition loses its guard, a reference is removed, a contract's auth or exposure is widened, a contract loses an error or a precondition) one at a time through the transaction pipeline and reports the fraction refused by validation and the integrity ratchet (with --claims also those that turn a positive claim non-positive), per operator, with the codes that refused them and every surviving mutant. --count 0 runs every candidate (default 40, seed 1). Changes nothing; always exits 0.",
-    options: { seed: { type: 'string' }, count: { type: 'string' }, operator: { type: 'string', multiple: true }, claims: { type: 'boolean' } },
+    usage: 'mutate [--seed <n>] [--count <n>] [--operator <name>[,...]] [--scope <id>[,...]] [--claims] [--record]',
+    summary: "A mutation score for the checks and the claims: applies a seeded sample of generic breakages one at a time through the transaction pipeline. Behaviour operators change what a non-faultOnly transition does (drop-guard, negate-guard, drop-transition, drop-effect, drop-emit, drop-timer, drop-cancel, shift-delay, swap-emits); the others widen or drop a reference, a contract's auth or exposure, an error or a precondition. A mutant refused by validation or the integrity ratchet is reported as refused, apart from one a claim kills (a claim that was proved, verified, supported or model-holds is no longer). With --claims, --scope or --record each committed mutant re-evaluates only the claims it can change: those the change-impact graph reaches from the mutated transition and its behaviour (a scenario depends on the behaviours it runs), and those whose footprint the edit touches; Lean theorem checks are read once, since a specification mutant changes no Lean source. --scope names the entities to mutate (a behaviour, transition, scenario, claim (the behaviours of its scenarios), component (the behaviours whose subject it is) or any other entity). Reports per operator the mutants, those refused and those killed by a claim, per claim the mutants on its footprint, those that killed it (with the status it fell to) and the survivors, and the wall time. --record merges the per-claim result into specs/<project>/mutation/results.json for the current semantic hash; a claim whose recorded mutants all survived then reads weak. --count 0 runs every candidate (default 40, seed 1). Changes nothing in the specification; always exits 0.",
+    options: { seed: { type: 'string' }, count: { type: 'string' }, operator: { type: 'string', multiple: true }, scope: { type: 'string', multiple: true }, claims: { type: 'boolean' }, record: { type: 'boolean' } },
     run: async (ctx) => {
+      const started = Date.now();
       const seed = ctx.values.seed === undefined ? 1 : Number(ctx.values.seed);
       const count = ctx.values.count === undefined ? 40 : Number(ctx.values.count);
       if (!Number.isInteger(seed) || seed < 0) throw usage('invalid-argument', '--seed is a non-negative integer.');
@@ -103,37 +105,92 @@ export const CHANGE_COMMANDS = {
       const operators = (/** @type {string[]} */ (ctx.values.operator ?? [])).flatMap(listValue);
       const unknown = operators.filter((o) => !Object.hasOwn(MUTATION_OPERATORS, o));
       if (unknown.length) throw usage('invalid-argument', `Unknown operator ${unknown.join(', ')}; the operators are ${Object.keys(MUTATION_OPERATORS).join(', ')}.`);
-      const { data, project } = await loadProject(ctx);
+      const scopeIds = (/** @type {string[]} */ (ctx.values.scope ?? [])).flatMap(listValue);
+      const record = ctx.values.record === true;
+      if (record && ctx.projectName === null) throw usage('invalid-argument', '--record needs a project (--project).');
+      const { ws, data, project } = await loadProject(ctx);
       const model = requireModel(project);
       const hash = project.semanticHash;
+      /** @type {ReturnType<typeof mutationScope>|null} */
+      let scope = null;
+      if (scopeIds.length) {
+        try { scope = mutationScope(model, scopeIds); } catch (e) { throw new CliError('entity.unknown', /** @type {Error} */ (e).message); }
+      }
+      const withClaims = ctx.values.claims === true || scope !== null || record;
       const stamps = stampsFor(ctx);
-      /** @param {Model} m */
-      const positive = (m) => new Set(evaluateClaims(m, { recorded: withLean(m, data.recorded, ctx), stamps }).filter((r) => POSITIVE_STATUSES.has(r.status)).map((r) => r.claimId));
-      const before = ctx.values.claims === true ? positive(model) : null;
+      // The record being measured must not weaken the baseline it is measured against.
+      const { mutation: _prior, ...plain } = data.recorded ?? {};
+      void _prior;
+      // Theorem checks are of Lean sources, which no specification mutant changes: read once.
+      const recorded = withClaims ? withLean(model, data.recorded ? plain : null, ctx) : null;
       /** @param {Diagnostic} d */
-      const errorKey = (d) => `${d.code} ${d.entityId ?? ''} ${d.message}`;
+      const errorKey = (d) => `${d.code}\u0000@${d.entityId ?? ''}\u0000@${d.message}`;
       const baseErrors = new Set(project.diagnostics.filter((d) => d.severity === 'error').map(errorKey));
-      const candidates = mutationCandidates(model).filter((m) => !operators.length || operators.includes(m.operator));
+      const candidates = mutationCandidates(model).filter((m) => (!operators.length || operators.includes(m.operator)) && (!scope || inScope(m, scope)));
+      const sample = sampleMutants(candidates, seed, count);
+
+      // The claims each mutant can change: by the impact graph for every claim, and by footprint for those whose
+      // result has one narrower than everything.
+      const graph = withClaims ? dependencyGraph(model, { recorded: expandCoverage(data.recorded) ?? undefined }) : null;
+      /** @type {Map<string, string[]>} */
+      const reachCache = new Map();
+      /** @param {import('./mutate.js').Mutant} m */
+      const reached = (m) => {
+        const nodes = [m.target, ...(m.behavior ? [m.behavior] : [])];
+        const key = nodes.join('\u0001');
+        if (!reachCache.has(key)) reachCache.set(key, impactedClaims(/** @type {any} */ (graph), nodes.map((id) => changedNode(model, id))));
+        return /** @type {string[]} */ (reachCache.get(key));
+      };
+      const needFootprints = withClaims && sample.some((m) => !BEHAVIOUR_OPERATORS.has(m.operator));
+      const baseIds = new Set(withClaims ? (needFootprints ? (model.byKind.claim ?? []).map((c) => c.id) : sample.flatMap(reached)) : []);
+      const baseline = withClaims ? evaluateClaimsIn(model, baseIds, { recorded, stamps }) : [];
+      const positive = new Set(baseline.filter((r) => POSITIVE_STATUSES.has(r.status)).map((r) => r.claimId));
+      const narrow = baseline.filter((r) => positive.has(r.claimId) && r.footprint && !r.footprint.all);
+      let evaluations = 0;
+
+      /** @type {import('./mutate.js').MutantOutcome[]} */
       const outcomes = [];
-      for (const mutant of sampleMutants(candidates, seed, count)) {
+      for (const mutant of sample) {
         const tx = project.apply(mutant.ops, { origin: 'cli' });
-        /** @type {string[]} */
-        let killedBy = [];
         if (!tx.ok) {
           // Only errors the mutant adds count, so a specification that already has errors does not kill every mutant.
           const codes = tx.diagnostics.filter((d) => d.severity === 'error' && !baseErrors.has(errorKey(d))).map((d) => d.code);
-          killedBy = codes.length ? [...new Set(codes)] : [tx.code ?? 'transaction.refused'];
-        } else {
-          if (before) {
-            const after = positive(requireModel(project));
-            if ([...before].some((id) => !after.has(id))) killedBy = ['claim.regressed'];
-          }
-          project.undo();
+          const refusedBy = codes.length ? [...new Set(codes)] : [tx.code ?? 'transaction.refused'];
+          outcomes.push({ mutant, killedBy: refusedBy, refusedBy, ...(withClaims ? { claims: reached(mutant).filter((id) => positive.has(id)).sort() } : {}) });
+          continue;
         }
-        outcomes.push({ mutant, killedBy });
+        if (!withClaims) {
+          project.undo();
+          outcomes.push({ mutant, killedBy: [] });
+          continue;
+        }
+        const after = requireModel(project);
+        const ids = new Set(reached(mutant).filter((id) => positive.has(id)));
+        for (const id of claimsToRecompute(narrow, model, after, tx.affected)) if (positive.has(id)) ids.add(id);
+        const results = evaluateClaimsIn(after, ids, { recorded, stamps });
+        evaluations += results.length;
+        project.undo();
+        const kills = results.filter((r) => !POSITIVE_STATUSES.has(r.status)).map((r) => ({ claim: r.claimId, status: r.status }));
+        outcomes.push({ mutant, killedBy: kills.length ? ['claim.regressed'] : [], claims: [...ids].sort(), kills });
       }
       if (project.semanticHash !== hash) throw new CliError('mutate.not-restored', 'A mutant was not undone; the project no longer has the hash it was loaded with.');
-      return { result: { seed, candidates: candidates.length, ...mutationReport(outcomes) }, semanticHash: hash };
+      const claims = withClaims ? perClaim(outcomes) : null;
+      /** @type {string|null} */
+      let recordFile = null;
+      if (record && claims) {
+        const next = mergeRecord(data.mutation ?? null, { semanticHash: hash, operators: [...new Set(sample.map((m) => m.operator))], scope: scope ? scopeIds : null, perClaim: claims });
+        recordFile = (await ws.writeMutation(ctx.projectName, next)).file;
+      }
+      const result = {
+        seed,
+        candidates: candidates.length,
+        ...(scope ? { scope: scopeIds } : {}),
+        ...mutationReport(outcomes),
+        ...(claims ? { claimEvaluations: evaluations, perClaim: claims } : {}),
+        ...(recordFile ? { recorded: recordFile } : {}),
+        wallMs: Date.now() - started,
+      };
+      return { result, semanticHash: hash };
     },
   },
 
