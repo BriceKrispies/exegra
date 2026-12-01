@@ -765,6 +765,22 @@
       "evaluate": {
         "method": "external-evidence"
       }
+    },
+    {
+      "id": "lean-packages-several-modules",
+      "kind": "structural",
+      "statement": "A Lean package of a project (project.jsonc leanPackages) names its module, its modules (a non-empty list of module names, dotted names allowed) or both; the theorem check builds every one of them and imports every one, the module first, so a theorem in a module that the root module does not import is checked like one it does. A package with only module behaves as before. The check is still recorded under \"<package>:<theorem>\" with the hash of all of that package's sources, its file and declaration files read \"<package>:<module path>\" for every module whose root is a root of the listed modules, and a package that names neither module nor modules, or a malformed module name, is refused.",
+      "subjects": [
+        "claim-evaluator",
+        "verification-pipeline"
+      ],
+      "assumptions": [
+        "trusted-lean-kernel"
+      ],
+      "rationale": "A package whose root module does not import every module of its theorems (a claims module that imports the root) could not have those theorems checked at all (EX-14). Supported by tests/proofs/lean-package.test.js on the fixture package tests/fixtures/lean-package, whose LeanPkgFixture.Extra the root module does not import.",
+      "evaluate": {
+        "method": "external-evidence"
+      }
     }
   ]
 }

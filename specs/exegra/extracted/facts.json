@@ -6001,7 +6001,7 @@
   {
    "path": "tools/lean-theorems.js",
    "language": "js",
-   "digest": "sha256:606ee015f8732c4387a3ff6455b1fab82a184f48b939edeb0e6af7bf3d0baf37",
+   "digest": "sha256:385229802b7e45d14e030b267d1c1d3df5857a37b5a3b9d6fa03380aa1613ad4",
    "imports": [
     {
      "spec": "node:crypto",
@@ -12188,6 +12188,12 @@
    "ref": "tests/proofs/lean-package.test.js",
    "file": "tests/proofs/lean-package.test.js",
    "line": 53
+  },
+  {
+   "claim": "lean-packages-several-modules",
+   "ref": "tests/proofs/lean-package.test.js#leanPackages modules: every listed module is built and imported, alongside module",
+   "file": "tests/proofs/lean-package.test.js",
+   "line": 134
   },
   {
    "claim": "lean-theorem-method-refuses-unsound-proofs",

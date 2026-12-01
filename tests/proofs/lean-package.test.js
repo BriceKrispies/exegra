@@ -54,7 +54,7 @@ const noLean = lake.error || lake.status !== 0 ? 'lake is not on the PATH (insta
 test('project.jsonc leanPackages resolve against the project directory and malformed ones are refused', () => {
   const dir = path.join(FIXTURES, 'some-project');
   const pk = resolveLeanPackages({ dir, value: { leanPackages: { fixture: { root: '../lean-package', module: 'LeanPkgFixture' } } } });
-  assert.deepEqual(pk, { fixture: { name: 'fixture', root: PKG_DIR, module: 'LeanPkgFixture' } });
+  assert.deepEqual(pk, { fixture: { name: 'fixture', root: PKG_DIR, module: 'LeanPkgFixture', modules: ['LeanPkgFixture'] } });
   assert.deepEqual(resolveLeanPackages({ dir, value: {} }), {});
   assert.deepEqual(resolveLeanPackages(null), {});
   for (const bad of [
@@ -64,6 +64,9 @@ test('project.jsonc leanPackages resolve against the project directory and malfo
     { leanPackages: { fixture: { root: 'C:\\abs', module: 'M' } } },
     { leanPackages: { fixture: { root: 'x', module: 'A.B' } } },
     { leanPackages: { fixture: { root: 'x' } } },
+    { leanPackages: { fixture: { root: 'x', modules: [] } } },
+    { leanPackages: { fixture: { root: 'x', modules: 'A' } } },
+    { leanPackages: { fixture: { root: 'x', modules: ['A..B'] } } },
   ]) assert.throws(() => resolveLeanPackages({ dir, value: bad }), LeanPackagesError, JSON.stringify(bad));
 });
 
@@ -124,4 +127,30 @@ test('Lean checks a theorem of the fixture package in that package and refuses a
 test('a package that does not exist is reported unavailable, not as a refusal', () => {
   const check = checkTheorems([{ theorem: 'X.y', about: [] }], { package: { name: 'gone', root: path.join(FIXTURES, 'no-such-package'), module: 'X' } });
   assert.equal(check.available, false);
+});
+
+// A package may list several modules: each is built and imported, so a theorem in a module the root module does not
+// import is reachable, and the record still names the package and hashes all of its sources.
+// @evidence lean-packages-several-modules
+test('leanPackages modules: every listed module is built and imported, alongside module', { skip: noLean }, () => {
+  const dir = path.join(FIXTURES, 'some-project');
+  const pk = resolveLeanPackages({ dir, value: { leanPackages: { fixture: { root: '../lean-package', module: 'LeanPkgFixture', modules: ['LeanPkgFixture.Extra'] } } } });
+  assert.deepEqual(pk.fixture.modules, ['LeanPkgFixture', 'LeanPkgFixture.Extra']);
+  assert.equal(pk.fixture.module, 'LeanPkgFixture');
+  assert.deepEqual(resolveLeanPackages({ dir, value: { leanPackages: { fixture: { root: '../lean-package', modules: ['LeanPkgFixture.Extra'] } } } }).fixture.modules, ['LeanPkgFixture.Extra']);
+
+  const reqs = [{ theorem: 'LeanPkgFixture.double_add', about: ['LeanPkgFixture.double'] }, { theorem: 'LeanPkgFixture.double_even', about: ['LeanPkgFixture.double'] }];
+  const only = checkTheorems(reqs, { package: { name: 'fixture', root: PKG_DIR, module: 'LeanPkgFixture' } });
+  assert.equal(only.available, true);
+  assert.equal(/** @type {any} */ (only).results['LeanPkgFixture.double_add'].found, false, 'the root module alone does not reach Extra');
+
+  const check = checkTheorems(reqs, { package: pk.fixture });
+  assert.ok(check.available, check.available ? '' : check.reason);
+  const add = /** @type {any} */ (check).results['LeanPkgFixture.double_add'];
+  assert.equal(add.kernel, 'ok');
+  assert.equal(add.package, 'fixture');
+  assert.equal(add.file, 'fixture:LeanPkgFixture/Extra.lean');
+  assert.equal(add.formalHash, leanPackageHash(PKG_DIR));
+  assert.equal(/** @type {any} */ (check).results['LeanPkgFixture.double_even'].file, 'fixture:LeanPkgFixture/Basic.lean');
+  assert.ok(add.declarations.some((/** @type {any} */ d) => d.name === 'LeanPkgFixture.double' && d.file === 'fixture:LeanPkgFixture/Basic.lean'));
 });
