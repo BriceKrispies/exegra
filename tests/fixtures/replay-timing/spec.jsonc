@@ -38,8 +38,8 @@
       "transitions": [
         { "id": "ck-start", "from": "idle", "to": "idle", "on": "created",
           "effects": [{ "emit": "checked", "after": { "kind": "uniform", "lo": 1, "hi": 12 }, "payload": { "clean": "!event.infected" } }] },
-        { "id": "ck-done", "from": "idle", "to": "idle", "on": "checked",
-          "effects": [{ "set": "verdict", "to": "event.clean ? 1 : 2" }] }
+        { "id": "ck-clean", "from": "idle", "to": "idle", "on": "checked", "guard": "event.clean", "effects": [{ "set": "verdict", "to": "1" }] },
+        { "id": "ck-bad", "from": "idle", "to": "idle", "on": "checked", "guard": "!event.clean", "effects": [{ "set": "verdict", "to": "2" }] }
       ]
     },
     {
