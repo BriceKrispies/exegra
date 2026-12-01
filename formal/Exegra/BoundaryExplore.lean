@@ -152,6 +152,12 @@ def psys (Lc : OLts Sc Oc) (La : OLts S O) (m : O → Oc → Bool) (compat : Sc 
     simp only [pnext, Option.map_eq_some_iff] at h
     obtain ⟨p, hp, -⟩ := h
     exact (List.getElem?_eq_some_iff.mp hp).1
+  all := Gen.rangeSuccs (fun n => (Lc.succ n.1).length) (pnext Lc La m fuel)
+  mem_all _ _ _ := Gen.mem_rangeSuccs (by
+    intro n k t h
+    simp only [pnext, Option.map_eq_some_iff] at h
+    obtain ⟨p, hp, -⟩ := h
+    exact (List.getElem?_eq_some_iff.mp hp).1)
 
 /-- The checker: search the product for a node whose abstract set is empty. -/
 def explore (Lc : OLts Sc Oc) (La : OLts S O) (m : O → Oc → Bool) (compat : Sc → S → Bool)
