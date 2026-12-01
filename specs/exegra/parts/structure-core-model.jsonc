@@ -382,7 +382,7 @@
           "tools/prove-integrity.js",
           "formal/Exegra/Integrity.lean"
         ],
-        "notes": "formal/Exegra/Integrity.lean: Facts (a search tree), Term, Formula (with relation atoms), Sat under an interpretation (the meaning), eval and eval_iff, refutes and refutes_sound, Facts.find_complete, cex; derived relations: Program, Least (the impredicative least-model meaning, stratum by stratum), solve (the fixpoint checker with fuel), wf and posF (stratification, decided by the kernel), sat_mono, stratum_closed, stratum_le_closed, least_eq_table, holds_of_eval and violated_of_refutes; the exegra-lean integrity protocol; axioms pinned with #guard_msgs. The commands are exegra integrity and exegra prove-integrity (cli/commands.js).",
+        "notes": "formal/Exegra/Integrity.lean: Facts (a search tree), Term, Formula (with relation atoms), Sat under an interpretation (the meaning), eval and eval_iff, refutes and refutes_sound, Facts.find_complete, cex; derived relations: Program, Least (the impredicative least-model meaning, stratum by stratum), solve (the fixpoint checker with fuel), wf and posF (stratification, decided by the kernel), sat_mono, stratum_closed, stratum_le_closed, least_eq_table, holds_of_eval and violated_of_refutes; the exegra-lean integrity protocol; axioms pinned with #guard_msgs. The commands are exegra integrity and exegra prove-integrity (cli/sim-commands.js).",
         "language": "js"
       }
     },

@@ -1148,7 +1148,7 @@
     {
       "id": "ws-read",
       "name": "Workspace read",
-      "description": "The workspace call: tools/workspace.js read(name), called by the GET /__exegra/project route and by loadProject of cli/commands.js. Real run: produced by route() of tools/vite-plugin-exegra.js around the call of tools/workspace.js (not inside workspace.js), returned to the browser with the answer; texts as their sha-256.",
+      "description": "The workspace call: tools/workspace.js read(name), called by the GET /__exegra/project route and by loadProject of cli/context.js. Real run: produced by route() of tools/vite-plugin-exegra.js around the call of tools/workspace.js (not inside workspace.js), returned to the browser with the answer; texts as their sha-256.",
       "payload": [
         {
           "name": "name",
@@ -1387,7 +1387,7 @@
     {
       "id": "ws-write-recorded",
       "name": "Recorded results written",
-      "description": "Real run: tools/workspace.js writeRecorded(), called by runVerify of cli/commands.js; atomic, no base-hash check, no journal line. The command line records nothing; changeTrace of tools/vite-plugin-exegra.js infers it (marked inferred) from a change notice of evidence/results.json, with the file's hash as version.",
+      "description": "Real run: tools/workspace.js writeRecorded(), called by runVerify of cli/verify.js; atomic, no base-hash check, no journal line. The command line records nothing; changeTrace of tools/vite-plugin-exegra.js infers it (marked inferred) from a change notice of evidence/results.json, with the file's hash as version.",
       "payload": [
         {
           "name": "version",
@@ -1537,7 +1537,7 @@
     {
       "id": "verify-tests-run",
       "name": "Test evidence executed",
-      "description": "Real run: the loop over test evidence in runVerify (cli/commands.js), each through runTestReference: node --test or npx playwright test in a subprocess.",
+      "description": "Real run: the loop over test evidence in runVerify (cli/verify.js), each through runTestReference: node --test or npx playwright test in a subprocess.",
       "payload": [
         {
           "name": "count",
@@ -1573,7 +1573,7 @@
     {
       "id": "engine-run-called",
       "name": "Engine run in process",
-      "description": "Real run: runTrace in cli/commands.js calls runScenario (src/core/engine.js) on the main thread of the command.",
+      "description": "Real run: runTrace in cli/context.js calls runScenario (src/core/engine.js) on the main thread of the command.",
       "payload": [
         {
           "name": "scenario",
@@ -1604,7 +1604,7 @@
     {
       "id": "trace-file-written",
       "name": "Trace file written",
-      "description": "Real run: fs.writeFileSync of the stable JSON trace in the trace command of cli/commands.js (--out).",
+      "description": "Real run: fs.writeFileSync of the stable JSON trace in the trace command of cli/sim-commands.js (--out).",
       "payload": [
         {
           "name": "path",
@@ -1615,7 +1615,7 @@
     {
       "id": "prove-requested",
       "name": "Proof requested",
-      "description": "Real run: the prove command of cli/commands.js calling proveScenario (tools/prove.js).",
+      "description": "Real run: the prove command of cli/sim-commands.js calling proveScenario (tools/prove.js).",
       "payload": [
         {
           "name": "scenario",

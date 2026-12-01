@@ -1,4 +1,4 @@
-// Dependencies between products (src/core/layers.js, cli/admit.js): product.dependsOn, a reference into another
+// Dependencies between products (src/core/layers.js, cli/admit-product.js): product.dependsOn, a reference into another
 // product allowed only through a declared dependency, products as entities that integrity rules range over, and
 // the install, upgrade and removal refusals of admission.
 import { test } from 'node:test';
