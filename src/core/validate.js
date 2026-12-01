@@ -780,6 +780,16 @@ export function validateModel(model, opts = {}) {
     if (sites.length) report('error', 'scenario.seed', s, `Scenario "${s.id}" draws from a distribution (${[...new Set(sites)].join(', ')}) and declares no "seed"; simulate refuses such an input. Give it a seed, or use fixed or choice delays.`, ['seed']);
   }
 
+  // A premise is a fault the scenario's meaning assumes, so it must be active and must enable or disable a transition.
+  for (const s of kind('scenario')) {
+    const listed = Array.isArray(s.data.faults) ? s.data.faults : [];
+    (Array.isArray(s.data.premises) ? s.data.premises : []).forEach((/** @type {any} */ pid, /** @type {number} */ i) => {
+      const f = get(pid);
+      if (!listed.includes(pid)) report('error', 'scenario.premise', s, `Premise "${pid}" of scenario "${s.id}" is not one of its faults; a premise must be listed in "faults".`, ['premises', i]);
+      else if (!f || f.kind !== 'fault' || (f.data.kind !== 'enable-transition' && f.data.kind !== 'disable-transition')) report('error', 'scenario.premise', s, `Premise "${pid}" of scenario "${s.id}" is not an enable-transition or disable-transition fault; only those can be premises.`, ['premises', i]);
+    });
+  }
+
   // --- trace workloads (recorded arrivals, src/core/recorded-trace.js) ---------
   const traceWorkloads = new Set();
   for (const w of kind('workload')) {
