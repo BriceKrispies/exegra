@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { runCommand } from '../../cli/commands.js';
-import { mutationCandidates, mergeRecord } from '../../cli/mutate.js';
+import { mutationCandidates, mergeRecord, BEHAVIOUR_OPERATORS } from '../../cli/mutate.js';
 import { analyzeSpec } from '../../src/core/analyze.js';
 import { evaluateClaims } from '../../src/core/claims.js';
 import { semanticHash } from '../../src/core/hash.js';
@@ -78,7 +78,7 @@ const model = /** @type {any} */ (analyzeSpec(SPEC).model);
 test('behaviour operators mutate the real transitions and leave modelled defects alone', () => {
   const all = mutationCandidates(model);
   const ids = all.map((m) => m.id);
-  assert.ok(!all.some((m) => m.target === 'kv-accept-unchecked' || m.target === 'kv-corrupt'), ids.join(', '));
+  assert.ok(!all.some((m) => BEHAVIOUR_OPERATORS.has(m.operator) && (m.target === 'kv-accept-unchecked' || m.target === 'kv-corrupt')), ids.join(', '));
   for (const id of ['drop-guard:kv-accept', 'negate-guard:kv-accept', 'drop-transition:kv-accept', 'drop-transition:kv-refuse',
     'drop-effect:kv-accept#0', 'drop-effect:kv-accept#2', 'drop-emit:kv-accept#3', 'drop-timer:kv-accept#4',
     'shift-delay:kv-accept#4*2', 'shift-delay:kv-accept#4/2', 'swap-emits:kv-accept#3-4', 'drop-emit:kv-refuse#0']) {
@@ -122,7 +122,7 @@ test('a scoped run attributes kills per claim and keeps validation refusals apar
 test('a recorded result makes an all-surviving claim weak and a stale one is ignored', () =>
   withProject(async ({ specs, dir }) => {
     const before = await runCommand('claims', ['--project', 'kv'], { specs });
-    const status = (/** @type {any} */ r, /** @type {string} */ id) => r.result.claims.find((/** @type {any} */ c) => c.claimId === id);
+    const status = (/** @type {any} */ r, /** @type {string} */ id) => (Array.isArray(r.result) ? r.result : r.result.claims).find((/** @type {any} */ c) => c.claimId === id);
     assert.equal(status(before, 'no-lost-update').status, 'verified', status(before, 'no-lost-update').explanation);
     assert.equal(status(before, 'version-not-negative').status, 'verified');
     const r = await runCommand('mutate', ['--project', 'kv', '--scope', 'kv-store', '--count', '0', '--record'], { specs });
