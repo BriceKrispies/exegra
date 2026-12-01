@@ -377,7 +377,7 @@ A simulation shows what the **specified machines** do for **one input sequence a
 
 It does not establish:
 
-- that a property holds for other inputs, fault sets, interleavings or timing. `exegra prove` (above) covers other orders of simultaneous events and subsets of the scenario's faults within a bound, for state invariants. Nothing covers other inputs or timings, and there is no probabilistic or stochastic evaluation yet (planned: [resources, workloads and performance](#planned-resources-workloads-and-performance-wg-4664-wg-4715));
+- that a property holds for other inputs, fault sets, interleavings or timing. `exegra prove` (above) covers other orders of simultaneous events and subsets of the scenario's faults within a bound, for state invariants. A scenario's `premises` (an enable-transition or disable-transition fault it assumes) stay active in every explored run, so a claim meant for the premise is not refuted by the run where the premise does not act; the result's scope says "with premise fault <id> active in every run". Nothing covers other inputs or timings, and there is no probabilistic or stochastic evaluation yet (planned: [resources, workloads and performance](#planned-resources-workloads-and-performance-wg-4664-wg-4715));
 - that the code behaves like the machines. The machines are hand-written abstractions; the correspondence is neither generated nor checked (assumption `machines-abstract-the-code`);
 - anything about real time. Ticks are logical; `delay-event` by `3` is three ticks, not three milliseconds;
 - concurrency semantics beyond the model: within a step, behaviors all read the configuration from the start of the step, and delivery order for equal times is scheduling order.
