@@ -1674,7 +1674,7 @@
   {
    "path": "formal/Exegra/Elab.lean",
    "language": "lean",
-   "digest": "sha256:d623d3fa4f310a12648c294eb74fb909f4ef3be5eed1fd8ba0a6156e87f14359",
+   "digest": "sha256:d40a348fd6a272a3d6daa273ad8a587c1e8cd80ab7c1c21765b45a26d257716f",
    "imports": [
     {
      "spec": "Exegra.Format2",
@@ -12073,61 +12073,67 @@
    "claim": "exhaustive-exploration-sound",
    "ref": "tests/proofs/formal-explore.test.js",
    "file": "tests/proofs/formal-explore.test.js",
-   "line": 42
+   "line": 43
   },
   {
    "claim": "invariants-proved-within-bounds",
    "ref": "tests/proofs/formal-explore.test.js#the atomic store is verified for every reachable configuration",
    "file": "tests/proofs/formal-explore.test.js",
-   "line": 70
+   "line": 71
   },
   {
    "claim": "temporal-claims-checked-on-all-runs",
    "ref": "tests/proofs/formal-explore.test.js#temporal claims: eventually holds",
    "file": "tests/proofs/formal-explore.test.js",
-   "line": 90
+   "line": 91
   },
   {
    "claim": "prove-explores-computed-timer-delays",
    "ref": "tests/proofs/formal-explore.test.js#a timer whose delay is computed from a variable is explored to verdicts that follow the delay",
    "file": "tests/proofs/formal-explore.test.js",
-   "line": 182
+   "line": 183
   },
   {
    "claim": "prove-explores-crash-and-pause",
    "ref": "tests/proofs/formal-explore.test.js#a crash and a pause are explored: stale acknowledgements dropped, a resent write applied twice, a write deferred",
    "file": "tests/proofs/formal-explore.test.js",
-   "line": 201
+   "line": 202
+  },
+  {
+   "claim": "prove-crash-pause-with-unused-resources",
+   "ref": "tests/proofs/formal-explore.test.js#a crash or pause is explored beside a resource nothing uses, and refused beside one a transition uses",
+   "file": "tests/proofs/formal-explore.test.js",
+   "line": 227
   },
   {
    "claim": "explorer-counts-calculus-states",
    "ref": "tests/proofs/formal-explore.test.js#eight independent clients explore exactly 256 states",
    "file": "tests/proofs/formal-explore.test.js",
-   "line": 240
+   "line": 267
   },
   {
    "claim": "explorer-incomplete-says-why",
    "ref": "tests/proofs/formal-explore.test.js#a counter to 100 with an invariant at 50 and bound 20 is incomplete for its bound and never holds",
    "file": "tests/proofs/formal-explore.test.js",
-   "line": 251
+   "line": 278
   },
   {
    "claim": "prove-invariants-certified",
    "ref": "tests/proofs/formal-explore.test.js#a holds result carries a closed-set certificate Lean accepts and Lean refuses it without one of its states",
    "file": "tests/proofs/formal-explore.test.js",
-   "line": 261
+   "line": 288
   },
   {
    "claim": "prove-liveness-under-fairness",
    "ref": "tests/proofs/formal-explore.test.js#the F4 blinker: FG on is violated by a lasso and GF on holds under weak fairness of turn-on",
    "file": "tests/proofs/formal-explore.test.js",
-   "line": 291
+   "line": 318
   },
   {
    "claim": "prove-zeno-lasso-not-proved",
    "ref": "tests/proofs/formal-explore.test.js#a zero-delay self-loop gives a Zeno lasso and its liveness claims are not proved",
    "file": "tests/proofs/formal-explore.test.js",
-   "line": 305
+   "line": 332
   },
   {
    "claim": "integrity-proved-in-lean",

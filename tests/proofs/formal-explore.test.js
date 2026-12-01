@@ -25,6 +25,7 @@ import { Project } from '../../src/core/project.js';
 import { checkTrace } from '../../src/core/claims.js';
 import { runScenario } from '../../src/core/engine.js';
 import { spawnSync } from 'node:child_process';
+import { parse as parseJsonc } from 'jsonc-parser';
 import { lakeAvailable, proveScenario, nativeLibOptions, FORMAL } from '../../tools/prove.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -219,6 +220,32 @@ test('a crash and a pause are explored: stale acknowledgements dropped, a resent
   assert.equal(late?.result, 'counterexample');
   const applied = late.counterexample.steps.find((/** @type {any} */ s) => s.config.machines.server.vars.applied === 1);
   assert.equal(applied.time, 6, 'the write is applied when the pause ends');
+});
+
+// A declared resource that no transition uses does not stop a crash or pause from being explored
+// (EX-13); one a transition of the scenario uses still does.
+// @evidence prove-crash-pause-with-unused-resources
+test('a crash or pause is explored beside a resource nothing uses, and refused beside one a transition uses', (t) => {
+  if (!lakeAvailable()) { t.skip(NO_LAKE); return; }
+  const spec = parseJsonc(fs.readFileSync(path.join(HERE, '..', 'fixtures', 'behaviour-order', 'crash.jsonc'), 'utf8'));
+  spec.resources = [{ id: 'pool', kind: 'pool', capacity: 1, source: { kind: 'assumed' } }];
+  spec.events.push({ id: 'job', name: 'Job' }, { id: 'job-done', name: 'Job done' });
+  spec.behaviors.push({
+    id: 'worker', name: 'Worker', subject: 'server-c', initial: 'idle', variables: [],
+    states: [{ id: 'idle', name: 'Idle' }],
+    transitions: [{ id: 'worker-job', from: 'idle', to: 'idle', on: 'job', effects: [{ use: 'pool', demand: { constant: '1 ms' }, then: 'job-done' }] }],
+  });
+  spec.scenarios.push({ id: 'crash-with-pool', name: 'A crash beside a job on the pool', behaviors: ['client', 'server', 'worker'], timeUnit: 'ms',
+    faults: ['client-crash'], steps: [{ at: 0, event: 'start' }, { at: 0, event: 'job' }] });
+  spec.claims.find((/** @type {any} */ c) => c.id === 'acks-only-for-own-writes').evaluate.scenarios.push('crash-with-pool');
+  const project = new Project({ name: 'behaviour-crash-pool', specText: JSON.stringify(spec), layoutText: null });
+  assert.ok(project.model, 'the fixture parses');
+  const crash = proveScenario(project.model, 'crash-write');
+  assert.equal(claimOf(crash, 'acks-only-for-own-writes')?.result, 'holds');
+  assert.equal(claimOf(crash, 'write-applied-once')?.result, 'counterexample');
+  const pause = proveScenario(project.model, 'pause-write');
+  assert.equal(claimOf(pause, 'paused-write-applied-once')?.result, 'holds');
+  assert.throws(() => proveScenario(project.model, 'crash-with-pool'), /not covered by the calculus.*resources or links the scenario uses/);
 });
 
 test('a variable set from a draw is explored over every outcome', (t) => {
