@@ -89,14 +89,38 @@ export function stepBound(stepLimit) {
 }
 
 /**
- * What `exegra prove` checks for a scenario: its engine input (exactly as simulate builds it),
- * the state-invariant claims that list it and apply to it, and the claims it cannot check.
+ * Keep a scenario's premise faults active in every run it explores. An enable-transition premise
+ * makes its transition an ordinary one; a disable-transition premise removes the transition. The
+ * fault leaves the fault lists, so exploration does not also leave it out.
+ * @param {Model} model @param {string} scenarioId @param {any} input
+ */
+export function applyPremises(model, scenarioId, input) {
+  const premises = model.entities.get(scenarioId)?.data.premises;
+  for (const pid of Array.isArray(premises) ? premises : []) {
+    const f = model.entities.get(pid);
+    const tid = f?.data.transition;
+    if (f?.data.kind === 'enable-transition') {
+      for (const b of input.behaviors) for (const t of b.transitions) if (t.id === tid) t.faultOnly = false;
+    } else if (f?.data.kind === 'disable-transition') {
+      for (const b of input.behaviors) b.transitions = b.transitions.filter((/** @type {any} */ t) => t.id !== tid);
+    }
+    input.faults = input.faults.filter((/** @type {any} */ x) => x.id !== pid);
+    input.scenario.faults = input.scenario.faults.filter((/** @type {string} */ x) => x !== pid);
+  }
+  return input;
+}
+
+/**
+ * What `exegra prove` checks for a scenario: its engine input (exactly as simulate builds it, with
+ * its premise faults applied), the state-invariant claims that list it and apply to it, and the
+ * claims it cannot check.
  * @param {Model} model
  * @param {string} scenarioId
  * @param {{bound?: number, maxStates?: number}} [opts]
  */
 export function proofPlan(model, scenarioId, opts = {}) {
-  const input = engineInput(model, scenarioId);
+  const input = applyPremises(model, scenarioId, engineInput(model, scenarioId));
+  const premises = /** @type {string[]} */ (model.entities.get(scenarioId)?.data.premises ?? []);
   const limit = stepBound(input.scenario.stepLimit);
   const requested = opts.bound;
   const bound = requested === undefined ? limit : Math.min(requested, limit);
@@ -146,6 +170,7 @@ export function proofPlan(model, scenarioId, opts = {}) {
     boundCapped: requested !== undefined && requested > limit,
     maxStates: opts.maxStates ?? DEFAULT_MAX_STATES,
     faults: input.scenario.faults,
+    premises,
     claims,
     skipped,
   };
@@ -551,9 +576,12 @@ function livenessResult(plan, c, r, base, faultText) {
  * @param {{file: string, namespace: string, withSteps?: boolean, certificate?: string[]|null}} where
  */
 export function proofResults(model, plan, explored, axioms, where) {
-  const faultText = plan.faults.length
+  const premises = plan.premises ?? [];
+  const premiseText = premises.length ? `with premise fault${premises.length === 1 ? '' : 's'} ${premises.join(', ')} active in every run` : '';
+  const optionalText = plan.faults.length
     ? `every subset of the scenario's ${plan.faults.length} fault${plan.faults.length === 1 ? '' : 's'} (${plan.faults.join(', ')})`
-    : 'the scenario declares no faults';
+    : premiseText ? '' : 'the scenario declares no faults';
+  const faultText = [optionalText, premiseText].filter(Boolean).join(', ');
   const inputAxioms = axioms.get('input_decodes') ?? [];
   const results = plan.claims.map((c, i) => {
     const r = explored.results[i];
