@@ -15,7 +15,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { exploreRequest, temporalRequest, livenessRequest, certificateRequest, sysName, leanProofFile, parseAxioms, proofFileName, proofNamespace, proofPlan, proofResults } from '../src/core/proof-export.js';
+import { exploreRequest, temporalRequest, livenessRequest, certificateRequest, sysName, leanProofFile, parseAxioms, proofFileName, proofNamespace, proofPlan, proofResults, PROOF_IMPORTS } from '../src/core/proof-export.js';
 
 /** @typedef {import('../src/core/types.js').Model} Model */
 
@@ -41,10 +41,27 @@ export class ProveError extends Error {
   }
 }
 
-/** The modules a proof file needs, in import order. */
-const NATIVE_MODULES = ['Number', 'Value', 'Json', 'Expr', 'Input', 'Trace', 'Random', 'Resource', 'Workload', 'Format2',
-  'Search', 'Core_LTS', 'Core_Live', 'Core_Search', 'Core_Behav', 'Core_BehavExec', 'Core_BehavCheck', 'Core_BehavLive', 'Elab', 'Format2B',
-  'ProveB', 'ProveLive'];
+/**
+ * The Exegra modules a proof file needs, in import order (each after the modules it imports), read
+ * from the `import` lines of formal/, so that splitting a module needs no change here.
+ * @returns {string[]} names such as `Core_Behav_Step`
+ */
+export function nativeModules() {
+  /** @type {string[]} */
+  const order = [];
+  const seen = new Set();
+  /** @param {string} mod */
+  const visit = (mod) => {
+    if (seen.has(mod)) return;
+    seen.add(mod);
+    const file = path.join(FORMAL, `${mod.split('.').join(path.sep)}.lean`);
+    const text = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
+    for (const m of text.matchAll(/^import\s+(Exegra(?:\.[A-Za-z0-9_]+)+)\s*$/gm)) visit(m[1]);
+    order.push(mod.replace(/^Exegra\./, '').split('.').join('_'));
+  };
+  PROOF_IMPORTS.forEach(visit);
+  return order;
+}
 
 /**
  * `--load-dynlib` options for the modules' shared libraries, or none when one is missing (Lean then
@@ -54,7 +71,7 @@ const NATIVE_MODULES = ['Number', 'Value', 'Json', 'Expr', 'Input', 'Trace', 'Ra
 export function nativeLibOptions() {
   const dir = path.join(FORMAL, '.lake', 'build', 'lib', 'lean');
   const names = fs.existsSync(dir) ? fs.readdirSync(dir) : [];
-  const libs = NATIVE_MODULES.map((m) => names.find((n) => new RegExp(`^(lib)?exegra_Exegra_${m}\\.(dll|so|dylib)$`).test(n)));
+  const libs = nativeModules().map((m) => names.find((n) => new RegExp(`^(lib)?exegra_Exegra_${m}\\.(dll|so|dylib)$`).test(n)));
   if (libs.some((l) => l === undefined)) return [];
   return libs.map((l) => `--load-dynlib=${path.join(dir, /** @type {string} */ (l))}`);
 }
