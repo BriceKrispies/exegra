@@ -699,7 +699,7 @@
   {
    "path": "cli/sim-commands.js",
    "language": "js",
-   "digest": "sha256:e93924bed3591a63fb795af70a452c052191771143166c2f25ec26074da5d769",
+   "digest": "sha256:a78cd57aa726b0dab46980f5006ace2d6995ecfdae52c44a4c48490509a62c5c",
    "imports": [
     {
      "spec": "node:fs",
@@ -8207,7 +8207,7 @@
   {
    "path": "tools/prove.js",
    "language": "js",
-   "digest": "sha256:23a35bf3ab39f562fb5fb95c43b45ecf3d322b86477ef94f071c0b88db651095",
+   "digest": "sha256:dbc5590aa6d884e1601b424849ef82ad26b182a32b6e9b9aca175e6732905ff9",
    "imports": [
     {
      "spec": "node:fs",
@@ -12606,6 +12606,12 @@
    "ref": "tests/core/projections.test.js#hidden removes components with their descendants and a connection through them becomes a labelled path summary",
    "file": "tests/core/projections.test.js",
    "line": 81
+  },
+  {
+   "claim": "prove-wall-clock-budget",
+   "ref": "tests/core/prove-budget.test.js#an explorer stop reads every claim incomplete with its reason and never holds",
+   "file": "tests/core/prove-budget.test.js",
+   "line": 16
   },
   {
    "claim": "metrics-reproduce-mm1-utilisation",
