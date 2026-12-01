@@ -1,0 +1,63 @@
+{
+  // An implication invariant whose antecedent is never true in its scenario: the panel only counts heartbeats,
+  // so the alarm is never raised and the claim holds without checking anything. It must read as vacuous.
+  "exegra": "0.1",
+  "system": {
+    "id": "false-greens-vacuous",
+    "name": "Vacuous implication fixture",
+    "version": "0.1.0",
+    "description": "An alarm panel whose alarm is never raised in the scenario.",
+    "illustrative": true
+  },
+
+  "components": [
+    { "id": "alarm-panel", "name": "Alarm panel", "category": "computational", "purpose": "Raises and acknowledges alarms.", "illustrative": true },
+    { "id": "sensor", "name": "Sensor", "category": "external", "purpose": "Sends heartbeats.", "illustrative": true }
+  ],
+
+  "relationships": [
+    { "id": "sensor-sends-to-panel", "kind": "calls", "from": "sensor", "to": "alarm-panel" }
+  ],
+
+  "events": [
+    { "id": "heartbeat", "name": "Heartbeat received" }
+  ],
+
+  "behaviors": [
+    {
+      "id": "alarm",
+      "name": "Alarm",
+      "subject": "alarm-panel",
+      "initial": "al-idle",
+      "variables": [
+        { "name": "raised", "type": "boolean", "initial": false },
+        { "name": "acknowledged", "type": "boolean", "initial": false },
+        { "name": "beats", "type": "number", "initial": 0 }
+      ],
+      "states": [{ "id": "al-idle", "name": "Idle" }],
+      "transitions": [
+        { "id": "al-beat", "from": "al-idle", "to": "al-idle", "on": "heartbeat", "effects": [{ "set": "beats", "to": "beats + 1" }] }
+      ]
+    }
+  ],
+
+  "scenarios": [
+    {
+      "id": "heartbeats",
+      "name": "Three heartbeats, no alarm",
+      "behaviors": ["alarm"],
+      "steps": [{ "at": 0, "event": "heartbeat" }, { "at": 1, "event": "heartbeat" }, { "at": 2, "event": "heartbeat" }]
+    }
+  ],
+
+  "claims": [
+    {
+      "id": "alarm-acknowledged-when-raised",
+      "kind": "invariant",
+      "statement": "Every raised alarm is acknowledged.",
+      "rationale": "Holds only because no alarm is raised in the scenario; the trigger is never reached.",
+      "subjects": ["alarm-panel"],
+      "evaluate": { "method": "state-invariant", "scenarios": ["heartbeats"], "expr": "alarm.raised => alarm.acknowledged" }
+    }
+  ]
+}

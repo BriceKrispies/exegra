@@ -1,0 +1,113 @@
+{
+  // A read-modify-write store that loses an update only under one draw of a random delay. Writer A reads the
+  // counter, then writes back its value + 1 after a uniform delay of 0 to 5 ticks. Writer B reads after three
+  // hops, so it reads before A's write only when that delay is longer than the hops (the scripted run takes the
+  // lower bound, so A writes first and the run is safe). The claim is a state invariant over the store; the
+  // duplicated write is a negative that breaks it in the scripted run, so the claim needs the explorer to be
+  // violated by a draw the scripted run never takes.
+  "exegra": "0.1",
+  "system": {
+    "id": "false-greens-lost-update",
+    "name": "Lost update under a random delay",
+    "version": "0.1.0",
+    "description": "Two writers increment a counter through a read-modify-write store; the lost update needs a draw.",
+    "illustrative": true
+  },
+
+  "components": [
+    { "id": "writer-a", "name": "Writer A", "category": "client", "purpose": "Increments the counter once.", "illustrative": true },
+    { "id": "writer-b", "name": "Writer B", "category": "client", "purpose": "Increments the counter once, after some preparation.", "illustrative": true },
+    { "id": "store", "name": "Store", "category": "storage", "purpose": "Holds the counter.", "illustrative": true }
+  ],
+
+  "relationships": [
+    { "id": "writer-a-calls-store", "kind": "calls", "from": "writer-a", "to": "store" },
+    { "id": "writer-b-calls-store", "kind": "calls", "from": "writer-b", "to": "store" }
+  ],
+
+  "events": [
+    { "id": "go-a", "name": "Writer A starts" },
+    { "id": "go-b", "name": "Writer B starts" },
+    { "id": "prepare-b", "name": "Writer B prepares" },
+    { "id": "ready-b", "name": "Writer B is ready" },
+    { "id": "read-a", "name": "Writer A reads" },
+    { "id": "read-b", "name": "Writer B reads" },
+    { "id": "value-a", "name": "Value for writer A", "payload": [{ "name": "v", "type": "number" }] },
+    { "id": "value-b", "name": "Value for writer B", "payload": [{ "name": "v", "type": "number" }] },
+    { "id": "write-a", "name": "Writer A writes", "payload": [{ "name": "v", "type": "number" }] },
+    { "id": "write-b", "name": "Writer B writes", "payload": [{ "name": "v", "type": "number" }] }
+  ],
+
+  "behaviors": [
+    {
+      "id": "writer-a-flow",
+      "name": "Writer A increment",
+      "subject": "writer-a",
+      "initial": "a-idle",
+      "states": [{ "id": "a-idle", "name": "Idle" }, { "id": "a-reading", "name": "Reading" }, { "id": "a-done", "name": "Done", "terminal": true }],
+      "transitions": [
+        { "id": "a-start", "from": "a-idle", "to": "a-reading", "on": "go-a", "effects": [{ "emit": "read-a" }] },
+        { "id": "a-write", "from": "a-reading", "to": "a-done", "on": "value-a", "effects": [{ "emit": "write-a", "after": { "kind": "uniform", "lo": 0, "hi": 5 }, "payload": { "v": "event.v + 1" } }] }
+      ]
+    },
+    {
+      "id": "writer-b-flow",
+      "name": "Writer B increment",
+      "subject": "writer-b",
+      "initial": "b-idle",
+      "states": [
+        { "id": "b-idle", "name": "Idle" }, { "id": "b-preparing", "name": "Preparing" }, { "id": "b-ready", "name": "Ready" },
+        { "id": "b-reading", "name": "Reading" }, { "id": "b-done", "name": "Done", "terminal": true }
+      ],
+      "transitions": [
+        { "id": "b-start", "from": "b-idle", "to": "b-preparing", "on": "go-b", "effects": [{ "emit": "prepare-b" }] },
+        { "id": "b-prepare", "from": "b-preparing", "to": "b-ready", "on": "prepare-b", "effects": [{ "emit": "ready-b" }] },
+        { "id": "b-read", "from": "b-ready", "to": "b-reading", "on": "ready-b", "effects": [{ "emit": "read-b" }] },
+        { "id": "b-write", "from": "b-reading", "to": "b-done", "on": "value-b", "effects": [{ "emit": "write-b", "payload": { "v": "event.v + 1" } }] }
+      ]
+    },
+    {
+      "id": "store-flow",
+      "name": "Read-modify-write store",
+      "subject": "store",
+      "initial": "s-serving",
+      "variables": [{ "name": "value", "type": "number", "initial": 0 }, { "name": "writes", "type": "number", "initial": 0 }],
+      "states": [{ "id": "s-serving", "name": "Serving" }],
+      "transitions": [
+        { "id": "s-read-a", "from": "s-serving", "to": "s-serving", "on": "read-a", "effects": [{ "emit": "value-a", "payload": { "v": "value" } }] },
+        { "id": "s-read-b", "from": "s-serving", "to": "s-serving", "on": "read-b", "effects": [{ "emit": "value-b", "payload": { "v": "value" } }] },
+        { "id": "s-write-a", "from": "s-serving", "to": "s-serving", "on": "write-a", "effects": [{ "set": "value", "to": "event.v" }, { "set": "writes", "to": "writes + 1" }] },
+        { "id": "s-write-b", "from": "s-serving", "to": "s-serving", "on": "write-b", "effects": [{ "set": "value", "to": "event.v" }, { "set": "writes", "to": "writes + 1" }] }
+      ]
+    }
+  ],
+
+  "faults": [
+    { "id": "write-b-duplicated", "name": "Writer B's write arrives twice", "kind": "duplicate-event", "event": "write-b", "description": "The store receives writer B's write twice." }
+  ],
+
+  "scenarios": [
+    {
+      "id": "lost-update-draw",
+      "name": "Two increments, read-modify-write store, A's write after a random delay",
+      "behaviors": ["writer-a-flow", "writer-b-flow", "store-flow"],
+      "steps": [{ "at": 0, "event": "go-a" }, { "at": 0, "event": "go-b" }]
+    }
+  ],
+
+  "claims": [
+    {
+      "id": "store-no-lost-write",
+      "kind": "invariant",
+      "statement": "The store never loses a write: its value equals the number of commits it applied.",
+      "rationale": "The scripted run is safe; another draw of A's write delay lets B read before A's write and lose it.",
+      "subjects": ["store"],
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": ["lost-update-draw"],
+        "expr": "store-flow.value == store-flow.writes",
+        "negatives": [{ "scenario": "lost-update-draw", "faults": ["write-b-duplicated"] }]
+      }
+    }
+  ]
+}
