@@ -113,7 +113,7 @@
   {
    "path": "cli/change-commands.js",
    "language": "js",
-   "digest": "sha256:0734b77bb952cda0144084c77ec30688c7f056ca1c72ba44384900ca7ee7f8d6",
+   "digest": "sha256:7d3ff9a5a7d806b99991ed41dad29ac2e0b4fbb74548495463f43be3d32a658e",
    "imports": [
     {
      "spec": "node:fs",
@@ -179,6 +179,12 @@
      "spec": "./recorded.js",
      "how": "static",
      "resolved": "cli/recorded.js",
+     "external": false
+    },
+    {
+     "spec": "../tools/claim-explorer.js",
+     "how": "static",
+     "resolved": "tools/claim-explorer.js",
      "external": false
     },
     {
@@ -570,7 +576,7 @@
   {
    "path": "cli/mutate.js",
    "language": "js",
-   "digest": "sha256:44d42b5ba1b7a446cf3eacbdd824596de2856388e76a7238f6787237c6cdfce6",
+   "digest": "sha256:a3f9f41ceff2b515e3abfd034bb145e6bc58c1c9722c59776fe5cb53ab768c8c",
    "imports": []
   },
   {
@@ -9467,37 +9473,37 @@
    "claim": "trace-claims-state-how-decided",
    "ref": "tests/core/claim-diagnostics.test.js#an implication with a constant consequent is not exercised",
    "file": "tests/core/claim-diagnostics.test.js",
-   "line": 134
+   "line": 136
   },
   {
    "claim": "models-property-evaluated",
    "ref": "tests/core/claim-diagnostics.test.js#a requirement shows the model claims that name it and their statuses",
    "file": "tests/core/claim-diagnostics.test.js",
-   "line": 142
+   "line": 144
   },
   {
    "claim": "models-property-evaluated",
    "ref": "tests/core/claim-diagnostics.test.js#a models value that names a claim which is not a requirement is a validation error",
    "file": "tests/core/claim-diagnostics.test.js",
-   "line": 154
+   "line": 156
   },
   {
    "claim": "claim-parameters-always-validated",
    "ref": "tests/core/claim-diagnostics.test.js#a negative whose fault targets a transition the scenario does not run is a warning",
    "file": "tests/core/claim-diagnostics.test.js",
-   "line": 164
+   "line": 166
   },
   {
    "claim": "claim-parameters-always-validated",
    "ref": "tests/core/claim-diagnostics.test.js#claim-parameter errors are reported although another reference is unresolved",
    "file": "tests/core/claim-diagnostics.test.js",
-   "line": 176
+   "line": 178
   },
   {
    "claim": "data-model-rules-computed",
    "ref": "tests/core/claim-diagnostics.test.js#no-principal-in-shared says it reads only declared personal markers",
    "file": "tests/core/claim-diagnostics.test.js",
-   "line": 188
+   "line": 190
   },
   {
    "claim": "claim-methods-described",
@@ -9575,13 +9581,13 @@
    "claim": "trace-claim-verified-needs-negative",
    "ref": "tests/core/claims.test.js#negatives: verified needs a violating negative",
    "file": "tests/core/claims.test.js",
-   "line": 507
+   "line": 511
   },
   {
    "claim": "negatives-are-validated",
    "ref": "tests/core/claims.test.js#negatives: malformed negatives are validation errors and follow renames",
    "file": "tests/core/claims.test.js",
-   "line": 543
+   "line": 547
   },
   {
    "claim": "cli-runs-metrics-scenarios",
@@ -12155,115 +12161,115 @@
    "claim": "abstraction-diagnostics-name-offenders",
    "ref": "tests/core/multiscale.test.js#a fixture with a declared hierarchy and a facet and every form of cut validates with no errors",
    "file": "tests/core/multiscale.test.js",
-   "line": 76
+   "line": 77
   },
   {
    "claim": "abstraction-diagnostics-name-offenders",
    "ref": "tests/core/multiscale.test.js#a module declared by two components is module.multiple-owners naming both",
    "file": "tests/core/multiscale.test.js",
-   "line": 92
+   "line": 93
   },
   {
    "claim": "abstraction-diagnostics-name-offenders",
    "ref": "tests/core/multiscale.test.js#an element with two parents in one hierarchy is hierarchy.multiple-parents naming the element and both parents",
    "file": "tests/core/multiscale.test.js",
-   "line": 98
+   "line": 99
   },
   {
    "claim": "abstraction-diagnostics-name-offenders",
    "ref": "tests/core/multiscale.test.js#a cycle in a declared hierarchy is hierarchy.cycle and in the logical one component.parent-cycle",
    "file": "tests/core/multiscale.test.js",
-   "line": 104
+   "line": 105
   },
   {
    "claim": "abstraction-diagnostics-name-offenders",
    "ref": "tests/core/multiscale.test.js#a groupBy value that maps to no element is hierarchy.unknown-parent and the id logical is reserved",
    "file": "tests/core/multiscale.test.js",
-   "line": 111
+   "line": 112
   },
   {
    "claim": "abstraction-diagnostics-name-offenders",
    "ref": "tests/core/multiscale.test.js#a facet used where a contraction is required is facet.contraction",
    "file": "tests/core/multiscale.test.js",
-   "line": 119
+   "line": 120
   },
   {
    "claim": "facets-selected-never-contracted",
    "ref": "tests/core/multiscale.test.js#a facet used where a contraction is required is facet.contraction",
    "file": "tests/core/multiscale.test.js",
-   "line": 119
+   "line": 120
   },
   {
    "claim": "abstraction-diagnostics-name-offenders",
    "ref": "tests/core/multiscale.test.js#expanding a leaf is cut.not-composite and expanding inside an unexpanded ancestor is cut.ancestor-not-expanded",
    "file": "tests/core/multiscale.test.js",
-   "line": 127
+   "line": 128
   },
   {
    "claim": "abstraction-diagnostics-name-offenders",
    "ref": "tests/core/multiscale.test.js#a cut that omits an element is cut.uncovered and one with an element and its ancestor is cut.not-antichain",
    "file": "tests/core/multiscale.test.js",
-   "line": 134
+   "line": 135
   },
   {
    "claim": "facets-selected-never-contracted",
    "ref": "tests/core/multiscale.test.js#a selector naming no facet or tag is claim.selector.facet and a facet selects its members with a tag as an implicit facet",
    "file": "tests/core/multiscale.test.js",
-   "line": 142
+   "line": 143
   },
   {
    "claim": "abstraction-diagnostics-name-offenders",
    "ref": "tests/core/multiscale.test.js#abstraction-well-formed is verified on well-formed hierarchies and cuts and violated with the offending element",
    "file": "tests/core/multiscale.test.js",
-   "line": 158
+   "line": 159
   },
   {
    "claim": "cut-maps-compose",
    "ref": "tests/core/multiscale.test.js#every element maps to exactly one block of each declared cut of the self-specification or is opened by it",
    "file": "tests/core/multiscale.test.js",
-   "line": 173
+   "line": 174
   },
   {
    "claim": "module-to-element-map-is-a-function",
    "ref": "tests/core/multiscale.test.js#the self-specification is a logical hierarchy from exegra down to module elements with each file under one element",
    "file": "tests/core/multiscale.test.js",
-   "line": 205
+   "line": 206
   },
   {
    "claim": "runtime-hierarchy-from-runs-in",
    "ref": "tests/core/multiscale.test.js#the runtime placement hierarchy of the self-specification follows runsIn and has its own valid cuts",
    "file": "tests/core/multiscale.test.js",
-   "line": 221
+   "line": 222
   },
   {
    "claim": "cut-maps-compose",
    "ref": "tests/core/multiscale.test.js#cut maps compose along the chain of cuts of the self-specification and incomparable cuts have no map",
    "file": "tests/core/multiscale.test.js",
-   "line": 243
+   "line": 244
   },
   {
    "claim": "cut-maps-compose",
    "ref": "tests/core/multiscale.test.js#property: for comparable cuts C finer than D of generated laminar hierarchies alpha_D is alpha_C-D composed with alpha_C",
    "file": "tests/core/multiscale.test.js",
-   "line": 292
+   "line": 293
   },
   {
    "claim": "knowledge-status-derived",
    "ref": "tests/core/multiscale.test.js#knowledge status: planned elements are opaque and a member makes an element transparent and unknown is declared",
    "file": "tests/core/multiscale.test.js",
-   "line": 341
+   "line": 342
   },
   {
    "claim": "module-to-element-map-is-a-function",
    "ref": "tests/core/multiscale.test.js#traceability: a file covered by two module elements is traceability.multiple-owners and the command fails",
    "file": "tests/core/multiscale.test.js",
-   "line": 365
+   "line": 366
   },
   {
    "claim": "specs-keep-meaning-without-new-constructs",
    "ref": "tests/core/multiscale.test.js#the projects under specs/ keep the diagnostics and claim statuses they had before the element model",
    "file": "tests/core/multiscale.test.js",
-   "line": 401
+   "line": 402
   },
   {
    "claim": "mutate-reports-score-and-survivors",
@@ -13247,7 +13253,7 @@
    "claim": "runtime-stores-modelled",
    "ref": "tests/core/runtime-data-complete.test.js",
    "file": "tests/core/runtime-data-complete.test.js",
-   "line": 133
+   "line": 135
   },
   {
    "claim": "faults-realisable-by-runtime",

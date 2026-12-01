@@ -20,6 +20,7 @@ import {
 } from '../../src/core/query.js';
 import { checkTraceability } from '../../tools/traceability.js';
 import { runCommand } from '../../cli/commands.js';
+import { exploreClaims } from '../../tools/claim-explorer.js';
 import { readSpecFile } from '../../tools/spec-manifest.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -399,7 +400,7 @@ test('traceability: a file covered by two module elements is traceability.multip
 
 // Benchmark: same hash, diagnostics and claim statuses. Exegra: same diagnostics apart from the listed ones, same statuses for every model-decided claim.
 // @evidence specs-keep-meaning-without-new-constructs
-test('the projects under specs/ keep the diagnostics and claim statuses they had before the element model', () => {
+test('the projects under specs/ keep the diagnostics and claim statuses they had before the element model', async () => {
   const baseline = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests/fixtures/multiscale/baseline.json'), 'utf8'));
   const lines = (/** @type {any[]} */ ds) => ds.map((d) => `${d.severity} ${d.code} ${d.entityId ?? ''}`.trim()).sort();
 
@@ -418,5 +419,8 @@ test('the projects under specs/ keep the diagnostics and claim statuses they had
   const notInfo = (/** @type {string} */ l) => !l.startsWith('info ') && !changed.has(l);
   assert.deepEqual(lines(r.diagnostics).filter(notInfo), [...baseline.exegra.diagnostics].filter(notInfo).sort());
   // Every fifth claim the baseline names: the claims repeat their methods, and `verify` evaluates all of them.
-  for (const [id, status] of Object.entries(baseline.exegra.claims).filter((_e, i) => i % 5 === 0)) assert.equal(evaluateClaim(/** @type {any} */ (r.model), id).status, status, id);
+  // Claims whose scenarios have other runs are decided with the bounded exploration, as the command line does (EX-22).
+  const sampled = Object.entries(baseline.exegra.claims).filter((_e, i) => i % 5 === 0);
+  const explorations = await exploreClaims(/** @type {any} */ (r.model), { claims: sampled.map(([id]) => id) });
+  for (const [id, status] of sampled) assert.equal(evaluateClaim(/** @type {any} */ (r.model), id, { explorations }).status, status, id);
 });

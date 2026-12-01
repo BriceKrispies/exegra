@@ -77,6 +77,8 @@ const STORES = [
   { file: 'cli/commands.js', needle: 'writeFileSync(file, `${JSON.stringify(link', locators: ['exegra project register'], store: 'project-pointer' },
   { file: 'tools/split-spec.js', needle: 'writeFileSync(path.join(dir, name), t)', locators: ['tools/split-spec.js'], store: 'specification-text' },
   { file: 'tools/split-spec.js', needle: "writeFileSync(path.join(dir, 'spec.jsonc'), manifest)", locators: ['tools/split-spec.js'], store: 'specification-text' },
+  { file: 'tools/claim-explorer.js', needle: 'writeFileSync(tmp, JSON.stringify(value))', locators: ['claim-explore/'], store: 'claim-exploration-cache-entry' },
+  { file: 'tools/workspace.js', fn: 'writeMutation', locators: ['mutation/results.json'], store: 'mutation-record' },
   { file: 'tools/extract.js', needle: 'writeFileSync(out, factsText(facts))', locators: ['specs/<project>/extracted/facts.json', 'tools/extract.js'], store: 'extracted-facts' },
   { file: 'cli/model-commands.js', needle: 'writeFileSync(target, factsText(facts))', locators: ['exegra extract (cli/model-commands.js)'], store: 'extracted-facts' },
   { file: 'tools/observe.js', needle: 'fs.writeFileSync(out, text)', locators: ['tools/observe.js --out'], store: 'extracted-facts' },

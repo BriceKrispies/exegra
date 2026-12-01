@@ -129,10 +129,10 @@ const SPEC = {
 const model = load(JSON.stringify(SPEC, null, 2));
 const strength = claimStrength(model);
 
-// clockRestarts == 0 with only a fault incrementing it is holds-by-construction, naming the variable and the fault transition; the status stays verified.
+// clockRestarts == 0 with only a fault incrementing it is holds-by-construction, naming the variable and the fault transition; the variable never changes in fault-free runs, so the claim is vacuous there and not verified (EX-22).
 // @evidence claim-strength-names-weak-checks
 test('a state invariant whose variable only a fault transition changes holds by construction and names the variable and the transition', () => {
-  assert.equal(evaluateClaim(model, 'chk-continuous-renewal').status, 'verified', 'the status itself is unchanged');
+  assert.equal(evaluateClaim(model, 'chk-continuous-renewal').status, 'inconclusive', 'vacuous in fault-free runs');
   const s = strength.get('chk-continuous-renewal');
   assert.equal(s?.check, 'holds-by-construction');
   assert.deepEqual(s?.details.variables?.map((v) => [v.variable, v.faultTransitions]), [['rx-flow.clockRestarts', ['rx-renew-restarts-clock']]]);
@@ -214,6 +214,8 @@ test('admit gives a new vacuous self-contained claim acknowledgeable reasons and
     assert.deepEqual(r.result.reasons.map((/** @type {any} */ x) => [x.code, x.id, x.acknowledgeable]), [
       ['admit.claim-self-contained', 'chk-never-renewed-twice', true],
       ['admit.claim-vacuous', 'chk-never-renewed-twice', true],
+      // Vacuous in fault-free runs, so the new claim is not verified either (EX-22).
+      ['admit.new-claim-weak', 'chk-never-renewed-twice', undefined],
     ]);
     assert.equal(r.result.reasons.find((/** @type {any} */ x) => x.code === 'admit.claim-vacuous').check, 'holds-by-construction');
     assert.deepEqual(r.result.strength.added.map((/** @type {any} */ a) => [a.id, a.check, a.grounding]), [['chk-never-renewed-twice', 'holds-by-construction', 'self-contained']]);
