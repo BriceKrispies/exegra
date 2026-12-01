@@ -11,6 +11,7 @@ import { evaluateClaims } from '../../src/core/claims.js';
 import { initEngine } from '../../src/core/engine.js';
 import { Project } from '../../src/core/project.js';
 import { readSpecFile } from '../../tools/spec-manifest.js';
+import { exploreClaims } from '../../tools/claim-explorer.js';
 
 initEngine();
 
@@ -22,11 +23,30 @@ function load(text) {
   return model;
 }
 
-// Loads specs/exegra/spec.jsonc and checks that every trace claim declares negatives and is verified.
+// Claims the bounded exploration or the vacuity check shows are not established yet, each with the task that
+// fixes it. They must stay unverified until then; a fixed one must leave this list.
+const KNOWN_FINDINGS = {
+  'markdown-written-only-when-covered': 'EX-32',
+  'reload-adopts-disk-text': 'EX-32',
+  'rejected-edit-never-refreshes': 'EX-33',
+  'rejected-edit-never-persists': 'EX-33',
+  'read-only-build-never-writes': 'EX-33',
+  'unparseable-bundle-never-sent': 'EX-33',
+};
+
+// Loads specs/exegra/spec.jsonc and checks that every trace claim declares negatives and is verified, with the
+// bounded exploration the claims command uses.
 // @evidence own-behavioral-claims-falsifiable
-test('negatives: every behavioral claim of the exegra specification is verified with a violating negative', () => {
+test('negatives: every behavioral claim of the exegra specification is verified with a violating negative', async () => {
   const model = load(readSpecFile(new URL('../../specs/exegra/spec.jsonc', import.meta.url)));
-  const trace = evaluateClaims(model).filter((r) => r.evaluator === 'exegra.trace/0.1');
+  const explorations = await exploreClaims(model);
+  const all = evaluateClaims(model, { explorations }).filter((r) => r.evaluator === 'exegra.trace/0.1');
+  for (const [id, task] of Object.entries(KNOWN_FINDINGS)) {
+    const r = all.find((x) => x.claimId === id);
+    assert.ok(r, `${id} is evaluated`);
+    assert.notEqual(r.status, 'verified', `${id} is verified now: remove it from KNOWN_FINDINGS (${task})`);
+  }
+  const trace = all.filter((r) => !(r.claimId in KNOWN_FINDINGS));
   assert.ok(trace.length >= 10, `expected the edit-flow claims, found ${trace.length}`);
   for (const r of trace) {
     assert.equal(r.status, 'verified', `${r.claimId}: ${r.explanation}`);

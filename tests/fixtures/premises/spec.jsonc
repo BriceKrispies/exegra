@@ -13,7 +13,7 @@
 
   "components": [
     { "id": "client", "name": "Client", "category": "client", "purpose": "Submits an edit.", "illustrative": true },
-    { "id": "validator", "name": "Validator", "category": "service", "purpose": "Accepts or rejects an edit.", "illustrative": true },
+    { "id": "validator", "name": "Validator", "category": "computational", "purpose": "Accepts or rejects an edit.", "illustrative": true },
     { "id": "store", "name": "Store", "category": "storage", "purpose": "Holds the saved edit.", "illustrative": true }
   ],
 
@@ -72,7 +72,7 @@
   "claims": [
     {
       "id": "rejected-edit-never-stored",
-      "kind": "invariant",
+      "kind": "temporal",
       "statement": "An edit that validation rejects is never stored.",
       "rationale": "Holds only when the rejection acts: the fault-free run accepts and stores the edit.",
       "subjects": ["store"],
