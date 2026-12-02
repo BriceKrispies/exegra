@@ -1766,6 +1766,144 @@
       "evaluate": {
         "method": "external-evidence"
       }
+    },
+    {
+      "id": "fn-core-map-fusion",
+      "kind": "invariant",
+      "statement": "Two maps fuse when the inner function cannot fail: evaluating map f (map g e) gives the result of one map of g then f over the items of e.",
+      "subjects": [
+        "fn-core"
+      ],
+      "assumptions": [
+        "trusted-lean-kernel"
+      ],
+      "rationale": "docs/business-language.md 4.9: the law a backend relies on to fuse loops; errors are ordered, so the side condition matters.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "theorem": "Exegra.Fn.eval_map_map",
+        "about": [
+          "Exegra.Fn.eval",
+          "Exegra.Fn.evalFArg"
+        ]
+      }
+    },
+    {
+      "id": "fn-core-map-fusion-needs-total",
+      "kind": "invariant",
+      "statement": "Map fusion needs its side condition: with an inner function that can fail, the fused and unfused maps report different errors.",
+      "subjects": [
+        "fn-core"
+      ],
+      "assumptions": [
+        "trusted-lean-kernel"
+      ],
+      "rationale": "docs/business-language.md 4.9: a backend may fuse only where the law holds.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "theorem": "Exegra.Fn.mapM_fusion_needs_total",
+        "about": [
+          "List.mapM"
+        ]
+      }
+    },
+    {
+      "id": "fn-core-json-roundtrip-str",
+      "kind": "invariant",
+      "statement": "Decoding the JSON of a string as a string gives the string back.",
+      "subjects": [
+        "fn-core"
+      ],
+      "assumptions": [
+        "trusted-lean-kernel"
+      ],
+      "rationale": "docs/business-language.md 4.9: the scalar decode/encode round trip.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "theorem": "Exegra.Fn.fromJ_toJ_str",
+        "about": [
+          "Exegra.Fn.fromJ",
+          "Exegra.Fn.toJ"
+        ]
+      }
+    },
+    {
+      "id": "fn-core-json-roundtrip-bool",
+      "kind": "invariant",
+      "statement": "Decoding the JSON of a Boolean as a Boolean gives the Boolean back.",
+      "subjects": [
+        "fn-core"
+      ],
+      "assumptions": [
+        "trusted-lean-kernel"
+      ],
+      "rationale": "docs/business-language.md 4.9: the scalar decode/encode round trip.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "theorem": "Exegra.Fn.fromJ_toJ_bool",
+        "about": [
+          "Exegra.Fn.fromJ",
+          "Exegra.Fn.toJ"
+        ]
+      }
+    },
+    {
+      "id": "fn-core-json-roundtrip-num",
+      "kind": "invariant",
+      "statement": "Decoding the JSON of a number as a number gives the number back exactly.",
+      "subjects": [
+        "fn-core"
+      ],
+      "assumptions": [
+        "trusted-lean-kernel"
+      ],
+      "rationale": "docs/business-language.md 4.9: the scalar decode/encode round trip.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "theorem": "Exegra.Fn.fromJ_toJ_num",
+        "about": [
+          "Exegra.Fn.fromJ",
+          "Exegra.Fn.toJ"
+        ]
+      }
+    },
+    {
+      "id": "fn-core-json-roundtrip-int",
+      "kind": "invariant",
+      "statement": "Decoding the JSON of an integer in the range lo..hi as an integer in that range gives the integer back.",
+      "subjects": [
+        "fn-core"
+      ],
+      "assumptions": [
+        "trusted-lean-kernel"
+      ],
+      "rationale": "docs/business-language.md 4.9: the scalar decode/encode round trip.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "theorem": "Exegra.Fn.fromJ_toJ_int",
+        "about": [
+          "Exegra.Fn.fromJ",
+          "Exegra.Fn.toJ"
+        ]
+      }
+    },
+    {
+      "id": "fn-core-json-view-inverse",
+      "kind": "invariant",
+      "statement": "Viewing a JSON value as its kind and building a JSON value from that view gives the value back.",
+      "subjects": [
+        "fn-core"
+      ],
+      "assumptions": [
+        "trusted-lean-kernel"
+      ],
+      "rationale": "docs/business-language.md 4.9: matching on the kind of a json value loses nothing.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "theorem": "Exegra.Fn.jsonOf_jsonView",
+        "about": [
+          "Exegra.Fn.Prim.apply"
+        ]
+      }
     }
   ]
 }

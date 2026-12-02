@@ -79,6 +79,7 @@ def parseTy : Nat → Value → CE Ty
   | _ + 1, .str "bool" => .ok .bool
   | _ + 1, .str "num" => .ok .num
   | _ + 1, .str "str" => .ok .str
+  | _ + 1, .str "json" => .ok .json
   | n + 1, .obj _ fs => do
     let (k, v) ← single fs
     match k with
@@ -171,6 +172,10 @@ def parsePrim (j : Value) : CE (Σ args r, Prim args r) := do
   | [.str "mapRemove", k, v] => return ⟨_, _, .mapRemove (← ty k) (← ty v)⟩
   | [.str "mapKeys", k, v] => return ⟨_, _, .mapKeys (← ty k) (← ty v)⟩
   | [.str "mapValues", k, v] => return ⟨_, _, .mapValues (← ty k) (← ty v)⟩
+  | [.str "jsonView"] => return ⟨_, _, .jsonView⟩
+  | [.str "jsonOf"] => return ⟨_, _, .jsonOf⟩
+  | [.str "toJson", t] => return ⟨_, _, .toJson (← ty t)⟩
+  | [.str "fromJson", t] => return ⟨_, _, .fromJson (← ty t)⟩
   | _ => throw s!"unknown primitive {Json.write j}"
 
 /-- A variable of the context at position `i`, with its type. -/
@@ -179,74 +184,99 @@ def mkVar : (Γ : List Ty) → Nat → Option (Σ t, Var Γ t)
   | t :: _, 0 => some ⟨t, .here⟩
   | _ :: Γ, i + 1 => (mkVar Γ i).map fun ⟨t, x⟩ => ⟨t, .there x⟩
 
+/-- A function variable at position `i`, with its type. -/
+def mkFVar : (Φ : List FTy) → Nat → Option (Σ f, FVar Φ f)
+  | [], _ => none
+  | f :: _, 0 => some ⟨f, .here⟩
+  | _ :: Φ, i + 1 => (mkFVar Φ i).map fun ⟨f, x⟩ => ⟨f, .there x⟩
+
 def tyName (t : Ty) : String := reprStr t
 
+/-- A function type `{"fn": [[args], ret]}`. -/
+def parseFTy (j : Value) : CE FTy := do
+  match j with
+  | .obj _ [("fn", .arr _ [args, ret])] =>
+    return ⟨← (← jArr args).mapM (parseTy 64), ← parseTy 64 ret⟩
+  | _ => throw "a function type is {\"fn\": [[args], ret]}"
+
 section
-variable (D : List Ty) (S : List Sig) (me : Sig)
+variable (D : List Ty) (S : List Sig)
 
 mutual
 /-- Check a term against a type. -/
-def check : Nat → (Γ : List Ty) → (t : Ty) → Value → CE (Tm D S me Γ t)
-  | 0, _, _, _ => .error "the term is too deep"
-  | _ + 1, _, .int lo hi, .arr _ [.str "int", z] => do
+def check : Nat → (me : Sig) → (Φ : List FTy) → (Γ : List Ty) → (t : Ty) → Value → CE (Tm D S me Φ Γ t)
+  | 0, _, _, _, _, _ => .error "the term is too deep"
+  | _ + 1, _, _, _, .int lo hi, .arr _ [.str "int", z] => do
     let z ← jInt z
     if h : lo ≤ z ∧ z ≤ hi then return .int z h else throw s!"{z} is outside {lo}..{hi}"
-  | _ + 1, _, .dec _, .arr _ [.str "dec", m] => return .dec (← jMantissa m)
-  | _ + 1, _, .list _, .arr _ [.str "nil"] => return .nil
-  | n + 1, Γ, .list a, .arr _ [.str "cons", x, rest] =>
-    return .cons (← check n Γ a x) (← check n Γ (.list a) rest)
-  | _ + 1, _, .option _, .arr _ [.str "none"] => return .none
-  | n + 1, Γ, .option a, .arr _ [.str "some", x] => return .some (← check n Γ a x)
-  | n + 1, Γ, .result a _, .arr _ [.str "ok", x] => return .ok (← check n Γ a x)
-  | n + 1, Γ, .result _ e, .arr _ [.str "err", x] => return .err (← check n Γ e x)
-  | n + 1, Γ, .record tfs, .arr _ [.str "record", fs] => return .record (← checkFields n Γ tfs (← jArr fs))
-  | n + 1, Γ, .sum vs, .arr _ [.str "mk", i, x] => do
+  | _ + 1, _, _, _, .dec _, .arr _ [.str "dec", m] => return .dec (← jMantissa m)
+  | _ + 1, _, _, _, .list _, .arr _ [.str "nil"] => return .nil
+  | n + 1, me, Φ, Γ, .list a, .arr _ [.str "cons", x, rest] =>
+    return .cons (← check n me Φ Γ a x) (← check n me Φ Γ (.list a) rest)
+  | _ + 1, _, _, _, .option _, .arr _ [.str "none"] => return .none
+  | n + 1, me, Φ, Γ, .option a, .arr _ [.str "some", x] => return .some (← check n me Φ Γ a x)
+  | n + 1, me, Φ, Γ, .result a _, .arr _ [.str "ok", x] => return .ok (← check n me Φ Γ a x)
+  | n + 1, me, Φ, Γ, .result _ e, .arr _ [.str "err", x] => return .err (← check n me Φ Γ e x)
+  | n + 1, me, Φ, Γ, .record tfs, .arr _ [.str "record", fs] =>
+    return .record (← checkFields n me Φ Γ tfs (← jArr fs))
+  | n + 1, me, Φ, Γ, .sum vs, .arr _ [.str "mk", i, x] => do
     let i ← jNat i
     match h : vs.get? i with
-    | some p => return .mk i h (← check n Γ p x)
+    | some p => return .mk i h (← check n me Φ Γ p x)
     | none => throw s!"the sum has no variant {i}"
-  | n + 1, Γ, .named i, .arr _ [.str "roll", x] =>
+  | n + 1, me, Φ, Γ, .named i, .arr _ [.str "roll", x] =>
     match h : D[i]? with
-    | some u => return .roll h (← check n Γ u x)
+    | some u => return .roll h (← check n me Φ Γ u x)
     | none => throw s!"no declared type {i}"
-  | n + 1, Γ, _, .arr _ [.str "fail", x] =>
+  | n + 1, me, Φ, Γ, _, .arr _ [.str "fail", x] =>
     match h : me.err with
-    | some e => return .fail h (← check n Γ e x)
-    | none => throw "fail in a function that declares no errors"
-  | n + 1, Γ, t, .arr _ [.str "if", c, a, b] =>
-    return .ite (← check n Γ .bool c) (← check n Γ t a) (← check n Γ t b)
-  | n + 1, Γ, t, .arr _ [.str "let", e, b] => do
-    let ⟨s, e'⟩ ← infer n Γ e
-    return .let_ e' (← check n (s :: Γ) t b)
-  | n + 1, Γ, t, .arr _ [.str "optCase", e, none_, some_] => do
-    let ⟨s, e'⟩ ← infer n Γ e
+    | some e => return .fail h (← check n me Φ Γ e x)
+    | none => throw "fail in a function that declares no errors (or in a lambda)"
+  | n + 1, me, Φ, Γ, t, .arr _ [.str "if", c, a, b] =>
+    return .ite (← check n me Φ Γ .bool c) (← check n me Φ Γ t a) (← check n me Φ Γ t b)
+  | n + 1, me, Φ, Γ, t, .arr _ [.str "let", e, b] => do
+    let ⟨s, e'⟩ ← infer n me Φ Γ e
+    return .let_ e' (← check n me Φ (s :: Γ) t b)
+  | n + 1, me, Φ, Γ, t, .arr _ [.str "letFn", f, b] => do
+    let ⟨g, f'⟩ ← inferFArg n me Φ Γ f
+    return .letFn f' (← check n me (g :: Φ) Γ t b)
+  | n + 1, me, Φ, Γ, t, .arr _ [.str "optCase", e, none_, some_] => do
+    let ⟨s, e'⟩ ← infer n me Φ Γ e
     match s, e' with
-    | .option a, e' => return .optCase e' (← check n Γ t none_) (← check n (a :: Γ) t some_)
+    | .option a, e' => return .optCase e' (← check n me Φ Γ t none_) (← check n me Φ (a :: Γ) t some_)
     | other, _ => throw s!"optCase of {tyName other}"
-  | n + 1, Γ, t, .arr _ [.str "resCase", e, ok_, err_] => do
-    let ⟨s, e'⟩ ← infer n Γ e
+  | n + 1, me, Φ, Γ, t, .arr _ [.str "resCase", e, ok_, err_] => do
+    let ⟨s, e'⟩ ← infer n me Φ Γ e
     match s, e' with
-    | .result a er, e' => return .resCase e' (← check n (a :: Γ) t ok_) (← check n (er :: Γ) t err_)
+    | .result a er, e' =>
+      return .resCase e' (← check n me Φ (a :: Γ) t ok_) (← check n me Φ (er :: Γ) t err_)
     | other, _ => throw s!"resCase of {tyName other}"
-  | n + 1, Γ, t, .arr _ [.str "case", e, alts] => do
-    let ⟨s, e'⟩ ← infer n Γ e
+  | n + 1, me, Φ, Γ, t, .arr _ [.str "case", e, alts] => do
+    let ⟨s, e'⟩ ← infer n me Φ Γ e
     match s, e' with
-    | .sum vs, e' => return .case e' (← checkAlts n Γ vs t (← jArr alts))
+    | .sum vs, e' => return .case e' (← checkAlts n me Φ Γ vs t (← jArr alts))
     | other, _ => throw s!"case of {tyName other}"
-  | n + 1, Γ, t, .arr _ [.str "fold", l, z, f] => do
-    let ⟨s, l'⟩ ← infer n Γ l
+  | n + 1, me, Φ, Γ, t, .arr _ [.str "fold", l, z, f] => do
+    let ⟨s, l'⟩ ← infer n me Φ Γ l
     match s, l' with
-    | .list a, l' => return .fold l' (← check n Γ t z) (← check n (a :: t :: Γ) t f)
+    | .list a, l' => return .fold l' (← check n me Φ Γ t z) (← check n me Φ (a :: t :: Γ) t f)
     | other, _ => throw s!"fold over {tyName other}"
-  | n + 1, Γ, t, j => do
-    let ⟨s, e⟩ ← infer n Γ j
+  | n + 1, me, Φ, Γ, t, .arr _ [.str "foldl", f, l, z] => do
+    let ⟨s, l'⟩ ← infer n me Φ Γ l
+    match s, l' with
+    | .list a, l' => do
+      let z' ← check n me Φ Γ t z
+      return .foldl (← checkFArg n me Φ Γ ⟨[t, a], t⟩ f) l' z'
+    | other, _ => throw s!"foldl over {tyName other}"
+  | n + 1, me, Φ, Γ, t, j => do
+    let ⟨s, e⟩ ← infer n me Φ Γ j
     if h : s = t then return h ▸ e
     else throw s!"a term of type {tyName s} where {tyName t} is expected: {Json.write j}"
 
 /-- Infer the type of a term that determines it. -/
-def infer : Nat → (Γ : List Ty) → Value → CE (Σ t, Tm D S me Γ t)
-  | 0, _, _ => .error "the term is too deep"
-  | n + 1, Γ, j => do
+def infer : Nat → (me : Sig) → (Φ : List FTy) → (Γ : List Ty) → Value → CE (Σ t, Tm D S me Φ Γ t)
+  | 0, _, _, _, _ => .error "the term is too deep"
+  | n + 1, me, Φ, Γ, j => do
     let xs ← jArr j
     match xs with
     | [.str "var", i] => do
@@ -259,12 +289,12 @@ def infer : Nat → (Γ : List Ty) → Value → CE (Σ t, Tm D S me Γ t)
     | [.str "str", .str s] => return ⟨_, .str s⟩
     | [.str "ann", t, e] => do
       let t ← parseTy 64 t
-      return ⟨t, ← check n Γ t e⟩
+      return ⟨t, ← check n me Φ Γ t e⟩
     | [.str "prim", p, args] => do
       let ⟨ts, r, p⟩ ← parsePrim p
-      return ⟨r, .prim p (← checkArgs n Γ ts (← jArr args))⟩
+      return ⟨r, .prim p (← checkArgs n me Φ Γ ts (← jArr args))⟩
     | [.str "proj", e, i] => do
-      let ⟨s, e'⟩ ← infer n Γ e
+      let ⟨s, e'⟩ ← infer n me Φ Γ e
       let i ← jNat i
       match s, e' with
       | .record fs, e' =>
@@ -273,42 +303,126 @@ def infer : Nat → (Γ : List Ty) → Value → CE (Σ t, Tm D S me Γ t)
         | none => throw s!"the record has no field {i}"
       | other, _ => throw s!"proj of {tyName other}"
     | [.str "unroll", e] => do
-      let ⟨s, e'⟩ ← infer n Γ e
+      let ⟨s, e'⟩ ← infer n me Φ Γ e
       match s, e' with
       | .named i, e' =>
         match h : D[i]? with
         | some t => return ⟨t, .unroll h e'⟩
         | none => throw s!"no declared type {i}"
       | other, _ => throw s!"unroll of {tyName other}"
-    | [.str "call", f, args] => do
+    | .str "call" :: f :: args :: fargs => do
       let f ← jNat f
       match h : S[f]? with
-      | some g => return ⟨g.out, .call f h (← checkArgs n Γ g.params (← jArr args))⟩
+      | some g =>
+        let fa ← checkFArgs n me Φ Γ g.fps (← match fargs with
+          | [] => pure []
+          | [fs] => jArr fs
+          | _ => throw "call takes [f, args, fargs?]")
+        return ⟨g.out, .call f h (← checkArgs n me Φ Γ g.params (← jArr args)) fa⟩
       | none => throw s!"call of function {f}, which is not declared before this one"
-    | [.str "self", args] => return ⟨me.out, .self (← checkArgs n Γ me.params (← jArr args))⟩
+    | .str "self" :: args :: fargs => do
+      let fa ← checkFArgs n me Φ Γ me.fps (← match fargs with
+        | [] => pure []
+        | [fs] => jArr fs
+        | _ => throw "self takes [args, fargs?]")
+      return ⟨me.out, .self (← checkArgs n me Φ Γ me.params (← jArr args)) fa⟩
+    | [.str "app", i, args] => do
+      match mkFVar Φ (← jNat i) with
+      | some ⟨f, x⟩ => return ⟨f.ret, .app x (← checkArgs n me Φ Γ f.args (← jArr args))⟩
+      | none => throw "a function variable outside the context"
     | [.str "let", e, b] => do
-      let ⟨s, e'⟩ ← infer n Γ e
-      let ⟨t, b'⟩ ← infer n (s :: Γ) b
+      let ⟨s, e'⟩ ← infer n me Φ Γ e
+      let ⟨t, b'⟩ ← infer n me Φ (s :: Γ) b
       return ⟨t, .let_ e' b'⟩
+    | [.str "letFn", f, b] => do
+      let ⟨g, f'⟩ ← inferFArg n me Φ Γ f
+      let ⟨t, b'⟩ ← infer n me (g :: Φ) Γ b
+      return ⟨t, .letFn f' b'⟩
+    | [.str "map", f, l] => do
+      let ⟨s, l'⟩ ← infer n me Φ Γ l
+      match s, l' with
+      | .list a, l' => do
+        let ⟨g, f'⟩ ← inferFArg n me Φ Γ f
+        if h : g = ⟨[a], g.ret⟩ then return ⟨.list g.ret, .map (cast (congrArg _ h) f') l'⟩
+        else throw s!"map of a function that does not take one {tyName a}"
+      | other, _ => throw s!"map over {tyName other}"
+    | [.str "filter", f, l] => do
+      let ⟨s, l'⟩ ← infer n me Φ Γ l
+      match s, l' with
+      | .list a, l' => return ⟨.list a, .filter (← checkFArg n me Φ Γ ⟨[a], .bool⟩ f) l'⟩
+      | other, _ => throw s!"filter over {tyName other}"
+    | [.str "sortBy", f, l] => do
+      let ⟨s, l'⟩ ← infer n me Φ Γ l
+      match s, l' with
+      | .list a, l' => do
+        let ⟨g, f'⟩ ← inferFArg n me Φ Γ f
+        if h : g = ⟨[a], g.ret⟩ then return ⟨.list a, .sortBy (cast (congrArg _ h) f') l'⟩
+        else throw s!"sortBy with a function that does not take one {tyName a}"
+      | other, _ => throw s!"sortBy over {tyName other}"
+    | [.str "foldl", f, l, z] => do
+      let ⟨s, l'⟩ ← infer n me Φ Γ l
+      match s, l' with
+      | .list a, l' => do
+        let ⟨t, z'⟩ ← infer n me Φ Γ z
+        return ⟨t, .foldl (← checkFArg n me Φ Γ ⟨[t, a], t⟩ f) l' z'⟩
+      | other, _ => throw s!"foldl over {tyName other}"
     | _ => throw s!"the type of this term is not determined; annotate it: {Json.write j}"
 
-def checkArgs : Nat → (Γ : List Ty) → (ts : List Ty) → List Value → CE (Args D S me Γ ts)
-  | 0, _, _, _ => .error "the term is too deep"
-  | _ + 1, _, [], [] => .ok .nil
-  | n + 1, Γ, t :: ts, j :: js => return .cons (← check n Γ t j) (← checkArgs n Γ ts js)
-  | _ + 1, _, _, _ => .error "the number of arguments does not match"
-
-def checkFields : Nat → (Γ : List Ty) → (fs : TyFields) → List Value → CE (Fields D S me Γ fs)
-  | 0, _, _, _ => .error "the term is too deep"
-  | _ + 1, _, .nil, [] => .ok .nil
-  | n + 1, Γ, .cons _ t fs, j :: js => return .cons (← check n Γ t j) (← checkFields n Γ fs js)
-  | _ + 1, _, _, _ => .error "the number of fields does not match"
-
-def checkAlts : Nat → (Γ : List Ty) → (vs : TyFields) → (t : Ty) → List Value → CE (Alts D S me Γ vs t)
+/-- A function value with its type: `["lam", [args], ret, body]` or `["fvar", i]`. -/
+def inferFArg : Nat → (me : Sig) → (Φ : List FTy) → (Γ : List Ty) → Value →
+    CE (Σ f, FArg D S me Φ Γ f)
   | 0, _, _, _, _ => .error "the term is too deep"
-  | _ + 1, _, .nil, _, [] => .ok .nil
-  | n + 1, Γ, .cons _ p vs, t, j :: js => return .cons (← check n (p :: Γ) t j) (← checkAlts n Γ vs t js)
-  | _ + 1, _, _, _, _ => .error "a case needs one alternative per variant, in order"
+  | n + 1, me, Φ, Γ, j => do
+    match ← jArr j with
+    | [.str "lam", args, ret, body] => do
+      let args ← (← jArr args).mapM (parseTy 64)
+      let ret ← parseTy 64 ret
+      let f : FTy := ⟨args, ret⟩
+      return ⟨f, .lam (← check n me.lam Φ (f.args ++ Γ) f.ret body)⟩
+    | [.str "fvar", i] => do
+      match mkFVar Φ (← jNat i) with
+      | some ⟨f, x⟩ => return ⟨f, .fvar x⟩
+      | none => throw "a function variable outside the context"
+    | _ => throw s!"not a function value: {Json.write j}"
+
+def checkFArg : Nat → (me : Sig) → (Φ : List FTy) → (Γ : List Ty) → (f : FTy) → Value →
+    CE (FArg D S me Φ Γ f)
+  | 0, _, _, _, _, _ => .error "the term is too deep"
+  | n + 1, me, Φ, Γ, f, j => do
+    let ⟨g, a⟩ ← inferFArg n me Φ Γ j
+    if h : g = f then return h ▸ a
+    else throw s!"a function value of another type: {Json.write j}"
+
+def checkFArgs : Nat → (me : Sig) → (Φ : List FTy) → (Γ : List Ty) → (fs : List FTy) → List Value →
+    CE (FArgs D S me Φ Γ fs)
+  | 0, _, _, _, _, _ => .error "the term is too deep"
+  | _ + 1, _, _, _, [], [] => .ok .nil
+  | n + 1, me, Φ, Γ, f :: fs, j :: js =>
+    return .cons (← checkFArg n me Φ Γ f j) (← checkFArgs n me Φ Γ fs js)
+  | _ + 1, _, _, _, _, _ => .error "the number of function arguments does not match"
+
+def checkArgs : Nat → (me : Sig) → (Φ : List FTy) → (Γ : List Ty) → (ts : List Ty) → List Value →
+    CE (Args D S me Φ Γ ts)
+  | 0, _, _, _, _, _ => .error "the term is too deep"
+  | _ + 1, _, _, _, [], [] => .ok .nil
+  | n + 1, me, Φ, Γ, t :: ts, j :: js => return .cons (← check n me Φ Γ t j) (← checkArgs n me Φ Γ ts js)
+  | _ + 1, _, _, _, _, _ => .error "the number of arguments does not match"
+
+def checkFields : Nat → (me : Sig) → (Φ : List FTy) → (Γ : List Ty) → (fs : TyFields) → List Value →
+    CE (Fields D S me Φ Γ fs)
+  | 0, _, _, _, _, _ => .error "the term is too deep"
+  | _ + 1, _, _, _, .nil, [] => .ok .nil
+  | n + 1, me, Φ, Γ, .cons _ t fs, j :: js =>
+    return .cons (← check n me Φ Γ t j) (← checkFields n me Φ Γ fs js)
+  | _ + 1, _, _, _, _, _ => .error "the number of fields does not match"
+
+def checkAlts : Nat → (me : Sig) → (Φ : List FTy) → (Γ : List Ty) → (vs : TyFields) → (t : Ty) →
+    List Value → CE (Alts D S me Φ Γ vs t)
+  | 0, _, _, _, _, _, _ => .error "the term is too deep"
+  | _ + 1, _, _, _, .nil, _, [] => .ok .nil
+  | n + 1, me, Φ, Γ, .cons _ p vs, t, j :: js =>
+    return .cons (← check n me Φ (p :: Γ) t j) (← checkAlts n me Φ Γ vs t js)
+  | _ + 1, _, _, _, _, _, _ => .error "a case needs one alternative per variant, in order"
 end
 
 end
@@ -361,6 +475,9 @@ def decodeV (D : List Ty) : Nat → (t : Ty) → Value → CE (Ty.denote D t)
       let a ← decodeV D n t j
       return ⟨a.1, .named h a.2⟩
     | none => .error s!"no declared type {i}"
+  | n + 1, .json, j => do
+    let a ← decodeV D n (.sum jsonFields) j
+    return ⟨a.1, .json a.2⟩
   | _ + 1, t, j => .error s!"{Json.write j} is not a value of {tyName t}"
 where
   decodeFields (D : List Ty) : Nat → (fs : TyFields) → List Value → CE { vs : Vals // HasFields D fs vs }
@@ -429,8 +546,9 @@ def parseSig (j : Value) : CE Sig := do
     let dec ← match objGet? fs "dec" with
       | none | some .null => pure none
       | some k => some <$> jNat k
-    return { params, ret, err, dec }
-  | _ => throw "a function is an object {params, ret, err?, dec?, body}"
+    let fps ← (← jArr ((objGet? fs "fps").getD (.arr 0 []))).mapM parseFTy
+    return { params, ret, err, dec, fps }
+  | _ => throw "a function is an object {params, ret, err?, dec?, fps?, body}"
 
 /-- Check every function of a program in order: each body against the functions before it. -/
 def checkProgram (j : Value) : CE Checked := do
@@ -446,9 +564,14 @@ def checkProgram (j : Value) : CE Checked := do
       let body ← match f with
         | .obj _ ms => pure ((objGet? ms "body").getD .null)
         | _ => throw "a function is an object"
-      let b ← (check D S me 100000 me.params me.ret body).mapError (s!"function {k}: " ++ ·)
+      let b ← (check D S 100000 me me.fps me.params me.ret body).mapError (s!"function {k}: " ++ ·)
       go (S ++ [me]) (.snoc p me b) rest (k + 1)
   go [] .nil fns 0
+
+/-- The function environment of a function without function parameters. -/
+def FEnv.none? (D : List Ty) : (fs : List FTy) → Option (FEnv D fs)
+  | [] => some .nil
+  | _ :: _ => none
 
 /-- Run function `fn` of a checked program on arguments given as JSON. -/
 def runChecked (c : Checked) (fn : Nat) (args : List Value) : CE Value := do
@@ -456,7 +579,10 @@ def runChecked (c : Checked) (fn : Nat) (args : List Value) : CE Value := do
   | none => throw s!"no function {fn}"
   | some g =>
     let env ← decodeEnv c.D g.params args
-    match c.prog.calls fn g h env with
+    let fenv ← match FEnv.none? c.D g.fps with
+      | some φ => pure φ
+      | none => throw s!"function {fn} takes function arguments, so it cannot be run on values alone"
+    match c.prog.calls fn g h env fenv with
     | .ok v => return .obj 0 [("value", encodeV v.1)]
     | .error e => return .obj 0 [("error", .str e.kind)]
 

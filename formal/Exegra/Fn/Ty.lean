@@ -30,6 +30,8 @@ inductive Ty where
   | record (fs : TyFields)
   | sum (vs : TyFields)
   | named (i : Nat)
+  /-- A JSON value: the built-in recursive sum `jsonFields`. -/
+  | json
 
 /-- Named fields or variants. -/
 inductive TyFields where
@@ -55,6 +57,11 @@ def TyFields.name? : TyFields → Nat → Option String
 def TyFields.length : TyFields → Nat
   | .nil => 0
   | .cons _ _ r => r.length + 1
+
+/-- The variants of a JSON value, in this order: its tag is its kind. -/
+def jsonFields : TyFields :=
+  .cons "Null" .unit (.cons "Bool" .bool (.cons "Number" .num (.cons "String" .str
+    (.cons "Array" (.list .json) (.cons "Object" (.map .str .json) .nil)))))
 
 mutual
 /-- The untyped value domain. A map is a list of entries `rcd [k, v]` in ascending key order. -/
@@ -127,6 +134,7 @@ inductive Has (D : List Ty) : Val → Ty → Prop
   | rcd {fs vs} : HasFields D fs vs → Has D (.rcd vs) (.record fs)
   | inj {vs i p x} : vs.get? i = some p → Has D x p → Has D (.inj i x) (.sum vs)
   | named {i t x} : D[i]? = some t → Has D x t → Has D x (.named i)
+  | json {x} : Has D x (.sum jsonFields) → Has D x .json
 
 inductive HasList (D : List Ty) : Ty → Vals → Prop
   | nil {t} : HasList D t .nil
@@ -145,12 +153,21 @@ end
 /-- The meaning of a type: the values that have it. -/
 def Ty.denote (D : List Ty) (t : Ty) : Type := { v : Val // Has D v t }
 
-/-- A function signature. `dec` is the parameter a structural self-call decreases (4.8). -/
+/-- A function type: first-order argument types and a first-order result. Function values are
+second class: they are parameters, let-bound or arguments, never data. -/
+structure FTy where
+  args : List Ty
+  ret : Ty
+  deriving DecidableEq, Repr
+
+/-- A function signature. `dec` is the parameter a structural self-call decreases (4.8); `fps` are
+the function parameters, apart from the data parameters `params`. -/
 structure Sig where
   params : List Ty
   ret : Ty
   err : Option Ty := none
   dec : Option Nat := none
+  fps : List FTy := []
   deriving DecidableEq, Repr
 
 /-- What a call of the function gives: its return type, or a result of it and its errors. -/
@@ -158,6 +175,17 @@ def Sig.out (g : Sig) : Ty :=
   match g.err with
   | none => g.ret
   | some e => .result g.ret e
+
+/-- The signature a lambda body is checked in: the enclosing function's parameters (so a self-call
+inside a lambda is the enclosing function's), no declared error (a lambda cannot `fail`). -/
+def Sig.lam (me : Sig) : Sig := { me with ret := me.out, err := none }
+
+theorem Sig.lam_out (me : Sig) : me.lam.out = me.out := rfl
+
+/-- A function variable: a position in the function context, with its type. -/
+inductive FVar : List FTy → FTy → Type where
+  | here {f Φ} : FVar (f :: Φ) f
+  | there {g f Φ} : FVar Φ f → FVar (g :: Φ) f
 
 /-- Values of the types of a context, in order. -/
 inductive Env (D : List Ty) : List Ty → Type where
@@ -172,6 +200,10 @@ inductive Var : List Ty → Ty → Type where
 def Env.get {D : List Ty} : {Γ : List Ty} → {t : Ty} → Env D Γ → Var Γ t → Ty.denote D t
   | _, _, .cons v _, .here => v
   | _, _, .cons _ ρ, .there x => ρ.get x
+
+def Env.append {D : List Ty} : {as Γ : List Ty} → Env D as → Env D Γ → Env D (as ++ Γ)
+  | _, _, .nil, ρ => ρ
+  | _, _, .cons v r, ρ => .cons v (r.append ρ)
 
 /-- The value at position `k` of an environment, untyped. -/
 def Env.val? {D : List Ty} : {Γ : List Ty} → Env D Γ → Nat → Option Val
@@ -208,6 +240,9 @@ theorem Has.named_inv {D : List Ty} {i : Nat} {x : Val} {t : Ty}
     (h : Has D x (.named i)) (ht : D[i]? = Option.some t) : Has D x t := by
   cases h with
   | named hg hx => rw [ht] at hg; cases hg; exact hx
+
+theorem Has.json_inv {D : List Ty} {x : Val} (h : Has D x .json) : Has D x (.sum jsonFields) := by
+  cases h; assumption
 
 theorem HasFields.get {D : List Ty} : {fs : TyFields} → {vs : Vals} → HasFields D fs vs →
     ∀ {i : Nat} {t : Ty}, fs.get? i = some t → ∃ x, vs.toList[i]? = some x ∧ Has D x t

@@ -792,12 +792,13 @@ compare  : additive ( ( '<' | '<=' | '>' | '>=' ) additive )*
 additive : multiply ( ( '+' | '-' ) multiply )*
 multiply : unary ( ( '*' | '/' | '%' ) unary )*
 unary    : '!' unary | '-' unary | 'try' unary | postfix
-postfix  : primary ( '.' word )*
+postfix  : primary ( '.' word )* ( 'is' word )?              e is V tests a case
 primary  : number | string | 'true' | 'false' | 'null' | '(' ')' | '(' expr ')'   () is the unit value
          | '[' ( expr ( ',' expr )* )? ']'                   list literal
          | '{' '}'                                           the empty map
          | 'if' expr 'then' expr 'else' expr
          | 'let' name '=' expr 'in' expr
+         | 'fn' '(' param ( ',' param )* ')' '=>' expr       a lambda; param: name ( ':' type )?
          | 'match' expr '{' arm ( ',' arm )* ','? '}'        the scrutinee takes no struct constructor
          | 'call' name '(' ( expr ( ',' expr )* )? ')'       a call of another function
          | name '(' args ')'                                 an operation
@@ -812,18 +813,24 @@ field    : word ':' bind | name
 bind     : name | '_'
 args     : binder ',' expr                                   map, filter, find, any, all, sortBy
          | binder ',' name '=' expr ',' expr                 fold
-         | ( expr ( ',' expr )* )?                           every other operation
+         | ( expr ( ',' expr )* )?                           every other operation, map(xs, f) and the like
 binder   : name 'in' expr
 word     : a name or a keyword
 ```
 
-Strings are single- or double-quoted with no escapes, numbers are decimal (a minus is the unary operator), and white space separates tokens. The keywords `let in if then else match call try true false null` name nothing else: no parameter, let or bound name is a keyword.
+Strings are single- or double-quoted with no escapes, numbers are decimal (a minus is the unary operator), and white space separates tokens. The keywords `let in if then else match call try true false null fn is` name nothing else: no parameter, let or bound name is a keyword.
 
 **Keyword-named variants and fields** (WG-4957). A union variant, an enum value or a field may be named like a keyword, as Strata's value union names its null variant `null` and its expression union has the variants `if` and `in` and the fields `then` and `else`. Such a name is written as it is wherever the grammar reads a *word*: after a `.` (`value.null`, `expr.if{condition: c, then: a, else: b}`, `x.then`), as the name of a match pattern (`null => ...`, `if{then: t, else: e} => ...`, `in(x) => ...`) and before the `:` of a constructor field or a pattern field. No expression begins in these places, so nothing is ambiguous. The shorthand that binds a field to its own name (`{then}`) is refused for a keyword-named field, since the keyword cannot be bound: write `then: t`. `if`, `let` and `match` reach as far right as they can (`if a then b else c + 1` adds to `c`). A name is resolved in this order: a parameter, let or bound name (then `.f` reads its field `f`); `T.V` where `T` is an enum (the value `V`) or a union (the unit variant `V`).
 
 **Typing.** Every expression has a type: a type of the format, `result<T, E>`, *never* (the type of `fail`, which fits anything) or *unknown* (the element of `[]` and `{}`, the inner type of `null`, which fits anything). Ids and scalars are compared and passed as their representation (a `role-id` over `string` is a string); the integer types, `f64`, `timestamp` and `duration` are numbers to each other; enums, structs and unions are equal only to themselves. A `T` fits where `option<T>` is expected (it is the present value); an `option<T>` never fits where `T` is. The guard operators keep their rules: `!`, `&&`, `||`, `=>` take bools; `-`, `*`, `/`, `%` and the orderings take numbers; `+` takes two numbers or two strings; `==` and `!=` take two values one of which fits the other, compared structurally. Integer arithmetic is checked in the operand's type (an overflow or a division by zero is an evaluation error; `/` truncates). The branches of `if`, the arms of `match` and the items of a list have one type. A struct read `.f` needs a struct with a field `f`; an optional field reads as `option<T>`. A constructor sets every field that is neither optional nor an option, each once, with a value that fits; `T.V(e)` builds a variant with exactly one field. The types come from `typeStructure` in `src/core/codegen-model.js`, which extends the classes of `typeClass` with each struct's fields and each union's variants; a `set<T>` is typed and held as a `list<T>`. `unit` is its own class: `()` has it, it fits only `unit`, and it is compared with `==` and `!=`.
 
 **`match`** takes a union (its variants), an `option<T>` (`None`, `Some(x)`), a `result<T, E>` (`Ok(x)`, `Err(e)`) or an enum (its values as bare names). `V` matches the variant whatever its fields; `V(x)` binds the one field of a variant that has one; `V{f, g: y}` binds fields by name (`_` binds nothing). Arms are tried in order. A match covers every variant or ends with `_`; no variant has two arms and no arm follows `_`.
+
+**Functions as arguments** (EX-61). A parameter may have a function type `fn(A, B) -> R` (data arguments, a data result). A function value is a lambda `fn(x, y: T) => e`, whose parameter types come from its annotations or from the function type expected where it stands, the name of a function parameter, or a name bound by `let f = fn(x: T) => e in ...`; `f(a, b)` applies it. A function is never stored in a list, a struct, a result or a map, nor returned, and a lambda cannot `fail` or `try` (return a result from it instead). `map`, `filter`, `find`, `any`, `all` and `sortBy` take `(xs, f)` with `f` of one argument, and `fold` takes `(xs, init, f)` with `f(acc, x)`.
+
+**`e is V`** (EX-61) is a bool: whether `e`, a union, an option, a result, an enum or a `json` value, is the case `V`. When `e` is a plain name and the test is the condition of `if` or the left side of `&&`, the name is narrowed where the test holds: to the variant's fields (`if s is Box then s.w * s.h else 0`), to the value of `Some`, `Ok` or `Err`, or to the payload of a JSON kind (`if j is Array then length(j) else 0`). A narrowed union value still fits where its union is expected.
+
+**`json`** (EX-61) is a JSON value: null, a bool, a number, a string, an array or an object. `match j { Null => ..., Bool(b) => ..., Number(n) => ..., String(s) => ..., Array(xs) => ..., Object(m) => ... }` takes it apart (`xs` a `list<json>`, `m` a `map<string, json>`), and `null` is the JSON null where a `json` is expected. The operations table lists its accessors, `toJson` and `decode`.
 
 **`call f(a, b)`** calls function `f` with arguments that fit its parameters. When `f` declares `errors`, the call gives `result<R, E>`: match on it, or write **`try call f(...)`**, which gives the `R` and fails the caller with the same error when `f` fails; the caller must declare the same error union. **`fail(e)`** fails the function with `e`, a value of its error union. The call graph is acyclic but for structural recursion, and every list operation runs over a finite list, so every function is total.
 
@@ -862,6 +869,12 @@ match e { Var{name} => !startsWith(name, '$'), Through => true, Not(a) => call m
 | `snakeCase(s)` | `string` | The kernel's snake_case of a PascalCase name (`transition.rs snake_case`): each ASCII capital becomes lower case, preceded by `_` unless it is the first character (`UnknownRecord` is `unknown_record`); every other character is kept. `snakeCase(format('{:?}', kind))` is the rule name of a refusal. |
 | `parseTime(s)` | `result<i64, string>` | The substrate's `plain.rs parse_time`: `YYYY-MM-DD` or `YYYY-MM-DDTHH:MM[:SS]Z` (UTC) as milliseconds since the epoch; the date and time split at the first `T`, the time must end in `Z`, the year is four bytes, each number is read as Rust's `i64::from_str` reads it (a leading `+` or `-` is allowed), the month is 1 to 12, the day 1 to 31 (in any month), the hour 0 to 23, the minute and second 0 to 59; otherwise `Err` of `not a UTC timestamp: "<s>"` (Rust's `{:?}` of `s`). |
 | `fail(e)` | never | Fail with `e`, a value of the function's error union. |
+| `map(xs, f)`, `filter(xs, f)`, `find(xs, f)`, `any(xs, f)`, `all(xs, f)`, `sortBy(xs, f)`, `fold(xs, init, f)` | as the binder forms | The same operations with a function in place of the binder (EX-61). |
+| `toJson(e)` | `json` | `e` in serde's external form: a struct an object of its fields (an absent optional field `null`), a unit variant or enum value its name, a newtype variant `{"V": x}`, any other variant `{"V": {...}}`, an option its value or `null`, a result `{"Ok": x}` or `{"Err": e}`, a map with string keys an object (other keys: a list of `[key, value]` pairs). |
+| `decode(j, "T")` | `result<T, string>` | `j` read as the declared type `T` (a string literal naming a type of the format), the inverse of `toJson`; `Err` names the first place the value does not fit, as `expected an integer in 0..255 at $.lines[2].qty`. A missing field is read as `null`. |
+| `jsonGet(j, k)`, `jsonAt(j, i)` | `option<json>` | The member `k` of an object, or the item `i` of an array; null otherwise. |
+| `asString(j)`, `asNumber(j)`, `asBool(j)`, `asArray(j)`, `asObject(j)` | `option<string>`, `option<f64>`, `option<bool>`, `option<list<json>>`, `option<map<string, json>>` | The payload when `j` is of that kind, or null. |
+| `isNull(j)` | `bool` | Whether `j` is the JSON null. |
 
 #### Format placeholders
 

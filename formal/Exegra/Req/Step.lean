@@ -346,9 +346,12 @@ def callFn (c : Checked) (fn : Nat) (args : List Val) : Except String (Except Er
     match decodeEnv c.D g.params (args.map encodeV) with
     | .error e => .error e
     | .ok env =>
-      match c.prog.calls fn g h env with
-      | .ok v => .ok (.ok v.1)
-      | .error e => .ok (.error e)
+      match FEnv.none? c.D g.fps with
+      | none => .error s!"function {fn} takes function arguments"
+      | some φ =>
+        match c.prog.calls fn g h env φ with
+        | .ok v => .ok (.ok v.1)
+        | .error e => .ok (.error e)
 
 def interp (errs : Option (List String)) : Except String (Except Err Val) → FnOut
   | .error why => .fault s!"arguments: {why}"

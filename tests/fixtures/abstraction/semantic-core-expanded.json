@@ -190,7 +190,7 @@
    "kind": "component",
    "implicit": false,
    "knowledge": "transparent",
-   "elements": 11
+   "elements": 13
   },
   {
    "id": "fn-elaborator",
@@ -18653,6 +18653,8 @@
    "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Check.lean",
    "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Decimal.lean",
    "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Eval.lean",
+   "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/JsonV.lean",
+   "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Laws.lean",
    "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Order.lean",
    "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Prim.lean",
    "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Tm.lean",
@@ -18660,8 +18662,12 @@
    "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Views.lean",
    "extracted:imports:formal/Exegra/Fn/Check.lean=>formal/Exegra/Fn/Eval.lean",
    "extracted:imports:formal/Exegra/Fn/Eval.lean=>formal/Exegra/Fn/Tm.lean",
+   "extracted:imports:formal/Exegra/Fn/JsonV.lean=>formal/Exegra/Fn/Order.lean",
+   "extracted:imports:formal/Exegra/Fn/JsonV.lean=>formal/Exegra/Fn/Views.lean",
+   "extracted:imports:formal/Exegra/Fn/Laws.lean=>formal/Exegra/Fn/Eval.lean",
    "extracted:imports:formal/Exegra/Fn/Order.lean=>formal/Exegra/Fn/Ty.lean",
    "extracted:imports:formal/Exegra/Fn/Prim.lean=>formal/Exegra/Fn/Decimal.lean",
+   "extracted:imports:formal/Exegra/Fn/Prim.lean=>formal/Exegra/Fn/JsonV.lean",
    "extracted:imports:formal/Exegra/Fn/Prim.lean=>formal/Exegra/Fn/Order.lean",
    "extracted:imports:formal/Exegra/Fn/Prim.lean=>formal/Exegra/Fn/Views.lean",
    "extracted:imports:formal/Exegra/Fn/Tm.lean=>formal/Exegra/Fn/Prim.lean",

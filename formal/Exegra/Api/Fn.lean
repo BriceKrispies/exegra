@@ -31,7 +31,7 @@ def checkValue (v : Value) : Except String String := do
 
 def entries : List Entry := [
   { name := "fn.run",
-    doc := "{program: {types, fns: [{params, ret, err?, dec?, body}]}, fn, args}: check every body of the program as a typed core term and evaluate function fn on args: {value} or {error: overflow | operand | divZero | outOfRange | recursion} (formal/Exegra/Fn).",
+    doc := "{program: {types, fns: [{params, ret, err?, dec?, fps?, body}]}, fn, args}: check every body of the program as a typed core term and evaluate function fn (which takes no function parameters) on args: {value} or {error: overflow | operand | divZero | outOfRange | recursion} (formal/Exegra/Fn).",
     fn := runValue },
   { name := "fn.check",
     doc := "{types, fns}: check every body of a core program; {functions: n}, or the reason a body is refused (formal/Exegra/Fn/Check.lean).",
