@@ -991,6 +991,13 @@
       "from": "proof-export",
       "to": "claim-method-registry",
       "description": "Takes the trace and liveness methods it exports from the evaluation descriptors."
+    },
+    {
+      "id": "lean-call-boundary-calls-fn-core",
+      "kind": "invokes",
+      "from": "lean-call-boundary",
+      "to": "fn-core",
+      "description": "Registers fn.run and fn.check (formal/Exegra/Api/Fn.lean)."
     }
   ]
 }
