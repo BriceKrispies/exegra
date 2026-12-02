@@ -681,6 +681,23 @@
       },
       "statement": "A session or delegation admission may state membership: authenticated (any signed-in principal) or tenant (a member of the tenant the request is made in), alone or beside requires, in a single auth or in any anyOf alternative; such an admission satisfies capability.required without a capability; membership on another scheme or with another value is contract.auth-structured; membership tenant on a contract whose tenantScope is not request, or that states no tenant source (tenantInput or binding.suppliedBy), is auth.membership; the capabilities a contract requires are those its admissions name, none for an admission by membership alone, and claim strength reports the membership a contract admits by.",
       "rationale": "EX-38: without it an admission that needs only a signed-in caller or a member of the tenant had to name a synthetic capability held by a synthetic role. Evidence is the core tests: a shop whose contracts admit by membership validates and is ready, and each rule is broken once by a fixture that reports exactly its code. Supported, not verified: Exegra does not check its own validation rules."
+    },
+    {
+      "id": "relational-storage-columns",
+      "kind": "invariant",
+      "subjects": [
+        "generation-readiness",
+        "validator"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "evaluate": {
+        "method": "external-evidence"
+      },
+      "statement": "A record field may be stored as a native array of its element's column type with one dimension per list level (column.array), as an identity column (column.identity always or by-default) or as a generated column (column.generated {sql, stored?}), may state its foreign key update rule (onUpdate) and the unique fields of the referred record it points at when they are not its key (refersToFields); an index may state its method and expression entries with operator classes; a row policy kind may declare params filled by each policy, and a row policy may state params, a permissive or restrictive mode and the database roles it applies to; validation refuses onUpdate without refersTo or set-null on a required field (record.on-update), referred fields that are not fields of the referred record, of the wrong count or not its key, a unique set or an unconditional unique index (record.refers-to-fields), array on a field that is not a list or set, identity on a field that is not an integer, a malformed generated column or more than one of default, identity and generated (record.column), an unknown index method or an expression index without a name (record.index), a malformed index entry (record.index-field), kind parameters that are malformed, repeated or not the placeholders the conditions read (generation.row-policy-kinds) and a policy whose params are not exactly its kind's or whose roles are empty (record.row-policy); readiness takes an array column's type from its element.",
+      "rationale": "EX-38: an importer of an existing Postgres service needs these to describe its tables completely. Evidence is the core tests: a product record using every addition validates and is ready, column types of array fields are checked, and each rule is broken once by a fixture that reports exactly its code. Supported, not verified: Exegra does not check its own validation rules."
     }
   ]
 }

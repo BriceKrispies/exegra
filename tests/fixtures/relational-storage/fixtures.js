@@ -21,7 +21,10 @@ export function spec(mutate = () => {}, { generation = 'typescript' } = {}) {
         storageNaming: { table: 'snake', column: 'snake', index: '{table}_{columns}_idx' },
         storageTypes: { uuid: 'uuid', string: 'text', timestamp: 'timestamptz', bool: 'boolean', i32: 'integer', i64: 'bigint', json: 'jsonb' },
         partitions: [{ name: 'tenant', perTenant: true }, { name: 'control' }],
-        rowPolicyKinds: [{ name: 'tenant-scope', using: "{column} = current_setting('app.tenant_id')::uuid" }],
+        rowPolicyKinds: [
+          { name: 'tenant-scope', using: "{column} = current_setting('app.tenant_id')::uuid" },
+          { name: 'flag-or-setting', using: '{column} or current_setting({setting})::boolean', params: ['setting'] },
+        ],
       },
     },
     components: [
@@ -64,9 +67,29 @@ export function spec(mutate = () => {}, { generation = 'typescript' } = {}) {
           { name: 'status', type: 'order-line-status' },
           { name: 'note', type: 'string', optional: true, constraints: { trimmed: true, minLength: 1, maxLength: 200 }, column: { name: 'note_text' } },
           { name: 'tags', type: 'list<string>' },
+          { name: 'product-sku', type: 'string', refersTo: 'product', referenceScope: ['tenant-id'], refersToFields: ['tenant-id', 'sku'], onDelete: 'restrict', onUpdate: 'cascade' },
         ],
         unique: [['tenant-id', 'id']],
         indexes: [{ name: 'order_lines_open_idx', fields: ['order-id'], where: "status <> 'void'" }] },
+      // Identity, generated and array columns, a gin and an expression index, and a parameterised restrictive policy
+      // for one database role (EX-38).
+      { id: 'product', name: 'Product', owner: 'db', key: ['id'], ...v1,
+        storage: { namespace: 'orders', partition: 'tenant', rowPolicies: [
+          ...structuredClone(tenantPolicy),
+          { name: 'visible_only', kind: 'flag-or-setting', field: 'visible', params: { setting: "'app.show_hidden'" }, mode: 'restrictive', roles: ['app_user'], for: 'select' },
+        ] },
+        fields: [
+          { name: 'id', type: 'i64', column: { identity: 'by-default' } },
+          { name: 'tenant-id', type: 'tenant-id', refersTo: 'tenant', onDelete: 'restrict' },
+          { name: 'sku', type: 'string' },
+          { name: 'name', type: 'string' },
+          { name: 'visible', type: 'bool' },
+          { name: 'search-name', type: 'string', column: { generated: { sql: 'lower(name)' } } },
+          { name: 'labels', type: 'list<string>', column: { array: true } },
+          { name: 'grid', type: 'list<list<i64>>', column: { array: true } },
+        ],
+        unique: [['tenant-id', 'sku']],
+        indexes: [{ name: 'product_name_lower_idx', fields: [{ expression: 'lower(name)' }] }, { fields: ['labels'], method: 'gin' }] },
       { id: 'audit-entry', name: 'Audit entry', owner: 'db', key: ['id'], ...v1,
         storage: { namespace: 'control', partition: 'control' },
         fields: [{ name: 'id', type: 'i64' }, { name: 'line-id', type: 'order-line-id' }, { name: 'at', type: 'timestamp' }] },
@@ -156,6 +179,28 @@ export const STORAGE_FIXTURES = [
   ['a minLength above the maxLength', 'record.field-constraints', (d) => { field(d, 'order-line', 'note').constraints.minLength = 300; }],
   ['finite on a text field', 'record.field-constraints', (d) => { field(d, 'order-line', 'note').constraints.finite = true; }],
   ['two records stored in one table', 'record.table-duplicate', (d) => { rec(d, 'order-line').storage.table = 'order'; }],
+];
+
+/**
+ * The storage rules of EX-38, each broken once.
+ * @type {[string, string, (d: any) => void][]}
+ */
+export const STORAGE_FIXTURES_38 = [
+  ['onUpdate on a field that refers to nothing', 'record.on-update', (d) => { field(d, 'product', 'sku').onUpdate = 'cascade'; }],
+  ['onUpdate set-null on a required field', 'record.on-update', (d) => { field(d, 'order-line', 'product-sku').onUpdate = 'set-null'; }],
+  ['referred fields that are not a unique set', 'record.refers-to-fields', (d) => { field(d, 'order-line', 'product-sku').refersToFields = ['tenant-id', 'name']; }],
+  ['referred fields of the wrong count', 'record.refers-to-fields', (d) => { field(d, 'order-line', 'product-sku').refersToFields = ['sku']; }],
+  ['column.array on a field that is not a list', 'record.column', (d) => { field(d, 'product', 'sku').column = { array: true }; }],
+  ['an identity column of text', 'record.column', (d) => { field(d, 'product', 'sku').column = { identity: 'always' }; }],
+  ['an identity column with a default', 'record.column', (d) => { field(d, 'product', 'id').column.default = { kind: 'literal', value: 1 }; }],
+  ['a generated column without its SQL', 'record.column', (d) => { field(d, 'product', 'search-name').column.generated = { sql: ' ', stored: true }; }],
+  ['an expression index without a name', 'record.index', (d) => { delete rec(d, 'product').indexes[0].name; }],
+  ['an index entry with both an expression and a field', 'record.index-field', (d) => { rec(d, 'product').indexes[0].fields[0].field = 'name'; }],
+  ['a row policy kind parameter declared twice', 'generation.row-policy-kinds', (d) => { d.system.generation.rowPolicyKinds[1].params = ['setting', 'setting']; }],
+  ['a row policy kind reading an undeclared parameter', 'generation.row-policy-kinds', (d) => { d.system.generation.rowPolicyKinds[1].using = '{column} or {other}'; }],
+  ['a row policy without a parameter its kind declares', 'record.row-policy', (d) => { delete rec(d, 'product').storage.rowPolicies[1].params; }],
+  ['a row policy parameter with an empty value', 'record.row-policy', (d) => { rec(d, 'product').storage.rowPolicies[1].params.setting = ''; }],
+  ['a row policy for no roles', 'record.row-policy', (d) => { rec(d, 'product').storage.rowPolicies[1].roles = []; }],
 ];
 
 /** @type {[string, string, (d: any) => void][]} */
