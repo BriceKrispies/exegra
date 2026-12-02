@@ -19,7 +19,7 @@ export function spec(mutate = () => {}, { generation = 'typescript' } = {}) {
         target: generation === 'typescript' ? 'typescript' : 'rust', ...(generation === 'typescript' ? { storage: 'postgres' } : {}),
         gateway: { prefix: '/api' }, errorKinds: { invalid: 422, not_found: 404 }, errorKind: 'invalid',
         storageNaming: { table: 'snake', column: 'snake', index: '{table}_{columns}_idx' },
-        storageTypes: { uuid: 'uuid', string: 'text', timestamp: 'timestamptz', bool: 'boolean', i32: 'integer', i64: 'bigint', json: 'jsonb' },
+        storageTypes: { uuid: 'uuid', string: 'text', timestamp: 'timestamptz', bool: 'boolean', i32: 'integer', i64: 'bigint', json: 'jsonb', bytes: 'bytea' },
         partitions: [{ name: 'tenant', perTenant: true }, { name: 'control' }],
         rowPolicyKinds: [
           { name: 'tenant-scope', using: "{column} = current_setting('app.tenant_id')::uuid" },
@@ -35,7 +35,10 @@ export function spec(mutate = () => {}, { generation = 'typescript' } = {}) {
       { id: 'tenant-id', name: 'Tenant id', kind: 'id', repr: 'uuid' },
       { id: 'order-id', name: 'Order id', kind: 'id', repr: 'uuid' },
       { id: 'order-line-id', name: 'Order line id', kind: 'id', repr: 'uuid' },
-      { id: 'money', name: 'Money', kind: 'scalar', repr: 'string' },
+      { id: 'money', name: 'Money', kind: 'scalar', repr: 'string', codeName: 'MoneyAmount' },
+      // An untagged union in a contract input (EX-38): an exact price or a range, written without a tag.
+      { id: 'price-filter', name: 'Price filter', kind: 'union', encoding: { tag: 'untagged' },
+        variants: [{ name: 'Exact', newtype: true, fields: [{ name: 'price', type: 'money' }] }, { name: 'Range', fields: [{ name: 'min', type: 'money' }, { name: 'max', type: 'money' }] }] },
       { id: 'order-line-status', name: 'Order line status', kind: 'enum', values: ['open', 'void'] },
       { id: 'line-summary', name: 'Line summary', kind: 'struct', wireCase: 'camelCase', fields: [{ name: 'line-id', type: 'order-line-id' }, { name: 'unit-price', type: 'money' }] },
     ],
@@ -92,7 +95,8 @@ export function spec(mutate = () => {}, { generation = 'typescript' } = {}) {
         indexes: [{ name: 'product_name_lower_idx', fields: [{ expression: 'lower(name)' }] }, { fields: ['labels'], method: 'gin' }] },
       { id: 'audit-entry', name: 'Audit entry', owner: 'db', key: ['id'], ...v1,
         storage: { namespace: 'control', partition: 'control' },
-        fields: [{ name: 'id', type: 'i64' }, { name: 'line-id', type: 'order-line-id' }, { name: 'at', type: 'timestamp' }] },
+        codeName: 'AuditRecord',
+        fields: [{ name: 'id', type: 'i64' }, { name: 'line-id', type: 'order-line-id' }, { name: 'at', type: 'timestamp' }, { name: 'digest', type: 'bytes', optional: true }] },
     ],
     capabilities: [
       { id: 'orders-read', name: 'Read orders', core: true },
@@ -114,7 +118,7 @@ export function spec(mutate = () => {}, { generation = 'typescript' } = {}) {
         idempotency: { mode: 'not-applicable' },
         messages: { namespace: 'operations/orders', keyPrefix: 'listOrderLines' },
         auth: { anyOf: [{ scheme: 'session', requires: ['orders-read'] }, { scheme: 'delegation', requires: ['orders-read'] }], description: 'A signed-in clerk or an agent acting for one.' },
-        inputs: [{ name: 'tenant-id', type: 'tenant-id' }, { name: 'order-id', type: 'order-id' }],
+        inputs: [{ name: 'tenant-id', type: 'tenant-id' }, { name: 'order-id', type: 'order-id' }, { name: 'price', type: 'option<price-filter>' }],
         outputs: [{ name: 'lines', type: 'list<line-summary>' }],
         errors: [{ name: 'order-not-found', kind: 'not_found', code: 'ORDERS_NOT_FOUND' }, { name: 'cursor-invalid', kind: 'invalid', code: 'ORDERS_CURSOR_INVALID', messageKey: 'errors.cursorInvalid' }] },
       { id: 'add-order-line', name: 'Add an order line', realisation: 'generated', implementedBy: 'orders',
@@ -296,6 +300,15 @@ export const OPERATION_FIXTURES_38 = [
   ['row access without the parameter its kind declares', 'contract.row-access', (d) => { delete con(d, 'list-products').rowAccess[0].params; }],
   ['acting for a principal named by no input', 'contract.acts-for', (d) => { con(d, 'place-order').actsFor.input = 'customer-id'; }],
   ['acting for others with an unknown capability', 'ref.unresolved', (d) => { con(d, 'place-order').actsFor.onBehalfRequires = ['orders-impersonate']; }],
+];
+
+/**
+ * Code names of types and records (EX-38), each rule broken once.
+ * @type {[string, string, (d: any) => void][]}
+ */
+export const CODE_NAME_FIXTURES = [
+  ['a code name that is not an identifier', 'entity.code-name', (d) => { get(d.types, 'money').codeName = 'Money-Amount'; }],
+  ['a code name that is the mechanical name of another record', 'entity.code-name', (d) => { rec(d, 'audit-entry').codeName = 'Order'; }],
 ];
 
 /**

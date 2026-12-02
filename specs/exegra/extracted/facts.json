@@ -4667,7 +4667,7 @@
   {
    "path": "src/core/codegen-model.js",
    "language": "js",
-   "digest": "sha256:0c0f7cfc8df2edc78376d51f1a1617db9ca553ea68d35107c9a8bee1eee62045",
+   "digest": "sha256:cdecac98f5f89cbf7bd9fdbe645ec8aec972d55676759aabf02ff3275734191b",
    "imports": [
     {
      "spec": "./builtin-types.js",
@@ -5782,7 +5782,7 @@
   {
    "path": "src/core/metamodel.json",
    "language": "json",
-   "digest": "sha256:fc3b76cbfbd2fd4a345f263d53efa688565df18f362ab44e8dc897b61326e3a7",
+   "digest": "sha256:bd6b3df6a4b690ac3b06d598cb5496cc47aa2f99d7b7b2b67e21abd1d1be81d8",
    "imports": []
   },
   {
@@ -9794,6 +9794,30 @@
    "ref": "tests/core/cli.test.js#a skipped verify run records the evidence as not run instead of keeping an older pass",
    "file": "tests/core/cli.test.js",
    "line": 298
+  },
+  {
+   "claim": "entity-code-names",
+   "ref": "tests/core/code-names.test.js#explicit code names validate and replace the mechanical name",
+   "file": "tests/core/code-names.test.js",
+   "line": 20
+  },
+  {
+   "claim": "entity-code-names",
+   "ref": "tests/core/code-names.test.js#an untagged union input round-trips without a tag",
+   "file": "tests/core/code-names.test.js",
+   "line": 37
+  },
+  {
+   "claim": "entity-code-names",
+   "ref": "tests/core/code-names.test.js#a code name that is not an identifier is reported once as entity.code-name",
+   "file": "tests/core/code-names.test.js",
+   "line": 50
+  },
+  {
+   "claim": "entity-code-names",
+   "ref": "tests/core/code-names.test.js#a code name that is the mechanical name of another record is reported once as entity.code-name",
+   "file": "tests/core/code-names.test.js",
+   "line": 51
   },
   {
    "claim": "codegen-consistency-rules",

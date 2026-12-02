@@ -198,6 +198,22 @@ export function exprClass(ast, refClass) {
 /** @param {any} v */
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
+/** An identifier generated code can use as a name. */
+const CODE_NAME_RE = /^[A-Za-z_][A-Za-z0-9_]*$/;
+
+/** The mechanical PascalCase name of an id: its words, split at anything but a letter or digit, capitalised. @param {string} id */
+export function mechanicalCodeName(id) {
+  return String(id).split(/[^A-Za-z0-9]+/).filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join('');
+}
+
+/**
+ * The name generated code gives a type or record: its codeName, or the mechanical PascalCase of its id.
+ * @param {Entity} e @returns {string}
+ */
+export function codeNameOf(e) {
+  return typeof e.data.codeName === 'string' ? e.data.codeName : mechanicalCodeName(e.id);
+}
+
 /**
  * The consistency rules of types, records and requirement realisation.
  * @param {Model} model @returns {Diagnostic[]}
@@ -268,6 +284,21 @@ export function checkCodegenConsistency(model) {
       const ok = versions.length === want.length && want.every((v, i) => versions[i] === v);
       if (!ok) err('record.changes-version', r, `The changes of record "${r.id}" must list versions 1 to its schema version (${top || 'not set'}) in order without gaps; found ${versions.length ? versions.join(', ') : 'none'}.`, ['changes']);
     }
+  }
+
+  // Code names of types and records (EX-38): an identifier, and none taken by another type or record, explicitly or
+  // as the mechanical PascalCase of its id. Two mechanical names alike are left as they were.
+  /** @type {Map<string, {e: Entity, explicit: boolean}>} */
+  const codeNames = new Map();
+  const typed = [...(model.byKind.type ?? []), ...(model.byKind.record ?? [])];
+  for (const e of typed) if (e.data.codeName === undefined) codeNames.set(mechanicalCodeName(e.id), { e, explicit: false });
+  for (const e of typed) {
+    const n = e.data.codeName;
+    if (n === undefined) continue;
+    if (typeof n !== 'string' || !CODE_NAME_RE.test(n)) { err('entity.code-name', e, `The codeName of ${e.kind} "${e.id}" is ${JSON.stringify(n)}; it is an identifier of letters, digits and _, not starting with a digit.`, ['codeName']); continue; }
+    const other = codeNames.get(n);
+    if (other && other.e !== e) err('entity.code-name', e, `The codeName of ${e.kind} "${e.id}" is "${n}", which is the ${other.explicit ? 'codeName' : 'mechanical name'} of ${other.e.kind} "${other.e.id}" too.`, ['codeName']);
+    else codeNames.set(n, { e, explicit: true });
   }
 
   // A requirement that generated code guarantees is checked by some claim over the model, or realised by at
