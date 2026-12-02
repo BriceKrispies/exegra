@@ -7,8 +7,10 @@
 // The call graph is acyclic but for structural recursion (a function calling itself on a strict sub-value of a
 // union parameter, WG-4957), and every list operation runs over a finite list, so every function is total.
 //
-// Exegra gives functions a checked meaning by evaluating their examples here, in JavaScript. Functions are not
-// mirrored in Lean: claims about them are checked by examples and tests, never proved.
+// Exegra gives functions a checked meaning by evaluating their examples here, in JavaScript. The normative meaning
+// is the Lean core (formal/Exegra/Fn, docs/business-language.md): src/core/function-core.js elaborates bodies to it
+// and tests/fixtures/fn-cases.json holds this evaluator to it. Claims about a specified function are still checked
+// by examples and tests, not proved.
 //
 // Consistency rules (errors, always on):
 //   function.expr-syntax       the body and every let parse
