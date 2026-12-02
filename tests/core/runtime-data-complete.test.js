@@ -49,6 +49,7 @@ const STORES = [
   { file: 'cli/model-commands.js', needle: 'writeFileSync(target, `${JSON.stringify(ops', locators: ['cover --write'], store: 'cli-outputs' },
   { file: 'tools/differential.js', fn: 'saveMismatches', locators: ['test-results/differential/'], store: 'differential-artifacts' },
   { file: 'tools/gen-engine-inputs.js', fn: 'main', locators: ['gen-engine-inputs --out'], store: 'differential-artifacts' },
+  { file: 'tools/fn-cases.js', needle: 'writeFileSync(file', locators: ['tests/fixtures/fn-cases.json'], store: 'fn-case-table' },
   { file: 'tools/import-markdown.js', needle: 'writeFileSync(dest, t)', locators: ['--export-md'], store: 'markdown-export' },
   { file: 'tools/import-markdown.js', needle: 'writeFileSync(opts.out', locators: ['tools/import-markdown.js (--out)'], store: 'specification-text' },
   { file: 'tools/import-register.js', needle: 'writeFileSync(args.out, md)', locators: ['tools/import-register.js --render --out'], store: 'markdown-export' },

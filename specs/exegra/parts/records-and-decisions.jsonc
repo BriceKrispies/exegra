@@ -1119,6 +1119,33 @@
       ],
       "retention": "specs/<project>/mutation/results.json, written by exegra mutate --record through the workspace service's atomicWrite under the project lock; merged per claim on each run; stale when the semantic hash it names differs from the model's, and then ignored.",
       "description": "Per claim, the behaviour mutants applicable to its footprint, how many a claim result killed, and the survivors; a verified claim whose current record has mutants and no kill reads weak."
+    },
+    {
+      "id": "fn-case-table",
+      "name": "Business-language case table",
+      "owner": "fn-elaborator",
+      "key": [
+        "name"
+      ],
+      "fields": [
+        {
+          "name": "name",
+          "type": "text",
+          "description": "The case, in words."
+        },
+        {
+          "name": "case",
+          "type": "text",
+          "description": "A surface function with its arguments, or a core program with its function and arguments."
+        },
+        {
+          "name": "expect",
+          "type": "text",
+          "description": "The outcome the Lean core gives: a result, a declared error or a fault kind."
+        }
+      ],
+      "retention": "tests/fixtures/fn-cases.json, whose expected outcomes tools/fn-cases.js --write fills from the Lean core, committed.",
+      "description": "The shared case table the JavaScript evaluator of functions is held to (docs/business-language.md, section 7.3)."
     }
   ],
   "copies": [
