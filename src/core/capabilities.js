@@ -66,6 +66,7 @@ export function checkCapabilityConsistency(model) {
   // scopes pass on, and flags gate.
   for (const c of kind('contract')) {
     for (const { a, at } of authAlternatives(structuredAuth(c))) list(a.requires).forEach((id, i) => known(c, id, ['auth', ...at, 'requires', i], `The auth of contract "${c.id}"`));
+    if (isObj(c.data.actsFor)) list(c.data.actsFor.onBehalfRequires).forEach((id, i) => known(c, id, ['actsFor', 'onBehalfRequires', i], `The actsFor of contract "${c.id}"`));
   }
   for (const [k, key] of Object.entries(CAPABILITY_LISTS)) {
     for (const e of kind(k)) list(e.data[key]).forEach((id, i) => known(e, id, [key, i], `${e.kind[0].toUpperCase()}${e.kind.slice(1)} "${e.id}"`));
@@ -79,7 +80,7 @@ export function checkCapabilityConsistency(model) {
       if (c.data.exposure === undefined || c.data.exposure === 'local') continue;
       // A requires that is there but malformed is contract.auth-structured; each alternative admission requires its own.
       for (const { a, at } of authAlternatives(structuredAuth(c))) {
-        if (a.requires === undefined && a.membership === undefined) err('capability.required', c, `Contract "${c.id}" is ${c.data.exposure} and requires no capability; a contract reachable from outside its process names in auth.requires the capabilities a call needs, so the authorizer checks the tenant's plan, its flags and the principal against them, or states in auth.membership that any signed-in principal (authenticated) or any member of the request's tenant (tenant) is admitted.`, ['auth', ...at]);
+        if (a.requires === undefined && a.membership === undefined) err('capability.required', c, `Contract "${c.id}" is ${c.data.exposure} and requires no capability; a contract reachable from outside its process names in auth.requires the capabilities a call needs, so the authorizer checks the tenant's plan, its flags and the principal against them, or states in auth.membership that any signed-in principal (authenticated), any member of the request's tenant (tenant) or, for a scheme without a principal, the credential alone (none) is admitted.`, ['auth', ...at]);
       }
     }
   }

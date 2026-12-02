@@ -8498,19 +8498,20 @@
    "witnesses": [
     "extracted:imports:src/core/codegen-model.js=>src/core/data-model.js",
     "extracted:imports:src/core/constructs.js=>src/core/data-model.js",
+    "extracted:imports:src/core/operation-declaration.js=>src/core/data-model.js",
     "extracted:imports:src/core/relational-storage.js=>src/core/data-model.js",
     "extracted:imports:src/core/tenant-data.js=>src/core/data-model.js"
    ],
    "summary": {
-    "count": 4,
+    "count": 5,
     "kinds": {
-     "imports": 4
+     "imports": 5
     },
     "contracts": [],
     "carries": [],
     "delivery": [],
     "provenance": {
-     "extracted": 4
+     "extracted": 5
     },
     "ports": []
    },
@@ -8518,6 +8519,7 @@
     "witnesses": [
      "extracted:imports:src/core/codegen-model.js=>src/core/data-model.js",
      "extracted:imports:src/core/constructs.js=>src/core/data-model.js",
+     "extracted:imports:src/core/operation-declaration.js=>src/core/data-model.js",
      "extracted:imports:src/core/relational-storage.js=>src/core/data-model.js",
      "extracted:imports:src/core/tenant-data.js=>src/core/data-model.js"
     ],
@@ -18482,6 +18484,7 @@
     "extracted:imports:src/core/claims/structural.js=>src/core/data-model.js",
     "extracted:imports:src/core/codegen-model.js=>src/core/data-model.js",
     "extracted:imports:src/core/constructs.js=>src/core/data-model.js",
+    "extracted:imports:src/core/operation-declaration.js=>src/core/data-model.js",
     "extracted:imports:src/core/projections.js=>src/core/data-model.js",
     "extracted:imports:src/core/relational-storage.js=>src/core/data-model.js",
     "extracted:imports:src/core/tenant-data.js=>src/core/data-model.js",
@@ -18744,6 +18747,7 @@
     "extracted:imports:src/core/function-value.js=>src/core/expr.js",
     "extracted:imports:src/core/function.js=>src/core/expr.js",
     "extracted:imports:src/core/function.js=>src/core/type-expr.js",
+    "extracted:imports:src/core/operation-declaration.js=>src/core/data-model.js",
     "extracted:imports:src/core/readiness.js=>src/core/readiness-machines.js",
     "extracted:imports:src/core/relational-storage.js=>src/core/data-model.js",
     "extracted:imports:src/core/scenario-input.js=>src/core/type-expr.js",
@@ -21415,6 +21419,7 @@
       "extracted:imports:src/core/claims/structural.js=>src/core/data-model.js",
       "extracted:imports:src/core/codegen-model.js=>src/core/data-model.js",
       "extracted:imports:src/core/constructs.js=>src/core/data-model.js",
+      "extracted:imports:src/core/operation-declaration.js=>src/core/data-model.js",
       "extracted:imports:src/core/projections.js=>src/core/data-model.js",
       "extracted:imports:src/core/relational-storage.js=>src/core/data-model.js",
       "extracted:imports:src/core/tenant-data.js=>src/core/data-model.js",
@@ -22134,6 +22139,7 @@
       "extracted:imports:src/core/function-value.js=>src/core/expr.js",
       "extracted:imports:src/core/function.js=>src/core/expr.js",
       "extracted:imports:src/core/function.js=>src/core/type-expr.js",
+      "extracted:imports:src/core/operation-declaration.js=>src/core/data-model.js",
       "extracted:imports:src/core/readiness.js=>src/core/readiness-machines.js",
       "extracted:imports:src/core/relational-storage.js=>src/core/data-model.js",
       "extracted:imports:src/core/scenario-input.js=>src/core/type-expr.js",

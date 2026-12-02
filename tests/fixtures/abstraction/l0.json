@@ -1543,6 +1543,7 @@
    "extracted:imports:src/core/metric-claims.js=>src/core/metric-stats.js",
    "extracted:imports:src/core/metric-claims.js=>src/core/time-units.js",
    "extracted:imports:src/core/metric-claims.js=>src/core/verdict.js",
+   "extracted:imports:src/core/operation-declaration.js=>src/core/data-model.js",
    "extracted:imports:src/core/operation-declaration.js=>src/core/relational-storage.js",
    "extracted:imports:src/core/operations.js=>src/core/expr.js",
    "extracted:imports:src/core/operations.js=>src/core/metamodel.json",
