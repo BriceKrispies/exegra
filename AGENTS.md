@@ -102,3 +102,4 @@ message flows were shown on `visual-edit-flow`, and they exposed a gap in Exegra
 - `docs/architecture.md`, `docs/module-contracts.md`: the module boundaries the specification declares.
 - `docs/claims-and-evidence.md`, `docs/verification.md`: claim statuses, evidence, and what each check covers.
 - `docs/simulation.md`: the simulator and its roadmap.
+- `docs/business-language.md`: the proposed business language for functions, with its core in Lean (design, not built).
