@@ -131,13 +131,13 @@ structure Admitted where
   via : List String
 
 /-- The first alternative that admits, or why each refused. -/
-def admit (A : Access) (p : PrincipalDef) (t : Option String) : List Alt → Nat → Except (List (Nat × String)) Admitted
+def admitFirst (A : Access) (p : PrincipalDef) (t : Option String) : List Alt → Nat → Except (List (Nat × String)) Admitted
   | [], _ => .error []
   | a :: as, i =>
     match admitAlt A p t a with
     | .ok via => .ok ⟨i, via⟩
     | .error why =>
-      match admit A p t as (i + 1) with
+      match admitFirst A p t as (i + 1) with
       | .ok r => .ok r
       | .error rs => .error ((i, why) :: rs)
 
@@ -178,7 +178,7 @@ def polHolds (ctx : Ctx) (r : Row) (field : String) : Means → Bool
     | none => false
 
 /-- The record's row policies: with none every row is admitted; otherwise some permissive policy
-and every restrictive one must admit it, as a relational store with row security does. -/
+and every restrictive one must accept it, as a relational store with row security does. -/
 def policiesAdmit (ctx : Ctx) (R : RecDef) (r : Row) : Bool :=
   R.policies.isEmpty ||
     ((R.policies.filter (!·.restrictive)).any (fun p => polHolds ctx r p.field p.means) &&
@@ -186,7 +186,7 @@ def policiesAdmit (ctx : Ctx) (R : RecDef) (r : Row) : Bool :=
 
 /-- A request may read the row: it is of the request's tenant (for a per-tenant record read by a
 contract scoped to the request), every row access entry of the contract for its record holds, and
-the record's row policies admit it. -/
+the record's row policies accept it. -/
 def visible (S : Schema) (ctx : Ctx) (ra : List RowAccess) (r : Row) : Bool :=
   match S.rec? r.record with
   | none => false
@@ -524,7 +524,7 @@ def request (sy : Sys) (s : Store) (rq : Req) : Out :=
   match principalOf sy.access rq.principal with
   | none => refused (.error []) "admission" s!"{rq.principal.getD ""} is not a principal of the world state"
   | some p =>
-  match admit sy.access p rq.tenant c.alts 0 with
+  match admitFirst sy.access p rq.tenant c.alts 0 with
   | .error rs => refused (.error rs) "admission"
       (if rs.isEmpty then "the contract states no admission" else refusalText rs)
   | .ok a =>
