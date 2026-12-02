@@ -2766,6 +2766,848 @@
           "title": "a"
         }
       }
+    },
+    {
+      "name": "toLowerAscii changes only ASCII letters",
+      "function": {
+        "params": [
+          {
+            "name": "s",
+            "type": "string"
+          }
+        ],
+        "returns": "string",
+        "body": "toLowerAscii(s)"
+      },
+      "args": {
+        "s": "ÉCOLE Abc"
+      },
+      "expect": {
+        "result": "École abc"
+      }
+    },
+    {
+      "name": "toUpperAscii changes only ASCII letters",
+      "function": {
+        "params": [
+          {
+            "name": "s",
+            "type": "string"
+          }
+        ],
+        "returns": "string",
+        "body": "toUpperAscii(s)"
+      },
+      "args": {
+        "s": "straße x1"
+      },
+      "expect": {
+        "result": "STRAßE X1"
+      }
+    },
+    {
+      "name": "split at every separator",
+      "function": {
+        "params": [
+          {
+            "name": "s",
+            "type": "string"
+          }
+        ],
+        "returns": "list<string>",
+        "body": "split(s, \",\")"
+      },
+      "args": {
+        "s": "a,b,,c"
+      },
+      "expect": {
+        "result": [
+          "a",
+          "b",
+          "",
+          "c"
+        ]
+      }
+    },
+    {
+      "name": "split with an empty separator gives characters",
+      "function": {
+        "params": [
+          {
+            "name": "s",
+            "type": "string"
+          }
+        ],
+        "returns": "list<string>",
+        "body": "split(s, \"\")"
+      },
+      "args": {
+        "s": "ab😀"
+      },
+      "expect": {
+        "result": [
+          "a",
+          "b",
+          "😀"
+        ]
+      }
+    },
+    {
+      "name": "join with a separator",
+      "function": {
+        "params": [
+          {
+            "name": "xs",
+            "type": "list<string>"
+          }
+        ],
+        "returns": "string",
+        "body": "join(xs, \"-\")"
+      },
+      "args": {
+        "xs": [
+          "a",
+          "b",
+          "c"
+        ]
+      },
+      "expect": {
+        "result": "a-b-c"
+      }
+    },
+    {
+      "name": "slice counts scalar values and clamps",
+      "function": {
+        "params": [
+          {
+            "name": "s",
+            "type": "string"
+          }
+        ],
+        "returns": "string",
+        "body": "slice(s, 1, 10)"
+      },
+      "args": {
+        "s": "a😀bc"
+      },
+      "expect": {
+        "result": "😀bc"
+      }
+    },
+    {
+      "name": "slice with a reversed range is empty",
+      "function": {
+        "params": [
+          {
+            "name": "s",
+            "type": "string"
+          }
+        ],
+        "returns": "string",
+        "body": "slice(s, 3, 1)"
+      },
+      "args": {
+        "s": "abcdef"
+      },
+      "expect": {
+        "result": ""
+      }
+    },
+    {
+      "name": "replace every literal occurrence",
+      "function": {
+        "params": [
+          {
+            "name": "s",
+            "type": "string"
+          }
+        ],
+        "returns": "string",
+        "body": "replace(s, \"aa\", \"b\")"
+      },
+      "args": {
+        "s": "aaaaa"
+      },
+      "expect": {
+        "result": "bba"
+      }
+    },
+    {
+      "name": "replace with an empty pattern changes nothing",
+      "function": {
+        "params": [
+          {
+            "name": "s",
+            "type": "string"
+          }
+        ],
+        "returns": "string",
+        "body": "replace(s, \"\", \"x\")"
+      },
+      "args": {
+        "s": "abc"
+      },
+      "expect": {
+        "result": "abc"
+      }
+    },
+    {
+      "name": "parseInt with a sign",
+      "function": {
+        "params": [
+          {
+            "name": "s",
+            "type": "string"
+          }
+        ],
+        "returns": "result<i64, string>",
+        "body": "parseInt(s)"
+      },
+      "args": {
+        "s": "-0042"
+      },
+      "expect": {
+        "result": {
+          "Ok": -42
+        }
+      }
+    },
+    {
+      "name": "parseInt refuses spaces",
+      "function": {
+        "params": [
+          {
+            "name": "s",
+            "type": "string"
+          }
+        ],
+        "returns": "result<i64, string>",
+        "body": "parseInt(s)"
+      },
+      "args": {
+        "s": " 7"
+      },
+      "expect": {
+        "result": {
+          "Err": "not an integer:  7"
+        }
+      }
+    },
+    {
+      "name": "parseInt refuses a value past the safe range",
+      "function": {
+        "params": [
+          {
+            "name": "s",
+            "type": "string"
+          }
+        ],
+        "returns": "result<i64, string>",
+        "body": "parseInt(s)"
+      },
+      "args": {
+        "s": "9007199254740992"
+      },
+      "expect": {
+        "result": {
+          "Err": "not an integer in -9007199254740991..9007199254740991: 9007199254740992"
+        }
+      }
+    },
+    {
+      "name": "parseNumber reads a decimal exactly",
+      "function": {
+        "params": [
+          {
+            "name": "s",
+            "type": "string"
+          }
+        ],
+        "returns": "result<f64, string>",
+        "body": "parseNumber(s)"
+      },
+      "args": {
+        "s": "-12.50"
+      },
+      "expect": {
+        "result": {
+          "Ok": -12.5
+        }
+      }
+    },
+    {
+      "name": "parseNumber refuses an exponent",
+      "function": {
+        "params": [
+          {
+            "name": "s",
+            "type": "string"
+          }
+        ],
+        "returns": "result<f64, string>",
+        "body": "parseNumber(s)"
+      },
+      "args": {
+        "s": "1e3"
+      },
+      "expect": {
+        "result": {
+          "Err": "not a number: 1e3"
+        }
+      }
+    },
+    {
+      "name": "isInteger of a fraction",
+      "function": {
+        "params": [
+          {
+            "name": "n",
+            "type": "f64"
+          }
+        ],
+        "returns": "bool",
+        "body": "isInteger(n)"
+      },
+      "args": {
+        "n": 2.5
+      },
+      "expect": {
+        "result": false
+      }
+    },
+    {
+      "name": "formatFixed rounds half to even",
+      "function": {
+        "params": [
+          {
+            "name": "n",
+            "type": "f64"
+          }
+        ],
+        "returns": "string",
+        "body": "formatFixed(n, 0)"
+      },
+      "args": {
+        "n": 2.5
+      },
+      "expect": {
+        "result": "2"
+      }
+    },
+    {
+      "name": "formatFixed pads with zeros",
+      "function": {
+        "params": [
+          {
+            "name": "n",
+            "type": "f64"
+          }
+        ],
+        "returns": "string",
+        "body": "formatFixed(n, 3)"
+      },
+      "args": {
+        "n": -0.1
+      },
+      "expect": {
+        "result": "-0.100"
+      }
+    },
+    {
+      "name": "parse of a formatted integer gives it back",
+      "function": {
+        "params": [
+          {
+            "name": "z",
+            "type": "i64"
+          }
+        ],
+        "returns": "result<i64, string>",
+        "body": "parseInt(format(\"{}\", z))"
+      },
+      "args": {
+        "z": -9007199254740991
+      },
+      "expect": {
+        "result": {
+          "Ok": -9007199254740991
+        }
+      }
+    },
+    {
+      "name": "matches anywhere in the text",
+      "function": {
+        "params": [
+          {
+            "name": "s",
+            "type": "string"
+          }
+        ],
+        "returns": "bool",
+        "body": "matches(s, \"[0-9]+\")"
+      },
+      "args": {
+        "s": "order 66"
+      },
+      "expect": {
+        "result": true
+      }
+    },
+    {
+      "name": "matches with anchors",
+      "function": {
+        "params": [
+          {
+            "name": "s",
+            "type": "string"
+          }
+        ],
+        "returns": "bool",
+        "body": "matches(s, \"^[a-z]+$\")"
+      },
+      "args": {
+        "s": "abc1"
+      },
+      "expect": {
+        "result": false
+      }
+    },
+    {
+      "name": "regexFind takes the leftmost-first match",
+      "function": {
+        "params": [
+          {
+            "name": "s",
+            "type": "string"
+          }
+        ],
+        "returns": "option<string>",
+        "body": "regexFind(s, \"a(b|bc)\")"
+      },
+      "args": {
+        "s": "xabcy"
+      },
+      "expect": {
+        "result": "ab"
+      }
+    },
+    {
+      "name": "regexFind with a lazy quantifier",
+      "function": {
+        "params": [
+          {
+            "name": "s",
+            "type": "string"
+          }
+        ],
+        "returns": "option<string>",
+        "body": "regexFind(s, \"<.+?>\")"
+      },
+      "args": {
+        "s": "<a><b>"
+      },
+      "expect": {
+        "result": "<a>"
+      }
+    },
+    {
+      "name": "regexFind of no match is null",
+      "function": {
+        "params": [
+          {
+            "name": "s",
+            "type": "string"
+          }
+        ],
+        "returns": "option<string>",
+        "body": "regexFind(s, \"z\")"
+      },
+      "args": {
+        "s": "abc"
+      },
+      "expect": {
+        "result": null
+      }
+    },
+    {
+      "name": "captures numbers groups by their parenthesis",
+      "function": {
+        "params": [
+          {
+            "name": "s",
+            "type": "string"
+          }
+        ],
+        "returns": "option<list<option<string>>>",
+        "body": "captures(s, \"(\\w+)@(\\w+)(\\.org)?\")"
+      },
+      "args": {
+        "s": "mail ann@shop now"
+      },
+      "expect": {
+        "result": [
+          "ann@shop",
+          "ann",
+          "shop",
+          null
+        ]
+      }
+    },
+    {
+      "name": "captures with a counted repetition",
+      "function": {
+        "params": [
+          {
+            "name": "s",
+            "type": "string"
+          }
+        ],
+        "returns": "option<list<option<string>>>",
+        "body": "captures(s, \"^(\\d{4})-(\\d{2})\")"
+      },
+      "args": {
+        "s": "2026-12-02"
+      },
+      "expect": {
+        "result": [
+          "2026-12",
+          "2026",
+          "12"
+        ]
+      }
+    },
+    {
+      "name": "replaceRegex of every match",
+      "function": {
+        "params": [
+          {
+            "name": "s",
+            "type": "string"
+          }
+        ],
+        "returns": "string",
+        "body": "replaceRegex(s, \"[aeiou]\", \"_\")"
+      },
+      "args": {
+        "s": "education"
+      },
+      "expect": {
+        "result": "_d_c_t__n"
+      }
+    },
+    {
+      "name": "replaceRegex of an empty match",
+      "function": {
+        "params": [
+          {
+            "name": "s",
+            "type": "string"
+          }
+        ],
+        "returns": "string",
+        "body": "replaceRegex(s, \"x*\", \"-\")"
+      },
+      "args": {
+        "s": "abc"
+      },
+      "expect": {
+        "result": "-a-b-c-"
+      }
+    },
+    {
+      "name": "parseDate gives a day number",
+      "function": {
+        "params": [
+          {
+            "name": "s",
+            "type": "string"
+          }
+        ],
+        "returns": "result<i64, string>",
+        "body": "parseDate(s)"
+      },
+      "args": {
+        "s": "2024-02-29"
+      },
+      "expect": {
+        "result": {
+          "Ok": 19782
+        }
+      }
+    },
+    {
+      "name": "parseDate refuses a day the month lacks",
+      "function": {
+        "params": [
+          {
+            "name": "s",
+            "type": "string"
+          }
+        ],
+        "returns": "result<i64, string>",
+        "body": "parseDate(s)"
+      },
+      "args": {
+        "s": "2023-02-29"
+      },
+      "expect": {
+        "result": {
+          "Err": "not a date (YYYY-MM-DD): 2023-02-29"
+        }
+      }
+    },
+    {
+      "name": "formatDate before the epoch",
+      "function": {
+        "params": [
+          {
+            "name": "d",
+            "type": "i64"
+          }
+        ],
+        "returns": "string",
+        "body": "formatDate(d)"
+      },
+      "args": {
+        "d": -719529
+      },
+      "expect": {
+        "result": "-000001-12-31"
+      }
+    },
+    {
+      "name": "parse of a formatted date gives it back",
+      "function": {
+        "params": [
+          {
+            "name": "d",
+            "type": "i64"
+          }
+        ],
+        "returns": "result<i64, string>",
+        "body": "parseDate(formatDate(d))"
+      },
+      "args": {
+        "d": 20000
+      },
+      "expect": {
+        "result": {
+          "Ok": 20000
+        }
+      }
+    },
+    {
+      "name": "parseInstant with an offset",
+      "function": {
+        "params": [
+          {
+            "name": "s",
+            "type": "string"
+          }
+        ],
+        "returns": "result<timestamp, string>",
+        "body": "parseInstant(s)"
+      },
+      "args": {
+        "s": "2026-12-02T10:30:00.5+05:30"
+      },
+      "expect": {
+        "result": {
+          "Ok": 1796187600500
+        }
+      }
+    },
+    {
+      "name": "parseInstant of a date is its midnight",
+      "function": {
+        "params": [
+          {
+            "name": "s",
+            "type": "string"
+          }
+        ],
+        "returns": "result<timestamp, string>",
+        "body": "parseInstant(s)"
+      },
+      "args": {
+        "s": "1970-01-02"
+      },
+      "expect": {
+        "result": {
+          "Ok": 86400000
+        }
+      }
+    },
+    {
+      "name": "parseInstant refuses a missing zone",
+      "function": {
+        "params": [
+          {
+            "name": "s",
+            "type": "string"
+          }
+        ],
+        "returns": "result<timestamp, string>",
+        "body": "parseInstant(s)"
+      },
+      "args": {
+        "s": "2026-12-02T10:30"
+      },
+      "expect": {
+        "result": {
+          "Err": "not an ISO 8601 instant: 2026-12-02T10:30"
+        }
+      }
+    },
+    {
+      "name": "formatInstant before the epoch",
+      "function": {
+        "params": [
+          {
+            "name": "t",
+            "type": "timestamp"
+          }
+        ],
+        "returns": "string",
+        "body": "formatInstant(t)"
+      },
+      "args": {
+        "t": -1
+      },
+      "expect": {
+        "result": "1969-12-31T23:59:59.999Z"
+      }
+    },
+    {
+      "name": "parseOffset reads minutes west as negative",
+      "function": {
+        "params": [
+          {
+            "name": "s",
+            "type": "string"
+          }
+        ],
+        "returns": "result<i64, string>",
+        "body": "parseOffset(s)"
+      },
+      "args": {
+        "s": "-03:30"
+      },
+      "expect": {
+        "result": {
+          "Ok": -210
+        }
+      }
+    },
+    {
+      "name": "dateOf at an offset",
+      "function": {
+        "params": [
+          {
+            "name": "t",
+            "type": "timestamp"
+          },
+          {
+            "name": "off",
+            "type": "i64"
+          }
+        ],
+        "returns": "i64",
+        "body": "dateOf(t, off)"
+      },
+      "args": {
+        "t": 82800000,
+        "off": 120
+      },
+      "expect": {
+        "result": 1
+      }
+    },
+    {
+      "name": "startOfDate at an offset",
+      "function": {
+        "params": [
+          {
+            "name": "d",
+            "type": "i64"
+          },
+          {
+            "name": "off",
+            "type": "i64"
+          }
+        ],
+        "returns": "timestamp",
+        "body": "startOfDate(d, off)"
+      },
+      "args": {
+        "d": 1,
+        "off": -60
+      },
+      "expect": {
+        "result": 90000000
+      }
+    },
+    {
+      "name": "calendar parts of a day number",
+      "function": {
+        "params": [
+          {
+            "name": "d",
+            "type": "i64"
+          }
+        ],
+        "returns": "list<i64>",
+        "body": "[year(d), month(d), dayOfMonth(d), weekday(d)]"
+      },
+      "args": {
+        "d": 19723
+      },
+      "expect": {
+        "result": [
+          2024,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "name": "addMonths clamps to the last day",
+      "function": {
+        "params": [
+          {
+            "name": "d",
+            "type": "i64"
+          }
+        ],
+        "returns": "string",
+        "body": "formatDate(addMonths(d, 1))"
+      },
+      "args": {
+        "d": 19752
+      },
+      "expect": {
+        "result": "2024-02-29"
+      }
+    },
+    {
+      "name": "addMonths backwards across a year",
+      "function": {
+        "params": [
+          {
+            "name": "d",
+            "type": "i64"
+          }
+        ],
+        "returns": "string",
+        "body": "formatDate(addMonths(d, -14))"
+      },
+      "args": {
+        "d": 19723
+      },
+      "expect": {
+        "result": "2022-11-01"
+      }
     }
   ],
   "core": [
@@ -3987,6 +4829,74 @@
         "value": {
           "err": "expected a number at $.n"
         }
+      }
+    },
+    {
+      "name": "a pattern outside the subset is refused",
+      "program": {
+        "types": [],
+        "fns": [
+          {
+            "params": [
+              "str"
+            ],
+            "ret": "bool",
+            "body": [
+              "prim",
+              [
+                "reTest",
+                "(?=a)"
+              ],
+              [
+                [
+                  "var",
+                  0
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "fn": 0,
+      "args": [
+        "a"
+      ],
+      "expect": {
+        "refused": "function 0: the pattern (?=a): only (?: ...) groups are supported"
+      }
+    },
+    {
+      "name": "formatFixed of a third",
+      "program": {
+        "types": [],
+        "fns": [
+          {
+            "params": [
+              "num"
+            ],
+            "ret": "str",
+            "body": [
+              "prim",
+              [
+                "formatFixed",
+                4
+              ],
+              [
+                [
+                  "var",
+                  0
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "fn": 0,
+      "args": [
+        "1/3"
+      ],
+      "expect": {
+        "value": "0.3333"
       }
     }
   ]

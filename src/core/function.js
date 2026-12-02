@@ -40,6 +40,11 @@ import {
 } from './function-value.js';
 import { evalLanguage, checkLanguage, printLanguage } from './language-eval.js';
 import { isFixtureRef, setAtPath, OverrideError } from './function-fixtures.js';
+import {
+  asciiLower, asciiUpper, splitOn, sliceChars, replaceAll as replaceText, countOf, parseZ, parseDecimal, formatFixed, ratParts,
+  compileRegex, PatternError, regexTest, regexFind, regexCaptures, regexReplace,
+  parseDate, formatDate, parseInstant, formatInstant, parseOffset, dateOf, startOf, civil, weekday, addMonths,
+} from './fn-text.js';
 
 /** @typedef {import('./types.js').Model} Model */
 /** @typedef {import('./types.js').Entity} Entity */
@@ -47,6 +52,15 @@ import { isFixtureRef, setAtPath, OverrideError } from './function-fixtures.js';
 /** @typedef {import('./function-value.js').FnType} FnType */
 /** @typedef {import('./function-syntax.js').FnAst} FnAst */
 /** @typedef {{code: string, severity: 'error', message: string, entityId: string}} Gap */
+
+/** An integer type, or an integer literal. @param {FnAst} a @param {FnType} t */
+const intLike = (a, t) => isIntType(t) || (a.t === 'lit' && Number.isInteger(a.v)) || (a.t === 'un' && a.op === '-' && a.a.t === 'lit' && Number.isInteger(a.a.v));
+
+/** An integer result of a date operation within the safe range, or an overflow fault. @param {string} op @param {number} z */
+function safeInt(op, z) {
+  if (!Number.isSafeInteger(z)) throw new FnEvalError(`Integer overflow: ${op} gives ${z}, outside the safe integers`);
+  return z;
+}
 
 /** @param {any} v */
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -59,6 +73,7 @@ const list = (v) => (Array.isArray(v) ? v : []);
 /** @type {FnType} */ const U64 = { k: 'prim', name: 'u64' };
 /** @type {FnType} */ const I64 = { k: 'prim', name: 'i64' };
 /** @type {FnType} */ const UNIT_T = { k: 'prim', name: 'unit' };
+/** @type {FnType} */ const TIMESTAMP = { k: 'prim', name: 'timestamp' };
 /** @type {FnType} */ const NEVER = { k: 'never' };
 /** @type {FnType} */ const UNKNOWN = { k: 'unknown' };
 
@@ -731,6 +746,59 @@ function typeFunction(model, sig, sigs) {
         need(walk(n.args[0], scope), STRING, `The argument of ${op}`);
         return BOOL;
       case 'parseTime': { arity(1); need(walk(n.args[0], scope), STRING, 'The argument of parseTime'); return { k: 'result', ok: I64, err: STRING }; }
+      case 'toLowerAscii': case 'toUpperAscii': { arity(1); need(walk(n.args[0], scope), STRING, `The argument of ${op}`); return STRING; }
+      case 'split': { arity(2); need(walk(n.args[0], scope), STRING, 'The text of split'); need(walk(n.args[1], scope), STRING, 'The separator of split'); return { k: 'list', of: STRING }; }
+      case 'join': { arity(2); need(walk(n.args[0], scope), { k: 'list', of: STRING }, 'The list of join'); need(walk(n.args[1], scope), STRING, 'The separator of join'); return STRING; }
+      case 'slice': {
+        arity(3);
+        need(walk(n.args[0], scope), STRING, 'The text of slice');
+        for (const i of [1, 2]) { const t = walk(n.args[i], scope); if (!isNumberType(t)) throw tyErr(`Argument ${i + 1} of slice is ${aText(t)}, not a number`); }
+        return STRING;
+      }
+      case 'replace': { arity(3); n.args.forEach((a, i) => need(walk(a, scope), STRING, `Argument ${i + 1} of replace`)); return STRING; }
+      case 'parseInt': { arity(1); need(walk(n.args[0], scope), STRING, 'The argument of parseInt'); return { k: 'result', ok: I64, err: STRING }; }
+      case 'parseNumber': { arity(1); need(walk(n.args[0], scope), STRING, 'The argument of parseNumber'); return { k: 'result', ok: NUMBER, err: STRING }; }
+      case 'isInteger': { arity(1); const t = walk(n.args[0], scope); if (!isNumberType(t)) throw tyErr(`The argument of isInteger is ${aText(t)}, not a number`); return BOOL; }
+      case 'formatFixed': {
+        arity(2);
+        const t = walk(n.args[0], scope);
+        if (!isNumberType(t)) throw tyErr(`The number of formatFixed is ${aText(t)}, not a number`);
+        const k = n.args[1];
+        if (k.t !== 'lit' || typeof k.v !== 'number' || !Number.isInteger(k.v) || k.v < 0 || k.v > 20) throw tyErr('The places of formatFixed are an integer literal from 0 to 20');
+        k.ty = U64;
+        return STRING;
+      }
+      case 'matches': case 'regexFind': case 'captures': case 'replaceRegex': {
+        arity(op === 'replaceRegex' ? 3 : 2);
+        need(walk(n.args[0], scope), STRING, `The text of ${op}`);
+        const p = n.args[1];
+        if (p.t !== 'lit' || typeof p.v !== 'string') throw tyErr(`The pattern of ${op} is a string literal`);
+        try { compileRegex(p.v); } catch (e) { if (e instanceof PatternError) throw tyErr(`The pattern "${p.v}" of ${op}: ${e.message}`); throw e; }
+        p.ty = STRING;
+        if (op === 'replaceRegex') need(walk(n.args[2], scope), STRING, 'The replacement of replaceRegex');
+        if (op === 'matches') return BOOL;
+        if (op === 'regexFind') return { k: 'option', of: STRING };
+        if (op === 'captures') return { k: 'option', of: { k: 'list', of: { k: 'option', of: STRING } } };
+        return STRING;
+      }
+      case 'parseDate': case 'parseInstant': case 'parseOffset': {
+        arity(1);
+        need(walk(n.args[0], scope), STRING, `The argument of ${op}`);
+        return { k: 'result', ok: op === 'parseInstant' ? TIMESTAMP : I64, err: STRING };
+      }
+      case 'formatDate': case 'formatInstant': case 'year': case 'month': case 'dayOfMonth': case 'weekday': {
+        arity(1);
+        const t = walk(n.args[0], scope);
+        if (op === 'formatInstant' ? !isNumberType(t) : !intLike(n.args[0], t)) throw tyErr(`The argument of ${op} is ${aText(t)}, not ${op === 'formatInstant' ? 'a number' : 'an integer day number'}`);
+        return op.startsWith('format') ? STRING : I64;
+      }
+      case 'dateOf': case 'startOfDate': case 'addMonths': {
+        arity(2);
+        const a = walk(n.args[0], scope), b = walk(n.args[1], scope);
+        if (op === 'dateOf' ? !isNumberType(a) : !intLike(n.args[0], a)) throw tyErr(`The first argument of ${op} is ${aText(a)}`);
+        if (!intLike(n.args[1], b)) throw tyErr(`The second argument of ${op} is ${aText(b)}, not an integer`);
+        return op === 'startOfDate' ? TIMESTAMP : I64;
+      }
       case 'eval': case 'check': {
         if (op === 'eval' && n.args.length === 4) arity(4);
         else arity(3);
@@ -1162,6 +1230,41 @@ function builtin(model, n, env, sigs) {
     case 'isAsciiDigit': return charsAll(args[0], /^[0-9]$/);
     case 'isAsciiAlphanumeric': return charsAll(args[0], /^[A-Za-z0-9]$/);
     case 'parseTime': return parseTime(String(args[0]));
+    case 'toLowerAscii': return asciiLower(args[0]);
+    case 'toUpperAscii': return asciiUpper(args[0]);
+    case 'split': return Object.freeze(splitOn(args[0], args[1]));
+    case 'join': return args[0].join(args[1]);
+    case 'slice': return sliceChars(args[0], countOf(args[1]), countOf(args[2]));
+    case 'replace': return replaceText(args[0], args[1], args[2]);
+    case 'parseInt': {
+      const z = parseZ(args[0]);
+      if (z === undefined) return errOf(`not an integer: ${args[0]}`);
+      return z < -9007199254740991n || z > 9007199254740991n ? errOf(`not an integer in -9007199254740991..9007199254740991: ${args[0]}`) : ok(Number(z));
+    }
+    case 'parseNumber': {
+      const q = parseDecimal(args[0]);
+      return q ? ok(Number(q[0]) / Number(q[1])) : errOf(`not a number: ${args[0]}`);
+    }
+    case 'isInteger': return Number.isInteger(args[0]);
+    case 'formatFixed': {
+      const [num, den] = ratParts(args[0]);
+      return formatFixed(num, den, args[1]);
+    }
+    case 'matches': return regexTest(compileRegex(args[1]), args[0]);
+    case 'regexFind': return regexFind(compileRegex(args[1]), args[0]);
+    case 'captures': { const c = regexCaptures(compileRegex(args[1]), args[0]); return c && Object.freeze(c); }
+    case 'replaceRegex': return regexReplace(compileRegex(args[1]), args[0], args[2]);
+    case 'parseDate': case 'parseInstant': case 'parseOffset': {
+      const r = (n.name === 'parseDate' ? parseDate : n.name === 'parseInstant' ? parseInstant : parseOffset)(args[0]);
+      return 'ok' in r ? ok(r.ok) : errOf(r.err);
+    }
+    case 'formatDate': return formatDate(args[0]);
+    case 'formatInstant': return formatInstant(Math.floor(args[0]));
+    case 'year': case 'month': case 'dayOfMonth': return civil(args[0])[['year', 'month', 'dayOfMonth'].indexOf(n.name)];
+    case 'weekday': return weekday(args[0]);
+    case 'dateOf': return safeInt(n.name, dateOf(Math.floor(args[0]), args[1]));
+    case 'startOfDate': return safeInt(n.name, startOf(args[0], args[1]));
+    case 'addMonths': return safeInt(n.name, addMonths(args[0], args[1]));
     case 'toJson': return toJsonValue(/** @type {FnType} */ (n.args[0].ty), args[0]);
     case 'decode': {
       try {

@@ -875,6 +875,20 @@ match e { Var{name} => !startsWith(name, '$'), Through => true, Not(a) => call m
 | `jsonGet(j, k)`, `jsonAt(j, i)` | `option<json>` | The member `k` of an object, or the item `i` of an array; null otherwise. |
 | `asString(j)`, `asNumber(j)`, `asBool(j)`, `asArray(j)`, `asObject(j)` | `option<string>`, `option<f64>`, `option<bool>`, `option<list<json>>`, `option<map<string, json>>` | The payload when `j` is of that kind, or null. |
 | `isNull(j)` | `bool` | Whether `j` is the JSON null. |
+| `toLowerAscii(s)`, `toUpperAscii(s)` | `string` | `s` with only `A`-`Z` (`a`-`z`) changed: Rust `to_ascii_lowercase`, `to_ascii_uppercase`. Other characters, accented letters included, are kept (EX-62). |
+| `split(s, sep)`, `join(xs, sep)` | `list<string>`, `string` | `s` split at every `sep` (an empty `sep` gives the characters); the items of `xs` with `sep` between them. |
+| `slice(s, i, j)` | `string` | The characters `i` to `j` (exclusive) by scalar value, clamped to `s`; empty when `j <= i`. |
+| `replace(s, pat, by)` | `string` | Every occurrence of the literal `pat`, from the left, replaced by `by`; an empty `pat` changes nothing. |
+| `parseInt(s)` | `result<i64, string>` | An optional sign and at least one ASCII digit, nothing else, in the safe range `±(2^53 - 1)`. |
+| `parseNumber(s)` | `result<f64, string>` | A decimal (`-12.50`, `.5` refused, no exponent) read exactly. |
+| `isInteger(n)` | `bool` | Whether the number has no fraction. |
+| `formatFixed(n, k)` | `string` | `n` with `k` places (a literal, 0 to 20), rounded half to even. |
+| `matches(s, p)`, `regexFind(s, p)`, `captures(s, p)`, `replaceRegex(s, p, by)` | `bool`, `option<string>`, `option<list<option<string>>>`, `string` | The regular expression `p`, a string literal checked when the function is: the RE2-style subset of [business-language.md](business-language.md) 4.0 (classes, anchors, groups, alternation, counted and lazy quantifiers; no backreferences or lookaround), leftmost-first. `captures` gives the groups of the first match, numbered by their opening parenthesis. |
+| `parseDate(s)`, `formatDate(d)` | `result<i64, string>`, `string` | `YYYY-MM-DD` and the day number `d`, days since 1970-01-01 in the proleptic Gregorian calendar. |
+| `parseInstant(s)`, `formatInstant(t)` | `result<timestamp, string>`, `string` | `YYYY-MM-DDTHH:MM[:SS[.fff]]` with `Z` or `+HH:MM`/`-HH:MM`, or a bare date as its UTC midnight; written `YYYY-MM-DDTHH:MM:SS.sssZ` as JavaScript's `toISOString`. |
+| `year(d)`, `month(d)`, `dayOfMonth(d)`, `weekday(d)` | `i64` | The calendar parts of a day number; the weekday is ISO, Monday 1. |
+| `addMonths(d, n)` | `i64` | The day number `n` months on, clamped to the last day of the month. |
+| `parseOffset(s)`, `dateOf(t, off)`, `startOfDate(d, off)` | `result<i64, string>`, `i64`, `timestamp` | An offset from UTC in minutes (`-03:30` is -210); the day number of instant `t` at that offset; the instant day `d` starts at that offset. No time-zone database and no clock: the offset and the current time are inputs. |
 
 #### Format placeholders
 

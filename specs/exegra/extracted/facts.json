@@ -2642,7 +2642,7 @@
   {
    "path": "formal/Exegra/Fn.lean",
    "language": "lean",
-   "digest": "sha256:5b5c0b984abae5e4df0330292b83febd03fc587c7e85743f07f4c03902f3fcbc",
+   "digest": "sha256:2a87e9e68d2427882d7cd4fb3ba282e4b89976f5f4a8558e59c76a876f09d4fe",
    "imports": [
     {
      "spec": "Exegra.Fn.Ty",
@@ -2672,6 +2672,24 @@
      "spec": "Exegra.Fn.JsonV",
      "how": "import",
      "resolved": "formal/Exegra/Fn/JsonV.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Fn.Text",
+     "how": "import",
+     "resolved": "formal/Exegra/Fn/Text.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Fn.Regex",
+     "how": "import",
+     "resolved": "formal/Exegra/Fn/Regex.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Fn.Time",
+     "how": "import",
+     "resolved": "formal/Exegra/Fn/Time.lean",
      "external": false
     },
     {
@@ -2709,7 +2727,7 @@
   {
    "path": "formal/Exegra/Fn/Check.lean",
    "language": "lean",
-   "digest": "sha256:69a3bd43e5858c4dd5d1a7308ca948d3328a907225fc883060043a8503fd04e8",
+   "digest": "sha256:3d1ea882525ff8f1e03ec5fdd03bc7cfe00a8578156cab8217b0d5b1ec44d267",
    "imports": [
     {
      "spec": "Exegra.Fn.Eval",
@@ -2792,7 +2810,7 @@
   {
    "path": "formal/Exegra/Fn/Prim.lean",
    "language": "lean",
-   "digest": "sha256:1402c111815d100fb354eed17e441cc97f7960154a2edef0afe0b2475539a938",
+   "digest": "sha256:c9b3b1e7d21d8c5c26adae802a05408120521dbfa5850950e6cc33a10f7d20a2",
    "imports": [
     {
      "spec": "Exegra.Fn.Order",
@@ -2819,9 +2837,59 @@
      "external": false
     },
     {
+     "spec": "Exegra.Fn.Text",
+     "how": "import",
+     "resolved": "formal/Exegra/Fn/Text.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Fn.Regex",
+     "how": "import",
+     "resolved": "formal/Exegra/Fn/Regex.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Fn.Time",
+     "how": "import",
+     "resolved": "formal/Exegra/Fn/Time.lean",
+     "external": false
+    },
+    {
      "spec": "Exegra.Core.Behav.Syntax",
      "how": "import",
      "resolved": "formal/Exegra/Core/Behav/Syntax.lean",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "formal/Exegra/Fn/Regex.lean",
+   "language": "lean",
+   "digest": "sha256:bc6048ab496195abcab01912e331e6b32e23947eaced35fc03000ac3c9ab3044",
+   "imports": []
+  },
+  {
+   "path": "formal/Exegra/Fn/Text.lean",
+   "language": "lean",
+   "digest": "sha256:5f2ef7e725d3fc24effa83dd73fcec7c1bb35d500963474947af6fca435d84bf",
+   "imports": [
+    {
+     "spec": "Exegra.Fn.Decimal",
+     "how": "import",
+     "resolved": "formal/Exegra/Fn/Decimal.lean",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "formal/Exegra/Fn/Time.lean",
+   "language": "lean",
+   "digest": "sha256:0c99a874b62d4f3824326e80410c2391add093881b04f3ac64f4d203af6b1deb",
+   "imports": [
+    {
+     "spec": "Exegra.Fn.Text",
+     "how": "import",
+     "resolved": "formal/Exegra/Fn/Text.lean",
      "external": false
     }
    ]
@@ -5464,6 +5532,12 @@
    ]
   },
   {
+   "path": "src/core/fn-text.js",
+   "language": "js",
+   "digest": "sha256:c1c82a63857c100a875bfe1a95410c9e80fcebbfbe2c64381d58fbfbfea3908b",
+   "imports": []
+  },
+  {
    "path": "src/core/footprints.js",
    "language": "js",
    "digest": "sha256:85415cf86308a0cf7a60b346e41c02f91ca302c0deda637d4375bcf01889aad1",
@@ -5510,7 +5584,7 @@
   {
    "path": "src/core/function-core.js",
    "language": "js",
-   "digest": "sha256:9da369ca69ab7b9b6a1f64777d54a1380c7353bd86c97888727b03f99c33f0d9",
+   "digest": "sha256:c8a831667c78cac143ce00f37c85cb08c4c7354779afe0e9caf503bb3fc916fa",
    "imports": [
     {
      "spec": "./function.js",
@@ -5566,7 +5640,7 @@
   {
    "path": "src/core/function-syntax.js",
    "language": "js",
-   "digest": "sha256:f6ffe5f33595848604baad2782456f926c634afbb67ef2ea5289671c3b1316b9",
+   "digest": "sha256:1e292777fb9204866f73f8270d51aa7b67cbc5e9775d191a77d12128551f0158",
    "imports": []
   },
   {
@@ -5585,7 +5659,7 @@
   {
    "path": "src/core/function.js",
    "language": "js",
-   "digest": "sha256:d946a7e89b2b1d523f199fdaf306e260c0e051d310c32faffdd035998971a59f",
+   "digest": "sha256:7c72d8b6797d0945f3544ed7663f3e336fc2c8a0031b31181b9e4386f4ad37be",
    "imports": [
     {
      "spec": "./codegen-model.js",
@@ -5627,6 +5701,12 @@
      "spec": "./function-fixtures.js",
      "how": "static",
      "resolved": "src/core/function-fixtures.js",
+     "external": false
+    },
+    {
+     "spec": "./fn-text.js",
+     "how": "static",
+     "resolved": "src/core/fn-text.js",
      "external": false
     }
    ]

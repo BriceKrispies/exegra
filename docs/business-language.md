@@ -101,6 +101,9 @@ what Lean now checks and where the implementation departs from them.
 | `Fn/Prim.lean` | the primitive catalogue and `Prim.apply` |
 | `Fn/JsonV.lean` | JSON values, encoding a value of any type (`toJ`) and total decoding to a type (`fromJ`) |
 | `Fn/Laws.lean` | map fusion and the scalar JSON round trip (4.9) |
+| `Fn/Text.lean` | ASCII case, trim, split, slice, literal replace, integers and decimals as text, and their laws |
+| `Fn/Regex.lean` | the regular-expression subset, its compiler and the Pike VM that runs it |
+| `Fn/Time.lean` | day numbers, instants, ISO 8601 and offsets from UTC |
 | `Fn/Decimal.lean` | rounding modes, `roundDiv`, `roundTo`, decimal multiplication, division and rescaling, and their laws |
 | `Fn/Order.lean` | the total order of values `Val.cmp` and its laws |
 | `Fn/Check.lean` | the JSON checker of programs and the value codec; `Api/Fn.lean` registers `fn.run` and `fn.check` |
@@ -173,7 +176,40 @@ Where the implementation departs from the sketches, and why:
 - **Primitives (4.4).** The catalogue is `Prim` in `Fn/Prim.lean`: checked integer arithmetic, exact
   `num` arithmetic (the calculus's untyped `arithVals`), conversions, `eq` and `cmp` by `Val.cmp`,
   decimal addition, subtraction, multiplication, division and rescaling, strings by scalar value (`trim` with
-  Rust's White_Space set, `snakeCase`, ASCII classes), list and map operations and `sortByKey`.
+  Rust's White_Space set, `snakeCase`, ASCII classes), list and map operations and `sortByKey`. The
+  primitives EX-62 added sit in a second inductive, `XPrim`, reached through `Prim.ext`: one inductive
+  with all of them overflowed Lean's stack while compiling, as did integer indices fixed at
+  `±maxSafe`, so the date primitives take their integer bounds as parameters.
+- **Text (EX-62).** `toLowerAscii` and `toUpperAscii` change only `A`-`Z` and `a`-`z`; every other
+  character, `É` and `ß` included, is kept, so the result is the same in every target and needs no
+  Unicode version. Full Unicode case mapping is not in the core. `split(s, sep)` splits at every
+  separator (an empty separator gives the characters), `join(xs, sep)`, `slice(s, i, j)` takes
+  characters `i` to `j` by scalar value and clamps to the string, `replace(s, pat, by)` replaces every
+  literal occurrence from the left (an empty pattern changes nothing), alongside the existing `trim`,
+  `startsWith` and `endsWith`.
+- **Numbers as text (EX-62).** `parseInt(s)` gives `result<i64, string>`: an optional `-` or `+` and
+  at least one digit, nothing else, and the value inside the safe range. `parseNumber(s)` reads a decimal
+  (`-12.50`) exactly as a rational; there is no exponent form. `isInteger(n)` tests a number,
+  `formatFixed(n, k)` writes it with `k` places (a literal, 0 to 20), rounding half to even.
+- **Regular expressions (EX-62).** `matches(s, p)`, `regexFind(s, p)` (the first match or null),
+  `captures(s, p)` (the groups of the first match, each optional) and `replaceRegex(s, p, by)` (every
+  match, by literal text). The pattern must be a literal and is checked when the function is: an RE2-style
+  subset of literals, `.`, classes and their negation, `\d \w \s` and their negations (ASCII), anchors
+  `^` and `$` of the whole string, capturing and non-capturing groups, alternation, and the quantifiers
+  `* + ? {n} {n,} {n,m}` (at most 100), each optionally lazy. Matching is leftmost-first, as RE2 and Perl,
+  and runs on a Pike VM, so it is linear in the input and total. Backreferences, lookaround, flags and
+  Unicode classes are refused. The JavaScript copy runs its own Pike VM rather than `RegExp`, whose
+  semantics differ.
+- **Dates (EX-62).** A calendar date is an `i64` day number (days since 1970-01-01, proleptic Gregorian),
+  an instant a `timestamp` in milliseconds since the epoch; a duration is milliseconds, added with `+`.
+  `parseDate` and `formatDate` read and write `YYYY-MM-DD`; `parseInstant` reads
+  `YYYY-MM-DDTHH:MM[:SS[.fff]]` with `Z` or `±HH:MM` (a bare date is its UTC midnight) and
+  `formatInstant` writes `YYYY-MM-DDTHH:MM:SS.sssZ`, a year outside 0..9999 with a sign and six digits as
+  JavaScript does. `year`, `month`, `dayOfMonth` and `weekday` (ISO, Monday 1) take a day number,
+  `addMonths(d, n)` clamps to the month's last day, and dates compare as integers. A time zone is an
+  explicit offset in minutes: `parseOffset("-03:30")`, `dateOf(t, offset)` and `startOfDate(d, offset)`.
+  The core has no time-zone database and no `now`, so the offset in force on a day (daylight saving
+  included) and the current time are inputs the caller supplies.
 
 The core program and its values cross the call boundary as JSON. A program is `{types, fns: [{params,
 ret, err?, dec?, fps?, body}]}` (`fps` the function parameters, each `{"fn": [[args], ret]}`); a type is `"unit"`, `"bool"`, `"num"`, `"str"`, `"json"`, `{"int": [lo, hi]}`, `{"dec": s}`,
@@ -367,7 +403,8 @@ theorem roundTo_mono (r u) : Monotone (roundTo r u) := ...
 
 - A string is a list of Unicode scalar values (`List Char` in Lean). Length counts scalar values.
   Comparison is lexicographic by scalar value, as the existing expression language compares strings.
-  Case mapping, if added, names its Unicode version, since case tables change between versions.
+  Case mapping, if added, names its Unicode version, since case tables change between versions. As built,
+  case is ASCII-exact (4.0, "Text") and needs no version.
 - **Every type has one total order**, defined in Lean by structure: numbers by value, strings by scalar,
   `false < true`, lists lexicographically, records field by field in declaration order, sums by variant
   position and then payload, `none` before any `some`. `sortBy` is stable and uses this order, so a sort
@@ -383,6 +420,9 @@ theorem Ty.cmp_trans (t) : ... := ...
 ```
 
 ### 4.7 Time
+
+As built (4.0, "Dates"): instants and day numbers, with a fixed offset in minutes in place of the
+zone-rules value sketched below; a named tz database is not in the core yet.
 
 An `instant` is an integer count of milliseconds since the Unix epoch, a `duration` a signed count. The
 core has no clock: the current time is a parameter, given by the derivation or the machine that calls the
@@ -417,6 +457,7 @@ construct (a state machine steps, a derivation's need loop rounds), which alread
 | Integer arithmetic is the calculus's | One definition of overflow, division and remainder | 4.10 | `arith_is_behav`, proved (by `rfl`) |
 | Fusion laws | `map f ∘ map g = map (f ∘ g)`, filter before map, fold of append | Backends may optimise only by a proved law | Map fusion proved where the inner function cannot fail (`mapM_fusion`, `eval_map_map`); `mapM_fusion_needs_total` shows the side condition is needed, since errors are ordered. Filter and fold laws not yet |
 | JSON round trip | Decoding what `toJson` wrote gives the value back | 4.0 | Proved for strings, Booleans, numbers and integers in range (`fromJ_toJ_str`, `_bool`, `_num`, `_int`) and for the kind view (`jsonOf_jsonView`); for records, unions and lists only tested on the case table |
+| Text laws | Parse after format is the identity; trim and case conversion are idempotent | 4.0 | `parseZ_showZ`, `trimWS_idem`, `asciiLower_idem`, `asciiUpper_idem`, proved |
 | Examples | Every example holds | `decide` or `native_decide` on the closed term `eval f args = expected` | Run, not proved: every example goes through `fn.run` |
 
 Each proved theorem is a `lean-theorem` claim of Exegra's self-specification (`fn-core-*`), so a `sorry`, a
@@ -598,6 +639,10 @@ type (the `blank-view` and `empty-block` fixtures now elaborate) and from EX-50 
 the combinators; EX-48 keeps `eval`, `check`, `print`, `parseTime` and `format`, EX-50 keeps
 comprehensions, pipes and record update.
 
+EX-62 added 41 surface cases (case, split, slice, replace, integer and decimal parsing, `formatFixed`,
+each regular-expression operation, dates, instants and offsets) and 2 core cases (a pattern outside the
+subset is refused, `formatFixed` of a third); both evaluators agree on all of them.
+
 Writing the case table also found a bug in the core itself: reading `sortKeyed` for the stability case
 showed it did not keep equal keys in order. It was fixed before the table was filled, so no case records
 it as a difference.
@@ -611,8 +656,9 @@ it as a difference.
   move to generated inductives so that Lean's structural recursion is the proof (EX-47).
 - **Decision-table fragment.** How far the decidable fragment can go (linear arithmetic over one variable,
   through `omega`) before the checks become slow.
-- **Text.** Which Unicode operations belong in the catalogue (normalisation, case mapping, grapheme
-  counting), each pinned to a Unicode version.
+- **Text.** Which Unicode operations belong in the catalogue (normalisation, full case mapping, grapheme
+  counting), each pinned to a Unicode version; case is ASCII-only today.
+- **Time zones.** Whether to carry a pinned tz database as a primitive's data, or keep offsets as inputs.
 - **Effects as data.** Whether functions should be able to *return* a description of an effect (a command
   value the surrounding construct carries out, as the UI kernel's `update` does), which keeps them pure
   and lets more of a command's logic move into the language.

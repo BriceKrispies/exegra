@@ -705,6 +705,7 @@
           "src/core/function.js",
           "src/core/function-syntax.js",
           "src/core/function-value.js",
+          "src/core/fn-text.js",
           "src/core/language-eval.js",
           "src/core/tenant-data.js",
           "src/core/access.js",

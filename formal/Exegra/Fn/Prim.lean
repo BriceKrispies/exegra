@@ -2,6 +2,9 @@ import Exegra.Fn.Order
 import Exegra.Fn.Views
 import Exegra.Fn.Decimal
 import Exegra.Fn.JsonV
+import Exegra.Fn.Text
+import Exegra.Fn.Regex
+import Exegra.Fn.Time
 import Exegra.Core.Behav.Syntax
 
 /-!
@@ -67,15 +70,6 @@ def AsciiClass.test : AsciiClass → Char → Bool
   | .digit, c => '0' ≤ c && c ≤ '9'
   | .alnum, c => ('a' ≤ c && c ≤ 'z') || ('A' ≤ c && c ≤ 'Z') || ('0' ≤ c && c ≤ '9')
 
-/-- Rust's `White_Space` characters, which `str::trim` removes (U+0085 is one, U+FEFF is not). -/
-def isWhiteSpace (c : Char) : Bool :=
-  let n := c.toNat
-  (0x9 ≤ n && n ≤ 0xD) || n == 0x20 || n == 0x85 || n == 0xA0 || n == 0x1680 ||
-    (0x2000 ≤ n && n ≤ 0x200A) || n == 0x2028 || n == 0x2029 || n == 0x202F || n == 0x205F ||
-    n == 0x3000
-
-def trimWS (s : String) : String :=
-  String.ofList (((s.toList.dropWhile isWhiteSpace).reverse.dropWhile isWhiteSpace).reverse)
 
 /-- A PascalCase name in snake_case: every ASCII capital becomes its lower case, preceded by `_`
 unless it is the first character. -/
@@ -87,6 +81,37 @@ def snakeCase (s : String) : String :=
         (if first then [] else ['_']) ++ [Char.ofNat (c.toNat + 32)] ++ go cs false
       else c :: go cs false
   String.ofList (go s.toList true)
+
+/-- The primitives on text, numbers, regular expressions and dates. -/
+inductive XPrim : List Ty → Ty → Type where
+  /-- ASCII-exact case: only `A`-`Z` and `a`-`z` change (`Fn/Text`). -/
+  | lower : XPrim [.str] .str
+  | upper : XPrim [.str] .str
+  | split : XPrim [.str, .str] (.list .str)
+  | join : XPrim [.list .str, .str] .str
+  /-- Characters `i` to `j` by scalar value; a count is truncated toward zero, as `take`'s. -/
+  | slice : XPrim [.str, .num, .num] .str
+  | replace : XPrim [.str, .str, .str] .str
+  | parseInt (lo hi : Int) : XPrim [.str] (.result (.int lo hi) .str)
+  | parseNum : XPrim [.str] (.result .num .str)
+  | isInteger : XPrim [.num] .bool
+  | formatFixed (places : Nat) : XPrim [.num] .str
+  /-- Regular expressions of the subset of `Fn/Regex`, the pattern checked when the term is. -/
+  | reTest (pat : String) : XPrim [.str] .bool
+  | reFind (pat : String) : XPrim [.str] (.option .str)
+  | reCaptures (pat : String) : XPrim [.str] (.option (.list (.option .str)))
+  | reReplace (pat : String) : XPrim [.str, .str] .str
+  /-- Dates (`Fn/Time`): a day number is an `i64`, an instant a number of milliseconds, floored. -/
+  | parseDate (lo hi : Int) : XPrim [.str] (.result (.int lo hi) .str)
+  | formatDate (lo hi : Int) : XPrim [.int lo hi] .str
+  | parseInstant : XPrim [.str] (.result .num .str)
+  | formatInstant : XPrim [.num] .str
+  | parseOffset (lo hi : Int) : XPrim [.str] (.result (.int lo hi) .str)
+  | dateOf (lo hi : Int) : XPrim [.num, .int lo hi] (.int lo hi)
+  | startOf (lo hi : Int) : XPrim [.int lo hi, .int lo hi] .num
+  /-- 0 the year, 1 the month, 2 the day of the month, 3 the ISO weekday of a day number. -/
+  | datePart (k : Nat) (lo hi : Int) : XPrim [.int lo hi] (.int lo hi)
+  | addMonths (lo hi : Int) : XPrim [.int lo hi, .int lo hi] (.int lo hi)
 
 /-- The catalogue. -/
 inductive Prim : List Ty → Ty → Type where
@@ -135,6 +160,8 @@ inductive Prim : List Ty → Ty → Type where
   /-- A typed value as JSON, and JSON read as a typed value or the reason it is not one. -/
   | toJson (t : Ty) : Prim [t] .json
   | fromJson (t : Ty) : Prim [.json] (.result t .str)
+  /-- Text, numbers, regular expressions and dates (`XPrim`). -/
+  | ext {args : List Ty} {r : Ty} (p : XPrim args r) : Prim args r
 
 variable {D : List Ty}
 
@@ -203,6 +230,91 @@ def insertKeyed {α : Type} (k : Val) (x : α) : List (Val × α) → List (Val 
 so items of equal keys keep their order. -/
 def sortKeyed {α : Type} (xs : List (Val × α)) : List (Val × α) :=
   xs.foldl (fun acc p => insertKeyed p.1 p.2 acc) []
+
+/-- A string result, or the error message. -/
+def strResult {t : Ty} : Except String (Ty.denote D t) → Ty.denote D (.result t .str)
+  | .ok v => ⟨.ok v.1, .ok v.2⟩
+  | .error m => ⟨.err (.str m), .err (.str m)⟩
+
+def strV (s : String) : Ty.denote D .str := ⟨.str s, .str s⟩
+
+/-- A safe integer as a number, or `overflow`. -/
+def mkSafeNum (z : Int) : Except Err (Ty.denote D .num) :=
+  if -maxSafe ≤ z ∧ z ≤ maxSafe then .ok ⟨.num z, .num _⟩ else .error .overflow
+
+def countArg (q : Rat) : Nat := if q < 0 then 0 else q.floor.toNat
+
+def optStr (o : Option String) : Ty.denote D (.option .str) :=
+  match o with
+  | some s => ⟨.some (.str s), .some (.str s)⟩
+  | none => ⟨.none, .none⟩
+
+/-- Apply a text, number, regular expression or date primitive. -/
+def XPrim.apply : {args : List Ty} → {r : Ty} → XPrim args r → Env D args → Except Err (Ty.denote D r)
+  | _, _, .lower, .cons a .nil => .ok (strV (asciiLower (strVal a.1)))
+  | _, _, .upper, .cons a .nil => .ok (strV (asciiUpper (strVal a.1)))
+  | _, _, .split, .cons a (.cons b .nil) => .ok (ofListV ((splitOn (strVal a.1) (strVal b.1)).map strV))
+  | _, _, .join, .cons a (.cons b .nil) =>
+    .ok (strV (String.intercalate (strVal b.1) ((toListV a).map fun x => strVal x.1)))
+  | _, _, .slice, .cons a (.cons i (.cons j .nil)) =>
+    .ok (strV (sliceChars (strVal a.1) (countArg (ratVal i.1)) (countArg (ratVal j.1))))
+  | _, _, .replace, .cons a (.cons p (.cons r .nil)) =>
+    .ok (strV (replaceAll (strVal a.1) (strVal p.1) (strVal r.1)))
+  | _, _, .parseInt lo hi, .cons a .nil =>
+    let s := strVal a.1
+    .ok (strResult (match parseZ s with
+      | some z => if h : lo ≤ z ∧ z ≤ hi then .ok ⟨.int z, .int h.1 h.2⟩
+        else .error s!"not an integer in {lo}..{hi}: {s}"
+      | none => .error s!"not an integer: {s}"))
+  | _, _, .parseNum, .cons a .nil =>
+    let s := strVal a.1
+    .ok (strResult (match parseDec s with
+      | some q => .ok ⟨.num q, .num q⟩
+      | none => .error s!"not a number: {s}"))
+  | _, _, .isInteger, .cons a .nil => .ok ⟨.bool ((ratVal a.1).den == 1), .bool _⟩
+  | _, _, .formatFixed k, .cons a .nil => .ok (strV (fmtFixed (ratVal a.1) k))
+  | _, _, .reTest pat, .cons a .nil =>
+    .ok ⟨.bool (match Regex.compile pat with
+      | .ok p => Regex.test p (strVal a.1)
+      | .error _ => false), .bool _⟩
+  | _, _, .reFind pat, .cons a .nil =>
+    .ok (optStr (match Regex.compile pat with
+      | .ok p => Regex.find p (strVal a.1)
+      | .error _ => none))
+  | _, _, .reCaptures pat, .cons a .nil =>
+    match (Regex.compile pat).toOption.bind (fun p => Regex.captures p (strVal a.1)) with
+    | some gs => .ok ⟨.some (.list (Vals.ofList (gs.map fun g => (optStr (D := D) g).1))),
+        .some (.list (by
+          induction gs with
+          | nil => exact .nil
+          | cons g gs ih => exact .cons (optStr g).2 ih))⟩
+    | none => .ok ⟨.none, .none⟩
+  | _, _, .reReplace pat, .cons a (.cons r .nil) =>
+    .ok (strV (match Regex.compile pat with
+      | .ok p => Regex.replaceAll p (strVal a.1) (strVal r.1)
+      | .error _ => strVal a.1))
+  | _, _, .parseDate lo hi, .cons a .nil =>
+    .ok (strResult ((Time.parseDate (strVal a.1)).bind fun z =>
+      match mkInt (D := D) lo hi z with
+      | .ok v => .ok v
+      | .error _ => .error s!"not a date (YYYY-MM-DD): {strVal a.1}"))
+  | _, _, .formatDate _ _, .cons a .nil => .ok (strV (Time.formatDate (intVal a.1)))
+  | _, _, .parseInstant, .cons a .nil =>
+    .ok (strResult ((Time.parseInstant (strVal a.1)).map fun z => ⟨.num z, .num _⟩))
+  | _, _, .formatInstant, .cons a .nil => .ok (strV (Time.formatInstant (ratVal a.1).floor))
+  | _, _, .parseOffset lo hi, .cons a .nil =>
+    .ok (strResult ((Time.parseOffset (strVal a.1)).bind fun z =>
+      match mkInt (D := D) lo hi z with
+      | .ok v => .ok v
+      | .error _ => .error s!"not an offset (Z, +HH:MM or -HH:MM): {strVal a.1}"))
+  | _, _, .dateOf lo hi, .cons a (.cons o .nil) => mkInt lo hi (Time.dateOf (ratVal a.1).floor (intVal o.1))
+  | _, _, .startOf _ _, .cons a (.cons o .nil) => mkSafeNum (Time.startOf (intVal a.1) (intVal o.1))
+  | _, _, .datePart k lo hi, .cons a .nil =>
+    let z := intVal a.1
+    let (y, m, d) := Time.civil z
+    mkInt lo hi (match k with
+      | 0 => y | 1 => m | 2 => d | _ => Time.weekday z)
+  | _, _, .addMonths lo hi, .cons a (.cons n .nil) => mkInt lo hi (Time.addMonths (intVal a.1) (intVal n.1))
 
 /-- Apply a primitive to its arguments. -/
 def Prim.apply : {args : List Ty} → {r : Ty} → Prim args r → Env D args → Except Err (Ty.denote D r)
@@ -275,6 +387,7 @@ def Prim.apply : {args : List Ty} → {r : Ty} → Prim args r → Env D args �
   | _, _, .jsonOf, .cons a .nil => .ok ⟨a.1, .json a.2⟩
   | _, _, .toJson t, .cons a .nil => .ok (toJ t a.1)
   | _, _, .fromJson t, .cons a .nil => .ok (Exegra.Fn.fromJson t a)
+  | _, _, .ext p, xs => p.apply xs
 
 /-- **The core's integer arithmetic is the behaviour calculus's**: the arithmetic primitive is
 `Core.Behav.AOp.apply` on the integer type, read back as a core integer. -/
