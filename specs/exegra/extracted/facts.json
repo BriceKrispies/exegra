@@ -5776,7 +5776,7 @@
   {
    "path": "src/core/metamodel.json",
    "language": "json",
-   "digest": "sha256:b23cb5eaedb8eeecfdfd19ff9705dc8963d6e8c26e633336867b20a005c53593",
+   "digest": "sha256:36e21be202ecd2d53fb7a645d72509b5ca6ad249b3f9c07b846aec7ef90d9e9c",
    "imports": []
   },
   {
@@ -5813,7 +5813,7 @@
   {
    "path": "src/core/operation-declaration.js",
    "language": "js",
-   "digest": "sha256:56432b47c9719cad7a66b4cc1808731a8a517a86115e5252a806f751f03d4517",
+   "digest": "sha256:0f63f6c0965ac336b25c471d9bc88fe09e6d2a8669cbaad1506ca4667428b6cb",
    "imports": [
     {
      "spec": "./relational-storage.js",
@@ -6285,7 +6285,7 @@
   {
    "path": "src/core/relational-storage.js",
    "language": "js",
-   "digest": "sha256:339b0a1aaa04ffdfd90aa31ab0e5ff0a30747fd95018b841fd23e0ef1f6a48ae",
+   "digest": "sha256:c09b302430c65356354ad1899023f96d1879116d19ed70e48a6ae99ae8cef6d5",
    "imports": [
     {
      "spec": "./builtin-types.js",
@@ -13145,7 +13145,7 @@
   },
   {
    "claim": "relational-storage-rules",
-   "ref": "tests/core/relational-storage.test.js#an expression default is a warning, not an error",
+   "ref": "tests/core/relational-storage.test.js#an expression default is a warning and not an error",
    "file": "tests/core/relational-storage.test.js",
    "line": 52
   },
@@ -13219,7 +13219,7 @@
    "claim": "operation-declaration-rules",
    "ref": "tests/core/relational-storage.test.js#a contract with alternative admissions requires the capabilities of each",
    "file": "tests/core/relational-storage.test.js",
-   "line": 120
+   "line": 125
   },
   {
    "claim": "replay-checks-time",

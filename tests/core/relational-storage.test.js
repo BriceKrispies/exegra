@@ -50,7 +50,7 @@ test('names and column types follow the conventions and the overrides', () => {
 
 // A literal SQL default is accepted with a warning, since nothing checks it against the store.
 // @evidence relational-storage-rules
-test('an expression default is a warning, not an error', () => {
+test('an expression default is a warning and not an error', () => {
   const r = analyzeSpec(spec((d) => { get(d.records, 'order').fields[2].column.default = { kind: 'expression', sql: "now() - interval '1 day'" }; }));
   assert.deepEqual(codes(errors(r)), [], show(r));
   assert.deepEqual(codes(r.diagnostics.filter((/** @type {any} */ d) => d.severity === 'warning')), ['record.column-default-expression']);
@@ -101,16 +101,21 @@ test('a specification without the additions is unchanged', () => {
     d.system.generation.target = 'rust';
     for (const x of d.records) {
       delete x.storage;
-      for (const f of x.fields) delete f.column;
+      for (const f of x.fields) {
+        delete f.column; delete f.referenceScope;
+        if (f.onDelete === 'no-action') f.onDelete = 'restrict';
+        if (f.constraints) { for (const k of ['minLength', 'trimmed', 'finite']) delete f.constraints[k]; }
+      }
       x.indexes = (x.indexes ?? []).map((/** @type {any} */ ix, /** @type {number} */ i) => ({ name: `ix-${i}`, fields: ix.fields.map((/** @type {any} */ f) => (typeof f === 'string' ? f : f.field)) }));
     }
     for (const c of d.contracts) {
       for (const k of ['tenantInput', 'idempotency', 'messages']) delete c[k];
-      if (c.binding) delete c.binding.tool;
-      for (const e of c.errors ?? []) delete e.code;
+      if (c.binding) { delete c.binding.tool; delete c.binding.catalogId; delete c.binding.tags; }
+      for (const e of c.errors ?? []) { delete e.code; delete e.messageKey; }
       if (c.auth.anyOf) c.auth = c.auth.anyOf[0];
     }
     for (const a of d.audits) delete a.action;
+    for (const ty of d.types) delete ty.wireCase;
   }));
   assert.deepEqual(codes(errors(r)), [], show(r));
   assert.deepEqual(readinessGaps(/** @type {any} */ (r.model)), []);
@@ -125,8 +130,8 @@ test('a contract with alternative admissions requires the capabilities of each',
 });
 
 test('every new code has a negative fixture and is documented', () => {
-  const want = ['generation.storage-naming', 'generation.storage-types', 'generation.partitions', 'generation.row-policy-kinds', 'record.storage-partition', 'record.row-policy', 'record.storage-check', 'record.column', 'record.unique-name', 'record.table-duplicate',
-    'contract.tenant-input', 'contract.binding-tool', 'contract.idempotency', 'contract.error-code',
+  const want = ['generation.storage-naming', 'generation.storage-types', 'generation.partitions', 'generation.row-policy-kinds', 'record.storage-partition', 'record.row-policy', 'record.storage-check', 'record.column', 'record.unique-name', 'record.table-duplicate', 'record.reference-scope', 'record.field-constraints',
+    'contract.tenant-input', 'contract.binding-tool', 'contract.idempotency', 'contract.error-code', 'contract.catalog-id', 'contract.error-message', 'type.wire-case',
     'ready.storage-namespace-missing', 'ready.storage-partition-missing', 'ready.row-policy-missing', 'ready.column-type-unresolved', 'ready.binding-missing', 'ready.messages-missing', 'ready.idempotency-missing', 'ready.tenant-source-missing'];
   const have = new Set([...STORAGE_FIXTURES, ...OPERATION_FIXTURES, ...READINESS_FIXTURES].map(([, code]) => code));
   assert.deepEqual(want.filter((c) => !have.has(c)), []);

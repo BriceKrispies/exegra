@@ -5,7 +5,7 @@
 // docs/model-and-format.md#relational-storage. Pure and deterministic.
 
 import { isBuiltinType } from './builtin-types.js';
-import { parseTypeName } from './codegen-model.js';
+import { parseTypeName, typeClass } from './codegen-model.js';
 import { recordFields } from './data-model.js';
 
 /** @typedef {import('./types.js').Model} Model */
@@ -156,6 +156,29 @@ export function checkRelationalStorage(model) {
     const s = r.data.storage;
 
     for (const { field, index } of fields) {
+      // A composite reference: the leading fields have the names of fields of the referred record.
+      if (field.referenceScope !== undefined) {
+        const target = typeof field.refersTo === 'string' ? model.entities.get(field.refersTo) : undefined;
+        const targetNames = new Set(target?.kind === 'record' ? recordFields(target).map(({ field: f }) => f.name) : []);
+        const scope = list(field.referenceScope);
+        if (field.refersTo === undefined || target?.kind !== 'record') err('record.reference-scope', r, `Field "${field.name}" of record "${r.id}" states a referenceScope but refers to no record ("refersTo").`, ['fields', index, 'referenceScope']);
+        else if (!scope.length) err('record.reference-scope', r, `The referenceScope of field "${field.name}" of record "${r.id}" lists no field.`, ['fields', index, 'referenceScope']);
+        else scope.forEach((n, j) => {
+          if (typeof n !== 'string' || !byName.has(n) || n === field.name) err('record.reference-scope', r, `The referenceScope of field "${field.name}" of record "${r.id}" names ${JSON.stringify(n)}, which is not another of its fields.`, ['fields', index, 'referenceScope', j]);
+          else if (!targetNames.has(n)) err('record.reference-scope', r, `The referenceScope of field "${field.name}" of record "${r.id}" names "${n}", which record "${target.id}" has no field of.`, ['fields', index, 'referenceScope', j]);
+        });
+      }
+      const k = field.constraints;
+      if (isObj(k)) {
+        const at = ['fields', index, 'constraints'];
+        const cls = typeClass(model, field.type);
+        const len = (/** @type {any} */ v) => v === undefined || (Number.isInteger(v) && v >= 0);
+        if (!len(k.minLength) || !len(k.maxLength)) err('record.field-constraints', r, `The minLength and maxLength of field "${field.name}" of record "${r.id}" are non-negative integers.`, at);
+        else if (k.minLength !== undefined && k.maxLength !== undefined && k.minLength > k.maxLength) err('record.field-constraints', r, `Field "${field.name}" of record "${r.id}" has minLength ${k.minLength} above maxLength ${k.maxLength}.`, at);
+        if (typeof k.min === 'number' && typeof k.max === 'number' && k.min > k.max) err('record.field-constraints', r, `Field "${field.name}" of record "${r.id}" has min ${k.min} above max ${k.max}.`, at);
+        if ((k.trimmed !== undefined || k.minLength !== undefined) && !['string', 'any'].includes(cls)) err('record.field-constraints', r, `Field "${field.name}" of record "${r.id}" is not text, so it takes no trimmed or minLength.`, at);
+        if (k.finite !== undefined && !['number', 'any'].includes(cls)) err('record.field-constraints', r, `Field "${field.name}" of record "${r.id}" is not a number, so it takes no finite.`, [...at, 'finite']);
+      }
       const col = field.column;
       if (!isObj(col)) continue;
       const at = ['fields', index, 'column'];
