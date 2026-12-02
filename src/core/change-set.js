@@ -5,11 +5,15 @@
 //   change-set.type     a declared type with the id of a built-in change-set type has exactly its shape
 //   derivation.store    a store derivation: rows names records, needs gives list<need>, every rows parameter is a list
 //                       of a struct of fields of its record, decide gives a change-set (or a struct holding it at
-//                       changes beside exactly the outputs) for a command, and the outputs for a read
+//                       changes beside exactly the outputs) for a command, and the outputs for a read; its loads
+//                       are query terms over records (src/core/query-term.js), and with loads needs may be left out
 
 /** @typedef {import('./types.js').Model} Model */
 /** @typedef {import('./types.js').Entity} Entity */
 /** @typedef {import('./types.js').Diagnostic} Diagnostic */
+
+import { checkQuery, QueryError } from './query-term.js';
+import { TypeTable } from './function-core.js';
 
 /** @param {any} v */
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -105,10 +109,22 @@ export function storeDerivationProblem(model, c, d, h) {
   for (const [p, r] of Object.entries(rows)) {
     if (model.entities.get(/** @type {any} */ (r))?.kind !== 'record') return bad(`"rows" of the derivation of contract "${c.id}" gives parameter "${p}" the rows of ${JSON.stringify(r)}, which is not a record.`, ['rows', p]);
   }
-  const needType = model.entities.get('need');
-  if (needType?.kind !== 'type') return bad(`The derivation of contract "${c.id}" loads from the store, so the specification declares the built-in type "need".`, ['needs']);
   const inputs = new Map(list(c.data.inputs).filter(isObj).map((i) => [i.name, fieldType(i)]));
-  const needs = h.fnOf(d.needs), decide = h.fnOf(d.decide);
+  if (d.loads !== undefined) {
+    if (!Array.isArray(d.loads)) return bad(`"loads" of the derivation of contract "${c.id}" is a list of query terms.`, ['loads']);
+    const ins = new Map([...inputs].map(([n, t], k) => [n, { index: k, type: t }]));
+    const tt = new TypeTable();
+    for (const [k, q] of d.loads.entries()) {
+      try { checkQuery(model, q, { tt, inputs: ins }); } catch (e) {
+        if (!(e instanceof QueryError)) throw e;
+        return { code: 'derivation.query', message: `Load ${k} of contract "${c.id}": ${e.message}`, at: ['loads', k, ...e.at] };
+      }
+    }
+  }
+  if (d.needs === undefined && d.loads === undefined) return bad(`The derivation of contract "${c.id}" loads from the store, so it names needs, loads or both.`, ['needs']);
+  const needType = model.entities.get('need');
+  if (d.needs !== undefined && needType?.kind !== 'type') return bad(`The derivation of contract "${c.id}" loads from the store, so the specification declares the built-in type "need".`, ['needs']);
+  const needs = d.needs === undefined ? { id: '', params: [], returns: 'list<need>' } : h.fnOf(d.needs), decide = h.fnOf(d.decide);
   for (const p of needs.params) {
     if (Object.hasOwn(rows, p.name)) return bad(`Parameter "${p.name}" of function "${needs.id}" (needs) is a rows parameter; needs reads the inputs only.`, ['needs']);
     const t = inputs.get(p.name);
@@ -134,7 +150,7 @@ export function storeDerivationProblem(model, c, d, h) {
   const decideErrs = h.fnErrors(decide, 'decide');
   const errBad = h.errorsFit(decideErrs, `Error variant of function "${decide.id}"`);
   if (errBad) return { code: 'derivation.signature', message: `${errBad}.`, at: ['decide'] };
-  const needErrBad = h.errorsFit(h.fnErrors(needs, 'needs'), `Error variant of function "${needs.id}"`);
+  const needErrBad = d.needs === undefined ? undefined : h.errorsFit(h.fnErrors(needs, 'needs'), `Error variant of function "${needs.id}"`);
   if (needErrBad) return { code: 'derivation.signature', message: `${needErrBad}.`, at: ['needs'] };
   if (d.insufficient !== undefined) {
     const v = decideErrs.find((x) => x.name === d.insufficient);

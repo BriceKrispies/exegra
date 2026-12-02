@@ -1981,6 +1981,84 @@
           "Exegra.Fn.asciiUpper"
         ]
       }
+    },
+    {
+      "id": "req-query-sound",
+      "kind": "invariant",
+      "statement": "Every row of every tuple a query term gives, joins and filters included, is a row of the store that passes the visibility test the term is evaluated with (Exegra.Req.evalQ_sound).",
+      "subjects": [
+        "req-step"
+      ],
+      "assumptions": [
+        "trusted-lean-kernel"
+      ],
+      "rationale": "docs/request-simulation.md section 14.1. A query reads the store only through scan and join, both filtered by the test, and filter, order and limit only drop or reorder tuples.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "theorem": "Exegra.Req.evalQ_sound",
+        "about": [
+          "Exegra.Req.evalQ"
+        ]
+      }
+    },
+    {
+      "id": "req-query-reads",
+      "kind": "invariant",
+      "statement": "Every row a query term of a request reads is a row of the store the request started from that its contract may read: of the request's tenant for a contract scoped to it, admitted by every row access entry and by the record's row policies (Exegra.Req.request_query_reads).",
+      "subjects": [
+        "req-step"
+      ],
+      "assumptions": [
+        "trusted-lean-kernel"
+      ],
+      "rationale": "docs/request-simulation.md section 14.1. The request step evaluates query terms with visible, the test its load phase applies to needs, so query loads honour tenant scope and row access by construction.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "theorem": "Exegra.Req.request_query_reads",
+        "about": [
+          "Exegra.Req.evalQ",
+          "Exegra.Req.qenv",
+          "Exegra.Req.visible"
+        ]
+      }
+    },
+    {
+      "id": "req-tenant-reads",
+      "kind": "invariant",
+      "statement": "A request to a contract scoped to its tenant loads, by needs or by query terms, no row of a per-tenant record that belongs to another tenant (Exegra.Req.request_tenant_reads).",
+      "subjects": [
+        "req-step"
+      ],
+      "assumptions": [
+        "trusted-lean-kernel"
+      ],
+      "rationale": "docs/request-simulation.md section 14.1: the read-side counterpart of tenant isolation, from request_row_access and visible.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "theorem": "Exegra.Req.request_tenant_reads",
+        "about": [
+          "Exegra.Req.request",
+          "Exegra.Req.Out.loaded",
+          "Exegra.Req.Contract.tenantScoped"
+        ]
+      }
+    },
+    {
+      "id": "request-simulation-query-terms",
+      "kind": "invariant",
+      "statement": "On the shop fixture a store derivation loads by relational query terms (join along references, filter by an input) through the Lean request step, a join through a row the principal may not read loads none of the rows behind it, a request in one tenant reads only that tenant's rows, and exegra simulate --query groups and aggregates a term's rows.",
+      "subjects": [
+        "request-simulator",
+        "req-step"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "rationale": "docs/request-simulation.md section 14.1. The theorems give the guarantees in general; the tests show the path from a specification's loads to the phase tree and the CLI output.",
+      "evaluate": {
+        "method": "external-evidence"
+      }
     }
   ]
 }

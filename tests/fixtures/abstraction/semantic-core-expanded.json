@@ -414,7 +414,7 @@
    "kind": "component",
    "implicit": false,
    "knowledge": "transparent",
-   "elements": 5
+   "elements": 6
   },
   {
    "id": "req-store",
@@ -428,7 +428,7 @@
    "kind": "component",
    "implicit": false,
    "knowledge": "transparent",
-   "elements": 2
+   "elements": 3
   },
   {
    "id": "resource-model",
@@ -4575,6 +4575,76 @@
     "query": {
      "from": "change-impact",
      "to": "verdict-boundary",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "change-sets->fn-elaborator:imports",
+   "from": "change-sets",
+   "to": "fn-elaborator",
+   "kind": "imports",
+   "class": "static",
+   "lifted": true,
+   "witnesses": [
+    "extracted:imports:src/core/change-set.js=>src/core/function-core.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/change-set.js=>src/core/function-core.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "change-sets",
+     "to": "fn-elaborator",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "change-sets->request-simulator:imports",
+   "from": "change-sets",
+   "to": "request-simulator",
+   "kind": "imports",
+   "class": "static",
+   "lifted": true,
+   "witnesses": [
+    "extracted:imports:src/core/change-set.js=>src/core/query-term.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/change-set.js=>src/core/query-term.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "change-sets",
+     "to": "request-simulator",
      "kind": "imports"
     }
    }
@@ -12409,7 +12479,7 @@
    "lifted": true,
    "witnesses": [
     "extracted:imports:formal/Exegra/Req.lean=>formal/Exegra/Req/Store.lean",
-    "extracted:imports:formal/Exegra/Req/Step.lean=>formal/Exegra/Req/Store.lean"
+    "extracted:imports:formal/Exegra/Req/Query.lean=>formal/Exegra/Req/Store.lean"
    ],
    "summary": {
     "count": 2,
@@ -12427,7 +12497,7 @@
    "footprint": {
     "witnesses": [
      "extracted:imports:formal/Exegra/Req.lean=>formal/Exegra/Req/Store.lean",
-     "extracted:imports:formal/Exegra/Req/Step.lean=>formal/Exegra/Req/Store.lean"
+     "extracted:imports:formal/Exegra/Req/Query.lean=>formal/Exegra/Req/Store.lean"
     ],
     "reads": [],
     "query": {
@@ -12515,23 +12585,25 @@
    "class": "static",
    "lifted": true,
    "witnesses": [
+    "extracted:imports:src/core/query-term.js=>src/core/function-core.js",
     "extracted:imports:src/core/request-sim.js=>src/core/function-core.js"
    ],
    "summary": {
-    "count": 1,
+    "count": 2,
     "kinds": {
-     "imports": 1
+     "imports": 2
     },
     "contracts": [],
     "carries": [],
     "delivery": [],
     "provenance": {
-     "extracted": 1
+     "extracted": 2
     },
     "ports": []
    },
    "footprint": {
     "witnesses": [
+     "extracted:imports:src/core/query-term.js=>src/core/function-core.js",
      "extracted:imports:src/core/request-sim.js=>src/core/function-core.js"
     ],
     "reads": [],
@@ -12550,6 +12622,8 @@
    "class": "static",
    "lifted": true,
    "witnesses": [
+    "extracted:imports:src/core/query-term.js=>src/core/function-value.js",
+    "extracted:imports:src/core/query-term.js=>src/core/function.js",
     "extracted:imports:src/core/request-sim.js=>src/core/access.js",
     "extracted:imports:src/core/request-sim.js=>src/core/derivation.js",
     "extracted:imports:src/core/request-sim.js=>src/core/function-value.js",
@@ -12557,20 +12631,22 @@
     "extracted:imports:src/core/request-sim.js=>src/core/relational-storage.js"
    ],
    "summary": {
-    "count": 5,
+    "count": 7,
     "kinds": {
-     "imports": 5
+     "imports": 7
     },
     "contracts": [],
     "carries": [],
     "delivery": [],
     "provenance": {
-     "extracted": 5
+     "extracted": 7
     },
     "ports": []
    },
    "footprint": {
     "witnesses": [
+     "extracted:imports:src/core/query-term.js=>src/core/function-value.js",
+     "extracted:imports:src/core/query-term.js=>src/core/function.js",
      "extracted:imports:src/core/request-sim.js=>src/core/access.js",
      "extracted:imports:src/core/request-sim.js=>src/core/derivation.js",
      "extracted:imports:src/core/request-sim.js=>src/core/function-value.js",
@@ -18891,10 +18967,13 @@
    "extracted:imports:formal/Exegra/Api/Req.lean=>formal/Exegra/Req/Json.lean",
    "extracted:imports:formal/Exegra/Req.lean=>formal/Exegra/Req/Json.lean",
    "extracted:imports:formal/Exegra/Req.lean=>formal/Exegra/Req/Step.lean",
-   "extracted:imports:formal/Exegra/Req/Json.lean=>formal/Exegra/Req/Step.lean"
+   "extracted:imports:formal/Exegra/Req/Json.lean=>formal/Exegra/Req/Step.lean",
+   "extracted:imports:formal/Exegra/Req/Step.lean=>formal/Exegra/Req/Query.lean"
   ],
   "req-store": [],
-  "request-simulator": [],
+  "request-simulator": [
+   "extracted:imports:src/core/request-sim.js=>src/core/query-term.js"
+  ],
   "resource-model": [
    "extracted:imports:formal/Exegra/Format2.lean=>formal/Exegra/V2/Conf.lean",
    "extracted:imports:formal/Exegra/Format2.lean=>formal/Exegra/V2/Decode.lean",
@@ -19340,7 +19419,10 @@
    ]
   },
   "change-sets": {
-   "out": [],
+   "out": [
+    "extracted:imports:src/core/change-set.js=>src/core/function-core.js",
+    "extracted:imports:src/core/change-set.js=>src/core/query-term.js"
+   ],
    "in": [
     "extracted:imports:src/core/derivation.js=>src/core/change-set.js",
     "extracted:imports:src/core/request-sim.js=>src/core/change-set.js",
@@ -19774,6 +19856,8 @@
     "fn-elaborator-calls-lean-call-boundary"
    ],
    "in": [
+    "extracted:imports:src/core/change-set.js=>src/core/function-core.js",
+    "extracted:imports:src/core/query-term.js=>src/core/function-core.js",
     "extracted:imports:src/core/request-sim.js=>src/core/function-core.js",
     "extracted:imports:src/core/world-state.js=>src/core/function-core.js"
    ]
@@ -19951,6 +20035,8 @@
     "extracted:imports:src/core/machine-coverage.js=>src/core/codegen-model.js",
     "extracted:imports:src/core/pool-rules.js=>src/core/capabilities.js",
     "extracted:imports:src/core/pool-rules.js=>src/core/constructs.js",
+    "extracted:imports:src/core/query-term.js=>src/core/function-value.js",
+    "extracted:imports:src/core/query-term.js=>src/core/function.js",
     "extracted:imports:src/core/readiness-machines.js=>src/core/codegen-model.js",
     "extracted:imports:src/core/request-sim.js=>src/core/access.js",
     "extracted:imports:src/core/request-sim.js=>src/core/derivation.js",
@@ -20557,7 +20643,7 @@
    "out": [
     "extracted:imports:formal/Exegra/Api/Req.lean=>formal/Exegra/Api/Basic.lean",
     "extracted:imports:formal/Exegra/Req.lean=>formal/Exegra/Req/Store.lean",
-    "extracted:imports:formal/Exegra/Req/Step.lean=>formal/Exegra/Req/Store.lean"
+    "extracted:imports:formal/Exegra/Req/Query.lean=>formal/Exegra/Req/Store.lean"
    ],
    "in": [
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Req.lean",
@@ -20571,11 +20657,14 @@
    ],
    "in": [
     "extracted:imports:formal/Exegra/Req.lean=>formal/Exegra/Req/Store.lean",
-    "extracted:imports:formal/Exegra/Req/Step.lean=>formal/Exegra/Req/Store.lean"
+    "extracted:imports:formal/Exegra/Req/Query.lean=>formal/Exegra/Req/Store.lean"
    ]
   },
   "request-simulator": {
    "out": [
+    "extracted:imports:src/core/query-term.js=>src/core/function-core.js",
+    "extracted:imports:src/core/query-term.js=>src/core/function-value.js",
+    "extracted:imports:src/core/query-term.js=>src/core/function.js",
     "extracted:imports:src/core/request-sim.js=>src/core/access.js",
     "extracted:imports:src/core/request-sim.js=>src/core/change-set.js",
     "extracted:imports:src/core/request-sim.js=>src/core/derivation.js",
@@ -20588,7 +20677,8 @@
     "request-simulator-calls-lean-call-boundary"
    ],
    "in": [
-    "extracted:imports:cli/sim-commands.js=>src/core/request-sim.js"
+    "extracted:imports:cli/sim-commands.js=>src/core/request-sim.js",
+    "extracted:imports:src/core/change-set.js=>src/core/query-term.js"
    ]
   },
   "resource-model": {
@@ -21967,6 +22057,19 @@
      "ports": [],
      "id": "in:imports:-",
      "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/core/change-set.js=>src/core/function-core.js",
+      "extracted:imports:src/core/change-set.js=>src/core/query-term.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
     }
    ],
    "ports": []
@@ -23183,6 +23286,8 @@
      "kind": "imports",
      "contract": null,
      "witnesses": [
+      "extracted:imports:src/core/change-set.js=>src/core/function-core.js",
+      "extracted:imports:src/core/query-term.js=>src/core/function-core.js",
       "extracted:imports:src/core/request-sim.js=>src/core/function-core.js",
       "extracted:imports:src/core/world-state.js=>src/core/function-core.js"
      ],
@@ -23458,6 +23563,8 @@
       "extracted:imports:src/core/machine-coverage.js=>src/core/codegen-model.js",
       "extracted:imports:src/core/pool-rules.js=>src/core/capabilities.js",
       "extracted:imports:src/core/pool-rules.js=>src/core/constructs.js",
+      "extracted:imports:src/core/query-term.js=>src/core/function-value.js",
+      "extracted:imports:src/core/query-term.js=>src/core/function.js",
       "extracted:imports:src/core/readiness-machines.js=>src/core/codegen-model.js",
       "extracted:imports:src/core/request-sim.js=>src/core/access.js",
       "extracted:imports:src/core/request-sim.js=>src/core/derivation.js",
@@ -25196,7 +25303,7 @@
      "witnesses": [
       "extracted:imports:formal/Exegra/Api/Req.lean=>formal/Exegra/Api/Basic.lean",
       "extracted:imports:formal/Exegra/Req.lean=>formal/Exegra/Req/Store.lean",
-      "extracted:imports:formal/Exegra/Req/Step.lean=>formal/Exegra/Req/Store.lean"
+      "extracted:imports:formal/Exegra/Req/Query.lean=>formal/Exegra/Req/Store.lean"
      ],
      "events": [],
      "ports": [],
@@ -25215,7 +25322,7 @@
      "contract": null,
      "witnesses": [
       "extracted:imports:formal/Exegra/Req.lean=>formal/Exegra/Req/Store.lean",
-      "extracted:imports:formal/Exegra/Req/Step.lean=>formal/Exegra/Req/Store.lean"
+      "extracted:imports:formal/Exegra/Req/Query.lean=>formal/Exegra/Req/Store.lean"
      ],
      "events": [],
      "ports": [],
@@ -25245,7 +25352,8 @@
      "kind": "imports",
      "contract": null,
      "witnesses": [
-      "extracted:imports:cli/sim-commands.js=>src/core/request-sim.js"
+      "extracted:imports:cli/sim-commands.js=>src/core/request-sim.js",
+      "extracted:imports:src/core/change-set.js=>src/core/query-term.js"
      ],
      "events": [],
      "ports": [],
@@ -25257,6 +25365,9 @@
      "kind": "imports",
      "contract": null,
      "witnesses": [
+      "extracted:imports:src/core/query-term.js=>src/core/function-core.js",
+      "extracted:imports:src/core/query-term.js=>src/core/function-value.js",
+      "extracted:imports:src/core/query-term.js=>src/core/function.js",
       "extracted:imports:src/core/request-sim.js=>src/core/access.js",
       "extracted:imports:src/core/request-sim.js=>src/core/change-set.js",
       "extracted:imports:src/core/request-sim.js=>src/core/derivation.js",

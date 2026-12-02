@@ -228,8 +228,8 @@ function checkDerived(model, c, d) {
   if (!Object.hasOwn(DERIVATION_KINDS, kind)) throw new Finding('derivation.kind', `The derivation of contract "${c.id}" has kind ${JSON.stringify(kind)}; it is pure, read or command.`, ['kind']);
   const store = isStoreDerivation(d);
   // A store derivation loads from the store and commits generically: no load or commit contract, and "rows" instead.
-  const takes = /** @type {readonly string[]} */ (DERIVATION_KINDS[/** @type {keyof typeof DERIVATION_KINDS} */ (kind)]).filter((k) => !store || (k !== 'load' && k !== 'commit'));
-  const optional = [.../** @type {readonly string[]} */ (OPTIONAL_DERIVATION_FIELDS[/** @type {keyof typeof DERIVATION_KINDS} */ (kind)]), ...(store ? ['rows', 'commit'] : [])];
+  const takes = /** @type {readonly string[]} */ (DERIVATION_KINDS[/** @type {keyof typeof DERIVATION_KINDS} */ (kind)]).filter((k) => !store || (k !== 'load' && k !== 'commit' && (k !== 'needs' || d.loads === undefined)));
+  const optional = [.../** @type {readonly string[]} */ (OPTIONAL_DERIVATION_FIELDS[/** @type {keyof typeof DERIVATION_KINDS} */ (kind)]), ...(store ? ['rows', 'commit', 'loads', ...(d.loads === undefined ? [] : ['needs'])] : [])];
   for (const k of Object.keys(d)) {
     if (k !== 'kind' && k !== 'fault' && !takes.includes(k) && !optional.includes(k)) throw new Finding('derivation.kind', `A ${kind} derivation takes no "${k}" (contract "${c.id}"); it takes ${[...takes, ...optional].join(', ')}.`, [k]);
   }

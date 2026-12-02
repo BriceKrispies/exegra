@@ -12,6 +12,7 @@ import { rowPolicyKinds } from './relational-storage.js';
 import { wordsOf } from './derivation.js';
 import { isStoreDerivation } from './change-set.js';
 import { resolveWorldState, storeRecords, storeRows } from './world-state.js';
+import { checkQuery, queryText, QueryError } from './query-term.js';
 
 /** @typedef {import('./types.js').Model} Model */
 /** @typedef {import('./types.js').Entity} Entity */
@@ -71,7 +72,7 @@ function contractOf(model, c, p) {
     if (!p.index.has(id)) throw new SimulationError(`function "${id}" (${role}) cannot run on the Lean core: ${p.refused.get(id) ?? 'its surface checks fail'}`);
     return { id, at: /** @type {number} */ (p.index.get(id)), sig: p.sigs.get(id) };
   };
-  const needs = fn('needs'), decide = fn('decide');
+  const needs = d.needs === undefined ? undefined : fn('needs'), decide = fn('decide');
   /** @type {{record: string, fields: string[]}[]} */
   const rowParams = [];
   /** @param {any} sig */
@@ -82,7 +83,14 @@ function contractOf(model, c, p) {
     }
     return ['input', inputIndex.get(q.name)];
   });
-  const needsArgs = args(needs.sig), decideArgs = args(decide.sig);
+  const needsArgs = needs ? args(needs.sig) : [], decideArgs = args(decide.sig);
+  const inputTypes = new Map(inputs.map((i, k) => [i.name, { index: k, type: storedText(i) }]));
+  const queries = list(d.loads).map((q, k) => {
+    try { return checkQuery(model, q, { tt, inputs: inputTypes }).query; } catch (e) {
+      if (e instanceof QueryError) throw new SimulationError(`load ${k} of contract "${c.id}": ${e.message}`);
+      throw e;
+    }
+  });
   const decideErrs = errNames(decide.sig);
   const outs = list(c.data.outputs).filter(isObj);
   const ret = decide.sig.returns;
@@ -103,7 +111,7 @@ function contractOf(model, c, p) {
       return means === 'tenant' || means === 'principal' ? [{ record: r.record, field: r.field, means }] : [];
     }),
     deriv: {
-      command: d.kind === 'command', needs: needs.at, needsArgs, needsErrs: errNames(needs.sig),
+      command: d.kind === 'command', needs: needs ? needs.at : null, needsArgs, needsErrs: needs ? errNames(needs.sig) : null, queries,
       decide: decide.at, decideArgs, decideErrs, rowParams,
       insufficient: d.insufficient !== undefined && decideErrs ? decideErrs.indexOf(d.insufficient) : null,
       needRounds: d.needRounds ?? 0, retries: d.retries ?? 0, shape,
@@ -204,6 +212,7 @@ export function simulateRequest(model, rq) {
   }
   const result = {
     contract: c.id, principal: rq.as ?? null, tenant, state: rq.state, outcome,
+    loads: list(c.data.derivation?.loads).map(queryText),
     admission: out.admission, rounds: out.rounds.map((/** @type {any} */ x) => ({ needs: x.needs.map(needText), loaded: x.loaded.map((/** @type {any} */ row) => `${row.record}${row.tenant ? `@${row.tenant}` : ''} ${row.values.map((/** @type {any} */ [n, v]) => `${n}=${JSON.stringify(v)}`).join(' ')}`), note: x.note })),
     conflicts: out.conflicts,
     proposed: out.proposed ? out.proposed.writes.map(writeText) : null,
@@ -215,6 +224,54 @@ export function simulateRequest(model, rq) {
     ...(notes.length ? { inputNotes: notes } : {}),
   };
   return { ...result, tree: renderTree(result) };
+}
+
+/**
+ * One query term with its output, against a world state, as a principal in a tenant. A contract, when given, lends
+ * its row access and tenant scope; without one the query is scoped to the tenant when one is given.
+ * @param {Model} model
+ * @param {{query: any, state: string, as?: string, tenant?: string, contract?: string}} rq
+ */
+export function simulateQuery(model, rq) {
+  const ws = model.entities.get(rq.state);
+  if (ws?.kind !== 'worldState') throw new SimulationError(`"${rq.state}" is not a world state`);
+  const c = rq.contract === undefined ? undefined : model.entities.get(rq.contract);
+  if (rq.contract !== undefined && c?.kind !== 'contract') throw new SimulationError(`"${rq.contract}" is not a contract`);
+  let p;
+  try { p = elaborateProgram(model); } catch (e) { if (e instanceof Refusal) throw new SimulationError(e.message); throw e; }
+  let checked;
+  try { checked = checkQuery(model, rq.query, { tt: p.table, output: true }); } catch (e) {
+    if (e instanceof QueryError) throw new SimulationError(`the query${e.at.length ? ` at ${e.at.join('.')}` : ''}: ${e.message}`);
+    throw e;
+  }
+  const st = resolveWorldState(model, ws);
+  const { records } = storeRecords(model, p.table);
+  const { store, problems } = storeRows(model, p.table, records, st);
+  if (problems.length) throw new SimulationError(`world state "${ws.id}" cannot be simulated: ${problems.map((x) => x.message).join(' ')}`);
+  const kinds = rowPolicyKinds(model);
+  const rowAccess = c ? list(c.data.rowAccess).filter(isObj).flatMap((r) => {
+    const means = kinds.get(r.kind)?.means?.equals;
+    return means === 'tenant' || means === 'principal' ? [{ record: r.record, field: r.field, means }] : [];
+  }) : [];
+  const select = checked.select ?? { query: checked.query, cols: checked.sources.flatMap((s, i) => list(/** @type {any} */ (model.entities.get(s.record))?.data.fields).filter(isObj).map((f) => [`${s.alias}.${f.name}`, i, f.name])), groupBy: [], aggs: [] };
+  const columns = checked.columns ?? checked.sources.flatMap((s) => list(/** @type {any} */ (model.entities.get(s.record))?.data.fields).filter(isObj).map((f) => ({ name: `${s.alias}.${f.name}`, type: fnTypeOf(model, f.type) })));
+  initLean();
+  const r = leanCall('req.query', {
+    program: p.program, records, store, query: select, principal: rq.as ?? null, tenant: rq.tenant ?? null,
+    tenantScoped: c ? c.data.tenantScope === 'request' : rq.tenant !== undefined, rowAccess,
+  });
+  if (!r.ok) throw new SimulationError(/** @type {any} */ (r).error);
+  const out = /** @type {any} */ (r).value;
+  const types = new Map(columns.map((x) => [x.name, x.type]));
+  const rows = out.rows.map((/** @type {[string, any][]} */ row) => Object.fromEntries(row.map(([n, v]) => {
+    const t = types.get(n);
+    return [n, v === null ? null : t ? encodeTyped(t, fromCore(t, v)) : v];
+  })));
+  const text = queryText(rq.query);
+  const lines = [`query ${text}`, `as ${rq.as ?? 'anonymous'}${rq.tenant ? ` in ${rq.tenant}` : ''} on ${rq.state}${c ? ` with the row access of ${c.id}` : ''}`,
+    `read ${out.read.length} row${out.read.length === 1 ? '' : 's'}, ${rows.length} result${rows.length === 1 ? '' : 's'}`,
+    ...rows.map((/** @type {any} */ x) => `  ${Object.entries(x).map(([n, v]) => `${n} ${JSON.stringify(v)}`).join(', ')}`)];
+  return { query: text, state: rq.state, principal: rq.as ?? null, tenant: rq.tenant ?? null, rows, read: out.read.length, tree: lines.join('\n') };
 }
 
 /**
@@ -248,6 +305,7 @@ export function renderTree(r) {
   top(`3 derivation: ${r.rounds.length} round${r.rounds.length === 1 ? '' : 's'}${r.conflicts ? `, ${r.conflicts} conflict${r.conflicts === 1 ? '' : 's'} retried` : ''}`);
   r.rounds.forEach((/** @type {any} */ x, /** @type {number} */ i) => {
     sub(`round ${i + 1}: needs ${x.needs.join('; ') || 'none'}`);
+    for (const l of r.loads ?? []) sub(`  query ${l}`);
     sub(`  loaded ${x.loaded.length} row${x.loaded.length === 1 ? '' : 's'} -> ${x.note}`);
     for (const l of x.loaded) sub(`    ${l}`);
   });

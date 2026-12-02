@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { analyzeSpec } from '../../src/core/analyze.js';
-import { simulateRequest, SimulationError } from '../../src/core/request-sim.js';
+import { simulateRequest, simulateQuery, SimulationError } from '../../src/core/request-sim.js';
 
 // Request simulation on the shop fixture (docs/request-simulation.md): requests to place-order and cart-total run on
 // the Lean request step against the world states before-sale and sale-restocked.
@@ -177,4 +177,53 @@ test('store derivations that break the change set rules are each reported once',
 test('a change-set type with its fields out of order is reported as change-set.type', () => {
   const ds = errors(shop(once('{ "name": "writes", "type": "list<write>" }, { "name": "events", "type": "list<event-out>" }', '{ "name": "events", "type": "list<event-out>" }, { "name": "writes", "type": "list<write>" }')));
   assert.ok(ds.some((/** @type {any} */ d) => d.code === 'change-set.type' && /in that order/.test(d.message)), ds.map((/** @type {any} */ d) => `${d.code} ${d.message}`).join(' | '));
+});
+
+// @evidence request-simulation-query-terms
+test('alice gets the value of her cart through a query term that joins lines to their cart and product', () => {
+  const r = run('cart-value', 'alice', 't-a', { cart: 'c-17' });
+  assert.deepEqual(r.outcome, { kind: 'ok', response: { total: 8400 } });
+  assert.deepEqual(r.loads, ['from cart-line line join cart on line.cart join product on line.sku where line.cart = input cart']);
+  assert.deepEqual(r.rounds[0].needs, []);
+  assert.equal(r.rounds[0].loaded.length, 5);
+  assert.match(r.tree, /query from cart-line line join cart on line\.cart/);
+});
+
+// @evidence request-simulation-query-terms
+test('a join through a cart bob may not read loads none of its lines', () => {
+  const r = run('cart-value', 'bob', 't-a', { cart: 'c-17' });
+  assert.equal(r.outcome.kind, 'error');
+  assert.equal(r.outcome.error, 'cart-not-found');
+  assert.deepEqual(r.rounds[0].loaded, []);
+});
+
+// @evidence request-simulation-query-terms
+test('a query term in t-b reads only rows of t-b', () => {
+  const r = run('cart-value', 'carol', 't-b', { cart: 'c-17' });
+  assert.deepEqual(r.outcome, { kind: 'ok', response: { total: 2500 } });
+  assert.ok(r.rounds[0].loaded.length > 0 && r.rounds[0].loaded.every((/** @type {string} */ l) => /@t-b /.test(l)), r.rounds[0].loaded.join(' | '));
+});
+
+// @evidence request-simulation-query-terms
+test('simulate --query groups and aggregates and reads through row policies', () => {
+  const g = simulateQuery(MODEL, { state: 'before-sale', as: 'alice', tenant: 't-a', query: { from: 'cart-line', as: 'line', join: [{ as: 'product', along: 'line.sku' }], groupBy: { cart: 'line.cart' }, aggregates: { lines: 'count', units: 'sum line.quantity', dearest: 'max product.price' }, orderBy: ['line.cart'] } });
+  assert.deepEqual(g.rows, [{ cart: 'c-17', lines: 2, units: 3, dearest: 3400 }, { cart: 'c-18', lines: 1, units: 2, dearest: 3400 }]);
+  const s = simulateQuery(MODEL, { state: 'before-sale', as: 'alice', tenant: 't-a', query: { from: 'cart', orderBy: ['cart.id desc'], limit: 5, select: { id: 'cart.id', who: 'cart.customer' } } });
+  assert.deepEqual(s.rows, [{ id: 'c-17', who: 'alice' }]);
+  assert.throws(() => simulateQuery(MODEL, { state: 'before-sale', query: { from: 'cart', join: [{ along: 'cart.nope' }] } }), (/** @type {any} */ e) => e instanceof SimulationError && /"nope" is not a field of record "cart"/.test(e.message));
+});
+
+// @evidence change-set-derivation-checked
+test('load query terms that do not check are each reported once as derivation.query', () => {
+  const cases = /** @type {[(s: string) => string, RegExp][]} */ ([
+    [once('"along": "line.sku"', '"along": "line.quantity"'), /not a reference to a record/],
+    [once('"from": "cart-line"', '"from": "cart-lines"'), /"cart-lines" is not a record/],
+    [once('"line.cart",', '"line.price",'), /do not compare/],
+    [once('"from": "cart-line"', '"from": "cart-line", "select": { "id": "line.id" }'), /states no select/],
+  ]);
+  for (const [edit, message] of cases) {
+    const ds = errors(shop(edit));
+    assert.deepEqual(ds.map((/** @type {any} */ d) => d.code), ['derivation.query'], ds.map((/** @type {any} */ d) => d.message).join(' | '));
+    assert.match(ds[0].message, message);
+  }
 });

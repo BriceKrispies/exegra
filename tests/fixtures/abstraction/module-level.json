@@ -1292,6 +1292,13 @@
    "elements": 1
   },
   {
+   "id": "module:formal/Exegra/Req/Query.lean",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
    "id": "module:formal/Exegra/Req/Step.lean",
    "kind": "module",
    "implicit": false,
@@ -2245,6 +2252,13 @@
   },
   {
    "id": "module:src/core/proof-export.js",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:src/core/query-term.js",
    "kind": "module",
    "implicit": false,
    "knowledge": "transparent",
@@ -22906,14 +22920,14 @@
    }
   },
   {
-   "key": "module:formal/Exegra/Req/Step.lean->module:formal/Exegra/Req/Store.lean:imports",
-   "from": "module:formal/Exegra/Req/Step.lean",
+   "key": "module:formal/Exegra/Req/Query.lean->module:formal/Exegra/Req/Store.lean:imports",
+   "from": "module:formal/Exegra/Req/Query.lean",
    "to": "module:formal/Exegra/Req/Store.lean",
    "kind": "imports",
    "class": "static",
    "lifted": false,
    "witnesses": [
-    "extracted:imports:formal/Exegra/Req/Step.lean=>formal/Exegra/Req/Store.lean"
+    "extracted:imports:formal/Exegra/Req/Query.lean=>formal/Exegra/Req/Store.lean"
    ],
    "summary": {
     "count": 1,
@@ -22930,12 +22944,47 @@
    },
    "footprint": {
     "witnesses": [
-     "extracted:imports:formal/Exegra/Req/Step.lean=>formal/Exegra/Req/Store.lean"
+     "extracted:imports:formal/Exegra/Req/Query.lean=>formal/Exegra/Req/Store.lean"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:formal/Exegra/Req/Query.lean",
+     "to": "module:formal/Exegra/Req/Store.lean",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:formal/Exegra/Req/Step.lean->module:formal/Exegra/Req/Query.lean:imports",
+   "from": "module:formal/Exegra/Req/Step.lean",
+   "to": "module:formal/Exegra/Req/Query.lean",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:formal/Exegra/Req/Step.lean=>formal/Exegra/Req/Query.lean"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:formal/Exegra/Req/Step.lean=>formal/Exegra/Req/Query.lean"
     ],
     "reads": [],
     "query": {
      "from": "module:formal/Exegra/Req/Step.lean",
-     "to": "module:formal/Exegra/Req/Store.lean",
+     "to": "module:formal/Exegra/Req/Query.lean",
      "kind": "imports"
     }
    }
@@ -25456,6 +25505,76 @@
     "query": {
      "from": "module:src/core/capabilities.js",
      "to": "module:src/core/constructs.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/core/change-set.js->module:src/core/function-core.js:imports",
+   "from": "module:src/core/change-set.js",
+   "to": "module:src/core/function-core.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/change-set.js=>src/core/function-core.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/change-set.js=>src/core/function-core.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/change-set.js",
+     "to": "module:src/core/function-core.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/core/change-set.js->module:src/core/query-term.js:imports",
+   "from": "module:src/core/change-set.js",
+   "to": "module:src/core/query-term.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/change-set.js=>src/core/query-term.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/change-set.js=>src/core/query-term.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/change-set.js",
+     "to": "module:src/core/query-term.js",
      "kind": "imports"
     }
    }
@@ -35261,6 +35380,111 @@
    }
   },
   {
+   "key": "module:src/core/query-term.js->module:src/core/function-core.js:imports",
+   "from": "module:src/core/query-term.js",
+   "to": "module:src/core/function-core.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/query-term.js=>src/core/function-core.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/query-term.js=>src/core/function-core.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/query-term.js",
+     "to": "module:src/core/function-core.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/core/query-term.js->module:src/core/function-value.js:imports",
+   "from": "module:src/core/query-term.js",
+   "to": "module:src/core/function-value.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/query-term.js=>src/core/function-value.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/query-term.js=>src/core/function-value.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/query-term.js",
+     "to": "module:src/core/function-value.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/core/query-term.js->module:src/core/function.js:imports",
+   "from": "module:src/core/query-term.js",
+   "to": "module:src/core/function.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/query-term.js=>src/core/function.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/query-term.js=>src/core/function.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/query-term.js",
+     "to": "module:src/core/function.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
    "key": "module:src/core/query.js->module:src/core/interactions.js:imports",
    "from": "module:src/core/query.js",
    "to": "module:src/core/interactions.js",
@@ -36516,6 +36740,41 @@
     "query": {
      "from": "module:src/core/request-sim.js",
      "to": "module:src/core/lean.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/core/request-sim.js->module:src/core/query-term.js:imports",
+   "from": "module:src/core/request-sim.js",
+   "to": "module:src/core/query-term.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/request-sim.js=>src/core/query-term.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/request-sim.js=>src/core/query-term.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/request-sim.js",
+     "to": "module:src/core/query-term.js",
      "kind": "imports"
     }
    }
@@ -50697,6 +50956,7 @@
   "module:formal/Exegra/Random.lean": [],
   "module:formal/Exegra/Req.lean": [],
   "module:formal/Exegra/Req/Json.lean": [],
+  "module:formal/Exegra/Req/Query.lean": [],
   "module:formal/Exegra/Req/Step.lean": [],
   "module:formal/Exegra/Req/Store.lean": [],
   "module:formal/Exegra/Resource.lean": [],
@@ -50834,6 +51094,7 @@
   "module:src/core/project.js": [],
   "module:src/core/projections.js": [],
   "module:src/core/proof-export.js": [],
+  "module:src/core/query-term.js": [],
   "module:src/core/query.js": [],
   "module:src/core/reader.js": [],
   "module:src/core/readiness-machines.js": [],
@@ -53090,9 +53351,17 @@
     "extracted:imports:formal/Exegra/Req.lean=>formal/Exegra/Req/Json.lean"
    ]
   },
+  "module:formal/Exegra/Req/Query.lean": {
+   "out": [
+    "extracted:imports:formal/Exegra/Req/Query.lean=>formal/Exegra/Req/Store.lean"
+   ],
+   "in": [
+    "extracted:imports:formal/Exegra/Req/Step.lean=>formal/Exegra/Req/Query.lean"
+   ]
+  },
   "module:formal/Exegra/Req/Step.lean": {
    "out": [
-    "extracted:imports:formal/Exegra/Req/Step.lean=>formal/Exegra/Req/Store.lean"
+    "extracted:imports:formal/Exegra/Req/Step.lean=>formal/Exegra/Req/Query.lean"
    ],
    "in": [
     "extracted:imports:formal/Exegra/Req.lean=>formal/Exegra/Req/Step.lean",
@@ -53105,7 +53374,7 @@
    ],
    "in": [
     "extracted:imports:formal/Exegra/Req.lean=>formal/Exegra/Req/Store.lean",
-    "extracted:imports:formal/Exegra/Req/Step.lean=>formal/Exegra/Req/Store.lean"
+    "extracted:imports:formal/Exegra/Req/Query.lean=>formal/Exegra/Req/Store.lean"
    ]
   },
   "module:formal/Exegra/Resource.lean": {
@@ -53459,7 +53728,10 @@
    ]
   },
   "module:src/core/change-set.js": {
-   "out": [],
+   "out": [
+    "extracted:imports:src/core/change-set.js=>src/core/function-core.js",
+    "extracted:imports:src/core/change-set.js=>src/core/query-term.js"
+   ],
    "in": [
     "extracted:imports:src/core/derivation.js=>src/core/change-set.js",
     "extracted:imports:src/core/request-sim.js=>src/core/change-set.js",
@@ -54171,6 +54443,8 @@
     "extracted:imports:src/core/function-core.js=>src/core/lean.js"
    ],
    "in": [
+    "extracted:imports:src/core/change-set.js=>src/core/function-core.js",
+    "extracted:imports:src/core/query-term.js=>src/core/function-core.js",
     "extracted:imports:src/core/request-sim.js=>src/core/function-core.js",
     "extracted:imports:src/core/world-state.js=>src/core/function-core.js",
     "extracted:imports:tools/fn-cases.js=>src/core/function-core.js"
@@ -54209,6 +54483,7 @@
     "extracted:imports:src/core/function-coverage.js=>src/core/function-value.js",
     "extracted:imports:src/core/function.js=>src/core/function-value.js",
     "extracted:imports:src/core/language-eval.js=>src/core/function-value.js",
+    "extracted:imports:src/core/query-term.js=>src/core/function-value.js",
     "extracted:imports:src/core/request-sim.js=>src/core/function-value.js",
     "extracted:imports:src/core/wire.js=>src/core/function-value.js",
     "extracted:imports:src/core/world-state.js=>src/core/function-value.js"
@@ -54230,6 +54505,7 @@
     "extracted:imports:src/core/derivation.js=>src/core/function.js",
     "extracted:imports:src/core/function-core.js=>src/core/function.js",
     "extracted:imports:src/core/function-coverage.js=>src/core/function.js",
+    "extracted:imports:src/core/query-term.js=>src/core/function.js",
     "extracted:imports:src/core/readiness.js=>src/core/function.js",
     "extracted:imports:src/core/request-sim.js=>src/core/function.js",
     "extracted:imports:src/core/validate.js=>src/core/function.js",
@@ -54674,6 +54950,17 @@
     "extracted:imports:tools/prove.js=>src/core/proof-export.js"
    ]
   },
+  "module:src/core/query-term.js": {
+   "out": [
+    "extracted:imports:src/core/query-term.js=>src/core/function-core.js",
+    "extracted:imports:src/core/query-term.js=>src/core/function-value.js",
+    "extracted:imports:src/core/query-term.js=>src/core/function.js"
+   ],
+   "in": [
+    "extracted:imports:src/core/change-set.js=>src/core/query-term.js",
+    "extracted:imports:src/core/request-sim.js=>src/core/query-term.js"
+   ]
+  },
   "module:src/core/query.js": {
    "out": [
     "extracted:imports:src/core/query.js=>src/core/interactions.js",
@@ -54841,6 +55128,7 @@
     "extracted:imports:src/core/request-sim.js=>src/core/function-value.js",
     "extracted:imports:src/core/request-sim.js=>src/core/function.js",
     "extracted:imports:src/core/request-sim.js=>src/core/lean.js",
+    "extracted:imports:src/core/request-sim.js=>src/core/query-term.js",
     "extracted:imports:src/core/request-sim.js=>src/core/relational-storage.js",
     "extracted:imports:src/core/request-sim.js=>src/core/world-state.js"
    ],
@@ -62900,6 +63188,36 @@
    ],
    "ports": []
   },
+  "module:formal/Exegra/Req/Query.lean": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:formal/Exegra/Req/Step.lean=>formal/Exegra/Req/Query.lean"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:formal/Exegra/Req/Query.lean=>formal/Exegra/Req/Store.lean"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
   "module:formal/Exegra/Req/Step.lean": {
    "authority": "derived",
    "groups": [
@@ -62921,7 +63239,7 @@
      "kind": "imports",
      "contract": null,
      "witnesses": [
-      "extracted:imports:formal/Exegra/Req/Step.lean=>formal/Exegra/Req/Store.lean"
+      "extracted:imports:formal/Exegra/Req/Step.lean=>formal/Exegra/Req/Query.lean"
      ],
      "events": [],
      "ports": [],
@@ -62940,7 +63258,7 @@
      "contract": null,
      "witnesses": [
       "extracted:imports:formal/Exegra/Req.lean=>formal/Exegra/Req/Store.lean",
-      "extracted:imports:formal/Exegra/Req/Step.lean=>formal/Exegra/Req/Store.lean"
+      "extracted:imports:formal/Exegra/Req/Query.lean=>formal/Exegra/Req/Store.lean"
      ],
      "events": [],
      "ports": [],
@@ -63925,6 +64243,19 @@
      "events": [],
      "ports": [],
      "id": "in:imports:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/core/change-set.js=>src/core/function-core.js",
+      "extracted:imports:src/core/change-set.js=>src/core/query-term.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
      "matchedBy": []
     }
    ],
@@ -65657,6 +65988,8 @@
      "kind": "imports",
      "contract": null,
      "witnesses": [
+      "extracted:imports:src/core/change-set.js=>src/core/function-core.js",
+      "extracted:imports:src/core/query-term.js=>src/core/function-core.js",
       "extracted:imports:src/core/request-sim.js=>src/core/function-core.js",
       "extracted:imports:src/core/world-state.js=>src/core/function-core.js",
       "extracted:imports:tools/fn-cases.js=>src/core/function-core.js"
@@ -65766,6 +66099,7 @@
       "extracted:imports:src/core/function-coverage.js=>src/core/function-value.js",
       "extracted:imports:src/core/function.js=>src/core/function-value.js",
       "extracted:imports:src/core/language-eval.js=>src/core/function-value.js",
+      "extracted:imports:src/core/query-term.js=>src/core/function-value.js",
       "extracted:imports:src/core/request-sim.js=>src/core/function-value.js",
       "extracted:imports:src/core/wire.js=>src/core/function-value.js",
       "extracted:imports:src/core/world-state.js=>src/core/function-value.js"
@@ -65802,6 +66136,7 @@
       "extracted:imports:src/core/derivation.js=>src/core/function.js",
       "extracted:imports:src/core/function-core.js=>src/core/function.js",
       "extracted:imports:src/core/function-coverage.js=>src/core/function.js",
+      "extracted:imports:src/core/query-term.js=>src/core/function.js",
       "extracted:imports:src/core/readiness.js=>src/core/function.js",
       "extracted:imports:src/core/request-sim.js=>src/core/function.js",
       "extracted:imports:src/core/validate.js=>src/core/function.js",
@@ -66992,6 +67327,39 @@
    ],
    "ports": []
   },
+  "module:src/core/query-term.js": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/core/change-set.js=>src/core/query-term.js",
+      "extracted:imports:src/core/request-sim.js=>src/core/query-term.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/core/query-term.js=>src/core/function-core.js",
+      "extracted:imports:src/core/query-term.js=>src/core/function-value.js",
+      "extracted:imports:src/core/query-term.js=>src/core/function.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
   "module:src/core/query.js": {
    "authority": "derived",
    "groups": [
@@ -67409,6 +67777,7 @@
       "extracted:imports:src/core/request-sim.js=>src/core/function-value.js",
       "extracted:imports:src/core/request-sim.js=>src/core/function.js",
       "extracted:imports:src/core/request-sim.js=>src/core/lean.js",
+      "extracted:imports:src/core/request-sim.js=>src/core/query-term.js",
       "extracted:imports:src/core/request-sim.js=>src/core/relational-storage.js",
       "extracted:imports:src/core/request-sim.js=>src/core/world-state.js"
      ],

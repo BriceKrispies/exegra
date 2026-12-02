@@ -331,6 +331,8 @@ Steps 2 to 4 of section 12 are built, without requests as scenario steps and wit
 | Change-set types and store derivations (validation) | `src/core/change-set.js`, wired into `src/core/derivation.js` |
 | World states (validation, conversion to the store) | `src/core/world-state.js` |
 | Request simulator and phase tree | `src/core/request-sim.js`, `exegra simulate --contract` |
+| Query terms: evaluation, `load` over them, `req.query` | `formal/Exegra/Req/Query.lean`, `Step.lean`, `Json.lean` |
+| Query terms: checking and lowering, `simulate --query` | `src/core/query-term.js`, `src/core/request-sim.js` |
 | Shop fixture and tests | `tests/fixtures/request-sim/shop/spec.jsonc`, `tests/core/request-sim.test.js` |
 
 **Store derivations.** A derived read or command that names no `load` contract loads from the store; a
@@ -417,3 +419,65 @@ request place-order as alice in t-a on before-sale
 `- 5 response: ok order "o-301", total 7560
      queued event order-placed {order "o-301"} (not dispatched)
 ```
+
+### 14.1 Query terms (phase 2)
+
+A store derivation can state what it loads as **query terms** under `loads`, beside or instead of
+`needs`. A term is relational: each construct is one clause of SQL, so a backend can compile it.
+
+| Construct | Form | SQL |
+|---|---|---|
+| source | `from: "cart-line", as: "line"` | `FROM cart_line line` |
+| join | `join: [{as: "product", along: "line.sku"}]`: the record `line.sku` refers to, on its one-field key | `JOIN product ON product.sku = line.sku` |
+| filter | `where: [["line.cart", "=", {input: "cart"}]]`; a list is a conjunction, with `{and}`, `{or}`, `{not}` and `{isNull: column}`; an operand is a column, `{input: name}` or `{value: v}` at the type of the other side; `= != < <= > >=` | `WHERE` |
+| order | `orderBy: ["product.price desc", "line.id"]`, stable | `ORDER BY` |
+| limit | `limit: 10` | `LIMIT` |
+| output | `select: {sku: "line.sku"}`, or `groupBy` with `aggregates: {n: "count", total: "sum line.price"}` (`count`, `sum`, `min`, `max`) | `SELECT`, `GROUP BY` |
+
+A comparison with an absent value is false, as in SQL. A load states no output: every row of every
+source of every tuple the term gives is loaded, once, in store order, and handed to `decide` through
+`rows` like the rows a need names. Output is for `exegra simulate --query`. Code: `derivation.query`
+(an unknown record, alias or field, a join along a field that is not a reference to a one-field key, two
+sides that do not compare, an order on a type without one, `sum` of a non-number, an output in a load).
+
+**In Lean** (`formal/Exegra/Req/Query.lean`): `Query` (`scan`, `join`, `filter`, `order`, `limit`),
+`Pred`, `Operand`, `Agg` and `Select`; `evalQ` gives tuples and `evalSelect` the output rows. Every
+read goes through a visibility test, and the request step passes `visible`, the test its load phase
+already applied to needs. `load` now takes the request's inputs and the contract's query terms, and
+`Deriv.needs` is optional.
+
+| Theorem | Statement |
+|---|---|
+| `evalQ_sound` | `t ∈ evalQ E q → ∀ r ∈ t, r ∈ E.s ∧ E.vis r = true`: joins and filters read no row the test refuses |
+| `request_query_reads` | `∀ t ∈ evalQ (qenv sy.schema (ctxOf c rq) c.rowAccess s ins) q, ∀ r ∈ t, r ∈ s ∧ visible sy.schema (ctxOf c rq) c.rowAccess r = true` |
+| `request_row_access` | unchanged in statement; its proof now covers the rows query terms load |
+| `request_tenant_reads` | `sy.contract? rq.contract = some c → c.tenantScoped = true → ∀ r ∈ (request sy s rq).loaded, ∀ R, sy.schema.rec? r.record = some R → R.perTenant = true → r.tenant = rq.tenant`: a request scoped to its tenant loads no row of a per-tenant record from another tenant, by needs or by query |
+
+`request_tenant_isolation` is about writes and is unchanged; the new tenant theorem is its counterpart
+for reads.
+
+**CLI.** `exegra simulate --query JSON --state S [--as P] [--tenant T] [--contract C]` evaluates one term
+with its output on the Lean core (`req.query`), reading as the principal in the tenant (with `--contract`,
+through that contract's row access and tenant scope):
+
+```
+$ exegra simulate --project shop --state before-sale --as alice --tenant t-a --query \
+    '{"from":"cart-line","as":"line","join":[{"as":"product","along":"line.sku"}],
+      "groupBy":{"cart":"line.cart"},"aggregates":{"lines":"count","units":"sum line.quantity",
+      "dearest":"max product.price"},"orderBy":["line.cart"]}'
+query from cart-line line join product on line.sku order by line.cart
+as alice in t-a on before-sale
+read 5 rows, 2 results
+  cart "c-17", lines 2, units 3, dearest 3400
+  cart "c-18", lines 1, units 2, dearest 3400
+```
+
+The shop fixture's `cart-value` contract loads by a query term alone (no `needs`): lines of the cart joined
+to the cart and to their products. For alice it answers 8400; for bob, whose row policy hides alice's
+cart, the join drops every line and no row is loaded.
+
+**Limits of query terms.** Inner joins only, along references to one-field keys; no `offset`, `having`,
+`distinct`, subqueries, pattern matching, `in` lists or set operations; `sum` is exact over numbers and
+`min`/`max` use the core's total order. Terms are evaluated naively over the store (no indexes). Compiling
+them to SQL is not built yet.
+

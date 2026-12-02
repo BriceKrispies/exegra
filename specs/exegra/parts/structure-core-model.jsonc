@@ -935,12 +935,13 @@
         "status": "manual",
         "language": "lean",
         "modules": [
+          "formal/Exegra/Req/Query.lean",
           "formal/Exegra/Req/Step.lean",
           "formal/Exegra/Req/Json.lean",
           "formal/Exegra/Req.lean",
           "formal/Exegra/Api/Req.lean"
         ],
-        "notes": "Built in EX-45. Dispatch (phase 6) is deferred to EX-56."
+        "notes": "Built in EX-45; query terms (Query.lean: scan, join, filter, order, limit, select and aggregates, evaluated through a visibility test) and load over them in EX-63. Dispatch (phase 6) is deferred to EX-56."
       }
     },
     {
@@ -1004,9 +1005,10 @@
         "status": "manual",
         "language": "js",
         "modules": [
-          "src/core/request-sim.js"
+          "src/core/request-sim.js",
+          "src/core/query-term.js"
         ],
-        "notes": "Built in EX-45."
+        "notes": "Built in EX-45. query-term.js (EX-63) checks the relational query terms of a store derivation's loads and of simulate --query against the records and lowers them to the Lean terms."
       },
       "unknowns": [
         "A contract whose load or commit is a hand-written contract cannot be run: stand-ins are not built (EX-54); what-if comparison is EX-55."

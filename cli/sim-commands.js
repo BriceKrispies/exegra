@@ -13,7 +13,7 @@ import { replayClaimViolations, replayTimingOpts } from '../src/core/claims/repl
 import { proveScenario, ProveError } from '../tools/prove.js';
 import { stableStringify } from '../src/core/stable-json.js';
 import { parseLevels } from './composition-commands.js';
-import { simulateRequest, SimulationError } from '../src/core/request-sim.js';
+import { simulateRequest, simulateQuery, SimulationError } from '../src/core/request-sim.js';
 import { behaviorsAtLevels, inputWith, environmentReport, scenarioCut } from '../src/core/composition.js';
 import { CliError, usage, INLINE_OPTIONS, listValue, requireEntity, requireModel, positional, resolveFaults, loadProject, modelWithRules, selectRules, runTrace, positiveInt } from './context.js';
 
@@ -46,15 +46,36 @@ function simulateRequestCommand(model, v) {
   return r;
 }
 
+/**
+ * simulate --query: one query term with its output against a world state.
+ * @param {Model} model @param {Record<string, any>} v
+ */
+function simulateQueryCommand(model, v) {
+  if (typeof v.state !== 'string') throw new CliError('simulate.query', 'simulate --query needs --state, the world state the query reads.');
+  let query;
+  try { query = JSON.parse(v.query); } catch (err) { throw new CliError('simulate.query', `--query is not JSON: ${/** @type {Error} */ (err).message}`); }
+  let r;
+  try {
+    r = simulateQuery(model, { query, state: v.state, as: v.as, tenant: v.tenant, contract: v.contract });
+  } catch (err) {
+    if (err instanceof SimulationError) throw new CliError('simulate.query', err.message);
+    throw err;
+  }
+  process.stderr.write(`${r.tree}
+`);
+  return r;
+}
+
 /** @type {Record<string, CommandDef>} */
 export const SIM_COMMANDS = {
   simulate: {
-    usage: 'simulate <scenarioId> [--faults a,b] [--level <abstraction>=abstract|members|finest,...] [--steps] | simulate --contract C --state WORLDSTATE [--input JSON] [--as PRINCIPAL] [--tenant T]',
-    summary: 'Run a scenario and check the invariant and temporal claims and the contract events that apply to its trace. Contract events are also listed as a request log. The result names the behavioural cut of the scenario and its environment report (events an omitted element would receive with no environment assumption: scenario.environment-unassumed). --level runs regions at another level than the scenario declares (docs/composition.md): the cut is always given on the command line or in the scenario, never taken from a view. With --contract it instead runs one request to a derived contract that loads from the store, as a principal in a tenant against a world state, on the Lean request step (docs/request-simulation.md), and prints its phases as a tree on stderr (result.tree).',
-    options: { faults: { type: 'string' }, level: { type: 'string' }, steps: { type: 'boolean' }, contract: { type: 'string' }, input: { type: 'string' }, as: { type: 'string' }, tenant: { type: 'string' }, state: { type: 'string' }, ...INLINE_OPTIONS },
+    usage: 'simulate <scenarioId> [--faults a,b] [--level <abstraction>=abstract|members|finest,...] [--steps] | simulate --contract C --state WORLDSTATE [--input JSON] [--as PRINCIPAL] [--tenant T] | simulate --query JSON --state WORLDSTATE [--as PRINCIPAL] [--tenant T] [--contract C]',
+    summary: 'Run a scenario and check the invariant and temporal claims and the contract events that apply to its trace. Contract events are also listed as a request log. The result names the behavioural cut of the scenario and its environment report (events an omitted element would receive with no environment assumption: scenario.environment-unassumed). --level runs regions at another level than the scenario declares (docs/composition.md): the cut is always given on the command line or in the scenario, never taken from a view. With --contract it instead runs one request to a derived contract that loads from the store, as a principal in a tenant against a world state, on the Lean request step (docs/request-simulation.md), and prints its phases as a tree on stderr (result.tree). With --query it evaluates one relational query term (from, join, where, orderBy, limit, select or groupBy with aggregates; docs/request-simulation.md, section 14) on the Lean core against a world state, reading as the principal in the tenant through the visibility of the load phase (with --contract, the row access and tenant scope), and prints the rows.',
+    options: { faults: { type: 'string' }, level: { type: 'string' }, steps: { type: 'boolean' }, contract: { type: 'string' }, input: { type: 'string' }, as: { type: 'string' }, tenant: { type: 'string' }, state: { type: 'string' }, query: { type: 'string' }, ...INLINE_OPTIONS },
     run: async (ctx) => {
       const { project } = await loadProject(ctx);
       const model = requireModel(project);
+      if (typeof ctx.values.query === 'string') return { result: simulateQueryCommand(model, ctx.values), semanticHash: project.semanticHash };
       if (typeof ctx.values.contract === 'string') return { result: simulateRequestCommand(model, ctx.values), semanticHash: project.semanticHash };
       const id = requireEntity(model, positional(ctx, 0, 'scenarioId'), 'scenario').id;
       const faults = resolveFaults(model, ctx.values.faults);
