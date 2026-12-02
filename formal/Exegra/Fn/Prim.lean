@@ -209,9 +209,10 @@ def insertKeyed {α : Type} (k : Val) (x : α) : List (Val × α) → List (Val 
   | (k', y) :: rest =>
     if Val.cmp k k' == .lt then (k, x) :: (k', y) :: rest else (k', y) :: insertKeyed k x rest
 
-def sortKeyed {α : Type} : List (Val × α) → List (Val × α)
-  | [] => []
-  | (k, x) :: rest => insertKeyed k x (sortKeyed rest).reverse |>.reverse
+/-- Insertion sort from the first item: an item goes after every earlier item of a key not greater,
+so items of equal keys keep their order. -/
+def sortKeyed {α : Type} (xs : List (Val × α)) : List (Val × α) :=
+  xs.foldl (fun acc p => insertKeyed p.1 p.2 acc) []
 
 /-- Insert an entry in ascending key order, replacing an entry of an equal key. -/
 def insertEntry {α β : Type} (key : α → Val) (k : α) (v : β) : List (α × β) → List (α × β)
