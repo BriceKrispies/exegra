@@ -1,0 +1,264 @@
+// Request simulation (docs/request-simulation.md): one request to a derived contract that loads from the store,
+// made as a principal in a tenant against a world state, run by the Lean request step (formal/Exegra/Req/Step.lean,
+// req.run) through admission, inputs, the derivation and the generic commit. This module only translates: it writes
+// the specification, the world state and the request in the step's format and reads its result back.
+
+import { call as leanCall, initLean } from './lean.js';
+import { elaborateProgram, fromCore, toCore, ratText, Refusal } from './function-core.js';
+import { fnTypeOf } from './function.js';
+import { decodeValue, encodeTyped } from './function-value.js';
+import { authAlternatives, structuredAuth } from './access.js';
+import { rowPolicyKinds } from './relational-storage.js';
+import { wordsOf } from './derivation.js';
+import { isStoreDerivation } from './change-set.js';
+import { resolveWorldState, storeRecords, storeRows } from './world-state.js';
+
+/** @typedef {import('./types.js').Model} Model */
+/** @typedef {import('./types.js').Entity} Entity */
+
+/** @param {any} v */
+const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+/** @param {any} v @returns {any[]} */
+const list = (v) => (Array.isArray(v) ? v : []);
+/** @param {any} f */
+const storedText = (f) => (f.optional === true ? `option<${f.type}>` : f.type);
+
+/** Why a request cannot be simulated at all (as opposed to a refusal, which is a result). */
+export class SimulationError extends Error {}
+
+/** @param {Model} model @param {any} f @param {import('./function-core.js').TypeTable} tt */
+function coreField(model, f, tt) {
+  const t = fnTypeOf(model, f.type);
+  if (!t) throw new SimulationError(`the type of "${f.name}" (${f.type}) is not a type the simulator knows`);
+  const c = isObj(f.constraints) ? f.constraints : {};
+  return {
+    name: f.name, ty: tt.core(t), optional: f.optional === true, refersTo: null,
+    min: typeof c.min === 'number' ? ratText(c.min) : null, max: typeof c.max === 'number' ? ratText(c.max) : null,
+    minLength: Number.isInteger(c.minLength) ? c.minLength : null, maxLength: Number.isInteger(c.maxLength) ? c.maxLength : null,
+  };
+}
+
+/** The access model of a world state in the step's format. @param {Model} model @param {ReturnType<typeof resolveWorldState>} st */
+function accessOf(model, st) {
+  const caps = (/** @type {any} */ e) => list(e.data.capabilities).filter((x) => typeof x === 'string');
+  return {
+    roles: (model.byKind.role ?? []).map((r) => ({ id: r.id, caps: caps(r) })),
+    plans: (model.byKind.plan ?? []).map((p) => ({ id: p.id, caps: caps(p) })),
+    core: (model.byKind.capability ?? []).filter((c) => c.data.core === true).map((c) => c.id),
+    flags: (model.byKind.featureFlag ?? []).map((f) => ({ id: f.id, gates: list(f.data.gates), default: f.data.default === 'on' })),
+    tenants: st.tenants.map((t) => ({ id: t.id, plan: t.plan ?? null, flags: Object.entries(isObj(t.flags) ? t.flags : {}).map(([k, v]) => [k, v === true]) })),
+    principals: st.principals.map((p) => ({ id: p.id, scheme: p.scheme ?? 'session', roles: list(p.roles).filter(isObj).map((r) => [r.role, r.tenant ?? null]) })),
+  };
+}
+
+/** The variant names of a function's errors, or null when it declares none. @param {any} sig */
+const errNames = (sig) => (sig.errors ? sig.errors.variants.map((/** @type {any} */ v) => v.name) : null);
+
+/**
+ * A derived contract in the step's format.
+ * @param {Model} model @param {Entity} c @param {ReturnType<typeof elaborateProgram>} p
+ */
+function contractOf(model, c, p) {
+  const d = c.data.derivation;
+  if (c.data.realisation !== 'derived' || !isStoreDerivation(d)) throw new SimulationError(`contract "${c.id}" is not a derived read or command that loads from the store (a derivation with "rows" and no load contract)`);
+  const tt = p.table;
+  const inputs = list(c.data.inputs).filter(isObj);
+  const inputIndex = new Map(inputs.map((i, k) => [i.name, k]));
+  const rows = isObj(d.rows) ? d.rows : {};
+  /** @param {string} role */
+  const fn = (role) => {
+    const id = d[role];
+    if (!p.index.has(id)) throw new SimulationError(`function "${id}" (${role}) cannot run on the Lean core: ${p.refused.get(id) ?? 'its surface checks fail'}`);
+    return { id, at: /** @type {number} */ (p.index.get(id)), sig: p.sigs.get(id) };
+  };
+  const needs = fn('needs'), decide = fn('decide');
+  /** @type {{record: string, fields: string[]}[]} */
+  const rowParams = [];
+  /** @param {any} sig */
+  const args = (sig) => sig.params.map((/** @type {any} */ q) => {
+    if (Object.hasOwn(rows, q.name)) {
+      rowParams.push({ record: rows[q.name], fields: q.type.of.fields.map((/** @type {any} */ f) => f.name) });
+      return ['rows', rowParams.length - 1];
+    }
+    return ['input', inputIndex.get(q.name)];
+  });
+  const needsArgs = args(needs.sig), decideArgs = args(decide.sig);
+  const decideErrs = errNames(decide.sig);
+  const outs = list(c.data.outputs).filter(isObj);
+  const ret = decide.sig.returns;
+  const fieldAt = (/** @type {string} */ n) => ret.fields.findIndex((/** @type {any} */ f) => f.name === n);
+  /** @type {any} */
+  let shape;
+  if (d.kind === 'command') shape = ret.k === 'struct' && ret.id !== 'change-set' ? ['struct', fieldAt('changes'), outs.map((o) => [o.name, fieldAt(o.name)])] : ['changes'];
+  else shape = ret.k === 'struct' && !(outs.length === 1 && /** @type {any} */ (fnTypeOf(model, storedText(outs[0])))?.id === ret.id) ? ['fields', outs.map((o) => [o.name, fieldAt(o.name)])] : ['value', outs[0]?.name];
+  const kinds = rowPolicyKinds(model);
+  const auth = structuredAuth(c);
+  return {
+    id: c.id,
+    alts: authAlternatives(auth).map(({ a }) => ({ scheme: a.scheme, membership: a.membership ?? null, requires: list(a.requires), roles: list(a.roles) })),
+    inputs: inputs.map((i) => coreField(model, i, tt)),
+    tenantScoped: c.data.tenantScope === 'request',
+    rowAccess: list(c.data.rowAccess).filter(isObj).flatMap((r) => {
+      const means = kinds.get(r.kind)?.means?.equals;
+      return means === 'tenant' || means === 'principal' ? [{ record: r.record, field: r.field, means }] : [];
+    }),
+    deriv: {
+      command: d.kind === 'command', needs: needs.at, needsArgs, needsErrs: errNames(needs.sig),
+      decide: decide.at, decideArgs, decideErrs, rowParams,
+      insufficient: d.insufficient !== undefined && decideErrs ? decideErrs.indexOf(d.insufficient) : null,
+      needRounds: d.needRounds ?? 0, retries: d.retries ?? 0, shape,
+      conflict: d.conflict ?? 'conflict', fault: d.fault ?? 'fault',
+    },
+  };
+}
+
+/**
+ * The inputs of a request in the core's value format, by the contract's input order. An input that is missing or
+ * not of its type is sent as a value no type decodes, so the step refuses it at its input phase; `notes` says why.
+ * @param {Model} model @param {Entity} c @param {Record<string, any>} given @param {import('./function-core.js').TypeTable} tt
+ */
+function requestInputs(model, c, given, tt) {
+  /** @type {string[]} */
+  const notes = [];
+  for (const k of Object.keys(given)) if (!list(c.data.inputs).some((i) => i?.name === k)) notes.push(`"${k}" is not an input of contract "${c.id}"`);
+  const inputs = list(c.data.inputs).filter(isObj).map((i) => {
+    const t = /** @type {any} */ (fnTypeOf(model, storedText(i)));
+    const v = Object.hasOwn(given, i.name) ? given[i.name] : null;
+    if (v === null && i.optional !== true) { notes.push(`input ${i.name} is missing`); return { $invalid: 'missing' }; }
+    try {
+      return toCore(tt, t, decodeValue(t, v, `input ${i.name}`));
+    } catch (e) {
+      notes.push(/** @type {Error} */ (e).message);
+      return { $invalid: /** @type {Error} */ (e).message };
+    }
+  });
+  return { inputs, notes };
+}
+
+/**
+ * Everything req.run reads, for one request.
+ * @param {Model} model
+ * @param {{contract: string, input?: Record<string, any>, as?: string, tenant?: string, state: string}} rq
+ */
+export function simulationInput(model, rq) {
+  const c = model.entities.get(rq.contract);
+  if (c?.kind !== 'contract') throw new SimulationError(`"${rq.contract}" is not a contract`);
+  const ws = model.entities.get(rq.state);
+  if (ws?.kind !== 'worldState') throw new SimulationError(`"${rq.state}" is not a world state`);
+  let p;
+  try { p = elaborateProgram(model); } catch (e) { if (e instanceof Refusal) throw new SimulationError(e.message); throw e; }
+  const contract = contractOf(model, c, p);
+  const st = resolveWorldState(model, ws);
+  const { records } = storeRecords(model, p.table);
+  const { store, problems } = storeRows(model, p.table, records, st);
+  if (problems.length) throw new SimulationError(`world state "${ws.id}" cannot be simulated: ${problems.map((x) => x.message).join(' ')}`);
+  const given = isObj(rq.input) ? /** @type {Record<string, any>} */ (rq.input) : {};
+  const { inputs, notes } = requestInputs(model, c, given, p.table);
+  // The tenant input, when the contract names one, carries the tenant the request is made in.
+  const ti = c.data.tenantInput;
+  const tenant = typeof ti === 'string' && typeof given[ti] === 'string' ? given[ti] : rq.tenant ?? null;
+  return {
+    input: {
+      program: p.program, records, access: accessOf(model, st), contracts: [contract], store,
+      request: { contract: c.id, principal: rq.as ?? null, tenant, inputs },
+    },
+    notes, contract: c, tenant,
+  };
+}
+
+/** A cell of the step's JSON as text. @param {any} c */
+const cellText = (c) => (c === 'Absent' ? 'absent' : isObj(c) ? ('Text' in c ? JSON.stringify(c.Text) : String(Object.values(c)[0])) : JSON.stringify(c));
+/** @param {any[]} cs */
+const cellsText = (cs) => list(cs).map(([n, c]) => `${n} ${cellText(c)}`).join(', ');
+/** @param {any} n */
+const needText = (n) => `${n.record}.${n.field} = ${cellText(n.value)}`;
+/** @param {any} w */
+const writeText = (w) => (w.op === 'insert' ? `insert ${w.record} {${cellsText(w.row)}}`
+  : w.op === 'update' ? `update ${w.record} [${cellsText(w.key)}] set {${cellsText(w.set)}}${w.version === null ? '' : ` at version ${w.version}`}`
+  : `delete ${w.record} [${cellsText(w.key)}]`);
+
+/**
+ * Run one request on the Lean request step.
+ * @param {Model} model @param {{contract: string, input?: Record<string, any>, as?: string, tenant?: string, state: string}} rq
+ */
+export function simulateRequest(model, rq) {
+  const { input, notes, contract: c, tenant } = simulationInput(model, rq);
+  initLean();
+  const r = leanCall('req.run', input);
+  if (!r.ok) throw new SimulationError(/** @type {any} */ (r).error);
+  const out = /** @type {any} */ (r).value;
+  const outputs = new Map(list(c.data.outputs).filter(isObj).map((o) => [o.name, o]));
+  /** @type {any} */
+  const outcome = { ...out.outcome };
+  if (outcome.kind === 'ok') {
+    outcome.response = Object.fromEntries(outcome.response.map((/** @type {[string, any]} */ [n, v]) => {
+      const o = outputs.get(n);
+      const t = o ? fnTypeOf(model, storedText(o)) : undefined;
+      return [n, t ? encodeTyped(t, fromCore(t, v)) : v];
+    }));
+  }
+  if (outcome.kind === 'error') {
+    // A variant of decide's errors is the contract error of the same words.
+    const e = list(c.data.errors).find((x) => isObj(x) && wordsOf(x.name) === wordsOf(outcome.name));
+    outcome.error = e ? e.name : outcome.name;
+  }
+  const result = {
+    contract: c.id, principal: rq.as ?? null, tenant, state: rq.state, outcome,
+    admission: out.admission, rounds: out.rounds.map((/** @type {any} */ x) => ({ needs: x.needs.map(needText), loaded: x.loaded.map((/** @type {any} */ row) => `${row.record}${row.tenant ? `@${row.tenant}` : ''} ${row.values.map((/** @type {any} */ [n, v]) => `${n}=${JSON.stringify(v)}`).join(' ')}`), note: x.note })),
+    conflicts: out.conflicts,
+    proposed: out.proposed ? out.proposed.writes.map(writeText) : null,
+    committed: out.committed ? out.committed.writes.map(writeText) : null,
+    commitError: out.commitError,
+    queued: out.queued.map((/** @type {any} */ q) => `${q.kind} ${q.name} {${cellsText(q.payload)}}`),
+    storeChanged: out.storeChanged,
+    store: out.store,
+    ...(notes.length ? { inputNotes: notes } : {}),
+  };
+  return { ...result, tree: renderTree(result) };
+}
+
+/**
+ * The phases of a simulated request as an indented tree.
+ * @param {any} r a result of simulateRequest without its tree
+ */
+export function renderTree(r) {
+  const lines = [`request ${r.contract} as ${r.principal ?? 'anonymous'}${r.tenant ? ` in ${r.tenant}` : ''} on ${r.state}`];
+  const o = r.outcome;
+  /** @param {string} s @param {boolean} [last] */
+  const top = (s, last = false) => lines.push(`${last ? '`-' : '|-'} ${s}`);
+  /** @param {string} s @param {boolean} [lastTop] */
+  const sub = (s, lastTop = false) => lines.push(`${lastTop ? '  ' : '| '}   ${s}`);
+  const a = r.admission;
+  const refusedAt = o.kind === 'refused' ? o.phase : null;
+  if (refusedAt === 'contract') { top(`refused: ${o.why}`, true); return lines.join('\n'); }
+  if (a.admitted) top(`1 admission: admitted by alternative ${a.alternative}${a.via.length ? ` via ${a.via.join(', ')}` : ''}`);
+  else {
+    top(`1 admission: refused`, true);
+    if (a.refusals.length) for (const [i, w] of a.refusals) sub(`alternative ${i}: ${w}`, true);
+    else sub(o.why, true);
+    return lines.join('\n');
+  }
+  if (refusedAt === 'inputs') {
+    // The simulator's own reading of the inputs says more than the step's refusal of the placeholder it was sent.
+    top('2 inputs: refused', true);
+    for (const n of r.inputNotes?.length ? r.inputNotes : [o.why]) sub(n, true);
+    return lines.join('\n');
+  }
+  top('2 inputs: valid');
+  top(`3 derivation: ${r.rounds.length} round${r.rounds.length === 1 ? '' : 's'}${r.conflicts ? `, ${r.conflicts} conflict${r.conflicts === 1 ? '' : 's'} retried` : ''}`);
+  r.rounds.forEach((/** @type {any} */ x, /** @type {number} */ i) => {
+    sub(`round ${i + 1}: needs ${x.needs.join('; ') || 'none'}`);
+    sub(`  loaded ${x.loaded.length} row${x.loaded.length === 1 ? '' : 's'} -> ${x.note}`);
+    for (const l of x.loaded) sub(`    ${l}`);
+  });
+  if (r.proposed) {
+    const ok = r.committed !== null;
+    top(`4 commit: ${ok ? `${r.committed.length} write${r.committed.length === 1 ? '' : 's'} applied atomically` : `refused, nothing written: ${r.commitError}`}`);
+    for (const w of r.proposed) sub(w);
+  } else top('4 commit: nothing to commit');
+  if (o.kind === 'ok') {
+    top(`5 response: ok ${Object.entries(o.response).map(([n, v]) => `${n} ${JSON.stringify(v)}`).join(', ')}`, true);
+    for (const q of r.queued) sub(`queued ${q} (not dispatched)`, true);
+  } else top(`5 response: error ${o.error}: ${o.why}`, true);
+  return lines.join('\n');
+}
