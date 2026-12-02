@@ -1,4 +1,4 @@
-import Exegra.Req.Store
+import Exegra.Req.Query
 
 /-!
 The request step (docs/request-simulation.md, section 5): one request delivered against a store,
@@ -214,12 +214,20 @@ def needMatches (S : Schema) (r : Row) (n : Need) : Bool :=
       | none => false
     | none => false
 
-/-- The rows the needs name that the request may read, in store order. -/
-def load (S : Schema) (ctx : Ctx) (ra : List RowAccess) (s : Store) (ns : List Need) : List Row :=
-  s.filter fun r => visible S ctx ra r && ns.any (needMatches S r)
+/-- Where the request's query terms run: its store, read through `visible`, and its inputs. -/
+def qenv (S : Schema) (ctx : Ctx) (ra : List RowAccess) (s : Store) (ins : List Val) : QEnv :=
+  ⟨S, visible S ctx ra, s, ins⟩
 
-theorem load_sound {S : Schema} {ctx : Ctx} {ra : List RowAccess} {s : Store} {ns : List Need}
-    {r : Row} (h : r ∈ load S ctx ra s ns) : r ∈ s ∧ visible S ctx ra r = true := by
+/-- The rows the needs name and the query terms read that the request may read, in store order,
+once each. -/
+def load (S : Schema) (ctx : Ctx) (ra : List RowAccess) (s : Store) (ins : List Val) (ns : List Need)
+    (qs : List Query) : List Row :=
+  s.filter fun r => visible S ctx ra r &&
+    (ns.any (needMatches S r) || qs.any fun q => (evalQ (qenv S ctx ra s ins) q).any (·.contains r))
+
+theorem load_sound {S : Schema} {ctx : Ctx} {ra : List RowAccess} {s : Store} {ins : List Val}
+    {ns : List Need} {qs : List Query} {r : Row} (h : r ∈ load S ctx ra s ins ns qs) :
+    r ∈ s ∧ visible S ctx ra r = true := by
   unfold load at h
   rw [List.mem_filter, Bool.and_eq_true] at h
   exact ⟨h.1, h.2.1⟩
@@ -295,7 +303,10 @@ inductive Shape where
 
 structure Deriv where
   command : Bool
-  needs : Nat
+  /-- The needs function; with none the derivation loads by its query terms alone. -/
+  needs : Option Nat
+  /-- Query terms the load phase reads in every round, beside the needs. -/
+  queries : List Query := []
   needsArgs : List Src
   /-- The names of the variants of the needs function's errors, when it declares errors. -/
   needsErrs : Option (List String) := none
@@ -394,7 +405,7 @@ def rounds (sy : Sys) (c : Contract) (ctx : Ctx) (s : Store) (ins : List Val) :
     Nat → Nat → List Need → DecideEnd × List Round
   | fuel, done, ns =>
     let d := c.deriv
-    let loaded := load sy.schema ctx c.rowAccess s ns
+    let loaded := load sy.schema ctx c.rowAccess s ins ns d.queries
     match interp d.decideErrs (callFn sy.prog d.decide (argVals ins loaded d.rowParams d.decideArgs)) with
     | .value v => (.value v, [⟨ns, loaded, "decided", some v⟩])
     | .fault why => (.fail d.fault why, [⟨ns, loaded, s!"fault {why}", none⟩])
@@ -435,18 +446,28 @@ def outputsOf (sh : Shape) (v : Val) : Option (List (String × Val)) :=
   | .fields outs, .rcd fs => some (outs.map fun (n, j) => (n, (fs.toList[j]?).getD .unit))
   | _, _ => none
 
+/-- The first needs: what the needs function gives, none without one, or how it failed. -/
+def firstNeeds (sy : Sys) (c : Contract) (ins : List Val) : Except (String × String) (List Need) :=
+  let d := c.deriv
+  match d.needs with
+  | none => .ok []
+  | some fn =>
+    match interp d.needsErrs (callFn sy.prog fn (argVals ins [] d.rowParams d.needsArgs)) with
+    | .failed i _ => .error (errName d.needsErrs i, "needs failed")
+    | .fault why => .error (d.fault, why)
+    | .value nv =>
+      match needsOf nv with
+      | none => .error ("simulator", "needs did not give a list of needs")
+      | some ns => .ok ns
+
 /-- The derivation: needs, the need loop, then for a command the generic commit, starting over
 while the commit conflicts, at most `retries` times. -/
 def attempts (sy : Sys) (c : Contract) (ctx : Ctx) (s : Store) (ins : List Val) : Nat → Nat → DOut
   | fuel, conflicts =>
     let d := c.deriv
-    match interp d.needsErrs (callFn sy.prog d.needs (argVals ins [] d.rowParams d.needsArgs)) with
-    | .failed i _ => ⟨.fail (errName d.needsErrs i) "needs failed", [], conflicts, none, none⟩
-    | .fault why => ⟨.fail d.fault why, [], conflicts, none, none⟩
-    | .value nv =>
-      match needsOf nv with
-      | none => ⟨.fail "simulator" "needs did not give a list of needs", [], conflicts, none, none⟩
-      | some ns =>
+    match firstNeeds sy c ins with
+    | .error (n, w) => ⟨.fail n w, [], conflicts, none, none⟩
+    | .ok ns =>
         match rounds sy c ctx s ins (d.needRounds + 1) 0 ns with
         | (.fail n w, rs) => ⟨.fail n w, rs, conflicts, none, none⟩
         | (.value v, rs) =>
@@ -572,7 +593,7 @@ section
 variable {sy : Sys} {c : Contract} {ctx : Ctx} {s : Store} {ins : List Val}
 
 theorem rounds_loaded : ∀ (fuel done : Nat) (ns : List Need),
-    ∀ rd ∈ (rounds sy c ctx s ins fuel done ns).2, rd.loaded = load sy.schema ctx c.rowAccess s rd.needs := by
+    ∀ rd ∈ (rounds sy c ctx s ins fuel done ns).2, rd.loaded = load sy.schema ctx c.rowAccess s ins rd.needs c.deriv.queries := by
   intro fuel
   induction fuel with
   | zero =>
@@ -603,7 +624,7 @@ theorem rounds_loaded : ∀ (fuel done : Nat) (ns : List Need),
 
 theorem rounds_mem {fuel done : Nat} {ns : List Need} {e : DecideEnd} {rs : List Round}
     (h : rounds sy c ctx s ins fuel done ns = (e, rs)) :
-    ∀ rd ∈ rs, rd.loaded = load sy.schema ctx c.rowAccess s rd.needs := by
+    ∀ rd ∈ rs, rd.loaded = load sy.schema ctx c.rowAccess s ins rd.needs c.deriv.queries := by
   intro rd hrd
   have := rounds_loaded (sy := sy) (c := c) (ctx := ctx) (s := s) (ins := ins) fuel done ns rd
   rw [h] at this
@@ -611,7 +632,7 @@ theorem rounds_mem {fuel done : Nat} {ns : List Need} {e : DecideEnd} {rs : List
 
 theorem attempts_loaded : ∀ (fuel conflicts : Nat),
     ∀ rd ∈ (attempts sy c ctx s ins fuel conflicts).rounds,
-      rd.loaded = load sy.schema ctx c.rowAccess s rd.needs := by
+      rd.loaded = load sy.schema ctx c.rowAccess s ins rd.needs c.deriv.queries := by
   intro fuel
   induction fuel with
   | zero =>
@@ -620,42 +641,36 @@ theorem attempts_loaded : ∀ (fuel conflicts : Nat),
     simp only at hrd
     split at hrd
     · simp at hrd
-    · simp at hrd
     · split at hrd
-      · simp at hrd
-      · split at hrd
-        · rename_i heq; exact rounds_mem heq rd hrd
-        · rename_i heq
-          split at hrd
-          · split at hrd
-            · exact rounds_mem heq rd hrd
-            · split at hrd <;> exact rounds_mem heq rd hrd
+      · rename_i heq; exact rounds_mem heq rd hrd
+      · rename_i heq
+        split at hrd
+        · split at hrd
+          · exact rounds_mem heq rd hrd
           · split at hrd <;> exact rounds_mem heq rd hrd
+        · split at hrd <;> exact rounds_mem heq rd hrd
   | succ f ih =>
     intro conflicts rd hrd
     rw [attempts] at hrd
     simp only at hrd
     split at hrd
     · simp at hrd
-    · simp at hrd
     · split at hrd
-      · simp at hrd
-      · split at hrd
-        · rename_i heq; exact rounds_mem heq rd hrd
-        · rename_i heq
-          split at hrd
+      · rename_i heq; exact rounds_mem heq rd hrd
+      · rename_i heq
+        split at hrd
+        · split at hrd
+          · exact rounds_mem heq rd hrd
           · split at hrd
             · exact rounds_mem heq rd hrd
+            · exact rounds_mem heq rd hrd
             · split at hrd
+              · simp only [List.mem_append] at hrd
+                rcases hrd with h | h
+                · exact rounds_mem heq rd h
+                · exact ih _ rd h
               · exact rounds_mem heq rd hrd
-              · exact rounds_mem heq rd hrd
-              · split at hrd
-                · simp only [List.mem_append] at hrd
-                  rcases hrd with h | h
-                  · exact rounds_mem heq rd h
-                  · exact ih _ rd h
-                · exact rounds_mem heq rd hrd
-          · split at hrd <;> exact rounds_mem heq rd hrd
+        · split at hrd <;> exact rounds_mem heq rd hrd
 
 theorem attempts_ok : ∀ (fuel conflicts : Nat) {s' : Store} {cs : Option ChangeSet}
     {outs : List (String × Val)}, (attempts sy c ctx s ins fuel conflicts).dend = .ok s' cs outs →
@@ -668,44 +683,38 @@ theorem attempts_ok : ∀ (fuel conflicts : Nat) {s' : Store} {cs : Option Chang
     simp only at h
     split at h
     · simp at h
-    · simp at h
     · split at h
       · simp at h
       · split at h
-        · simp at h
         · split at h
+          · simp at h
           · split at h
+            · rename_i hc; simp at h; obtain ⟨rfl, rfl, rfl⟩ := h; exact Or.inr ⟨_, rfl, hc⟩
             · simp at h
-            · split at h
-              · rename_i hc; simp at h; obtain ⟨rfl, rfl, rfl⟩ := h; exact Or.inr ⟨_, rfl, hc⟩
-              · simp at h
-              · simp at h
-          · split at h
-            · simp at h; obtain ⟨rfl, rfl, rfl⟩ := h; exact Or.inl ⟨rfl, rfl⟩
             · simp at h
+        · split at h
+          · simp at h; obtain ⟨rfl, rfl, rfl⟩ := h; exact Or.inl ⟨rfl, rfl⟩
+          · simp at h
   | succ f ih =>
     intro conflicts s' cs outs h
     rw [attempts] at h
     simp only at h
     split at h
     · simp at h
-    · simp at h
     · split at h
       · simp at h
       · split at h
-        · simp at h
         · split at h
+          · simp at h
           · split at h
+            · rename_i hc; simp at h; obtain ⟨rfl, rfl, rfl⟩ := h; exact Or.inr ⟨_, rfl, hc⟩
             · simp at h
             · split at h
-              · rename_i hc; simp at h; obtain ⟨rfl, rfl, rfl⟩ := h; exact Or.inr ⟨_, rfl, hc⟩
+              · exact ih _ h
               · simp at h
-              · split at h
-                · exact ih _ h
-                · simp at h
-          · split at h
-            · simp at h; obtain ⟨rfl, rfl, rfl⟩ := h; exact Or.inl ⟨rfl, rfl⟩
-            · simp at h
+        · split at h
+          · simp at h; obtain ⟨rfl, rfl, rfl⟩ := h; exact Or.inl ⟨rfl, rfl⟩
+          · simp at h
 
 end
 
@@ -801,5 +810,29 @@ theorem request_row_access (sy : Sys) (s : Store) (rq : Req) {c : Contract}
           obtain ⟨rd, hrd, hrr⟩ := hr
           rw [attempts_loaded _ _ rd hrd] at hrr
           exact load_sound hrr
+
+/-- A row a request scoped to its tenant may read, of a per-tenant record, is of that tenant. -/
+theorem visible_tenant {S : Schema} {ctx : Ctx} {ra : List RowAccess} {r : Row} {R : RecDef}
+    (hv : visible S ctx ra r = true) (hR : S.rec? r.record = some R) (hp : R.perTenant = true)
+    (hs : ctx.tenantScoped = true) : r.tenant = ctx.tenant := by
+  unfold visible at hv
+  rw [hR] at hv
+  simp only [hp, hs, Bool.not_true, Bool.false_or, Bool.and_eq_true, beq_iff_eq] at hv
+  exact hv.1.1
+
+/-- **Query reads are visible reads.** Every row of every tuple a query term of a request gives,
+joins and filters included, is a row of the store its contract may read. -/
+theorem request_query_reads (sy : Sys) (s : Store) (rq : Req) (c : Contract) (ins : List Val)
+    (q : Query) : ∀ t ∈ evalQ (qenv sy.schema (ctxOf c rq) c.rowAccess s ins) q, ∀ r ∈ t,
+      r ∈ s ∧ visible sy.schema (ctxOf c rq) c.rowAccess r = true :=
+  fun t ht => evalQ_sound _ q t ht
+
+/-- **Tenant-scoped reads.** A request to a contract scoped to its tenant loads, by needs or by
+query terms, no row of a per-tenant record that belongs to another tenant. -/
+theorem request_tenant_reads (sy : Sys) (s : Store) (rq : Req) {c : Contract}
+    (hc : sy.contract? rq.contract = some c) (hs : c.tenantScoped = true) :
+    ∀ r ∈ (request sy s rq).loaded, ∀ R, sy.schema.rec? r.record = some R → R.perTenant = true →
+      r.tenant = rq.tenant :=
+  fun r hr _ hR hp => visible_tenant (request_row_access sy s rq hc r hr).2 hR hp hs
 
 end Exegra.Req

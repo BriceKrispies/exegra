@@ -699,7 +699,7 @@
   {
    "path": "cli/sim-commands.js",
    "language": "js",
-   "digest": "sha256:aff2eeadb910c7a54c9354971fee5b8b39a39f4d2dcaeeac4490a670ffb92096",
+   "digest": "sha256:8190d9b47463f1ce98cf123a5cb43faa34fde06275c244544dd4536752081d94",
    "imports": [
     {
      "spec": "node:fs",
@@ -1906,7 +1906,7 @@
   {
    "path": "formal/Exegra/Api/Req.lean",
    "language": "lean",
-   "digest": "sha256:c315dc11e77f4db5b25f78d4451548f2c923da70b29223b8b871fae0563bedf9",
+   "digest": "sha256:8d1aef046ff00449c837077b2a4d32bb629ddc239dc71820c53812f80eea10b5",
    "imports": [
     {
      "spec": "Exegra.Api.Basic",
@@ -3455,7 +3455,7 @@
   {
    "path": "formal/Exegra/Req/Json.lean",
    "language": "lean",
-   "digest": "sha256:43882caae9d92164dd0bd3fceda1e60ce4c82384e1d33a01a15fb8c094977373",
+   "digest": "sha256:c9c8b5f3e4997d0a68dbd04462cae3bd3164eb047300e53b446ad39f388da46d",
    "imports": [
     {
      "spec": "Exegra.Req.Step",
@@ -3466,14 +3466,27 @@
    ]
   },
   {
-   "path": "formal/Exegra/Req/Step.lean",
+   "path": "formal/Exegra/Req/Query.lean",
    "language": "lean",
-   "digest": "sha256:f365f0ca63775382ed722309fd2aee6a8c67b66a0b155d92ff95e4f144edbb1d",
+   "digest": "sha256:1a42b197819bf7bdab85ef0ef38d88905eedd78c72e428721c4ae41eba22c671",
    "imports": [
     {
      "spec": "Exegra.Req.Store",
      "how": "import",
      "resolved": "formal/Exegra/Req/Store.lean",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "formal/Exegra/Req/Step.lean",
+   "language": "lean",
+   "digest": "sha256:984f2d00d9f95cc3c16a7c3306eb29fac9ceabd0beaaf3fa52bfb4785331f449",
+   "imports": [
+    {
+     "spec": "Exegra.Req.Query",
+     "how": "import",
+     "resolved": "formal/Exegra/Req/Query.lean",
      "external": false
     }
    ]
@@ -4150,8 +4163,21 @@
   {
    "path": "src/core/change-set.js",
    "language": "js",
-   "digest": "sha256:447c64cdb1b46d201d8e34a583d028ddb004c8a7367c9a51b1d2e5cefeb06d14",
-   "imports": []
+   "digest": "sha256:22f7f2060595a6285b0bd02fad814ec854506e9bc9c7f4346b4c03cf02c4d8aa",
+   "imports": [
+    {
+     "spec": "./query-term.js",
+     "how": "static",
+     "resolved": "src/core/query-term.js",
+     "external": false
+    },
+    {
+     "spec": "./function-core.js",
+     "how": "static",
+     "resolved": "src/core/function-core.js",
+     "external": false
+    }
+   ]
   },
   {
    "path": "src/core/claim-methods.js",
@@ -5365,7 +5391,7 @@
   {
    "path": "src/core/derivation.js",
    "language": "js",
-   "digest": "sha256:e252529893c58ba5bf3c82eca2dd9c9918342500762bd819edec19784b13bada",
+   "digest": "sha256:598549c3205600df3afd8568b040cfaa595da1ef03493966b94dc6e4f7cd56d4",
    "imports": [
     {
      "spec": "./function.js",
@@ -6256,7 +6282,7 @@
   {
    "path": "src/core/metamodel.json",
    "language": "json",
-   "digest": "sha256:ad210d1c032291a4a05fce3278041a2b0aa65a1843d0e9e0929886f804b7dc15",
+   "digest": "sha256:b8c40e26c62c9375edc045d98d0787275ce6f57801d66b126fceaa68568aa6bf",
    "imports": []
   },
   {
@@ -6563,6 +6589,31 @@
    ]
   },
   {
+   "path": "src/core/query-term.js",
+   "language": "js",
+   "digest": "sha256:80666b6840af208ff2c18fdbe28dc60febd7cc34dd471f61ffcc7f85a5c9b687",
+   "imports": [
+    {
+     "spec": "./function.js",
+     "how": "static",
+     "resolved": "src/core/function.js",
+     "external": false
+    },
+    {
+     "spec": "./function-value.js",
+     "how": "static",
+     "resolved": "src/core/function-value.js",
+     "external": false
+    },
+    {
+     "spec": "./function-core.js",
+     "how": "static",
+     "resolved": "src/core/function-core.js",
+     "external": false
+    }
+   ]
+  },
+  {
    "path": "src/core/query.js",
    "language": "js",
    "digest": "sha256:58b4643f2297603dc82eec49432a4719e5d8006b28ed08ee038e21fef930d1e4",
@@ -6815,7 +6866,7 @@
   {
    "path": "src/core/request-sim.js",
    "language": "js",
-   "digest": "sha256:cfcbc92d32a044fc73104f8a3aff68f30933ef18d2a249b196c14a0b348a9c53",
+   "digest": "sha256:e76edeb1940dba5418e8f034ed279fd807cc81209275d67a1a6ff261fc077de8",
    "imports": [
     {
      "spec": "./lean.js",
@@ -6869,6 +6920,12 @@
      "spec": "./world-state.js",
      "how": "static",
      "resolved": "src/core/world-state.js",
+     "external": false
+    },
+    {
+     "spec": "./query-term.js",
+     "how": "static",
+     "resolved": "src/core/query-term.js",
      "external": false
     }
    ]
@@ -14153,6 +14210,36 @@
    "ref": "tests/core/request-sim.test.js#a change-set type with its fields out of order is reported as change-set.type",
    "file": "tests/core/request-sim.test.js",
    "line": 176
+  },
+  {
+   "claim": "request-simulation-query-terms",
+   "ref": "tests/core/request-sim.test.js#alice gets the value of her cart through a query term that joins lines to their cart and product",
+   "file": "tests/core/request-sim.test.js",
+   "line": 182
+  },
+  {
+   "claim": "request-simulation-query-terms",
+   "ref": "tests/core/request-sim.test.js#a join through a cart bob may not read loads none of its lines",
+   "file": "tests/core/request-sim.test.js",
+   "line": 192
+  },
+  {
+   "claim": "request-simulation-query-terms",
+   "ref": "tests/core/request-sim.test.js#a query term in t-b reads only rows of t-b",
+   "file": "tests/core/request-sim.test.js",
+   "line": 200
+  },
+  {
+   "claim": "request-simulation-query-terms",
+   "ref": "tests/core/request-sim.test.js#simulate --query groups and aggregates and reads through row policies",
+   "file": "tests/core/request-sim.test.js",
+   "line": 207
+  },
+  {
+   "claim": "change-set-derivation-checked",
+   "ref": "tests/core/request-sim.test.js#load query terms that do not check are each reported once as derivation.query",
+   "file": "tests/core/request-sim.test.js",
+   "line": 216
   },
   {
    "claim": "residency-rules-checked",

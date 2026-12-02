@@ -1211,6 +1211,22 @@ command that names no `load` contract **loads from the store**, and a command of
 - `needs` reads inputs only and gives `list<need>`; `decide` gives a `change-set`, or a struct with
   `changes: change-set` beside exactly the contract's outputs (a read gives its outputs, as before).
 - `conflict` is a contract error; `insufficient` is a variant of decide's errors carrying one `need`.
+- `loads` (optional) lists relational query terms the load phase reads in every round beside the needs;
+  with `loads`, `needs` may be left out. Every row of every source of every tuple a term gives is loaded,
+  through the same tenant scope, row access and row policies as the needs:
+
+  ```jsonc
+  "loads": [{ "from": "cart-line", "as": "line",
+              "join": [{ "as": "product", "along": "line.sku" }],
+              "where": [["line.cart", "=", { "input": "cart" }]],
+              "orderBy": ["product.price desc"], "limit": 50 }]
+  ```
+
+  `join` follows a reference field (`refersTo`) to its record's one-field key; `where` is a condition
+  `[a, op, b]` (`= != < <= > >=`), a list of conditions that all hold, `{and}`, `{or}`, `{not}` or
+  `{isNull: column}`, an operand a column `source.field`, `{input: name}` or `{value: v}` at the type of the
+  other side. `select`, `groupBy` and `aggregates` (`count`, `sum`, `min`, `max`) give output and belong to
+  `exegra simulate --query`, not to a load ([request-simulation.md](request-simulation.md), section 14.1).
 - The built-in types are declared under fixed ids and checked against their shape (`change-set.type`):
   `cell` = Text(string) | Int(i64) | Num(f64) | Bool(bool) | Absent; `field-value` = {field: string, value:
   cell}; `write` = Insert{record, row} | Update{record, key, set, version: option<i64>} | Delete{record,
@@ -1236,6 +1252,7 @@ replaces rows of the same record, tenant and key, and principals and tenants of 
 | Code | Rule |
 |---|---|
 | `derivation.store` | A store derivation's rows, needs, decide, conflict and the absence of load, commit and header |
+| `derivation.query` | Every query term of `loads` names records, sources and fields that exist, joins along a reference to a one-field key, compares values of one type, orders by ordered types and states no output |
 | `change-set.type` | A declared type with a built-in change-set id has its exact shape |
 | `world-state.based-on` | `basedOn` names a world state and the chain has no cycle |
 | `world-state.row` | A row is of a record, sets only its fields, with values of their types |

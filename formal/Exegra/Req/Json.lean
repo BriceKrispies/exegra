@@ -123,16 +123,77 @@ def parseShape : Value → J Shape
   | .arr _ [.str "fields", outs] => do return .fields (← parseOuts outs)
   | _ => .error "unknown shape of decide's result"
 
+/-! ### Query terms -/
+
+def parseOp : Value → J QOp
+  | .str "eq" => .ok .eq | .str "ne" => .ok .ne | .str "lt" => .ok .lt
+  | .str "le" => .ok .le | .str "gt" => .ok .gt | .str "ge" => .ok .ge
+  | _ => .error "a comparison is eq, ne, lt, le, gt or ge"
+
+def parseOperand (D : List Ty) : Value → J Operand
+  | .arr _ [.str "col", i, .str f] => do return .col (← jNat i) f
+  | .arr _ [.str "input", i] => do return .input (← jNat i)
+  | .arr _ [.str "lit", t, v] => do
+    let ty ← parseTy 64 t
+    return .lit (← decodeV D 100000 ty v).1
+  | _ => .error "an operand is [\"col\", i, field], [\"input\", i] or [\"lit\", type, value]"
+
+def parsePred (D : List Ty) : Nat → Value → J Pred
+  | 0, _ => .error "the condition is nested too deeply"
+  | _ + 1, .arr _ [.str "all"] => .ok .all
+  | _ + 1, .arr _ [.str "cmp", op, a, b] => do
+    return .cmp (← parseOp op) (← parseOperand D a) (← parseOperand D b)
+  | _ + 1, .arr _ [.str "isNull", i, .str f] => do return .isNull (← jNat i) f
+  | n + 1, .arr _ [.str "and", p, q] => do return .and (← parsePred D n p) (← parsePred D n q)
+  | n + 1, .arr _ [.str "or", p, q] => do return .or (← parsePred D n p) (← parsePred D n q)
+  | n + 1, .arr _ [.str "not", p] => do return .not (← parsePred D n p)
+  | _ + 1, _ => .error "unknown condition"
+
+def parseQuery (D : List Ty) : Nat → Value → J Query
+  | 0, _ => .error "the query is nested too deeply"
+  | _ + 1, .arr _ [.str "scan", .str r] => .ok (.scan r)
+  | n + 1, .arr _ [.str "join", q, i, .str f, .str t] => do
+    return .join (← parseQuery D n q) (← jNat i) f t
+  | n + 1, .arr _ [.str "filter", q, p] => do return .filter (← parseQuery D n q) (← parsePred D 256 p)
+  | n + 1, .arr _ [.str "order", q, ks] => do
+    let keys ← (← jArr ks).mapM fun k => match k with
+      | .arr _ [i, .str f, d] => do return (← jNat i, f, ← jBool d)
+      | _ => throw "an order key is [source, field, descending]"
+    return .order (← parseQuery D n q) keys
+  | n + 1, .arr _ [.str "limit", q, k] => do return .limit (← parseQuery D n q) (← jNat k)
+  | _ + 1, _ => .error "unknown query term"
+
+def parseNamedCols (v : Value) : J (List (String × Nat × String)) := do
+  (← jArr v).mapM fun c => match c with
+    | .arr _ [.str n, i, .str f] => do return (n, ← jNat i, f)
+    | _ => throw "an output column is [name, source, field]"
+
+def parseAgg : Value → J Agg
+  | .arr _ [.str "count"] => .ok .count
+  | .arr _ [.str "sum", i, .str f] => do return .sum (← jNat i) f
+  | .arr _ [.str "min", i, .str f] => do return .min (← jNat i) f
+  | .arr _ [.str "max", i, .str f] => do return .max (← jNat i) f
+  | _ => .error "an aggregate is [\"count\"] or [sum|min|max, source, field]"
+
+def parseSelect (D : List Ty) (v : Value) : J Select := do
+  let fs ← jObj v
+  return { query := ← parseQuery D 256 (get fs "query"), cols := ← parseNamedCols ((objGet? fs "cols").getD (.arr 0 [])),
+           groupBy := ← parseNamedCols ((objGet? fs "groupBy").getD (.arr 0 [])),
+           aggs := ← (← arrOr fs "aggs").mapM fun a => match a with
+             | .arr _ [.str n, x] => do return (n, ← parseAgg x)
+             | _ => throw "an aggregate output is [name, aggregate]" }
+
 def jOptStrs : Value → J (Option (List String))
   | .null => .ok none
   | v => some <$> jStrs v
 
-def parseDeriv (v : Value) : J Deriv := do
+def parseDeriv (D : List Ty) (v : Value) : J Deriv := do
   let fs ← jObj v
   let rowParams ← (← arrOr fs "rowParams").mapM fun r => do
     let o ← jObj r
     return ({ record := ← jStr (get o "record"), fields := ← jStrs (get o "fields") } : RowParam)
-  return { command := ← jBool (get fs "command"), needs := ← jNat (get fs "needs"),
+  return { command := ← jBool (get fs "command"), needs := ← jOptNat (get fs "needs"),
+           queries := ← (← arrOr fs "queries").mapM (parseQuery D 256),
            needsArgs := ← (← arrOr fs "needsArgs").mapM parseSrc, needsErrs := ← jOptStrs (get fs "needsErrs"),
            decide := ← jNat (get fs "decide"), decideArgs := ← (← arrOr fs "decideArgs").mapM parseSrc,
            decideErrs := ← jOptStrs (get fs "decideErrs"), rowParams,
@@ -142,14 +203,16 @@ def parseDeriv (v : Value) : J Deriv := do
            conflict := (← jOptStr (get fs "conflict")).getD "conflict",
            fault := (← jOptStr (get fs "fault")).getD "fault" }
 
-def parseContract (v : Value) : J Contract := do
+def parseRowAccess (v : Value) : J RowAccess := do
+  let o ← jObj v
+  return { record := ← jStr (get o "record"), field := ← jStr (get o "field"), means := ← jMeans (get o "means") }
+
+def parseContract (D : List Ty) (v : Value) : J Contract := do
   let fs ← jObj v
-  let ra ← (← arrOr fs "rowAccess").mapM fun r => do
-    let o ← jObj r
-    return ({ record := ← jStr (get o "record"), field := ← jStr (get o "field"), means := ← jMeans (get o "means") } : RowAccess)
+  let ra ← (← arrOr fs "rowAccess").mapM parseRowAccess
   return { id := ← jStr (get fs "id"), alts := ← (← arrOr fs "alts").mapM parseAlt,
            inputs := ← (← arrOr fs "inputs").mapM parseField, tenantScoped := ← jBool (get fs "tenantScoped"),
-           rowAccess := ra, deriv := ← parseDeriv (get fs "deriv") }
+           rowAccess := ra, deriv := ← parseDeriv D (get fs "deriv") }
 
 /-- A row of the world state. A field the record does not declare is kept as a unit value, so the
 rules report it; a value that is not of its field's type is refused here. -/
@@ -178,7 +241,7 @@ def parseInput (v : Value) : J Input := do
   let recs ← (← arrOr fs "records").mapM parseRec
   let S : Schema := { D := prog.D, recs }
   let access ← parseAccess ((objGet? fs "access").getD (.obj 0 []))
-  let contracts ← (← arrOr fs "contracts").mapM parseContract
+  let contracts ← (← arrOr fs "contracts").mapM (parseContract prog.D)
   let store ← (← arrOr fs "store").zipIdx.mapM fun (r, i) => parseRow S i r
   return { sys := { prog, schema := S, access, contracts }, store }
 
@@ -258,5 +321,21 @@ def runValue (v : Value) : Except String String := do
   match violations i.sys.schema i.store with
   | v :: _ => throw s!"the world state breaks a record rule, so no request runs on it: {v.detail}"
   | [] => pure (Json.write (jsonOut (request i.sys i.store rq) i.store))
+
+/-- `req.query`: one query term with its output, read as a principal in a tenant through the row
+access given, against a world state. -/
+def queryValue (v : Value) : Except String String := do
+  let i ← parseInput v
+  let fs ← jObj v
+  let sel ← parseSelect i.sys.prog.D (get fs "query")
+  let ctx : Ctx := ⟨← jOptStr (get fs "principal"), ← jOptStr (get fs "tenant"), ← jBool (get fs "tenantScoped")⟩
+  let ra ← (← arrOr fs "rowAccess").mapM parseRowAccess
+  let E : QEnv := qenv i.sys.schema ctx ra i.store []
+  let opt : Option Val → Value := fun o => match o with
+    | some x => encodeV x
+    | none => .null
+  pure (Json.write (.obj 0 [
+    ("rows", .arr 0 ((evalSelect E sel).map fun r => .arr 0 (r.map fun (n, x) => .arr 0 [.str n, opt x]))),
+    ("read", .arr 0 ((queryRows E [sel.query]).map jsonRow))]))
 
 end Exegra.Req

@@ -72,7 +72,27 @@
       { "name": "CouponExhausted", "fields": [] },
       { "name": "InsufficientState", "newtype": true, "fields": [{ "name": "need", "type": "need" }] } ] },
     { "id": "total-error", "name": "Total Error", "kind": "union", "description": "Why a cart total is not given.", "variants": [
-      { "name": "CartNotFound", "fields": [] } ] }
+      {
+        "name": "CartNotFound",
+        "fields": []
+      }
+    ]
+  },
+  {
+    "id": "product-row",
+    "name": "Product Row",
+    "kind": "struct",
+    "fields": [
+      {
+        "name": "sku",
+        "type": "string"
+      },
+      {
+        "name": "price",
+        "type": "i64"
+      }
+    ]
+  }
   ],
   "functions": [
     { "id": "text-value", "description": "A text field of a written row.",
@@ -138,7 +158,92 @@
       "returns": "i64", "errors": "total-error",
       "body": "if any(c in carts, c.id == cart) then fold(l in lines, acc = 0, acc + l.quantity * l.price) else fail(total-error.CartNotFound)",
       "examples": [{ "args": { "cart": "c-1", "carts": [], "lines": [] }, "error": "CartNotFound" },
-        { "args": { "cart": "c-1", "carts": [{ "id": "c-1", "customer": "u" }], "lines": [{ "id": "l-1", "cart": "c-1", "sku": "s-1", "quantity": 2, "price": 100 }], }, "result": 200 }] }
+        {
+          "args": {
+            "cart": "c-1",
+            "carts": [
+              {
+                "id": "c-1",
+                "customer": "u"
+              }
+            ],
+            "lines": [
+              {
+                "id": "l-1",
+                "cart": "c-1",
+                "sku": "s-1",
+                "quantity": 2,
+                "price": 100
+              }
+            ],
+          },
+          "result": 200
+        }
+      ]
+    },
+    {
+      "id": "cart-value-decide",
+      "description": "A cart's lines at today's product prices.",
+      "params": [
+        {
+          "name": "cart",
+          "type": "string"
+        },
+        {
+          "name": "carts",
+          "type": "list<cart-row>"
+        },
+        {
+          "name": "lines",
+          "type": "list<line-row>"
+        },
+        {
+          "name": "products",
+          "type": "list<product-row>"
+        }
+      ],
+      "returns": "i64",
+      "errors": "total-error",
+      "body": "if any(c in carts, c.id == cart) then fold(l in lines, acc = 0, acc + l.quantity * fold(p in products, price = 0, if p.sku == l.sku then p.price else price)) else fail(total-error.CartNotFound)",
+      "examples": [
+        {
+          "args": {
+            "cart": "c-1",
+            "carts": [],
+            "lines": [],
+            "products": []
+          },
+          "error": "CartNotFound"
+        },
+        {
+          "args": {
+            "cart": "c-1",
+            "carts": [
+              {
+                "id": "c-1",
+                "customer": "u"
+              }
+            ],
+            "lines": [
+              {
+                "id": "l-1",
+                "cart": "c-1",
+                "sku": "s-1",
+                "quantity": 2,
+                "price": 100
+              }
+            ],
+            "products": [
+              {
+                "sku": "s-1",
+                "price": 120
+              }
+            ]
+          },
+          "result": 240
+        }
+      ]
+    }
   ],
   "records": [
     { "id": "customer", "name": "Customer", "owner": "db", "key": ["id"], "schemaVersion": 1, "storage": { "partition": "tenant" },
@@ -199,7 +304,86 @@
       "inputs": [{ "name": "cart", "type": "string" }],
       "outputs": [{ "name": "total", "type": "i64" }],
       "errors": [{ "name": "cart-not-found" }],
-      "derivation": { "kind": "read", "needs": "cart-needs", "decide": "cart-total-decide", "rows": { "carts": "cart", "lines": "cart-line" } } }
+      "derivation": {
+        "kind": "read",
+        "needs": "cart-needs",
+        "decide": "cart-total-decide",
+        "rows": {
+          "carts": "cart",
+          "lines": "cart-line"
+        }
+      }
+    },
+    {
+      "id": "cart-value",
+      "name": "Cart value",
+      "realisation": "derived",
+      "implementedBy": "orders",
+      "readOnly": true,
+      "exposure": "internal",
+      "tenantScope": "request",
+      "tenantFrom": {
+        "source": "session"
+      },
+      "auth": {
+        "scheme": "session",
+        "membership": "tenant",
+        "requires": [
+          "orders-read"
+        ]
+      },
+      "inputs": [
+        {
+          "name": "cart",
+          "type": "string"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "total",
+          "type": "i64"
+        }
+      ],
+      "errors": [
+        {
+          "name": "cart-not-found"
+        }
+      ],
+      "derivation": {
+        "kind": "read",
+        "decide": "cart-value-decide",
+        "rows": {
+          "carts": "cart",
+          "lines": "cart-line",
+          "products": "product"
+        },
+        "loads": [
+          {
+            "from": "cart-line",
+            "as": "line",
+            "join": [
+              {
+                "as": "cart",
+                "along": "line.cart"
+              },
+              {
+                "as": "product",
+                "along": "line.sku"
+              }
+            ],
+            "where": [
+              [
+                "line.cart",
+                "=",
+                {
+                  "input": "cart"
+                }
+              ]
+            ]
+          }
+        ]
+      }
+    }
   ],
   "worldStates": [
     { "id": "before-sale", "description": "Tenant t-a with two buyers, their carts, stock and coupons; tenant t-b with a cart of the same id.",
