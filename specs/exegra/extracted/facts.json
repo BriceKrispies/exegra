@@ -1868,7 +1868,7 @@
   {
    "path": "formal/Exegra/Api/Fn.lean",
    "language": "lean",
-   "digest": "sha256:84dc436a1c60a80fcb8a0390ffa2f3cd0ba49fec54c9051844fdcd3d4dcf1d48",
+   "digest": "sha256:4124dcf7f8c1b8b6c8d532edf62f3f3d3947c432a06cbcdb24431530acea37ea",
    "imports": [
     {
      "spec": "Exegra.Api.Basic",
@@ -2642,7 +2642,7 @@
   {
    "path": "formal/Exegra/Fn.lean",
    "language": "lean",
-   "digest": "sha256:a1df821b0b6d7ede474d130e6b4c02c844dc756f24f55603a162f8a9f40814a1",
+   "digest": "sha256:5b5c0b984abae5e4df0330292b83febd03fc587c7e85743f07f4c03902f3fcbc",
    "imports": [
     {
      "spec": "Exegra.Fn.Ty",
@@ -2666,6 +2666,12 @@
      "spec": "Exegra.Fn.Decimal",
      "how": "import",
      "resolved": "formal/Exegra/Fn/Decimal.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Fn.JsonV",
+     "how": "import",
+     "resolved": "formal/Exegra/Fn/JsonV.lean",
      "external": false
     },
     {
@@ -2691,13 +2697,19 @@
      "how": "import",
      "resolved": "formal/Exegra/Fn/Check.lean",
      "external": false
+    },
+    {
+     "spec": "Exegra.Fn.Laws",
+     "how": "import",
+     "resolved": "formal/Exegra/Fn/Laws.lean",
+     "external": false
     }
    ]
   },
   {
    "path": "formal/Exegra/Fn/Check.lean",
    "language": "lean",
-   "digest": "sha256:649c9debe1a7ce37ff3071cdcb4a5c90c5cbdc99d870685d58796873f2c2a08f",
+   "digest": "sha256:69a3bd43e5858c4dd5d1a7308ca948d3328a907225fc883060043a8503fd04e8",
    "imports": [
     {
      "spec": "Exegra.Fn.Eval",
@@ -2722,12 +2734,44 @@
   {
    "path": "formal/Exegra/Fn/Eval.lean",
    "language": "lean",
-   "digest": "sha256:611e87365a5ba08338e0f5761b4b9e590edfa19a715fa2222373596b92b6d1d2",
+   "digest": "sha256:332f0583b491869efdbf743eea693a5fb276309a17b93c6f06d1f413b2cd1cf5",
    "imports": [
     {
      "spec": "Exegra.Fn.Tm",
      "how": "import",
      "resolved": "formal/Exegra/Fn/Tm.lean",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "formal/Exegra/Fn/JsonV.lean",
+   "language": "lean",
+   "digest": "sha256:263a4dc771db45e19c83d3ee01c3bf88e366610fb06778d3e2585cbf67a93395",
+   "imports": [
+    {
+     "spec": "Exegra.Fn.Order",
+     "how": "import",
+     "resolved": "formal/Exegra/Fn/Order.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Fn.Views",
+     "how": "import",
+     "resolved": "formal/Exegra/Fn/Views.lean",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "formal/Exegra/Fn/Laws.lean",
+   "language": "lean",
+   "digest": "sha256:7337060cc4c22026b8824c3478dc74e4cd3f93a9bd22a1ba982a6d36b09fdb0d",
+   "imports": [
+    {
+     "spec": "Exegra.Fn.Eval",
+     "how": "import",
+     "resolved": "formal/Exegra/Fn/Eval.lean",
      "external": false
     }
    ]
@@ -2748,7 +2792,7 @@
   {
    "path": "formal/Exegra/Fn/Prim.lean",
    "language": "lean",
-   "digest": "sha256:64f96d3d53954ae7bf7679f4d33626dae326c2e6d7e868a5c78979e3b17ee4b3",
+   "digest": "sha256:1402c111815d100fb354eed17e441cc97f7960154a2edef0afe0b2475539a938",
    "imports": [
     {
      "spec": "Exegra.Fn.Order",
@@ -2769,6 +2813,12 @@
      "external": false
     },
     {
+     "spec": "Exegra.Fn.JsonV",
+     "how": "import",
+     "resolved": "formal/Exegra/Fn/JsonV.lean",
+     "external": false
+    },
+    {
      "spec": "Exegra.Core.Behav.Syntax",
      "how": "import",
      "resolved": "formal/Exegra/Core/Behav/Syntax.lean",
@@ -2779,7 +2829,7 @@
   {
    "path": "formal/Exegra/Fn/Tm.lean",
    "language": "lean",
-   "digest": "sha256:9d744be559ef4fd12d07e12713e6942e3410378a5640cf63bb718058be59f952",
+   "digest": "sha256:9ac37b108aca9948fd546e1235bfc42ef85397286c5f130a01e0a664be62dbb6",
    "imports": [
     {
      "spec": "Exegra.Fn.Prim",
@@ -2792,7 +2842,7 @@
   {
    "path": "formal/Exegra/Fn/Ty.lean",
    "language": "lean",
-   "digest": "sha256:b4d5c98f3a66f7958019b0a5bd5314f1bf3425cf85372b569e1ad847bb1ac458",
+   "digest": "sha256:32ede754d6d0acb390d89b632d01661415fed2bef9fca6c33765b72bee27eb8d",
    "imports": []
   },
   {
@@ -3350,7 +3400,7 @@
   {
    "path": "formal/Exegra/Req/Step.lean",
    "language": "lean",
-   "digest": "sha256:8f4b65fcf7aabe616681f3d0f642d3fc33ce44017104115121e883de973be74f",
+   "digest": "sha256:f365f0ca63775382ed722309fd2aee6a8c67b66a0b155d92ff95e4f144edbb1d",
    "imports": [
     {
      "spec": "Exegra.Req.Store",
@@ -5460,7 +5510,7 @@
   {
    "path": "src/core/function-core.js",
    "language": "js",
-   "digest": "sha256:ec1df6336e9403ff912252a4761cb4389d28c125a10c16860133b53841f4bcf5",
+   "digest": "sha256:9da369ca69ab7b9b6a1f64777d54a1380c7353bd86c97888727b03f99c33f0d9",
    "imports": [
     {
      "spec": "./function.js",
@@ -5516,13 +5566,13 @@
   {
    "path": "src/core/function-syntax.js",
    "language": "js",
-   "digest": "sha256:eec9b6ca0175007011e243fbbba53cf78f3608798762ccf8bd28653157e1e596",
+   "digest": "sha256:f6ffe5f33595848604baad2782456f926c634afbb67ef2ea5289671c3b1316b9",
    "imports": []
   },
   {
    "path": "src/core/function-value.js",
    "language": "js",
-   "digest": "sha256:6f617bb6d26931a8da5c531aebcd09d67f80f1ff3c8f5c5a3c608f6b55dac675",
+   "digest": "sha256:c053fec7a433048475edb82c7566cea75346312ec7e4caa63442cef18f34563f",
    "imports": [
     {
      "spec": "./expr.js",
@@ -5535,7 +5585,7 @@
   {
    "path": "src/core/function.js",
    "language": "js",
-   "digest": "sha256:d80bfff73cafe8f199f4f266814c87079835e433c42bf00bbb90de82b0175ec4",
+   "digest": "sha256:d946a7e89b2b1d523f199fdaf306e260c0e051d310c32faffdd035998971a59f",
    "imports": [
     {
      "spec": "./codegen-model.js",
@@ -11898,37 +11948,37 @@
    "claim": "function-construct-rules",
    "ref": "tests/core/functions.test.js#eval of the declared language follows its primitives: three-valued logic and comparisons with null",
    "file": "tests/core/functions.test.js",
-   "line": 201
+   "line": 202
   },
   {
    "claim": "function-language-kernel-fidelity",
    "ref": "tests/core/functions.test.js#has_role reads its operand when the AST field is an id over string",
    "file": "tests/core/functions.test.js",
-   "line": 224
+   "line": 225
   },
   {
    "claim": "function-construct-rules",
    "ref": "tests/core/functions.test.js#a function that calls itself is reported once as function.recursion",
    "file": "tests/core/functions.test.js",
-   "line": 239
+   "line": 240
   },
   {
    "claim": "function-construct-rules",
    "ref": "tests/core/functions.test.js#a function without a success example is reported once as ready.function-example-missing only when generation is set",
    "file": "tests/core/functions.test.js",
-   "line": 241
+   "line": 242
   },
   {
    "claim": "function-language-kernel-fidelity",
    "ref": "tests/core/functions.test.js#a function may call itself only on a strict sub-value of a union parameter",
    "file": "tests/core/functions.test.js",
-   "line": 243
+   "line": 244
   },
   {
    "claim": "function-language-kernel-fidelity",
    "ref": "tests/core/functions.test.js#the body language writes keyword-named variants and fields and the unit value",
    "file": "tests/core/functions.test.js",
-   "line": 256
+   "line": 257
   },
   {
    "claim": "generation-deterministic",

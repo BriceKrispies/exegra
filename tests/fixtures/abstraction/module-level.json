@@ -1005,6 +1005,20 @@
    "elements": 1
   },
   {
+   "id": "module:formal/Exegra/Fn/JsonV.lean",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:formal/Exegra/Fn/Laws.lean",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
    "id": "module:formal/Exegra/Fn/Order.lean",
    "kind": "module",
    "implicit": false,
@@ -20099,6 +20113,76 @@
    }
   },
   {
+   "key": "module:formal/Exegra/Fn.lean->module:formal/Exegra/Fn/JsonV.lean:imports",
+   "from": "module:formal/Exegra/Fn.lean",
+   "to": "module:formal/Exegra/Fn/JsonV.lean",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/JsonV.lean"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/JsonV.lean"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:formal/Exegra/Fn.lean",
+     "to": "module:formal/Exegra/Fn/JsonV.lean",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:formal/Exegra/Fn.lean->module:formal/Exegra/Fn/Laws.lean:imports",
+   "from": "module:formal/Exegra/Fn.lean",
+   "to": "module:formal/Exegra/Fn/Laws.lean",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Laws.lean"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Laws.lean"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:formal/Exegra/Fn.lean",
+     "to": "module:formal/Exegra/Fn/Laws.lean",
+     "kind": "imports"
+    }
+   }
+  },
+  {
    "key": "module:formal/Exegra/Fn.lean->module:formal/Exegra/Fn/Order.lean:imports",
    "from": "module:formal/Exegra/Fn.lean",
    "to": "module:formal/Exegra/Fn/Order.lean",
@@ -20379,6 +20463,111 @@
    }
   },
   {
+   "key": "module:formal/Exegra/Fn/JsonV.lean->module:formal/Exegra/Fn/Order.lean:imports",
+   "from": "module:formal/Exegra/Fn/JsonV.lean",
+   "to": "module:formal/Exegra/Fn/Order.lean",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:formal/Exegra/Fn/JsonV.lean=>formal/Exegra/Fn/Order.lean"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:formal/Exegra/Fn/JsonV.lean=>formal/Exegra/Fn/Order.lean"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:formal/Exegra/Fn/JsonV.lean",
+     "to": "module:formal/Exegra/Fn/Order.lean",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:formal/Exegra/Fn/JsonV.lean->module:formal/Exegra/Fn/Views.lean:imports",
+   "from": "module:formal/Exegra/Fn/JsonV.lean",
+   "to": "module:formal/Exegra/Fn/Views.lean",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:formal/Exegra/Fn/JsonV.lean=>formal/Exegra/Fn/Views.lean"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:formal/Exegra/Fn/JsonV.lean=>formal/Exegra/Fn/Views.lean"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:formal/Exegra/Fn/JsonV.lean",
+     "to": "module:formal/Exegra/Fn/Views.lean",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:formal/Exegra/Fn/Laws.lean->module:formal/Exegra/Fn/Eval.lean:imports",
+   "from": "module:formal/Exegra/Fn/Laws.lean",
+   "to": "module:formal/Exegra/Fn/Eval.lean",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:formal/Exegra/Fn/Laws.lean=>formal/Exegra/Fn/Eval.lean"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:formal/Exegra/Fn/Laws.lean=>formal/Exegra/Fn/Eval.lean"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:formal/Exegra/Fn/Laws.lean",
+     "to": "module:formal/Exegra/Fn/Eval.lean",
+     "kind": "imports"
+    }
+   }
+  },
+  {
    "key": "module:formal/Exegra/Fn/Order.lean->module:formal/Exegra/Fn/Ty.lean:imports",
    "from": "module:formal/Exegra/Fn/Order.lean",
    "to": "module:formal/Exegra/Fn/Ty.lean",
@@ -20479,6 +20668,41 @@
     "query": {
      "from": "module:formal/Exegra/Fn/Prim.lean",
      "to": "module:formal/Exegra/Fn/Decimal.lean",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:formal/Exegra/Fn/Prim.lean->module:formal/Exegra/Fn/JsonV.lean:imports",
+   "from": "module:formal/Exegra/Fn/Prim.lean",
+   "to": "module:formal/Exegra/Fn/JsonV.lean",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:formal/Exegra/Fn/Prim.lean=>formal/Exegra/Fn/JsonV.lean"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:formal/Exegra/Fn/Prim.lean=>formal/Exegra/Fn/JsonV.lean"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:formal/Exegra/Fn/Prim.lean",
+     "to": "module:formal/Exegra/Fn/JsonV.lean",
      "kind": "imports"
     }
    }
@@ -50089,6 +50313,8 @@
   "module:formal/Exegra/Fn/Check.lean": [],
   "module:formal/Exegra/Fn/Decimal.lean": [],
   "module:formal/Exegra/Fn/Eval.lean": [],
+  "module:formal/Exegra/Fn/JsonV.lean": [],
+  "module:formal/Exegra/Fn/Laws.lean": [],
   "module:formal/Exegra/Fn/Order.lean": [],
   "module:formal/Exegra/Fn/Prim.lean": [],
   "module:formal/Exegra/Fn/Tm.lean": [],
@@ -52060,6 +52286,8 @@
     "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Check.lean",
     "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Decimal.lean",
     "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Eval.lean",
+    "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/JsonV.lean",
+    "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Laws.lean",
     "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Order.lean",
     "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Prim.lean",
     "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Tm.lean",
@@ -52094,7 +52322,26 @@
    ],
    "in": [
     "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Eval.lean",
-    "extracted:imports:formal/Exegra/Fn/Check.lean=>formal/Exegra/Fn/Eval.lean"
+    "extracted:imports:formal/Exegra/Fn/Check.lean=>formal/Exegra/Fn/Eval.lean",
+    "extracted:imports:formal/Exegra/Fn/Laws.lean=>formal/Exegra/Fn/Eval.lean"
+   ]
+  },
+  "module:formal/Exegra/Fn/JsonV.lean": {
+   "out": [
+    "extracted:imports:formal/Exegra/Fn/JsonV.lean=>formal/Exegra/Fn/Order.lean",
+    "extracted:imports:formal/Exegra/Fn/JsonV.lean=>formal/Exegra/Fn/Views.lean"
+   ],
+   "in": [
+    "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/JsonV.lean",
+    "extracted:imports:formal/Exegra/Fn/Prim.lean=>formal/Exegra/Fn/JsonV.lean"
+   ]
+  },
+  "module:formal/Exegra/Fn/Laws.lean": {
+   "out": [
+    "extracted:imports:formal/Exegra/Fn/Laws.lean=>formal/Exegra/Fn/Eval.lean"
+   ],
+   "in": [
+    "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Laws.lean"
    ]
   },
   "module:formal/Exegra/Fn/Order.lean": {
@@ -52103,6 +52350,7 @@
    ],
    "in": [
     "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Order.lean",
+    "extracted:imports:formal/Exegra/Fn/JsonV.lean=>formal/Exegra/Fn/Order.lean",
     "extracted:imports:formal/Exegra/Fn/Prim.lean=>formal/Exegra/Fn/Order.lean"
    ]
   },
@@ -52110,6 +52358,7 @@
    "out": [
     "extracted:imports:formal/Exegra/Fn/Prim.lean=>formal/Exegra/Core/Behav/Syntax.lean",
     "extracted:imports:formal/Exegra/Fn/Prim.lean=>formal/Exegra/Fn/Decimal.lean",
+    "extracted:imports:formal/Exegra/Fn/Prim.lean=>formal/Exegra/Fn/JsonV.lean",
     "extracted:imports:formal/Exegra/Fn/Prim.lean=>formal/Exegra/Fn/Order.lean",
     "extracted:imports:formal/Exegra/Fn/Prim.lean=>formal/Exegra/Fn/Views.lean"
    ],
@@ -52141,6 +52390,7 @@
    ],
    "in": [
     "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Views.lean",
+    "extracted:imports:formal/Exegra/Fn/JsonV.lean=>formal/Exegra/Fn/Views.lean",
     "extracted:imports:formal/Exegra/Fn/Prim.lean=>formal/Exegra/Fn/Views.lean"
    ]
   },
@@ -60884,6 +61134,8 @@
       "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Check.lean",
       "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Decimal.lean",
       "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Eval.lean",
+      "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/JsonV.lean",
+      "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Laws.lean",
       "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Order.lean",
       "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Prim.lean",
       "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Tm.lean",
@@ -60959,7 +61211,8 @@
      "contract": null,
      "witnesses": [
       "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Eval.lean",
-      "extracted:imports:formal/Exegra/Fn/Check.lean=>formal/Exegra/Fn/Eval.lean"
+      "extracted:imports:formal/Exegra/Fn/Check.lean=>formal/Exegra/Fn/Eval.lean",
+      "extracted:imports:formal/Exegra/Fn/Laws.lean=>formal/Exegra/Fn/Eval.lean"
      ],
      "events": [],
      "ports": [],
@@ -60981,6 +61234,68 @@
    ],
    "ports": []
   },
+  "module:formal/Exegra/Fn/JsonV.lean": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/JsonV.lean",
+      "extracted:imports:formal/Exegra/Fn/Prim.lean=>formal/Exegra/Fn/JsonV.lean"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:formal/Exegra/Fn/JsonV.lean=>formal/Exegra/Fn/Order.lean",
+      "extracted:imports:formal/Exegra/Fn/JsonV.lean=>formal/Exegra/Fn/Views.lean"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "module:formal/Exegra/Fn/Laws.lean": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Laws.lean"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:formal/Exegra/Fn/Laws.lean=>formal/Exegra/Fn/Eval.lean"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
   "module:formal/Exegra/Fn/Order.lean": {
    "authority": "derived",
    "groups": [
@@ -60990,6 +61305,7 @@
      "contract": null,
      "witnesses": [
       "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Order.lean",
+      "extracted:imports:formal/Exegra/Fn/JsonV.lean=>formal/Exegra/Fn/Order.lean",
       "extracted:imports:formal/Exegra/Fn/Prim.lean=>formal/Exegra/Fn/Order.lean"
      ],
      "events": [],
@@ -61035,6 +61351,7 @@
      "witnesses": [
       "extracted:imports:formal/Exegra/Fn/Prim.lean=>formal/Exegra/Core/Behav/Syntax.lean",
       "extracted:imports:formal/Exegra/Fn/Prim.lean=>formal/Exegra/Fn/Decimal.lean",
+      "extracted:imports:formal/Exegra/Fn/Prim.lean=>formal/Exegra/Fn/JsonV.lean",
       "extracted:imports:formal/Exegra/Fn/Prim.lean=>formal/Exegra/Fn/Order.lean",
       "extracted:imports:formal/Exegra/Fn/Prim.lean=>formal/Exegra/Fn/Views.lean"
      ],
@@ -61106,6 +61423,7 @@
      "contract": null,
      "witnesses": [
       "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Views.lean",
+      "extracted:imports:formal/Exegra/Fn/JsonV.lean=>formal/Exegra/Fn/Views.lean",
       "extracted:imports:formal/Exegra/Fn/Prim.lean=>formal/Exegra/Fn/Views.lean"
      ],
      "events": [],

@@ -81,6 +81,8 @@ class Failure {
  */
 export function fnTypeOf(model, text) {
   if (typeof text !== 'string') return undefined;
+  const ft = fnTypeText(model, text.trim());
+  if (ft !== null) return ft;
   const m = /^result<(.+)>$/.exec(text.trim());
   if (m) {
     const args = splitTop(m[1], ',');
@@ -89,6 +91,27 @@ export function fnTypeOf(model, text) {
     return okT && errT ? { k: 'result', ok: okT, err: errT } : undefined;
   }
   return typeStructure(model, text);
+}
+
+/**
+ * A function type fn(A, B) -> R, undefined when it does not resolve, or null when the text is not one. Its
+ * parameters and result are data types: functions are second class, never data.
+ * @param {Model} model @param {string} t @returns {FnType|undefined|null}
+ */
+function fnTypeText(model, t) {
+  if (!t.startsWith('fn(')) return null;
+  let depth = 0, end = -1;
+  for (let i = 2; i < t.length; i++) {
+    if (t[i] === '(') depth++;
+    if (t[i] === ')' && --depth === 0) { end = i; break; }
+  }
+  const rest = end < 0 ? '' : t.slice(end + 1).trim();
+  if (!rest.startsWith('->')) return undefined;
+  const inner = t.slice(3, end).trim();
+  const params = inner ? splitTop(inner, ',').map((x) => fnTypeOf(model, x)) : [];
+  const ret = fnTypeOf(model, rest.slice(2).trim());
+  if (!ret || ret.k === 'fn' || params.some((x) => !x || x.k === 'fn')) return undefined;
+  return { k: 'fn', params: /** @type {FnType[]} */ (params), ret };
 }
 
 /** The class two scalar types share, for compatibility: number, string, bool, bytes, json. @param {FnType} t */
@@ -114,6 +137,7 @@ export function assignable(from, to) {
   // The literal null is also the JSON null, where a json value is expected.
   if (isNullLiteral(from) && scalarClass(to) === 'json') return true;
   if (from.k === 'option') return false;
+  if (from.k === 'struct' && from.narrowed && to.k === 'union') return from.narrowed.union.id === to.id;
   const fc = scalarClass(from), tc = scalarClass(to);
   if (fc !== undefined || tc !== undefined) return fc === tc;
   if (from.k !== to.k) return false;
@@ -122,6 +146,10 @@ export function assignable(from, to) {
     case 'map': return assignable(from.key, /** @type {any} */ (to).key) && assignable(from.value, /** @type {any} */ (to).value);
     case 'result': return assignable(from.ok, /** @type {any} */ (to).ok) && assignable(from.err, /** @type {any} */ (to).err);
     case 'enum': case 'struct': case 'union': return from.id === /** @type {any} */ (to).id;
+    case 'fn': {
+      const tt = /** @type {any} */ (to);
+      return from.params.length === tt.params.length && from.params.every((x, i) => assignable(x, tt.params[i]) && assignable(tt.params[i], x)) && assignable(from.ret, tt.ret);
+    }
     default: return false;
   }
 }
@@ -153,6 +181,9 @@ export function join(a, b) {
   if (a.k === 'list' && b.k === 'list') { const of = join(a.of, b.of); return of && { k: 'list', of }; }
   if (a.k === 'map' && b.k === 'map') { const key = join(a.key, b.key), value = join(a.value, b.value); return key && value && { k: 'map', key, value }; }
   if (a.k === 'result' && b.k === 'result') { const o = join(a.ok, b.ok), e = join(a.err, b.err); return o && e && { k: 'result', ok: o, err: e }; }
+  // A union value narrowed by is joins its union.
+  if (a.k === 'struct' && a.narrowed && assignable(a, b)) return b;
+  if (b.k === 'struct' && b.narrowed && assignable(b, a)) return a;
   if (!assignable(a, b) || !assignable(b, a)) return undefined;
   return primName(a) === 'number' ? b : a;
 }
@@ -167,7 +198,45 @@ function matchVariants(t) {
   if (t.k === 'option') return [{ name: 'None', newtype: false, fields: [] }, { name: 'Some', newtype: true, fields: [{ name: 'value', type: t.of, optional: false }] }];
   if (t.k === 'result') return [{ name: 'Ok', newtype: true, fields: [{ name: 'value', type: t.ok, optional: false }] }, { name: 'Err', newtype: true, fields: [{ name: 'error', type: t.err, optional: false }] }];
   if (t.k === 'enum') return t.values.map((v) => ({ name: v, newtype: false, fields: [] }));
+  if (primName(t) === 'json') return JSON_KINDS.map(([name, type]) => (type ? { name, newtype: true, fields: [{ name: 'value', type, optional: false }] } : { name, newtype: false, fields: [] }));
   return undefined;
+}
+
+/** @type {FnType} */ const JSON_T = { k: 'prim', name: 'json' };
+/** The kinds of a JSON value, in the core's order, with the type of what each holds. @type {[string, FnType|null][]} */
+export const JSON_KINDS = [['Null', null], ['Bool', BOOL], ['Number', NUMBER], ['String', STRING], ['Array', { k: 'list', of: JSON_T }], ['Object', { k: 'map', key: STRING, value: JSON_T }]];
+
+/**
+ * What a value of type st is known to be in the branch where `is name` holds: a variant of a union read by its
+ * fields, the value inside Some, Ok or Err, or what a JSON value of that kind holds; undefined where nothing more is
+ * known (None, an enum value).
+ * @param {FnType} st @param {string} name @returns {FnType|undefined}
+ */
+export function narrowedType(st, name) {
+  if (st.k === 'option') return name === 'Some' ? st.of : undefined;
+  if (st.k === 'result') return name === 'Ok' ? st.ok : st.err;
+  if (primName(st) === 'json') { const k = JSON_KINDS.find(([n]) => n === name); return k ? k[1] ?? UNIT_T : undefined; }
+  if (st.k === 'union') {
+    const v = st.variants.find((x) => x.name === name);
+    return v && { k: 'struct', id: `${st.id}.${name}`, fields: v.fields, narrowed: { union: st, variant: name } };
+  }
+  return undefined;
+}
+
+/** Whether values of a type are data JSON can hold: anything but a function (or never and unknown). @param {FnType} t @param {Set<string>} [seen] @returns {boolean} */
+export function jsonEncodable(t, seen = new Set()) {
+  switch (t.k) {
+    case 'fn': case 'never': case 'unknown': return false;
+    case 'list': case 'option': return jsonEncodable(t.of, seen);
+    case 'map': return jsonEncodable(t.key, seen) && jsonEncodable(t.value, seen);
+    case 'result': return jsonEncodable(t.ok, seen) && jsonEncodable(t.err, seen);
+    case 'struct': case 'union': {
+      if (seen.has(t.id)) return true;
+      const next = new Set(seen).add(t.id);
+      return (t.k === 'struct' ? t.fields : t.variants.flatMap((v) => v.fields)).every((f) => jsonEncodable(f.type, next));
+    }
+    default: return primName(t) !== 'bytes';
+  }
 }
 
 /** A field's type as read: an optional field reads as option<T>. @param {{type: FnType, optional: boolean}} f @returns {FnType} */
@@ -264,15 +333,58 @@ function typeFunction(model, sig, sigs) {
     return lang;
   };
 
-  /** @param {FnAst} n @param {Map<string, FnType>} scope @returns {FnType} */
-  const walk = (n, scope) => {
-    const t = type(n, scope);
+  /** How many lambdas enclose the expression being typed: a lambda cannot fail. */
+  let lambdaDepth = 0;
+  /** The narrowing an is-test on a plain name gives a branch, or undefined. @param {FnAst} c @param {Map<string, FnType>} scope */
+  const narrowing = (c, scope) => {
+    if (c.t !== 'is' || c.e.t !== 'ref' || c.e.path.length !== 1 || c.e.res !== 'var') return undefined;
+    const st = /** @type {FnType} */ (c.e.ty);
+    const ty = narrowedType(st, c.name);
+    return ty && { name: c.e.path[0], st, variant: c.name, ty, scope: bindIn(c, scope, c.e.path[0], ty) };
+  };
+  /**
+   * A lambda, its parameter types from its annotations or from the function type expected where it stands.
+   * @param {Extract<FnAst, {t: 'lambda'}>} n @param {Map<string, FnType>} scope @param {FnType} [want] @returns {FnType}
+   */
+  const lambda = (n, scope, want) => {
+    const w = want?.k === 'fn' ? want : undefined;
+    if (w && w.params.length !== n.params.length) throw tyErr(`The lambda takes ${n.params.length} argument${n.params.length === 1 ? '' : 's'}, where ${typeText(w)} is expected`);
+    let s = scope;
+    /** @type {FnType[]} */
+    const params = n.params.map((p, i) => {
+      const t = p.type !== undefined ? fnTypeOf(model, p.type) : w?.params[i];
+      if (!t) throw tyErr(p.type !== undefined ? `The type "${p.type}" of lambda parameter "${p.name}" does not resolve` : `Lambda parameter "${p.name}" has no type: annotate it (fn(${p.name}: T) => ...) or pass the lambda where a function type is expected`);
+      if (t.k === 'fn') throw tyErr(`Lambda parameter "${p.name}" is a function; functions take data, not functions`);
+      if (w && !(assignable(w.params[i], t) && assignable(t, w.params[i]))) throw tyErr(`Lambda parameter "${p.name}" is ${aText(t)}, where ${aText(w.params[i])} is expected`);
+      s = bindIn(n, s, p.name, t);
+      return t;
+    });
+    lambdaDepth++;
+    let body;
+    try { body = walk(n.body, s); } finally { lambdaDepth--; }
+    const wantRet = w && w.ret.k !== 'unknown' ? w.ret : undefined;
+    if (wantRet) need(body, wantRet, 'The body of the lambda');
+    if (body.k === 'fn') throw tyErr('A lambda returns a function; functions return data');
+    return { k: 'fn', params, ret: wantRet ?? body };
+  };
+  /** @param {FnAst} n @param {Map<string, FnType>} scope @param {FnType} [want] @returns {FnType} */
+  const walk = (n, scope, want) => {
+    const t = type(n, scope, want);
+    if (t.k === 'fn' && n.t !== 'lambda' && n.t !== 'ref') throw tyErr('A function value is a lambda or the name of one: functions are passed, bound and applied, never held as data');
     n.ty = t;
     return t;
   };
-  /** @param {FnAst} n @param {Map<string, FnType>} scope @returns {FnType} */
-  const type = (n, scope) => {
+  /** @param {FnAst} n @param {Map<string, FnType>} scope @param {FnType} [want] @returns {FnType} */
+  const type = (n, scope, want) => {
     switch (n.t) {
+      case 'lambda': return lambda(n, scope, want);
+      case 'is': {
+        const st = walk(n.e, scope);
+        const variants = matchVariants(st);
+        if (!variants) throw tyErr(`is tests a union, an option, a result, an enum or a json value; this is ${aText(st)}`);
+        if (!variants.some((v) => v.name === n.name)) throw refErr(`${aText(st)} has no case "${n.name}" (${variants.map((v) => v.name).join(', ')})`);
+        return BOOL;
+      }
       case 'lit':
         if (n.v === null) return { k: 'option', of: UNKNOWN };
         return typeof n.v === 'boolean' ? BOOL : typeof n.v === 'number' ? NUMBER : STRING;
@@ -307,7 +419,10 @@ function typeFunction(model, sig, sigs) {
         return a;
       }
       case 'bin': {
-        const a = walk(n.a, scope), b = walk(n.b, scope);
+        const a = walk(n.a, scope);
+        const nw = n.op === '&&' ? narrowing(n.a, scope) : undefined;
+        if (nw) n.narrow = { name: nw.name, st: nw.st, variant: nw.variant };
+        const b = walk(n.b, nw ? nw.scope : scope);
         if (['&&', '||', '=>'].includes(n.op)) { need(a, BOOL, `The left of "${n.op}"`); need(b, BOOL, `The right of "${n.op}"`); return BOOL; }
         if (n.op === '==' || n.op === '!=') {
           if (!comparable(a, b)) throw tyErr(`"${n.op}" compares ${aText(a)} with ${aText(b)}`);
@@ -326,12 +441,14 @@ function typeFunction(model, sig, sigs) {
       }
       case 'if': {
         need(walk(n.c, scope), BOOL, 'The condition of if');
-        const a = walk(n.a, scope), b = walk(n.b, scope);
+        const nw = narrowing(n.c, scope);
+        if (nw) n.narrow = { name: nw.name, st: nw.st, variant: nw.variant };
+        const a = walk(n.a, nw ? nw.scope : scope), b = walk(n.b, scope);
         const j = join(a, b);
         if (!j) throw tyErr(`The branches of if are ${aText(a)} and ${aText(b)}`);
         return j;
       }
-      case 'let': return walk(n.body, bindIn(n, scope, n.name, walk(n.value, scope)));
+      case 'let': return walk(n.body, bindIn(n, scope, n.name, walk(n.value, scope)), want);
       case 'match': {
         const st = walk(n.e, scope);
         const variants = matchVariants(st);
@@ -374,6 +491,7 @@ function typeFunction(model, sig, sigs) {
         let of = UNKNOWN;
         n.items.forEach((item, i) => {
           const it = walk(item, scope);
+          if (it.k === 'fn') throw tyErr(`Item ${i + 1} of the list is a function; functions are not data`);
           const j = join(of, it);
           if (!j) throw tyErr(`Item ${i + 1} of the list is ${aText(it)}, the items before it ${aText(of)}`);
           of = j;
@@ -406,10 +524,11 @@ function typeFunction(model, sig, sigs) {
         const callee = sigs.get(n.fn);
         if (!callee) throw refErr(`call names "${n.fn}", which is not a declared function`);
         if (n.args.length !== callee.params.length) throw tyErr(`"${n.fn}" takes ${callee.params.length} argument${callee.params.length === 1 ? '' : 's'}; the call gives ${n.args.length}`);
-        n.args.forEach((a, i) => need(walk(a, scope), callee.params[i].type, `Argument "${callee.params[i].name}" of call ${n.fn}`));
+        n.args.forEach((a, i) => need(walk(a, scope, callee.params[i].type), callee.params[i].type, `Argument "${callee.params[i].name}" of call ${n.fn}`));
         return callee.errors ? { k: 'result', ok: callee.returns, err: callee.errors } : callee.returns;
       }
       case 'try': {
+        if (lambdaDepth) throw new CheckError('function.error-unknown', 'try inside a lambda: a lambda cannot fail; return a result from it instead');
         const t = walk(n.e, scope);
         if (t.k !== 'result') throw tyErr(`try needs a result (a call of a function that declares errors); this is ${aText(t)}`);
         if (!sig.errors) throw new CheckError('function.error-unknown', `try passes on an error, but function "${fnId}" declares no errors`);
@@ -424,6 +543,13 @@ function typeFunction(model, sig, sigs) {
   /** @param {Extract<FnAst, {t: 'builtin'}>} n @param {Map<string, FnType>} scope @returns {FnType} */
   const builtin = (n, scope) => {
     const op = n.name;
+    const fv = scope.get(op);
+    if (fv?.k === 'fn' && !n.binder) {
+      if (n.args.length !== fv.params.length) throw tyErr(`"${op}" takes ${fv.params.length} argument${fv.params.length === 1 ? '' : 's'}; it is given ${n.args.length}`);
+      n.args.forEach((a, i) => need(walk(a, scope), fv.params[i], `Argument ${i + 1} of ${op}`));
+      n.res = 'apply';
+      return fv.ret;
+    }
     if (!BUILTIN_OPS.includes(op)) throw refErr(`"${op}" is not an operation (${BUILTIN_OPS.join(', ')}); a function is called as call ${op}(...)`);
     const arity = (/** @type {number} */ k) => { if (n.args.length !== k) throw tyErr(`${op} takes ${k} argument${k === 1 ? '' : 's'}${n.binder ? ' after its binder' : ''}; it is given ${n.args.length}`); };
     if (n.binder) {
@@ -451,8 +577,66 @@ function typeFunction(model, sig, sigs) {
         }
       }
     }
-    if (['map', 'filter', 'find', 'any', 'all', 'fold', 'sortBy'].includes(op)) throw tyErr(`${op} binds a name: ${op}(x in list, ...)`);
+    /** A function argument of type fn(params) -> ret (ret unknown: any). @param {FnAst} a @param {FnType[]} params @param {FnType} ret @param {string} what */
+    const fnArg = (a, params, ret, what) => {
+      const t = walk(a, scope, { k: 'fn', params, ret });
+      if (t.k !== 'fn') throw tyErr(`${what} is ${aText(t)}, not a function`);
+      need(t, { k: 'fn', params, ret }, what);
+      return t;
+    };
+    if (['map', 'filter', 'find', 'any', 'all', 'sortBy'].includes(op)) {
+      arity(2);
+      const of = needList(walk(n.args[0], scope), `The list of ${op}`);
+      const f = fnArg(n.args[1], [of], op === 'map' || op === 'sortBy' ? UNKNOWN : BOOL, `The function of ${op}`);
+      if (op === 'map') return { k: 'list', of: f.ret };
+      if (op === 'sortBy') {
+        if (!isOrderable(f.ret)) throw tyErr(`The key of sortBy is ${aText(f.ret)}; it is a number, a string, a bool, an enum value, or a list, option, struct or union of those`);
+        return { k: 'list', of };
+      }
+      if (op === 'find') return { k: 'option', of };
+      return op === 'filter' ? { k: 'list', of } : BOOL;
+    }
+    if (op === 'fold') {
+      arity(3);
+      const of = needList(walk(n.args[0], scope), 'The list of fold');
+      const acc = walk(n.args[1], scope);
+      if (acc.k === 'unknown' || acc.k === 'never') throw tyErr('The initial accumulator of fold has no type of its own; give it one');
+      fnArg(n.args[2], [acc, of], acc, 'The step of fold');
+      return acc;
+    }
+    /** A json argument. @param {number} i */
+    const json = (i) => need(walk(n.args[i], scope), JSON_T, `The argument of ${op}`);
     switch (op) {
+      case 'toJson': {
+        arity(1);
+        const t = walk(n.args[0], scope);
+        if (!jsonEncodable(t)) throw tyErr(`toJson writes data, not ${aText(t)}`);
+        return JSON_T;
+      }
+      case 'decode': {
+        arity(2);
+        json(0);
+        const a = n.args[1];
+        if (a.t !== 'lit' || typeof a.v !== 'string') throw tyErr('The second argument of decode is the type, as a string literal such as "order-line"');
+        const t = fnTypeOf(model, a.v);
+        if (!t || !jsonEncodable(t)) throw tyErr(`decode reads JSON as a data type; "${a.v}" is not one`);
+        a.ty = STRING;
+        n.res = t;
+        return { k: 'result', ok: t, err: STRING };
+      }
+      case 'jsonGet': { arity(2); json(0); need(walk(n.args[1], scope), STRING, 'The key of jsonGet'); return { k: 'option', of: JSON_T }; }
+      case 'jsonAt': {
+        arity(2); json(0);
+        const k = walk(n.args[1], scope);
+        if (!isNumberType(k)) throw tyErr(`The index of jsonAt is ${aText(k)}, not a number`);
+        return { k: 'option', of: JSON_T };
+      }
+      case 'asString': case 'asNumber': case 'asBool': case 'asArray': case 'asObject': {
+        arity(1); json(0);
+        const kind = { asString: 'String', asNumber: 'Number', asBool: 'Bool', asArray: 'Array', asObject: 'Object' }[op];
+        return { k: 'option', of: /** @type {FnType} */ (/** @type {any} */ (JSON_KINDS.find(([x]) => x === kind))[1]) };
+      }
+      case 'isNull': { arity(1); json(0); return BOOL; }
       case 'take': {
         arity(2);
         const of = needList(walk(n.args[0], scope), 'The list of take');
@@ -592,6 +776,7 @@ function typeFunction(model, sig, sigs) {
       }
       case 'fail': {
         arity(1);
+        if (lambdaDepth) throw new CheckError('function.error-unknown', 'fail inside a lambda: a lambda cannot fail; return a result from it instead');
         if (!sig.errors) throw new CheckError('function.error-unknown', `fail is used, but function "${fnId}" declares no errors`);
         const t = walk(n.args[0], scope);
         if (t.k !== 'union' || t.id !== sig.errors.id) throw new CheckError('function.error-unknown', `fail is given ${aText(t)}, but function "${fnId}" fails with ${sig.errors.id}`);
@@ -786,10 +971,15 @@ function ev(model, n, env, sigs) {
       if (n.res === 'enum') return n.path[1];
       if (n.res === 'unit') return new UnionValue(n.path[0], n.path[1], {});
       let v = env.get(n.path[0]);
-      for (const f of n.path.slice(1)) v = v?.[f] ?? null;
+      for (const f of n.path.slice(1)) v = fieldOfValue(v, f);
       return v;
     }
-    case 'field': return go(n.a)?.[n.name] ?? null;
+    case 'field': return fieldOfValue(go(n.a), n.name);
+    case 'lambda': {
+      const params = n.params.map((p) => p.name);
+      return (/** @type {any[]} */ ...xs) => go(n.body, params.reduce((e, p, i) => bound(e, p, xs[i]), env));
+    }
+    case 'is': return caseOf(/** @type {FnType} */ (n.e.ty), go(n.e)).tag === n.name;
     case 'un': {
       const a = go(n.a);
       if (n.op === '!') return !a;
@@ -797,6 +987,7 @@ function ev(model, n, env, sigs) {
     }
     case 'bin': {
       const op = n.op;
+      if (op === '&&' && n.narrow) return go(n.a) && go(n.b, narrowEnv(env, n.narrow));
       if (op === '&&') return go(n.a) && go(n.b);
       if (op === '||') return go(n.a) || go(n.b);
       if (op === '=>') return !go(n.a) || go(n.b);
@@ -819,19 +1010,14 @@ function ev(model, n, env, sigs) {
     case 'if': {
       const c = go(n.c);
       branchHit?.(n, c ? 'then' : 'else');
+      if (c && n.narrow) return go(n.a, narrowEnv(env, n.narrow));
       return c ? go(n.a) : go(n.b);
     }
     case 'let': return go(n.body, bound(env, n.name, go(n.value)));
     case 'match': {
       const v = go(n.e);
       const st = /** @type {FnType} */ (n.e.ty);
-      /** @type {string} */
-      let tag;
-      /** @type {Record<string, any>} */
-      let fields = {};
-      if (st.k === 'option') { tag = v === null ? 'None' : 'Some'; fields = { value: v }; }
-      else if (st.k === 'enum') tag = v;
-      else { tag = v.variant; fields = v.fields; }
+      const { tag, fields } = caseOf(st, v);
       for (const [i, arm] of n.arms.entries()) {
         if (arm.pat.k === 'wild') { branchHit?.(n, `arm:${i}`); return go(arm.body); }
         if (arm.pat.name !== tag) continue;
@@ -889,6 +1075,28 @@ function intCheck(ty, op, r) {
 /** @param {Model} model @param {Extract<FnAst, {t: 'builtin'}>} n @param {Map<string, any>} env @param {Map<string, Signature>} sigs */
 function builtin(model, n, env, sigs) {
   const go = (/** @type {FnAst} */ x, e = env) => ev(model, x, e, sigs);
+  if (n.res === 'apply') return env.get(n.name)(...n.args.map((a) => go(a)));
+  if (!n.binder && ['map', 'filter', 'find', 'any', 'all', 'sortBy', 'fold'].includes(n.name)) {
+    const xs = /** @type {any[]} */ (go(n.args[0]));
+    if (n.name === 'fold') {
+      let a = go(n.args[1]);
+      const f = go(n.args[2]);
+      for (const x of xs) a = f(a, x);
+      return a;
+    }
+    const f = go(n.args[1]);
+    switch (n.name) {
+      case 'map': return Object.freeze(xs.map((x) => f(x)));
+      case 'filter': return Object.freeze(xs.filter((x) => f(x)));
+      case 'find': return xs.find((x) => f(x)) ?? null;
+      case 'any': return xs.some((x) => f(x));
+      case 'all': return xs.every((x) => f(x));
+      case 'sortBy': {
+        const kt = /** @type {any} */ (n.args[1].ty).ret;
+        return Object.freeze(xs.map((x) => ({ x, k: f(x) })).sort((a, b) => compareOrdered(kt, a.k, b.k)).map((p) => p.x));
+      }
+    }
+  }
   if (n.binder) {
     const xs = /** @type {any[]} */ (go(n.binder.src));
     const name = n.binder.name;
@@ -954,6 +1162,23 @@ function builtin(model, n, env, sigs) {
     case 'isAsciiDigit': return charsAll(args[0], /^[0-9]$/);
     case 'isAsciiAlphanumeric': return charsAll(args[0], /^[A-Za-z0-9]$/);
     case 'parseTime': return parseTime(String(args[0]));
+    case 'toJson': return toJsonValue(/** @type {FnType} */ (n.args[0].ty), args[0]);
+    case 'decode': {
+      try {
+        return ok(fromJsonValue(n.res, args[0], '$'));
+      } catch (e) {
+        if (e instanceof DecodeError) return errOf(e.message);
+        throw e;
+      }
+    }
+    case 'jsonGet': return isPlainObject(args[0]) && Object.hasOwn(args[0], args[1]) ? args[0][args[1]] : null;
+    case 'jsonAt': return Array.isArray(args[0]) && Number.isInteger(args[1]) && args[1] >= 0 && args[1] < args[0].length ? args[0][args[1]] : null;
+    case 'asString': return typeof args[0] === 'string' ? args[0] : null;
+    case 'asNumber': return typeof args[0] === 'number' ? args[0] : null;
+    case 'asBool': return typeof args[0] === 'boolean' ? args[0] : null;
+    case 'asArray': return Array.isArray(args[0]) ? Object.freeze([...args[0]]) : null;
+    case 'asObject': return isPlainObject(args[0]) ? new Map(Object.entries(args[0])) : null;
+    case 'isNull': return args[0] === null;
     case 'fail': {
       const value = go(n.args[0]);
       branchHit?.(n, 'taken');
@@ -961,6 +1186,171 @@ function builtin(model, n, env, sigs) {
     }
   }
   throw new FnEvalError(`Unknown operation ${n.name}`);
+}
+
+/** @param {any} v */
+const isPlainObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v) && !(v instanceof Map) && !(v instanceof UnionValue);
+
+/** A field of a struct value, or of a union value narrowed to a variant by is. @param {any} v @param {string} f */
+function fieldOfValue(v, f) {
+  if (v instanceof UnionValue) return v.fields[f] ?? null;
+  return v?.[f] ?? null;
+}
+
+/** The kind of a JSON value, as its case of match. @param {any} v */
+function jsonKind(v) {
+  if (v === null) return 'Null';
+  if (typeof v === 'boolean') return 'Bool';
+  if (typeof v === 'number') return 'Number';
+  if (typeof v === 'string') return 'String';
+  return Array.isArray(v) ? 'Array' : 'Object';
+}
+
+/**
+ * The case a value of type st is (the arm of match that takes it, the variant is tests) and its fields.
+ * @param {FnType} st @param {any} v @returns {{tag: string, fields: Record<string, any>}}
+ */
+function caseOf(st, v) {
+  if (st.k === 'option') return { tag: v === null ? 'None' : 'Some', fields: { value: v } };
+  if (st.k === 'enum') return { tag: v, fields: {} };
+  if (primName(st) === 'json') {
+    const tag = jsonKind(v);
+    return { tag, fields: tag === 'Null' ? {} : { value: tag === 'Object' ? new Map(Object.entries(v)) : v } };
+  }
+  return { tag: v.variant, fields: v.fields };
+}
+
+/** The environment of the branch where `name is variant` holds: the name bound to what it is known to be. @param {Map<string, any>} env @param {{name: string, st: FnType, variant: string}} nw */
+function narrowEnv(env, nw) {
+  const v = env.get(nw.name);
+  if (nw.st.k === 'result') return bound(env, nw.name, nw.variant === 'Ok' ? v.fields.value : v.fields.error);
+  if (primName(nw.st) === 'json') return bound(env, nw.name, nw.variant === 'Null' ? UNIT : caseOf(nw.st, v).fields.value);
+  return env;
+}
+
+/**
+ * A value of type t as JSON, in the form examples write (src/core/function-value.js), as the Lean core's toJ
+ * (formal/Exegra/Fn/JsonV.lean) gives it: every field of a struct (an absent optional one as null), a unit variant as
+ * its name, another variant as {"Name": payload}, a map with string or integer keys as an object, any other map as
+ * [key, value] pairs.
+ * @param {FnType} t @param {any} v @returns {any}
+ */
+export function toJsonValue(t, v) {
+  switch (t.k) {
+    case 'prim': case 'alias': return primName(t) === 'unit' ? null : v;
+    case 'enum': return v;
+    case 'struct': return Object.fromEntries(t.fields.map((f) => [f.name, toJsonValue(fieldType(f), fieldOfValue(v, f.name))]));
+    case 'union': {
+      const vr = /** @type {any} */ (t.variants.find((x) => x.name === v.variant));
+      if (!vr.fields.length) return v.variant;
+      if (vr.newtype) return { [v.variant]: toJsonValue(fieldType(vr.fields[0]), v.fields[vr.fields[0].name] ?? null) };
+      return { [v.variant]: toJsonValue({ k: 'struct', id: v.variant, fields: vr.fields }, v.fields) };
+    }
+    case 'list': return v.map((/** @type {any} */ x) => toJsonValue(t.of, x));
+    case 'option': return v === null ? null : toJsonValue(t.of, v);
+    case 'result': return v.variant === 'Ok' ? { Ok: toJsonValue(t.ok, v.fields.value) } : { Err: toJsonValue(t.err, v.fields.error) };
+    case 'map': {
+      const keys = [...v.keys()].sort((a, b) => compareOrdered(t.key, a, b));
+      if (mapForm(t.key) === 'pairs') return keys.map((k) => [toJsonValue(t.key, k), toJsonValue(t.value, v.get(k))]);
+      return Object.fromEntries(keys.map((k) => [String(k), toJsonValue(t.value, v.get(k))]));
+    }
+    default: return v;
+  }
+}
+
+/** How JSON writes a map with keys of type k: an object (string or integer keys) or [key, value] pairs. @param {FnType} k */
+const mapForm = (k) => (scalarClass(k) === 'string' ? 'string' : isIntType(k) ? 'int' : 'pairs');
+
+/** Why a JSON value is not a value of a type. */
+class DecodeError extends Error {}
+
+/** What a value of a type is expected to be (the Lean core's expected). @param {FnType} t */
+function expectedText(t) {
+  if (primName(t) === 'unit') return 'null';
+  if (primName(t) === 'bool') return 'a boolean';
+  if (isIntType(t)) { const [lo, hi] = INT_RANGES[/** @type {string} */ (primName(t))]; return `an integer in ${lo}..${hi}`; }
+  if (isNumberType(t)) return 'a number';
+  if (scalarClass(t) === 'string') return 'a string';
+  if (t.k === 'list') return 'an array';
+  if (t.k === 'result') return 'an object of Ok or Err';
+  if (t.k === 'struct') return 'an object';
+  if (t.k === 'union' || t.k === 'enum') return 'a variant';
+  return 'a value of the type';
+}
+
+/**
+ * JSON read as a value of type t, as the Lean core's fromJ (formal/Exegra/Fn/JsonV.lean) reads it, or a DecodeError
+ * with the same reason and path ($, .field, [index]).
+ * @param {FnType} t @param {any} j @param {string} p @returns {any}
+ */
+export function fromJsonValue(t, j, p) {
+  const bad = (/** @type {string} */ what = expectedText(t)) => new DecodeError(`expected ${what} at ${p}`);
+  const isObj = isPlainObject(j);
+  switch (t.k) {
+    case 'prim': case 'alias': {
+      const n = primName(t);
+      if (n === 'json') return j;
+      if (n === 'unit') { if (j !== null) throw bad(); return UNIT; }
+      if (n === 'bool') { if (typeof j !== 'boolean') throw bad(); return j; }
+      if (scalarClass(t) === 'string') { if (typeof j !== 'string') throw bad(); return j; }
+      if (isIntType(t)) {
+        const [lo, hi] = INT_RANGES[/** @type {string} */ (n)];
+        if (typeof j !== 'number' || !Number.isInteger(j) || j < lo || j > hi) throw bad();
+        return j;
+      }
+      if (isNumberType(t)) { if (typeof j !== 'number') throw bad(); return j; }
+      throw bad();
+    }
+    case 'enum': case 'union': {
+      const variants = t.k === 'enum' ? t.values.map((name) => ({ name, newtype: false, fields: /** @type {any[]} */ ([]) })) : t.variants;
+      const mk = (/** @type {string} */ name, /** @type {Record<string, any>} */ fields) => (t.k === 'enum' ? name : new UnionValue(t.id, name, fields));
+      if (typeof j === 'string') {
+        const v = variants.find((x) => x.name === j);
+        if (!v || v.fields.length) throw bad();
+        return mk(v.name, {});
+      }
+      if (isObj && Object.keys(j).length === 1) {
+        const [name, x] = Object.entries(j)[0];
+        const v = variants.find((y) => y.name === name);
+        if (!v) throw bad();
+        if (v.newtype && v.fields.length === 1) return mk(name, { [v.fields[0].name]: fromJsonValue(fieldType(v.fields[0]), x, `${p}.${name}`) });
+        return mk(name, fromJsonValue({ k: 'struct', id: name, fields: v.fields }, x, `${p}.${name}`));
+      }
+      throw bad();
+    }
+    case 'struct': {
+      if (!isObj) throw bad();
+      return Object.freeze(Object.fromEntries(t.fields.map((f) => [f.name, fromJsonValue(fieldType(f), Object.hasOwn(j, f.name) ? j[f.name] : null, `${p}.${f.name}`)])));
+    }
+    case 'list':
+      if (!Array.isArray(j)) throw bad();
+      return Object.freeze(j.map((x, i) => fromJsonValue(t.of, x, `${p}[${i}]`)));
+    case 'option': return j === null ? null : fromJsonValue(t.of, j, p);
+    case 'result': {
+      const ks = isObj ? Object.keys(j) : [];
+      if (ks.length !== 1 || (ks[0] !== 'Ok' && ks[0] !== 'Err')) throw bad();
+      return ks[0] === 'Ok' ? ok(fromJsonValue(t.ok, j.Ok, `${p}.Ok`)) : errOf(fromJsonValue(t.err, j.Err, `${p}.Err`));
+    }
+    case 'map': {
+      const form = mapForm(t.key);
+      const m = new Map();
+      if (form === 'pairs') {
+        if (!Array.isArray(j)) throw bad('an array');
+        j.forEach((e, i) => {
+          if (!Array.isArray(e) || e.length !== 2) throw new DecodeError(`expected a pair at ${p}[${i}]`);
+          m.set(fromJsonValue(t.key, e[0], `${p}[${i}][0]`), fromJsonValue(t.value, e[1], `${p}[${i}][1]`));
+        });
+        return m;
+      }
+      if (!isObj) throw bad('an object');
+      for (const [k, x] of Object.entries(j).sort(([a], [b]) => compareKeys(a, b))) {
+        const kj = form === 'string' ? k : /^-?[0-9]+$/.test(k) ? Number(k) : k;
+        m.set(fromJsonValue(t.key, kj, `${p}.${k}`), fromJsonValue(t.value, x, `${p}.${k}`));
+      }
+      return m;
+    }
+    default: throw bad();
+  }
 }
 
 /** The placeholders of format: {} (Display), {:?} (Rust's derived Debug) and {:json} (JSON text). */
@@ -1079,6 +1469,7 @@ function signatures(model, err) {
     });
     if (d.params !== undefined && !Array.isArray(d.params)) report('function.param', `The "params" of function "${fn.id}" is a list of {name, type}.`, ['params']);
     const returns = fnTypeOf(model, d.returns);
+    if (returns?.k === 'fn') report('function.param', `Function "${fn.id}" returns a function; a function returns data and may take functions as parameters.`, ['returns']);
     if (!returns) report('function.param', `Function "${fn.id}" returns ${d.returns === undefined ? 'nothing stated' : `"${d.returns}", which does not resolve`}; "returns" is a type.`, ['returns']);
     /** @type {any} */
     let errors;

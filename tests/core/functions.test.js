@@ -189,12 +189,13 @@ test('the body language parses every form of its grammar', () => {
     'T{a: 1, b}', 'U.V{a: 1}', 'U.N(1)', 'U.Unit', '[1, 2]', '[]', '{}', 'call f(1, 2)', 'try call f()',
     'map(x in xs, x + 1)', 'fold(x in xs, acc = 0, acc + x)', 'sortBy(x in xs, x.k)', 'format("policy:{}", p.id)',
     'eval(lang, e, env)', 'fail(E.V{m: "x"})', 'get(m, k)', 'insert(m, k, v)', 'remove(m, k)', 'take(xs, 2)',
+    'map(xs, fn(x) => x + 1)', 'fold(xs, 0, fn(acc, x: u64) => acc + x)', 'let f = fn(x) => x in f(1)', 's is Box && s.w > 1',
   ];
   for (const src of forms) assert.ok(parseFnExpr(src).ok, src);
   // A match scrutinee takes no struct constructor, so the brace opens the arms.
   const m = parseFnExpr('match x { A => 1 }');
   assert.ok(m.ok && m.ast.t === 'match' && m.ast.e.t === 'ref');
-  for (const bad of ['let in = 1 in 2', 'match x { }', 'map(xs, x)', 'fold(x in xs, 0, x)', 'a.', '[1,']) assert.equal(parseFnExpr(bad).ok, false, bad);
+  for (const bad of ['let in = 1 in 2', 'match x { }', 'fn(x) =>', 'x is', 'fold(x in xs, 0, x)', 'a.', '[1,']) assert.equal(parseFnExpr(bad).ok, false, bad);
 });
 
 // eval of the rule language gives null for null == x, Kleene and/or, an error for comparing kinds that differ, null for a reference hop from no record, and counts characters, not bytes.

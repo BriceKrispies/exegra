@@ -96,9 +96,11 @@ what Lean now checks and where the implementation departs from them.
 | Module | What it holds |
 |---|---|
 | `Fn/Ty.lean` | `Ty`, the value domain `Val`, the typing `Has D v t`, `Ty.denote`, signatures `Sig` and environments |
-| `Fn/Tm.lean` | intrinsically typed terms `Tm D S me Γ t` with de Bruijn variables |
+| `Fn/Tm.lean` | intrinsically typed terms `Tm D S me Φ Γ t` with de Bruijn variables, data in `Γ` and functions in `Φ` |
 | `Fn/Eval.lean` | `eval`, self-calls (`runSelf`), programs (`Prog`, `Prog.calls`) and the by-construction theorems |
 | `Fn/Prim.lean` | the primitive catalogue and `Prim.apply` |
+| `Fn/JsonV.lean` | JSON values, encoding a value of any type (`toJ`) and total decoding to a type (`fromJ`) |
+| `Fn/Laws.lean` | map fusion and the scalar JSON round trip (4.9) |
 | `Fn/Decimal.lean` | rounding modes, `roundDiv`, `roundTo`, decimal multiplication, division and rescaling, and their laws |
 | `Fn/Order.lean` | the total order of values `Val.cmp` and its laws |
 | `Fn/Check.lean` | the JSON checker of programs and the value codec; `Api/Fn.lean` registers `fn.run` and `fn.check` |
@@ -140,17 +142,48 @@ Where the implementation departs from the sketches, and why:
   (there is no Mathlib for `Monotone`), plus `roundDiv_scale` (rounding depends only on the fraction)
   and `rescale_spec` (the rescaling primitive is `roundTo` of the exact value). The surface has no decimal
   type yet, so decimals are reached only from core programs (the core cases of the case table).
+- **Functions as arguments (EX-61).** Functions are second class: a term has a function context `Φ`
+  apart from its data context `Γ`, with function types `FTy` (data arguments to a data result). A
+  function value is a lambda `lam` (its body checked in `Sig.lam me`, which keeps self-calls but has no
+  error type, so a lambda cannot `fail`) or a function variable `fvar`; `letFn` binds one, `app` applies
+  one, and `map`, `filter`, `foldl` and `sortBy` take one. A function's signature lists its function
+  parameters (`fps`) and calls pass them after the data arguments. Closures are Lean functions of the
+  environment, so `eval` stays structural and total, and no value of the domain is a function: lists,
+  records, results and JSON never hold one. The surface writes `fn(x, y: T) => e`; a parameter of type
+  `fn(A, B) -> R`; `map(xs, f)`, `filter(xs, f)`, `find`, `any`, `all`, `sortBy(xs, f)` and
+  `fold(xs, init, f)` beside the binder forms; `let f = fn(x: T) => e in ...` and `f(a)`. `find`, `any`
+  and `all` lower to a `fold` over a `letFn`-bound predicate. `try` and `fail` inside a lambda are refused.
+- **Union tests (EX-61).** `e is V` tests the case of a union, option, result, enum or JSON value. On a
+  plain name in the condition of `if` or on the left of `&&`, it narrows: in the branch where it holds the
+  name is the variant's payload (a union variant's record, the value of `Some`, `Ok` or `Err`, or the
+  payload of a JSON kind), and a narrowed union value still stands for its union. It lowers to the
+  eliminator of the type (`case`, `optCase`, `resCase`), so matching stays total and exhaustive.
+- **JSON (EX-61).** `json` is a built-in type whose values are the sum `Null | Bool | Number | String |
+  Array (list json) | Object (map str json)`, numbers exact rationals. `jsonView` and `jsonOf` convert
+  between a JSON value and that sum, so `match j { String(s) => ..., _ => ... }` and the accessors
+  (`jsonGet`, `jsonAt`, `asString`, `asNumber`, `asBool`, `asArray`, `asObject`, `isNull`, each total and
+  giving an option) are cases on it. `toJson(e)` writes any data value in serde's external form (a unit
+  variant is its name, a newtype variant `{"V": x}`, any other `{"V": {...}}`, an absent optional field
+  `null`; a newtype variant is marked in the core by its one field being named `""`); `decode(j, "T")`
+  reads a JSON value as the declared type `T` and gives `result<T, string>`, the error naming where the
+  value is wrong (`expected an integer in 0..255 at $.lines[2].qty`). Decoding runs on a fuel bound
+  (100000 steps), past which it reports `too deep`. A missing field reads as `null`, so it is accepted for
+  an optional field and reported as the field's type otherwise. A string-keyed map is a JSON object; a
+  map with other keys is a list of pairs.
 - **Primitives (4.4).** The catalogue is `Prim` in `Fn/Prim.lean`: checked integer arithmetic, exact
   `num` arithmetic (the calculus's untyped `arithVals`), conversions, `eq` and `cmp` by `Val.cmp`,
   decimal addition, subtraction, multiplication, division and rescaling, strings by scalar value (`trim` with
   Rust's White_Space set, `snakeCase`, ASCII classes), list and map operations and `sortByKey`.
 
 The core program and its values cross the call boundary as JSON. A program is `{types, fns: [{params,
-ret, err?, dec?, body}]}`; a type is `"unit"`, `"bool"`, `"num"`, `"str"`, `{"int": [lo, hi]}`, `{"dec": s}`,
+ret, err?, dec?, fps?, body}]}` (`fps` the function parameters, each `{"fn": [[args], ret]}`); a type is `"unit"`, `"bool"`, `"num"`, `"str"`, `"json"`, `{"int": [lo, hi]}`, `{"dec": s}`,
 `{"list": T}`, `{"map": [K, V]}`, `{"option": T}`, `{"result": [T, E]}`, `{"record": [[name, T], ...]}`,
 `{"sum": [[name, T], ...]}` or `{"named": i}`; a term is an array headed by its constructor (`["var", i]`,
 `["prim", [name, ...params], [args]]`, `["fold", list, init, step]`, `["ann", T, term]` where an inferring
-position needs a type, and so on; `Fn/Check.lean` lists them all).
+position needs a type, `["lam", [args], ret, body]` and `["fvar", i]` as function arguments, `["letFn", f,
+body]`, `["app", i, [args]]`, `["map", f, list]`, and so on; `Fn/Check.lean` lists them all). A JSON value
+is `[kind, payload]` with kind 0 to 5 in the order above, a number as `"n/d"` and an object as its
+members in key order.
 
 ### 4.1 Types
 
@@ -181,11 +214,12 @@ Choices, each deliberate:
   is a future decision, not a default.
 - **Decimals carry their scale in the type.** `dec 2` holds money in cents. Mixing scales needs an
   explicit conversion with a rounding mode (4.5).
-- **No function type.** Functions are first-order: a function cannot be passed or returned. The
-  combinators that need a function (`map`, `filter`, `fold`, `sortBy`, `find`, `any`, `all`) take a
-  *binder* in the syntax, as the body language already does (`map(x in xs, e)`), and the core has them as
-  constructs with a bound variable. This keeps every term translatable to SQL where its operations allow,
-  keeps closures out of every backend, and makes totality a property of the syntax.
+- **Second-class functions.** A function can be passed (a lambda, a function parameter or a let-bound
+  function) but never stored or returned: function types take and give data, and no value holds a
+  function. The combinators (`map`, `filter`, `fold`, `sortBy`, `find`, `any`, `all`) take a binder
+  (`map(x in xs, e)`) or a function (`map(xs, fn(x) => e)`). This keeps every term translatable to SQL
+  where its operations allow, keeps closures inlinable in every backend, and keeps totality structural
+  (4.0, "Functions as arguments"; it was first order before EX-61).
 
 The meaning of a type is a Lean type:
 
@@ -381,7 +415,8 @@ construct (a state machine steps, a derivation's need loop rounds), which alread
 | Decimal laws | Rounding never changes an exact value, is monotone | 4.5 | `roundTo_exact`, `roundTo_mono`, `roundDiv_scale`, `rescale_spec`, proved |
 | Order laws | `sortBy` and maps are deterministic | 4.6 | `Val.cmp_eq_iff`, `Val.cmp_swap`, proved; transitivity and `sortByKey` sortedness and stability not yet (EX-46) |
 | Integer arithmetic is the calculus's | One definition of overflow, division and remainder | 4.10 | `arith_is_behav`, proved (by `rfl`) |
-| Fusion laws | `map f ∘ map g = map (f ∘ g)`, filter before map, fold of append | Backends may optimise only by a proved law | Not started |
+| Fusion laws | `map f ∘ map g = map (f ∘ g)`, filter before map, fold of append | Backends may optimise only by a proved law | Map fusion proved where the inner function cannot fail (`mapM_fusion`, `eval_map_map`); `mapM_fusion_needs_total` shows the side condition is needed, since errors are ordered. Filter and fold laws not yet |
+| JSON round trip | Decoding what `toJson` wrote gives the value back | 4.0 | Proved for strings, Booleans, numbers and integers in range (`fromJ_toJ_str`, `_bool`, `_num`, `_int`) and for the kind view (`jsonOf_jsonView`); for records, unions and lists only tested on the case table |
 | Examples | Every example holds | `decide` or `native_decide` on the closed term `eval f args = expected` | Run, not proved: every example goes through `fn.run` |
 
 Each proved theorem is a `lean-theorem` claim of Exegra's self-specification (`fn-core-*`), so a `sorry`, a
@@ -542,8 +577,8 @@ change is mostly underneath it:
 What steps 2 and 3 found. The self-specification has no functions yet, so the examples are those of the
 fixture specifications (functions, derivations, format gaps): 142 examples of the functions the elaborator
 accepts agree on both evaluators. It refuses the functions that use `eval`, `check` or `print` of a
-language, `parseTime`, `format` with `{:?}` or `{:json}` or of a number, or the `json` type, and every
-function that calls one (EX-48). The case table adds 68 surface cases chosen where the evaluators could
+language, `parseTime`, `format` with `{:?}` or `{:json}` or of a number, and every function that calls one
+(EX-48; the `json` type was refused too until EX-61 added it to the core). The case table adds 68 surface cases chosen where the evaluators could
 part (bounds, division, short-circuits, ordering, strings, maps, matching, errors, recursion) and 24 core
 cases (decimal rounding in every mode, the recursion check, a refused body). The differences:
 
@@ -555,6 +590,13 @@ cases (decimal rounding in every mode, the recursion check, a refused body). The
   difference until step 4 removes `f64` from computation (EX-52).
 - **Fault kinds.** A fraction added to an integer is `outOfRange` in the core and an overflow in
   JavaScript; the table counts both as the same kind of fault.
+
+EX-61 added 38 surface cases (lambdas, function parameters, `is` narrowing, JSON encoding, decoding and
+access) and 4 core cases (a `letFn` lambda, a lambda that tries to `fail`, an unbound function variable,
+a decoding error with its path); both evaluators agree on all of them. It took over from EX-48 the `json`
+type (the `blank-view` and `empty-block` fixtures now elaborate) and from EX-50 the function arguments of
+the combinators; EX-48 keeps `eval`, `check`, `print`, `parseTime` and `format`, EX-50 keeps
+comprehensions, pipes and record update.
 
 Writing the case table also found a bug in the core itself: reading `sortKeyed` for the stability case
 showed it did not keep equal keys in order. It was fixed before the table was filled, so no case records

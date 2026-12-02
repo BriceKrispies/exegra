@@ -138,6 +138,38 @@
       "returns": "u64",
       "errors": "stock-error",
       "body": "if n > 10 then fail(stock-error.TooMany) else if n > have then fail(stock-error.OutOfStock(title)) else have - n"
+    },
+    {
+      "id": "fc-twice",
+      "description": "Apply a function twice.",
+      "params": [
+        {
+          "name": "f",
+          "type": "fn(u64) -> u64"
+        },
+        {
+          "name": "x",
+          "type": "u64"
+        }
+      ],
+      "returns": "u64",
+      "body": "f(f(x))"
+    },
+    {
+      "id": "fc-apply-all",
+      "description": "Apply a function to every item.",
+      "params": [
+        {
+          "name": "f",
+          "type": "fn(u64) -> u64"
+        },
+        {
+          "name": "xs",
+          "type": "list<u64>"
+        }
+      ],
+      "returns": "list<u64>",
+      "body": "map(xs, f)"
     }
   ],
   "cases": [
@@ -1824,6 +1856,916 @@
       "expect": {
         "result": 8
       }
+    },
+    {
+      "name": "map with a lambda",
+      "function": {
+        "params": [
+          {
+            "name": "xs",
+            "type": "list<u64>"
+          }
+        ],
+        "returns": "list<u64>",
+        "body": "map(xs, fn(x) => x * 2)"
+      },
+      "args": {
+        "xs": [
+          1,
+          2,
+          3
+        ]
+      },
+      "expect": {
+        "result": [
+          2,
+          4,
+          6
+        ]
+      }
+    },
+    {
+      "name": "filter with a lambda",
+      "function": {
+        "params": [
+          {
+            "name": "xs",
+            "type": "list<u64>"
+          }
+        ],
+        "returns": "list<u64>",
+        "body": "filter(xs, fn(x) => x > 1)"
+      },
+      "args": {
+        "xs": [
+          3,
+          1,
+          2
+        ]
+      },
+      "expect": {
+        "result": [
+          3,
+          2
+        ]
+      }
+    },
+    {
+      "name": "fold with a two-argument lambda",
+      "function": {
+        "params": [
+          {
+            "name": "xs",
+            "type": "list<u64>"
+          }
+        ],
+        "returns": "u64",
+        "body": "fold(xs, 0, fn(acc, x) => acc * 10 + x)"
+      },
+      "args": {
+        "xs": [
+          1,
+          2,
+          3
+        ]
+      },
+      "expect": {
+        "result": 123
+      }
+    },
+    {
+      "name": "sortBy with a lambda key",
+      "function": {
+        "params": [
+          {
+            "name": "items",
+            "type": "list<item>"
+          }
+        ],
+        "returns": "list<string>",
+        "body": "map(sortBy(items, fn(i) => i.rank), fn(i) => i.title)"
+      },
+      "args": {
+        "items": [
+          {
+            "title": "b",
+            "rank": 2
+          },
+          {
+            "title": "a",
+            "rank": 1
+          }
+        ]
+      },
+      "expect": {
+        "result": [
+          "a",
+          "b"
+        ]
+      }
+    },
+    {
+      "name": "a let-bound function applied twice",
+      "function": {
+        "params": [
+          {
+            "name": "a",
+            "type": "u64"
+          }
+        ],
+        "returns": "u64",
+        "body": "let inc = fn(x: u64) => x + 1 in inc(inc(a))"
+      },
+      "args": {
+        "a": 3
+      },
+      "expect": {
+        "result": 5
+      }
+    },
+    {
+      "name": "a lambda captures a variable",
+      "function": {
+        "params": [
+          {
+            "name": "xs",
+            "type": "list<u64>"
+          },
+          {
+            "name": "k",
+            "type": "u64"
+          }
+        ],
+        "returns": "list<u64>",
+        "body": "map(xs, fn(x) => x + k)"
+      },
+      "args": {
+        "xs": [
+          1,
+          2
+        ],
+        "k": 10
+      },
+      "expect": {
+        "result": [
+          11,
+          12
+        ]
+      }
+    },
+    {
+      "name": "a let-bound function passed to map",
+      "function": {
+        "params": [
+          {
+            "name": "xs",
+            "type": "list<u64>"
+          }
+        ],
+        "returns": "list<u64>",
+        "body": "let sq = fn(x: u64) => x * x in map(xs, sq)"
+      },
+      "args": {
+        "xs": [
+          2,
+          3
+        ]
+      },
+      "expect": {
+        "result": [
+          4,
+          9
+        ]
+      }
+    },
+    {
+      "name": "a fault inside a lambda stops the map",
+      "function": {
+        "params": [
+          {
+            "name": "xs",
+            "type": "list<u64>"
+          }
+        ],
+        "returns": "list<u64>",
+        "body": "map(map(xs, fn(x) => 10 / x), fn(y) => y + 1)"
+      },
+      "args": {
+        "xs": [
+          5,
+          0
+        ]
+      },
+      "expect": {
+        "fault": "divZero"
+      }
+    },
+    {
+      "name": "find with a lambda",
+      "function": {
+        "params": [
+          {
+            "name": "xs",
+            "type": "list<u64>"
+          }
+        ],
+        "returns": "option<u64>",
+        "body": "find(xs, fn(x) => x > 2)"
+      },
+      "args": {
+        "xs": [
+          1,
+          3,
+          4
+        ]
+      },
+      "expect": {
+        "result": 3
+      }
+    },
+    {
+      "name": "any with a lambda",
+      "function": {
+        "params": [
+          {
+            "name": "xs",
+            "type": "list<u64>"
+          }
+        ],
+        "returns": "bool",
+        "body": "any(xs, fn(x) => x == 2)"
+      },
+      "args": {
+        "xs": [
+          1,
+          2
+        ]
+      },
+      "expect": {
+        "result": true
+      }
+    },
+    {
+      "name": "all with a lambda",
+      "function": {
+        "params": [
+          {
+            "name": "xs",
+            "type": "list<u64>"
+          }
+        ],
+        "returns": "bool",
+        "body": "all(xs, fn(x) => x > 0)"
+      },
+      "args": {
+        "xs": [
+          1,
+          0
+        ]
+      },
+      "expect": {
+        "result": false
+      }
+    },
+    {
+      "name": "find with a lambda stops at the first match",
+      "function": {
+        "params": [
+          {
+            "name": "xs",
+            "type": "list<u64>"
+          }
+        ],
+        "returns": "option<u64>",
+        "body": "find(xs, fn(x) => 10 / x > 1)"
+      },
+      "args": {
+        "xs": [
+          5,
+          0
+        ]
+      },
+      "expect": {
+        "result": 5
+      }
+    },
+    {
+      "name": "a function parameter takes a lambda",
+      "function": {
+        "params": [
+          {
+            "name": "a",
+            "type": "u64"
+          }
+        ],
+        "returns": "u64",
+        "body": "call fc-twice(fn(x) => x * 3, a)"
+      },
+      "args": {
+        "a": 2
+      },
+      "expect": {
+        "result": 18
+      }
+    },
+    {
+      "name": "a function parameter passed on to map",
+      "function": {
+        "params": [
+          {
+            "name": "xs",
+            "type": "list<u64>"
+          }
+        ],
+        "returns": "list<u64>",
+        "body": "call fc-apply-all(fn(x) => x + 1, xs)"
+      },
+      "args": {
+        "xs": [
+          1,
+          2
+        ]
+      },
+      "expect": {
+        "result": [
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "name": "is tests a union case",
+      "function": {
+        "params": [
+          {
+            "name": "s",
+            "type": "shape"
+          }
+        ],
+        "returns": "bool",
+        "body": "s is Box"
+      },
+      "args": {
+        "s": {
+          "Box": {
+            "w": 1,
+            "h": 2
+          }
+        }
+      },
+      "expect": {
+        "result": true
+      }
+    },
+    {
+      "name": "is narrows in the then branch",
+      "function": {
+        "params": [
+          {
+            "name": "s",
+            "type": "shape"
+          }
+        ],
+        "returns": "u64",
+        "body": "if s is Box then s.w * s.h else 0"
+      },
+      "args": {
+        "s": {
+          "Box": {
+            "w": 3,
+            "h": 4
+          }
+        }
+      },
+      "expect": {
+        "result": 12
+      }
+    },
+    {
+      "name": "is takes the else branch for another case",
+      "function": {
+        "params": [
+          {
+            "name": "s",
+            "type": "shape"
+          }
+        ],
+        "returns": "u64",
+        "body": "if s is Box then s.w * s.h else 0"
+      },
+      "args": {
+        "s": {
+          "Square": 3
+        }
+      },
+      "expect": {
+        "result": 0
+      }
+    },
+    {
+      "name": "is narrows on the right of and",
+      "function": {
+        "params": [
+          {
+            "name": "s",
+            "type": "shape"
+          }
+        ],
+        "returns": "bool",
+        "body": "s is Square && s.side > 2"
+      },
+      "args": {
+        "s": {
+          "Square": 3
+        }
+      },
+      "expect": {
+        "result": true
+      }
+    },
+    {
+      "name": "is narrows an option to its value",
+      "function": {
+        "params": [
+          {
+            "name": "a",
+            "type": "option<u64>"
+          }
+        ],
+        "returns": "u64",
+        "body": "if a is Some then a + 1 else 0"
+      },
+      "args": {
+        "a": 4
+      },
+      "expect": {
+        "result": 5
+      }
+    },
+    {
+      "name": "a narrowed value stands for its union",
+      "function": {
+        "params": [
+          {
+            "name": "s",
+            "type": "shape"
+          }
+        ],
+        "returns": "shape",
+        "body": "if s is Box then s else shape.Dot"
+      },
+      "args": {
+        "s": {
+          "Box": {
+            "w": 1,
+            "h": 2
+          }
+        }
+      },
+      "expect": {
+        "result": {
+          "Box": {
+            "h": 2,
+            "w": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "is tests an enum value",
+      "function": {
+        "params": [
+          {
+            "name": "p",
+            "type": "priority"
+          }
+        ],
+        "returns": "bool",
+        "body": "p is High"
+      },
+      "args": {
+        "p": "Low"
+      },
+      "expect": {
+        "result": false
+      }
+    },
+    {
+      "name": "toJson of a struct",
+      "function": {
+        "params": [
+          {
+            "name": "i",
+            "type": "item"
+          }
+        ],
+        "returns": "json",
+        "body": "toJson(i)"
+      },
+      "args": {
+        "i": {
+          "title": "t",
+          "rank": 1,
+          "note": "n"
+        }
+      },
+      "expect": {
+        "result": {
+          "note": "n",
+          "rank": 1,
+          "title": "t"
+        }
+      }
+    },
+    {
+      "name": "toJson of an absent optional field",
+      "function": {
+        "params": [
+          {
+            "name": "i",
+            "type": "item"
+          }
+        ],
+        "returns": "json",
+        "body": "toJson(i)"
+      },
+      "args": {
+        "i": {
+          "title": "t",
+          "rank": 1
+        }
+      },
+      "expect": {
+        "result": {
+          "note": null,
+          "rank": 1,
+          "title": "t"
+        }
+      }
+    },
+    {
+      "name": "toJson of a union",
+      "function": {
+        "params": [
+          {
+            "name": "xs",
+            "type": "list<shape>"
+          }
+        ],
+        "returns": "json",
+        "body": "toJson(xs)"
+      },
+      "args": {
+        "xs": [
+          "Dot",
+          {
+            "Square": 2
+          },
+          {
+            "Box": {
+              "w": 1,
+              "h": 2
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": [
+          "Dot",
+          {
+            "Square": 2
+          },
+          {
+            "Box": {
+              "h": 2,
+              "w": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "decode a struct",
+      "function": {
+        "params": [
+          {
+            "name": "j",
+            "type": "json"
+          }
+        ],
+        "returns": "result<item, string>",
+        "body": "decode(j, \"item\")"
+      },
+      "args": {
+        "j": {
+          "title": "a",
+          "rank": 2
+        }
+      },
+      "expect": {
+        "result": {
+          "Ok": {
+            "rank": 2,
+            "title": "a"
+          }
+        }
+      }
+    },
+    {
+      "name": "decode reports where a value is wrong",
+      "function": {
+        "params": [
+          {
+            "name": "j",
+            "type": "json"
+          }
+        ],
+        "returns": "result<item, string>",
+        "body": "decode(j, \"item\")"
+      },
+      "args": {
+        "j": {
+          "title": "a",
+          "rank": "x"
+        }
+      },
+      "expect": {
+        "result": {
+          "Err": "expected an integer in 0..9007199254740991 at $.rank"
+        }
+      }
+    },
+    {
+      "name": "decode reports a missing field",
+      "function": {
+        "params": [
+          {
+            "name": "j",
+            "type": "json"
+          }
+        ],
+        "returns": "result<item, string>",
+        "body": "decode(j, \"item\")"
+      },
+      "args": {
+        "j": {
+          "rank": 1
+        }
+      },
+      "expect": {
+        "result": {
+          "Err": "expected a string at $.title"
+        }
+      }
+    },
+    {
+      "name": "decode a union",
+      "function": {
+        "params": [
+          {
+            "name": "j",
+            "type": "json"
+          }
+        ],
+        "returns": "result<list<shape>, string>",
+        "body": "decode(j, \"list<shape>\")"
+      },
+      "args": {
+        "j": [
+          "Dot",
+          {
+            "Square": 3
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "Ok": [
+            "Dot",
+            {
+              "Square": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "decode an integer out of range",
+      "function": {
+        "params": [
+          {
+            "name": "j",
+            "type": "json"
+          }
+        ],
+        "returns": "result<u8, string>",
+        "body": "decode(j, \"u8\")"
+      },
+      "args": {
+        "j": 300
+      },
+      "expect": {
+        "result": {
+          "Err": "expected an integer in 0..255 at $"
+        }
+      }
+    },
+    {
+      "name": "jsonGet of a member",
+      "function": {
+        "params": [
+          {
+            "name": "j",
+            "type": "json"
+          }
+        ],
+        "returns": "option<json>",
+        "body": "jsonGet(j, \"a\")"
+      },
+      "args": {
+        "j": {
+          "a": [
+            1,
+            true
+          ],
+          "b": null
+        }
+      },
+      "expect": {
+        "result": [
+          1,
+          true
+        ]
+      }
+    },
+    {
+      "name": "jsonGet of a non-object is null",
+      "function": {
+        "params": [
+          {
+            "name": "j",
+            "type": "json"
+          }
+        ],
+        "returns": "option<json>",
+        "body": "jsonGet(j, \"a\")"
+      },
+      "args": {
+        "j": [
+          1
+        ]
+      },
+      "expect": {
+        "result": null
+      }
+    },
+    {
+      "name": "jsonAt of an array",
+      "function": {
+        "params": [
+          {
+            "name": "j",
+            "type": "json"
+          }
+        ],
+        "returns": "option<json>",
+        "body": "jsonAt(j, 1)"
+      },
+      "args": {
+        "j": [
+          "x",
+          "y"
+        ]
+      },
+      "expect": {
+        "result": "y"
+      }
+    },
+    {
+      "name": "asNumber of a string is null",
+      "function": {
+        "params": [
+          {
+            "name": "j",
+            "type": "json"
+          }
+        ],
+        "returns": "option<f64>",
+        "body": "asNumber(j)"
+      },
+      "args": {
+        "j": "x"
+      },
+      "expect": {
+        "result": null
+      }
+    },
+    {
+      "name": "asString of a string",
+      "function": {
+        "params": [
+          {
+            "name": "j",
+            "type": "json"
+          }
+        ],
+        "returns": "option<string>",
+        "body": "asString(j)"
+      },
+      "args": {
+        "j": "x"
+      },
+      "expect": {
+        "result": "x"
+      }
+    },
+    {
+      "name": "isNull of null",
+      "function": {
+        "params": [
+          {
+            "name": "j",
+            "type": "json"
+          }
+        ],
+        "returns": "bool",
+        "body": "isNull(j)"
+      },
+      "args": {
+        "j": null
+      },
+      "expect": {
+        "result": true
+      }
+    },
+    {
+      "name": "match on the kind of a json value",
+      "function": {
+        "params": [
+          {
+            "name": "j",
+            "type": "json"
+          }
+        ],
+        "returns": "string",
+        "body": "match j { String(s) => s, Number(n) => \"number\", _ => \"other\" }"
+      },
+      "args": {
+        "j": 2.5
+      },
+      "expect": {
+        "result": "number"
+      }
+    },
+    {
+      "name": "is narrows a json value to an array",
+      "function": {
+        "params": [
+          {
+            "name": "j",
+            "type": "json"
+          }
+        ],
+        "returns": "u64",
+        "body": "if j is Array then length(j) else 0"
+      },
+      "args": {
+        "j": [
+          1,
+          2,
+          3
+        ]
+      },
+      "expect": {
+        "result": 3
+      }
+    },
+    {
+      "name": "decode then encode gives the JSON back",
+      "function": {
+        "params": [
+          {
+            "name": "j",
+            "type": "json"
+          }
+        ],
+        "returns": "json",
+        "body": "match decode(j, \"item\") { Ok(i) => toJson(i), Err(e) => toJson(e) }"
+      },
+      "args": {
+        "j": {
+          "title": "a",
+          "rank": 2,
+          "note": "z"
+        }
+      },
+      "expect": {
+        "result": {
+          "note": "z",
+          "rank": 2,
+          "title": "a"
+        }
+      }
     }
   ],
   "core": [
@@ -2834,6 +3776,217 @@
       ],
       "expect": {
         "refused": "function 0: a term of type Exegra.Fn.Ty.str where Exegra.Fn.Ty.bool is expected: [\"var\",0]"
+      }
+    },
+    {
+      "name": "a lambda bound by letFn and applied",
+      "program": {
+        "types": [],
+        "fns": [
+          {
+            "params": [
+              {
+                "int": [
+                  0,
+                  100
+                ]
+              }
+            ],
+            "ret": {
+              "int": [
+                0,
+                100
+              ]
+            },
+            "body": [
+              "letFn",
+              [
+                "lam",
+                [
+                  {
+                    "int": [
+                      0,
+                      100
+                    ]
+                  }
+                ],
+                {
+                  "int": [
+                    0,
+                    100
+                  ]
+                },
+                [
+                  "var",
+                  0
+                ]
+              ],
+              [
+                "app",
+                0,
+                [
+                  [
+                    "var",
+                    0
+                  ]
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "fn": 0,
+      "args": [
+        7
+      ],
+      "expect": {
+        "value": 7
+      }
+    },
+    {
+      "name": "a lambda cannot fail",
+      "program": {
+        "types": [],
+        "fns": [
+          {
+            "params": [
+              "bool"
+            ],
+            "ret": "bool",
+            "err": "str",
+            "body": [
+              "letFn",
+              [
+                "lam",
+                [
+                  "bool"
+                ],
+                "bool",
+                [
+                  "fail",
+                  [
+                    "str",
+                    "x"
+                  ]
+                ]
+              ],
+              [
+                "app",
+                0,
+                [
+                  [
+                    "var",
+                    0
+                  ]
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "fn": 0,
+      "args": [
+        true
+      ],
+      "expect": {
+        "refused": "function 0: fail in a function that declares no errors (or in a lambda)"
+      }
+    },
+    {
+      "name": "a function variable out of range is refused",
+      "program": {
+        "types": [],
+        "fns": [
+          {
+            "params": [
+              "bool"
+            ],
+            "ret": "bool",
+            "body": [
+              "app",
+              0,
+              [
+                [
+                  "var",
+                  0
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "fn": 0,
+      "args": [
+        true
+      ],
+      "expect": {
+        "refused": "function 0: a function variable outside the context"
+      }
+    },
+    {
+      "name": "fromJson of a record reports the path",
+      "program": {
+        "types": [],
+        "fns": [
+          {
+            "params": [
+              "json"
+            ],
+            "ret": {
+              "result": [
+                {
+                  "record": [
+                    [
+                      "n",
+                      "num"
+                    ]
+                  ]
+                },
+                "str"
+              ]
+            },
+            "body": [
+              "prim",
+              [
+                "fromJson",
+                {
+                  "record": [
+                    [
+                      "n",
+                      "num"
+                    ]
+                  ]
+                }
+              ],
+              [
+                [
+                  "var",
+                  0
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "fn": 0,
+      "args": [
+        [
+          5,
+          [
+            [
+              "n",
+              [
+                3,
+                "x"
+              ]
+            ]
+          ]
+        ]
+      ],
+      "expect": {
+        "value": {
+          "err": "expected a number at $.n"
+        }
       }
     }
   ]

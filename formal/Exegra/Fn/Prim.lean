@@ -1,6 +1,7 @@
 import Exegra.Fn.Order
 import Exegra.Fn.Views
 import Exegra.Fn.Decimal
+import Exegra.Fn.JsonV
 import Exegra.Core.Behav.Syntax
 
 /-!
@@ -128,25 +129,14 @@ inductive Prim : List Ty → Ty → Type where
   | mapRemove (k v : Ty) : Prim [.map k v, k] (.map k v)
   | mapKeys (k v : Ty) : Prim [.map k v] (.list k)
   | mapValues (k v : Ty) : Prim [.map k v] (.list v)
+  /-- A JSON value as its kind and payload, and back. -/
+  | jsonView : Prim [.json] (.sum jsonFields)
+  | jsonOf : Prim [.sum jsonFields] .json
+  /-- A typed value as JSON, and JSON read as a typed value or the reason it is not one. -/
+  | toJson (t : Ty) : Prim [t] .json
+  | fromJson (t : Ty) : Prim [.json] (.result t .str)
 
 variable {D : List Ty}
-
-/-- The integer a value holds (`0` for any other value). -/
-def intVal : Val → Int
-  | .int z => z
-  | _ => 0
-
-def ratVal : Val → Rat
-  | .num q => q
-  | _ => 0
-
-def decVal : Val → Int
-  | .dec m => m
-  | _ => 0
-
-def strVal : Val → String
-  | .str s => s
-  | _ => ""
 
 theorem Has.int_bounds {v : Val} {lo hi : Int} (h : Has D v (.int lo hi)) :
     v = .int (intVal v) ∧ lo ≤ intVal v ∧ intVal v ≤ hi := by
@@ -213,15 +203,6 @@ def insertKeyed {α : Type} (k : Val) (x : α) : List (Val × α) → List (Val 
 so items of equal keys keep their order. -/
 def sortKeyed {α : Type} (xs : List (Val × α)) : List (Val × α) :=
   xs.foldl (fun acc p => insertKeyed p.1 p.2 acc) []
-
-/-- Insert an entry in ascending key order, replacing an entry of an equal key. -/
-def insertEntry {α β : Type} (key : α → Val) (k : α) (v : β) : List (α × β) → List (α × β)
-  | [] => [(k, v)]
-  | (k', v') :: rest =>
-    match Val.cmp (key k) (key k') with
-    | .lt => (k, v) :: (k', v') :: rest
-    | .eq => (k, v) :: rest
-    | .gt => (k', v') :: insertEntry key k v rest
 
 /-- Apply a primitive to its arguments. -/
 def Prim.apply : {args : List Ty} → {r : Ty} → Prim args r → Env D args → Except Err (Ty.denote D r)
@@ -290,6 +271,10 @@ def Prim.apply : {args : List Ty} → {r : Ty} → Prim args r → Env D args �
     .ok (ofEntriesV ((toEntriesV m).filter fun e => e.1.1 ≠ k.1))
   | _, _, .mapKeys _ _, .cons m .nil => .ok (ofListV ((toEntriesV m).map (·.1)))
   | _, _, .mapValues _ _, .cons m .nil => .ok (ofListV ((toEntriesV m).map (·.2)))
+  | _, _, .jsonView, .cons a .nil => .ok ⟨a.1, a.2.json_inv⟩
+  | _, _, .jsonOf, .cons a .nil => .ok ⟨a.1, .json a.2⟩
+  | _, _, .toJson t, .cons a .nil => .ok (toJ t a.1)
+  | _, _, .fromJson t, .cons a .nil => .ok (Exegra.Fn.fromJson t a)
 
 /-- **The core's integer arithmetic is the behaviour calculus's**: the arithmetic primitive is
 `Core.Behav.AOp.apply` on the integer type, read back as a core integer. -/

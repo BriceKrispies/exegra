@@ -17,10 +17,12 @@ import { INT_RANGES } from './expr.js';
  * {}, the inner type of null), which fits any type. A list made from set<T> carries set: true (it is written as a
  * set by the debug rule of format).
  * @typedef {{k: 'prim', name: string} | {k: 'enum', id: string, values: string[]} | {k: 'alias', id: string, repr: string}
- *   | {k: 'struct', id: string, fields: FnField[]}
+ *   | {k: 'struct', id: string, fields: FnField[], narrowed?: {union: any, variant: string}}
  *   | {k: 'union', id: string, encoding: {tag: string, tagField?: string, contentField?: string, variantCase?: string}, variants: {name: string, newtype: boolean, tuple?: boolean, fields: FnField[]}[]}
  *   | {k: 'list', of: FnType, set?: boolean} | {k: 'option', of: FnType} | {k: 'map', key: FnType, value: FnType}
- *   | {k: 'result', ok: FnType, err: FnType} | {k: 'never'} | {k: 'unknown'}} FnType
+ *   | {k: 'result', ok: FnType, err: FnType} | {k: 'never'} | {k: 'unknown'}
+ *   | {k: 'fn', params: FnType[], ret: FnType}} FnType
+ * A struct type may carry narrowed: {union, variant}: a union value known to be that variant (is), read by its fields.
  * @typedef {{name: string, type: FnType, optional: boolean}} FnField
  */
 
@@ -197,6 +199,7 @@ export function typeText(t) {
     case 'map': return `map<${typeText(t.key)}, ${typeText(t.value)}>`;
     case 'result': return `result<${typeText(t.ok)}, ${typeText(t.err)}>`;
     case 'never': return 'never';
+    case 'fn': return `fn(${t.params.map(typeText).join(', ')}) -> ${typeText(t.ret)}`;
     default: return 'unknown';
   }
 }
@@ -278,6 +281,7 @@ export function decodeValue(t, json, at) {
       }
       return m;
     }
+    case 'fn': throw new FnEvalError(`${at}: a function value cannot be written in JSON; give it in a call`);
     case 'result': {
       if (!isObj(json) || Object.keys(json).length !== 1 || !('Ok' in json || 'Err' in json)) throw bad('{"Ok": value} or {"Err": error}');
       return 'Ok' in json ? ok(decodeValue(t.ok, json.Ok, `${at}.Ok`)) : errOf(decodeValue(t.err, json.Err, `${at}.Err`));

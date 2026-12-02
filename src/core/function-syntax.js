@@ -13,7 +13,7 @@
 //   additive : multiply ( ( '+' | '-' ) multiply )*
 //   multiply : unary ( ( '*' | '/' | '%' ) unary )*
 //   unary    : '!' unary | '-' unary | 'try' unary | postfix
-//   postfix  : primary ( '.' word )*
+//   postfix  : primary ( '.' word )* ( 'is' word )?               a type test: a variant or kind of the value
 //   primary  : number | string | 'true' | 'false' | 'null' | '(' ')' | '(' expr ')'   () is the unit value
 //            | '[' ( expr ( ',' expr )* )? ']'                       list literal
 //            | '{' '}'                                               the empty map
@@ -21,6 +21,7 @@
 //            | 'let' name '=' expr 'in' expr
 //            | 'match' expr '{' arm ( ',' arm )* ','? '}'            the scrutinee takes no struct constructor
 //            | 'call' name '(' ( expr ( ',' expr )* )? ')'           a call of another function
+//            | 'fn' '(' ( param ( ',' param )* )? ')' '=>' expr      a lambda; param : name ( ':' type )?
 //            | name '(' args ')'                                     a built-in operation
 //            | path '{' ( init ( ',' init )* ','? )? '}'             struct T{..} or union variant T.V{..}
 //            | path '(' expr ')'                                     newtype union variant T.V(e)
@@ -33,7 +34,9 @@
 //   bind     : name | '_'
 //   args     : binder ',' expr                                       map, filter, find, any, all, sortBy
 //            | binder ',' name '=' expr ',' expr                     fold
-//            | ( expr ( ',' expr )* )?                               every other operation
+//            | ( expr ( ',' expr )* )?                               every other operation, these with a function
+//                                                                    argument (map(xs, f)), and the application of
+//                                                                    a function-typed name (f(x))
 //   binder   : name 'in' expr
 //   name     : as in the guard language: letters, digits and _, with inner hyphens (may-attempt); not a keyword
 //   word     : a name or a keyword. A variant, enum value or field whose name is a keyword (value.null, expr.if,
@@ -60,8 +63,10 @@
  *   {t: 'newtype', path: string[], arg: FnAst, pos: number} |
  *   {t: 'builtin', name: string, args: FnAst[], binder?: {name: string, src: FnAst}, acc?: {name: string, init: FnAst}, pos: number} |
  *   {t: 'call', fn: string, args: FnAst[], pos: number} |
- *   {t: 'try', e: FnAst, pos: number}
- * ) & {ty?: any, res?: any}} FnAst
+ *   {t: 'try', e: FnAst, pos: number} |
+ *   {t: 'lambda', params: {name: string, type?: string}[], body: FnAst, pos: number} |
+ *   {t: 'is', e: FnAst, name: string, pos: number}
+ * ) & {ty?: any, res?: any, narrow?: any}} FnAst
  */
 
 export class FnSyntaxError extends Error {
@@ -74,7 +79,7 @@ export class FnSyntaxError extends Error {
 }
 
 /** Words the body language keeps for itself; none of them can name a parameter, a let or a binder. */
-export const KEYWORDS = Object.freeze(['let', 'in', 'if', 'then', 'else', 'match', 'call', 'try', 'true', 'false', 'null']);
+export const KEYWORDS = Object.freeze(['let', 'in', 'if', 'then', 'else', 'match', 'call', 'try', 'true', 'false', 'null', 'fn', 'is']);
 /** The built-in operations whose first argument binds a name over a list. */
 export const BINDER_OPS = Object.freeze(['map', 'filter', 'find', 'any', 'all', 'sortBy', 'fold']);
 /** Every built-in operation. */
@@ -83,11 +88,12 @@ export const BUILTIN_OPS = Object.freeze([
   'format', 'eval', 'check', 'print', 'fail',
   'startsWith', 'endsWith', 'length', 'trim', 'chars', 'snakeCase', 'parseTime',
   'isAsciiLowercase', 'isAsciiUppercase', 'isAsciiAlphabetic', 'isAsciiDigit', 'isAsciiAlphanumeric',
+  'toJson', 'decode', 'jsonGet', 'jsonAt', 'asString', 'asNumber', 'asBool', 'asArray', 'asObject', 'isNull',
 ]);
 
 const IDENT = /[A-Za-z_][A-Za-z0-9_]*(?:-[A-Za-z_][A-Za-z0-9_]*)*/y;
 const NUMBER = /\d+(?:\.\d+)?/y;
-const OPS = ['=>', '||', '&&', '==', '!=', '<=', '>=', '<', '>', '+', '-', '*', '/', '%', '!', '(', ')', '.', '{', '}', '[', ']', ',', ':', '='];
+const OPS = ['=>', '->', '||', '&&', '==', '!=', '<=', '>=', '<', '>', '+', '-', '*', '/', '%', '!', '(', ')', '.', '{', '}', '[', ']', ',', ':', '='];
 const BINARY = [['=>'], ['||'], ['&&'], ['==', '!='], ['<', '<=', '>', '>='], ['+', '-'], ['*', '/', '%']];
 
 /** A name a parameter, let or binder may take. @param {any} s */
@@ -210,7 +216,25 @@ export function parseFnExpr(src) {
         const pos = peek().pos;
         e = { t: 'field', a: e, name: word('a field name after "."'), pos };
       }
+      if (isWord('is')) {
+        const pos = peek().pos;
+        p++;
+        e = { t: 'is', e, name: word('a variant or kind after "is"'), pos };
+      }
       return e;
+    };
+    /** A type text up to the next ',' or ')' outside angle brackets and parentheses. */
+    const typeText = () => {
+      let depth = 0;
+      let out = '';
+      while (peek().k !== 'end' && !(depth === 0 && (isOp(',') || isOp(')')))) {
+        const t = toks[p++];
+        if (t.k === 'op' && (t.v === '<' || t.v === '(')) depth++;
+        if (t.k === 'op' && (t.v === '>' || t.v === ')')) depth--;
+        out += t.k === 'op' && (t.v === ',' || t.v === '->') ? `${t.v} ` : String(t.v);
+      }
+      if (!out) throw new FnSyntaxError('Expected a type', peek().pos);
+      return out.replace(/ ->/g, ' ->').replace(/->/g, ' -> ').replace(/\s+/g, ' ').trim();
     };
     /** @returns {Pattern} */
     const pattern = () => {
@@ -248,7 +272,8 @@ export function parseFnExpr(src) {
       return nested(() => {
         /** @type {FnAst} */
         const node = { t: 'builtin', name: op, args: [], pos };
-        if (BINDER_OPS.includes(op)) {
+        const binds = BINDER_OPS.includes(op) && toks[p].k === 'id' && toks[p + 1].k === 'id' && toks[p + 1].v === 'in';
+        if (binds) {
           const bname = bindName('the name a list operation binds');
           expectWord('in');
           node.binder = { name: bname, src: expr() };
@@ -335,6 +360,20 @@ export function parseFnExpr(src) {
           if (!arms.length) throw new FnSyntaxError('A match needs at least one arm', pos);
           return { t: 'match', e, arms, pos };
         });
+      }
+      if (w === 'fn' && toks[p + 1].k === 'op' && toks[p + 1].v === '(') {
+        p += 2;
+        /** @type {{name: string, type?: string}[]} */
+        const params = [];
+        while (!isOp(')')) {
+          const pname = bindName('a lambda parameter');
+          if (isOp(':')) { p++; params.push({ name: pname, type: typeText() }); } else params.push({ name: pname });
+          if (!isOp(',')) break;
+          p++;
+        }
+        expectOp(')');
+        expectOp('=>');
+        return { t: 'lambda', params, body: nested(expr), pos };
       }
       if (w === 'call') {
         p++;

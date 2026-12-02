@@ -837,13 +837,15 @@
           "formal/Exegra/Fn/Order.lean",
           "formal/Exegra/Fn/Decimal.lean",
           "formal/Exegra/Fn/Views.lean",
+          "formal/Exegra/Fn/JsonV.lean",
           "formal/Exegra/Fn/Prim.lean",
           "formal/Exegra/Fn/Tm.lean",
           "formal/Exegra/Fn/Eval.lean",
           "formal/Exegra/Fn/Check.lean",
+          "formal/Exegra/Fn/Laws.lean",
           "formal/Exegra/Api/Fn.lean"
         ],
-        "notes": "Ty.lean (types, the value domain Val, typing Has, Ty.denote, Sig), Order.lean (Val.cmp, Val.cmp_eq_iff, Val.cmp_swap), Decimal.lean (roundDiv, roundTo, roundDiv_exact, roundDiv_mono, roundDiv_scale, roundTo_exact, roundTo_mono, rescale, rescale_spec), Views.lean (typed accessors), Prim.lean (Prim, Prim.apply, arith_is_behav), Tm.lean (terms), Eval.lean (eval, runSelf, Prog, Prog.calls, eval_typed, eval_deterministic, Prog.calls_total), Check.lean (JSON to typed terms: checkProgram, decodeV, encodeV, runChecked), Api/Fn.lean (fn.run, fn.check). eval_typed, eval_deterministic and Prog.calls_total hold by construction and only read back what the definitions guarantee.",
+        "notes": "Ty.lean (types including json, the value domain Val, typing Has, Ty.denote, Sig, function types FTy and FVar), Order.lean (Val.cmp, Val.cmp_eq_iff, Val.cmp_swap), Decimal.lean (roundDiv, roundTo, roundDiv_exact, roundDiv_mono, roundDiv_scale, roundTo_exact, roundTo_mono, rescale, rescale_spec), Views.lean (typed accessors), JsonV.lean (JSON values, toJ, fuel-bounded fromJ with path messages), Prim.lean (Prim, Prim.apply, arith_is_behav, jsonView, jsonOf, toJson, fromJson), Tm.lean (terms with second-class functions: lam, fvar, app, letFn, map, filter, foldl, sortBy), Eval.lean (eval, runSelf, Prog, Prog.calls, eval_typed, eval_deterministic, Prog.calls_total), Check.lean (JSON to typed terms: checkProgram, decodeV, encodeV, runChecked), Laws.lean (mapM_fusion, eval_map_map, mapM_fusion_needs_total, fromJ_toJ_str/_bool/_num/_int, jsonOf_jsonView), Api/Fn.lean (fn.run, fn.check). eval_typed, eval_deterministic and Prog.calls_total hold by construction and only read back what the definitions guarantee.",
         "trusts": [
           "trusted-lean-kernel",
           "trusted-lean-compiler-runtime",

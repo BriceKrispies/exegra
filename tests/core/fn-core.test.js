@@ -52,7 +52,7 @@ test('fn core cases: decimals and the checks of the core give the expected outco
 const REFUSED = {
   functions: ['policy-step: eval', 'authorize: it calls', 'holds-role: eval', 'role-declared: check', 'print-rule: print', 'request-text: format', 'debug-texts: format', 'json-text: format', 'node-text: format', 'kind-rule: format', 'parse-time: parseTime'],
   derivations: [],
-  'format-gaps': ['policy-step: eval', 'authorize: it calls', 'holds-role: eval', 'role-declared: check', 'print-rule: print', 'request-text: format', 'debug-texts: format', 'json-text: format', 'node-text: format', 'kind-rule: format', 'parse-time: parseTime', 'blank-view: the type json', 'empty-block: null where json', 'author-name: eval', 'author-name-unfollowed: eval'],
+  'format-gaps': ['policy-step: eval', 'authorize: it calls', 'holds-role: eval', 'role-declared: check', 'print-rule: print', 'request-text: format', 'debug-texts: format', 'json-text: format', 'node-text: format', 'kind-rule: format', 'parse-time: parseTime', 'author-name: eval', 'author-name-unfollowed: eval'],
 };
 
 // Every example of the fixture specifications that the elaborator accepts gives the same outcome on both

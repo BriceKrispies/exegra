@@ -3,10 +3,13 @@
 // typed terms and evaluates (fn.run, formal/Exegra/Fn). The elaborator is untrusted: an ill-typed term is refused by
 // Lean, and what each lowering means is checked by running every example through both evaluators.
 //
-// A form outside the core (format of a number or with {:?} or {:json}, parseTime, eval, check, print, json and
-// bytes) refuses the function, and every function that calls it, with the reason.
+// A form outside the core (format of a number or with {:?} or {:json}, parseTime, eval, check, print and bytes)
+// refuses the function, and every function that calls it, with the reason.
+//
+// Functions are second class in the core: a function parameter, a lambda or a let-bound function lives in the
+// function context (Φ) apart from the data variables, and is passed (fvar, lam), bound (letFn) or applied (app).
 
-import { analyzeFunctions, callees, resolvedExample, runFunction, selfRecursion, join } from './function.js';
+import { analyzeFunctions, callees, resolvedExample, runFunction, selfRecursion, join, JSON_KINDS, narrowedType } from './function.js';
 import { decodeValue, encodeTyped, primName, isIntType, isNumberType, typeText, UnionValue, FnEvalError, RESULT_TYPE, UNIT, ok, errOf } from './function-value.js';
 import { INT_RANGES } from './expr.js';
 import { call as leanCall, initLean } from './lean.js';
@@ -16,7 +19,7 @@ import { call as leanCall, initLean } from './lean.js';
 /** @typedef {import('./types.js').Model} Model */
 /** @typedef {any} Term a core term as JSON (formal/Exegra/Fn/Check.lean) */
 /** @typedef {{t: Term, ty: FnType, lit?: number}} El a term with the surface type its core type comes from */
-/** @typedef {{names: string[], tys: FnType[]}} Scope innermost binder last */
+/** @typedef {{names: string[], tys: FnType[], fnames: string[], ftys: any[], kind: Record<string, 'd'|'f'>}} Scope innermost binder last; fnames the function variables */
 
 /** @type {FnType} */ const BOOL = { k: 'prim', name: 'bool' };
 /** @type {FnType} */ const STRING = { k: 'prim', name: 'string' };
@@ -24,6 +27,7 @@ import { call as leanCall, initLean } from './lean.js';
 /** @type {FnType} */ const U64 = { k: 'prim', name: 'u64' };
 /** @type {FnType} */ const UNIT_T = { k: 'prim', name: 'unit' };
 /** @type {FnType} */ const NEVER = { k: 'never' };
+/** @type {FnType} */ const JSON_T = { k: 'prim', name: 'json' };
 
 /** A form the core does not have. */
 export class Refusal extends Error {
@@ -67,13 +71,22 @@ export class TypeTable {
         if (n === 'bool') return 'bool';
         if (n === 'unit') return 'unit';
         if (n === 'string' || n === 'uuid') return 'str';
+        if (n === 'json') return 'json';
         if (Object.hasOwn(INT_RANGES, n)) return { int: INT_RANGES[n] };
         if (isNumberType(t)) return 'num';
         throw new Refusal(`the type ${n} is outside the core`);
       }
       case 'enum': return this.named(`enum:${t.id}`, () => ({ sum: t.values.map((v) => [v, { record: [] }]) }));
-      case 'struct': return this.named(`struct:${t.id}`, () => ({ record: t.fields.map((f) => [f.name, this.core(fieldType(f))]) }));
-      case 'union': return this.named(`union:${t.id}`, () => ({ sum: t.variants.map((v) => [v.name, { record: v.fields.map((f) => [f.name, this.core(fieldType(f))]) }]) }));
+      case 'struct':
+        // A union value narrowed to a variant by is is the variant's payload record.
+        if (t.narrowed) {
+          const v = t.narrowed.union.variants.find((/** @type {any} */ x) => x.name === t.narrowed?.variant);
+          return { record: t.fields.map((f) => [v?.newtype && t.fields.length === 1 ? '' : f.name, this.core(fieldType(f))]) };
+        }
+        return this.named(`struct:${t.id}`, () => ({ record: t.fields.map((f) => [f.name, this.core(fieldType(f))]) }));
+      // A newtype variant's one field is named "" in the core, which tells the JSON form (formal/Exegra/Fn/JsonV.lean).
+      case 'union': return this.named(`union:${t.id}`, () => ({ sum: t.variants.map((v) => [v.name, { record: v.fields.map((f) => [v.newtype && v.fields.length === 1 ? '' : f.name, this.core(fieldType(f))]) }]) }));
+      case 'fn': throw new Refusal(`a function value where data is expected (${typeText(t)})`);
       case 'list': return { list: this.core(t.of) };
       case 'option': return { option: this.core(t.of) };
       case 'map': return { map: [this.core(t.key), this.core(t.value)] };
@@ -103,7 +116,10 @@ export function ratText(x) {
 }
 
 /** Terms whose type Lean infers; any other term in an inferring position is annotated. */
-const INFERS = new Set(['var', 'unit', 'bool', 'num', 'str', 'ann', 'prim', 'proj', 'unroll', 'call', 'self']);
+const INFERS = new Set(['var', 'unit', 'bool', 'num', 'str', 'ann', 'prim', 'proj', 'unroll', 'call', 'self', 'app', 'map', 'filter', 'sortBy']);
+
+/** A function type in the core's form. @param {TypeTable} tt @param {any} t */
+const coreFn = (tt, t) => ({ fn: [t.params.map((/** @type {FnType} */ x) => tt.core(x)), tt.core(t.ret)] });
 
 /**
  * Elaborate the body (with its lets) of one function.
@@ -115,12 +131,67 @@ function elaborateBody(tt, sig, sigs, index) {
   /** @param {El} r */
   const inferable = (r) => (INFERS.has(r.t[0]) ? r.t : ['ann', tt.core(r.ty), r.t]);
   /** @param {Scope} sc @param {string} name @param {FnType} ty @returns {Scope} */
-  const push = (sc, name, ty) => ({ names: [...sc.names, name], tys: [...sc.tys, ty] });
+  const push = (sc, name, ty) => ({ ...sc, names: [...sc.names, name], tys: [...sc.tys, ty], kind: { ...sc.kind, [name]: 'd' } });
+  /** Bind a function variable. @param {Scope} sc @param {string} name @param {any} ty @returns {Scope} */
+  const fpush = (sc, name, ty) => ({ ...sc, fnames: [...sc.fnames, name], ftys: [...sc.ftys, ty], kind: { ...sc.kind, [name]: 'f' } });
   /** @param {Scope} sc @param {string} name */
   const varOf = (sc, name) => {
+    if (sc.kind[name] === 'f') throw new Refusal(`the function "${name}" where a value is expected`);
     const i = sc.names.lastIndexOf(name);
     if (i < 0) throw new Refusal(`"${name}" is not bound`);
     return { t: ['var', sc.names.length - 1 - i], ty: sc.tys[i] };
+  };
+  /** A function variable's index and type. @param {Scope} sc @param {string} name */
+  const fvarOf = (sc, name) => {
+    const i = sc.fnames.lastIndexOf(name);
+    if (i < 0 || sc.kind[name] !== 'f') throw new Refusal(`"${name}" is not a function`);
+    return { i: sc.fnames.length - 1 - i, ty: sc.ftys[i] };
+  };
+  /**
+   * A function value in the core: a lambda, or a function variable whose core type is the one expected.
+   * @param {FnAst} a @param {Scope} sc @param {any} [want] the surface function type expected
+   */
+  const farg = (a, sc, want) => {
+    if (a.t === 'lambda') {
+      const lt = /** @type {any} */ (a.ty);
+      let s = sc;
+      for (let i = a.params.length - 1; i >= 0; i--) s = push(s, a.params[i].name, lt.params[i]);
+      return ['lam', lt.params.map((/** @type {FnType} */ x) => tt.core(x)), tt.core(lt.ret), el(a.body, s, lt.ret).t];
+    }
+    if (a.t === 'ref' && a.path.length === 1) {
+      const f = fvarOf(sc, a.path[0]);
+      if (want && JSON.stringify(coreFn(tt, f.ty)) !== JSON.stringify(coreFn(tt, want))) throw new Refusal(`the function "${a.path[0]}" is ${typeText(f.ty)} where ${typeText(want)} is expected; pass a lambda`);
+      return ['fvar', f.i];
+    }
+    throw new Refusal('a function value that is neither a lambda nor the name of one');
+  };
+  /**
+   * Lower a test of the value of the plain name `name` (of type st) for one variant: thenF elaborates the branch
+   * where it holds, with the name bound to what it then is, elseF the others (in a scope of one more binder).
+   * @param {{name: string, st: FnType, variant: string}} nw @param {Scope} sc
+   * @param {(sc: Scope) => Term} thenF @param {(sc: Scope) => Term} elseF @returns {Term}
+   */
+  const narrowCase = (nw, sc, thenF, elseF) => {
+    const st = nw.st;
+    const x = inferable(varOf(sc, nw.name));
+    const ty = /** @type {FnType} */ (narrowedType(st, nw.variant));
+    if (st.k === 'option') return ['optCase', x, elseF(sc), thenF(push(sc, nw.name, ty))];
+    if (st.k === 'result') {
+      return nw.variant === 'Ok' ? ['resCase', x, thenF(push(sc, nw.name, ty)), elseF(push(sc, '#', st.err))] : ['resCase', x, elseF(push(sc, '#', st.ok)), thenF(push(sc, nw.name, ty))];
+    }
+    const names = st.k === 'union' ? st.variants.map((v) => v.name) : JSON_KINDS.map(([k]) => k);
+    const alts = names.map((v) => (v === nw.variant ? thenF(push(sc, nw.name, ty)) : elseF(push(sc, '#', NEVER))));
+    return ['case', st.k === 'union' ? ['unroll', x] : ['prim', ['jsonView'], [x]], alts];
+  };
+  /** The value of each case of a value of type st, as a case on it: alt(name, payloadType, scope) for each. */
+  const caseOn = (/** @type {El} */ s, /** @type {Scope} */ sc, /** @type {(name: string, sc: Scope, payload: FnType) => Term} */ alt) => {
+    const st = s.ty;
+    if (st.k === 'option') return ['optCase', inferable(s), alt('None', sc, NEVER), alt('Some', push(sc, '#', st.of), st.of)];
+    if (st.k === 'result') return ['resCase', inferable(s), alt('Ok', push(sc, '#', st.ok), st.ok), alt('Err', push(sc, '#', st.err), st.err)];
+    if (primName(st) === 'json') return ['case', ['prim', ['jsonView'], [s.t]], JSON_KINDS.map(([k, kt]) => alt(k, push(sc, '#', kt ?? UNIT_T), kt ?? UNIT_T))];
+    const names = st.k === 'union' ? st.variants.map((v) => v.name) : st.k === 'enum' ? st.values : [];
+    if (!names.length) throw new Refusal(`a case of ${typeText(st)}`);
+    return ['case', ['unroll', inferable(s)], names.map((v) => alt(v, push(sc, '#', NEVER), NEVER))];
   };
 
   /** Convert a term to a type the surface typing lets it stand for. @param {El} r @param {FnType} want @returns {Term} */
@@ -130,6 +201,8 @@ function elaborateBody(tt, sig, sigs, index) {
       const [lo, hi] = range(want);
       if (Number.isInteger(r.lit) && r.lit >= lo && r.lit <= hi) return ['int', r.lit];
     }
+    const nw = r.ty.k === 'struct' ? r.ty.narrowed : undefined;
+    if (nw && want.k === 'union') return ['roll', ['mk', nw.union.variants.findIndex((/** @type {any} */ v) => v.name === nw.variant), r.t]];
     if (tt.same(r.ty, want)) return r.t;
     if (want.k === 'option') {
       if (r.ty.k !== 'option') return ['some', coerce(r, want.of)];
@@ -157,7 +230,7 @@ function elaborateBody(tt, sig, sigs, index) {
   const project = (r, name) => {
     if (r.ty.k !== 'struct') throw new Refusal(`.${name} of ${typeText(r.ty)}`);
     const i = r.ty.fields.findIndex((f) => f.name === name);
-    return { t: ['proj', ['unroll', inferable(r)], i], ty: fieldType(r.ty.fields[i]) };
+    return { t: ['proj', r.ty.narrowed ? inferable(r) : ['unroll', inferable(r)], i], ty: fieldType(r.ty.fields[i]) };
   };
   /** A struct, or a variant of a union, from its fields in declaration order. */
   const record = (/** @type {{name: string, type: FnType, optional: boolean}[]} */ declared, /** @type {{name: string, e: FnAst}[]} */ given, /** @type {Scope} */ sc) =>
@@ -201,6 +274,7 @@ function elaborateBody(tt, sig, sigs, index) {
     switch (n.t) {
       case 'lit':
         if (n.v === null) {
+          if (want && primName(want) === 'json') return { t: ['prim', ['jsonOf'], [['mk', 0, ['unit']]]], ty: JSON_T };
           if (want?.k !== 'option') throw new Refusal(`null where ${want ? typeText(want) : 'no option'} is expected`);
           return { t: ['none'], ty: want };
         }
@@ -225,9 +299,19 @@ function elaborateBody(tt, sig, sigs, index) {
       case 'bin': return binary(n, sc);
       case 'if': {
         const target = want ?? n.ty;
+        if (n.narrow) return { t: narrowCase(n.narrow, sc, (s) => el(n.a, s, target).t, (s) => el(n.b, s, target).t), ty: target };
         return { t: ['if', el(n.c, sc, BOOL).t, el(n.a, sc, target).t, el(n.b, sc, target).t], ty: target };
       }
+      case 'is': {
+        const s = el(n.e, sc);
+        return { t: caseOn(s, sc, (name) => ['bool', name === n.name]), ty: BOOL };
+      }
+      case 'lambda': throw new Refusal('a lambda where no function is passed');
       case 'let': {
+        if (n.value.ty?.k === 'fn') {
+          const b = el(n.body, fpush(sc, n.name, n.value.ty), want);
+          return { t: ['letFn', farg(n.value, sc), b.t], ty: b.ty };
+        }
         const v = el(n.value, sc);
         const b = el(n.body, push(sc, n.name, v.ty), want);
         return { t: ['let', inferable(v), b.t], ty: b.ty };
@@ -259,13 +343,19 @@ function elaborateBody(tt, sig, sigs, index) {
       }
       case 'call': {
         const callee = sigs.get(n.fn);
-        const args = n.args.map((a, i) => el(a, sc, callee.params[i].type).t);
+        /** @type {Term[]} */ const args = [];
+        /** @type {Term[]} */ const fargs = [];
+        n.args.forEach((a, i) => {
+          const pt = callee.params[i].type;
+          if (pt.k === 'fn') fargs.push(farg(a, sc, pt));
+          else args.push(el(a, sc, pt).t);
+        });
         /** @type {FnType} */
         const ty = callee.errors ? { k: 'result', ok: callee.returns, err: callee.errors } : callee.returns;
-        if (n.fn === me) return { t: ['self', args], ty };
+        if (n.fn === me) return { t: ['self', args, fargs], ty };
         const f = index.get(n.fn);
         if (f === undefined) throw new Refusal(`it calls "${n.fn}", which is refused`);
-        return { t: ['call', f, args], ty };
+        return { t: ['call', f, args, fargs], ty };
       }
       case 'try': {
         const r = el(n.e, sc);
@@ -281,6 +371,7 @@ function elaborateBody(tt, sig, sigs, index) {
   /** @param {Extract<FnAst, {t: 'bin'}>} n @param {Scope} sc @returns {El} */
   const binary = (n, sc) => {
     const op = n.op;
+    if (op === '&&' && n.narrow) return { t: narrowCase(n.narrow, sc, (s) => el(n.b, s, BOOL).t, () => ['bool', false]), ty: BOOL };
     if (op === '&&') return { t: ['if', el(n.a, sc, BOOL).t, el(n.b, sc, BOOL).t, ['bool', false]], ty: BOOL };
     if (op === '||') return { t: ['if', el(n.a, sc, BOOL).t, ['bool', true], el(n.b, sc, BOOL).t], ty: BOOL };
     if (op === '=>') return { t: ['if', el(n.a, sc, BOOL).t, el(n.b, sc, BOOL).t, ['bool', true]], ty: BOOL };
@@ -333,6 +424,15 @@ function elaborateBody(tt, sig, sigs, index) {
       return { t: ['optCase', inferable(s), none, single('Some', 'value', st.of)], ty: target };
     }
     if (st.k === 'result') return { t: ['resCase', inferable(s), single('Ok', 'value', st.ok), single('Err', 'error', st.err)], ty: target };
+    if (primName(st) === 'json') {
+      const alts = JSON_KINDS.map(([name, kt]) => {
+        const arm = armFor(name);
+        const pat = arm.pat;
+        const bind = pat.k === 'wild' ? '_' : pat.bind ?? pat.fields?.find((f) => f.field === 'value')?.bind ?? '_';
+        return el(arm.body, push(sc, bind === '_' ? '#' : bind, kt ?? UNIT_T), target).t;
+      });
+      return { t: ['case', ['prim', ['jsonView'], [s.t]], alts], ty: target };
+    }
     /** @type {{name: string, fields: {name: string, type: FnType, optional: boolean}[]}[]} */
     const variants = st.k === 'union' ? st.variants : st.k === 'enum' ? st.values.map((v) => ({ name: v, fields: [] })) : [];
     if (!variants.length) throw new Refusal(`match on ${typeText(st)}`);
@@ -353,6 +453,36 @@ function elaborateBody(tt, sig, sigs, index) {
   /** @param {Extract<FnAst, {t: 'builtin'}>} n @param {Scope} sc @param {FnType} [want] @returns {El} */
   const builtin = (n, sc, want) => {
     const op = n.name;
+    if (n.res === 'apply') {
+      const f = fvarOf(sc, op);
+      return { t: ['app', f.i, n.args.map((a, i) => el(a, sc, f.ty.params[i]).t)], ty: f.ty.ret };
+    }
+    if (!n.binder && ['map', 'filter', 'sortBy', 'find', 'any', 'all', 'fold'].includes(op)) {
+      const src = el(n.args[0], sc);
+      if (src.ty.k !== 'list') throw new Refusal(`${op} over ${typeText(src.ty)}`);
+      const of = src.ty.of;
+      const L = inferable(src);
+      const ft = /** @type {any} */ (n.args[op === 'fold' ? 2 : 1].ty);
+      if (op === 'map') return { t: ['map', farg(n.args[1], sc, ft), L], ty: { k: 'list', of: ft.ret } };
+      if (op === 'filter') return { t: ['filter', farg(n.args[1], sc, ft), L], ty: src.ty };
+      if (op === 'sortBy') return { t: ['sortBy', farg(n.args[1], sc, ft), L], ty: src.ty };
+      if (op === 'fold') {
+        const acc = /** @type {FnType} */ (n.ty);
+        return { t: ['foldl', farg(n.args[2], sc, ft), L, el(n.args[1], sc, acc).t], ty: acc };
+      }
+      // find, any and all: the predicate bound once, then a fold that stops testing once decided.
+      const sc1 = push(sc, '#list', src.ty);
+      const P = farg(n.args[1], sc1, ft);
+      const test = ['app', 0, [['var', 0]]];
+      /** @type {Record<string, [Term, Term, FnType]>} */
+      const folds = {
+        any: [['bool', false], ['if', ['var', 1], ['bool', true], test], BOOL],
+        all: [['bool', true], ['if', ['var', 1], test, ['bool', false]], BOOL],
+        find: [['none'], ['optCase', ['var', 1], ['if', test, ['some', ['var', 0]], ['none']], ['var', 2]], { k: 'option', of }],
+      };
+      const [init, step, ty] = folds[op];
+      return { t: ['let', L, ['letFn', P, ['fold', ['var', 0], init, step]]], ty };
+    }
     if (n.binder) {
       const src = el(n.binder.src, sc);
       if (src.ty.k !== 'list') throw new Refusal(`${op} over ${typeText(src.ty)}`);
@@ -454,22 +584,52 @@ function elaborateBody(tt, sig, sigs, index) {
         if (!sig.errors) throw new Refusal('fail without errors');
         return { t: ['fail', el(n.args[0], sc, sig.errors).t], ty: NEVER };
       }
+      case 'toJson': {
+        const a = el(n.args[0], sc);
+        return { t: ['prim', ['toJson', tt.core(a.ty)], [a.t]], ty: JSON_T };
+      }
+      case 'decode': {
+        const t = /** @type {FnType} */ (n.res);
+        return { t: ['prim', ['fromJson', tt.core(t)], [arg(0, JSON_T).t]], ty: { k: 'result', ok: t, err: STRING } };
+      }
+      case 'jsonGet': case 'jsonAt': {
+        const at = op === 'jsonGet' ? 5 : 4;
+        const v = arg(0, JSON_T);
+        const alts = JSON_KINDS.map(([, kt], i) => {
+          if (i !== at) return ['none'];
+          const s2 = push(sc, '#', /** @type {FnType} */ (kt));
+          return op === 'jsonGet' ? ['prim', ['mapGet', 'str', 'json'], [['var', 0], el(n.args[1], s2, STRING).t]] : ['prim', ['listGet', 'json'], [['var', 0], el(n.args[1], s2, NUMBER).t]];
+        });
+        return { t: ['case', ['prim', ['jsonView'], [v.t]], alts], ty: { k: 'option', of: JSON_T } };
+      }
+      case 'asString': case 'asNumber': case 'asBool': case 'asArray': case 'asObject': case 'isNull': {
+        const kind = { asString: 'String', asNumber: 'Number', asBool: 'Bool', asArray: 'Array', asObject: 'Object', isNull: 'Null' }[op];
+        const v = arg(0, JSON_T);
+        const alts = JSON_KINDS.map(([k]) => (op === 'isNull' ? ['bool', k === kind] : k === kind ? ['some', ['var', 0]] : ['none']));
+        return { t: ['case', ['prim', ['jsonView'], [v.t]], alts], ty: /** @type {FnType} */ (n.ty) };
+      }
     }
     throw new Refusal(`${op} is outside the core (EX-48)`);
   };
 
   /** @type {Scope} */
-  let sc = { names: [], tys: [] };
-  for (const p of [...sig.params].reverse()) sc = push(sc, p.name, p.type);
-  /** @type {Term[]} */
+  let sc = { names: [], tys: [], fnames: [], ftys: [], kind: {} };
+  for (const p of [...sig.params].reverse()) sc = p.type.k === 'fn' ? fpush(sc, p.name, p.type) : push(sc, p.name, p.type);
+  /** @type {[string, Term][]} */
   const lets = [];
   sig.lets.forEach((/** @type {FnAst} */ l, /** @type {number} */ i) => {
+    const name = sig.fn.data.let[i].name;
+    if (l.ty?.k === 'fn') {
+      lets.push(['letFn', farg(l, sc)]);
+      sc = fpush(sc, name, l.ty);
+      return;
+    }
     const r = el(l, sc);
-    lets.push(inferable(r));
-    sc = push(sc, sig.fn.data.let[i].name, r.ty);
+    lets.push(['let', inferable(r)]);
+    sc = push(sc, name, r.ty);
   });
   let body = el(sig.body, sc, sig.returns).t;
-  for (let i = lets.length - 1; i >= 0; i--) body = ['let', lets[i], body];
+  for (let i = lets.length - 1; i >= 0; i--) body = [lets[i][0], lets[i][1], body];
   return body;
 }
 
@@ -503,11 +663,14 @@ export function elaborateProgram(model) {
     try {
       const body = elaborateBody(tt, s, sigs, index);
       const rec = selfRecursion(s);
+      const data = s.params.filter((/** @type {any} */ p) => p.type.k !== 'fn');
+      const fps = s.params.filter((/** @type {any} */ p) => p.type.k === 'fn');
       fns.push({
-        params: s.params.map((/** @type {any} */ p) => tt.core(p.type)),
+        params: data.map((/** @type {any} */ p) => tt.core(p.type)),
         ret: tt.core(s.returns),
         ...(s.errors ? { err: tt.core(s.errors) } : {}),
-        ...(rec.position !== undefined ? { dec: rec.position } : {}),
+        ...(rec.position !== undefined ? { dec: data.indexOf(s.params[rec.position]) } : {}),
+        ...(fps.length ? { fps: fps.map((/** @type {any} */ p) => coreFn(tt, p.type)) } : {}),
         body,
       });
       index.set(id, fns.length - 1);
@@ -531,6 +694,7 @@ export function toCore(tt, t, v) {
       const c = tt.core(t);
       if (c === 'unit') return null;
       if (c === 'num') return ratText(v);
+      if (c === 'json') return jsonToCore(v);
       return v;
     }
     case 'enum': return [t.values.indexOf(v), []];
@@ -555,6 +719,7 @@ export function fromCore(t, j) {
   switch (t.k) {
     case 'prim': case 'alias': {
       if (primName(t) === 'unit') return UNIT;
+      if (primName(t) === 'json') return jsonFromCore(j);
       if (typeof j === 'string' && isNumberType(t)) {
         const [n, d = '1'] = j.split('/');
         return Number(n) / Number(d);
@@ -573,6 +738,37 @@ export function fromCore(t, j) {
     case 'result': return 'ok' in j ? ok(fromCore(t.ok, j.ok)) : errOf(fromCore(t.err, j.err));
     default: return j;
   }
+}
+
+/** A JSON value as the core's json value: [kind, payload], an object's members in key order. @param {any} v @returns {any} */
+export function jsonToCore(v) {
+  if (v === null) return [0, null];
+  if (typeof v === 'boolean') return [1, v];
+  if (typeof v === 'number') return [2, ratText(v)];
+  if (typeof v === 'string') return [3, v];
+  if (Array.isArray(v)) return [4, v.map(jsonToCore)];
+  const m = v instanceof Map ? v : new Map(Object.entries(v));
+  return [5, [...m.keys()].sort(cmpScalar).map((k) => [k, jsonToCore(m.get(k))])];
+}
+
+/** Strings by Unicode scalar values. @param {string} a @param {string} b */
+function cmpScalar(a, b) {
+  const x = [...a], y = [...b];
+  for (let i = 0; i < Math.min(x.length, y.length); i++) {
+    const d = /** @type {number} */ (x[i].codePointAt(0)) - /** @type {number} */ (y[i].codePointAt(0));
+    if (d) return d;
+  }
+  return x.length - y.length;
+}
+
+/** A core json value as a JSON value. @param {any} j @returns {any} */
+export function jsonFromCore(j) {
+  const [k, x] = j;
+  if (k === 0) return null;
+  if (k === 2) { const [n, d = '1'] = String(x).split('/'); return Number(n) / Number(d); }
+  if (k === 4) return x.map(jsonFromCore);
+  if (k === 5) return Object.fromEntries(x.map((/** @type {any} */ [key, y]) => [key, jsonFromCore(y)]));
+  return x;
 }
 
 /** The kind of an evaluation error of the JavaScript evaluator. @param {string} message */
