@@ -197,7 +197,7 @@
    "kind": "component",
    "implicit": false,
    "knowledge": "transparent",
-   "elements": 23
+   "elements": 25
   },
   {
    "id": "hash-binding",
@@ -8498,18 +8498,19 @@
    "witnesses": [
     "extracted:imports:src/core/codegen-model.js=>src/core/data-model.js",
     "extracted:imports:src/core/constructs.js=>src/core/data-model.js",
+    "extracted:imports:src/core/relational-storage.js=>src/core/data-model.js",
     "extracted:imports:src/core/tenant-data.js=>src/core/data-model.js"
    ],
    "summary": {
-    "count": 3,
+    "count": 4,
     "kinds": {
-     "imports": 3
+     "imports": 4
     },
     "contracts": [],
     "carries": [],
     "delivery": [],
     "provenance": {
-     "extracted": 3
+     "extracted": 4
     },
     "ports": []
    },
@@ -8517,6 +8518,7 @@
     "witnesses": [
      "extracted:imports:src/core/codegen-model.js=>src/core/data-model.js",
      "extracted:imports:src/core/constructs.js=>src/core/data-model.js",
+     "extracted:imports:src/core/relational-storage.js=>src/core/data-model.js",
      "extracted:imports:src/core/tenant-data.js=>src/core/data-model.js"
     ],
     "reads": [],
@@ -16301,7 +16303,9 @@
     "extracted:imports:src/core/validate.js=>src/core/derivation.js",
     "extracted:imports:src/core/validate.js=>src/core/function.js",
     "extracted:imports:src/core/validate.js=>src/core/language.js",
+    "extracted:imports:src/core/validate.js=>src/core/operation-declaration.js",
     "extracted:imports:src/core/validate.js=>src/core/readiness.js",
+    "extracted:imports:src/core/validate.js=>src/core/relational-storage.js",
     "extracted:imports:src/core/validate.js=>src/core/scenario-input.js",
     "extracted:imports:src/core/validate.js=>src/core/supplied-inputs.js",
     "extracted:imports:src/core/validate.js=>src/core/telemetry.js",
@@ -16310,15 +16314,15 @@
     "extracted:imports:src/core/validate.js=>src/core/ui.js"
    ],
    "summary": {
-    "count": 18,
+    "count": 20,
     "kinds": {
-     "imports": 18
+     "imports": 20
     },
     "contracts": [],
     "carries": [],
     "delivery": [],
     "provenance": {
-     "extracted": 18
+     "extracted": 20
     },
     "ports": []
    },
@@ -16335,7 +16339,9 @@
      "extracted:imports:src/core/validate.js=>src/core/derivation.js",
      "extracted:imports:src/core/validate.js=>src/core/function.js",
      "extracted:imports:src/core/validate.js=>src/core/language.js",
+     "extracted:imports:src/core/validate.js=>src/core/operation-declaration.js",
      "extracted:imports:src/core/validate.js=>src/core/readiness.js",
+     "extracted:imports:src/core/validate.js=>src/core/relational-storage.js",
      "extracted:imports:src/core/validate.js=>src/core/scenario-input.js",
      "extracted:imports:src/core/validate.js=>src/core/supplied-inputs.js",
      "extracted:imports:src/core/validate.js=>src/core/telemetry.js",
@@ -17600,13 +17606,18 @@
    "extracted:imports:src/core/language-eval.js=>src/core/codegen-model.js",
    "extracted:imports:src/core/language-eval.js=>src/core/function-value.js",
    "extracted:imports:src/core/language-eval.js=>src/core/language.js",
+   "extracted:imports:src/core/operation-declaration.js=>src/core/relational-storage.js",
    "extracted:imports:src/core/readiness.js=>src/core/codegen-model.js",
    "extracted:imports:src/core/readiness.js=>src/core/constructs.js",
    "extracted:imports:src/core/readiness.js=>src/core/derivation.js",
    "extracted:imports:src/core/readiness.js=>src/core/function.js",
    "extracted:imports:src/core/readiness.js=>src/core/language.js",
+   "extracted:imports:src/core/readiness.js=>src/core/operation-declaration.js",
+   "extracted:imports:src/core/readiness.js=>src/core/relational-storage.js",
    "extracted:imports:src/core/readiness.js=>src/core/telemetry.js",
    "extracted:imports:src/core/readiness.js=>src/core/ui.js",
+   "extracted:imports:src/core/relational-storage.js=>src/core/builtin-types.js",
+   "extracted:imports:src/core/relational-storage.js=>src/core/codegen-model.js",
    "extracted:imports:src/core/scenario-input.js=>src/core/builtin-types.js",
    "extracted:imports:src/core/scenario-input.js=>src/core/codegen-model.js",
    "extracted:imports:src/core/telemetry.js=>src/core/codegen-model.js",
@@ -18471,6 +18482,7 @@
     "extracted:imports:src/core/codegen-model.js=>src/core/data-model.js",
     "extracted:imports:src/core/constructs.js=>src/core/data-model.js",
     "extracted:imports:src/core/projections.js=>src/core/data-model.js",
+    "extracted:imports:src/core/relational-storage.js=>src/core/data-model.js",
     "extracted:imports:src/core/tenant-data.js=>src/core/data-model.js",
     "extracted:imports:src/core/validate.js=>src/core/data-model.js",
     "extracted:imports:src/ui/inspector.js=>src/core/data-model.js",
@@ -18732,6 +18744,7 @@
     "extracted:imports:src/core/function.js=>src/core/expr.js",
     "extracted:imports:src/core/function.js=>src/core/type-expr.js",
     "extracted:imports:src/core/readiness.js=>src/core/readiness-machines.js",
+    "extracted:imports:src/core/relational-storage.js=>src/core/data-model.js",
     "extracted:imports:src/core/scenario-input.js=>src/core/type-expr.js",
     "extracted:imports:src/core/tenant-data.js=>src/core/data-model.js",
     "extracted:imports:src/core/ui.js=>src/core/expr.js",
@@ -18767,7 +18780,9 @@
     "extracted:imports:src/core/validate.js=>src/core/derivation.js",
     "extracted:imports:src/core/validate.js=>src/core/function.js",
     "extracted:imports:src/core/validate.js=>src/core/language.js",
+    "extracted:imports:src/core/validate.js=>src/core/operation-declaration.js",
     "extracted:imports:src/core/validate.js=>src/core/readiness.js",
+    "extracted:imports:src/core/validate.js=>src/core/relational-storage.js",
     "extracted:imports:src/core/validate.js=>src/core/scenario-input.js",
     "extracted:imports:src/core/validate.js=>src/core/supplied-inputs.js",
     "extracted:imports:src/core/validate.js=>src/core/telemetry.js",
@@ -19776,9 +19791,11 @@
     "extracted:imports:src/core/validate.js=>src/core/journey.js",
     "extracted:imports:src/core/validate.js=>src/core/language.js",
     "extracted:imports:src/core/validate.js=>src/core/metric-stats.js",
+    "extracted:imports:src/core/validate.js=>src/core/operation-declaration.js",
     "extracted:imports:src/core/validate.js=>src/core/own.js",
     "extracted:imports:src/core/validate.js=>src/core/query.js",
     "extracted:imports:src/core/validate.js=>src/core/readiness.js",
+    "extracted:imports:src/core/validate.js=>src/core/relational-storage.js",
     "extracted:imports:src/core/validate.js=>src/core/scenario-input.js",
     "extracted:imports:src/core/validate.js=>src/core/supplied-inputs.js",
     "extracted:imports:src/core/validate.js=>src/core/telemetry.js",
@@ -21398,6 +21415,7 @@
       "extracted:imports:src/core/codegen-model.js=>src/core/data-model.js",
       "extracted:imports:src/core/constructs.js=>src/core/data-model.js",
       "extracted:imports:src/core/projections.js=>src/core/data-model.js",
+      "extracted:imports:src/core/relational-storage.js=>src/core/data-model.js",
       "extracted:imports:src/core/tenant-data.js=>src/core/data-model.js",
       "extracted:imports:src/core/validate.js=>src/core/data-model.js",
       "extracted:imports:src/ui/inspector.js=>src/core/data-model.js"
@@ -22072,7 +22090,9 @@
       "extracted:imports:src/core/validate.js=>src/core/derivation.js",
       "extracted:imports:src/core/validate.js=>src/core/function.js",
       "extracted:imports:src/core/validate.js=>src/core/language.js",
+      "extracted:imports:src/core/validate.js=>src/core/operation-declaration.js",
       "extracted:imports:src/core/validate.js=>src/core/readiness.js",
+      "extracted:imports:src/core/validate.js=>src/core/relational-storage.js",
       "extracted:imports:src/core/validate.js=>src/core/scenario-input.js",
       "extracted:imports:src/core/validate.js=>src/core/supplied-inputs.js",
       "extracted:imports:src/core/validate.js=>src/core/telemetry.js",
@@ -22114,6 +22134,7 @@
       "extracted:imports:src/core/function.js=>src/core/expr.js",
       "extracted:imports:src/core/function.js=>src/core/type-expr.js",
       "extracted:imports:src/core/readiness.js=>src/core/readiness-machines.js",
+      "extracted:imports:src/core/relational-storage.js=>src/core/data-model.js",
       "extracted:imports:src/core/scenario-input.js=>src/core/type-expr.js",
       "extracted:imports:src/core/tenant-data.js=>src/core/data-model.js",
       "extracted:imports:src/core/ui.js=>src/core/expr.js"
@@ -25012,9 +25033,11 @@
       "extracted:imports:src/core/validate.js=>src/core/journey.js",
       "extracted:imports:src/core/validate.js=>src/core/language.js",
       "extracted:imports:src/core/validate.js=>src/core/metric-stats.js",
+      "extracted:imports:src/core/validate.js=>src/core/operation-declaration.js",
       "extracted:imports:src/core/validate.js=>src/core/own.js",
       "extracted:imports:src/core/validate.js=>src/core/query.js",
       "extracted:imports:src/core/validate.js=>src/core/readiness.js",
+      "extracted:imports:src/core/validate.js=>src/core/relational-storage.js",
       "extracted:imports:src/core/validate.js=>src/core/scenario-input.js",
       "extracted:imports:src/core/validate.js=>src/core/supplied-inputs.js",
       "extracted:imports:src/core/validate.js=>src/core/telemetry.js",

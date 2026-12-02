@@ -4,6 +4,7 @@
 // state-changing contract needs a browser session with CSRF and origin or a verified credential, an anonymous
 // caller is admitted only where the specification says why and limits it with a quota, a service credential is
 // never accepted on a public contract, and an internal or local contract is never routable through the gateway.
+// An auth may list alternative admissions (anyOf), each checked as an auth of its own.
 // Pure and deterministic; run from validate.js. See docs/model-and-format.md#contract-exposure-and-auth.
 
 import { durationNs } from './constructs.js';
@@ -56,6 +57,17 @@ export function structuredAuth(c) {
 }
 
 /**
+ * The admissions of an auth value, each a {scheme, ...} object with the path below `auth` it is at: the auth
+ * itself, or each object of its `anyOf` (alternative admissions, any one of which admits a call).
+ * @param {any} auth @returns {{a: any, at: (string|number)[]}[]}
+ */
+export function authAlternatives(auth) {
+  if (!isObj(auth)) return [];
+  if (auth.anyOf === undefined) return [{ a: auth, at: [] }];
+  return (Array.isArray(auth.anyOf) ? auth.anyOf : []).map((a, i) => ({ a, at: ['anyOf', i] })).filter(({ a }) => isObj(a));
+}
+
+/**
  * The rules of contract exposure and auth.
  * @param {Model} model @returns {Diagnostic[]}
  */
@@ -100,16 +112,10 @@ export function checkAccessConsistency(model) {
     } else if (!isObj(d.auth)) {
       err('contract.auth-structured', c, `The auth of contract "${c.id}" must be an object {scheme, ...} (or, without system.generation, a sentence).`, ['auth']);
     }
-    const a = structuredAuth(c);
-    if (a) checkShape(c, a, err);
-    const scheme = a && AUTH_SCHEMES.includes(a.scheme) ? a.scheme : undefined;
-
-    // Exposure and scheme together.
-    if (scheme && exposure) {
-      if (scheme === 'in-process' && exposure !== 'local') err('contract.exposure', c, `Contract "${c.id}" is ${exposure} but its auth scheme is in-process; only a local contract is called in-process.`, ['auth', 'scheme']);
-      if (exposure === 'local' && scheme !== 'in-process') err('contract.exposure', c, `Contract "${c.id}" is local, so it is called in-process and its auth scheme is in-process, not ${scheme}.`, ['auth', 'scheme']);
-      if (scheme === 'service' && exposure === 'public') err('auth.service-public', c, `Contract "${c.id}" is public and accepts the service credential; a service credential is accepted only on internal contracts, never on a route a browser or the internet reaches.`, ['auth', 'scheme']);
-    }
+    const top = structuredAuth(c);
+    if (top) checkAuthObject(c, top, err);
+    // Each alternative admission is checked as an auth of its own: any one of them admits a call.
+    const alternatives = authAlternatives(top);
 
     // Never routable through the gateway: a local contract has no route at all, an internal one none under the
     // gateway's prefix.
@@ -120,44 +126,58 @@ export function checkAccessConsistency(model) {
       err('exposure.gateway', c, `Contract "${c.id}" is ${exposure} but is bound to "${path}", under the gateway's prefix "${prefix}"; only public contracts are routed through the gateway.`, ['binding', 'path']);
     }
 
-    // A public state-changing contract needs a browser session (or visitor) with CSRF and origin checked, or a
-    // verified credential that no browser attaches by itself.
-    const readOnly = d.readOnly === true;
-    if (exposure === 'public' && scheme && !readOnly) {
-      const browserChecked = (scheme === 'session' || scheme === 'anonymous') && a.csrf === true && a.origin === true;
-      if (!browserChecked && !VERIFIED_WRITE.includes(scheme)) {
-        err('auth.public-write', c, `Contract "${c.id}" is public and changes state (it is not marked readOnly), so its auth must be a session with csrf and origin checked, or a verified credential (signature, signed-address, provisioning-token, delegation); it is ${scheme}${scheme === 'session' || scheme === 'anonymous' ? ` without ${[a.csrf === true ? '' : 'csrf', a.origin === true ? '' : 'origin'].filter(Boolean).join(' and ')}` : ''}.`, ['auth']);
-      }
-    }
-
-    // Anonymous callers: only where the specification says why, and limited by a quota.
-    if (scheme === 'anonymous') {
-      const justified = nonEmpty(a.justification);
-      if (exposure === 'public') {
-        if (!readOnly && !justified) err('auth.anonymous', c, `Contract "${c.id}" admits anonymous callers and changes state; an anonymous public contract is marked readOnly or states a justification.`, ['auth']);
-        if (!quoted.has(c.id)) err('auth.anonymous', c, `Contract "${c.id}" admits anonymous callers from the internet but no quota limits it; state a quota whose contract is "${c.id}".`, ['auth']);
-      } else if (exposure === 'internal') {
-        if (!readOnly || !justified) err('auth.anonymous', c, `Contract "${c.id}" is internal and admits callers without the service credential; that is only for a readOnly contract with a justification (such as a health check).`, ['auth']);
-      }
-    }
-
-    // Policies named by the auth exist and govern this contract.
-    if (a && Array.isArray(a.policies)) {
-      a.policies.forEach((/** @type {any} */ id, /** @type {number} */ i) => {
-        if (typeof id !== 'string') return;
-        const p = model.entities.get(id);
-        if (p?.kind !== 'policy') err('auth.policy-unknown', c, `The auth of contract "${c.id}" names policy "${id}", which ${p ? `is a ${p.kind}, not a policy` : 'does not exist'}.`, ['auth', 'policies', i]);
-        else if (p.data.contract !== c.id) err('auth.policy-unknown', c, `The auth of contract "${c.id}" names policy "${id}", which governs ${typeof p.data.contract === 'string' ? `contract "${p.data.contract}"` : 'no contract'}, not this one.`, ['auth', 'policies', i]);
-      });
-    }
-
-    // Development and fixture contracts exist only under a declared development condition, and never for
-    // anonymous callers.
     if (d.development !== undefined) {
       if (!nonEmpty(d.development)) err('auth.dev-only', c, `The development condition of contract "${c.id}" must name a deployment condition, such as "STRATA_DEV".`, ['development']);
       else if (!conditions.includes(d.development)) err('auth.dev-only', c, `Contract "${c.id}" exists under the development condition "${d.development}", which system.generation.developmentConditions does not declare (${conditions.join(', ') || 'none declared'}).`, ['development']);
-      if (scheme === 'anonymous') err('auth.dev-only', c, `Contract "${c.id}" is a development contract open to anonymous callers; a development fixture names who may use it (a session with roles).`, ['auth', 'scheme']);
-      if (exposure === 'public' && scheme === 'session' && !(Array.isArray(a.roles) && a.roles.length)) err('auth.dev-only', c, `Contract "${c.id}" is a public development contract open to any session; name the roles that may use it.`, ['auth']);
+    }
+
+    for (const { a, at: alt } of alternatives) {
+      const scheme = AUTH_SCHEMES.includes(a.scheme) ? a.scheme : undefined;
+      const at = (/** @type {(string|number)[]} */ ...sub) => ['auth', ...alt, ...sub];
+
+      // Exposure and scheme together.
+      if (scheme && exposure) {
+        if (scheme === 'in-process' && exposure !== 'local') err('contract.exposure', c, `Contract "${c.id}" is ${exposure} but its auth scheme is in-process; only a local contract is called in-process.`, at('scheme'));
+        if (exposure === 'local' && scheme !== 'in-process') err('contract.exposure', c, `Contract "${c.id}" is local, so it is called in-process and its auth scheme is in-process, not ${scheme}.`, at('scheme'));
+        if (scheme === 'service' && exposure === 'public') err('auth.service-public', c, `Contract "${c.id}" is public and accepts the service credential; a service credential is accepted only on internal contracts, never on a route a browser or the internet reaches.`, at('scheme'));
+      }
+
+      // A public state-changing contract needs a browser session (or visitor) with CSRF and origin checked, or a
+      // verified credential that no browser attaches by itself.
+      const readOnly = d.readOnly === true;
+      if (exposure === 'public' && scheme && !readOnly) {
+        const browserChecked = (scheme === 'session' || scheme === 'anonymous') && a.csrf === true && a.origin === true;
+        if (!browserChecked && !VERIFIED_WRITE.includes(scheme)) {
+          err('auth.public-write', c, `Contract "${c.id}" is public and changes state (it is not marked readOnly), so its auth must be a session with csrf and origin checked, or a verified credential (signature, signed-address, provisioning-token, delegation); it is ${scheme}${scheme === 'session' || scheme === 'anonymous' ? ` without ${[a.csrf === true ? '' : 'csrf', a.origin === true ? '' : 'origin'].filter(Boolean).join(' and ')}` : ''}.`, at());
+        }
+      }
+
+      // Anonymous callers: only where the specification says why, and limited by a quota.
+      if (scheme === 'anonymous') {
+        const justified = nonEmpty(a.justification);
+        if (exposure === 'public') {
+          if (!readOnly && !justified) err('auth.anonymous', c, `Contract "${c.id}" admits anonymous callers and changes state; an anonymous public contract is marked readOnly or states a justification.`, at());
+          if (!quoted.has(c.id)) err('auth.anonymous', c, `Contract "${c.id}" admits anonymous callers from the internet but no quota limits it; state a quota whose contract is "${c.id}".`, at());
+        } else if (exposure === 'internal') {
+          if (!readOnly || !justified) err('auth.anonymous', c, `Contract "${c.id}" is internal and admits callers without the service credential; that is only for a readOnly contract with a justification (such as a health check).`, at());
+        }
+      }
+
+      // Policies named by the auth exist and govern this contract.
+      if (Array.isArray(a.policies)) {
+        a.policies.forEach((/** @type {any} */ id, /** @type {number} */ i) => {
+          if (typeof id !== 'string') return;
+          const p = model.entities.get(id);
+          if (p?.kind !== 'policy') err('auth.policy-unknown', c, `The auth of contract "${c.id}" names policy "${id}", which ${p ? `is a ${p.kind}, not a policy` : 'does not exist'}.`, at('policies', i));
+          else if (p.data.contract !== c.id) err('auth.policy-unknown', c, `The auth of contract "${c.id}" names policy "${id}", which governs ${typeof p.data.contract === 'string' ? `contract "${p.data.contract}"` : 'no contract'}, not this one.`, at('policies', i));
+        });
+      }
+
+      // Development and fixture contracts are never open to anonymous callers.
+      if (d.development !== undefined) {
+        if (scheme === 'anonymous') err('auth.dev-only', c, `Contract "${c.id}" is a development contract open to anonymous callers; a development fixture names who may use it (a session with roles).`, at('scheme'));
+        if (exposure === 'public' && scheme === 'session' && !(Array.isArray(a.roles) && a.roles.length)) err('auth.dev-only', c, `Contract "${c.id}" is a public development contract open to any session; name the roles that may use it.`, at());
+      }
     }
 
     // Tenant scope: a public contract says what tenant data it returns, and never crosses tenants.
@@ -171,11 +191,27 @@ export function checkAccessConsistency(model) {
 }
 
 /**
- * The shape of a structured auth: a known scheme, known members on the schemes they belong to, and their values.
+ * The shape of an object auth: one admission, or `anyOf` two or more admissions with at most a description beside.
  * @param {Entity} c @param {any} a @param {(code: string, e: Entity, message: string, sub?: (string|number)[]) => void} err
  */
-function checkShape(c, a, err) {
+function checkAuthObject(c, a, err) {
+  if (a.anyOf === undefined) { checkShape(c, a, err, []); return; }
   const bad = (/** @type {string} */ message, /** @type {(string|number)[]} */ sub) => err('contract.auth-structured', c, `The auth of contract "${c.id}": ${message}`, ['auth', ...sub]);
+  for (const key of Object.keys(a)) if (key !== 'anyOf' && key !== 'description') bad(`"${key}" sits beside "anyOf"; an auth with alternatives holds only anyOf and a description, and each alternative states its own members.`, [key]);
+  if (a.description !== undefined && !nonEmpty(a.description)) bad('"description" is a non-empty text.', ['description']);
+  if (!Array.isArray(a.anyOf) || a.anyOf.length < 2) { bad('"anyOf" lists two or more admissions {scheme, ...}, any one of which admits a call.', ['anyOf']); return; }
+  a.anyOf.forEach((/** @type {any} */ alt, /** @type {number} */ i) => {
+    if (!isObj(alt)) bad(`alternative ${i + 1} of "anyOf" is not an object {scheme, ...}.`, ['anyOf', i]);
+    else checkShape(c, alt, err, ['anyOf', i]);
+  });
+}
+
+/**
+ * The shape of one admission: a known scheme, known members on the schemes they belong to, and their values.
+ * @param {Entity} c @param {any} a @param {(code: string, e: Entity, message: string, sub?: (string|number)[]) => void} err @param {(string|number)[]} at
+ */
+function checkShape(c, a, err, at) {
+  const bad = (/** @type {string} */ message, /** @type {(string|number)[]} */ sub) => err('contract.auth-structured', c, `The auth of contract "${c.id}": ${message}`, ['auth', ...at, ...sub]);
   if (!AUTH_SCHEMES.includes(a.scheme)) {
     bad(`"scheme" is ${a.scheme === undefined ? 'missing' : JSON.stringify(a.scheme)}; it is one of ${AUTH_SCHEMES.join(', ')}.`, a.scheme === undefined ? [] : ['scheme']);
     return;

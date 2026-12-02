@@ -917,7 +917,7 @@ function powerRules(baseModel, states) {
           if (PLATFORM_HOLDERS.includes(h)) refuse(`lets "${h}" hold it`, 'a product role is held by people, teams or agents; remove the holder, or declare the role in the platform specification.', ['holders', i]);
         });
       } else if (it.section === 'contracts') {
-        if (data.exposure === 'public' && data.auth?.scheme === 'anonymous') refuse('is public with the anonymous scheme', "require a session (scheme \"session\") or make the contract internal; an anonymous public entry point is the platform's to declare.", ['auth', 'scheme']);
+        if (data.exposure === 'public' && (Array.isArray(data.auth?.anyOf) ? data.auth.anyOf : [data.auth]).some((/** @type {any} */ x) => x?.scheme === 'anonymous')) refuse('is public with the anonymous scheme', "require a session (scheme \"session\") or make the contract internal; an anonymous public entry point is the platform's to declare.", ['auth', 'scheme']);
         if (typeof data.implementedBy === 'string' && baseModel.entities.get(data.implementedBy)?.kind === 'component') refuse(`is implemented by the platform component "${data.implementedBy}"`, 'a product contract is installed as tenant metadata and has no code of the platform behind it; remove implementedBy.', ['implementedBy']);
         if (PLATFORM_REALISATIONS.includes(data.realisation)) refuse(`declares realisation "${data.realisation}"`, 'only the platform puts code behind a contract; remove realisation (or use "facade").', ['realisation']);
       } else if (it.section === 'capabilities') {

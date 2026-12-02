@@ -26,6 +26,8 @@ import { checkTelemetryConsistency } from './telemetry.js';
 
 import { checkAccessConsistency } from './access.js';
 import { checkCapabilityConsistency } from './capabilities.js';
+import { checkRelationalStorage } from './relational-storage.js';
+import { checkOperationDeclarations } from './operation-declaration.js';
 import { checkResidency } from './residency.js';
 import { allPoolMachines, checkPools, scenarioMachineIds, POOL_VARIABLES } from './pool-rules.js';
 import { realityParameters, uncalibratedParameters, parameterText } from './parameter-sources.js';
@@ -894,6 +896,8 @@ export function validateModel(model, opts = {}) {
 
   out.push(...checkAccessConsistency(model));
   out.push(...checkCapabilityConsistency(model));
+  out.push(...checkRelationalStorage(model));
+  out.push(...checkOperationDeclarations(model));
   out.push(...checkResidency(model));
   out.push(...checkPools(model));
   out.push(...checkComposition(model));

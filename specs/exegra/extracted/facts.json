@@ -3662,7 +3662,7 @@
   {
    "path": "src/core/access.js",
    "language": "js",
-   "digest": "sha256:8f21fbf2bb812513382d6a76e7108d4ebe503b47442f740ec4612fea9c549339",
+   "digest": "sha256:daf4edeb9f083e877758aca907add429ed4d1982298dd3627042eb7176e15aa2",
    "imports": [
     {
      "spec": "./constructs.js",
@@ -3706,7 +3706,7 @@
   {
    "path": "src/core/capabilities.js",
    "language": "js",
-   "digest": "sha256:274540f9dae45edbd609e745bcfa90a823aa52036654d1c6c18d1a1029b3ceac",
+   "digest": "sha256:9c394f0f31b1b7e97fb8e2344728c8c769fecdf92f79fa82ee552583155730b0",
    "imports": [
     {
      "spec": "./constructs.js",
@@ -3731,7 +3731,7 @@
   {
    "path": "src/core/claim-strength.js",
    "language": "js",
-   "digest": "sha256:b77c621b55a9104e4cfa610b05599953697323ce37bbba9028c946b8c8751d97",
+   "digest": "sha256:5285a7bea72393a85ca400f3f356e7e4c09896b54f03079ea080fb51f1e33ace",
    "imports": [
     {
      "spec": "./expr.js",
@@ -4661,7 +4661,7 @@
   {
    "path": "src/core/codegen-model.js",
    "language": "js",
-   "digest": "sha256:de2959884b2aa6ddb04dabafdc834175e8847e91b7464f6fdb36b7e6f077091f",
+   "digest": "sha256:11f1e7dfcbe20a819c4b2700de6c3da6912c2abf29a4f03658ebf8bf66251766",
    "imports": [
     {
      "spec": "./builtin-types.js",
@@ -5551,7 +5551,7 @@
   {
    "path": "src/core/layers.js",
    "language": "js",
-   "digest": "sha256:fe95092f2abcd2af708846b32e355287b09a2ffd29bf65392a6ccce1851609eb",
+   "digest": "sha256:216c629c33575f9d74cf1be2ceb19cc95e6e22dc8f03dbe319f3a9732ddf4e1d",
    "imports": [
     {
      "spec": "jsonc-parser",
@@ -5776,7 +5776,7 @@
   {
    "path": "src/core/metamodel.json",
    "language": "json",
-   "digest": "sha256:93291216731989f7c4ecf598009ee8a74b69e97ddb88ae0bc430f708d45128a6",
+   "digest": "sha256:b23cb5eaedb8eeecfdfd19ff9705dc8963d6e8c26e633336867b20a005c53593",
    "imports": []
   },
   {
@@ -5809,6 +5809,19 @@
    "language": "js",
    "digest": "sha256:ee8703ab86e97dc1385751e8644a07189774fc528653de6140ac5bf737d596b3",
    "imports": []
+  },
+  {
+   "path": "src/core/operation-declaration.js",
+   "language": "js",
+   "digest": "sha256:56432b47c9719cad7a66b4cc1808731a8a517a86115e5252a806f751f03d4517",
+   "imports": [
+    {
+     "spec": "./relational-storage.js",
+     "how": "static",
+     "resolved": "src/core/relational-storage.js",
+     "external": false
+    }
+   ]
   },
   {
    "path": "src/core/operations.js",
@@ -6142,7 +6155,7 @@
   {
    "path": "src/core/readiness.js",
    "language": "js",
-   "digest": "sha256:a0c5bb5665db70209ec02a3aa0b3af8a64ebf98484307ab13b129cba437cc2f2",
+   "digest": "sha256:10f6f4e170897b9dce25e667617c3d4361a703c279da3ddf75960f6517a85cb2",
    "imports": [
     {
      "spec": "./codegen-model.js",
@@ -6190,6 +6203,18 @@
      "spec": "./derivation.js",
      "how": "static",
      "resolved": "src/core/derivation.js",
+     "external": false
+    },
+    {
+     "spec": "./relational-storage.js",
+     "how": "static",
+     "resolved": "src/core/relational-storage.js",
+     "external": false
+    },
+    {
+     "spec": "./operation-declaration.js",
+     "how": "static",
+     "resolved": "src/core/operation-declaration.js",
      "external": false
     }
    ]
@@ -6253,6 +6278,31 @@
      "spec": "./expr.js",
      "how": "static",
      "resolved": "src/core/expr.js",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "src/core/relational-storage.js",
+   "language": "js",
+   "digest": "sha256:339b0a1aaa04ffdfd90aa31ab0e5ff0a30747fd95018b841fd23e0ef1f6a48ae",
+   "imports": [
+    {
+     "spec": "./builtin-types.js",
+     "how": "static",
+     "resolved": "src/core/builtin-types.js",
+     "external": false
+    },
+    {
+     "spec": "./codegen-model.js",
+     "how": "static",
+     "resolved": "src/core/codegen-model.js",
+     "external": false
+    },
+    {
+     "spec": "./data-model.js",
+     "how": "static",
+     "resolved": "src/core/data-model.js",
      "external": false
     }
    ]
@@ -6461,7 +6511,7 @@
   {
    "path": "src/core/validate.js",
    "language": "js",
-   "digest": "sha256:040b6c5198367ab7d941f1fef797f8ac98d58d776c5ab6235a75b04adba0c1f5",
+   "digest": "sha256:ecde865ba678615b31565f6a338b4efacea3ae79f6b052884a3ae74b114abe3d",
    "imports": [
     {
      "spec": "./expr.js",
@@ -6587,6 +6637,18 @@
      "spec": "./capabilities.js",
      "how": "static",
      "resolved": "src/core/capabilities.js",
+     "external": false
+    },
+    {
+     "spec": "./relational-storage.js",
+     "how": "static",
+     "resolved": "src/core/relational-storage.js",
+     "external": false
+    },
+    {
+     "spec": "./operation-declaration.js",
+     "how": "static",
+     "resolved": "src/core/operation-declaration.js",
      "external": false
     },
     {
@@ -13058,6 +13120,108 @@
    "line": 659
   },
   {
+   "claim": "relational-storage-rules",
+   "ref": "tests/core/relational-storage.test.js#a shop stored in postgres with declared operations validates and is ready",
+   "file": "tests/core/relational-storage.test.js",
+   "line": 20
+  },
+  {
+   "claim": "operation-declaration-rules",
+   "ref": "tests/core/relational-storage.test.js#a shop stored in postgres with declared operations validates and is ready",
+   "file": "tests/core/relational-storage.test.js",
+   "line": 20
+  },
+  {
+   "claim": "typescript-postgres-readiness",
+   "ref": "tests/core/relational-storage.test.js#a shop stored in postgres with declared operations validates and is ready",
+   "file": "tests/core/relational-storage.test.js",
+   "line": 20
+  },
+  {
+   "claim": "relational-storage-rules",
+   "ref": "tests/core/relational-storage.test.js#names and column types follow the conventions and the overrides",
+   "file": "tests/core/relational-storage.test.js",
+   "line": 30
+  },
+  {
+   "claim": "relational-storage-rules",
+   "ref": "tests/core/relational-storage.test.js#an expression default is a warning, not an error",
+   "file": "tests/core/relational-storage.test.js",
+   "line": 52
+  },
+  {
+   "claim": "relational-storage-rules",
+   "ref": "tests/core/relational-storage.test.js#a name template with an unknown placeholder is reported once as generation.storage-naming",
+   "file": "tests/core/relational-storage.test.js",
+   "line": 62
+  },
+  {
+   "claim": "relational-storage-rules",
+   "ref": "tests/core/relational-storage.test.js#a record in an undeclared partition is reported once as record.storage-partition",
+   "file": "tests/core/relational-storage.test.js",
+   "line": 63
+  },
+  {
+   "claim": "relational-storage-rules",
+   "ref": "tests/core/relational-storage.test.js#two records stored in one table is reported once as record.table-duplicate",
+   "file": "tests/core/relational-storage.test.js",
+   "line": 64
+  },
+  {
+   "claim": "operation-declaration-rules",
+   "ref": "tests/core/relational-storage.test.js#a tenant input that is not an input is reported once as contract.tenant-input",
+   "file": "tests/core/relational-storage.test.js",
+   "line": 67
+  },
+  {
+   "claim": "operation-declaration-rules",
+   "ref": "tests/core/relational-storage.test.js#anyOf with a single admission is reported once as contract.auth-structured",
+   "file": "tests/core/relational-storage.test.js",
+   "line": 68
+  },
+  {
+   "claim": "operation-declaration-rules",
+   "ref": "tests/core/relational-storage.test.js#a public contract one of whose admissions is the service credential is reported once as auth.service-public",
+   "file": "tests/core/relational-storage.test.js",
+   "line": 69
+  },
+  {
+   "claim": "typescript-postgres-readiness",
+   "ref": "tests/core/relational-storage.test.js#a record without a namespace is reported once as ready.storage-namespace-missing",
+   "file": "tests/core/relational-storage.test.js",
+   "line": 82
+  },
+  {
+   "claim": "typescript-postgres-readiness",
+   "ref": "tests/core/relational-storage.test.js#a served contract without messages is reported once as ready.messages-missing",
+   "file": "tests/core/relational-storage.test.js",
+   "line": 83
+  },
+  {
+   "claim": "typescript-postgres-readiness",
+   "ref": "tests/core/relational-storage.test.js#a request-scoped contract with no tenant source is reported once as ready.tenant-source-missing",
+   "file": "tests/core/relational-storage.test.js",
+   "line": 84
+  },
+  {
+   "claim": "relational-storage-rules",
+   "ref": "tests/core/relational-storage.test.js#a specification without the additions is unchanged",
+   "file": "tests/core/relational-storage.test.js",
+   "line": 97
+  },
+  {
+   "claim": "operation-declaration-rules",
+   "ref": "tests/core/relational-storage.test.js#a specification without the additions is unchanged",
+   "file": "tests/core/relational-storage.test.js",
+   "line": 97
+  },
+  {
+   "claim": "operation-declaration-rules",
+   "ref": "tests/core/relational-storage.test.js#a contract with alternative admissions requires the capabilities of each",
+   "file": "tests/core/relational-storage.test.js",
+   "line": 120
+  },
+  {
    "claim": "replay-checks-time",
    "ref": "tests/core/replay-timing.test.js#a faithful timed trace replays; a shorter wait than the model is a time divergence, early",
    "file": "tests/core/replay-timing.test.js",
@@ -14273,13 +14437,13 @@
    "claim": "own-behavioral-claims-falsifiable",
    "ref": "tests/proofs/claims-live.test.js#negatives: every behavioral claim of the exegra specification is verified with a violating negative",
    "file": "tests/proofs/claims-live.test.js",
-   "line": 39
+   "line": 32
   },
   {
    "claim": "trace-claims-share-prove-evaluator",
    "ref": "tests/proofs/claims-live.test.js#prove and the live view agree on an evaluation error",
    "file": "tests/proofs/claims-live.test.js",
-   "line": 61
+   "line": 54
   },
   {
    "claim": "composition-order-independent",

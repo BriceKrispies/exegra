@@ -414,9 +414,9 @@ A code generator needs every name a record, contract or event uses to mean one t
 
 An untagged union (`"encoding": {"tag": "untagged"}`) is what a service means by *plain JSON*: `plain-json` with variants `Null`, `Bool`, `Number`, `Text`, `Items` (`list<plain-json>`) and `Members` (`map<string, plain-json>`) is written as the raw JSON itself, which an external tag is not. Exegra writes and reads every tag in `src/core/wire.js` (`toWire`, `fromWire`; a struct's field names follow the `wireCase` option), so a value round-trips; examples of functions keep using the external form whatever the encoding. `variantCase` (`PascalCase`, `snake_case`, `kebab-case`) writes the variant names on the wire in that case, from their words (`variantWireName` in `src/core/type-shapes.js`); without it they are written as declared. Field names follow the wire case of the contract that reaches the type ([Wire naming and json](#wire-naming-and-json)). A map type `map<K, V>` is a JSON object; `K` is `string`, an integer built-in (`u8`, `u16`, `u32`, `u64`, `i32`, `i64`) or an id or scalar type represented as one of those. An `id` or `scalar` type may state `constraints` `{pattern?, minLength?, maxLength?}`: `pattern` (a regular expression) needs a `string` representation; `minLength` and `maxLength` (non-negative integers) need `string` or `bytes`. In guard expressions a union and a map value have the opaque class of `json`: compared only with `==` and `!=`.
 
-**Records.** A field gains `optional`, `constraints` (`min`, `max`, `maxLength`, `pattern`) and `onDelete` (`restrict`, `cascade`, `set-null`; only with `refersTo`). A record gains `unique` (sets of field names), `indexes` (`{name, fields}`), `schemaVersion` (an integer of at least 1) and `changes` (`{version, description}`, one for each version from 1 to `schemaVersion`).
+**Records.** A field gains `optional`, `constraints` (`min`, `max`, `maxLength`, `pattern`) and `onDelete` (`restrict`, `cascade`, `set-null`; only with `refersTo`). A record gains `unique` (sets of field names), `indexes` (`{name?, fields, unique?, where?}`, an entry of `fields` a field name or `{field, order}`), `storage` and `fields[].column` ([Relational storage](#relational-storage)), `schemaVersion` (an integer of at least 1) and `changes` (`{version, description}`, one for each version from 1 to `schemaVersion`).
 
-**Contracts.** A contract gains `ref` (a stable code such as `CT-012`), `realisation` (`generated`, `hand`, `derived`, `facade` or `target`; `derived` and `facade` are [Derived and facade contracts](#derived-and-facade-contracts), `target` is [below](#target-contracts)), `implementedBy` (a component), `deployment` (`shipped` or `target`: the code exists or is the enterprise target; default `target` when `implementedBy` names a component with `implementation.status` `not-implemented`, otherwise `shipped`; an explicit `shipped` on a not-implemented component is the error `contract.deployment-subject`), `exposure`, `auth`, `readOnly`, `tenantScope`, `development`, `idempotent` and `timeoutMs` (exposure and auth: [Contract exposure and auth](#contract-exposure-and-auth)); an error condition may carry a payload `type` and state its `status` or `kind` ([Contract errors on the wire](#contract-errors-on-the-wire)). A contract with `realisation: "hand"` is a *hole*: code written by hand against its postconditions. Its `ref` is `H-` and one to four digits, it names its `implementedBy` component, and it states at least one postcondition. A hole may state a `milestone`, like a requirement: Concordance expects its implementation once that milestone is started.
+**Contracts.** A contract gains `ref` (a stable code such as `CT-012`), `realisation` (`generated`, `hand`, `derived`, `facade` or `target`; `derived` and `facade` are [Derived and facade contracts](#derived-and-facade-contracts), `target` is [below](#target-contracts)), `implementedBy` (a component), `deployment` (`shipped` or `target`: the code exists or is the enterprise target; default `target` when `implementedBy` names a component with `implementation.status` `not-implemented`, otherwise `shipped`; an explicit `shipped` on a not-implemented component is the error `contract.deployment-subject`), `exposure`, `auth`, `readOnly`, `tenantScope`, `development`, `idempotent` and `timeoutMs` (exposure and auth: [Contract exposure and auth](#contract-exposure-and-auth)), and `tenantInput`, `idempotency`, `messages`, `binding.tool` and `errors[].code` ([Operation declarations](#operation-declarations)); an error condition may carry a payload `type` and state its `status` or `kind` ([Contract errors on the wire](#contract-errors-on-the-wire)). A contract with `realisation: "hand"` is a *hole*: code written by hand against its postconditions. Its `ref` is `H-` and one to four digits, it names its `implementedBy` component, and it states at least one postcondition. A hole may state a `milestone`, like a requirement: Concordance expects its implementation once that milestone is started.
 
 **Requirement realisation.** A claim of kind `requirement` may state `realisation`: `construction` (generated code guarantees it), `checked` (hand-written code, checked by tests) or `operational` (measured on a running deployment). See [Claims and evidence](claims-and-evidence.md#requirement-realisation).
 
@@ -473,6 +473,94 @@ The finding is an error when the specification sets `system.generation`, since t
 Specifications name fields in kebab-case; a service's JSON may use another convention. **`system.generation.wireCase`** is `snake_case`, `kebab-case` or `camelCase` (default `kebab-case`: the names as written), and a contract may override it with **`binding.case`** (same values). The specification keeps its kebab-case names and the generator converts them. The wire case governs the JSON names of a contract's inputs, outputs and error payloads, of the struct types they use (transitively, through `list<T>` and `option<T>`), and of the payloads of events that cross a contract (`contract` set on the event). A record's serialised form follows it only when the record is itself a contract payload. A value outside the three is the generic `property.enum` at its position.
 
 **`json`** is a built-in type for any JSON value, such as free-form view parameters or preview blocks. A generator maps it to its language's JSON value (Rust `serde_json::Value`, JavaScript any value). In expressions it is its own class: `==` and `!=` with another `json` value or `null`; no ordering, arithmetic or concatenation; a form control cannot edit it, a toast cannot show it, and no path reaches into it, since nothing types its members.
+
+### Relational storage
+
+How records are held in a relational store (EX-35, `src/core/relational-storage.js`). `system.generation` names the conventions once and a record states only where it deviates, so a generator can emit the table declarations (tables, columns, types, defaults, foreign keys, unique sets, indexes, checks, row-level security, database schemas). Everything is optional; a specification without it is unchanged.
+
+```jsonc
+"generation": {
+  "target": "typescript",
+  "storage": "postgres",
+  "storageNaming": { "table": "snake", "column": "snake", "foreignKey": "fk_{table}_{column}",
+                     "unique": "{table}_{columns}_key", "index": "{table}_{columns}_idx",
+                     "check": "{table}_{column}_check", "rowPolicy": "pol_{table}_{policy}" },
+  "storageTypes": { "uuid": "uuid", "string": "text", "timestamp": "timestamptz", "bool": "boolean",
+                    "i32": "integer", "i64": "bigint", "json": "jsonb" },
+  "partitions": [ { "name": "tenant", "perTenant": true }, { "name": "control" } ],
+  "rowPolicyKinds": [ { "name": "tenant-scope", "using": "{column} = current_setting('app.tenant_id')::uuid" } ]
+}
+```
+
+```jsonc
+{ "id": "order-line", "owner": "db", "key": ["id"],
+  "storage": {
+    "table": "order_lines", "namespace": "orders", "partition": "tenant",
+    "rowPolicies": [ { "name": "tenant_scope", "kind": "tenant-scope", "field": "tenant-id", "for": "all" } ],
+    "checks": [ { "name": "order_lines_qty_check", "expression": "qty > 0" } ],
+    "uniqueNames": { "tenant-id,id": "order_lines_tenant_key" }
+  },
+  "fields": [
+    { "name": "id", "type": "order-line-id", "column": { "default": { "kind": "random-uuid" } } },
+    { "name": "tenant-id", "type": "tenant-id", "refersTo": "tenant", "onDelete": "restrict" },
+    { "name": "order-id", "type": "order-id", "refersTo": "order", "onDelete": "cascade", "column": { "foreignKeyName": "order_lines_order_fk" } },
+    { "name": "price", "type": "money", "column": { "type": "numeric(18,2)" } },
+    { "name": "status", "type": "order-line-status" },
+    { "name": "note", "type": "string", "optional": true, "column": { "name": "note_text" } }
+  ],
+  "unique": [["tenant-id", "id"]],
+  "indexes": [ { "fields": ["tenant-id", { "field": "created-at", "order": "desc" }], "where": "status <> 'void'" } ] }
+```
+
+| Property | On | Meaning |
+|---|---|---|
+| `storage` | system.generation | `postgres`: the relational store records are mapped to. |
+| `storageNaming` | system.generation | `table` and `column`: `snake` (default; the id or name with `-` written `_`) or `as-written`. Name templates (defaults as above): `foreignKey` and `check` over `{table}` and `{column}`, `unique` and `index` over `{table}` and `{columns}` (the column names joined by `_`, a descending index column written `{column}_desc`), `rowPolicy` over `{table}` and `{policy}` (the policy name). |
+| `storageTypes` | system.generation | `{type: column type}`, keyed by a built-in representation or a declared type id. There are no built-in defaults. A field's column type is its `column.type`; else the entry of its declared type; else, for an id or scalar, the entry of its `repr`; an enum takes the entry of `string`; a struct, union, `list`, `set` or `map` the entry of `json`; `option<T>` and `shared<T>` are `T`. |
+| `partitions` | system.generation | `[{name, perTenant?, description?}]`: the databases records are held in. `perTenant: true` marks one where each tenant has its own rows, so every record there states a row policy. |
+| `rowPolicyKinds` | system.generation | `[{name, using, withCheck?, description?}]`: the kinds of row-level security policy, each declared once. `using` is the SQL condition a row must meet to be seen and `withCheck` the one a written row must meet (default `using`); `{column}` is the column of the policy's field. |
+| `storage.table` | record | The table name, where it deviates from the convention. |
+| `storage.namespace` | record | The database schema the table is in. |
+| `storage.partition` | record | The partition that holds it. |
+| `storage.rowPolicies` | record | `[{name, kind, field?, for?}]`: `kind` a declared row policy kind, `field` the field whose column it reads as `{column}`, `for` `all` (default), `select`, `insert`, `update` or `delete`. |
+| `storage.checks` | record | `[{name?, field?, expression}]`: check constraints in SQL, beyond the `in (...)` check an enum field derives. Without `name`, the `check` template over `field`. |
+| `storage.uniqueNames` | record | `{"<fields joined by ,>": name}`: the constraint name of a `unique` set where it deviates from the convention. |
+| `fields[].column` | record | `{name?, type?, default?, check?, foreignKeyName?}`: the column name and type where they deviate; `default` `{kind: "now" \| "random-uuid" \| "literal" \| "expression", value?, sql?}` (`value` for literal, a string, number, boolean or null; `sql` for expression, an escape hatch reported as a warning); `check: false` turns off the check an enum field derives; `foreignKeyName` names the foreign key of a `refersTo` field where it deviates. A field is nullable when it is `optional` or its type is `option<T>`. |
+| `indexes[]` | record | `{name?, fields, unique?, where?}`: `name` where it deviates from the `index` template; an entry of `fields` is a field name or `{field, order: "asc" \| "desc"}`; `unique: true` for a unique index; `where` the SQL condition of a partial index. |
+
+The foreign key of a `refersTo` field references the key of the record it names, and `onDelete` is its delete rule.
+
+| Code | Rule |
+|---|---|
+| `generation.storage-naming` | A name template is a non-empty text that uses only its own placeholders. |
+| `generation.storage-types` | A `storageTypes` key is a built-in representation or a declared type, and its value a non-empty text. |
+| `generation.partitions` | No partition is declared twice. |
+| `generation.row-policy-kinds` | No row policy kind is declared twice. |
+| `record.storage-partition` | `storage.partition` is a declared partition. |
+| `record.row-policy` | A row policy is of a declared kind, reads a declared field, has a name of its own within the record, and names a field when its kind reads `{column}`. |
+| `record.storage-check` | A check states its `expression`, is about a declared field, and states a `name` or a `field`. |
+| `record.column` | `column.check` only on an enum field and only `false`; `foreignKeyName` only with `refersTo`; a literal default states its `value`, an expression default its `sql`, and a default takes no other member. |
+| `record.column-default-expression` | (warning) An expression default is raw SQL nothing checks. |
+| `record.unique-name` | Every key of `uniqueNames` is a unique set of the record, named by a non-empty text. |
+| `record.index-field` | (extended) An index entry is a declared field name or `{field, order}` with order `asc` or `desc`. |
+| `record.table-duplicate` | No two records with `storage` are the same table of the same namespace. |
+
+### TypeScript and Postgres readiness
+
+When `system.generation` sets `target: "typescript"` and `storage: "postgres"`, these readiness rules apply as well as those above ([Generation readiness](#types-contract-details-and-generation-readiness)); for any other target they are not reported. A record with `realisation: "target"` is not checked.
+
+| Code | Rule |
+|---|---|
+| `ready.storage-namespace-missing` | Every record states `storage.namespace`. |
+| `ready.storage-partition-missing` | Every record states `storage.partition`. |
+| `ready.row-policy-missing` | Every record in a `perTenant` partition states a row policy. |
+| `ready.column-type-unresolved` | Every record field has a column type (`column.type` or through `storageTypes`). |
+| `ready.binding-missing` | Every served operation ([Operation declarations](#operation-declarations)) states `binding.method` and `binding.path`. |
+| `ready.messages-missing` | Every served operation states `messages`. |
+| `ready.idempotency-missing` | Every served operation states `idempotency`. |
+| `ready.tenant-source-missing` | Every served operation with `tenantScope: "request"` states `tenantInput` or a `binding.suppliedBy`. |
+
+That every reference states `onDelete` is `ready.on-delete-missing`, and that every capability a contract requires is conferred by a role is `capability.unreachable` with `delegation.exceeds` (a grant confers only what its issuer role holds), both already in force.
 
 ## Languages
 
@@ -864,13 +952,15 @@ Who may call a contract, and from where, is data, so validation can check the se
 
 A member on a scheme it does not apply to is refused. Nothing unstated is admitted: a generated authorizer refuses a contract whose auth it cannot read, and the scheme decides everything the route checks.
 
+**Alternative admissions.** `{"anyOf": [<auth>, <auth>, ...], "description"?: "..."}` admits a call that any one alternative admits, such as a person's session or a service credential. It lists two or more alternatives, each an auth `{scheme, ...}` of its own (no `anyOf` inside), and holds nothing else beside them. Every rule below applies to each alternative: each states its `requires`, a public contract accepts the service credential in none, a public write is protected in every one. What a contract requires is what any alternative requires.
+
 **Read-only, tenant scope, development.** `readOnly: true` marks a contract that changes no state. `tenantScope` says what tenant data it reads and returns: `request` (only the data of the tenant the request is made in, which a principal's own tenant must match), `none`, or `platform` (across tenants). `development` names the deployment condition (one of `system.generation.developmentConditions`, such as `STRATA_DEV`) without which a development or fixture contract does not exist.
 
 **Prose.** Without `system.generation`, `auth` may still be a sentence and `exposure` may be left out. With it, both are required on every contract and a sentence is refused.
 
 | Code | Rule |
 |---|---|
-| `contract.auth-structured` | With `system.generation`, every contract states `auth` as an object; always, an object auth has a known `scheme`, only members of that scheme, and well-formed values (roles and policies non-empty lists, `stepUp` a duration, a `secret` for `signature` and `signed-address`). |
+| `contract.auth-structured` | With `system.generation`, every contract states `auth` as an object; always, an object auth has a known `scheme`, only members of that scheme, and well-formed values (roles and policies non-empty lists, `stepUp` a duration, a `secret` for `signature` and `signed-address`); an `anyOf` lists two or more such objects and has only a `description` beside it. |
 | `contract.exposure` | With `system.generation`, every contract states `exposure`; the `in-process` scheme is exactly the scheme of local contracts. |
 | `exposure.gateway` | A local contract has no HTTP binding, and an internal one is not bound under the gateway's prefix; the prefix is `/` and plain segments. |
 | `auth.public-write` | A public contract that is not `readOnly` is called with a session (or, for a visitor, anonymously) with `csrf` and `origin` checked, or with a verified credential no browser attaches by itself: `signature`, `signed-address`, `provisioning-token` or `delegation`. |
@@ -996,6 +1086,42 @@ A served contract takes some inputs from the body and others from the request it
 
 A form or action does not need to fill a supplied input: `form.input-uncovered` and `action.argument-missing` leave it out.
 
+### Operation declarations
+
+A service framework declares more about each served operation than its types and auth: where the tenant comes from, the name it is offered under to agents, whether a repeat must be made safe, where its texts are kept and the codes its errors are known by (EX-35, `src/core/operation-declaration.js`). All are optional; a specification without them is unchanged.
+
+```jsonc
+{ "id": "list-order-lines", "realisation": "hand", "ref": "H-12", "implementedBy": "orders",
+  "readOnly": true, "exposure": "public", "tenantScope": "request",
+  "tenantInput": "tenant-id",
+  "binding": { "protocol": "http", "method": "GET", "path": "/api/orders/:order-id/lines",
+               "operation": "listOrderLines", "tool": "list_order_lines", "suppliedBy": { "tenant-id": "route" } },
+  "idempotency": { "mode": "not-applicable" },
+  "messages": { "namespace": "operations/orders", "keyPrefix": "listOrderLines" },
+  "auth": { "anyOf": [ { "scheme": "session", "requires": ["orders-read"] },
+                       { "scheme": "delegation", "requires": ["orders-read"] } ] },
+  "errors": [ { "name": "cursor-invalid", "kind": "invalid", "code": "ORDERS_CURSOR_INVALID" } ] }
+```
+
+| Property | Meaning |
+|---|---|
+| `tenantInput` | With `tenantScope: "request"`: the input that carries the tenant the request is made in. It may itself be supplied by the route or the session (`binding.suppliedBy`). |
+| `binding.tool` | The name the contract is offered under as an agent tool (MCP style): 1 to 64 letters, digits, `_` or `-`, unique among contracts. |
+| `idempotency` | `{mode, key?}`. `mode` is `required` (a call carries an idempotency key, and a repeat with the same key has the effect of one call), `deferred` (it will, but does not yet) or `not-applicable`. `key`, only with `required`, names the input that holds the key; without it the key travels outside the body (an `Idempotency-Key` header). `idempotent: true` is a different fact: repeating the call is harmless by itself. |
+| `messages` | `{namespace, keyPrefix}`: where the operation's texts are kept for translation. |
+| `errors[].code` | The stable machine code a client sees, when it differs from the name; unique within the contract. |
+| `auth.anyOf` | Alternative admissions ([Contract exposure and auth](#contract-exposure-and-auth)). |
+| audit | An `audit` with `contract` set ([Cross-cutting constructs](#cross-cutting-constructs)), whose `action` names the audit entry. |
+
+A *served* operation is a contract with `implementedBy` that is neither a `facade` nor a `target` and is not `local`.
+
+| Code | Rule |
+|---|---|
+| `contract.tenant-input` | `tenantInput` names a declared input, on a contract whose `tenantScope` is `request`. |
+| `contract.binding-tool` | `binding.tool` is 1 to 64 letters, digits, `_` or `-`, and no two contracts share one. |
+| `contract.idempotency` | `idempotency.key` comes only with mode `required` and names a declared input. |
+| `contract.error-code` | An error's `code` is a non-empty text, and no two errors of a contract share one. |
+
 ## Cross-cutting constructs
 
 Requirements repeat a few patterns: who may do what, what an input must meet, how long records are kept, how often a caller may act, how a call is retried, and what an act leaves in an audit log. Six entity kinds state them as structure, so they are checked and a generator can build code from them (`src/core/constructs.js`). Each kind has its own section and every one is optional; a specification that uses none is unchanged.
@@ -1014,7 +1140,7 @@ Several constructs name their target by one of a few reference properties, of wh
 
 **retry** (`retries`): `{id, description?, contract | event, attempts, backoff: {kind: "fixed"|"exponential", base, cap?}, idempotencyKey?, timeout?, classify?, serverDelay?, source?}`. At most `attempts` attempts, the first included; the wait before the second attempt is `base`, and each later wait is the same (fixed) or doubles up to `cap` (exponential). `idempotencyKey` is the input of the contract, or payload field of the event, that identifies a repeat; `timeout` bounds one attempt. `classify: [{status, action}]` says what an attempt answered with a status does: `status` is a code (`"429"`) or a class (`"5xx"`), each named once, a code overriding its class; `action` is `final` (no further attempt), `retry` (wait by the backoff) or `retry-after` (wait as long as the response asks, such as its Retry-After header). A status not named is retried. `serverDelay: {from?, max}` bounds that requested wait and is given exactly when some status is `retry-after`.
 
-**audit** (`audits`): `{id, description?, contract | transition | event, record, capture: [{field, from}], immutability: "append-only"|"chained-hash", chainField?, source?}`. Whenever the contract is called, the transition fires or the event occurs, a record of kind `record` is written: each captured `field` gets the value of `from`, an expression over `request.<input>` and `response.<output>` (contract) or `event.<field>` (transition or event), the principal and `time` (a number), of the field's class. Entries are never changed or removed; with `chained-hash` each holds the hash of the entry before it in `chainField`, a bytes or string field of the record that is not captured.
+**audit** (`audits`): `{id, description?, contract | transition | event, record, capture: [{field, from}], immutability: "append-only"|"chained-hash", chainField?, source?}`. Whenever the contract is called, the transition fires or the event occurs, a record of kind `record` is written: each captured `field` gets the value of `from`, an expression over `request.<input>` and `response.<output>` (contract) or `event.<field>` (transition or event), the principal and `time` (a number), of the field's class. Entries are never changed or removed; with `chained-hash` each holds the hash of the entry before it in `chainField`, a bytes or string field of the record that is not captured. `action` (optional) is the name generated code files the entry under, such as `order.line.added`; without it, the audit's id. An audit with `contract` is how a contract says it is audited: an operation declaration has no audit property of its own.
 
 **Requirements realised by constructs.** A claim of kind `requirement` may list the constructs that realise it in `realisedBy`. A `construction` requirement is satisfied by a claim whose `models` names it **or** by at least one construct in `realisedBy`; otherwise `requirement.construction-unmodelled`.
 

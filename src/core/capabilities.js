@@ -7,7 +7,7 @@
 // docs/model-and-format.md#capabilities-plans-and-roles.
 
 import { durationNs } from './constructs.js';
-import { structuredAuth } from './access.js';
+import { authAlternatives, structuredAuth } from './access.js';
 
 /** @typedef {import('./types.js').Model} Model */
 /** @typedef {import('./types.js').Entity} Entity */
@@ -33,12 +33,12 @@ export function listedCapabilities(e) {
 }
 
 /**
- * The capabilities a contract requires (auth.requires), or an empty list.
+ * The capabilities a contract requires (auth.requires), or an empty list; with alternative admissions (auth.anyOf),
+ * those any alternative requires.
  * @param {Entity} c @returns {string[]}
  */
 export function requiredCapabilities(c) {
-  const a = structuredAuth(c);
-  return a ? list(a.requires).filter((x) => typeof x === 'string') : [];
+  return [...new Set(authAlternatives(structuredAuth(c)).flatMap(({ a }) => list(a.requires).filter((x) => typeof x === 'string')))];
 }
 
 /**
@@ -65,8 +65,7 @@ export function checkCapabilityConsistency(model) {
   // Every name resolves: what contracts require, plans entitle, roles and grants confer, delegations and token
   // scopes pass on, and flags gate.
   for (const c of kind('contract')) {
-    const a = structuredAuth(c);
-    list(a?.requires).forEach((id, i) => known(c, id, ['auth', 'requires', i], `The auth of contract "${c.id}"`));
+    for (const { a, at } of authAlternatives(structuredAuth(c))) list(a.requires).forEach((id, i) => known(c, id, ['auth', ...at, 'requires', i], `The auth of contract "${c.id}"`));
   }
   for (const [k, key] of Object.entries(CAPABILITY_LISTS)) {
     for (const e of kind(k)) list(e.data[key]).forEach((id, i) => known(e, id, [key, i], `${e.kind[0].toUpperCase()}${e.kind.slice(1)} "${e.id}"`));
@@ -77,11 +76,9 @@ export function checkCapabilityConsistency(model) {
   if (generating) {
     for (const c of kind('contract')) {
       if (c.data.exposure === undefined || c.data.exposure === 'local') continue;
-      const a = structuredAuth(c);
-      if (!a) continue;
-      // A requires that is there but malformed is contract.auth-structured.
-      if (a.requires === undefined) {
-        err('capability.required', c, `Contract "${c.id}" is ${c.data.exposure} and requires no capability; a contract reachable from outside its process names in auth.requires the capabilities a call needs, so the authorizer checks the tenant's plan, its flags and the principal against them.`, ['auth']);
+      // A requires that is there but malformed is contract.auth-structured; each alternative admission requires its own.
+      for (const { a, at } of authAlternatives(structuredAuth(c))) {
+        if (a.requires === undefined) err('capability.required', c, `Contract "${c.id}" is ${c.data.exposure} and requires no capability; a contract reachable from outside its process names in auth.requires the capabilities a call needs, so the authorizer checks the tenant's plan, its flags and the principal against them.`, ['auth', ...at]);
       }
     }
   }
