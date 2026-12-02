@@ -829,8 +829,27 @@
         "Structural recursion is evaluated by well-founded recursion on value size with a runtime check, not by Lean's structural recursion on a generated inductive per recursive type as docs/business-language.md 4.8 proposes; that elaborated self-calls never reach the error recursion is not proved (EX-47)."
       ],
       "implementation": {
-        "status": "not-implemented",
-        "language": "lean"
+        "status": "manual",
+        "language": "lean",
+        "modules": [
+          "formal/Exegra/Fn.lean",
+          "formal/Exegra/Fn/Ty.lean",
+          "formal/Exegra/Fn/Order.lean",
+          "formal/Exegra/Fn/Decimal.lean",
+          "formal/Exegra/Fn/Views.lean",
+          "formal/Exegra/Fn/Prim.lean",
+          "formal/Exegra/Fn/Tm.lean",
+          "formal/Exegra/Fn/Eval.lean",
+          "formal/Exegra/Fn/Check.lean",
+          "formal/Exegra/Api/Fn.lean"
+        ],
+        "notes": "Ty.lean (types, the value domain Val, typing Has, Ty.denote, Sig), Order.lean (Val.cmp, Val.cmp_eq_iff, Val.cmp_swap), Decimal.lean (roundDiv, roundTo, roundDiv_exact, roundDiv_mono, roundDiv_scale, roundTo_exact, roundTo_mono, rescale, rescale_spec), Views.lean (typed accessors), Prim.lean (Prim, Prim.apply, arith_is_behav), Tm.lean (terms), Eval.lean (eval, runSelf, Prog, Prog.calls, eval_typed, eval_deterministic, Prog.calls_total), Check.lean (JSON to typed terms: checkProgram, decodeV, encodeV, runChecked), Api/Fn.lean (fn.run, fn.check). eval_typed, eval_deterministic and Prog.calls_total hold by construction and only read back what the definitions guarantee.",
+        "trusts": [
+          "trusted-lean-kernel",
+          "trusted-lean-compiler-runtime",
+          "trusted-emscripten-toolchain",
+          "trusted-wasm-engine"
+        ]
       }
     },
     {

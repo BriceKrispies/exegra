@@ -4,6 +4,7 @@ import Exegra.Api.Model
 import Exegra.Api.Verdict
 import Exegra.Api.Boundary
 import Exegra.Api.Structure
+import Exegra.Api.Fn
 
 /-!
 The one entry point of the Lean core for the JavaScript shell (`src/core/lean.js`): a JSON
@@ -21,7 +22,7 @@ a name.
 namespace Exegra.Api
 
 /-- The functions of the module ports, in lookup order. -/
-def modules : List Entry := Engine.entries ++ ModelPort.entries ++ VerdictPort.entries ++ BoundaryPort.entries ++ StructurePort.entries
+def modules : List Entry := Engine.entries ++ ModelPort.entries ++ VerdictPort.entries ++ BoundaryPort.entries ++ StructurePort.entries ++ FnPort.entries
 
 def functionsDoc : String := "The registered functions, [{name, doc}], in lookup order."
 

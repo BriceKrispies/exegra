@@ -18,6 +18,7 @@ import Exegra.ModelProps
 import Exegra.Verdict
 import Exegra.Impact
 import Exegra.Api
+import Exegra.Fn
 import Exegra.Boundary
 import Exegra.Multiscale
 import Exegra.BoundaryExplore
