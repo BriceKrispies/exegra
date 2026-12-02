@@ -3350,7 +3350,7 @@
   {
    "path": "formal/Exegra/Req/Step.lean",
    "language": "lean",
-   "digest": "sha256:2507a477bd0235c6f362c031071d1d6bc79b471b62e53c2157e8914623e85565",
+   "digest": "sha256:8f4b65fcf7aabe616681f3d0f642d3fc33ce44017104115121e883de973be74f",
    "imports": [
     {
      "spec": "Exegra.Req.Store",
@@ -4032,7 +4032,7 @@
   {
    "path": "src/core/change-set.js",
    "language": "js",
-   "digest": "sha256:ebb42d4f36a856609c25dc790e3ed0d64d463ce13da6a9090842582b26305a29",
+   "digest": "sha256:447c64cdb1b46d201d8e34a583d028ddb004c8a7367c9a51b1d2e5cefeb06d14",
    "imports": []
   },
   {
