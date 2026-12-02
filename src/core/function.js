@@ -629,7 +629,7 @@ const SUB_VALUE_OPS = Object.freeze(['values', 'get', 'find', 'filter', 'take', 
  * @returns {{calls: number, position?: number, problem?: string}} calls is the number of self-calls; position the
  *   parameter they all decrease, or problem why there is none
  */
-function selfRecursion(sig) {
+export function selfRecursion(sig) {
   /** @typedef {{i: number, strict: boolean}|null} Origin */
   /** @type {Set<number>[]} */
   const found = [];
@@ -911,8 +911,12 @@ function builtin(model, n, env, sigs) {
   switch (n.name) {
     case 'take': return Object.freeze(args[0].slice(0, Math.max(0, args[1])));
     case 'concat': return Object.freeze([...args[0], ...args[1]]);
-    case 'keys': return Object.freeze([...args[0].keys()].sort(compareKeys));
-    case 'values': return Object.freeze([...args[0].keys()].sort(compareKeys).map((k) => args[0].get(k)));
+    case 'keys': case 'values': {
+      // Keys in the order of their type, as a BTreeMap iterates: enum keys by declaration position.
+      const kt = /** @type {any} */ (n.args[0].ty)?.key;
+      const keys = [...args[0].keys()].sort(kt && kt.k !== 'unknown' ? (a, b) => compareOrdered(kt, a, b) : compareKeys);
+      return Object.freeze(n.name === 'keys' ? keys : keys.map((k) => args[0].get(k)));
+    }
     case 'get': {
       if (Array.isArray(args[0])) return Number.isInteger(args[1]) && args[1] >= 0 && args[1] < args[0].length ? args[0][args[1]] : null;
       return args[0].has(args[1]) ? args[0].get(args[1]) : null;

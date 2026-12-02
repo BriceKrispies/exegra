@@ -121,8 +121,8 @@ export function isOrderable(t, seen = new Set()) {
 }
 
 /**
- * Compare two values of an orderable type: -1, 0 or 1. Numbers numerically, strings and enum values by Unicode scalar
- * values, false before true, an option's null before any value, lists item by item (Rust's Vec Ord), structs by their
+ * Compare two values of an orderable type: -1, 0 or 1. Numbers numerically, strings by Unicode scalar values, enum
+ * values by their position in the declaration (Rust's derived Ord, the Lean core's order), false before true, an option's null before any value, lists item by item (Rust's Vec Ord), structs by their
  * fields in order, unions by variant position and then fields in order (derived Ord).
  * @param {FnType} t @param {any} a @param {any} b @returns {number}
  */
@@ -134,6 +134,8 @@ export function compareOrdered(t, a, b) {
   switch (t.k) {
     case 'prim': case 'alias':
       return primName(t) === 'bool' ? cmp(Number(a), Number(b)) : compareKeys(a, b);
+    case 'enum':
+      return cmp(t.values.indexOf(a), t.values.indexOf(b));
     case 'list': {
       for (let i = 0; i < Math.min(a.length, b.length); i++) {
         const c = compareOrdered(t.of, a[i], b[i]);

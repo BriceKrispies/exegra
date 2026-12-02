@@ -1,0 +1,2840 @@
+{
+  "format": "exegra-fn-cases",
+  "version": 1,
+  "description": "The shared case table of the business language (docs/business-language.md, section 9). Surface cases run on the JavaScript evaluator (src/core/function.js) and, elaborated (src/core/function-core.js), on the Lean core (fn.run); core cases are core programs run on the Lean core alone (decimals, which the surface does not have yet, and the checks of the core itself). Every expected outcome comes from the Lean core (node tools/fn-cases.js --write). A surface case whose JavaScript outcome differs names the reason and the task that removes the difference in jsDiffers.",
+  "types": [
+    {
+      "id": "priority",
+      "name": "Priority",
+      "kind": "enum",
+      "values": [
+        "Low",
+        "Medium",
+        "High"
+      ]
+    },
+    {
+      "id": "item",
+      "name": "Item",
+      "kind": "struct",
+      "fields": [
+        {
+          "name": "title",
+          "type": "string"
+        },
+        {
+          "name": "rank",
+          "type": "u64"
+        },
+        {
+          "name": "note",
+          "type": "string",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "shape",
+      "name": "Shape",
+      "kind": "union",
+      "variants": [
+        {
+          "name": "Dot"
+        },
+        {
+          "name": "Square",
+          "newtype": true,
+          "fields": [
+            {
+              "name": "side",
+              "type": "u64"
+            }
+          ]
+        },
+        {
+          "name": "Box",
+          "fields": [
+            {
+              "name": "w",
+              "type": "u64"
+            },
+            {
+              "name": "h",
+              "type": "u64"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tree",
+      "name": "Tree",
+      "kind": "union",
+      "variants": [
+        {
+          "name": "Leaf",
+          "newtype": true,
+          "fields": [
+            {
+              "name": "value",
+              "type": "u64"
+            }
+          ]
+        },
+        {
+          "name": "Node",
+          "fields": [
+            {
+              "name": "left",
+              "type": "tree"
+            },
+            {
+              "name": "right",
+              "type": "tree"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stock-error",
+      "name": "Stock error",
+      "kind": "union",
+      "variants": [
+        {
+          "name": "OutOfStock",
+          "newtype": true,
+          "fields": [
+            {
+              "name": "title",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "name": "TooMany"
+        }
+      ]
+    }
+  ],
+  "functions": [
+    {
+      "id": "fc-reserve",
+      "description": "Reserve n copies from a shelf count.",
+      "params": [
+        {
+          "name": "title",
+          "type": "string"
+        },
+        {
+          "name": "have",
+          "type": "u64"
+        },
+        {
+          "name": "n",
+          "type": "u64"
+        }
+      ],
+      "returns": "u64",
+      "errors": "stock-error",
+      "body": "if n > 10 then fail(stock-error.TooMany) else if n > have then fail(stock-error.OutOfStock(title)) else have - n"
+    }
+  ],
+  "cases": [
+    {
+      "name": "u64 subtraction below zero overflows",
+      "function": {
+        "params": [
+          {
+            "name": "a",
+            "type": "u64"
+          },
+          {
+            "name": "b",
+            "type": "u64"
+          }
+        ],
+        "returns": "u64",
+        "body": "a - b"
+      },
+      "args": {
+        "a": 3,
+        "b": 4
+      },
+      "expect": {
+        "fault": "overflow"
+      }
+    },
+    {
+      "name": "i32 multiplication overflows",
+      "function": {
+        "params": [
+          {
+            "name": "a",
+            "type": "i32"
+          },
+          {
+            "name": "b",
+            "type": "i32"
+          }
+        ],
+        "returns": "i32",
+        "body": "a * b"
+      },
+      "args": {
+        "a": 65536,
+        "b": 65536
+      },
+      "expect": {
+        "fault": "overflow"
+      }
+    },
+    {
+      "name": "u64 division truncates",
+      "function": {
+        "params": [
+          {
+            "name": "a",
+            "type": "u64"
+          },
+          {
+            "name": "b",
+            "type": "u64"
+          }
+        ],
+        "returns": "u64",
+        "body": "a / b"
+      },
+      "args": {
+        "a": 7,
+        "b": 2
+      },
+      "expect": {
+        "result": 3
+      }
+    },
+    {
+      "name": "i64 remainder takes the sign of the dividend",
+      "function": {
+        "params": [
+          {
+            "name": "a",
+            "type": "i64"
+          },
+          {
+            "name": "b",
+            "type": "i64"
+          }
+        ],
+        "returns": "i64",
+        "body": "a % b"
+      },
+      "args": {
+        "a": -7,
+        "b": 2
+      },
+      "expect": {
+        "result": -1
+      }
+    },
+    {
+      "name": "i64 division truncates toward zero",
+      "function": {
+        "params": [
+          {
+            "name": "a",
+            "type": "i64"
+          },
+          {
+            "name": "b",
+            "type": "i64"
+          }
+        ],
+        "returns": "i64",
+        "body": "a / b"
+      },
+      "args": {
+        "a": -7,
+        "b": 2
+      },
+      "expect": {
+        "result": -3
+      }
+    },
+    {
+      "name": "integer division by zero",
+      "function": {
+        "params": [
+          {
+            "name": "a",
+            "type": "u64"
+          },
+          {
+            "name": "b",
+            "type": "u64"
+          }
+        ],
+        "returns": "u64",
+        "body": "a / b"
+      },
+      "args": {
+        "a": 7,
+        "b": 0
+      },
+      "expect": {
+        "fault": "divZero"
+      }
+    },
+    {
+      "name": "integer remainder by zero",
+      "function": {
+        "params": [
+          {
+            "name": "a",
+            "type": "u64"
+          },
+          {
+            "name": "b",
+            "type": "u64"
+          }
+        ],
+        "returns": "u64",
+        "body": "a % b"
+      },
+      "args": {
+        "a": 7,
+        "b": 0
+      },
+      "expect": {
+        "fault": "divZero"
+      }
+    },
+    {
+      "name": "negating a positive u64 overflows",
+      "function": {
+        "params": [
+          {
+            "name": "a",
+            "type": "u64"
+          }
+        ],
+        "returns": "u64",
+        "body": "-a"
+      },
+      "args": {
+        "a": 3
+      },
+      "expect": {
+        "fault": "overflow"
+      }
+    },
+    {
+      "name": "u64 at the safe maximum plus one overflows",
+      "function": {
+        "params": [
+          {
+            "name": "a",
+            "type": "u64"
+          }
+        ],
+        "returns": "u64",
+        "body": "a + 1"
+      },
+      "args": {
+        "a": 9007199254740991
+      },
+      "expect": {
+        "fault": "overflow"
+      }
+    },
+    {
+      "name": "a fraction added to a u64 is refused",
+      "function": {
+        "params": [
+          {
+            "name": "a",
+            "type": "u64"
+          }
+        ],
+        "returns": "u64",
+        "body": "a + 0.5"
+      },
+      "args": {
+        "a": 3
+      },
+      "expect": {
+        "fault": "outOfRange"
+      }
+    },
+    {
+      "name": "number division is exact when it is representable",
+      "function": {
+        "params": [
+          {
+            "name": "a",
+            "type": "f64"
+          },
+          {
+            "name": "b",
+            "type": "f64"
+          }
+        ],
+        "returns": "f64",
+        "body": "a / b"
+      },
+      "args": {
+        "a": 7,
+        "b": 2
+      },
+      "expect": {
+        "result": 3.5
+      }
+    },
+    {
+      "name": "number division by zero",
+      "function": {
+        "params": [
+          {
+            "name": "a",
+            "type": "f64"
+          },
+          {
+            "name": "b",
+            "type": "f64"
+          }
+        ],
+        "returns": "f64",
+        "body": "a / b"
+      },
+      "args": {
+        "a": 7,
+        "b": 0
+      },
+      "expect": {
+        "fault": "divZero"
+      }
+    },
+    {
+      "name": "number addition of tenths",
+      "function": {
+        "params": [
+          {
+            "name": "a",
+            "type": "f64"
+          },
+          {
+            "name": "b",
+            "type": "f64"
+          }
+        ],
+        "returns": "f64",
+        "body": "a + b"
+      },
+      "args": {
+        "a": 0.1,
+        "b": 0.2
+      },
+      "jsDiffers": {
+        "reason": "The JavaScript evaluator computes numbers in IEEE doubles; the core computes them exactly as rationals.",
+        "task": "EX-52"
+      },
+      "expect": {
+        "result": 0.3
+      }
+    },
+    {
+      "name": "number multiplication of a tenth",
+      "function": {
+        "params": [
+          {
+            "name": "a",
+            "type": "f64"
+          }
+        ],
+        "returns": "f64",
+        "body": "a * 3"
+      },
+      "args": {
+        "a": 0.1
+      },
+      "jsDiffers": {
+        "reason": "The JavaScript evaluator computes numbers in IEEE doubles; the core computes them exactly as rationals.",
+        "task": "EX-52"
+      },
+      "expect": {
+        "result": 0.3
+      }
+    },
+    {
+      "name": "number remainder keeps the sign of the dividend",
+      "function": {
+        "params": [
+          {
+            "name": "a",
+            "type": "f64"
+          },
+          {
+            "name": "b",
+            "type": "f64"
+          }
+        ],
+        "returns": "f64",
+        "body": "a % b"
+      },
+      "args": {
+        "a": -7.5,
+        "b": 2
+      },
+      "expect": {
+        "result": -1.5
+      }
+    },
+    {
+      "name": "a u64 compares with a fraction",
+      "function": {
+        "params": [
+          {
+            "name": "a",
+            "type": "u64"
+          }
+        ],
+        "returns": "bool",
+        "body": "a < 2.5"
+      },
+      "args": {
+        "a": 2
+      },
+      "expect": {
+        "result": true
+      }
+    },
+    {
+      "name": "strict comparisons at equality",
+      "function": {
+        "params": [
+          {
+            "name": "a",
+            "type": "u64"
+          },
+          {
+            "name": "b",
+            "type": "i32"
+          }
+        ],
+        "returns": "list<bool>",
+        "body": "[a < b, a <= b, a > b, a >= b, a != b]"
+      },
+      "args": {
+        "a": 4,
+        "b": 4
+      },
+      "expect": {
+        "result": [
+          false,
+          true,
+          false,
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "name": "strict comparisons below",
+      "function": {
+        "params": [
+          {
+            "name": "a",
+            "type": "i64"
+          },
+          {
+            "name": "b",
+            "type": "u64"
+          }
+        ],
+        "returns": "list<bool>",
+        "body": "[a < b, a <= b, a > b, a >= b]"
+      },
+      "args": {
+        "a": -1,
+        "b": 0
+      },
+      "expect": {
+        "result": [
+          true,
+          true,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "name": "equality of a u64 and a number",
+      "function": {
+        "params": [
+          {
+            "name": "a",
+            "type": "u64"
+          },
+          {
+            "name": "b",
+            "type": "f64"
+          }
+        ],
+        "returns": "bool",
+        "body": "a == b"
+      },
+      "args": {
+        "a": 2,
+        "b": 2
+      },
+      "expect": {
+        "result": true
+      }
+    },
+    {
+      "name": "enum values sort by declaration order",
+      "function": {
+        "params": [
+          {
+            "name": "xs",
+            "type": "list<priority>"
+          }
+        ],
+        "returns": "list<priority>",
+        "body": "sortBy(x in xs, x)"
+      },
+      "args": {
+        "xs": [
+          "High",
+          "Low",
+          "Medium"
+        ]
+      },
+      "expect": {
+        "result": [
+          "Low",
+          "Medium",
+          "High"
+        ]
+      }
+    },
+    {
+      "name": "enum map keys iterate in declaration order",
+      "function": {
+        "params": [
+          {
+            "name": "m",
+            "type": "map<priority, u64>"
+          }
+        ],
+        "returns": "list<priority>",
+        "body": "keys(m)"
+      },
+      "args": {
+        "m": {
+          "High": 1,
+          "Low": 2,
+          "Medium": 3
+        }
+      },
+      "expect": {
+        "result": [
+          "Low",
+          "Medium",
+          "High"
+        ]
+      }
+    },
+    {
+      "name": "map values follow enum key order",
+      "function": {
+        "params": [
+          {
+            "name": "m",
+            "type": "map<priority, u64>"
+          }
+        ],
+        "returns": "list<u64>",
+        "body": "values(m)"
+      },
+      "args": {
+        "m": {
+          "High": 1,
+          "Low": 2,
+          "Medium": 3
+        }
+      },
+      "expect": {
+        "result": [
+          2,
+          3,
+          1
+        ]
+      }
+    },
+    {
+      "name": "enum comparison by equality",
+      "function": {
+        "params": [
+          {
+            "name": "a",
+            "type": "priority"
+          },
+          {
+            "name": "b",
+            "type": "priority"
+          }
+        ],
+        "returns": "bool",
+        "body": "a == b"
+      },
+      "args": {
+        "a": "Low",
+        "b": "Low"
+      },
+      "expect": {
+        "result": true
+      }
+    },
+    {
+      "name": "sortBy is stable on equal keys",
+      "function": {
+        "params": [
+          {
+            "name": "items",
+            "type": "list<item>"
+          }
+        ],
+        "returns": "list<string>",
+        "body": "map(x in sortBy(i in items, i.rank), x.title)"
+      },
+      "args": {
+        "items": [
+          {
+            "title": "b",
+            "rank": 2
+          },
+          {
+            "title": "a",
+            "rank": 1
+          },
+          {
+            "title": "c",
+            "rank": 2
+          },
+          {
+            "title": "d",
+            "rank": 1
+          }
+        ]
+      },
+      "expect": {
+        "result": [
+          "a",
+          "d",
+          "b",
+          "c"
+        ]
+      }
+    },
+    {
+      "name": "strings sort by Unicode scalar value",
+      "function": {
+        "params": [
+          {
+            "name": "xs",
+            "type": "list<string>"
+          }
+        ],
+        "returns": "list<string>",
+        "body": "sortBy(x in xs, x)"
+      },
+      "args": {
+        "xs": [
+          "é",
+          "a",
+          "Z",
+          "😀",
+          "￿"
+        ]
+      },
+      "expect": {
+        "result": [
+          "Z",
+          "a",
+          "é",
+          "￿",
+          "😀"
+        ]
+      }
+    },
+    {
+      "name": "options sort with null first",
+      "function": {
+        "params": [
+          {
+            "name": "xs",
+            "type": "list<option<u64>>"
+          }
+        ],
+        "returns": "list<option<u64>>",
+        "body": "sortBy(x in xs, x)"
+      },
+      "args": {
+        "xs": [
+          2,
+          null,
+          1
+        ]
+      },
+      "expect": {
+        "result": [
+          null,
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "name": "unions sort by variant then payload",
+      "function": {
+        "params": [
+          {
+            "name": "xs",
+            "type": "list<shape>"
+          }
+        ],
+        "returns": "list<shape>",
+        "body": "sortBy(x in xs, x)"
+      },
+      "args": {
+        "xs": [
+          {
+            "Box": {
+              "w": 1,
+              "h": 2
+            }
+          },
+          {
+            "Square": 3
+          },
+          "Dot",
+          {
+            "Square": 1
+          },
+          {
+            "Box": {
+              "w": 1,
+              "h": 1
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": [
+          "Dot",
+          {
+            "Square": 1
+          },
+          {
+            "Square": 3
+          },
+          {
+            "Box": {
+              "h": 1,
+              "w": 1
+            }
+          },
+          {
+            "Box": {
+              "h": 2,
+              "w": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "lists sort item by item with the shorter first",
+      "function": {
+        "params": [
+          {
+            "name": "xs",
+            "type": "list<list<u64>>"
+          }
+        ],
+        "returns": "list<list<u64>>",
+        "body": "sortBy(x in xs, x)"
+      },
+      "args": {
+        "xs": [
+          [
+            1,
+            2
+          ],
+          [
+            1
+          ],
+          [
+            0,
+            5
+          ]
+        ]
+      },
+      "expect": {
+        "result": [
+          [
+            0,
+            5
+          ],
+          [
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "name": "find stops at the first match",
+      "function": {
+        "params": [
+          {
+            "name": "xs",
+            "type": "list<u64>"
+          }
+        ],
+        "returns": "option<u64>",
+        "body": "find(x in xs, 10 / x > 1)"
+      },
+      "args": {
+        "xs": [
+          5,
+          0
+        ]
+      },
+      "expect": {
+        "result": 5
+      }
+    },
+    {
+      "name": "any stops at the first true",
+      "function": {
+        "params": [
+          {
+            "name": "xs",
+            "type": "list<u64>"
+          }
+        ],
+        "returns": "bool",
+        "body": "any(x in xs, 10 / x == 2)"
+      },
+      "args": {
+        "xs": [
+          5,
+          0
+        ]
+      },
+      "expect": {
+        "result": true
+      }
+    },
+    {
+      "name": "all stops at the first false",
+      "function": {
+        "params": [
+          {
+            "name": "xs",
+            "type": "list<u64>"
+          }
+        ],
+        "returns": "bool",
+        "body": "all(x in xs, 10 / x == 3)"
+      },
+      "args": {
+        "xs": [
+          5,
+          0
+        ]
+      },
+      "expect": {
+        "result": false
+      }
+    },
+    {
+      "name": "any reaches a failing item when nothing before it holds",
+      "function": {
+        "params": [
+          {
+            "name": "xs",
+            "type": "list<u64>"
+          }
+        ],
+        "returns": "bool",
+        "body": "any(x in xs, 10 / x == 3)"
+      },
+      "args": {
+        "xs": [
+          5,
+          0
+        ]
+      },
+      "expect": {
+        "fault": "divZero"
+      }
+    },
+    {
+      "name": "and does not evaluate its right side when the left is false",
+      "function": {
+        "params": [
+          {
+            "name": "a",
+            "type": "u64"
+          },
+          {
+            "name": "b",
+            "type": "u64"
+          }
+        ],
+        "returns": "bool",
+        "body": "b != 0 && a / b > 1"
+      },
+      "args": {
+        "a": 7,
+        "b": 0
+      },
+      "expect": {
+        "result": false
+      }
+    },
+    {
+      "name": "or does not evaluate its right side when the left is true",
+      "function": {
+        "params": [
+          {
+            "name": "a",
+            "type": "u64"
+          },
+          {
+            "name": "b",
+            "type": "u64"
+          }
+        ],
+        "returns": "bool",
+        "body": "b == 0 || a / b > 1"
+      },
+      "args": {
+        "a": 7,
+        "b": 0
+      },
+      "expect": {
+        "result": true
+      }
+    },
+    {
+      "name": "implication with a false premise holds",
+      "function": {
+        "params": [
+          {
+            "name": "a",
+            "type": "u64"
+          },
+          {
+            "name": "b",
+            "type": "u64"
+          }
+        ],
+        "returns": "bool",
+        "body": "b != 0 => a / b > 1"
+      },
+      "args": {
+        "a": 7,
+        "b": 0
+      },
+      "expect": {
+        "result": true
+      }
+    },
+    {
+      "name": "fold sums in order and overflows",
+      "function": {
+        "params": [
+          {
+            "name": "xs",
+            "type": "list<u8>"
+          }
+        ],
+        "returns": "u8",
+        "body": "fold(x in xs, acc = 0, acc + x)"
+      },
+      "args": {
+        "xs": [
+          200,
+          50,
+          10
+        ]
+      },
+      "expect": {
+        "fault": "overflow"
+      }
+    },
+    {
+      "name": "fold with a let and a struct field",
+      "function": {
+        "params": [
+          {
+            "name": "items",
+            "type": "list<item>"
+          }
+        ],
+        "returns": "u64",
+        "body": "fold(i in items, acc = 0, let r = i.rank in acc + r)"
+      },
+      "args": {
+        "items": [
+          {
+            "title": "a",
+            "rank": 4
+          },
+          {
+            "title": "b",
+            "rank": 5
+          }
+        ]
+      },
+      "expect": {
+        "result": 9
+      }
+    },
+    {
+      "name": "filter keeps order",
+      "function": {
+        "params": [
+          {
+            "name": "xs",
+            "type": "list<u64>"
+          }
+        ],
+        "returns": "list<u64>",
+        "body": "filter(x in xs, x % 2 == 0)"
+      },
+      "args": {
+        "xs": [
+          4,
+          1,
+          2,
+          3,
+          6
+        ]
+      },
+      "expect": {
+        "result": [
+          4,
+          2,
+          6
+        ]
+      }
+    },
+    {
+      "name": "take with a fractional count truncates",
+      "function": {
+        "params": [
+          {
+            "name": "xs",
+            "type": "list<u64>"
+          }
+        ],
+        "returns": "list<u64>",
+        "body": "take(xs, 1.5)"
+      },
+      "args": {
+        "xs": [
+          1,
+          2,
+          3
+        ]
+      },
+      "expect": {
+        "result": [
+          1
+        ]
+      }
+    },
+    {
+      "name": "take with a negative count is empty",
+      "function": {
+        "params": [
+          {
+            "name": "xs",
+            "type": "list<u64>"
+          }
+        ],
+        "returns": "list<u64>",
+        "body": "take(xs, -1)"
+      },
+      "args": {
+        "xs": [
+          1,
+          2,
+          3
+        ]
+      },
+      "expect": {
+        "result": []
+      }
+    },
+    {
+      "name": "get with a fractional index is null",
+      "function": {
+        "params": [
+          {
+            "name": "xs",
+            "type": "list<u64>"
+          }
+        ],
+        "returns": "option<u64>",
+        "body": "get(xs, 1.5)"
+      },
+      "args": {
+        "xs": [
+          1,
+          2,
+          3
+        ]
+      },
+      "expect": {
+        "result": null
+      }
+    },
+    {
+      "name": "get past the end is null",
+      "function": {
+        "params": [
+          {
+            "name": "xs",
+            "type": "list<u64>"
+          }
+        ],
+        "returns": "option<u64>",
+        "body": "get(xs, 3)"
+      },
+      "args": {
+        "xs": [
+          1,
+          2,
+          3
+        ]
+      },
+      "expect": {
+        "result": null
+      }
+    },
+    {
+      "name": "concat keeps both orders",
+      "function": {
+        "params": [
+          {
+            "name": "a",
+            "type": "list<u64>"
+          },
+          {
+            "name": "b",
+            "type": "list<u64>"
+          }
+        ],
+        "returns": "list<u64>",
+        "body": "concat(a, b)"
+      },
+      "args": {
+        "a": [
+          2,
+          1
+        ],
+        "b": [
+          3
+        ]
+      },
+      "expect": {
+        "result": [
+          2,
+          1,
+          3
+        ]
+      }
+    },
+    {
+      "name": "length counts Unicode scalar values",
+      "function": {
+        "params": [
+          {
+            "name": "s",
+            "type": "string"
+          }
+        ],
+        "returns": "u64",
+        "body": "length(s)"
+      },
+      "args": {
+        "s": "a😀"
+      },
+      "expect": {
+        "result": 2
+      }
+    },
+    {
+      "name": "chars splits by Unicode scalar value",
+      "function": {
+        "params": [
+          {
+            "name": "s",
+            "type": "string"
+          }
+        ],
+        "returns": "list<string>",
+        "body": "chars(s)"
+      },
+      "args": {
+        "s": "ab😀"
+      },
+      "expect": {
+        "result": [
+          "a",
+          "b",
+          "😀"
+        ]
+      }
+    },
+    {
+      "name": "trim removes U+0085 but not U+FEFF",
+      "function": {
+        "params": [
+          {
+            "name": "s",
+            "type": "string"
+          }
+        ],
+        "returns": "string",
+        "body": "trim(s)"
+      },
+      "args": {
+        "s": " x﻿"
+      },
+      "expect": {
+        "result": "x﻿"
+      }
+    },
+    {
+      "name": "snakeCase of consecutive capitals",
+      "function": {
+        "params": [
+          {
+            "name": "s",
+            "type": "string"
+          }
+        ],
+        "returns": "string",
+        "body": "snakeCase(s)"
+      },
+      "args": {
+        "s": "HTTPServer"
+      },
+      "expect": {
+        "result": "h_t_t_p_server"
+      }
+    },
+    {
+      "name": "an ASCII class of the empty string is false",
+      "function": {
+        "params": [
+          {
+            "name": "s",
+            "type": "string"
+          }
+        ],
+        "returns": "bool",
+        "body": "isAsciiDigit(s)"
+      },
+      "args": {
+        "s": ""
+      },
+      "expect": {
+        "result": false
+      }
+    },
+    {
+      "name": "an ASCII class of a non-ASCII letter is false",
+      "function": {
+        "params": [
+          {
+            "name": "s",
+            "type": "string"
+          }
+        ],
+        "returns": "bool",
+        "body": "isAsciiAlphabetic(s)"
+      },
+      "args": {
+        "s": "abé"
+      },
+      "expect": {
+        "result": false
+      }
+    },
+    {
+      "name": "startsWith the empty prefix",
+      "function": {
+        "params": [
+          {
+            "name": "s",
+            "type": "string"
+          }
+        ],
+        "returns": "bool",
+        "body": "startsWith(s, \"\") && endsWith(s, \"lo\")"
+      },
+      "args": {
+        "s": "hello"
+      },
+      "expect": {
+        "result": true
+      }
+    },
+    {
+      "name": "string concatenation",
+      "function": {
+        "params": [
+          {
+            "name": "a",
+            "type": "string"
+          },
+          {
+            "name": "b",
+            "type": "string"
+          }
+        ],
+        "returns": "string",
+        "body": "a + \"-\" + b"
+      },
+      "args": {
+        "a": "shelf",
+        "b": "7"
+      },
+      "expect": {
+        "result": "shelf-7"
+      }
+    },
+    {
+      "name": "format writes integers and bools and enum values",
+      "function": {
+        "params": [
+          {
+            "name": "n",
+            "type": "i64"
+          },
+          {
+            "name": "b",
+            "type": "bool"
+          },
+          {
+            "name": "p",
+            "type": "priority"
+          }
+        ],
+        "returns": "string",
+        "body": "format(\"{}/{}/{}\", n, b, p)"
+      },
+      "args": {
+        "n": -3,
+        "b": true,
+        "p": "High"
+      },
+      "expect": {
+        "result": "-3/true/High"
+      }
+    },
+    {
+      "name": "insert replaces a key and keys stay sorted",
+      "function": {
+        "params": [
+          {
+            "name": "m",
+            "type": "map<string, u64>"
+          }
+        ],
+        "returns": "list<u64>",
+        "body": "values(insert(insert(m, \"b\", 9), \"a\", 2))"
+      },
+      "args": {
+        "m": {
+          "b": 1,
+          "c": 3
+        }
+      },
+      "expect": {
+        "result": [
+          2,
+          9,
+          3
+        ]
+      }
+    },
+    {
+      "name": "remove of a missing key changes nothing",
+      "function": {
+        "params": [
+          {
+            "name": "m",
+            "type": "map<string, u64>"
+          }
+        ],
+        "returns": "list<string>",
+        "body": "keys(remove(m, \"z\"))"
+      },
+      "args": {
+        "m": {
+          "b": 1,
+          "a": 3
+        }
+      },
+      "expect": {
+        "result": [
+          "a",
+          "b"
+        ]
+      }
+    },
+    {
+      "name": "get of a map",
+      "function": {
+        "params": [
+          {
+            "name": "m",
+            "type": "map<string, u64>"
+          }
+        ],
+        "returns": "option<u64>",
+        "body": "get(m, \"a\")"
+      },
+      "args": {
+        "m": {
+          "b": 1,
+          "a": 3
+        }
+      },
+      "expect": {
+        "result": 3
+      }
+    },
+    {
+      "name": "an absent optional field reads as null",
+      "function": {
+        "params": [
+          {
+            "name": "i",
+            "type": "item"
+          }
+        ],
+        "returns": "bool",
+        "body": "i.note == null"
+      },
+      "args": {
+        "i": {
+          "title": "t",
+          "rank": 1
+        }
+      },
+      "expect": {
+        "result": true
+      }
+    },
+    {
+      "name": "a value stands for an option",
+      "function": {
+        "params": [
+          {
+            "name": "a",
+            "type": "u64"
+          }
+        ],
+        "returns": "option<u64>",
+        "body": "if a > 1 then a else null"
+      },
+      "args": {
+        "a": 3
+      },
+      "expect": {
+        "result": 3
+      }
+    },
+    {
+      "name": "match on a union binds fields",
+      "function": {
+        "params": [
+          {
+            "name": "s",
+            "type": "shape"
+          }
+        ],
+        "returns": "u64",
+        "body": "match s { Dot => 0, Square(x) => x * x, Box{w, h} => w * h }"
+      },
+      "args": {
+        "s": {
+          "Box": {
+            "w": 3,
+            "h": 4
+          }
+        }
+      },
+      "expect": {
+        "result": 12
+      }
+    },
+    {
+      "name": "match with a wildcard",
+      "function": {
+        "params": [
+          {
+            "name": "s",
+            "type": "shape"
+          }
+        ],
+        "returns": "u64",
+        "body": "match s { Square(x) => x, _ => 0 }"
+      },
+      "args": {
+        "s": "Dot"
+      },
+      "expect": {
+        "result": 0
+      }
+    },
+    {
+      "name": "match on an option",
+      "function": {
+        "params": [
+          {
+            "name": "a",
+            "type": "option<u64>"
+          }
+        ],
+        "returns": "u64",
+        "body": "match a { None => 0, Some(x) => x + 1 }"
+      },
+      "args": {
+        "a": 4
+      },
+      "expect": {
+        "result": 5
+      }
+    },
+    {
+      "name": "struct equality compares every field",
+      "function": {
+        "params": [
+          {
+            "name": "a",
+            "type": "item"
+          },
+          {
+            "name": "b",
+            "type": "item"
+          }
+        ],
+        "returns": "bool",
+        "body": "a == b"
+      },
+      "args": {
+        "a": {
+          "title": "t",
+          "rank": 1
+        },
+        "b": {
+          "title": "t",
+          "rank": 1,
+          "note": "n"
+        }
+      },
+      "expect": {
+        "result": false
+      }
+    },
+    {
+      "name": "a struct built with a missing optional field",
+      "function": {
+        "params": [
+          {
+            "name": "t",
+            "type": "string"
+          }
+        ],
+        "returns": "item",
+        "body": "item{title: t, rank: 1}"
+      },
+      "args": {
+        "t": "x"
+      },
+      "expect": {
+        "result": {
+          "rank": 1,
+          "title": "x"
+        }
+      }
+    },
+    {
+      "name": "a call of a function that fails is a result",
+      "function": {
+        "params": [
+          {
+            "name": "n",
+            "type": "u64"
+          }
+        ],
+        "returns": "bool",
+        "body": "match call fc-reserve(\"atlas\", 2, n) { Ok(_) => true, Err(_) => false }"
+      },
+      "args": {
+        "n": 3
+      },
+      "expect": {
+        "result": false
+      }
+    },
+    {
+      "name": "try passes the value on",
+      "function": {
+        "params": [
+          {
+            "name": "n",
+            "type": "u64"
+          }
+        ],
+        "returns": "u64",
+        "body": "try call fc-reserve(\"atlas\", 5, n) + 1",
+        "errors": "stock-error"
+      },
+      "args": {
+        "n": 3
+      },
+      "expect": {
+        "result": 3
+      }
+    },
+    {
+      "name": "try passes the error of the callee on",
+      "function": {
+        "params": [
+          {
+            "name": "n",
+            "type": "u64"
+          }
+        ],
+        "returns": "u64",
+        "body": "try call fc-reserve(\"atlas\", 2, n) + 1",
+        "errors": "stock-error"
+      },
+      "args": {
+        "n": 3
+      },
+      "expect": {
+        "error": {
+          "OutOfStock": "atlas"
+        }
+      }
+    },
+    {
+      "name": "fail raises the declared error",
+      "function": {
+        "params": [
+          {
+            "name": "n",
+            "type": "u64"
+          }
+        ],
+        "returns": "u64",
+        "body": "if n == 0 then fail(stock-error.TooMany) else n",
+        "errors": "stock-error"
+      },
+      "args": {
+        "n": 0
+      },
+      "expect": {
+        "error": "TooMany"
+      }
+    },
+    {
+      "name": "structural recursion over a tree",
+      "function": {
+        "params": [
+          {
+            "name": "t",
+            "type": "tree"
+          }
+        ],
+        "returns": "u64",
+        "body": "match t { Leaf(v) => v, Node{left, right} => call fc-case-self(left) + call fc-case-self(right) }"
+      },
+      "args": {
+        "t": {
+          "Node": {
+            "left": {
+              "Leaf": 2
+            },
+            "right": {
+              "Node": {
+                "left": {
+                  "Leaf": 3
+                },
+                "right": {
+                  "Leaf": 4
+                }
+              }
+            }
+          }
+        }
+      },
+      "id": "fc-case-self",
+      "expect": {
+        "result": 9
+      }
+    },
+    {
+      "name": "lets of a function in order",
+      "function": {
+        "params": [
+          {
+            "name": "a",
+            "type": "u64"
+          }
+        ],
+        "returns": "u64",
+        "body": "b * 2",
+        "let": [
+          {
+            "name": "b",
+            "expr": "a + 1"
+          }
+        ]
+      },
+      "args": {
+        "a": 3
+      },
+      "expect": {
+        "result": 8
+      }
+    }
+  ],
+  "core": [
+    {
+      "name": "rescale 2.345 to two places down",
+      "program": {
+        "types": [],
+        "fns": [
+          {
+            "params": [
+              {
+                "dec": 3
+              }
+            ],
+            "ret": {
+              "dec": 2
+            },
+            "body": [
+              "prim",
+              [
+                "rescale",
+                3,
+                2,
+                "down"
+              ],
+              [
+                [
+                  "var",
+                  0
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "fn": 0,
+      "args": [
+        "2345"
+      ],
+      "expect": {
+        "value": "234"
+      }
+    },
+    {
+      "name": "rescale -2.345 to two places down",
+      "program": {
+        "types": [],
+        "fns": [
+          {
+            "params": [
+              {
+                "dec": 3
+              }
+            ],
+            "ret": {
+              "dec": 2
+            },
+            "body": [
+              "prim",
+              [
+                "rescale",
+                3,
+                2,
+                "down"
+              ],
+              [
+                [
+                  "var",
+                  0
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "fn": 0,
+      "args": [
+        "-2345"
+      ],
+      "expect": {
+        "value": "-234"
+      }
+    },
+    {
+      "name": "rescale 2.345 to two places up",
+      "program": {
+        "types": [],
+        "fns": [
+          {
+            "params": [
+              {
+                "dec": 3
+              }
+            ],
+            "ret": {
+              "dec": 2
+            },
+            "body": [
+              "prim",
+              [
+                "rescale",
+                3,
+                2,
+                "up"
+              ],
+              [
+                [
+                  "var",
+                  0
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "fn": 0,
+      "args": [
+        "2345"
+      ],
+      "expect": {
+        "value": "235"
+      }
+    },
+    {
+      "name": "rescale -2.345 to two places up",
+      "program": {
+        "types": [],
+        "fns": [
+          {
+            "params": [
+              {
+                "dec": 3
+              }
+            ],
+            "ret": {
+              "dec": 2
+            },
+            "body": [
+              "prim",
+              [
+                "rescale",
+                3,
+                2,
+                "up"
+              ],
+              [
+                [
+                  "var",
+                  0
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "fn": 0,
+      "args": [
+        "-2345"
+      ],
+      "expect": {
+        "value": "-235"
+      }
+    },
+    {
+      "name": "rescale 2.345 to two places halfUp",
+      "program": {
+        "types": [],
+        "fns": [
+          {
+            "params": [
+              {
+                "dec": 3
+              }
+            ],
+            "ret": {
+              "dec": 2
+            },
+            "body": [
+              "prim",
+              [
+                "rescale",
+                3,
+                2,
+                "halfUp"
+              ],
+              [
+                [
+                  "var",
+                  0
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "fn": 0,
+      "args": [
+        "2345"
+      ],
+      "expect": {
+        "value": "235"
+      }
+    },
+    {
+      "name": "rescale -2.345 to two places halfUp",
+      "program": {
+        "types": [],
+        "fns": [
+          {
+            "params": [
+              {
+                "dec": 3
+              }
+            ],
+            "ret": {
+              "dec": 2
+            },
+            "body": [
+              "prim",
+              [
+                "rescale",
+                3,
+                2,
+                "halfUp"
+              ],
+              [
+                [
+                  "var",
+                  0
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "fn": 0,
+      "args": [
+        "-2345"
+      ],
+      "expect": {
+        "value": "-235"
+      }
+    },
+    {
+      "name": "rescale 2.345 to two places halfDown",
+      "program": {
+        "types": [],
+        "fns": [
+          {
+            "params": [
+              {
+                "dec": 3
+              }
+            ],
+            "ret": {
+              "dec": 2
+            },
+            "body": [
+              "prim",
+              [
+                "rescale",
+                3,
+                2,
+                "halfDown"
+              ],
+              [
+                [
+                  "var",
+                  0
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "fn": 0,
+      "args": [
+        "2345"
+      ],
+      "expect": {
+        "value": "234"
+      }
+    },
+    {
+      "name": "rescale -2.345 to two places halfDown",
+      "program": {
+        "types": [],
+        "fns": [
+          {
+            "params": [
+              {
+                "dec": 3
+              }
+            ],
+            "ret": {
+              "dec": 2
+            },
+            "body": [
+              "prim",
+              [
+                "rescale",
+                3,
+                2,
+                "halfDown"
+              ],
+              [
+                [
+                  "var",
+                  0
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "fn": 0,
+      "args": [
+        "-2345"
+      ],
+      "expect": {
+        "value": "-234"
+      }
+    },
+    {
+      "name": "rescale 2.345 to two places halfEven",
+      "program": {
+        "types": [],
+        "fns": [
+          {
+            "params": [
+              {
+                "dec": 3
+              }
+            ],
+            "ret": {
+              "dec": 2
+            },
+            "body": [
+              "prim",
+              [
+                "rescale",
+                3,
+                2,
+                "halfEven"
+              ],
+              [
+                [
+                  "var",
+                  0
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "fn": 0,
+      "args": [
+        "2345"
+      ],
+      "expect": {
+        "value": "234"
+      }
+    },
+    {
+      "name": "rescale -2.345 to two places halfEven",
+      "program": {
+        "types": [],
+        "fns": [
+          {
+            "params": [
+              {
+                "dec": 3
+              }
+            ],
+            "ret": {
+              "dec": 2
+            },
+            "body": [
+              "prim",
+              [
+                "rescale",
+                3,
+                2,
+                "halfEven"
+              ],
+              [
+                [
+                  "var",
+                  0
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "fn": 0,
+      "args": [
+        "-2345"
+      ],
+      "expect": {
+        "value": "-234"
+      }
+    },
+    {
+      "name": "rescale 2.345 to two places ceiling",
+      "program": {
+        "types": [],
+        "fns": [
+          {
+            "params": [
+              {
+                "dec": 3
+              }
+            ],
+            "ret": {
+              "dec": 2
+            },
+            "body": [
+              "prim",
+              [
+                "rescale",
+                3,
+                2,
+                "ceiling"
+              ],
+              [
+                [
+                  "var",
+                  0
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "fn": 0,
+      "args": [
+        "2345"
+      ],
+      "expect": {
+        "value": "235"
+      }
+    },
+    {
+      "name": "rescale -2.345 to two places ceiling",
+      "program": {
+        "types": [],
+        "fns": [
+          {
+            "params": [
+              {
+                "dec": 3
+              }
+            ],
+            "ret": {
+              "dec": 2
+            },
+            "body": [
+              "prim",
+              [
+                "rescale",
+                3,
+                2,
+                "ceiling"
+              ],
+              [
+                [
+                  "var",
+                  0
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "fn": 0,
+      "args": [
+        "-2345"
+      ],
+      "expect": {
+        "value": "-234"
+      }
+    },
+    {
+      "name": "rescale 2.345 to two places floor",
+      "program": {
+        "types": [],
+        "fns": [
+          {
+            "params": [
+              {
+                "dec": 3
+              }
+            ],
+            "ret": {
+              "dec": 2
+            },
+            "body": [
+              "prim",
+              [
+                "rescale",
+                3,
+                2,
+                "floor"
+              ],
+              [
+                [
+                  "var",
+                  0
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "fn": 0,
+      "args": [
+        "2345"
+      ],
+      "expect": {
+        "value": "234"
+      }
+    },
+    {
+      "name": "rescale -2.345 to two places floor",
+      "program": {
+        "types": [],
+        "fns": [
+          {
+            "params": [
+              {
+                "dec": 3
+              }
+            ],
+            "ret": {
+              "dec": 2
+            },
+            "body": [
+              "prim",
+              [
+                "rescale",
+                3,
+                2,
+                "floor"
+              ],
+              [
+                [
+                  "var",
+                  0
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "fn": 0,
+      "args": [
+        "-2345"
+      ],
+      "expect": {
+        "value": "-235"
+      }
+    },
+    {
+      "name": "rescale 2.355 to two places halfEven rounds to even",
+      "program": {
+        "types": [],
+        "fns": [
+          {
+            "params": [
+              {
+                "dec": 3
+              }
+            ],
+            "ret": {
+              "dec": 2
+            },
+            "body": [
+              "prim",
+              [
+                "rescale",
+                3,
+                2,
+                "halfEven"
+              ],
+              [
+                [
+                  "var",
+                  0
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "fn": 0,
+      "args": [
+        "2355"
+      ],
+      "expect": {
+        "value": "236"
+      }
+    },
+    {
+      "name": "rescale 2.34 to three places is exact",
+      "program": {
+        "types": [],
+        "fns": [
+          {
+            "params": [
+              {
+                "dec": 2
+              }
+            ],
+            "ret": {
+              "dec": 3
+            },
+            "body": [
+              "prim",
+              [
+                "rescale",
+                2,
+                3,
+                "halfEven"
+              ],
+              [
+                [
+                  "var",
+                  0
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "fn": 0,
+      "args": [
+        "234"
+      ],
+      "expect": {
+        "value": "2340"
+      }
+    },
+    {
+      "name": "decimal multiplication 1.25 by 0.5 to two places halfEven",
+      "program": {
+        "types": [],
+        "fns": [
+          {
+            "params": [
+              {
+                "dec": 2
+              },
+              {
+                "dec": 1
+              }
+            ],
+            "ret": {
+              "dec": 2
+            },
+            "body": [
+              "prim",
+              [
+                "decMul",
+                2,
+                1,
+                2,
+                "halfEven"
+              ],
+              [
+                [
+                  "var",
+                  0
+                ],
+                [
+                  "var",
+                  1
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "fn": 0,
+      "args": [
+        "125",
+        "5"
+      ],
+      "expect": {
+        "value": "62"
+      }
+    },
+    {
+      "name": "decimal multiplication 1.25 by 0.5 to two places halfUp",
+      "program": {
+        "types": [],
+        "fns": [
+          {
+            "params": [
+              {
+                "dec": 2
+              },
+              {
+                "dec": 1
+              }
+            ],
+            "ret": {
+              "dec": 2
+            },
+            "body": [
+              "prim",
+              [
+                "decMul",
+                2,
+                1,
+                2,
+                "halfUp"
+              ],
+              [
+                [
+                  "var",
+                  0
+                ],
+                [
+                  "var",
+                  1
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "fn": 0,
+      "args": [
+        "125",
+        "5"
+      ],
+      "expect": {
+        "value": "63"
+      }
+    },
+    {
+      "name": "decimal division 1.00 by 3 to four places",
+      "program": {
+        "types": [],
+        "fns": [
+          {
+            "params": [
+              {
+                "dec": 2
+              },
+              {
+                "dec": 0
+              }
+            ],
+            "ret": {
+              "dec": 4
+            },
+            "body": [
+              "prim",
+              [
+                "decDiv",
+                2,
+                0,
+                4,
+                "halfEven"
+              ],
+              [
+                [
+                  "var",
+                  0
+                ],
+                [
+                  "var",
+                  1
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "fn": 0,
+      "args": [
+        "100",
+        "3"
+      ],
+      "expect": {
+        "value": "3333"
+      }
+    },
+    {
+      "name": "decimal division 2.00 by 3 to four places halfUp",
+      "program": {
+        "types": [],
+        "fns": [
+          {
+            "params": [
+              {
+                "dec": 2
+              },
+              {
+                "dec": 0
+              }
+            ],
+            "ret": {
+              "dec": 4
+            },
+            "body": [
+              "prim",
+              [
+                "decDiv",
+                2,
+                0,
+                4,
+                "halfUp"
+              ],
+              [
+                [
+                  "var",
+                  0
+                ],
+                [
+                  "var",
+                  1
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "fn": 0,
+      "args": [
+        "200",
+        "3"
+      ],
+      "expect": {
+        "value": "6667"
+      }
+    },
+    {
+      "name": "decimal division by zero",
+      "program": {
+        "types": [],
+        "fns": [
+          {
+            "params": [
+              {
+                "dec": 2
+              },
+              {
+                "dec": 0
+              }
+            ],
+            "ret": {
+              "dec": 4
+            },
+            "body": [
+              "prim",
+              [
+                "decDiv",
+                2,
+                0,
+                4,
+                "halfUp"
+              ],
+              [
+                [
+                  "var",
+                  0
+                ],
+                [
+                  "var",
+                  1
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "fn": 0,
+      "args": [
+        "200",
+        "0"
+      ],
+      "expect": {
+        "error": "divZero"
+      }
+    },
+    {
+      "name": "decimal addition at one scale",
+      "program": {
+        "types": [],
+        "fns": [
+          {
+            "params": [
+              {
+                "dec": 2
+              },
+              {
+                "dec": 2
+              }
+            ],
+            "ret": {
+              "dec": 2
+            },
+            "body": [
+              "prim",
+              [
+                "decAdd",
+                2
+              ],
+              [
+                [
+                  "var",
+                  0
+                ],
+                [
+                  "var",
+                  1
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "fn": 0,
+      "args": [
+        "199",
+        "1"
+      ],
+      "expect": {
+        "value": "200"
+      }
+    },
+    {
+      "name": "a self-call that does not decrease is the error recursion",
+      "program": {
+        "types": [
+          {
+            "sum": [
+              [
+                "Stop",
+                {
+                  "record": []
+                }
+              ],
+              [
+                "Go",
+                {
+                  "record": []
+                }
+              ]
+            ]
+          }
+        ],
+        "fns": [
+          {
+            "params": [
+              {
+                "named": 0
+              }
+            ],
+            "ret": "bool",
+            "dec": 0,
+            "body": [
+              "self",
+              [
+                [
+                  "var",
+                  0
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "fn": 0,
+      "args": [
+        [
+          1,
+          []
+        ]
+      ],
+      "expect": {
+        "error": "recursion"
+      }
+    },
+    {
+      "name": "an ill-typed body is refused by the checker",
+      "program": {
+        "types": [],
+        "fns": [
+          {
+            "params": [
+              "str"
+            ],
+            "ret": "bool",
+            "body": [
+              "var",
+              0
+            ]
+          }
+        ]
+      },
+      "fn": 0,
+      "args": [
+        "x"
+      ],
+      "expect": {
+        "refused": "function 0: a term of type Exegra.Fn.Ty.str where Exegra.Fn.Ty.bool is expected: [\"var\",0]"
+      }
+    }
+  ]
+}

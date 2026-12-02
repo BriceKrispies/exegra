@@ -870,8 +870,13 @@
         "format with {:?} or {:json}, parseTime, eval, check and print of a language and the json and bytes types are outside the core, so functions that use them are refused (EX-48)."
       ],
       "implementation": {
-        "status": "not-implemented",
-        "language": "js"
+        "status": "manual",
+        "language": "js",
+        "modules": [
+          "src/core/function-core.js",
+          "tools/fn-cases.js"
+        ],
+        "notes": "function-core.js: TypeTable (surface types to core types, declared structs, unions and enums as named types), elaborateProgram (the body language lowered to core terms in call order), toCore and fromCore (values between the evaluators), runOnLean and runOnJs, compareExamples, and the case table runner. tools/fn-cases.js fills the expected outcomes of tests/fixtures/fn-cases.json from the Lean core. tests/core/fn-core.test.js runs the table and every fixture example on both evaluators."
       }
     }
   ],
