@@ -89,6 +89,10 @@ export const BUILTIN_OPS = Object.freeze([
   'startsWith', 'endsWith', 'length', 'trim', 'chars', 'snakeCase', 'parseTime',
   'isAsciiLowercase', 'isAsciiUppercase', 'isAsciiAlphabetic', 'isAsciiDigit', 'isAsciiAlphanumeric',
   'toJson', 'decode', 'jsonGet', 'jsonAt', 'asString', 'asNumber', 'asBool', 'asArray', 'asObject', 'isNull',
+  'toLowerAscii', 'toUpperAscii', 'split', 'join', 'slice', 'replace', 'parseInt', 'parseNumber', 'isInteger', 'formatFixed',
+  'matches', 'regexFind', 'captures', 'replaceRegex',
+  'parseDate', 'formatDate', 'parseInstant', 'formatInstant', 'parseOffset', 'dateOf', 'startOfDate', 'year', 'month', 'dayOfMonth',
+  'weekday', 'addMonths',
 ]);
 
 const IDENT = /[A-Za-z_][A-Za-z0-9_]*(?:-[A-Za-z_][A-Za-z0-9_]*)*/y;

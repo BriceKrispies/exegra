@@ -25,6 +25,8 @@ import { call as leanCall, initLean } from './lean.js';
 /** @type {FnType} */ const STRING = { k: 'prim', name: 'string' };
 /** @type {FnType} */ const NUMBER = { k: 'prim', name: 'number' };
 /** @type {FnType} */ const U64 = { k: 'prim', name: 'u64' };
+/** @type {FnType} */ const I64 = { k: 'prim', name: 'i64' };
+/** @type {FnType} */ const TIMESTAMP = { k: 'prim', name: 'timestamp' };
 /** @type {FnType} */ const UNIT_T = { k: 'prim', name: 'unit' };
 /** @type {FnType} */ const NEVER = { k: 'never' };
 /** @type {FnType} */ const JSON_T = { k: 'prim', name: 'json' };
@@ -608,6 +610,33 @@ function elaborateBody(tt, sig, sigs, index) {
         const alts = JSON_KINDS.map(([k]) => (op === 'isNull' ? ['bool', k === kind] : k === kind ? ['some', ['var', 0]] : ['none']));
         return { t: ['case', ['prim', ['jsonView'], [v.t]], alts], ty: /** @type {FnType} */ (n.ty) };
       }
+    }
+    const I64_RANGE = INT_RANGES.i64;
+    switch (op) {
+      case 'toLowerAscii': case 'toUpperAscii': return { t: ['prim', [op === 'toLowerAscii' ? 'lower' : 'upper'], [arg(0, STRING).t]], ty: STRING };
+      case 'split': return { t: ['prim', ['split'], [arg(0, STRING).t, arg(1, STRING).t]], ty: { k: 'list', of: STRING } };
+      case 'join': return { t: ['prim', ['join'], [arg(0, { k: 'list', of: STRING }).t, arg(1, STRING).t]], ty: STRING };
+      case 'slice': return { t: ['prim', ['slice'], [arg(0, STRING).t, arg(1, NUMBER).t, arg(2, NUMBER).t]], ty: STRING };
+      case 'replace': return { t: ['prim', ['replace'], [arg(0, STRING).t, arg(1, STRING).t, arg(2, STRING).t]], ty: STRING };
+      case 'parseInt': return { t: ['prim', ['parseInt', ...I64_RANGE], [arg(0, STRING).t]], ty: { k: 'result', ok: I64, err: STRING } };
+      case 'parseNumber': return { t: ['prim', ['parseNum'], [arg(0, STRING).t]], ty: { k: 'result', ok: NUMBER, err: STRING } };
+      case 'isInteger': return { t: ['prim', ['isInteger'], [arg(0, NUMBER).t]], ty: BOOL };
+      case 'formatFixed': return { t: ['prim', ['formatFixed', /** @type {any} */ (n.args[1]).v], [arg(0, NUMBER).t]], ty: STRING };
+      case 'matches': case 'regexFind': case 'captures': case 'replaceRegex': {
+        const prim = { matches: 'reTest', regexFind: 'reFind', captures: 'reCaptures', replaceRegex: 'reReplace' }[op];
+        const pat = /** @type {any} */ (n.args[1]).v;
+        const args = op === 'replaceRegex' ? [arg(0, STRING).t, arg(2, STRING).t] : [arg(0, STRING).t];
+        return { t: ['prim', [prim, pat], args], ty: /** @type {FnType} */ (n.ty) };
+      }
+      case 'parseDate': case 'parseOffset': return { t: ['prim', [op, ...I64_RANGE], [arg(0, STRING).t]], ty: /** @type {FnType} */ (n.ty) };
+      case 'parseInstant': return { t: ['prim', ['parseInstant'], [arg(0, STRING).t]], ty: /** @type {FnType} */ (n.ty) };
+      case 'formatDate': return { t: ['prim', ['formatDate', ...I64_RANGE], [arg(0, I64).t]], ty: STRING };
+      case 'formatInstant': return { t: ['prim', ['formatInstant'], [arg(0, NUMBER).t]], ty: STRING };
+      case 'year': case 'month': case 'dayOfMonth': case 'weekday':
+        return { t: ['prim', ['datePart', ['year', 'month', 'dayOfMonth', 'weekday'].indexOf(op), ...I64_RANGE], [arg(0, I64).t]], ty: I64 };
+      case 'dateOf': return { t: ['prim', ['dateOf', ...I64_RANGE], [arg(0, NUMBER).t, arg(1, I64).t]], ty: I64 };
+      case 'startOfDate': return { t: ['prim', ['startOf', ...I64_RANGE], [arg(0, I64).t, arg(1, I64).t]], ty: TIMESTAMP };
+      case 'addMonths': return { t: ['prim', ['addMonths', ...I64_RANGE], [arg(0, I64).t, arg(1, I64).t]], ty: I64 };
     }
     throw new Refusal(`${op} is outside the core (EX-48)`);
   };

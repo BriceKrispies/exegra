@@ -1904,6 +1904,83 @@
           "Exegra.Fn.Prim.apply"
         ]
       }
+    },
+    {
+      "id": "fn-core-parse-show-int",
+      "kind": "invariant",
+      "statement": "Reading back the decimal text of any integer gives the integer: parseZ (showZ z) = some z.",
+      "subjects": [
+        "fn-core"
+      ],
+      "assumptions": [
+        "trusted-lean-kernel"
+      ],
+      "rationale": "docs/business-language.md 4.9: parse after format is the identity on integers.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "theorem": "Exegra.Fn.parseZ_showZ",
+        "about": [
+          "Exegra.Fn.parseZ",
+          "Exegra.Fn.showZ"
+        ]
+      }
+    },
+    {
+      "id": "fn-core-trim-idempotent",
+      "kind": "invariant",
+      "statement": "Trimming white space twice gives what trimming once gives.",
+      "subjects": [
+        "fn-core"
+      ],
+      "assumptions": [
+        "trusted-lean-kernel"
+      ],
+      "rationale": "docs/business-language.md 4.9: trim is idempotent.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "theorem": "Exegra.Fn.trimWS_idem",
+        "about": [
+          "Exegra.Fn.trimWS"
+        ]
+      }
+    },
+    {
+      "id": "fn-core-lower-idempotent",
+      "kind": "invariant",
+      "statement": "ASCII lower-casing twice gives what lower-casing once gives.",
+      "subjects": [
+        "fn-core"
+      ],
+      "assumptions": [
+        "trusted-lean-kernel"
+      ],
+      "rationale": "docs/business-language.md 4.9: case conversion is idempotent.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "theorem": "Exegra.Fn.asciiLower_idem",
+        "about": [
+          "Exegra.Fn.asciiLower"
+        ]
+      }
+    },
+    {
+      "id": "fn-core-upper-idempotent",
+      "kind": "invariant",
+      "statement": "ASCII upper-casing twice gives what upper-casing once gives.",
+      "subjects": [
+        "fn-core"
+      ],
+      "assumptions": [
+        "trusted-lean-kernel"
+      ],
+      "rationale": "docs/business-language.md 4.9: case conversion is idempotent.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "theorem": "Exegra.Fn.asciiUpper_idem",
+        "about": [
+          "Exegra.Fn.asciiUpper"
+        ]
+      }
     }
   ]
 }

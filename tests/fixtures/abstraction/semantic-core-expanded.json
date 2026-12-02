@@ -190,7 +190,7 @@
    "kind": "component",
    "implicit": false,
    "knowledge": "transparent",
-   "elements": 13
+   "elements": 16
   },
   {
    "id": "fn-elaborator",
@@ -218,7 +218,7 @@
    "kind": "component",
    "implicit": false,
    "knowledge": "transparent",
-   "elements": 25
+   "elements": 26
   },
   {
    "id": "hash-binding",
@@ -18657,6 +18657,9 @@
    "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Laws.lean",
    "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Order.lean",
    "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Prim.lean",
+   "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Regex.lean",
+   "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Text.lean",
+   "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Time.lean",
    "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Tm.lean",
    "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Ty.lean",
    "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Views.lean",
@@ -18669,7 +18672,12 @@
    "extracted:imports:formal/Exegra/Fn/Prim.lean=>formal/Exegra/Fn/Decimal.lean",
    "extracted:imports:formal/Exegra/Fn/Prim.lean=>formal/Exegra/Fn/JsonV.lean",
    "extracted:imports:formal/Exegra/Fn/Prim.lean=>formal/Exegra/Fn/Order.lean",
+   "extracted:imports:formal/Exegra/Fn/Prim.lean=>formal/Exegra/Fn/Regex.lean",
+   "extracted:imports:formal/Exegra/Fn/Prim.lean=>formal/Exegra/Fn/Text.lean",
+   "extracted:imports:formal/Exegra/Fn/Prim.lean=>formal/Exegra/Fn/Time.lean",
    "extracted:imports:formal/Exegra/Fn/Prim.lean=>formal/Exegra/Fn/Views.lean",
+   "extracted:imports:formal/Exegra/Fn/Text.lean=>formal/Exegra/Fn/Decimal.lean",
+   "extracted:imports:formal/Exegra/Fn/Time.lean=>formal/Exegra/Fn/Text.lean",
    "extracted:imports:formal/Exegra/Fn/Tm.lean=>formal/Exegra/Fn/Prim.lean",
    "extracted:imports:formal/Exegra/Fn/Views.lean=>formal/Exegra/Fn/Ty.lean"
   ],
@@ -18715,6 +18723,7 @@
    "extracted:imports:src/core/function-coverage.js=>src/core/function-value.js",
    "extracted:imports:src/core/function-coverage.js=>src/core/function.js",
    "extracted:imports:src/core/function.js=>src/core/codegen-model.js",
+   "extracted:imports:src/core/function.js=>src/core/fn-text.js",
    "extracted:imports:src/core/function.js=>src/core/function-fixtures.js",
    "extracted:imports:src/core/function.js=>src/core/function-syntax.js",
    "extracted:imports:src/core/function.js=>src/core/function-value.js",

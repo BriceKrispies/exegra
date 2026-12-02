@@ -130,6 +130,9 @@ def parseAscii : String → CE AsciiClass
 def parsePrim (j : Value) : CE (Σ args r, Prim args r) := do
   let xs ← jArr j
   let ty := parseTy 64
+  let regex (p : String) : CE Unit := match Regex.compile p with
+    | .ok _ => pure ()
+    | .error m => throw s!"the pattern {p}: {m}"
   match xs with
   | [.str "arith", .str op, lo, hi] => return ⟨_, _, .arith (← parseAOp op) (← jInt lo) (← jInt hi)⟩
   | [.str "neg", lo, hi] => return ⟨_, _, .neg (← jInt lo) (← jInt hi)⟩
@@ -176,6 +179,29 @@ def parsePrim (j : Value) : CE (Σ args r, Prim args r) := do
   | [.str "jsonOf"] => return ⟨_, _, .jsonOf⟩
   | [.str "toJson", t] => return ⟨_, _, .toJson (← ty t)⟩
   | [.str "fromJson", t] => return ⟨_, _, .fromJson (← ty t)⟩
+  | [.str "lower"] => return ⟨_, _, .ext .lower⟩
+  | [.str "upper"] => return ⟨_, _, .ext .upper⟩
+  | [.str "split"] => return ⟨_, _, .ext .split⟩
+  | [.str "join"] => return ⟨_, _, .ext .join⟩
+  | [.str "slice"] => return ⟨_, _, .ext .slice⟩
+  | [.str "replace"] => return ⟨_, _, .ext .replace⟩
+  | [.str "parseInt", lo, hi] => return ⟨_, _, .ext (.parseInt (← jInt lo) (← jInt hi))⟩
+  | [.str "parseNum"] => return ⟨_, _, .ext .parseNum⟩
+  | [.str "isInteger"] => return ⟨_, _, .ext .isInteger⟩
+  | [.str "formatFixed", k] => return ⟨_, _, .ext (.formatFixed (← jNat k))⟩
+  | [.str "reTest", .str p] => do let _ ← regex p; return ⟨_, _, .ext (.reTest p)⟩
+  | [.str "reFind", .str p] => do let _ ← regex p; return ⟨_, _, .ext (.reFind p)⟩
+  | [.str "reCaptures", .str p] => do let _ ← regex p; return ⟨_, _, .ext (.reCaptures p)⟩
+  | [.str "reReplace", .str p] => do let _ ← regex p; return ⟨_, _, .ext (.reReplace p)⟩
+  | [.str "parseDate", lo, hi] => return ⟨_, _, .ext (.parseDate (← jInt lo) (← jInt hi))⟩
+  | [.str "formatDate", lo, hi] => return ⟨_, _, .ext (.formatDate (← jInt lo) (← jInt hi))⟩
+  | [.str "parseInstant"] => return ⟨_, _, .ext .parseInstant⟩
+  | [.str "formatInstant"] => return ⟨_, _, .ext .formatInstant⟩
+  | [.str "parseOffset", lo, hi] => return ⟨_, _, .ext (.parseOffset (← jInt lo) (← jInt hi))⟩
+  | [.str "dateOf", lo, hi] => return ⟨_, _, .ext (.dateOf (← jInt lo) (← jInt hi))⟩
+  | [.str "startOf", lo, hi] => return ⟨_, _, .ext (.startOf (← jInt lo) (← jInt hi))⟩
+  | [.str "datePart", k, lo, hi] => return ⟨_, _, .ext (.datePart (← jNat k) (← jInt lo) (← jInt hi))⟩
+  | [.str "addMonths", lo, hi] => return ⟨_, _, .ext (.addMonths (← jInt lo) (← jInt hi))⟩
   | _ => throw s!"unknown primitive {Json.write j}"
 
 /-- A variable of the context at position `i`, with its type. -/
