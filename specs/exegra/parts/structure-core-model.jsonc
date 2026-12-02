@@ -878,6 +878,121 @@
         ],
         "notes": "function-core.js: TypeTable (surface types to core types, declared structs, unions and enums as named types), elaborateProgram (the body language lowered to core terms in call order), toCore and fromCore (values between the evaluators), runOnLean and runOnJs, compareExamples, and the case table runner. tools/fn-cases.js fills the expected outcomes of tests/fixtures/fn-cases.json from the Lean core. tests/core/fn-core.test.js runs the table and every fixture example on both evaluators."
       }
+    },
+    {
+      "id": "req-store",
+      "name": "Request store and generic commit (Lean 4)",
+      "parent": "semantic-core",
+      "category": "logical",
+      "runsIn": "both",
+      "purpose": "The store a request simulation runs against and the generic commit of a change set (docs/request-simulation.md, sections 3 and 4): rows of records held per tenant or shared, with values of the business-language core; the record rules a store satisfies; change sets as data; and the commit that applies a change set to a store all at once or not at all, and refuses a result that breaks a rule.",
+      "responsibilities": [
+        "Hold a store as rows of records, each with its tenant (none for a shared record) and its field values as core values (Exegra.Fn.Val), field types being core types of the program's table of declared types",
+        "Check every record rule of a store in one function (violations): the record exists, the row's tenant fits the record's partition, every field is declared, every required field is present, every value is of its field's type, numeric and length constraints hold, references resolve within the row's tenant (or anywhere for a shared target), keys and unique sets are distinct per tenant",
+        "Read change sets as data: Insert of a row, Update of the row a key names with fields set and an optional expected version, Delete of the row a key names, events and after-commit calls",
+        "Commit a change set: apply its writes in order to the store in the request's tenant (a write to a per-tenant record lands in the request's tenant; a shared record is never written from a tenant's request), then check every rule on the result; a broken key, unique set, reference or constraint, a version that does not match or a row no longer there is a conflict, any other failure an ill-formed write",
+        "Prove that a successful commit satisfies every record rule (commit_rules), is the whole change set applied (commit_applies) and changes no row of another tenant or shared row (commit_others)"
+      ],
+      "implementation": {
+        "status": "not-implemented",
+        "language": "lean",
+        "modules": [],
+        "notes": "Planned: EX-45."
+      },
+      "unknowns": [
+        "A reference resolves only to a record whose key is one field, every delete is a restrict (a delete that leaves a reference dangling is a conflict), and a field holds only text, integers, numbers, booleans and enum values: composite references, cascade and set-null, decimals and structured fields are not modelled (EX-59)."
+      ]
+    },
+    {
+      "id": "req-step",
+      "name": "Request step (Lean 4)",
+      "parent": "semantic-core",
+      "category": "logical",
+      "runsIn": "both",
+      "purpose": "The meaning of one request against a world state (docs/request-simulation.md, section 5): admission by the contract's auth alternatives with roles, plans and flags; input checks; the derivation with needs, a load from the store under the tenant scope, the contract's row access and the record's row policies, decide evaluated by the business-language core, the need loop and the retry loop; the generic commit; and the response. The first phase that refuses changes nothing.",
+      "responsibilities": [
+        "Admit a request: the first auth alternative whose scheme the principal presents, whose membership holds (authenticated, or a member of the request's tenant), one of whose roles is held, and every required capability of which is held through a role in the tenant or platform-wide, entitled by the tenant's plan (or core) and not gated off by a flag; a refusal says why each alternative refused",
+        "Check every input against its core type and its constraints",
+        "Run a read or command derivation: needs gives the needs (the built-in need: a record, a field and a value), the store loads the rows they name that the request may read, decide (Exegra.Fn.Prog.calls) gives the outputs or the change set, the need loop asks again while decide fails with the insufficient variant within needRounds, and a command commits generically and decides again on a conflict within retries",
+        "Answer with the contract's outputs, and return the events and after-commit calls of the committed change set as the entries the request queues",
+        "Prove the request step's guarantees: refusal is inert (request_refusal_inert), atomic commit (request_atomic), rules preserved (request_rules_preserved), row access respected (request_row_access) and tenant isolation (request_tenant_isolation)",
+        "Read a simulation input as JSON and run it at the call boundary as req.run and req.checkState"
+      ],
+      "unknowns": [
+        "Dispatch (phase 6) is not delivered: the queued events and calls reach no machine and start no request (EX-56).",
+        "Requests are not yet steps of a scenario; a run of several requests is the step function over a queue of requests only (EX-57).",
+        "Admission reads schemes, membership, roles, plans, core capabilities and flags; grants, delegations, token scopes, policies, stepUp and the tenantFrom and suppliedBy tenant sources are not modelled (EX-60).",
+        "decide is evaluated as one call: the functions it calls and the decisions it takes are not recorded, so the trace has no provenance and why is not available (EX-53)."
+      ],
+      "implementation": {
+        "status": "not-implemented",
+        "language": "lean",
+        "modules": [],
+        "notes": "Planned: EX-45."
+      }
+    },
+    {
+      "id": "world-states",
+      "name": "World states",
+      "parent": "semantic-core",
+      "category": "logical",
+      "runsIn": "both",
+      "purpose": "The worldStates kind (docs/request-simulation.md, section 3): named sets of record rows, principals and tenants a request is simulated against, with basedOn variations, their conversion to the store of the Lean request step and their checks.",
+      "responsibilities": [
+        "Resolve a world state with the states it is based on: rows replace the base's rows of the same record, tenant and key, principals and tenants replace those of the same id",
+        "Convert each row to core values by its record's field types, and refuse a row whose value is not of its field's type, a record that is not declared, or a field type the store does not hold, with the row and the field",
+        "Check every record rule of each world state through the Lean store (req.checkState) and report each broken rule as a diagnostic naming the state, the rule, the row and the field",
+        "Describe the store's records to the Lean core: core field types, the per-tenant partition, keys, unique sets, the version field and the row policies whose kind states what it means"
+      ],
+      "implementation": {
+        "status": "not-implemented",
+        "language": "js",
+        "modules": [],
+        "notes": "Planned: EX-45."
+      },
+      "unknowns": [
+        "Row policy kinds are applied only when their kind states a meaning (the request's tenant or principal); a kind with parameters cannot be simulated yet (EX-59)."
+      ]
+    },
+    {
+      "id": "change-sets",
+      "name": "Change sets",
+      "parent": "semantic-core",
+      "category": "logical",
+      "runsIn": "both",
+      "purpose": "Effects as data (docs/request-simulation.md, section 4): the built-in change-set types a decide function returns, and the rules of a derivation that loads from the store and commits generically instead of naming load and commit contracts.",
+      "responsibilities": [
+        "Fix the shape of the built-in types cell, field-value, write, event-out, call-out, change-set and need, and refuse a declaration of one of them that departs from it",
+        "Allow a read or command derivation without a load contract (the store loads the needs) and a command without a commit contract (the generic commit applies what decide gives), and check it: needs gives list<need>, each rows parameter is a list of a struct whose fields are fields of its record with the same types, and decide gives a change-set or a struct holding it at changes beside exactly the contract's outputs"
+      ],
+      "implementation": {
+        "status": "not-implemented",
+        "language": "js",
+        "modules": [],
+        "notes": "Planned: EX-45."
+      }
+    },
+    {
+      "id": "request-simulator",
+      "name": "Request simulator",
+      "parent": "semantic-core",
+      "category": "logical",
+      "runsIn": "both",
+      "purpose": "Runs one request of a specification through the Lean request step (exegra simulate --contract): builds the simulation input from the model, the elaborated functions and a world state, calls req.run and prints the phase tree.",
+      "responsibilities": [
+        "Build the input of req.run: the elaborated program, the store's records, the access model (roles, plans, core capabilities, flags) with the world state's principals and tenants, the derived contract with its admission alternatives, inputs, tenant scope, row access and derivation, the world state's rows and the request",
+        "Resolve the request's tenant from the contract's tenant input when it has one, and refuse a contract the simulator cannot run (not derived, a load or commit contract, a row policy kind that states no meaning) with the reason",
+        "Print the result as a phase tree: admission, needs, loads, decide, commit writes, the response, the queued events and calls"
+      ],
+      "implementation": {
+        "status": "not-implemented",
+        "language": "js",
+        "modules": [],
+        "notes": "Planned: EX-45."
+      },
+      "unknowns": [
+        "A contract whose load or commit is a hand-written contract cannot be run: stand-ins are not built (EX-54); what-if comparison is EX-55."
+      ]
     }
   ],
   "relationships": [
@@ -1168,6 +1283,20 @@
       "from": "fn-elaborator",
       "to": "lean-call-boundary",
       "description": "Checks and evaluates elaborated programs with fn.run."
+    },
+    {
+      "id": "request-simulator-calls-lean-call-boundary",
+      "kind": "invokes",
+      "from": "request-simulator",
+      "to": "lean-call-boundary",
+      "description": "Runs a request with req.run."
+    },
+    {
+      "id": "world-states-calls-lean-call-boundary",
+      "kind": "invokes",
+      "from": "world-states",
+      "to": "lean-call-boundary",
+      "description": "Checks the record rules of a world state with req.checkState."
     }
   ]
 }
