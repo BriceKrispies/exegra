@@ -104,8 +104,12 @@ change-set = {
   events: list<event-out>,       // an event of the specification with its payload
   calls:  list<call-out>         // a contract to call, with its inputs, synchronously or after commit
 }
-write = Insert{record, row} | Update{record, key, set: map<field, value>, version?} | Delete{record, key}
+write = Insert{record, row} | Update{record, key, set, version?} | Delete{record, key}
+                                 // row, key and set are list<field-value>; a field-value is {field, value: cell}
 ```
+
+(As built, section 14: the change-set types are declared by the specification under these ids and held to
+this exact shape, and a field value is a `cell` rather than a value of the field's own type.)
 
 - The commit of a derivation applies a change set. In the simulator the commit is generic: it applies the
   writes to the store atomically, checks every record rule on the result, and queues the events and calls.
@@ -126,19 +130,22 @@ refuses ends the request with that refusal and **changes nothing**.
    admits wins. An alternative admits when its scheme matches the principal, its `membership` holds
    (authenticated, or a member of the request's tenant, the tenant found through `tenantInput`,
    `tenantFrom` or `suppliedBy`), and every capability in `requires` is held through the principal's roles,
-   entitled by the tenant's plan and not gated off by a flag. A refusal records which alternative came
-   closest and which condition failed.
-2. **Inputs.** Every input is checked against its type and constraints. A failure is the contract's
-   `invalid` error.
+   entitled by the tenant's plan and not gated off by a flag. A refusal records, for every alternative,
+   the first condition that failed.
+2. **Inputs.** Every input is checked against its type and constraints. A failure refuses the request at
+   this phase (as built: a refusal, not a contract error, since a contract need not declare one).
 3. **Derivation.** The contract's derivation runs with the store as its load contract:
    - `needs` gives the rows to load; loading applies the tenant scope and every `rowAccess` entry of the
      contract and every row policy of the record, so a request reads only what the specification says it
      may;
    - `decide` is evaluated by the function core, recording every call (section 7);
    - the need loop and the retry loop are those `runDerivation` already defines, with their bounds.
-4. **Commit.** The change set is applied atomically. A unique or reference violation, a failed check, or a
-   version that does not match is the derivation's `conflict`, retried within `retries`; any other failure
-   is the contract's error of that name. Nothing of a failed commit is kept.
+4. **Commit.** The change set is applied atomically. A key, unique or reference violation, a version that
+   does not match, or a row no longer there is the derivation's `conflict`, retried within `retries`; any
+   other broken rule (a type, a constraint such as a minimum, a tenant) is a change set that is wrong in
+   itself, refused outright as the contract's `fault` without a retry. Nothing of a failed commit is kept.
+   (Corrected as built: a failed check was listed as a conflict, but deciding again against a serializable
+   store gives the same change set, so retrying it can never succeed.)
 5. **Response.** The contract's outputs are returned as its response event, so the existing request log
    and conformance checks read it unchanged.
 6. **Dispatch.** The committed events and the calls marked after-commit are queued at the request's time
@@ -260,11 +267,11 @@ The theorems that make the simulation trustworthy, all generic:
 
 | Theorem | Statement |
 |---|---|
-| Refusal is inert | A request refused in phases 1 to 4 leaves the store unchanged and queues nothing |
+| Refusal is inert | A request that ends without a response (refused, or an error of its derivation or commit) leaves the store unchanged and queues nothing |
 | Atomic commit | The store after a request is either the store before it or the store with its whole change set applied |
 | Rules preserved | If the store satisfies every record rule before a request, it does after it |
 | Row access respected | Every row a request reads satisfies the tenant scope, the contract's row access and the record's row policies |
-| Tenant isolation | A request scoped to tenant `t` writes only rows of `t` (from the above and the change-set check) |
+| Tenant isolation | A request made in tenant `t` changes no row of another tenant and no shared row (as built: proved from the commit, which writes per-tenant records only in `t`, not from row access) |
 | Instrumentation is faithful | The result of an instrumented evaluation equals `eval`'s result |
 | Determinism | With deterministic stand-ins, a run is a function of its world state and its queue |
 | Behaviour calculus unchanged | A run with no requests is a run of the behaviour calculus, step for step |
@@ -311,3 +318,102 @@ runs in logical time and the performance simulation abstracts what a request dec
   computed.
 - **Events from writes.** Whether a write to a record can raise an event by declaration (an outbox rule on
   the record), so that a decision does not have to emit it explicitly.
+
+## 14. As built (phase 1: steps 2 to 4)
+
+Steps 2 to 4 of section 12 are built, without requests as scenario steps and without dispatch.
+
+| Part | Where |
+|---|---|
+| Store, record rules, change sets, generic commit | `formal/Exegra/Req/Store.lean` |
+| Request step (phases 1 to 5), `World` and `step` | `formal/Exegra/Req/Step.lean` |
+| JSON format, `req.run` and `req.checkState` | `formal/Exegra/Req/Json.lean`, `formal/Exegra/Api/Req.lean` |
+| Change-set types and store derivations (validation) | `src/core/change-set.js`, wired into `src/core/derivation.js` |
+| World states (validation, conversion to the store) | `src/core/world-state.js` |
+| Request simulator and phase tree | `src/core/request-sim.js`, `exegra simulate --contract` |
+| Shop fixture and tests | `tests/fixtures/request-sim/shop/spec.jsonc`, `tests/core/request-sim.test.js` |
+
+**Store derivations.** A derived read or command that names no `load` contract loads from the store; a
+command then names no `commit` either and commits generically. `rows` maps each parameter of `decide` that
+takes rows to a record; the parameter is `list<S>` for a struct `S` of fields of that record, with the same
+names and types. `needs` reads inputs only and gives `list<need>`, where `need` is `{record, field, value:
+cell}`: the rows of the record whose field has the value. A command's `decide` gives a `change-set`, or a
+struct with `changes: change-set` beside exactly the contract's outputs; `conflict` names the contract error
+a commit conflict becomes. Codes: `derivation.store`, `change-set.type`.
+
+**Change sets.** The built-in types (`cell`, `field-value`, `write`, `event-out`, `call-out`,
+`change-set`, `need`) are declared by the specification under those ids, because a function can only
+name declared types, and `change-set.type` holds each to its built-in shape, field for field, since the
+Lean step reads them by position. A written value is a `cell` (text, integer, number, bool or absent),
+converted to the field's type at commit; a cell that does not convert is a type violation.
+
+**World states.** `worldStates` holds `basedOn`, `rows` (record id to a list of rows, each with `tenant`
+for a per-tenant record), `principals` (id, scheme, roles each in a tenant or platform-wide) and `tenants`
+(id, plan, flags). `basedOn` replaces rows of the same record, tenant and key, and principals and tenants
+of the same id. Codes: `world-state.based-on`, `world-state.row` (unknown record or field, a value not of
+its type), `world-state.tenant` (an undeclared tenant or flag), `world-state.rule` (any broken record rule,
+found by the Lean `violations` function, the one the commit uses). The simulator refuses a state with a
+violation before any request runs.
+
+**The request step.** Admission reads schemes, `membership`, `roles`, `requires` through roles held in
+the tenant or platform-wide, plans (and `core` capabilities) and flags. Load applies, per row: the
+request's tenant for a per-tenant record read by a contract with `tenantScope: request`, every `rowAccess`
+entry of the contract for that record, and the record's row policies that govern reads (`for` absent,
+`all` or `select`): with none every row passes, otherwise some permissive policy and every restrictive one
+must hold. A row policy kind takes part only through its new `means` (`tenant` or `principal`): the
+column equals the request's tenant or principal. A decide error variant becomes the contract error of the
+same words; an evaluator fault, or a change set the commit refuses outright, is the contract's `fault`.
+
+**Proved** (Lean 4, no `sorry`, no `native_decide`, no axiom beyond `propext`, `Classical.choice` and
+`Quot.sound`), for every system, store and request:
+
+| Theorem | Statement |
+|---|---|
+| `request_refusal_inert` | `(request sy s rq).outcome.isOk = false → (request sy s rq).store = s ∧ (request sy s rq).queued = []` |
+| `request_atomic` | `(request sy s rq).store = s ∨ ∃ x, (request sy s rq).committed = some x ∧ applyWrites sy.schema rq.tenant s x.writes = .ok (request sy s rq).store` |
+| `request_rules_preserved` | `rulesOk sy.schema s = true → rulesOk sy.schema (request sy s rq).store = true` |
+| `request_row_access` | `sy.contract? rq.contract = some c → ∀ r ∈ (request sy s rq).loaded, r ∈ s ∧ visible sy.schema (ctxOf c rq) c.rowAccess r = true` |
+| `request_tenant_isolation` | `rq.tenant = some x → others x (request sy s rq).store = others x s` |
+| `commit_rules`, `commit_applies`, `commit_others` | the same three facts for one commit |
+
+How strong they are: rules preserved holds because the commit checks every rule on its result, so it
+says the check is not bypassed on any path (retries included), not that a decision is correct. Row access
+says every row loaded in every round and every retry passed `visible`; whether `visible` is the right
+reading of the specification is tested, not proved. Atomicity and tenant isolation rest on lemmas about
+`applyWrites` and are the substantive ones.
+
+**Tested, not proved**: that the JavaScript translation (inputs, rows, the contract, error names) is
+faithful; the shop scenarios (an admitted order, refusals at admission and inputs, row access hiding
+another customer's cart and another tenant's rows, a conflict retried to its bound, a constraint violation
+refused at commit, a broken world state reported and refused).
+
+**Corrections to the design** (made in sections 4 and 5 above): a failed check is not a conflict; an
+input failure is a refusal rather than an `invalid` error; admission records every alternative's reason;
+tenant isolation is proved from the commit, not derived from row access.
+
+**Limits of what is built.**
+
+- Isolation is serializable and a conflict retry decides again against the same store, so within one
+  simulated request a conflict always repeats until `retries` is spent. It becomes meaningful once
+  several requests share a run.
+- Dispatch (phase 6) is not built: committed events and calls are returned as the request's queued
+  entries and nothing reacts to them. `World` holds the store, queue and clock, without the machines'
+  configuration, and `step` delivers only requests (EX-56). Requests are not scenario steps yet (EX-57).
+- The store holds text, integers, numbers, booleans and enum values; references to one-field keys only;
+  every delete is a restrict; write-side row policies and parameterised row policy kinds are not applied
+  (EX-59). Grants, delegations, token scopes and other tenant sources are not admitted (EX-60).
+- `decide` is evaluated as one call: no provenance and no `why` (EX-53). Stand-ins (EX-54), what-if
+  (EX-55) and request classes with for-all (EX-58) are not started.
+
+```
+$ exegra simulate --project shop --contract place-order --state before-sale --as alice --tenant t-a \
+    --input '{"order":"o-301","cart":"c-17","coupon":"SPRING"}'
+request place-order as alice in t-a on before-sale
+|- 1 admission: admitted by alternative 0 via member of t-a, orders-write (role buyer)
+|- 2 inputs: valid
+|- 3 derivation: 3 rounds
+...
+|- 4 commit: 6 writes applied atomically
+`- 5 response: ok order "o-301", total 7560
+     queued event order-placed {order "o-301"} (not dispatched)
+```

@@ -890,14 +890,16 @@
         "Hold a store as rows of records, each with its tenant (none for a shared record) and its field values as core values (Exegra.Fn.Val), field types being core types of the program's table of declared types",
         "Check every record rule of a store in one function (violations): the record exists, the row's tenant fits the record's partition, every field is declared, every required field is present, every value is of its field's type, numeric and length constraints hold, references resolve within the row's tenant (or anywhere for a shared target), keys and unique sets are distinct per tenant",
         "Read change sets as data: Insert of a row, Update of the row a key names with fields set and an optional expected version, Delete of the row a key names, events and after-commit calls",
-        "Commit a change set: apply its writes in order to the store in the request's tenant (a write to a per-tenant record lands in the request's tenant; a shared record is never written from a tenant's request), then check every rule on the result; a broken key, unique set, reference or constraint, a version that does not match or a row no longer there is a conflict, any other failure an ill-formed write",
+        "Commit a change set: apply its writes in order to the store in the request's tenant (a write to a per-tenant record lands in the request's tenant; a shared record is never written from a tenant's request), then check every rule on the result; a broken key, unique set or reference, a version that does not match or a row no longer there is a conflict, which the derivation may retry; any other broken rule (a type, a constraint, a tenant) or an ill-formed write is refused outright",
         "Prove that a successful commit satisfies every record rule (commit_rules), is the whole change set applied (commit_applies) and changes no row of another tenant or shared row (commit_others)"
       ],
       "implementation": {
-        "status": "not-implemented",
+        "status": "manual",
         "language": "lean",
-        "modules": [],
-        "notes": "Planned: EX-45."
+        "modules": [
+          "formal/Exegra/Req/Store.lean"
+        ],
+        "notes": "Built in EX-45."
       },
       "unknowns": [
         "A reference resolves only to a record whose key is one field, every delete is a restrict (a delete that leaves a reference dangling is a conflict), and a field holds only text, integers, numbers, booleans and enum values: composite references, cascade and set-null, decimals and structured fields are not modelled (EX-59)."
@@ -925,10 +927,15 @@
         "decide is evaluated as one call: the functions it calls and the decisions it takes are not recorded, so the trace has no provenance and why is not available (EX-53)."
       ],
       "implementation": {
-        "status": "not-implemented",
+        "status": "manual",
         "language": "lean",
-        "modules": [],
-        "notes": "Planned: EX-45."
+        "modules": [
+          "formal/Exegra/Req/Step.lean",
+          "formal/Exegra/Req/Json.lean",
+          "formal/Exegra/Req.lean",
+          "formal/Exegra/Api/Req.lean"
+        ],
+        "notes": "Built in EX-45. Dispatch (phase 6) is deferred to EX-56."
       }
     },
     {
@@ -945,10 +952,12 @@
         "Describe the store's records to the Lean core: core field types, the per-tenant partition, keys, unique sets, the version field and the row policies whose kind states what it means"
       ],
       "implementation": {
-        "status": "not-implemented",
+        "status": "manual",
         "language": "js",
-        "modules": [],
-        "notes": "Planned: EX-45."
+        "modules": [
+          "src/core/world-state.js"
+        ],
+        "notes": "Built in EX-45."
       },
       "unknowns": [
         "Row policy kinds are applied only when their kind states a meaning (the request's tenant or principal); a kind with parameters cannot be simulated yet (EX-59)."
@@ -966,10 +975,12 @@
         "Allow a read or command derivation without a load contract (the store loads the needs) and a command without a commit contract (the generic commit applies what decide gives), and check it: needs gives list<need>, each rows parameter is a list of a struct whose fields are fields of its record with the same types, and decide gives a change-set or a struct holding it at changes beside exactly the contract's outputs"
       ],
       "implementation": {
-        "status": "not-implemented",
+        "status": "manual",
         "language": "js",
-        "modules": [],
-        "notes": "Planned: EX-45."
+        "modules": [
+          "src/core/change-set.js"
+        ],
+        "notes": "Built in EX-45."
       }
     },
     {
@@ -985,10 +996,12 @@
         "Print the result as a phase tree: admission, needs, loads, decide, commit writes, the response, the queued events and calls"
       ],
       "implementation": {
-        "status": "not-implemented",
+        "status": "manual",
         "language": "js",
-        "modules": [],
-        "notes": "Planned: EX-45."
+        "modules": [
+          "src/core/request-sim.js"
+        ],
+        "notes": "Built in EX-45."
       },
       "unknowns": [
         "A contract whose load or commit is a hand-written contract cannot be run: stand-ins are not built (EX-54); what-if comparison is EX-55."

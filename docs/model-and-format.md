@@ -521,7 +521,7 @@ How records are held in a relational store (EX-35, `src/core/relational-storage.
 | `storageNaming` | system.generation | `table` and `column`: `snake` (default; the id or name with `-` written `_`) or `as-written`. Name templates (defaults as above): `foreignKey` and `check` over `{table}` and `{column}`, `unique` and `index` over `{table}` and `{columns}` (the column names joined by `_`, a descending index column written `{column}_desc`), `rowPolicy` over `{table}` and `{policy}` (the policy name). |
 | `storageTypes` | system.generation | `{type: column type}`, keyed by a built-in representation or a declared type id. There are no built-in defaults. A field's column type is its `column.type`; else the entry of its declared type; else, for an id or scalar, the entry of its `repr`; an enum takes the entry of `string`; a struct, union, `list`, `set` or `map` the entry of `json`; `option<T>` and `shared<T>` are `T`. |
 | `partitions` | system.generation | `[{name, perTenant?, description?}]`: the databases records are held in. `perTenant: true` marks one where each tenant has its own rows, so every record there states a row policy. |
-| `rowPolicyKinds` | system.generation | `[{name, using, withCheck?, params?, description?}]`: the kinds of row-level security policy, each declared once. `using` is the SQL condition a row must meet to be seen and `withCheck` the one a written row must meet (default `using`); `{column}` is the column of the policy's field. `params` (EX-38) names parameters: each `{name}` in `using` and `withCheck` is filled with the SQL text the policy gives for it, so one kind serves policies that differ only in a setting or a value. A kind with `params` reads no placeholder other than `{column}` and its parameters. |
+| `rowPolicyKinds` | system.generation | `[{name, using, withCheck?, params?, description?}]`: the kinds of row-level security policy, each declared once. `using` is the SQL condition a row must meet to be seen and `withCheck` the one a written row must meet (default `using`); `{column}` is the column of the policy's field. `means` (`{equals: tenant | principal}`, EX-45) says what the condition means to the request simulator: the column equals the request's tenant or principal; a kind without it is not applied by the simulator. `params` (EX-38) names parameters: each `{name}` in `using` and `withCheck` is filled with the SQL text the policy gives for it, so one kind serves policies that differ only in a setting or a value. A kind with `params` reads no placeholder other than `{column}` and its parameters. |
 | `storage.table` | record | The table name, where it deviates from the convention. |
 | `storage.namespace` | record | The database schema the table is in. |
 | `storage.partition` | record | The partition that holds it. |
@@ -1166,6 +1166,54 @@ A *served* operation is a contract with `implementedBy` that is neither a `facad
 | `contract.error-code` | An error's `code` is a non-empty text, and no two errors of a contract share one. |
 | `contract.catalog-id` | `binding.catalogId` is dotted segments of letters, digits, `_` or `-`, and no two contracts share one. |
 | `contract.error-message` | An error's `messageKey` is a non-empty text in a namespace its own `messageNamespace` or the contract's `messages.namespace` names; a `messageNamespace` comes only with a `messageKey`. |
+
+## Store derivations and world states
+
+(EX-45; design and as-built notes in [request-simulation.md](request-simulation.md).) A derived read or
+command that names no `load` contract **loads from the store**, and a command of that kind names no
+`commit` either: the request simulator commits its change set generically.
+
+```jsonc
+"derivation": { "kind": "command", "needs": "order-needs", "decide": "place-order-decide",
+  "rows": { "carts": "cart", "lines": "cart-line", "stocks": "stock" },
+  "conflict": "conflict", "insufficient": "InsufficientState", "needRounds": 4, "retries": 2, "fault": "fault" }
+```
+
+- `rows` maps a parameter of `decide` to a record; that parameter is `list<S>` for a struct `S` whose
+  fields are fields of the record with the same names and types. Every other parameter is an input.
+- `needs` reads inputs only and gives `list<need>`; `decide` gives a `change-set`, or a struct with
+  `changes: change-set` beside exactly the contract's outputs (a read gives its outputs, as before).
+- `conflict` is a contract error; `insufficient` is a variant of decide's errors carrying one `need`.
+- The built-in types are declared under fixed ids and checked against their shape (`change-set.type`):
+  `cell` = Text(string) | Int(i64) | Num(f64) | Bool(bool) | Absent; `field-value` = {field: string, value:
+  cell}; `write` = Insert{record, row} | Update{record, key, set, version: option<i64>} | Delete{record,
+  key}, with `row`, `key` and `set` of type `list<field-value>`; `event-out` = {event, payload};
+  `call-out` = {contract, inputs}; `change-set` = {writes, events, calls}; `need` = {record, field,
+  value: cell}.
+
+A record's `version` names its integer version field: an `Update` with a version conflicts unless it
+matches, and every update of the row adds one to it.
+
+**World states** (`worldStates`) are named states of the data a request is simulated against:
+
+```jsonc
+{ "id": "before-sale", "basedOn": "empty",
+  "tenants": [{ "id": "t-a", "plan": "standard", "flags": { "new-checkout": true } }],
+  "principals": [{ "id": "alice", "scheme": "session", "roles": [{ "role": "buyer", "tenant": "t-a" }] }],
+  "rows": { "cart": [{ "tenant": "t-a", "id": "c-17", "customer": "alice" }] } }
+```
+
+Rows are written as examples write values; a row of a per-tenant record names its `tenant`. `basedOn`
+replaces rows of the same record, tenant and key, and principals and tenants of the same id.
+
+| Code | Rule |
+|---|---|
+| `derivation.store` | A store derivation's rows, needs, decide, conflict and the absence of load, commit and header |
+| `change-set.type` | A declared type with a built-in change-set id has its exact shape |
+| `world-state.based-on` | `basedOn` names a world state and the chain has no cycle |
+| `world-state.row` | A row is of a record, sets only its fields, with values of their types |
+| `world-state.tenant` | Rows and roles name tenants of the state; tenant flags are declared flags set to true or false |
+| `world-state.rule` | The rows satisfy every record rule (required fields, key, unique sets, references within the tenant, constraints, the row's tenant), as the Lean store checks them |
 
 ## Cross-cutting constructs
 

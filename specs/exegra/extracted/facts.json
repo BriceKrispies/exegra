@@ -699,7 +699,7 @@
   {
    "path": "cli/sim-commands.js",
    "language": "js",
-   "digest": "sha256:a78cd57aa726b0dab46980f5006ace2d6995ecfdae52c44a4c48490509a62c5c",
+   "digest": "sha256:aff2eeadb910c7a54c9354971fee5b8b39a39f4d2dcaeeac4490a670ffb92096",
    "imports": [
     {
      "spec": "node:fs",
@@ -777,6 +777,12 @@
      "spec": "./composition-commands.js",
      "how": "static",
      "resolved": "cli/composition-commands.js",
+     "external": false
+    },
+    {
+     "spec": "../src/core/request-sim.js",
+     "how": "static",
+     "resolved": "src/core/request-sim.js",
      "external": false
     },
     {
@@ -1299,7 +1305,7 @@
   {
    "path": "formal/Exegra.lean",
    "language": "lean",
-   "digest": "sha256:94f582f349395745b97673620a912ebdad65c890c2ee763215ced583ef455447",
+   "digest": "sha256:d73f6f90f4596a12dfac2917cffee3d93baece68cd0c47f5313ff1c0aa4127c8",
    "imports": [
     {
      "spec": "Exegra.Number",
@@ -1425,6 +1431,12 @@
      "spec": "Exegra.Fn",
      "how": "import",
      "resolved": "formal/Exegra/Fn.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Req",
+     "how": "import",
+     "resolved": "formal/Exegra/Req.lean",
      "external": false
     },
     {
@@ -1714,7 +1726,7 @@
   {
    "path": "formal/Exegra/Api.lean",
    "language": "lean",
-   "digest": "sha256:107462fea99572f3622197e791998d17029b9bf279ef0bc453bfeb0a35250ab2",
+   "digest": "sha256:f0780ac0ae7648d5cab421abfdd9184aec404bd8ec9682edc2cf511c8d6b45a7",
    "imports": [
     {
      "spec": "Exegra.Api.Basic",
@@ -1756,6 +1768,12 @@
      "spec": "Exegra.Api.Fn",
      "how": "import",
      "resolved": "formal/Exegra/Api/Fn.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Api.Req",
+     "how": "import",
+     "resolved": "formal/Exegra/Api/Req.lean",
      "external": false
     }
    ]
@@ -1881,6 +1899,25 @@
      "spec": "Exegra.Model",
      "how": "import",
      "resolved": "formal/Exegra/Model.lean",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "formal/Exegra/Api/Req.lean",
+   "language": "lean",
+   "digest": "sha256:c315dc11e77f4db5b25f78d4451548f2c923da70b29223b8b871fae0563bedf9",
+   "imports": [
+    {
+     "spec": "Exegra.Api.Basic",
+     "how": "import",
+     "resolved": "formal/Exegra/Api/Basic.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Req.Json",
+     "how": "import",
+     "resolved": "formal/Exegra/Req/Json.lean",
      "external": false
     }
    ]
@@ -3273,6 +3310,70 @@
    "imports": []
   },
   {
+   "path": "formal/Exegra/Req.lean",
+   "language": "lean",
+   "digest": "sha256:a9554db0432636e5e723daabb8daed26da683614e46d71a441cc5e36e7458e57",
+   "imports": [
+    {
+     "spec": "Exegra.Req.Store",
+     "how": "import",
+     "resolved": "formal/Exegra/Req/Store.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Req.Step",
+     "how": "import",
+     "resolved": "formal/Exegra/Req/Step.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Req.Json",
+     "how": "import",
+     "resolved": "formal/Exegra/Req/Json.lean",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "formal/Exegra/Req/Json.lean",
+   "language": "lean",
+   "digest": "sha256:43882caae9d92164dd0bd3fceda1e60ce4c82384e1d33a01a15fb8c094977373",
+   "imports": [
+    {
+     "spec": "Exegra.Req.Step",
+     "how": "import",
+     "resolved": "formal/Exegra/Req/Step.lean",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "formal/Exegra/Req/Step.lean",
+   "language": "lean",
+   "digest": "sha256:2507a477bd0235c6f362c031071d1d6bc79b471b62e53c2157e8914623e85565",
+   "imports": [
+    {
+     "spec": "Exegra.Req.Store",
+     "how": "import",
+     "resolved": "formal/Exegra/Req/Store.lean",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "formal/Exegra/Req/Store.lean",
+   "language": "lean",
+   "digest": "sha256:e5e42642da546092ca91ef7f4404d9ff686c97bb076d3d93bc40bb434314676f",
+   "imports": [
+    {
+     "spec": "Exegra.Fn.Check",
+     "how": "import",
+     "resolved": "formal/Exegra/Fn/Check.lean",
+     "external": false
+    }
+   ]
+  },
+  {
    "path": "formal/Exegra/Resource.lean",
    "language": "lean",
    "digest": "sha256:aadc4a0cee43f09683850191ca6dd4ce638aab01a1978363edf155402a573f83",
@@ -3927,6 +4028,12 @@
      "external": false
     }
    ]
+  },
+  {
+   "path": "src/core/change-set.js",
+   "language": "js",
+   "digest": "sha256:ebb42d4f36a856609c25dc790e3ed0d64d463ce13da6a9090842582b26305a29",
+   "imports": []
   },
   {
    "path": "src/core/claim-methods.js",
@@ -5140,7 +5247,7 @@
   {
    "path": "src/core/derivation.js",
    "language": "js",
-   "digest": "sha256:72b1520b91743d3b6e7c440b8bbb98116c33195df231017138502c456cb6d662",
+   "digest": "sha256:e252529893c58ba5bf3c82eca2dd9c9918342500762bd819edec19784b13bada",
    "imports": [
     {
      "spec": "./function.js",
@@ -5152,6 +5259,12 @@
      "spec": "./function-value.js",
      "how": "static",
      "resolved": "src/core/function-value.js",
+     "external": false
+    },
+    {
+     "spec": "./change-set.js",
+     "how": "static",
+     "resolved": "src/core/change-set.js",
      "external": false
     }
    ]
@@ -6013,7 +6126,7 @@
   {
    "path": "src/core/metamodel.json",
    "language": "json",
-   "digest": "sha256:bd6b3df6a4b690ac3b06d598cb5496cc47aa2f99d7b7b2b67e21abd1d1be81d8",
+   "digest": "sha256:ad210d1c032291a4a05fce3278041a2b0aa65a1843d0e9e0929886f804b7dc15",
    "imports": []
   },
   {
@@ -6570,6 +6683,67 @@
    ]
   },
   {
+   "path": "src/core/request-sim.js",
+   "language": "js",
+   "digest": "sha256:cfcbc92d32a044fc73104f8a3aff68f30933ef18d2a249b196c14a0b348a9c53",
+   "imports": [
+    {
+     "spec": "./lean.js",
+     "how": "static",
+     "resolved": "src/core/lean.js",
+     "external": false
+    },
+    {
+     "spec": "./function-core.js",
+     "how": "static",
+     "resolved": "src/core/function-core.js",
+     "external": false
+    },
+    {
+     "spec": "./function.js",
+     "how": "static",
+     "resolved": "src/core/function.js",
+     "external": false
+    },
+    {
+     "spec": "./function-value.js",
+     "how": "static",
+     "resolved": "src/core/function-value.js",
+     "external": false
+    },
+    {
+     "spec": "./access.js",
+     "how": "static",
+     "resolved": "src/core/access.js",
+     "external": false
+    },
+    {
+     "spec": "./relational-storage.js",
+     "how": "static",
+     "resolved": "src/core/relational-storage.js",
+     "external": false
+    },
+    {
+     "spec": "./derivation.js",
+     "how": "static",
+     "resolved": "src/core/derivation.js",
+     "external": false
+    },
+    {
+     "spec": "./change-set.js",
+     "how": "static",
+     "resolved": "src/core/change-set.js",
+     "external": false
+    },
+    {
+     "spec": "./world-state.js",
+     "how": "static",
+     "resolved": "src/core/world-state.js",
+     "external": false
+    }
+   ]
+  },
+  {
    "path": "src/core/residency.js",
    "language": "js",
    "digest": "sha256:4da6c69c2c40bc59ca85712aed36a673f8e843d4ba214b64926f1e17376d45d8",
@@ -6754,7 +6928,7 @@
   {
    "path": "src/core/validate.js",
    "language": "js",
-   "digest": "sha256:ecde865ba678615b31565f6a338b4efacea3ae79f6b052884a3ae74b114abe3d",
+   "digest": "sha256:4db4c1e7dec5a294559ccc97c8a17dac6d17a2b4e6ff9c25ace228742ec6e83a",
    "imports": [
     {
      "spec": "./expr.js",
@@ -6832,6 +7006,18 @@
      "spec": "./derivation.js",
      "how": "static",
      "resolved": "src/core/derivation.js",
+     "external": false
+    },
+    {
+     "spec": "./change-set.js",
+     "how": "static",
+     "resolved": "src/core/change-set.js",
+     "external": false
+    },
+    {
+     "spec": "./world-state.js",
+     "how": "static",
+     "resolved": "src/core/world-state.js",
      "external": false
     },
     {
@@ -7014,6 +7200,43 @@
      "spec": "./type-shapes.js",
      "how": "static",
      "resolved": "src/core/type-shapes.js",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "src/core/world-state.js",
+   "language": "js",
+   "digest": "sha256:fd40bfb2a978d4ea4b1d9a2e6d9c57ef738e2df345257f43aa768262228053bf",
+   "imports": [
+    {
+     "spec": "./lean.js",
+     "how": "static",
+     "resolved": "src/core/lean.js",
+     "external": false
+    },
+    {
+     "spec": "./function-core.js",
+     "how": "static",
+     "resolved": "src/core/function-core.js",
+     "external": false
+    },
+    {
+     "spec": "./function.js",
+     "how": "static",
+     "resolved": "src/core/function.js",
+     "external": false
+    },
+    {
+     "spec": "./function-value.js",
+     "how": "static",
+     "resolved": "src/core/function-value.js",
+     "external": false
+    },
+    {
+     "spec": "./relational-storage.js",
+     "how": "static",
+     "resolved": "src/core/relational-storage.js",
      "external": false
     }
    ]
@@ -13704,6 +13927,102 @@
    "ref": "tests/core/replay.test.js#the replay-blind stream yields three divergences",
    "file": "tests/core/replay.test.js",
    "line": 128
+  },
+  {
+   "claim": "request-simulation-shop",
+   "ref": "tests/core/request-sim.test.js#the shop fixture validates with no error",
+   "file": "tests/core/request-sim.test.js",
+   "line": 35
+  },
+  {
+   "claim": "request-simulation-shop",
+   "ref": "tests/core/request-sim.test.js#alice places an order from her cart with a coupon and the whole change set commits",
+   "file": "tests/core/request-sim.test.js",
+   "line": 40
+  },
+  {
+   "claim": "request-simulation-shop",
+   "ref": "tests/core/request-sim.test.js#dave is refused at admission in a tenant he is not a member of and nothing changes",
+   "file": "tests/core/request-sim.test.js",
+   "line": 53
+  },
+  {
+   "claim": "request-simulation-shop",
+   "ref": "tests/core/request-sim.test.js#carol is refused in a tenant whose plan does not entitle placing orders",
+   "file": "tests/core/request-sim.test.js",
+   "line": 63
+  },
+  {
+   "claim": "request-simulation-shop",
+   "ref": "tests/core/request-sim.test.js#an input of the wrong type and a missing input are refused before any load",
+   "file": "tests/core/request-sim.test.js",
+   "line": 70
+  },
+  {
+   "claim": "request-simulation-shop",
+   "ref": "tests/core/request-sim.test.js#bob cannot load the cart of alice and the request fails with cart-not-found",
+   "file": "tests/core/request-sim.test.js",
+   "line": 79
+  },
+  {
+   "claim": "request-simulation-shop",
+   "ref": "tests/core/request-sim.test.js#carol in t-b loads only the cart of t-b with the same id",
+   "file": "tests/core/request-sim.test.js",
+   "line": 87
+  },
+  {
+   "claim": "request-simulation-shop",
+   "ref": "tests/core/request-sim.test.js#an order id that exists conflicts at commit and is retried twice before failing",
+   "file": "tests/core/request-sim.test.js",
+   "line": 94
+  },
+  {
+   "claim": "request-simulation-shop",
+   "ref": "tests/core/request-sim.test.js#a change set taking stock below zero is refused at commit with nothing written",
+   "file": "tests/core/request-sim.test.js",
+   "line": 105
+  },
+  {
+   "claim": "request-simulation-shop",
+   "ref": "tests/core/request-sim.test.js#bob places the same order on the restocked world state",
+   "file": "tests/core/request-sim.test.js",
+   "line": 115
+  },
+  {
+   "claim": "request-simulation-shop",
+   "ref": "tests/core/request-sim.test.js#an exhausted coupon fails with coupon-exhausted",
+   "file": "tests/core/request-sim.test.js",
+   "line": 121
+  },
+  {
+   "claim": "world-state-rules-checked",
+   "ref": "tests/core/request-sim.test.js#a world state with a broken reference is reported by validate",
+   "file": "tests/core/request-sim.test.js",
+   "line": 129
+  },
+  {
+   "claim": "world-state-rules-checked",
+   "ref": "tests/core/request-sim.test.js#the simulator refuses a world state with a broken reference",
+   "file": "tests/core/request-sim.test.js",
+   "line": 138
+  },
+  {
+   "claim": "world-state-rules-checked",
+   "ref": "tests/core/request-sim.test.js#world state rows of the wrong type and unknown fields and tenants are reported",
+   "file": "tests/core/request-sim.test.js",
+   "line": 145
+  },
+  {
+   "claim": "change-set-derivation-checked",
+   "ref": "tests/core/request-sim.test.js#store derivations that break the change set rules are each reported once",
+   "file": "tests/core/request-sim.test.js",
+   "line": 161
+  },
+  {
+   "claim": "change-set-derivation-checked",
+   "ref": "tests/core/request-sim.test.js#a change-set type with its fields out of order is reported as change-set.type",
+   "file": "tests/core/request-sim.test.js",
+   "line": 176
   },
   {
    "claim": "residency-rules-checked",
