@@ -228,6 +228,20 @@
    "elements": 1
   },
   {
+   "id": "fn-core",
+   "kind": "component",
+   "implicit": true,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "fn-elaborator",
+   "kind": "component",
+   "implicit": true,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
    "id": "formal-semantics",
    "kind": "component",
    "implicit": true,
@@ -662,6 +676,13 @@
    "elements": 1
   },
   {
+   "id": "module:formal/Exegra/Api/Fn.lean",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
    "id": "module:formal/Exegra/Api/Model.lean",
    "kind": "module",
    "implicit": false,
@@ -943,6 +964,69 @@
   },
   {
    "id": "module:formal/Exegra/Expr.lean",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:formal/Exegra/Fn.lean",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:formal/Exegra/Fn/Check.lean",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:formal/Exegra/Fn/Decimal.lean",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:formal/Exegra/Fn/Eval.lean",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:formal/Exegra/Fn/Order.lean",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:formal/Exegra/Fn/Prim.lean",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:formal/Exegra/Fn/Tm.lean",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:formal/Exegra/Fn/Ty.lean",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:formal/Exegra/Fn/Views.lean",
    "kind": "module",
    "implicit": false,
    "knowledge": "transparent",
@@ -1755,6 +1839,13 @@
   },
   {
    "id": "module:src/core/function-composition.js",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:src/core/function-core.js",
    "kind": "module",
    "implicit": false,
    "knowledge": "transparent",
@@ -3070,6 +3161,13 @@
    "elements": 1
   },
   {
+   "id": "module:tools/fn-cases.js",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
    "id": "module:tools/gen-engine-inputs.js",
    "kind": "module",
    "implicit": false,
@@ -3692,6 +3790,8 @@
   "expression-language",
   "external-realisation",
   "fault-model",
+  "fn-core",
+  "fn-elaborator",
   "formal-root",
   "formal-semantics",
   "generation-readiness",
@@ -7803,6 +7903,41 @@
    }
   },
   {
+   "key": "fn-elaborator->lean-call-boundary:invokes",
+   "from": "fn-elaborator",
+   "to": "lean-call-boundary",
+   "kind": "invokes",
+   "class": "runtime",
+   "lifted": false,
+   "witnesses": [
+    "fn-elaborator-calls-lean-call-boundary"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "invokes": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "declared": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "fn-elaborator-calls-lean-call-boundary"
+    ],
+    "reads": [],
+    "query": {
+     "from": "fn-elaborator",
+     "to": "lean-call-boundary",
+     "kind": "invokes"
+    }
+   }
+  },
+  {
    "key": "generation-readiness->data-model:invokes",
    "from": "generation-readiness",
    "to": "data-model",
@@ -8640,6 +8775,41 @@
     "query": {
      "from": "lean-call-boundary",
      "to": "claim-verdict",
+     "kind": "invokes"
+    }
+   }
+  },
+  {
+   "key": "lean-call-boundary->fn-core:invokes",
+   "from": "lean-call-boundary",
+   "to": "fn-core",
+   "kind": "invokes",
+   "class": "runtime",
+   "lifted": false,
+   "witnesses": [
+    "lean-call-boundary-calls-fn-core"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "invokes": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "declared": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "lean-call-boundary-calls-fn-core"
+    ],
+    "reads": [],
+    "query": {
+     "from": "lean-call-boundary",
+     "to": "fn-core",
      "kind": "invokes"
     }
    }
@@ -15192,6 +15362,41 @@
    }
   },
   {
+   "key": "module:formal/Exegra.lean->module:formal/Exegra/Fn.lean:imports",
+   "from": "module:formal/Exegra.lean",
+   "to": "module:formal/Exegra/Fn.lean",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Fn.lean"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Fn.lean"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:formal/Exegra.lean",
+     "to": "module:formal/Exegra/Fn.lean",
+     "kind": "imports"
+    }
+   }
+  },
+  {
    "key": "module:formal/Exegra.lean->module:formal/Exegra/Format2.lean:imports",
    "from": "module:formal/Exegra.lean",
    "to": "module:formal/Exegra/Format2.lean",
@@ -16312,6 +16517,41 @@
    }
   },
   {
+   "key": "module:formal/Exegra/Api.lean->module:formal/Exegra/Api/Fn.lean:imports",
+   "from": "module:formal/Exegra/Api.lean",
+   "to": "module:formal/Exegra/Api/Fn.lean",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:formal/Exegra/Api.lean=>formal/Exegra/Api/Fn.lean"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:formal/Exegra/Api.lean=>formal/Exegra/Api/Fn.lean"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:formal/Exegra/Api.lean",
+     "to": "module:formal/Exegra/Api/Fn.lean",
+     "kind": "imports"
+    }
+   }
+  },
+  {
    "key": "module:formal/Exegra/Api.lean->module:formal/Exegra/Api/Model.lean:imports",
    "from": "module:formal/Exegra/Api.lean",
    "to": "module:formal/Exegra/Api/Model.lean",
@@ -16797,6 +17037,76 @@
     "query": {
      "from": "module:formal/Exegra/Api/Engine.lean",
      "to": "module:formal/Exegra/ProveLive.lean",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:formal/Exegra/Api/Fn.lean->module:formal/Exegra/Api/Basic.lean:imports",
+   "from": "module:formal/Exegra/Api/Fn.lean",
+   "to": "module:formal/Exegra/Api/Basic.lean",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:formal/Exegra/Api/Fn.lean=>formal/Exegra/Api/Basic.lean"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:formal/Exegra/Api/Fn.lean=>formal/Exegra/Api/Basic.lean"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:formal/Exegra/Api/Fn.lean",
+     "to": "module:formal/Exegra/Api/Basic.lean",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:formal/Exegra/Api/Fn.lean->module:formal/Exegra/Fn/Check.lean:imports",
+   "from": "module:formal/Exegra/Api/Fn.lean",
+   "to": "module:formal/Exegra/Fn/Check.lean",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:formal/Exegra/Api/Fn.lean=>formal/Exegra/Fn/Check.lean"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:formal/Exegra/Api/Fn.lean=>formal/Exegra/Fn/Check.lean"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:formal/Exegra/Api/Fn.lean",
+     "to": "module:formal/Exegra/Fn/Check.lean",
      "kind": "imports"
     }
    }
@@ -19387,6 +19697,636 @@
     "query": {
      "from": "module:formal/Exegra/Expr.lean",
      "to": "module:formal/Exegra/Value.lean",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:formal/Exegra/Fn.lean->module:formal/Exegra/Fn/Check.lean:imports",
+   "from": "module:formal/Exegra/Fn.lean",
+   "to": "module:formal/Exegra/Fn/Check.lean",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Check.lean"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Check.lean"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:formal/Exegra/Fn.lean",
+     "to": "module:formal/Exegra/Fn/Check.lean",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:formal/Exegra/Fn.lean->module:formal/Exegra/Fn/Decimal.lean:imports",
+   "from": "module:formal/Exegra/Fn.lean",
+   "to": "module:formal/Exegra/Fn/Decimal.lean",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Decimal.lean"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Decimal.lean"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:formal/Exegra/Fn.lean",
+     "to": "module:formal/Exegra/Fn/Decimal.lean",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:formal/Exegra/Fn.lean->module:formal/Exegra/Fn/Eval.lean:imports",
+   "from": "module:formal/Exegra/Fn.lean",
+   "to": "module:formal/Exegra/Fn/Eval.lean",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Eval.lean"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Eval.lean"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:formal/Exegra/Fn.lean",
+     "to": "module:formal/Exegra/Fn/Eval.lean",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:formal/Exegra/Fn.lean->module:formal/Exegra/Fn/Order.lean:imports",
+   "from": "module:formal/Exegra/Fn.lean",
+   "to": "module:formal/Exegra/Fn/Order.lean",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Order.lean"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Order.lean"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:formal/Exegra/Fn.lean",
+     "to": "module:formal/Exegra/Fn/Order.lean",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:formal/Exegra/Fn.lean->module:formal/Exegra/Fn/Prim.lean:imports",
+   "from": "module:formal/Exegra/Fn.lean",
+   "to": "module:formal/Exegra/Fn/Prim.lean",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Prim.lean"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Prim.lean"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:formal/Exegra/Fn.lean",
+     "to": "module:formal/Exegra/Fn/Prim.lean",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:formal/Exegra/Fn.lean->module:formal/Exegra/Fn/Tm.lean:imports",
+   "from": "module:formal/Exegra/Fn.lean",
+   "to": "module:formal/Exegra/Fn/Tm.lean",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Tm.lean"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Tm.lean"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:formal/Exegra/Fn.lean",
+     "to": "module:formal/Exegra/Fn/Tm.lean",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:formal/Exegra/Fn.lean->module:formal/Exegra/Fn/Ty.lean:imports",
+   "from": "module:formal/Exegra/Fn.lean",
+   "to": "module:formal/Exegra/Fn/Ty.lean",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Ty.lean"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Ty.lean"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:formal/Exegra/Fn.lean",
+     "to": "module:formal/Exegra/Fn/Ty.lean",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:formal/Exegra/Fn.lean->module:formal/Exegra/Fn/Views.lean:imports",
+   "from": "module:formal/Exegra/Fn.lean",
+   "to": "module:formal/Exegra/Fn/Views.lean",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Views.lean"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Views.lean"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:formal/Exegra/Fn.lean",
+     "to": "module:formal/Exegra/Fn/Views.lean",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:formal/Exegra/Fn/Check.lean->module:formal/Exegra/Fn/Eval.lean:imports",
+   "from": "module:formal/Exegra/Fn/Check.lean",
+   "to": "module:formal/Exegra/Fn/Eval.lean",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:formal/Exegra/Fn/Check.lean=>formal/Exegra/Fn/Eval.lean"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:formal/Exegra/Fn/Check.lean=>formal/Exegra/Fn/Eval.lean"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:formal/Exegra/Fn/Check.lean",
+     "to": "module:formal/Exegra/Fn/Eval.lean",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:formal/Exegra/Fn/Check.lean->module:formal/Exegra/Json.lean:imports",
+   "from": "module:formal/Exegra/Fn/Check.lean",
+   "to": "module:formal/Exegra/Json.lean",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:formal/Exegra/Fn/Check.lean=>formal/Exegra/Json.lean"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:formal/Exegra/Fn/Check.lean=>formal/Exegra/Json.lean"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:formal/Exegra/Fn/Check.lean",
+     "to": "module:formal/Exegra/Json.lean",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:formal/Exegra/Fn/Eval.lean->module:formal/Exegra/Fn/Tm.lean:imports",
+   "from": "module:formal/Exegra/Fn/Eval.lean",
+   "to": "module:formal/Exegra/Fn/Tm.lean",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:formal/Exegra/Fn/Eval.lean=>formal/Exegra/Fn/Tm.lean"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:formal/Exegra/Fn/Eval.lean=>formal/Exegra/Fn/Tm.lean"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:formal/Exegra/Fn/Eval.lean",
+     "to": "module:formal/Exegra/Fn/Tm.lean",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:formal/Exegra/Fn/Order.lean->module:formal/Exegra/Fn/Ty.lean:imports",
+   "from": "module:formal/Exegra/Fn/Order.lean",
+   "to": "module:formal/Exegra/Fn/Ty.lean",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:formal/Exegra/Fn/Order.lean=>formal/Exegra/Fn/Ty.lean"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:formal/Exegra/Fn/Order.lean=>formal/Exegra/Fn/Ty.lean"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:formal/Exegra/Fn/Order.lean",
+     "to": "module:formal/Exegra/Fn/Ty.lean",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:formal/Exegra/Fn/Prim.lean->module:formal/Exegra/Core/Behav/Syntax.lean:imports",
+   "from": "module:formal/Exegra/Fn/Prim.lean",
+   "to": "module:formal/Exegra/Core/Behav/Syntax.lean",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:formal/Exegra/Fn/Prim.lean=>formal/Exegra/Core/Behav/Syntax.lean"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:formal/Exegra/Fn/Prim.lean=>formal/Exegra/Core/Behav/Syntax.lean"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:formal/Exegra/Fn/Prim.lean",
+     "to": "module:formal/Exegra/Core/Behav/Syntax.lean",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:formal/Exegra/Fn/Prim.lean->module:formal/Exegra/Fn/Decimal.lean:imports",
+   "from": "module:formal/Exegra/Fn/Prim.lean",
+   "to": "module:formal/Exegra/Fn/Decimal.lean",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:formal/Exegra/Fn/Prim.lean=>formal/Exegra/Fn/Decimal.lean"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:formal/Exegra/Fn/Prim.lean=>formal/Exegra/Fn/Decimal.lean"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:formal/Exegra/Fn/Prim.lean",
+     "to": "module:formal/Exegra/Fn/Decimal.lean",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:formal/Exegra/Fn/Prim.lean->module:formal/Exegra/Fn/Order.lean:imports",
+   "from": "module:formal/Exegra/Fn/Prim.lean",
+   "to": "module:formal/Exegra/Fn/Order.lean",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:formal/Exegra/Fn/Prim.lean=>formal/Exegra/Fn/Order.lean"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:formal/Exegra/Fn/Prim.lean=>formal/Exegra/Fn/Order.lean"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:formal/Exegra/Fn/Prim.lean",
+     "to": "module:formal/Exegra/Fn/Order.lean",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:formal/Exegra/Fn/Prim.lean->module:formal/Exegra/Fn/Views.lean:imports",
+   "from": "module:formal/Exegra/Fn/Prim.lean",
+   "to": "module:formal/Exegra/Fn/Views.lean",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:formal/Exegra/Fn/Prim.lean=>formal/Exegra/Fn/Views.lean"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:formal/Exegra/Fn/Prim.lean=>formal/Exegra/Fn/Views.lean"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:formal/Exegra/Fn/Prim.lean",
+     "to": "module:formal/Exegra/Fn/Views.lean",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:formal/Exegra/Fn/Tm.lean->module:formal/Exegra/Fn/Prim.lean:imports",
+   "from": "module:formal/Exegra/Fn/Tm.lean",
+   "to": "module:formal/Exegra/Fn/Prim.lean",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:formal/Exegra/Fn/Tm.lean=>formal/Exegra/Fn/Prim.lean"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:formal/Exegra/Fn/Tm.lean=>formal/Exegra/Fn/Prim.lean"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:formal/Exegra/Fn/Tm.lean",
+     "to": "module:formal/Exegra/Fn/Prim.lean",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:formal/Exegra/Fn/Views.lean->module:formal/Exegra/Fn/Ty.lean:imports",
+   "from": "module:formal/Exegra/Fn/Views.lean",
+   "to": "module:formal/Exegra/Fn/Ty.lean",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:formal/Exegra/Fn/Views.lean=>formal/Exegra/Fn/Ty.lean"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:formal/Exegra/Fn/Views.lean=>formal/Exegra/Fn/Ty.lean"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:formal/Exegra/Fn/Views.lean",
+     "to": "module:formal/Exegra/Fn/Ty.lean",
      "kind": "imports"
     }
    }
@@ -29577,6 +30517,146 @@
    }
   },
   {
+   "key": "module:src/core/function-core.js->module:src/core/expr.js:imports",
+   "from": "module:src/core/function-core.js",
+   "to": "module:src/core/expr.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/function-core.js=>src/core/expr.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/function-core.js=>src/core/expr.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/function-core.js",
+     "to": "module:src/core/expr.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/core/function-core.js->module:src/core/function-value.js:imports",
+   "from": "module:src/core/function-core.js",
+   "to": "module:src/core/function-value.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/function-core.js=>src/core/function-value.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/function-core.js=>src/core/function-value.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/function-core.js",
+     "to": "module:src/core/function-value.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/core/function-core.js->module:src/core/function.js:imports",
+   "from": "module:src/core/function-core.js",
+   "to": "module:src/core/function.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/function-core.js=>src/core/function.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/function-core.js=>src/core/function.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/function-core.js",
+     "to": "module:src/core/function.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/core/function-core.js->module:src/core/lean.js:imports",
+   "from": "module:src/core/function-core.js",
+   "to": "module:src/core/lean.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/function-core.js=>src/core/lean.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/function-core.js=>src/core/lean.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/function-core.js",
+     "to": "module:src/core/lean.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
    "key": "module:src/core/function-coverage.js->module:src/core/function-value.js:imports",
    "from": "module:src/core/function-coverage.js",
    "to": "module:src/core/function-value.js",
@@ -38922,6 +40002,76 @@
    }
   },
   {
+   "key": "module:tools/fn-cases.js->module:src/core/analyze.js:imports",
+   "from": "module:tools/fn-cases.js",
+   "to": "module:src/core/analyze.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:tools/fn-cases.js=>src/core/analyze.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:tools/fn-cases.js=>src/core/analyze.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:tools/fn-cases.js",
+     "to": "module:src/core/analyze.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:tools/fn-cases.js->module:src/core/function-core.js:imports",
+   "from": "module:tools/fn-cases.js",
+   "to": "module:src/core/function-core.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:tools/fn-cases.js=>src/core/function-core.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:tools/fn-cases.js=>src/core/function-core.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:tools/fn-cases.js",
+     "to": "module:src/core/function-core.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
    "key": "module:tools/import-markdown.js->module:tools/workspace.js:imports",
    "from": "module:tools/import-markdown.js",
    "to": "module:tools/workspace.js",
@@ -47661,6 +48811,8 @@
   "external-test-runner": [],
   "fault-model": [],
   "filesystem": [],
+  "fn-core": [],
+  "fn-elaborator": [],
   "formal-semantics": [],
   "generated-artifacts": [],
   "generation-readiness": [],
@@ -47723,6 +48875,7 @@
   "module:formal/Exegra/Api/Basic.lean": [],
   "module:formal/Exegra/Api/Boundary.lean": [],
   "module:formal/Exegra/Api/Engine.lean": [],
+  "module:formal/Exegra/Api/Fn.lean": [],
   "module:formal/Exegra/Api/Model.lean": [],
   "module:formal/Exegra/Api/Structure.lean": [],
   "module:formal/Exegra/Api/Verdict.lean": [],
@@ -47764,6 +48917,15 @@
   "module:formal/Exegra/Elab.lean": [],
   "module:formal/Exegra/ElabSound.lean": [],
   "module:formal/Exegra/Expr.lean": [],
+  "module:formal/Exegra/Fn.lean": [],
+  "module:formal/Exegra/Fn/Check.lean": [],
+  "module:formal/Exegra/Fn/Decimal.lean": [],
+  "module:formal/Exegra/Fn/Eval.lean": [],
+  "module:formal/Exegra/Fn/Order.lean": [],
+  "module:formal/Exegra/Fn/Prim.lean": [],
+  "module:formal/Exegra/Fn/Tm.lean": [],
+  "module:formal/Exegra/Fn/Ty.lean": [],
+  "module:formal/Exegra/Fn/Views.lean": [],
   "module:formal/Exegra/Format2.lean": [],
   "module:formal/Exegra/Format2B.lean": [],
   "module:formal/Exegra/Hash.lean": [],
@@ -47880,6 +49042,7 @@
   "module:src/core/flows.js": [],
   "module:src/core/footprints.js": [],
   "module:src/core/function-composition.js": [],
+  "module:src/core/function-core.js": [],
   "module:src/core/function-coverage.js": [],
   "module:src/core/function-fixtures.js": [],
   "module:src/core/function-syntax.js": [],
@@ -48067,6 +49230,7 @@
   "module:tools/conformance.js": [],
   "module:tools/differential.js": [],
   "module:tools/extract.js": [],
+  "module:tools/fn-cases.js": [],
   "module:tools/gen-engine-inputs.js": [],
   "module:tools/import-markdown.js": [],
   "module:tools/import-register.js": [],
@@ -48534,6 +49698,18 @@
     "workspace-service-calls-filesystem"
    ]
   },
+  "fn-core": {
+   "out": [],
+   "in": [
+    "lean-call-boundary-calls-fn-core"
+   ]
+  },
+  "fn-elaborator": {
+   "out": [
+    "fn-elaborator-calls-lean-call-boundary"
+   ],
+   "in": []
+  },
   "formal-semantics": {
    "out": [],
    "in": [
@@ -48682,6 +49858,7 @@
   "lean-call-boundary": {
    "out": [
     "lean-call-boundary-calls-claim-verdict",
+    "lean-call-boundary-calls-fn-core",
     "lean-call-boundary-calls-formal-semantics",
     "lean-call-boundary-calls-model-derivation",
     "lean-call-boundary-calls-model-hash",
@@ -48690,6 +49867,7 @@
    "in": [
     "agent-cli-calls-lean-call-boundary",
     "change-impact-calls-lean-call-boundary",
+    "fn-elaborator-calls-lean-call-boundary",
     "hash-binding-calls-lean-call-boundary",
     "parser-calls-lean-call-boundary",
     "simulation-engine-calls-lean-call-boundary",
@@ -49162,6 +50340,7 @@
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Elab.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/ElabSound.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Expr.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Fn.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Format2.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Format2B.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Hash.lean",
@@ -49199,6 +50378,7 @@
     "extracted:imports:formal/Exegra/Api.lean=>formal/Exegra/Api/Basic.lean",
     "extracted:imports:formal/Exegra/Api.lean=>formal/Exegra/Api/Boundary.lean",
     "extracted:imports:formal/Exegra/Api.lean=>formal/Exegra/Api/Engine.lean",
+    "extracted:imports:formal/Exegra/Api.lean=>formal/Exegra/Api/Fn.lean",
     "extracted:imports:formal/Exegra/Api.lean=>formal/Exegra/Api/Model.lean",
     "extracted:imports:formal/Exegra/Api.lean=>formal/Exegra/Api/Structure.lean",
     "extracted:imports:formal/Exegra/Api.lean=>formal/Exegra/Api/Verdict.lean"
@@ -49216,6 +50396,7 @@
     "extracted:imports:formal/Exegra/Api.lean=>formal/Exegra/Api/Basic.lean",
     "extracted:imports:formal/Exegra/Api/Boundary.lean=>formal/Exegra/Api/Basic.lean",
     "extracted:imports:formal/Exegra/Api/Engine.lean=>formal/Exegra/Api/Basic.lean",
+    "extracted:imports:formal/Exegra/Api/Fn.lean=>formal/Exegra/Api/Basic.lean",
     "extracted:imports:formal/Exegra/Api/Model.lean=>formal/Exegra/Api/Basic.lean",
     "extracted:imports:formal/Exegra/Api/Structure.lean=>formal/Exegra/Api/Basic.lean",
     "extracted:imports:formal/Exegra/Api/Verdict.lean=>formal/Exegra/Api/Basic.lean"
@@ -49243,6 +50424,15 @@
    ],
    "in": [
     "extracted:imports:formal/Exegra/Api.lean=>formal/Exegra/Api/Engine.lean"
+   ]
+  },
+  "module:formal/Exegra/Api/Fn.lean": {
+   "out": [
+    "extracted:imports:formal/Exegra/Api/Fn.lean=>formal/Exegra/Api/Basic.lean",
+    "extracted:imports:formal/Exegra/Api/Fn.lean=>formal/Exegra/Fn/Check.lean"
+   ],
+   "in": [
+    "extracted:imports:formal/Exegra/Api.lean=>formal/Exegra/Api/Fn.lean"
    ]
   },
   "module:formal/Exegra/Api/Model.lean": {
@@ -49461,7 +50651,8 @@
    "in": [
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/Syntax.lean",
     "extracted:imports:formal/Exegra/Core/Behav.lean=>formal/Exegra/Core/Behav/Syntax.lean",
-    "extracted:imports:formal/Exegra/Core/Behav/Eval.lean=>formal/Exegra/Core/Behav/Syntax.lean"
+    "extracted:imports:formal/Exegra/Core/Behav/Eval.lean=>formal/Exegra/Core/Behav/Syntax.lean",
+    "extracted:imports:formal/Exegra/Fn/Prim.lean=>formal/Exegra/Core/Behav/Syntax.lean"
    ]
   },
   "module:formal/Exegra/Core/Behav/System.lean": {
@@ -49670,6 +50861,94 @@
     "extracted:imports:formal/Exegra/V2/Input.lean=>formal/Exegra/Expr.lean"
    ]
   },
+  "module:formal/Exegra/Fn.lean": {
+   "out": [
+    "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Check.lean",
+    "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Decimal.lean",
+    "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Eval.lean",
+    "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Order.lean",
+    "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Prim.lean",
+    "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Tm.lean",
+    "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Ty.lean",
+    "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Views.lean"
+   ],
+   "in": [
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Fn.lean"
+   ]
+  },
+  "module:formal/Exegra/Fn/Check.lean": {
+   "out": [
+    "extracted:imports:formal/Exegra/Fn/Check.lean=>formal/Exegra/Fn/Eval.lean",
+    "extracted:imports:formal/Exegra/Fn/Check.lean=>formal/Exegra/Json.lean"
+   ],
+   "in": [
+    "extracted:imports:formal/Exegra/Api/Fn.lean=>formal/Exegra/Fn/Check.lean",
+    "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Check.lean"
+   ]
+  },
+  "module:formal/Exegra/Fn/Decimal.lean": {
+   "out": [],
+   "in": [
+    "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Decimal.lean",
+    "extracted:imports:formal/Exegra/Fn/Prim.lean=>formal/Exegra/Fn/Decimal.lean"
+   ]
+  },
+  "module:formal/Exegra/Fn/Eval.lean": {
+   "out": [
+    "extracted:imports:formal/Exegra/Fn/Eval.lean=>formal/Exegra/Fn/Tm.lean"
+   ],
+   "in": [
+    "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Eval.lean",
+    "extracted:imports:formal/Exegra/Fn/Check.lean=>formal/Exegra/Fn/Eval.lean"
+   ]
+  },
+  "module:formal/Exegra/Fn/Order.lean": {
+   "out": [
+    "extracted:imports:formal/Exegra/Fn/Order.lean=>formal/Exegra/Fn/Ty.lean"
+   ],
+   "in": [
+    "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Order.lean",
+    "extracted:imports:formal/Exegra/Fn/Prim.lean=>formal/Exegra/Fn/Order.lean"
+   ]
+  },
+  "module:formal/Exegra/Fn/Prim.lean": {
+   "out": [
+    "extracted:imports:formal/Exegra/Fn/Prim.lean=>formal/Exegra/Core/Behav/Syntax.lean",
+    "extracted:imports:formal/Exegra/Fn/Prim.lean=>formal/Exegra/Fn/Decimal.lean",
+    "extracted:imports:formal/Exegra/Fn/Prim.lean=>formal/Exegra/Fn/Order.lean",
+    "extracted:imports:formal/Exegra/Fn/Prim.lean=>formal/Exegra/Fn/Views.lean"
+   ],
+   "in": [
+    "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Prim.lean",
+    "extracted:imports:formal/Exegra/Fn/Tm.lean=>formal/Exegra/Fn/Prim.lean"
+   ]
+  },
+  "module:formal/Exegra/Fn/Tm.lean": {
+   "out": [
+    "extracted:imports:formal/Exegra/Fn/Tm.lean=>formal/Exegra/Fn/Prim.lean"
+   ],
+   "in": [
+    "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Tm.lean",
+    "extracted:imports:formal/Exegra/Fn/Eval.lean=>formal/Exegra/Fn/Tm.lean"
+   ]
+  },
+  "module:formal/Exegra/Fn/Ty.lean": {
+   "out": [],
+   "in": [
+    "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Ty.lean",
+    "extracted:imports:formal/Exegra/Fn/Order.lean=>formal/Exegra/Fn/Ty.lean",
+    "extracted:imports:formal/Exegra/Fn/Views.lean=>formal/Exegra/Fn/Ty.lean"
+   ]
+  },
+  "module:formal/Exegra/Fn/Views.lean": {
+   "out": [
+    "extracted:imports:formal/Exegra/Fn/Views.lean=>formal/Exegra/Fn/Ty.lean"
+   ],
+   "in": [
+    "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Views.lean",
+    "extracted:imports:formal/Exegra/Fn/Prim.lean=>formal/Exegra/Fn/Views.lean"
+   ]
+  },
   "module:formal/Exegra/Format2.lean": {
    "out": [
     "extracted:imports:formal/Exegra/Format2.lean=>formal/Exegra/V2/Conf.lean",
@@ -49784,6 +51063,7 @@
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Json.lean",
     "extracted:imports:formal/Exegra/Api/Basic.lean=>formal/Exegra/Json.lean",
     "extracted:imports:formal/Exegra/Boundary.lean=>formal/Exegra/Json.lean",
+    "extracted:imports:formal/Exegra/Fn/Check.lean=>formal/Exegra/Json.lean",
     "extracted:imports:formal/Exegra/Hash.lean=>formal/Exegra/Json.lean",
     "extracted:imports:formal/Exegra/Impl/Json.lean=>formal/Exegra/Json.lean",
     "extracted:imports:formal/Exegra/Input.lean=>formal/Exegra/Json.lean",
@@ -50290,6 +51570,7 @@
     "extracted:imports:src/ui/source-editor.js=>src/core/analyze.js",
     "extracted:imports:src/ui/toolbar.js=>src/core/analyze.js",
     "extracted:imports:tools/check-spec.js=>src/core/analyze.js",
+    "extracted:imports:tools/fn-cases.js=>src/core/analyze.js",
     "extracted:imports:tools/make-benchmark.js=>src/core/analyze.js",
     "extracted:imports:tools/record-goldens.js=>src/core/analyze.js",
     "extracted:imports:tools/spec-store.js=>src/core/analyze.js"
@@ -50911,6 +52192,7 @@
     "extracted:imports:src/core/claims/vacuity.js=>src/core/expr.js",
     "extracted:imports:src/core/composition.js=>src/core/expr.js",
     "extracted:imports:src/core/constructs.js=>src/core/expr.js",
+    "extracted:imports:src/core/function-core.js=>src/core/expr.js",
     "extracted:imports:src/core/function-value.js=>src/core/expr.js",
     "extracted:imports:src/core/function.js=>src/core/expr.js",
     "extracted:imports:src/core/machine-coverage.js=>src/core/expr.js",
@@ -51002,6 +52284,17 @@
     "extracted:imports:src/core/validate.js=>src/core/function-composition.js"
    ]
   },
+  "module:src/core/function-core.js": {
+   "out": [
+    "extracted:imports:src/core/function-core.js=>src/core/expr.js",
+    "extracted:imports:src/core/function-core.js=>src/core/function-value.js",
+    "extracted:imports:src/core/function-core.js=>src/core/function.js",
+    "extracted:imports:src/core/function-core.js=>src/core/lean.js"
+   ],
+   "in": [
+    "extracted:imports:tools/fn-cases.js=>src/core/function-core.js"
+   ]
+  },
   "module:src/core/function-coverage.js": {
    "out": [
     "extracted:imports:src/core/function-coverage.js=>src/core/function-value.js",
@@ -51031,6 +52324,7 @@
    "in": [
     "extracted:imports:src/core/data-cases.js=>src/core/function-value.js",
     "extracted:imports:src/core/derivation.js=>src/core/function-value.js",
+    "extracted:imports:src/core/function-core.js=>src/core/function-value.js",
     "extracted:imports:src/core/function-coverage.js=>src/core/function-value.js",
     "extracted:imports:src/core/function.js=>src/core/function-value.js",
     "extracted:imports:src/core/language-eval.js=>src/core/function-value.js",
@@ -51050,6 +52344,7 @@
    "in": [
     "extracted:imports:src/core/data-cases.js=>src/core/function.js",
     "extracted:imports:src/core/derivation.js=>src/core/function.js",
+    "extracted:imports:src/core/function-core.js=>src/core/function.js",
     "extracted:imports:src/core/function-coverage.js=>src/core/function.js",
     "extracted:imports:src/core/readiness.js=>src/core/function.js",
     "extracted:imports:src/core/validate.js=>src/core/function.js"
@@ -51323,6 +52618,7 @@
     "extracted:imports:src/core/claims/trace-monitors.js=>src/core/lean.js",
     "extracted:imports:src/core/composition.js=>src/core/lean.js",
     "extracted:imports:src/core/engine.js=>src/core/lean.js",
+    "extracted:imports:src/core/function-core.js=>src/core/lean.js",
     "extracted:imports:src/core/hash.js=>src/core/lean.js",
     "extracted:imports:src/core/impact.js=>src/core/lean.js",
     "extracted:imports:src/core/parse.js=>src/core/lean.js",
@@ -52495,6 +53791,13 @@
     "extracted:imports:tools/import-scan.js=>tools/extract.js",
     "extracted:imports:tools/observe.js=>tools/extract.js"
    ]
+  },
+  "module:tools/fn-cases.js": {
+   "out": [
+    "extracted:imports:tools/fn-cases.js=>src/core/analyze.js",
+    "extracted:imports:tools/fn-cases.js=>src/core/function-core.js"
+   ],
+   "in": []
   },
   "module:tools/gen-engine-inputs.js": {
    "out": [],
@@ -54898,6 +56201,42 @@
    ],
    "ports": []
   },
+  "fn-core": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "invokes",
+     "contract": null,
+     "witnesses": [
+      "lean-call-boundary-calls-fn-core"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:invokes:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "fn-elaborator": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "out",
+     "kind": "invokes",
+     "contract": null,
+     "witnesses": [
+      "fn-elaborator-calls-lean-call-boundary"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:invokes:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
   "formal-semantics": {
    "authority": "derived",
    "groups": [
@@ -55455,6 +56794,7 @@
      "witnesses": [
       "agent-cli-calls-lean-call-boundary",
       "change-impact-calls-lean-call-boundary",
+      "fn-elaborator-calls-lean-call-boundary",
       "hash-binding-calls-lean-call-boundary",
       "parser-calls-lean-call-boundary",
       "simulation-engine-calls-lean-call-boundary",
@@ -55483,6 +56823,7 @@
      "contract": null,
      "witnesses": [
       "lean-call-boundary-calls-claim-verdict",
+      "lean-call-boundary-calls-fn-core",
       "lean-call-boundary-calls-formal-semantics",
       "lean-call-boundary-calls-model-derivation",
       "lean-call-boundary-calls-model-hash"
@@ -56651,6 +57992,7 @@
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/Elab.lean",
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/ElabSound.lean",
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/Expr.lean",
+      "extracted:imports:formal/Exegra.lean=>formal/Exegra/Fn.lean",
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/Format2.lean",
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/Format2B.lean",
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/Hash.lean",
@@ -56713,6 +58055,7 @@
       "extracted:imports:formal/Exegra/Api.lean=>formal/Exegra/Api/Basic.lean",
       "extracted:imports:formal/Exegra/Api.lean=>formal/Exegra/Api/Boundary.lean",
       "extracted:imports:formal/Exegra/Api.lean=>formal/Exegra/Api/Engine.lean",
+      "extracted:imports:formal/Exegra/Api.lean=>formal/Exegra/Api/Fn.lean",
       "extracted:imports:formal/Exegra/Api.lean=>formal/Exegra/Api/Model.lean",
       "extracted:imports:formal/Exegra/Api.lean=>formal/Exegra/Api/Structure.lean",
       "extracted:imports:formal/Exegra/Api.lean=>formal/Exegra/Api/Verdict.lean"
@@ -56736,6 +58079,7 @@
       "extracted:imports:formal/Exegra/Api.lean=>formal/Exegra/Api/Basic.lean",
       "extracted:imports:formal/Exegra/Api/Boundary.lean=>formal/Exegra/Api/Basic.lean",
       "extracted:imports:formal/Exegra/Api/Engine.lean=>formal/Exegra/Api/Basic.lean",
+      "extracted:imports:formal/Exegra/Api/Fn.lean=>formal/Exegra/Api/Basic.lean",
       "extracted:imports:formal/Exegra/Api/Model.lean=>formal/Exegra/Api/Basic.lean",
       "extracted:imports:formal/Exegra/Api/Structure.lean=>formal/Exegra/Api/Basic.lean",
       "extracted:imports:formal/Exegra/Api/Verdict.lean=>formal/Exegra/Api/Basic.lean"
@@ -56819,6 +58163,37 @@
       "extracted:imports:formal/Exegra/Api/Engine.lean=>formal/Exegra/Lower.lean",
       "extracted:imports:formal/Exegra/Api/Engine.lean=>formal/Exegra/ProveB.lean",
       "extracted:imports:formal/Exegra/Api/Engine.lean=>formal/Exegra/ProveLive.lean"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "module:formal/Exegra/Api/Fn.lean": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:formal/Exegra/Api.lean=>formal/Exegra/Api/Fn.lean"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:formal/Exegra/Api/Fn.lean=>formal/Exegra/Api/Basic.lean",
+      "extracted:imports:formal/Exegra/Api/Fn.lean=>formal/Exegra/Fn/Check.lean"
      ],
      "events": [],
      "ports": [],
@@ -57463,7 +58838,8 @@
      "witnesses": [
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/Core/Behav/Syntax.lean",
       "extracted:imports:formal/Exegra/Core/Behav.lean=>formal/Exegra/Core/Behav/Syntax.lean",
-      "extracted:imports:formal/Exegra/Core/Behav/Eval.lean=>formal/Exegra/Core/Behav/Syntax.lean"
+      "extracted:imports:formal/Exegra/Core/Behav/Eval.lean=>formal/Exegra/Core/Behav/Syntax.lean",
+      "extracted:imports:formal/Exegra/Fn/Prim.lean=>formal/Exegra/Core/Behav/Syntax.lean"
      ],
      "events": [],
      "ports": [],
@@ -58145,6 +59521,272 @@
    ],
    "ports": []
   },
+  "module:formal/Exegra/Fn.lean": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:formal/Exegra.lean=>formal/Exegra/Fn.lean"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Check.lean",
+      "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Decimal.lean",
+      "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Eval.lean",
+      "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Order.lean",
+      "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Prim.lean",
+      "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Tm.lean",
+      "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Ty.lean",
+      "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Views.lean"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "module:formal/Exegra/Fn/Check.lean": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:formal/Exegra/Api/Fn.lean=>formal/Exegra/Fn/Check.lean",
+      "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Check.lean"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:formal/Exegra/Fn/Check.lean=>formal/Exegra/Fn/Eval.lean",
+      "extracted:imports:formal/Exegra/Fn/Check.lean=>formal/Exegra/Json.lean"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "module:formal/Exegra/Fn/Decimal.lean": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Decimal.lean",
+      "extracted:imports:formal/Exegra/Fn/Prim.lean=>formal/Exegra/Fn/Decimal.lean"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "module:formal/Exegra/Fn/Eval.lean": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Eval.lean",
+      "extracted:imports:formal/Exegra/Fn/Check.lean=>formal/Exegra/Fn/Eval.lean"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:formal/Exegra/Fn/Eval.lean=>formal/Exegra/Fn/Tm.lean"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "module:formal/Exegra/Fn/Order.lean": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Order.lean",
+      "extracted:imports:formal/Exegra/Fn/Prim.lean=>formal/Exegra/Fn/Order.lean"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:formal/Exegra/Fn/Order.lean=>formal/Exegra/Fn/Ty.lean"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "module:formal/Exegra/Fn/Prim.lean": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Prim.lean",
+      "extracted:imports:formal/Exegra/Fn/Tm.lean=>formal/Exegra/Fn/Prim.lean"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:formal/Exegra/Fn/Prim.lean=>formal/Exegra/Core/Behav/Syntax.lean",
+      "extracted:imports:formal/Exegra/Fn/Prim.lean=>formal/Exegra/Fn/Decimal.lean",
+      "extracted:imports:formal/Exegra/Fn/Prim.lean=>formal/Exegra/Fn/Order.lean",
+      "extracted:imports:formal/Exegra/Fn/Prim.lean=>formal/Exegra/Fn/Views.lean"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "module:formal/Exegra/Fn/Tm.lean": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Tm.lean",
+      "extracted:imports:formal/Exegra/Fn/Eval.lean=>formal/Exegra/Fn/Tm.lean"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:formal/Exegra/Fn/Tm.lean=>formal/Exegra/Fn/Prim.lean"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "module:formal/Exegra/Fn/Ty.lean": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Ty.lean",
+      "extracted:imports:formal/Exegra/Fn/Order.lean=>formal/Exegra/Fn/Ty.lean",
+      "extracted:imports:formal/Exegra/Fn/Views.lean=>formal/Exegra/Fn/Ty.lean"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "module:formal/Exegra/Fn/Views.lean": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Views.lean",
+      "extracted:imports:formal/Exegra/Fn/Prim.lean=>formal/Exegra/Fn/Views.lean"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:formal/Exegra/Fn/Views.lean=>formal/Exegra/Fn/Ty.lean"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
   "module:formal/Exegra/Format2.lean": {
    "authority": "derived",
    "groups": [
@@ -58482,6 +60124,7 @@
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/Json.lean",
       "extracted:imports:formal/Exegra/Api/Basic.lean=>formal/Exegra/Json.lean",
       "extracted:imports:formal/Exegra/Boundary.lean=>formal/Exegra/Json.lean",
+      "extracted:imports:formal/Exegra/Fn/Check.lean=>formal/Exegra/Json.lean",
       "extracted:imports:formal/Exegra/Hash.lean=>formal/Exegra/Json.lean",
       "extracted:imports:formal/Exegra/Impl/Json.lean=>formal/Exegra/Json.lean",
       "extracted:imports:formal/Exegra/Input.lean=>formal/Exegra/Json.lean",
@@ -59926,6 +61569,7 @@
       "extracted:imports:src/ui/source-editor.js=>src/core/analyze.js",
       "extracted:imports:src/ui/toolbar.js=>src/core/analyze.js",
       "extracted:imports:tools/check-spec.js=>src/core/analyze.js",
+      "extracted:imports:tools/fn-cases.js=>src/core/analyze.js",
       "extracted:imports:tools/make-benchmark.js=>src/core/analyze.js",
       "extracted:imports:tools/record-goldens.js=>src/core/analyze.js",
       "extracted:imports:tools/spec-store.js=>src/core/analyze.js"
@@ -61461,6 +63105,7 @@
       "extracted:imports:src/core/claims/vacuity.js=>src/core/expr.js",
       "extracted:imports:src/core/composition.js=>src/core/expr.js",
       "extracted:imports:src/core/constructs.js=>src/core/expr.js",
+      "extracted:imports:src/core/function-core.js=>src/core/expr.js",
       "extracted:imports:src/core/function-value.js=>src/core/expr.js",
       "extracted:imports:src/core/function.js=>src/core/expr.js",
       "extracted:imports:src/core/machine-coverage.js=>src/core/expr.js",
@@ -61703,6 +63348,39 @@
    ],
    "ports": []
   },
+  "module:src/core/function-core.js": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:tools/fn-cases.js=>src/core/function-core.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/core/function-core.js=>src/core/expr.js",
+      "extracted:imports:src/core/function-core.js=>src/core/function-value.js",
+      "extracted:imports:src/core/function-core.js=>src/core/function.js",
+      "extracted:imports:src/core/function-core.js=>src/core/lean.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
   "module:src/core/function-coverage.js": {
    "authority": "derived",
    "groups": [
@@ -61781,6 +63459,7 @@
      "witnesses": [
       "extracted:imports:src/core/data-cases.js=>src/core/function-value.js",
       "extracted:imports:src/core/derivation.js=>src/core/function-value.js",
+      "extracted:imports:src/core/function-core.js=>src/core/function-value.js",
       "extracted:imports:src/core/function-coverage.js=>src/core/function-value.js",
       "extracted:imports:src/core/function.js=>src/core/function-value.js",
       "extracted:imports:src/core/language-eval.js=>src/core/function-value.js",
@@ -61816,6 +63495,7 @@
      "witnesses": [
       "extracted:imports:src/core/data-cases.js=>src/core/function.js",
       "extracted:imports:src/core/derivation.js=>src/core/function.js",
+      "extracted:imports:src/core/function-core.js=>src/core/function.js",
       "extracted:imports:src/core/function-coverage.js=>src/core/function.js",
       "extracted:imports:src/core/readiness.js=>src/core/function.js",
       "extracted:imports:src/core/validate.js=>src/core/function.js"
@@ -62571,6 +64251,7 @@
       "extracted:imports:src/core/claims/trace-monitors.js=>src/core/lean.js",
       "extracted:imports:src/core/composition.js=>src/core/lean.js",
       "extracted:imports:src/core/engine.js=>src/core/lean.js",
+      "extracted:imports:src/core/function-core.js=>src/core/lean.js",
       "extracted:imports:src/core/hash.js=>src/core/lean.js",
       "extracted:imports:src/core/impact.js=>src/core/lean.js",
       "extracted:imports:src/core/parse.js=>src/core/lean.js",
@@ -65232,6 +66913,25 @@
      "contract": null,
      "witnesses": [
       "extracted:imports:tools/extract.js=>tools/surface.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "module:tools/fn-cases.js": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:tools/fn-cases.js=>src/core/analyze.js",
+      "extracted:imports:tools/fn-cases.js=>src/core/function-core.js"
      ],
      "events": [],
      "ports": [],

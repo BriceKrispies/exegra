@@ -5422,7 +5422,7 @@
   {
    "path": "src/core/function.js",
    "language": "js",
-   "digest": "sha256:edfea4fa76f4dec6794b066291003212894416b2e1cc8e7d7b7cbd3a9f18cb51",
+   "digest": "sha256:d80bfff73cafe8f199f4f266814c87079835e433c42bf00bbb90de82b0175ec4",
    "imports": [
     {
      "spec": "./codegen-model.js",
