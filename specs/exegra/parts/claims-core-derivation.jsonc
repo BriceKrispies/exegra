@@ -1669,7 +1669,7 @@
         "theorem": "Exegra.Req.request_rules_preserved",
         "about": [
           "Exegra.Req.request",
-          "Exegra.Req.violations"
+          "Exegra.Req.rulesOk"
         ]
       }
     },
@@ -1689,7 +1689,7 @@
         "theorem": "Exegra.Req.request_row_access",
         "about": [
           "Exegra.Req.request",
-          "Exegra.Req.load",
+          "Exegra.Req.Out.loaded",
           "Exegra.Req.visible"
         ]
       }
@@ -1711,7 +1711,7 @@
         "theorem": "Exegra.Req.request_tenant_isolation",
         "about": [
           "Exegra.Req.request",
-          "Exegra.Req.commit"
+          "Exegra.Req.others"
         ]
       }
     },
