@@ -715,6 +715,23 @@
       },
       "statement": "A contract may take its tenant from the session, the route or a lookup of the record row another input identifies (tenantFrom), name the tenant a platform operation acts on (tenantInput with tenantScope platform), state the surfaces it is offered on with pairing and a transitional flag (surfaces), the rows of records a caller may read as uses of row policy kinds (rowAccess) and the principal it acts for with the capabilities acting for another needs (actsFor); an anonymous admission may name the input carrying a one-time token, which makes a public write verified (tokenInput); validation refuses a token input that is not an input or that the session supplies (auth.token-input), a tenantFrom that is malformed, beside tenantInput, on the wrong tenant scope, from a session some admission lacks, or a lookup of a missing record, field or key or by an input of another type (contract.tenant-from), surfaces that are malformed, list an unbound surface or omit a bound one, pair one kind or are transitional without pairing (contract.surfaces; an unbound surface of a transitional pairing is the warning contract.surfaces-transitional), row access of an undeclared kind, missing field or wrong parameters (contract.row-access) and an actsFor without an input of the contract or capabilities (contract.acts-for); a served request-scoped operation with tenantFrom has a tenant source for ready.tenant-source-missing; any of several capabilities is written as anyOf alternatives that share a scheme.",
       "rationale": "EX-38: an importer of an existing service needs to state where a tenant comes from when no input carries it, cross-tenant administration, which surfaces must be bound together, and authorization beyond admission. Evidence is the core tests: a shop whose operations use each addition validates and is ready, a transitional pairing is a warning, and each rule is broken once by a fixture that reports exactly its code. Supported, not verified: Exegra does not check its own validation rules."
+    },
+    {
+      "id": "entity-code-names",
+      "kind": "invariant",
+      "subjects": [
+        "generation-readiness",
+        "validator"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "evaluate": {
+        "method": "external-evidence"
+      },
+      "statement": "A type or a record may state codeName, the name generated code gives it in place of the mechanical PascalCase of its id; validation refuses a codeName that is not an identifier, or that another type or record has as its codeName or mechanical name (entity.code-name), and leaves two mechanical names alike unreported; a bytes field is a column through storageTypes and an untagged union is usable as a contract input, round-tripping without a tag, with no further property.",
+      "rationale": "EX-38: an importer of an existing codebase meets types whose names are not the mechanical form of their ids, binary columns and inputs of one of several untagged shapes. Evidence is the core tests: a shop with code names, a bytes column and an untagged union input validates and is ready, the union round-trips, and each code name rule is broken once by a fixture that reports exactly its code. Supported, not verified: Exegra does not check its own validation rules."
     }
   ]
 }
