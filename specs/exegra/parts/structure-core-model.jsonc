@@ -1163,32 +1163,11 @@
       "description": "Links a claim to its Lean theorem when the method's descriptor says its status rests on one."
     },
     {
-      "id": "fn-core-imports-lts-foundation",
-      "kind": "imports",
-      "from": "fn-core",
-      "to": "lts-foundation",
-      "description": "Reuses the behaviour calculus's checked arithmetic: AOp.apply, the integer ranges and the exact rational arithmetic of untyped numbers (Core/Behav/Syntax.lean)."
-    },
-    {
-      "id": "fn-core-imports-formal-semantics",
-      "kind": "imports",
-      "from": "fn-core",
-      "to": "formal-semantics",
-      "description": "Reads and writes core programs and values as JSON with Exegra.Json and Exegra.Value."
-    },
-    {
       "id": "fn-elaborator-calls-lean-call-boundary",
       "kind": "invokes",
       "from": "fn-elaborator",
       "to": "lean-call-boundary",
       "description": "Checks and evaluates elaborated programs with fn.run."
-    },
-    {
-      "id": "fn-elaborator-imports-generation-readiness",
-      "kind": "imports",
-      "from": "fn-elaborator",
-      "to": "generation-readiness",
-      "description": "Reads the typed signatures and annotated ASTs of analyzeFunctions and decodes example values with function-value.js."
     }
   ]
 }

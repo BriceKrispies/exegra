@@ -179,6 +179,20 @@
    "elements": 1
   },
   {
+   "id": "fn-core",
+   "kind": "component",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 11
+  },
+  {
+   "id": "fn-elaborator",
+   "kind": "component",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 3
+  },
+  {
    "id": "formal-root",
    "kind": "component",
    "implicit": false,
@@ -7826,6 +7840,288 @@
    }
   },
   {
+   "key": "fn-core->formal-semantics:imports",
+   "from": "fn-core",
+   "to": "formal-semantics",
+   "kind": "imports",
+   "class": "static",
+   "lifted": true,
+   "witnesses": [
+    "extracted:imports:formal/Exegra/Fn/Check.lean=>formal/Exegra/Json.lean"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:formal/Exegra/Fn/Check.lean=>formal/Exegra/Json.lean"
+    ],
+    "reads": [],
+    "query": {
+     "from": "fn-core",
+     "to": "formal-semantics",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "fn-core->lean-call-boundary:imports",
+   "from": "fn-core",
+   "to": "lean-call-boundary",
+   "kind": "imports",
+   "class": "static",
+   "lifted": true,
+   "witnesses": [
+    "extracted:imports:formal/Exegra/Api/Fn.lean=>formal/Exegra/Api/Basic.lean"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:formal/Exegra/Api/Fn.lean=>formal/Exegra/Api/Basic.lean"
+    ],
+    "reads": [],
+    "query": {
+     "from": "fn-core",
+     "to": "lean-call-boundary",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "fn-core->lts-foundation:imports",
+   "from": "fn-core",
+   "to": "lts-foundation",
+   "kind": "imports",
+   "class": "static",
+   "lifted": true,
+   "witnesses": [
+    "extracted:imports:formal/Exegra/Fn/Prim.lean=>formal/Exegra/Core/Behav/Syntax.lean"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:formal/Exegra/Fn/Prim.lean=>formal/Exegra/Core/Behav/Syntax.lean"
+    ],
+    "reads": [],
+    "query": {
+     "from": "fn-core",
+     "to": "lts-foundation",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "fn-elaborator->expression-language:imports",
+   "from": "fn-elaborator",
+   "to": "expression-language",
+   "kind": "imports",
+   "class": "static",
+   "lifted": true,
+   "witnesses": [
+    "extracted:imports:src/core/function-core.js=>src/core/expr.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/function-core.js=>src/core/expr.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "fn-elaborator",
+     "to": "expression-language",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "fn-elaborator->generation-readiness:imports",
+   "from": "fn-elaborator",
+   "to": "generation-readiness",
+   "kind": "imports",
+   "class": "static",
+   "lifted": true,
+   "witnesses": [
+    "extracted:imports:src/core/function-core.js=>src/core/function-value.js",
+    "extracted:imports:src/core/function-core.js=>src/core/function.js"
+   ],
+   "summary": {
+    "count": 2,
+    "kinds": {
+     "imports": 2
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 2
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/function-core.js=>src/core/function-value.js",
+     "extracted:imports:src/core/function-core.js=>src/core/function.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "fn-elaborator",
+     "to": "generation-readiness",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "fn-elaborator->lean-call-boundary:imports",
+   "from": "fn-elaborator",
+   "to": "lean-call-boundary",
+   "kind": "imports",
+   "class": "static",
+   "lifted": true,
+   "witnesses": [
+    "extracted:imports:src/core/function-core.js=>src/core/lean.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/function-core.js=>src/core/lean.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "fn-elaborator",
+     "to": "lean-call-boundary",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "fn-elaborator->lean-call-boundary:invokes",
+   "from": "fn-elaborator",
+   "to": "lean-call-boundary",
+   "kind": "invokes",
+   "class": "runtime",
+   "lifted": false,
+   "witnesses": [
+    "fn-elaborator-calls-lean-call-boundary"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "invokes": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "declared": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "fn-elaborator-calls-lean-call-boundary"
+    ],
+    "reads": [],
+    "query": {
+     "from": "fn-elaborator",
+     "to": "lean-call-boundary",
+     "kind": "invokes"
+    }
+   }
+  },
+  {
+   "key": "fn-elaborator->validator:imports",
+   "from": "fn-elaborator",
+   "to": "validator",
+   "kind": "imports",
+   "class": "static",
+   "lifted": true,
+   "witnesses": [
+    "extracted:imports:tools/fn-cases.js=>src/core/analyze.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:tools/fn-cases.js=>src/core/analyze.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "fn-elaborator",
+     "to": "validator",
+     "kind": "imports"
+    }
+   }
+  },
+  {
    "key": "formal-root->claim-verdict:imports",
    "from": "formal-root",
    "to": "claim-verdict",
@@ -7899,6 +8195,43 @@
     "query": {
      "from": "formal-root",
      "to": "exhaustive-explorer",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "formal-root->fn-core:imports",
+   "from": "formal-root",
+   "to": "fn-core",
+   "kind": "imports",
+   "class": "static",
+   "lifted": true,
+   "witnesses": [
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Fn.lean",
+    "extracted:imports:formal/Exegra/Api.lean=>formal/Exegra/Api/Fn.lean"
+   ],
+   "summary": {
+    "count": 2,
+    "kinds": {
+     "imports": 2
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 2
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Fn.lean",
+     "extracted:imports:formal/Exegra/Api.lean=>formal/Exegra/Api/Fn.lean"
+    ],
+    "reads": [],
+    "query": {
+     "from": "formal-root",
+     "to": "fn-core",
      "kind": "imports"
     }
    }
@@ -8953,6 +9286,41 @@
     "query": {
      "from": "lean-call-boundary",
      "to": "claim-verdict",
+     "kind": "invokes"
+    }
+   }
+  },
+  {
+   "key": "lean-call-boundary->fn-core:invokes",
+   "from": "lean-call-boundary",
+   "to": "fn-core",
+   "kind": "invokes",
+   "class": "runtime",
+   "lifted": false,
+   "witnesses": [
+    "lean-call-boundary-calls-fn-core"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "invokes": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "declared": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "lean-call-boundary-calls-fn-core"
+    ],
+    "reads": [],
+    "query": {
+     "from": "lean-call-boundary",
+     "to": "fn-core",
      "kind": "invokes"
     }
    }
@@ -17563,6 +17931,28 @@
   "external-test-runner": [],
   "fault-model": [],
   "filesystem": [],
+  "fn-core": [
+   "extracted:imports:formal/Exegra/Api/Fn.lean=>formal/Exegra/Fn/Check.lean",
+   "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Check.lean",
+   "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Decimal.lean",
+   "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Eval.lean",
+   "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Order.lean",
+   "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Prim.lean",
+   "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Tm.lean",
+   "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Ty.lean",
+   "extracted:imports:formal/Exegra/Fn.lean=>formal/Exegra/Fn/Views.lean",
+   "extracted:imports:formal/Exegra/Fn/Check.lean=>formal/Exegra/Fn/Eval.lean",
+   "extracted:imports:formal/Exegra/Fn/Eval.lean=>formal/Exegra/Fn/Tm.lean",
+   "extracted:imports:formal/Exegra/Fn/Order.lean=>formal/Exegra/Fn/Ty.lean",
+   "extracted:imports:formal/Exegra/Fn/Prim.lean=>formal/Exegra/Fn/Decimal.lean",
+   "extracted:imports:formal/Exegra/Fn/Prim.lean=>formal/Exegra/Fn/Order.lean",
+   "extracted:imports:formal/Exegra/Fn/Prim.lean=>formal/Exegra/Fn/Views.lean",
+   "extracted:imports:formal/Exegra/Fn/Tm.lean=>formal/Exegra/Fn/Prim.lean",
+   "extracted:imports:formal/Exegra/Fn/Views.lean=>formal/Exegra/Fn/Ty.lean"
+  ],
+  "fn-elaborator": [
+   "extracted:imports:tools/fn-cases.js=>src/core/function-core.js"
+  ],
   "formal-root": [
    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Api.lean",
    "extracted:imports:formal/Main.lean=>formal/Exegra/Api.lean"
@@ -18561,6 +18951,7 @@
     "extracted:imports:src/core/claims/vacuity.js=>src/core/expr.js",
     "extracted:imports:src/core/composition.js=>src/core/expr.js",
     "extracted:imports:src/core/constructs.js=>src/core/expr.js",
+    "extracted:imports:src/core/function-core.js=>src/core/expr.js",
     "extracted:imports:src/core/function-value.js=>src/core/expr.js",
     "extracted:imports:src/core/function.js=>src/core/expr.js",
     "extracted:imports:src/core/machine-coverage.js=>src/core/expr.js",
@@ -18610,6 +19001,29 @@
     "workspace-service-calls-filesystem"
    ]
   },
+  "fn-core": {
+   "out": [
+    "extracted:imports:formal/Exegra/Api/Fn.lean=>formal/Exegra/Api/Basic.lean",
+    "extracted:imports:formal/Exegra/Fn/Check.lean=>formal/Exegra/Json.lean",
+    "extracted:imports:formal/Exegra/Fn/Prim.lean=>formal/Exegra/Core/Behav/Syntax.lean"
+   ],
+   "in": [
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Fn.lean",
+    "extracted:imports:formal/Exegra/Api.lean=>formal/Exegra/Api/Fn.lean",
+    "lean-call-boundary-calls-fn-core"
+   ]
+  },
+  "fn-elaborator": {
+   "out": [
+    "extracted:imports:src/core/function-core.js=>src/core/expr.js",
+    "extracted:imports:src/core/function-core.js=>src/core/function-value.js",
+    "extracted:imports:src/core/function-core.js=>src/core/function.js",
+    "extracted:imports:src/core/function-core.js=>src/core/lean.js",
+    "extracted:imports:tools/fn-cases.js=>src/core/analyze.js",
+    "fn-elaborator-calls-lean-call-boundary"
+   ],
+   "in": []
+  },
   "formal-root": {
    "out": [
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Boundary.lean",
@@ -18649,6 +19063,7 @@
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Elab.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/ElabSound.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Expr.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Fn.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Format2.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Format2B.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Hash.lean",
@@ -18681,6 +19096,7 @@
     "extracted:imports:formal/Exegra/Api.lean=>formal/Exegra/Api/Basic.lean",
     "extracted:imports:formal/Exegra/Api.lean=>formal/Exegra/Api/Boundary.lean",
     "extracted:imports:formal/Exegra/Api.lean=>formal/Exegra/Api/Engine.lean",
+    "extracted:imports:formal/Exegra/Api.lean=>formal/Exegra/Api/Fn.lean",
     "extracted:imports:formal/Exegra/Api.lean=>formal/Exegra/Api/Model.lean",
     "extracted:imports:formal/Exegra/Api.lean=>formal/Exegra/Api/Structure.lean",
     "extracted:imports:formal/Exegra/Api.lean=>formal/Exegra/Api/Verdict.lean",
@@ -18719,6 +19135,7 @@
     "extracted:imports:formal/Exegra/Api/Structure.lean=>formal/Exegra/Multiscale.lean",
     "extracted:imports:formal/Exegra/ClaimAgg.lean=>formal/Exegra/Value.lean",
     "extracted:imports:formal/Exegra/Core/Behav/Syntax.lean=>formal/Exegra/Number.lean",
+    "extracted:imports:formal/Exegra/Fn/Check.lean=>formal/Exegra/Json.lean",
     "extracted:imports:formal/Exegra/Hash.lean=>formal/Exegra/Impl/Json.lean",
     "extracted:imports:formal/Exegra/Hash.lean=>formal/Exegra/Json.lean",
     "extracted:imports:formal/Exegra/Integrity.lean=>formal/Exegra/Json.lean",
@@ -18770,6 +19187,8 @@
     "extracted:imports:src/core/data-cases.js=>src/core/function-fixtures.js",
     "extracted:imports:src/core/data-cases.js=>src/core/function-value.js",
     "extracted:imports:src/core/data-cases.js=>src/core/function.js",
+    "extracted:imports:src/core/function-core.js=>src/core/function-value.js",
+    "extracted:imports:src/core/function-core.js=>src/core/function.js",
     "extracted:imports:src/core/layer-values.js=>src/core/codegen-model.js",
     "extracted:imports:src/core/layers.js=>src/core/codegen-model.js",
     "extracted:imports:src/core/machine-coverage.js=>src/core/codegen-model.js",
@@ -18891,6 +19310,7 @@
     "extracted:imports:formal/Exegra/Api/Engine.lean=>formal/Exegra/ProveLive.lean",
     "extracted:imports:formal/Exegra/Api/Structure.lean=>formal/Exegra/Multiscale.lean",
     "lean-call-boundary-calls-claim-verdict",
+    "lean-call-boundary-calls-fn-core",
     "lean-call-boundary-calls-formal-semantics",
     "lean-call-boundary-calls-model-derivation",
     "lean-call-boundary-calls-model-hash",
@@ -18904,16 +19324,19 @@
     "extracted:imports:formal/Exegra/Api.lean=>formal/Exegra/Api/Boundary.lean",
     "extracted:imports:formal/Exegra/Api.lean=>formal/Exegra/Api/Engine.lean",
     "extracted:imports:formal/Exegra/Api.lean=>formal/Exegra/Api/Structure.lean",
+    "extracted:imports:formal/Exegra/Api/Fn.lean=>formal/Exegra/Api/Basic.lean",
     "extracted:imports:formal/Exegra/Api/Model.lean=>formal/Exegra/Api/Basic.lean",
     "extracted:imports:formal/Exegra/Api/Verdict.lean=>formal/Exegra/Api/Basic.lean",
     "extracted:imports:src/core/claims/trace-monitors.js=>src/core/lean.js",
     "extracted:imports:src/core/composition.js=>src/core/lean.js",
     "extracted:imports:src/core/engine.js=>src/core/lean.js",
+    "extracted:imports:src/core/function-core.js=>src/core/lean.js",
     "extracted:imports:src/core/hash.js=>src/core/lean.js",
     "extracted:imports:src/core/impact.js=>src/core/lean.js",
     "extracted:imports:src/core/parse.js=>src/core/lean.js",
     "extracted:imports:src/core/verdict.js=>src/core/lean.js",
     "extracted:imports:tools/claim-explorer-worker.js=>src/core/lean.js",
+    "fn-elaborator-calls-lean-call-boundary",
     "hash-binding-calls-lean-call-boundary",
     "parser-calls-lean-call-boundary",
     "simulation-engine-calls-lean-call-boundary",
@@ -18983,6 +19406,7 @@
     "extracted:imports:formal/Exegra/Core/BehavLive.lean=>formal/Exegra/Core/BehavExec.lean",
     "extracted:imports:formal/Exegra/Core/BehavLive.lean=>formal/Exegra/Core/Live.lean",
     "extracted:imports:formal/Exegra/Core/Compose.lean=>formal/Exegra/Core/Live.lean",
+    "extracted:imports:formal/Exegra/Fn/Prim.lean=>formal/Exegra/Core/Behav/Syntax.lean",
     "extracted:imports:formal/Exegra/Lower.lean=>formal/Exegra/Elab.lean",
     "extracted:imports:formal/Exegra/V2/B/Info.lean=>formal/Exegra/Elab.lean",
     "extracted:imports:formal/Main.lean=>formal/Exegra/Elab.lean"
@@ -19841,6 +20265,7 @@
     "extracted:imports:src/ui/toolbar.js=>src/core/analyze.js",
     "extracted:imports:tools/cargo-outcomes.js=>src/core/evidence-ref.js",
     "extracted:imports:tools/check-spec.js=>src/core/analyze.js",
+    "extracted:imports:tools/fn-cases.js=>src/core/analyze.js",
     "extracted:imports:tools/make-benchmark.js=>src/core/analyze.js",
     "extracted:imports:tools/record-goldens.js=>src/core/analyze.js",
     "extracted:imports:tools/spec-store.js=>src/core/analyze.js",
@@ -21709,6 +22134,7 @@
       "extracted:imports:src/core/claims/vacuity.js=>src/core/expr.js",
       "extracted:imports:src/core/composition.js=>src/core/expr.js",
       "extracted:imports:src/core/constructs.js=>src/core/expr.js",
+      "extracted:imports:src/core/function-core.js=>src/core/expr.js",
       "extracted:imports:src/core/function-value.js=>src/core/expr.js",
       "extracted:imports:src/core/function.js=>src/core/expr.js",
       "extracted:imports:src/core/machine-coverage.js=>src/core/expr.js",
@@ -21857,6 +22283,85 @@
    ],
    "ports": []
   },
+  "fn-core": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:formal/Exegra.lean=>formal/Exegra/Fn.lean",
+      "extracted:imports:formal/Exegra/Api.lean=>formal/Exegra/Api/Fn.lean"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "in",
+     "kind": "invokes",
+     "contract": null,
+     "witnesses": [
+      "lean-call-boundary-calls-fn-core"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:invokes:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:formal/Exegra/Api/Fn.lean=>formal/Exegra/Api/Basic.lean",
+      "extracted:imports:formal/Exegra/Fn/Check.lean=>formal/Exegra/Json.lean",
+      "extracted:imports:formal/Exegra/Fn/Prim.lean=>formal/Exegra/Core/Behav/Syntax.lean"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "fn-elaborator": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/core/function-core.js=>src/core/expr.js",
+      "extracted:imports:src/core/function-core.js=>src/core/function-value.js",
+      "extracted:imports:src/core/function-core.js=>src/core/function.js",
+      "extracted:imports:src/core/function-core.js=>src/core/lean.js",
+      "extracted:imports:tools/fn-cases.js=>src/core/analyze.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "invokes",
+     "contract": null,
+     "witnesses": [
+      "fn-elaborator-calls-lean-call-boundary"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:invokes:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
   "formal-root": {
    "authority": "derived",
    "groups": [
@@ -21902,6 +22407,7 @@
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/Elab.lean",
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/ElabSound.lean",
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/Expr.lean",
+      "extracted:imports:formal/Exegra.lean=>formal/Exegra/Fn.lean",
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/Format2.lean",
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/Format2B.lean",
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/Hash.lean",
@@ -21934,6 +22440,7 @@
       "extracted:imports:formal/Exegra/Api.lean=>formal/Exegra/Api/Basic.lean",
       "extracted:imports:formal/Exegra/Api.lean=>formal/Exegra/Api/Boundary.lean",
       "extracted:imports:formal/Exegra/Api.lean=>formal/Exegra/Api/Engine.lean",
+      "extracted:imports:formal/Exegra/Api.lean=>formal/Exegra/Api/Fn.lean",
       "extracted:imports:formal/Exegra/Api.lean=>formal/Exegra/Api/Model.lean",
       "extracted:imports:formal/Exegra/Api.lean=>formal/Exegra/Api/Structure.lean",
       "extracted:imports:formal/Exegra/Api.lean=>formal/Exegra/Api/Verdict.lean",
@@ -22005,6 +22512,7 @@
       "extracted:imports:formal/Exegra/Api/Structure.lean=>formal/Exegra/Multiscale.lean",
       "extracted:imports:formal/Exegra/ClaimAgg.lean=>formal/Exegra/Value.lean",
       "extracted:imports:formal/Exegra/Core/Behav/Syntax.lean=>formal/Exegra/Number.lean",
+      "extracted:imports:formal/Exegra/Fn/Check.lean=>formal/Exegra/Json.lean",
       "extracted:imports:formal/Exegra/Hash.lean=>formal/Exegra/Impl/Json.lean",
       "extracted:imports:formal/Exegra/Hash.lean=>formal/Exegra/Json.lean",
       "extracted:imports:formal/Exegra/Integrity.lean=>formal/Exegra/Json.lean",
@@ -22081,6 +22589,8 @@
       "extracted:imports:src/core/data-cases.js=>src/core/function-fixtures.js",
       "extracted:imports:src/core/data-cases.js=>src/core/function-value.js",
       "extracted:imports:src/core/data-cases.js=>src/core/function.js",
+      "extracted:imports:src/core/function-core.js=>src/core/function-value.js",
+      "extracted:imports:src/core/function-core.js=>src/core/function.js",
       "extracted:imports:src/core/layer-values.js=>src/core/codegen-model.js",
       "extracted:imports:src/core/layers.js=>src/core/codegen-model.js",
       "extracted:imports:src/core/machine-coverage.js=>src/core/codegen-model.js",
@@ -22428,11 +22938,13 @@
       "extracted:imports:formal/Exegra/Api.lean=>formal/Exegra/Api/Boundary.lean",
       "extracted:imports:formal/Exegra/Api.lean=>formal/Exegra/Api/Engine.lean",
       "extracted:imports:formal/Exegra/Api.lean=>formal/Exegra/Api/Structure.lean",
+      "extracted:imports:formal/Exegra/Api/Fn.lean=>formal/Exegra/Api/Basic.lean",
       "extracted:imports:formal/Exegra/Api/Model.lean=>formal/Exegra/Api/Basic.lean",
       "extracted:imports:formal/Exegra/Api/Verdict.lean=>formal/Exegra/Api/Basic.lean",
       "extracted:imports:src/core/claims/trace-monitors.js=>src/core/lean.js",
       "extracted:imports:src/core/composition.js=>src/core/lean.js",
       "extracted:imports:src/core/engine.js=>src/core/lean.js",
+      "extracted:imports:src/core/function-core.js=>src/core/lean.js",
       "extracted:imports:src/core/hash.js=>src/core/lean.js",
       "extracted:imports:src/core/impact.js=>src/core/lean.js",
       "extracted:imports:src/core/parse.js=>src/core/lean.js",
@@ -22451,6 +22963,7 @@
      "witnesses": [
       "agent-cli-calls-lean-call-boundary",
       "change-impact-calls-lean-call-boundary",
+      "fn-elaborator-calls-lean-call-boundary",
       "hash-binding-calls-lean-call-boundary",
       "parser-calls-lean-call-boundary",
       "simulation-engine-calls-lean-call-boundary",
@@ -22500,6 +23013,7 @@
      "contract": null,
      "witnesses": [
       "lean-call-boundary-calls-claim-verdict",
+      "lean-call-boundary-calls-fn-core",
       "lean-call-boundary-calls-formal-semantics",
       "lean-call-boundary-calls-model-derivation",
       "lean-call-boundary-calls-model-hash"
@@ -22629,6 +23143,7 @@
       "extracted:imports:formal/Exegra/Core/BehavLive.lean=>formal/Exegra/Core/BehavExec.lean",
       "extracted:imports:formal/Exegra/Core/BehavLive.lean=>formal/Exegra/Core/Live.lean",
       "extracted:imports:formal/Exegra/Core/Compose.lean=>formal/Exegra/Core/Live.lean",
+      "extracted:imports:formal/Exegra/Fn/Prim.lean=>formal/Exegra/Core/Behav/Syntax.lean",
       "extracted:imports:formal/Exegra/Lower.lean=>formal/Exegra/Elab.lean",
       "extracted:imports:formal/Exegra/V2/B/Info.lean=>formal/Exegra/Elab.lean",
       "extracted:imports:formal/Main.lean=>formal/Exegra/Elab.lean"
@@ -24976,6 +25491,7 @@
       "extracted:imports:src/ui/toolbar.js=>src/core/analyze.js",
       "extracted:imports:tools/cargo-outcomes.js=>src/core/evidence-ref.js",
       "extracted:imports:tools/check-spec.js=>src/core/analyze.js",
+      "extracted:imports:tools/fn-cases.js=>src/core/analyze.js",
       "extracted:imports:tools/make-benchmark.js=>src/core/analyze.js",
       "extracted:imports:tools/record-goldens.js=>src/core/analyze.js",
       "extracted:imports:tools/spec-store.js=>src/core/analyze.js"
