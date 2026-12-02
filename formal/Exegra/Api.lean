@@ -5,6 +5,7 @@ import Exegra.Api.Verdict
 import Exegra.Api.Boundary
 import Exegra.Api.Structure
 import Exegra.Api.Fn
+import Exegra.Api.Req
 
 /-!
 The one entry point of the Lean core for the JavaScript shell (`src/core/lean.js`): a JSON
@@ -22,7 +23,7 @@ a name.
 namespace Exegra.Api
 
 /-- The functions of the module ports, in lookup order. -/
-def modules : List Entry := Engine.entries ++ ModelPort.entries ++ VerdictPort.entries ++ BoundaryPort.entries ++ StructurePort.entries ++ FnPort.entries
+def modules : List Entry := Engine.entries ++ ModelPort.entries ++ VerdictPort.entries ++ BoundaryPort.entries ++ StructurePort.entries ++ FnPort.entries ++ ReqPort.entries
 
 def functionsDoc : String := "The registered functions, [{name, doc}], in lookup order."
 
@@ -106,6 +107,9 @@ theorem runAny_eq_parse_call (text : String) :
     runAny text = (Json.parse text >>= call "engine.run") := by
   rw [← Impl.runAny_eq]
   rfl
+
+/-- `req.run` at the boundary runs the request step of `Exegra.Req.request` on the parsed input. -/
+theorem call_req_run (v : Value) : call "req.run" v = Exegra.Req.runValue v := rfl
 
 /-- `model.derive` at the boundary is the model derivation, written as JSON. -/
 theorem call_model_derive (v : Value) : call "model.derive" v = Model.deriveValue v := rfl
