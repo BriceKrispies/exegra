@@ -708,9 +708,12 @@ function contractOf(ctx, eventId) {
 /** @param {Ctx} ctx @param {string} contractId */
 function requiresText(ctx, contractId) {
   const auth = entityOf(ctx, contractId, 'contract')?.data.auth;
-  // With alternative admissions (auth.anyOf), what any alternative requires.
-  const req = [...new Set((Array.isArray(auth?.anyOf) ? auth.anyOf : [auth]).flatMap((/** @type {any} */ x) => arr(x?.requires)).filter((x) => typeof x === 'string'))];
-  return req.length ? `, which requires ${quoted(req)}` : '';
+  // With alternative admissions (auth.anyOf), what any alternative requires; an admission may need membership alone.
+  const alts = Array.isArray(auth?.anyOf) ? auth.anyOf : [auth];
+  const req = [...new Set(alts.flatMap((/** @type {any} */ x) => arr(x?.requires)).filter((x) => typeof x === 'string'))];
+  const member = [...new Set(alts.map((/** @type {any} */ x) => x?.membership).filter((x) => typeof x === 'string'))];
+  const parts = [req.length ? `requires ${quoted(req)}` : '', member.length ? `admits by membership (${member.join(', ')})` : ''].filter(Boolean);
+  return parts.length ? `, which ${parts.join(' and ')}` : '';
 }
 
 /** Every expression string of a transition: its guard, set values and payload values. @param {Entity} t */

@@ -36,6 +36,16 @@ export function isServedOperation(c) {
 }
 
 /**
+ * True when a contract says where the tenant of its request comes from: the input that carries it (tenantInput) or
+ * an input the route or session supplies (binding.suppliedBy).
+ * @param {Entity} c
+ */
+export function hasTenantSource(c) {
+  const d = c.data;
+  return d.tenantInput !== undefined || (isObj(d.binding) && isObj(d.binding.suppliedBy) && Object.keys(d.binding.suppliedBy).length > 0);
+}
+
+/**
  * The consistency rules of operation declarations.
  * @param {Model} model @returns {Diagnostic[]}
  */
@@ -118,8 +128,7 @@ export function operationReadiness(model) {
     if (!nonEmpty(b.method) || !nonEmpty(b.path)) gap(c, 'ready.binding-missing', `Served contract "${c.id}" states no ${[nonEmpty(b.method) ? '' : 'binding.method', nonEmpty(b.path) ? '' : 'binding.path'].filter(Boolean).join(' and ')}, so no route is generated for it.`);
     if (!isObj(d.messages)) gap(c, 'ready.messages-missing', `Served contract "${c.id}" states no messages ({namespace, keyPrefix}): where its texts are kept for translation.`);
     if (!isObj(d.idempotency)) gap(c, 'ready.idempotency-missing', `Served contract "${c.id}" states no idempotency ({mode: required | deferred | not-applicable}).`);
-    const supplied = isObj(b.suppliedBy) && Object.keys(b.suppliedBy).length > 0;
-    if (d.tenantScope === 'request' && d.tenantInput === undefined && !supplied) gap(c, 'ready.tenant-source-missing', `Served contract "${c.id}" is scoped to the request's tenant but says neither which input carries it (tenantInput) nor what the route or session supplies (binding.suppliedBy).`);
+    if (d.tenantScope === 'request' && !hasTenantSource(c)) gap(c, 'ready.tenant-source-missing', `Served contract "${c.id}" is scoped to the request's tenant but says neither which input carries it (tenantInput) nor what the route or session supplies (binding.suppliedBy).`);
   }
   return out;
 }

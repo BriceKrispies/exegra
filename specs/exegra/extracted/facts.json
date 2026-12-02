@@ -3662,12 +3662,18 @@
   {
    "path": "src/core/access.js",
    "language": "js",
-   "digest": "sha256:daf4edeb9f083e877758aca907add429ed4d1982298dd3627042eb7176e15aa2",
+   "digest": "sha256:2a10cc76d791282e24c71a9be072d4835b45520ac2713a67a302ed5ee1a9ed2d",
    "imports": [
     {
      "spec": "./constructs.js",
      "how": "static",
      "resolved": "src/core/constructs.js",
+     "external": false
+    },
+    {
+     "spec": "./operation-declaration.js",
+     "how": "static",
+     "resolved": "src/core/operation-declaration.js",
      "external": false
     }
    ]
@@ -3706,7 +3712,7 @@
   {
    "path": "src/core/capabilities.js",
    "language": "js",
-   "digest": "sha256:9c394f0f31b1b7e97fb8e2344728c8c769fecdf92f79fa82ee552583155730b0",
+   "digest": "sha256:a0b9a2b61669ce864613717d090356e76f53932bc67c83f46f6537fe2aeb0c95",
    "imports": [
     {
      "spec": "./constructs.js",
@@ -3731,7 +3737,7 @@
   {
    "path": "src/core/claim-strength.js",
    "language": "js",
-   "digest": "sha256:5285a7bea72393a85ca400f3f356e7e4c09896b54f03079ea080fb51f1e33ace",
+   "digest": "sha256:8ba16396bb5c38f3c35776fe335ed6077f4a2675e6e10faf4f1591a273bb9d2a",
    "imports": [
     {
      "spec": "./expr.js",
@@ -5776,7 +5782,7 @@
   {
    "path": "src/core/metamodel.json",
    "language": "json",
-   "digest": "sha256:36e21be202ecd2d53fb7a645d72509b5ca6ad249b3f9c07b846aec7ef90d9e9c",
+   "digest": "sha256:bc562d56a9c2a69e9974109fb532bae1d46e456974ddf149573bbcd3cfccbde5",
    "imports": []
   },
   {
@@ -5813,7 +5819,7 @@
   {
    "path": "src/core/operation-declaration.js",
    "language": "js",
-   "digest": "sha256:0f63f6c0965ac336b25c471d9bc88fe09e6d2a8669cbaad1506ca4667428b6cb",
+   "digest": "sha256:b8f1642ad30f5ae2db513d49dcdd9bfa3819842154700e88a736c843a14b58e2",
    "imports": [
     {
      "spec": "./relational-storage.js",
@@ -9218,6 +9224,36 @@
    "ref": "tests/core/activity-pairing.test.js",
    "file": "tests/core/activity-pairing.test.js",
    "line": 20
+  },
+  {
+   "claim": "membership-admission",
+   "ref": "tests/core/admission.test.js#contracts admitted by membership alone validate and are ready",
+   "file": "tests/core/admission.test.js",
+   "line": 19
+  },
+  {
+   "claim": "membership-admission",
+   "ref": "tests/core/admission.test.js#membership on the service scheme is reported once as contract.auth-structured",
+   "file": "tests/core/admission.test.js",
+   "line": 33
+  },
+  {
+   "claim": "membership-admission",
+   "ref": "tests/core/admission.test.js#tenant membership on a contract not scoped to the request is reported once as auth.membership",
+   "file": "tests/core/admission.test.js",
+   "line": 34
+  },
+  {
+   "claim": "membership-admission",
+   "ref": "tests/core/admission.test.js#tenant membership with no tenant source is reported once as auth.membership",
+   "file": "tests/core/admission.test.js",
+   "line": 35
+  },
+  {
+   "claim": "membership-admission",
+   "ref": "tests/core/admission.test.js#an admission with neither requires nor membership is reported once as capability.required",
+   "file": "tests/core/admission.test.js",
+   "line": 36
   },
   {
    "claim": "admit-never-writes-a-rejected-change",

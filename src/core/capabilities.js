@@ -1,8 +1,8 @@
 // Capabilities: the named things a principal may do. A contract's structured auth names the capabilities a
 // call requires (auth.requires); a plan names the capabilities it entitles, unless a capability is core; roles
 // and grants confer capabilities, delegations and token scopes pass them on, and feature flags gate them per
-// tenant. The rules make the model closed: every non-local contract of a specification to generate from
-// requires a capability, every capability can be held and is entitled, every name resolves, and nothing passes
+// tenant. The rules make the model closed: every admission of a non-local contract of a specification to generate
+// from requires a capability or states the membership it needs, every capability can be held and is entitled, every name resolves, and nothing passes
 // on more than its source holds. A plan also states an allowance for every meter (EX-9). Pure and deterministic; run from validate.js. See
 // docs/model-and-format.md#capabilities-plans-and-roles.
 
@@ -71,14 +71,15 @@ export function checkCapabilityConsistency(model) {
     for (const e of kind(k)) list(e.data[key]).forEach((id, i) => known(e, id, [key, i], `${e.kind[0].toUpperCase()}${e.kind.slice(1)} "${e.id}"`));
   }
 
-  // Every contract reachable from outside its process requires a capability, so the generated authorizer has
-  // something to check against the plan, the flags and the principal.
+  // Every admission of a contract reachable from outside its process requires a capability, so the generated
+  // authorizer has something to check against the plan, the flags and the principal, or states that membership
+  // alone admits (any signed-in principal, or a member of the request's tenant).
   if (generating) {
     for (const c of kind('contract')) {
       if (c.data.exposure === undefined || c.data.exposure === 'local') continue;
       // A requires that is there but malformed is contract.auth-structured; each alternative admission requires its own.
       for (const { a, at } of authAlternatives(structuredAuth(c))) {
-        if (a.requires === undefined) err('capability.required', c, `Contract "${c.id}" is ${c.data.exposure} and requires no capability; a contract reachable from outside its process names in auth.requires the capabilities a call needs, so the authorizer checks the tenant's plan, its flags and the principal against them.`, ['auth', ...at]);
+        if (a.requires === undefined && a.membership === undefined) err('capability.required', c, `Contract "${c.id}" is ${c.data.exposure} and requires no capability; a contract reachable from outside its process names in auth.requires the capabilities a call needs, so the authorizer checks the tenant's plan, its flags and the principal against them, or states in auth.membership that any signed-in principal (authenticated) or any member of the request's tenant (tenant) is admitted.`, ['auth', ...at]);
       }
     }
   }

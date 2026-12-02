@@ -17590,6 +17590,7 @@
   ],
   "generation-readiness": [
    "extracted:imports:src/core/access.js=>src/core/constructs.js",
+   "extracted:imports:src/core/access.js=>src/core/operation-declaration.js",
    "extracted:imports:src/core/capabilities.js=>src/core/access.js",
    "extracted:imports:src/core/capabilities.js=>src/core/constructs.js",
    "extracted:imports:src/core/codegen-model.js=>src/core/builtin-types.js",
