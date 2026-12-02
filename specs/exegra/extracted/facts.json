@@ -1299,7 +1299,7 @@
   {
    "path": "formal/Exegra.lean",
    "language": "lean",
-   "digest": "sha256:488a0dda97bcc573d2b827cc60e2209b6edcf37f0d99c1652792f38797c63afd",
+   "digest": "sha256:94f582f349395745b97673620a912ebdad65c890c2ee763215ced583ef455447",
    "imports": [
     {
      "spec": "Exegra.Number",
@@ -1419,6 +1419,12 @@
      "spec": "Exegra.Api",
      "how": "import",
      "resolved": "formal/Exegra/Api.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Fn",
+     "how": "import",
+     "resolved": "formal/Exegra/Fn.lean",
      "external": false
     },
     {
@@ -1708,7 +1714,7 @@
   {
    "path": "formal/Exegra/Api.lean",
    "language": "lean",
-   "digest": "sha256:afe83f42ff8ec774510fbed57807911f8e1dd3d46a1f84381b49d2314777a217",
+   "digest": "sha256:107462fea99572f3622197e791998d17029b9bf279ef0bc453bfeb0a35250ab2",
    "imports": [
     {
      "spec": "Exegra.Api.Basic",
@@ -1744,6 +1750,12 @@
      "spec": "Exegra.Api.Structure",
      "how": "import",
      "resolved": "formal/Exegra/Api/Structure.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Api.Fn",
+     "how": "import",
+     "resolved": "formal/Exegra/Api/Fn.lean",
      "external": false
     }
    ]
@@ -1831,6 +1843,25 @@
      "spec": "Exegra.ProveLive",
      "how": "import",
      "resolved": "formal/Exegra/ProveLive.lean",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "formal/Exegra/Api/Fn.lean",
+   "language": "lean",
+   "digest": "sha256:84dc436a1c60a80fcb8a0390ffa2f3cd0ba49fec54c9051844fdcd3d4dcf1d48",
+   "imports": [
+    {
+     "spec": "Exegra.Api.Basic",
+     "how": "import",
+     "resolved": "formal/Exegra/Api/Basic.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Fn.Check",
+     "how": "import",
+     "resolved": "formal/Exegra/Fn/Check.lean",
      "external": false
     }
    ]
@@ -2567,6 +2598,175 @@
      "spec": "Exegra.Value",
      "how": "import",
      "resolved": "formal/Exegra/Value.lean",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "formal/Exegra/Fn.lean",
+   "language": "lean",
+   "digest": "sha256:a1df821b0b6d7ede474d130e6b4c02c844dc756f24f55603a162f8a9f40814a1",
+   "imports": [
+    {
+     "spec": "Exegra.Fn.Ty",
+     "how": "import",
+     "resolved": "formal/Exegra/Fn/Ty.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Fn.Order",
+     "how": "import",
+     "resolved": "formal/Exegra/Fn/Order.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Fn.Views",
+     "how": "import",
+     "resolved": "formal/Exegra/Fn/Views.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Fn.Decimal",
+     "how": "import",
+     "resolved": "formal/Exegra/Fn/Decimal.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Fn.Prim",
+     "how": "import",
+     "resolved": "formal/Exegra/Fn/Prim.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Fn.Tm",
+     "how": "import",
+     "resolved": "formal/Exegra/Fn/Tm.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Fn.Eval",
+     "how": "import",
+     "resolved": "formal/Exegra/Fn/Eval.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Fn.Check",
+     "how": "import",
+     "resolved": "formal/Exegra/Fn/Check.lean",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "formal/Exegra/Fn/Check.lean",
+   "language": "lean",
+   "digest": "sha256:649c9debe1a7ce37ff3071cdcb4a5c90c5cbdc99d870685d58796873f2c2a08f",
+   "imports": [
+    {
+     "spec": "Exegra.Fn.Eval",
+     "how": "import",
+     "resolved": "formal/Exegra/Fn/Eval.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Json",
+     "how": "import",
+     "resolved": "formal/Exegra/Json.lean",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "formal/Exegra/Fn/Decimal.lean",
+   "language": "lean",
+   "digest": "sha256:a96b9091c5900ed727edaef3cb098f35adc6958c5b2822d0b54fea9d2307389f",
+   "imports": []
+  },
+  {
+   "path": "formal/Exegra/Fn/Eval.lean",
+   "language": "lean",
+   "digest": "sha256:611e87365a5ba08338e0f5761b4b9e590edfa19a715fa2222373596b92b6d1d2",
+   "imports": [
+    {
+     "spec": "Exegra.Fn.Tm",
+     "how": "import",
+     "resolved": "formal/Exegra/Fn/Tm.lean",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "formal/Exegra/Fn/Order.lean",
+   "language": "lean",
+   "digest": "sha256:8cb2a86e5e96c824cd38f9d381cc929c194e07b0093f9388180ec8f7fac9bf56",
+   "imports": [
+    {
+     "spec": "Exegra.Fn.Ty",
+     "how": "import",
+     "resolved": "formal/Exegra/Fn/Ty.lean",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "formal/Exegra/Fn/Prim.lean",
+   "language": "lean",
+   "digest": "sha256:64f96d3d53954ae7bf7679f4d33626dae326c2e6d7e868a5c78979e3b17ee4b3",
+   "imports": [
+    {
+     "spec": "Exegra.Fn.Order",
+     "how": "import",
+     "resolved": "formal/Exegra/Fn/Order.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Fn.Views",
+     "how": "import",
+     "resolved": "formal/Exegra/Fn/Views.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Fn.Decimal",
+     "how": "import",
+     "resolved": "formal/Exegra/Fn/Decimal.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Core.Behav.Syntax",
+     "how": "import",
+     "resolved": "formal/Exegra/Core/Behav/Syntax.lean",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "formal/Exegra/Fn/Tm.lean",
+   "language": "lean",
+   "digest": "sha256:9d744be559ef4fd12d07e12713e6942e3410378a5640cf63bb718058be59f952",
+   "imports": [
+    {
+     "spec": "Exegra.Fn.Prim",
+     "how": "import",
+     "resolved": "formal/Exegra/Fn/Prim.lean",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "formal/Exegra/Fn/Ty.lean",
+   "language": "lean",
+   "digest": "sha256:b4d5c98f3a66f7958019b0a5bd5314f1bf3425cf85372b569e1ad847bb1ac458",
+   "imports": []
+  },
+  {
+   "path": "formal/Exegra/Fn/Views.lean",
+   "language": "lean",
+   "digest": "sha256:287f76899eec8cb804b8452e3ccb84771c3f042f330ba3359facf68fd7b03408",
+   "imports": [
+    {
+     "spec": "Exegra.Fn.Ty",
+     "how": "import",
+     "resolved": "formal/Exegra/Fn/Ty.lean",
      "external": false
     }
    ]
@@ -5145,6 +5345,37 @@
    ]
   },
   {
+   "path": "src/core/function-core.js",
+   "language": "js",
+   "digest": "sha256:ec1df6336e9403ff912252a4761cb4389d28c125a10c16860133b53841f4bcf5",
+   "imports": [
+    {
+     "spec": "./function.js",
+     "how": "static",
+     "resolved": "src/core/function.js",
+     "external": false
+    },
+    {
+     "spec": "./function-value.js",
+     "how": "static",
+     "resolved": "src/core/function-value.js",
+     "external": false
+    },
+    {
+     "spec": "./expr.js",
+     "how": "static",
+     "resolved": "src/core/expr.js",
+     "external": false
+    },
+    {
+     "spec": "./lean.js",
+     "how": "static",
+     "resolved": "src/core/lean.js",
+     "external": false
+    }
+   ]
+  },
+  {
    "path": "src/core/function-coverage.js",
    "language": "js",
    "digest": "sha256:db4d786abf0d64ab0a098ef53544fef071885c11424b2dbf6ef83d4a83e61714",
@@ -5178,7 +5409,7 @@
   {
    "path": "src/core/function-value.js",
    "language": "js",
-   "digest": "sha256:415b9a152e9edb47c5ee717ffbc64c9e6f365afa4461cc7f1940ca352aa48971",
+   "digest": "sha256:6f617bb6d26931a8da5c531aebcd09d67f80f1ff3c8f5c5a3c608f6b55dac675",
    "imports": [
     {
      "spec": "./expr.js",
@@ -5191,7 +5422,7 @@
   {
    "path": "src/core/function.js",
    "language": "js",
-   "digest": "sha256:1ef0ef24ae815d3e909edf0a8f13b5c01ff467121e00b418f632c2efcc7c66c6",
+   "digest": "sha256:edfea4fa76f4dec6794b066291003212894416b2e1cc8e7d7b7cbd3a9f18cb51",
    "imports": [
     {
      "spec": "./codegen-model.js",
@@ -7904,6 +8135,37 @@
      "spec": "./surface.js",
      "how": "static",
      "resolved": "tools/surface.js",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "tools/fn-cases.js",
+   "language": "js",
+   "digest": "sha256:47794489e9fef7785218c71a704b6064c310f71281e03dcc698a7d465cceaa0f",
+   "imports": [
+    {
+     "spec": "node:fs",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "node:url",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "../src/core/analyze.js",
+     "how": "static",
+     "resolved": "src/core/analyze.js",
+     "external": false
+    },
+    {
+     "spec": "../src/core/function-core.js",
+     "how": "static",
+     "resolved": "src/core/function-core.js",
      "external": false
     }
    ]
@@ -11144,6 +11406,24 @@
    "ref": "tests/core/flows.test.js",
    "file": "tests/core/flows.test.js",
    "line": 67
+  },
+  {
+   "claim": "fn-core-examples-agree",
+   "ref": "tests/core/fn-core.test.js#fn cases on the Lean core: every surface case gives the expected outcome",
+   "file": "tests/core/fn-core.test.js",
+   "line": 39
+  },
+  {
+   "claim": "fn-core-examples-agree",
+   "ref": "tests/core/fn-core.test.js#fn core cases: decimals and the checks of the core give the expected outcome",
+   "file": "tests/core/fn-core.test.js",
+   "line": 46
+  },
+  {
+   "claim": "fn-core-examples-agree",
+   "ref": "tests/core/fn-core.test.js#fixture examples agree on the Lean core and the JavaScript evaluator",
+   "file": "tests/core/fn-core.test.js",
+   "line": 60
   },
   {
    "claim": "numbers-are-exact-rationals",
