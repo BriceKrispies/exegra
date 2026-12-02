@@ -429,7 +429,7 @@
     {
       "id": "capability-model-closed",
       "kind": "invariant",
-      "statement": "Capability, plan, role, grant, delegation, tokenScope and featureFlag are entity kinds, and a contract auth names the capabilities it requires in requires; every capability a contract, plan, role, grant, delegation, token scope or flag names is a capability (capability.unknown); with system.generation set every contract that is not local requires at least one (capability.required); every capability is conferred by some role or grant and is core or entitled by some plan (capability.unreachable); a delegation passes on only capabilities its source (role, token scope, grant or delegation) holds and a grant confers only capabilities its issuer role holds (delegation.exceeds); and a grant or delegation maxDuration is a positive duration (capability.duration).",
+      "statement": "Capability, plan, role, grant, delegation, tokenScope and featureFlag are entity kinds, and a contract auth names the capabilities it requires in requires; every capability a contract, plan, role, grant, delegation, token scope or flag names is a capability (capability.unknown); with system.generation set every admission of a contract that is not local requires at least one capability or states the membership that admits it (capability.required); every capability is conferred by some role or grant and is core or entitled by some plan (capability.unreachable); a delegation passes on only capabilities its source (role, token scope, grant or delegation) holds and a grant confers only capabilities its issuer role holds (delegation.exceeds); and a grant or delegation maxDuration is a positive duration (capability.duration).",
       "rationale": "Evidence is the core tests of WG-4954 (tests/core/capabilities.test.js): a specification whose contracts require capabilities that roles confer and plans entitle validates clean, a missing requires is accepted only without the switch or on a local contract, and each rule is reported once at its position by a fixture that breaks only it. Supported, not verified, because Exegra does not check its own validation rules.",
       "subjects": [
         "generation-readiness",
@@ -664,6 +664,23 @@
       },
       "statement": "When system.generation sets target typescript and storage postgres, readiness reports a record without storage.namespace (ready.storage-namespace-missing) or storage.partition (ready.storage-partition-missing), a record in a per-tenant partition without a row policy (ready.row-policy-missing), a field with no column type (ready.column-type-unresolved), and a served operation without binding.method and binding.path (ready.binding-missing), messages (ready.messages-missing) or idempotency (ready.idempotency-missing), or scoped to the request without tenantInput or binding.suppliedBy (ready.tenant-source-missing); for any other target none of them is reported.",
       "rationale": "EX-35: the parts a Postgres and TypeScript generator needs become mandatory only under that target, as the existing ready rules are under system.generation. Evidence is the core tests: each gap left once in the shop is reported once under typescript with postgres and not at all under rust. Supported, not verified: Exegra does not check its own validation rules."
+    },
+    {
+      "id": "membership-admission",
+      "kind": "invariant",
+      "subjects": [
+        "generation-readiness",
+        "validator"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "evaluate": {
+        "method": "external-evidence"
+      },
+      "statement": "A session or delegation admission may state membership: authenticated (any signed-in principal) or tenant (a member of the tenant the request is made in), alone or beside requires, in a single auth or in any anyOf alternative; such an admission satisfies capability.required without a capability; membership on another scheme or with another value is contract.auth-structured; membership tenant on a contract whose tenantScope is not request, or that states no tenant source (tenantInput or binding.suppliedBy), is auth.membership; the capabilities a contract requires are those its admissions name, none for an admission by membership alone, and claim strength reports the membership a contract admits by.",
+      "rationale": "EX-38: without it an admission that needs only a signed-in caller or a member of the tenant had to name a synthetic capability held by a synthetic role. Evidence is the core tests: a shop whose contracts admit by membership validates and is ready, and each rule is broken once by a fixture that reports exactly its code. Supported, not verified: Exegra does not check its own validation rules."
     }
   ]
 }

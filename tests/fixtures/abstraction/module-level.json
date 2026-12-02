@@ -23277,6 +23277,41 @@
    }
   },
   {
+   "key": "module:src/core/access.js->module:src/core/operation-declaration.js:imports",
+   "from": "module:src/core/access.js",
+   "to": "module:src/core/operation-declaration.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/access.js=>src/core/operation-declaration.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/access.js=>src/core/operation-declaration.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/access.js",
+     "to": "module:src/core/operation-declaration.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
    "key": "module:src/core/analyze.js->module:src/core/derivation-cache.js:imports",
    "from": "module:src/core/analyze.js",
    "to": "module:src/core/derivation-cache.js",
@@ -50199,7 +50234,8 @@
   },
   "module:src/core/access.js": {
    "out": [
-    "extracted:imports:src/core/access.js=>src/core/constructs.js"
+    "extracted:imports:src/core/access.js=>src/core/constructs.js",
+    "extracted:imports:src/core/access.js=>src/core/operation-declaration.js"
    ],
    "in": [
     "extracted:imports:src/core/capabilities.js=>src/core/access.js",
@@ -51303,6 +51339,7 @@
     "extracted:imports:src/core/operation-declaration.js=>src/core/relational-storage.js"
    ],
    "in": [
+    "extracted:imports:src/core/access.js=>src/core/operation-declaration.js",
     "extracted:imports:src/core/readiness.js=>src/core/operation-declaration.js",
     "extracted:imports:src/core/validate.js=>src/core/operation-declaration.js"
    ]
@@ -59827,7 +59864,8 @@
      "kind": "imports",
      "contract": null,
      "witnesses": [
-      "extracted:imports:src/core/access.js=>src/core/constructs.js"
+      "extracted:imports:src/core/access.js=>src/core/constructs.js",
+      "extracted:imports:src/core/access.js=>src/core/operation-declaration.js"
      ],
      "events": [],
      "ports": [],
@@ -62625,6 +62663,7 @@
      "kind": "imports",
      "contract": null,
      "witnesses": [
+      "extracted:imports:src/core/access.js=>src/core/operation-declaration.js",
       "extracted:imports:src/core/readiness.js=>src/core/operation-declaration.js",
       "extracted:imports:src/core/validate.js=>src/core/operation-declaration.js"
      ],

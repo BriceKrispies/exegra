@@ -934,6 +934,7 @@ Who may call a contract, and from where, is data, so validation can check the se
 "auth": {
   "scheme": "session",        // how the caller proves who it is (below)
   "requires": ["content-publish"], // the capabilities a call needs, every one ([Capabilities, plans and roles](#capabilities-plans-and-roles))
+  "membership": "tenant",     // or "authenticated": who is admitted without a capability (session, delegation; below)
   "roles": ["author"],        // any one of these roles admits the caller (session, delegation, in-process)
   "policies": ["p-save"],     // policies of this contract that must permit the call (session, delegation, in-process)
   "tenantPolicies": true,     // the tenant's own policies, data the running system holds, decide in the handler
@@ -956,6 +957,12 @@ Who may call a contract, and from where, is data, so validation can check the se
 | `in-process` | nothing: a local call inside the process |
 
 A member on a scheme it does not apply to is refused. Nothing unstated is admitted: a generated authorizer refuses a contract whose auth it cannot read, and the scheme decides everything the route checks.
+
+**Membership admission (EX-38).** `membership` says that an admission needs a principal and no capability: `authenticated` admits any signed-in principal (of any tenant, or of none), `tenant` admits any principal who is a member of the tenant the request is made in (through a role of the tenant, a team of the tenant, or a live grant for it). It applies to the `session` and `delegation` schemes, the two that present a principal. It may stand alone, `{"scheme": "session", "membership": "tenant"}`, or beside `requires`, when the principal must be a member and hold the capabilities. With `tenant` the contract is scoped to the request's tenant (`tenantScope: "request"`) and says where that tenant comes from: `tenantInput` or an input of `binding.suppliedBy` ([Operation declarations](#operation-declarations)). An admission by membership alone is not checked against the tenant's plan or its feature flags, since it uses no capability; a generated authorizer checks only that the caller is signed in, and for `tenant` that the caller's memberships include the request's tenant. Each `anyOf` alternative states its own.
+
+| Code | Rule |
+|---|---|
+| `auth.membership` | An admission with `membership: "tenant"` is on a contract whose `tenantScope` is `request` and that states `tenantInput` or `binding.suppliedBy`. A `membership` on another scheme than session or delegation, or of another value, is `contract.auth-structured`. |
 
 **Alternative admissions.** `{"anyOf": [<auth>, <auth>, ...], "description"?: "..."}` admits a call that any one alternative admits, such as a person's session or a service credential. It lists two or more alternatives, each an auth `{scheme, ...}` of its own (no `anyOf` inside), and holds nothing else beside them. Every rule below applies to each alternative: each states its `requires`, a public contract accepts the service credential in none, a public write is protected in every one. What a contract requires is what any alternative requires.
 
@@ -1040,7 +1047,7 @@ What a principal may do is data too: a *capability* is a named thing to do, and 
 "featureFlags": [{ "id": "scheduling", "gates": ["content-schedule"], "default": "off" }]
 ```
 
-- A **contract** names the capabilities a call needs in `auth.requires` (on any scheme).
+- A **contract** names the capabilities a call needs in `auth.requires` (on any scheme), or admits by membership alone (`auth.membership`).
 - A **plan** names the capabilities it entitles; a capability marked `core` is entitled on every plan.
 - A **role** confers capabilities. A `platform` role is the platform's own (operators, services, the anonymous visitor): what the specification lists is what it confers. A `tenant` role is one a tenant starts with: the role is tenant data the tenant may change, and the list is where it starts. `holders` says who may hold it: `person`, `service`, `agent`, `team`, `anonymous`, `external` (a party that proves itself by signature or provisioning token).
 - A **grant** confers capabilities that holders of the `issuer` role issue to holders of the `grantee` role, in one tenant when `perTenant`, for at most `maxDuration`.
@@ -1050,7 +1057,7 @@ What a principal may do is data too: a *capability* is a named thing to do, and 
 A call is admitted when all of these hold for every capability it requires: the tenant's plan entitles it (or it is core), no flag gating it is off for the tenant, the principal holds it (through its roles, its teams' roles or a live grant for this tenant), and, under a delegation, the delegation and the token's scopes pass it on and the delegator holds it.
 
 |---|---|
-| `capability.required` | With `system.generation`, every contract that is not local requires at least one capability (`auth.requires`). A `requires` that is not a non-empty list of names is `contract.auth-structured`. |
+| `capability.required` | With `system.generation`, every admission of a contract that is not local requires at least one capability (`auth.requires`) or states the membership that admits it (`auth.membership`, [Contract exposure and auth](#contract-exposure-and-auth)). A `requires` that is not a non-empty list of names is `contract.auth-structured`. |
 | `capability.unknown` | Every capability a contract requires, a plan entitles, a role or grant confers, a delegation or token scope passes on and a flag gates is a capability. |
 | `capability.unreachable` | Every capability is conferred by some role or grant, and is core or entitled by some plan; otherwise nobody could ever use it. |
 | `delegation.exceeds` | A delegation passes on only capabilities its `from` holds, and a grant confers only capabilities its issuer role holds. |

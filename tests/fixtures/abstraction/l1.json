@@ -4196,6 +4196,7 @@
    "extracted:imports:src/core/abstraction.js=>src/core/own.js",
    "extracted:imports:src/core/abstraction.js=>src/core/query.js",
    "extracted:imports:src/core/access.js=>src/core/constructs.js",
+   "extracted:imports:src/core/access.js=>src/core/operation-declaration.js",
    "extracted:imports:src/core/analyze.js=>src/core/derivation-cache.js",
    "extracted:imports:src/core/analyze.js=>src/core/parse.js",
    "extracted:imports:src/core/analyze.js=>src/core/validate.js",

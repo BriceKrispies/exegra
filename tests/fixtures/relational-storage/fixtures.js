@@ -99,6 +99,19 @@ export function spec(mutate = () => {}, { generation = 'typescript' } = {}) {
         inputs: [{ name: 'tenant-id', type: 'tenant-id' }, { name: 'order-id', type: 'order-id' }, { name: 'qty', type: 'i32' }, { name: 'request-key', type: 'string' }],
         outputs: [{ name: 'line-id', type: 'order-line-id' }],
         errors: [{ name: 'qty-invalid', code: 'ORDERS_QTY_INVALID' }] },
+      // Admitted by membership alone (EX-38): any signed-in principal, and any member of the request's tenant.
+      { id: 'current-principal', name: 'Who am I', realisation: 'generated', implementedBy: 'orders',
+        readOnly: true, exposure: 'public', tenantScope: 'none',
+        binding: { protocol: 'http', method: 'GET', path: '/api/me', operation: 'currentPrincipal' },
+        idempotency: { mode: 'not-applicable' }, messages: { namespace: 'operations/orders', keyPrefix: 'currentPrincipal' },
+        auth: { scheme: 'session', membership: 'authenticated' },
+        outputs: [{ name: 'principal-id', type: 'string' }] },
+      { id: 'count-open-lines', name: 'Count open lines', realisation: 'generated', implementedBy: 'orders',
+        readOnly: true, exposure: 'public', tenantScope: 'request', tenantInput: 'tenant-id',
+        binding: { protocol: 'http', method: 'GET', path: '/api/orders/open-count', operation: 'countOpenLines', suppliedBy: { 'tenant-id': 'session' } },
+        idempotency: { mode: 'not-applicable' }, messages: { namespace: 'operations/orders', keyPrefix: 'countOpenLines' },
+        auth: { anyOf: [{ scheme: 'session', membership: 'tenant' }, { scheme: 'delegation', membership: 'tenant', requires: ['orders-read'] }] },
+        inputs: [{ name: 'tenant-id', type: 'tenant-id' }], outputs: [{ name: 'count', type: 'i64' }] },
       { id: 'price-line', name: 'Price a line', realisation: 'generated', implementedBy: 'orders', exposure: 'local',
         auth: { scheme: 'in-process' }, inputs: [{ name: 'qty', type: 'i32' }], outputs: [{ name: 'price', type: 'money' }] },
     ],
@@ -162,6 +175,18 @@ export const OPERATION_FIXTURES = [
   ['a public contract one of whose admissions is the service credential', 'auth.service-public', (d) => { con(d, 'list-order-lines').auth.anyOf[1] = { scheme: 'service', requires: ['orders-read'] }; }],
   ['an admission that requires no capability', 'capability.required', (d) => { delete con(d, 'add-order-line').auth.anyOf[1].requires; }],
   ['an admission that requires an unknown capability', 'capability.unknown', (d) => { con(d, 'add-order-line').auth.anyOf[1].requires = ['orders-delete']; }],
+];
+
+/**
+ * Admission by membership (EX-38): each rule broken once.
+ * @type {[string, string, (d: any) => void][]}
+ */
+export const MEMBERSHIP_FIXTURES = [
+  ['membership on the service scheme', 'contract.auth-structured', (d) => { con(d, 'add-order-line').auth.anyOf[1].membership = 'tenant'; }],
+  ['a membership that is not a known value', 'contract.auth-structured', (d) => { con(d, 'current-principal').auth.membership = 'anyone'; }],
+  ['tenant membership on a contract not scoped to the request', 'auth.membership', (d) => { con(d, 'current-principal').auth.membership = 'tenant'; }],
+  ['tenant membership with no tenant source', 'auth.membership', (d) => { const c = con(d, 'count-open-lines'); delete c.tenantInput; delete c.binding.suppliedBy; delete c.auth.anyOf[1].membership; delete c.implementedBy; }],
+  ['an admission with neither requires nor membership', 'capability.required', (d) => { delete con(d, 'count-open-lines').auth.anyOf[0].membership; }],
 ];
 
 /**

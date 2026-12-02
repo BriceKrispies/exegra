@@ -4,10 +4,13 @@
 // state-changing contract needs a browser session with CSRF and origin or a verified credential, an anonymous
 // caller is admitted only where the specification says why and limits it with a quota, a service credential is
 // never accepted on a public contract, and an internal or local contract is never routable through the gateway.
-// An auth may list alternative admissions (anyOf), each checked as an auth of its own.
+// An auth may list alternative admissions (anyOf), each checked as an auth of its own. A session or delegation
+// admission may need only membership (an authenticated principal, or a member of the request's tenant) instead of
+// a capability.
 // Pure and deterministic; run from validate.js. See docs/model-and-format.md#contract-exposure-and-auth.
 
 import { durationNs } from './constructs.js';
+import { hasTenantSource } from './operation-declaration.js';
 
 /** @typedef {import('./types.js').Model} Model */
 /** @typedef {import('./types.js').Entity} Entity */
@@ -18,6 +21,12 @@ export const EXPOSURES = Object.freeze(['public', 'internal', 'local']);
 
 /** How a caller proves who it is. */
 export const AUTH_SCHEMES = Object.freeze(['anonymous', 'session', 'service', 'provisioning-token', 'signature', 'signed-address', 'delegation', 'in-process']);
+
+/**
+ * What an admission needs of the principal besides capabilities: authenticated (any signed-in principal) or tenant
+ * (a member of the tenant the request is made in).
+ */
+export const MEMBERSHIPS = Object.freeze(['authenticated', 'tenant']);
 
 /** What a contract may return of tenant data. */
 export const TENANT_SCOPES = Object.freeze(['request', 'none', 'platform']);
@@ -38,6 +47,7 @@ const MEMBERS = {
   stepUp: ['session', 'delegation'],
   secret: ['signature', 'signed-address'],
   justification: ['anonymous'],
+  membership: ['session', 'delegation'],
 };
 
 /** Schemes whose credential a browser never attaches by itself, so a write needs no CSRF token: it is verified. */
@@ -173,6 +183,12 @@ export function checkAccessConsistency(model) {
         });
       }
 
+      // Membership of the request's tenant needs a request tenant and somewhere it is read from.
+      if (a.membership === 'tenant' && scheme && MEMBERS.membership?.includes(scheme)) {
+        if (d.tenantScope !== 'request') err('auth.membership', c, `An admission of contract "${c.id}" needs membership of the request's tenant, but the contract's tenantScope is ${d.tenantScope === undefined ? 'not stated' : `"${d.tenantScope}"`}; only a contract scoped to the request's tenant (request) has one to be a member of.`, at('membership'));
+        else if (!hasTenantSource(c)) err('auth.membership', c, `An admission of contract "${c.id}" needs membership of the request's tenant, but the contract says neither which input carries the tenant (tenantInput) nor what the route or session supplies (binding.suppliedBy).`, at('membership'));
+      }
+
       // Development and fixture contracts are never open to anonymous callers.
       if (d.development !== undefined) {
         if (scheme === 'anonymous') err('auth.dev-only', c, `Contract "${c.id}" is a development contract open to anonymous callers; a development fixture names who may use it (a session with roles).`, at('scheme'));
@@ -224,6 +240,7 @@ function checkShape(c, a, err, at) {
     if (key === 'policies' && !(Array.isArray(v) && v.length && v.every(nonEmpty))) bad('"policies" is a non-empty list of policy ids.', [key]);
     if (key === 'requires' && !(Array.isArray(v) && v.length && v.every(nonEmpty))) bad('"requires" is a non-empty list of capability ids, every one of which a call needs.', [key]);
     if (['tenantPolicies', 'csrf', 'origin'].includes(key) && typeof v !== 'boolean') bad(`"${key}" is true or false.`, [key]);
+    if (key === 'membership' && !MEMBERSHIPS.includes(v)) bad(`"membership" is ${JSON.stringify(v)}; it is one of ${MEMBERSHIPS.join(', ')}.`, [key]);
     if (key === 'stepUp' && durationNs(v) === null) bad('"stepUp" is how recently the caller must have proved who it is, a positive duration such as "5 min".', [key]);
     if (['secret', 'justification', 'description'].includes(key) && !nonEmpty(v)) bad(`"${key}" is a non-empty text.`, [key]);
   }
