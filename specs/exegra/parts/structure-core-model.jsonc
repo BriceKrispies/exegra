@@ -807,6 +807,53 @@
       "tags": [
         "verdict-kernel"
       ]
+    },
+    {
+      "id": "fn-core",
+      "name": "Business-language core (Lean 4)",
+      "parent": "semantic-core",
+      "category": "logical",
+      "runsIn": "both",
+      "purpose": "The normative meaning of the function body language (docs/business-language.md, section 4): a pure, total, typed core defined in Lean, with types and their meaning, intrinsically typed terms, a total evaluator, the primitive catalogue, fixed-point decimals with explicit rounding and the total order of values. The JavaScript evaluator (src/core/function.js) is the shell's copy, held to it by a shared case table.",
+      "responsibilities": [
+        "Define the core's types (Exegra.Fn.Ty: unit, bool, bounded int, the untyped number num, decimals dec s, str, list, map, option, result, record, sum and named declared types) and their meaning as the values that have them (Ty.denote, the subtype of the value domain Val by the typing Has), so a recursive declared type is a named type unfolded through the table of declared types",
+        "Define intrinsically typed terms with de Bruijn variables (Exegra.Fn.Tm): a term that is ill typed, refers to a variable that does not exist, matches a sum without one alternative per variant, calls a function declared after it or raises an error its function does not declare cannot be written",
+        "Evaluate terms with a total Lean function (Exegra.Fn.eval) whose result carries the typing of its value, with a fixed order of evaluation and errors as values (overflow, operand, divZero, outOfRange, recursion; a declared error is raised with fail and becomes the err of the callee's result at a call); programs list functions so that each calls only those before it (Prog.calls, structural), and a self-call is evaluated by well-founded recursion on the size of the argument at the function's decreasing parameter, a self-call that does not decrease being the error recursion",
+        "Keep the primitive catalogue closed (Exegra.Fn.Prim): integer arithmetic is the behaviour calculus's AOp.apply on the integer type (arith_is_behav) and untyped numbers use its exact rational arithmetic, checked in +-(2^53 - 1); conversions, comparisons by the total order, strings by Unicode scalar value, lists, maps in ascending key order, stable sort by key, and decimal addition, multiplication, division and rescaling with a stated rounding mode",
+        "Prove the decimal laws: rounding never changes an exact value (roundDiv_exact, roundTo_exact), is monotone (roundDiv_mono, roundTo_mono) and depends only on the fraction (roundDiv_scale), and the rescaling primitive is roundTo of the exact value (rescale_spec)",
+        "Prove the order laws of the total order of values (Val.cmp): it agrees with equality (Val.cmp_eq_iff) and is antisymmetric (Val.cmp_swap)",
+        "Check core programs given as JSON into typed terms (Exegra.Fn.checkProgram, bidirectional and total on a fuel bound) and run them at the call boundary as fn.run and fn.check"
+      ],
+      "unknowns": [
+        "Transitivity of the order of values and the sortedness and stability of sortByKey are not proved yet (EX-46).",
+        "Structural recursion is evaluated by well-founded recursion on value size with a runtime check, not by Lean's structural recursion on a generated inductive per recursive type as docs/business-language.md 4.8 proposes; that elaborated self-calls never reach the error recursion is not proved (EX-47)."
+      ],
+      "implementation": {
+        "status": "not-implemented",
+        "language": "lean"
+      }
+    },
+    {
+      "id": "fn-elaborator",
+      "name": "Business-language elaborator",
+      "parent": "semantic-core",
+      "category": "logical",
+      "runsIn": "both",
+      "purpose": "Elaborates the typed body-language AST of a specification's functions (src/core/function.js and function-syntax.js) to core terms as JSON, which the Lean core checks and evaluates, and compares the two evaluators on every example (docs/business-language.md, sections 3 and 9).",
+      "responsibilities": [
+        "Translate the format's types of a specification (structs, unions, enums, ids and scalars, lists, maps, options, results, integer types and numbers) into core types, every declared struct, union and enum becoming a named type of the program's table",
+        "Lower each surface form to the core: name resolution to de Bruijn indices, the implicit coercions of the surface typing (a T where an option is expected, numbers across numeric types) made explicit, match to case, optCase and resCase, map, filter, find, any, all and sortBy to fold and primitives with the short-circuit order of the JavaScript evaluator, try to a resCase that re-raises, && and || to ite, format with {} placeholders to string primitives",
+        "Order the functions so that each calls only those before it, a structural self-call carrying its decreasing parameter, and refuse a function (and every function that calls it) that uses a form outside the core with the reason, never a silent approximation",
+        "Run a function through the Lean core (fn.run) on example arguments and convert values between the examples' JSON and the core's"
+      ],
+      "unknowns": [
+        "The elaborator is JavaScript and untrusted: the Lean checker refuses any ill-typed term it produces, but that it preserves the meaning of each surface form is checked only on examples and the shared case table, not proved (EX-47).",
+        "format with {:?} or {:json}, parseTime, eval, check and print of a language and the json and bytes types are outside the core, so functions that use them are refused (EX-48)."
+      ],
+      "implementation": {
+        "status": "not-implemented",
+        "language": "js"
+      }
     }
   ],
   "relationships": [
@@ -1090,6 +1137,34 @@
       "from": "change-impact",
       "to": "claim-method-registry",
       "description": "Links a claim to its Lean theorem when the method's descriptor says its status rests on one."
+    },
+    {
+      "id": "fn-core-imports-lts-foundation",
+      "kind": "imports",
+      "from": "fn-core",
+      "to": "lts-foundation",
+      "description": "Reuses the behaviour calculus's checked arithmetic: AOp.apply, the integer ranges and the exact rational arithmetic of untyped numbers (Core/Behav/Syntax.lean)."
+    },
+    {
+      "id": "fn-core-imports-formal-semantics",
+      "kind": "imports",
+      "from": "fn-core",
+      "to": "formal-semantics",
+      "description": "Reads and writes core programs and values as JSON with Exegra.Json and Exegra.Value."
+    },
+    {
+      "id": "fn-elaborator-calls-lean-call-boundary",
+      "kind": "invokes",
+      "from": "fn-elaborator",
+      "to": "lean-call-boundary",
+      "description": "Checks and evaluates elaborated programs with fn.run."
+    },
+    {
+      "id": "fn-elaborator-imports-generation-readiness",
+      "kind": "imports",
+      "from": "fn-elaborator",
+      "to": "generation-readiness",
+      "description": "Reads the typed signatures and annotated ASTs of analyzeFunctions and decodes example values with function-value.js."
     }
   ]
 }

@@ -1353,6 +1353,264 @@
       "evaluate": {
         "method": "external-evidence"
       }
+    },
+    {
+      "id": "fn-core-type-safe",
+      "kind": "invariant",
+      "statement": "A value the business-language core's evaluator returns for a term has the type of the term: Exegra.Fn.eval returns a value of Ty.denote, the values with that type, so a well-typed term never gets stuck.",
+      "subjects": [
+        "fn-core"
+      ],
+      "assumptions": [
+        "trusted-lean-kernel"
+      ],
+      "rationale": "By construction (docs/business-language.md 4.9): terms are intrinsically typed and eval's result type carries the typing; the theorem only reads it back.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "theorem": "Exegra.Fn.eval_typed",
+        "about": [
+          "Exegra.Fn.eval"
+        ]
+      }
+    },
+    {
+      "id": "fn-core-deterministic",
+      "kind": "invariant",
+      "statement": "The business-language core's evaluator is deterministic: one term and one environment give one outcome.",
+      "subjects": [
+        "fn-core"
+      ],
+      "assumptions": [
+        "trusted-lean-kernel"
+      ],
+      "rationale": "eval is a Lean function (docs/business-language.md 4.9).",
+      "evaluate": {
+        "method": "lean-theorem",
+        "theorem": "Exegra.Fn.eval_deterministic",
+        "about": [
+          "Exegra.Fn.eval"
+        ]
+      }
+    },
+    {
+      "id": "fn-core-total",
+      "kind": "invariant",
+      "statement": "Every function of a core program returns a value of its result type or an error on every argument: Exegra.Fn.Prog.calls is a total definition, structural on the program (each body calls only the functions before it) and well-founded on self-calls.",
+      "subjects": [
+        "fn-core"
+      ],
+      "assumptions": [
+        "trusted-lean-kernel"
+      ],
+      "rationale": "Lean accepts eval (mutual structural recursion on terms), runSelf (well-founded on the size of the decreasing argument) and Prog.calls (structural); the lean-theorem gate refuses a partial or opaque definition, so the existence statement holds only of a total one.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "theorem": "Exegra.Fn.Prog.calls_total",
+        "about": [
+          "Exegra.Fn.Prog.calls"
+        ]
+      }
+    },
+    {
+      "id": "fn-core-arith-is-behav",
+      "kind": "invariant",
+      "statement": "The integer arithmetic primitive of the business-language core is the behaviour calculus's checked arithmetic: Prim.apply of arith op lo hi is Core.Behav.AOp.apply op on the integer type lo..hi, read back as a core integer.",
+      "subjects": [
+        "fn-core",
+        "lts-foundation"
+      ],
+      "assumptions": [
+        "trusted-lean-kernel"
+      ],
+      "rationale": "docs/business-language.md 4.5 and 4.10: the core reuses the calculus's definitions rather than restating them.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "theorem": "Exegra.Fn.arith_is_behav",
+        "about": [
+          "Exegra.Fn.Prim.apply",
+          "Exegra.Core.Behav.AOp.apply"
+        ]
+      }
+    },
+    {
+      "id": "fn-core-round-exact",
+      "kind": "invariant",
+      "statement": "Rounding a rational to scale u never changes an exact value: roundTo r u (z / 10^u) = z for every rounding mode r.",
+      "subjects": [
+        "fn-core"
+      ],
+      "assumptions": [
+        "trusted-lean-kernel"
+      ],
+      "rationale": "docs/business-language.md 4.5, the property a reviewer relies on when money is computed.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "theorem": "Exegra.Fn.roundTo_exact",
+        "about": [
+          "Exegra.Fn.roundTo"
+        ]
+      }
+    },
+    {
+      "id": "fn-core-round-monotone",
+      "kind": "invariant",
+      "statement": "Rounding a rational to scale u is monotone for every rounding mode: q <= q' implies roundTo r u q <= roundTo r u q'.",
+      "subjects": [
+        "fn-core"
+      ],
+      "assumptions": [
+        "trusted-lean-kernel"
+      ],
+      "rationale": "docs/business-language.md 4.5.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "theorem": "Exegra.Fn.roundTo_mono",
+        "about": [
+          "Exegra.Fn.roundTo"
+        ]
+      }
+    },
+    {
+      "id": "fn-core-round-fraction",
+      "kind": "invariant",
+      "statement": "Rounding a fraction depends only on the fraction: roundDiv r (n * k) (d * k) = roundDiv r n d for k > 0, so rounding is well defined on rationals.",
+      "subjects": [
+        "fn-core"
+      ],
+      "assumptions": [
+        "trusted-lean-kernel"
+      ],
+      "rationale": "The lemma on which roundTo_mono and rescale_spec rest.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "theorem": "Exegra.Fn.roundDiv_scale",
+        "about": [
+          "Exegra.Fn.roundDiv"
+        ]
+      }
+    },
+    {
+      "id": "fn-core-rescale-rounds",
+      "kind": "invariant",
+      "statement": "The decimal rescaling primitive rounds the exact value: rescale s u r m = roundTo r u (m / 10^s).",
+      "subjects": [
+        "fn-core"
+      ],
+      "assumptions": [
+        "trusted-lean-kernel"
+      ],
+      "rationale": "Ties the primitive a backend implements to the rounding laws above.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "theorem": "Exegra.Fn.rescale_spec",
+        "about": [
+          "Exegra.Fn.rescale",
+          "Exegra.Fn.roundTo"
+        ]
+      }
+    },
+    {
+      "id": "fn-core-order-agrees-with-equality",
+      "kind": "invariant",
+      "statement": "The total order of values compares two values as equal exactly when they are equal: Val.cmp a b = eq iff a = b.",
+      "subjects": [
+        "fn-core"
+      ],
+      "assumptions": [
+        "trusted-lean-kernel"
+      ],
+      "rationale": "docs/business-language.md 4.6: sortBy, map keys and equality must agree in every target.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "theorem": "Exegra.Fn.Val.cmp_eq_iff",
+        "about": [
+          "Exegra.Fn.Val.cmp"
+        ]
+      }
+    },
+    {
+      "id": "fn-core-order-antisymmetric",
+      "kind": "invariant",
+      "statement": "The total order of values is antisymmetric: Val.cmp b a is Val.cmp a b swapped.",
+      "subjects": [
+        "fn-core"
+      ],
+      "assumptions": [
+        "trusted-lean-kernel"
+      ],
+      "rationale": "docs/business-language.md 4.6.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "theorem": "Exegra.Fn.Val.cmp_swap",
+        "about": [
+          "Exegra.Fn.Val.cmp"
+        ]
+      }
+    },
+    {
+      "id": "fn-core-order-transitive",
+      "kind": "invariant",
+      "statement": "The total order of values is transitive, and sorting by key (sortByKey) gives a sorted, stable permutation of its input.",
+      "subjects": [
+        "fn-core"
+      ],
+      "assumptions": [
+        "trusted-lean-kernel"
+      ],
+      "rationale": "Stated, not proved yet (EX-46); stays not evaluated until the theorems exist.",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "fn-core-elaboration-faithful",
+      "kind": "invariant",
+      "statement": "Each surface form of the body language means its documented lowering to the core: evaluating the elaborated term gives what the surface semantics gives, for every input.",
+      "subjects": [
+        "fn-elaborator",
+        "fn-core"
+      ],
+      "assumptions": [
+        "trusted-lean-kernel"
+      ],
+      "rationale": "docs/business-language.md 4.9, Elaboration is faithful. The elaborator is JavaScript; agreement is tested on every example and the shared case table (fn-core-examples-agree) but not proved (EX-47).",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "fn-core-self-calls-decrease",
+      "kind": "invariant",
+      "statement": "A structural self-call the body language accepts (on a strict sub-value of a union parameter) never reaches the core's error recursion: the argument at the decreasing parameter is always smaller than the caller's.",
+      "subjects": [
+        "fn-elaborator",
+        "fn-core"
+      ],
+      "assumptions": [
+        "trusted-lean-kernel"
+      ],
+      "rationale": "Not proved: the elaborator passes the decreasing parameter the JavaScript structural check found, and the core checks the size at run time (EX-47).",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "fn-core-examples-agree",
+      "kind": "invariant",
+      "statement": "On every function example of the fixture specifications that the elaborator accepts, and on every case of the shared case table tests/fixtures/fn-cases.json, the Lean core (fn.run) and the JavaScript evaluator (src/core/function.js) give the same value or the same kind of error, the expected outcomes of the table coming from the Lean core; each function the elaborator refuses is listed with its reason.",
+      "subjects": [
+        "fn-core",
+        "fn-elaborator",
+        "generation-readiness"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "rationale": "docs/business-language.md section 9, steps 2 and 3: the Lean evaluator is normative and the JavaScript evaluator is held to it by a case table; disagreements are resolved in favour of Lean or recorded with a reason.",
+      "evaluate": {
+        "method": "external-evidence"
+      }
     }
   ]
 }
