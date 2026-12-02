@@ -13,6 +13,8 @@ import { isTypescriptPostgres } from './relational-storage.js';
 
 /** An agent tool name, as MCP allows it. */
 const TOOL_RE = /^[A-Za-z0-9_-]{1,64}$/;
+/** A catalog id: dotted segments. */
+const CATALOG_RE = /^[A-Za-z0-9_-]+(.[A-Za-z0-9_-]+)*$/;
 
 /** @param {any} v */
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -44,6 +46,8 @@ export function checkOperationDeclarations(model) {
   const err = (code, e, message, sub = []) => out.push({ code, severity: 'error', message, entityId: e.id, loc: e.loc, path: [...e.path, ...sub] });
   /** @type {Map<string, Entity>} */
   const tools = new Map();
+  /** @type {Map<string, Entity>} */
+  const catalog = new Map();
   for (const c of model.byKind.contract ?? []) {
     const d = c.data;
     const inputs = inputNames(c);
@@ -60,6 +64,13 @@ export function checkOperationDeclarations(model) {
       else tools.set(tool, c);
     }
 
+    const cid = isObj(d.binding) ? d.binding.catalogId : undefined;
+    if (cid !== undefined) {
+      if (typeof cid !== 'string' || !CATALOG_RE.test(cid)) err('contract.catalog-id', c, `The catalog id of contract "${c.id}" is ${JSON.stringify(cid)}; it is dotted segments of letters, digits, _ or -, such as orders.lines.list.`, ['binding', 'catalogId']);
+      else if (catalog.has(cid)) err('contract.catalog-id', c, `Contract "${c.id}" has catalog id "${cid}", which contract "${catalog.get(cid)?.id}" has too.`, ['binding', 'catalogId']);
+      else catalog.set(cid, c);
+    }
+
     const idem = d.idempotency;
     if (isObj(idem) && idem.key !== undefined) {
       if (idem.mode !== 'required') err('contract.idempotency', c, `The idempotency of contract "${c.id}" names a key input but its mode is ${JSON.stringify(idem.mode)}; only mode required takes a key.`, ['idempotency', 'key']);
@@ -68,12 +79,21 @@ export function checkOperationDeclarations(model) {
 
     /** @type {Map<string, string>} */
     const codes = new Map();
+    const contractNamespace = isObj(d.messages) && nonEmpty(d.messages.namespace);
     list(d.errors).forEach((e, i) => {
-      if (!isObj(e) || e.code === undefined) return;
+      if (!isObj(e)) return;
+      if (e.messageNamespace !== undefined && e.messageKey === undefined) err('contract.error-message', c, `Error "${e.name}" of contract "${c.id}" states a messageNamespace but no messageKey.`, ['errors', i, 'messageNamespace']);
+      if (e.messageKey !== undefined && !nonEmpty(e.messageKey)) err('contract.error-message', c, `The messageKey of error "${e.name}" of contract "${c.id}" is a non-empty text.`, ['errors', i, 'messageKey']);
+      else if (e.messageKey !== undefined && !nonEmpty(e.messageNamespace) && !contractNamespace) err('contract.error-message', c, `Error "${e.name}" of contract "${c.id}" names messageKey "${e.messageKey}" but neither it (messageNamespace) nor the contract (messages.namespace) says which namespace the key is in.`, ['errors', i, 'messageKey']);
+      if (e.code === undefined) return;
       if (!nonEmpty(e.code)) err('contract.error-code', c, `The code of error "${e.name}" of contract "${c.id}" is ${JSON.stringify(e.code)}; it is a non-empty text.`, ['errors', i, 'code']);
       else if (codes.has(e.code)) err('contract.error-code', c, `Errors "${codes.get(e.code)}" and "${e.name}" of contract "${c.id}" share the code "${e.code}"; a client tells them apart by it.`, ['errors', i, 'code']);
       else codes.set(e.code, String(e.name));
     });
+  }
+  // A wire case of its own is for a type whose fields are written: a struct or a union.
+  for (const ty of model.byKind.type ?? []) {
+    if (ty.data.wireCase !== undefined && ty.data.kind !== 'struct' && ty.data.kind !== 'union') err('type.wire-case', ty, `Type "${ty.id}" is ${ty.data.kind === 'enum' || ty.data.kind === 'id' ? 'an' : 'a'} ${ty.data.kind}; only a struct or a union has field names to write in a wire case of its own.`, ['wireCase']);
   }
   return out;
 }
