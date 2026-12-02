@@ -308,6 +308,10 @@ node cli/exegra.js simulate visual-edit-flow
 {"ok":true,"command":"simulate","project":"exegra","semanticHash":"…","result":{"scenarioId":"basic-exchange","faults":[],"outcome":"quiescent","stepCount":4,"final":{…},"checks":[]}}
 ```
 
+
+### `simulate --contract C --state WORLDSTATE [--input JSON] [--as PRINCIPAL] [--tenant T]`
+
+Run one request to a derived contract that loads from the store (a store derivation, [model-and-format.md](model-and-format.md#store-derivations-and-world-states)) against a world state, on the Lean request step (`req.run`, docs/request-simulation.md): admission, inputs, the derivation with its need and retry loops, the generic commit and the response. `--input` is a JSON object of the inputs by name; the tenant is the contract's `tenantInput` when the input carries it, else `--tenant`. The result holds `outcome` (`ok` with `response`, `refused` with `phase` and `why`, or `error` with the contract `error`), `admission`, `rounds` (needs and loaded rows), `conflicts`, `proposed` and `committed` writes, `commitError`, `queued` (events and calls, not dispatched), `storeChanged`, `store` and `tree`; the tree is also printed on stderr. A request that cannot be simulated at all (an unknown contract or world state, a contract that is not a store derivation, a world state that breaks a record rule) is the error `simulate.request`.
 ### `trace <scenarioId> [--faults a,b] [--out <file>]`
 The complete trace. With `--out`, the trace is written as stable JSON (sorted keys, two-space indent) to that file, relative to the current directory. The result is then `{written, stepCount}` with `written` as the absolute path.
 ```

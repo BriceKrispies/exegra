@@ -49,7 +49,8 @@
         "Print the claims a change set re-marks (impact --change), decided in Lean over the dependency graph",
         "Take a change set over the specification, Lean, test and measurement files in admit (--change), report the claims it re-marks and list every guarantee change apart; refuse a weakened lean-theorem claim (admit.theorem-weakened, decided in Lean) unless --accept names the claim; decide claim regressions in admit and verify with the Lean function verdict.isRegression over status tuples",
         "Replay a captured history with replay-edits --file and return a nonzero exit status for an incompatible or inconclusive capture.",
-        "Report behavioural composition (cli/composition-commands.js, docs/composition.md): interfaces, compose, refine, environment, order-check and transfer, and simulate's behavioural cut, environment report and --level"
+        "Report behavioural composition (cli/composition-commands.js, docs/composition.md): interfaces, compose, refine, environment, order-check and transfer, and simulate's behavioural cut, environment report and --level",
+        "Run one request with simulate --contract C --state WORLDSTATE [--input JSON] [--as PRINCIPAL] [--tenant T]: the request simulator writes the specification, the world state and the request for the Lean request step, and the result (outcome, admission, rounds, conflicts, proposed and committed writes, queued entries, the store after) carries the phases as a tree (result.tree), which is also printed on stderr"
       ],
       "ports": [
         {
