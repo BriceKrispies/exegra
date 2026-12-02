@@ -45,6 +45,7 @@
 
 import { analyzeFunctions, runFunction } from './function.js';
 import { valueEq } from './function-value.js';
+import { isStoreDerivation, storeDerivationProblem } from './change-set.js';
 
 /** @typedef {import('./types.js').Model} Model */
 /** @typedef {import('./types.js').Entity} Entity */
@@ -225,8 +226,10 @@ function checkDerived(model, c, d) {
   if (!isObj(d)) throw new Finding('derivation.kind', `Contract "${c.id}" is derived and needs "derivation": {kind: pure | read | command, ...}.`);
   const kind = d.kind;
   if (!Object.hasOwn(DERIVATION_KINDS, kind)) throw new Finding('derivation.kind', `The derivation of contract "${c.id}" has kind ${JSON.stringify(kind)}; it is pure, read or command.`, ['kind']);
-  const takes = /** @type {readonly string[]} */ (DERIVATION_KINDS[/** @type {keyof typeof DERIVATION_KINDS} */ (kind)]);
-  const optional = /** @type {readonly string[]} */ (OPTIONAL_DERIVATION_FIELDS[/** @type {keyof typeof DERIVATION_KINDS} */ (kind)]);
+  const store = isStoreDerivation(d);
+  // A store derivation loads from the store and commits generically: no load or commit contract, and "rows" instead.
+  const takes = /** @type {readonly string[]} */ (DERIVATION_KINDS[/** @type {keyof typeof DERIVATION_KINDS} */ (kind)]).filter((k) => !store || (k !== 'load' && k !== 'commit'));
+  const optional = [.../** @type {readonly string[]} */ (OPTIONAL_DERIVATION_FIELDS[/** @type {keyof typeof DERIVATION_KINDS} */ (kind)]), ...(store ? ['rows', 'commit'] : [])];
   for (const k of Object.keys(d)) {
     if (k !== 'kind' && k !== 'fault' && !takes.includes(k) && !optional.includes(k)) throw new Finding('derivation.kind', `A ${kind} derivation takes no "${k}" (contract "${c.id}"); it takes ${[...takes, ...optional].join(', ')}.`, [k]);
   }
@@ -259,6 +262,16 @@ function checkDerived(model, c, d) {
   if (fns.some((f) => f === undefined)) return;
 
   const inputs = typesByName(c.data.inputs);
+  if (store) {
+    const p = storeDerivationProblem(model, c, d, {
+      fnOf: (id) => fnOf(model, id),
+      fnErrors: (f, role) => fnErrors(model, f, role),
+      errorsFit: (errs, what) => errorsFit(c, errs, what),
+      returnsFit: (f, role) => returnsFit(model, c, f, role),
+    });
+    if (p) throw new Finding(p.code, p.message, p.at);
+    return;
+  }
   if (kind === 'pure') {
     const f = /** @type {NonNullable<ReturnType<typeof fnOf>>} */ (fnOf(model, d.function));
     paramsFit(f, inputs, 'function', `an input of contract "${c.id}"`);

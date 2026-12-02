@@ -1,0 +1,236 @@
+// A small shop, the fixture of request simulation (docs/request-simulation.md): customers, carts with lines,
+// stock, coupons and orders held per tenant; buyers who may place an order from their own cart; a command
+// derivation whose decide returns a change set, and a read derivation over the store.
+{
+  "exegra": "0.1",
+  "system": {
+    "id": "shop",
+    "name": "Shop",
+    "description": "A shop in which buyers place orders from their carts.",
+    "generation": {
+      "target": "rust",
+      "errorStatus": 409,
+      "partitions": [{ "name": "tenant", "perTenant": true }],
+      "rowPolicyKinds": [
+        { "name": "tenant-scope", "using": "{column} = current_setting('app.tenant_id')", "means": { "equals": "tenant" } },
+        { "name": "owner", "using": "{column} = current_setting('app.principal_id')", "means": { "equals": "principal" } }
+      ]
+    }
+  },
+  "components": [
+    { "id": "orders", "name": "Orders", "category": "computational", "purpose": "Places orders from carts." },
+    { "id": "db", "name": "Database", "category": "storage", "purpose": "Holds the shop's records." }
+  ],
+  "capabilities": [
+    { "id": "orders-write", "name": "Place orders" },
+    { "id": "orders-read", "name": "Read carts and orders" },
+    { "id": "orders-admin", "name": "Administer orders" }
+  ],
+  "plans": [
+    { "id": "standard", "name": "Standard", "capabilities": ["orders-write", "orders-read", "orders-admin"] },
+    { "id": "closed", "name": "Closed", "capabilities": ["orders-read"] }
+  ],
+  "roles": [
+    { "id": "buyer", "level": "tenant", "holders": ["person"], "capabilities": ["orders-write", "orders-read"] },
+    { "id": "back-office", "level": "tenant", "holders": ["person"], "capabilities": ["orders-admin", "orders-read"] }
+  ],
+  "types": [
+    { "id": "cell", "name": "Cell", "kind": "union", "description": "A value a change set writes into a field.", "variants": [
+      { "name": "Text", "newtype": true, "fields": [{ "name": "value", "type": "string" }] },
+      { "name": "Int", "newtype": true, "fields": [{ "name": "value", "type": "i64" }] },
+      { "name": "Num", "newtype": true, "fields": [{ "name": "value", "type": "f64" }] },
+      { "name": "Bool", "newtype": true, "fields": [{ "name": "value", "type": "bool" }] },
+      { "name": "Absent", "fields": [] } ] },
+    { "id": "field-value", "name": "Field Value", "kind": "struct", "description": "One field of a row a change set writes.", "fields": [
+      { "name": "field", "type": "string" }, { "name": "value", "type": "cell" } ] },
+    { "id": "write", "name": "Write", "kind": "union", "description": "A write of a change set.", "variants": [
+      { "name": "Insert", "fields": [{ "name": "record", "type": "string" }, { "name": "row", "type": "list<field-value>" }] },
+      { "name": "Update", "fields": [{ "name": "record", "type": "string" }, { "name": "key", "type": "list<field-value>" }, { "name": "set", "type": "list<field-value>" }, { "name": "version", "type": "option<i64>" }] },
+      { "name": "Delete", "fields": [{ "name": "record", "type": "string" }, { "name": "key", "type": "list<field-value>" }] } ] },
+    { "id": "event-out", "name": "Event Out", "kind": "struct", "description": "An event a change set raises.", "fields": [
+      { "name": "event", "type": "string" }, { "name": "payload", "type": "list<field-value>" } ] },
+    { "id": "call-out", "name": "Call Out", "kind": "struct", "description": "A contract a change set calls after its commit.", "fields": [
+      { "name": "contract", "type": "string" }, { "name": "inputs", "type": "list<field-value>" } ] },
+    { "id": "change-set", "name": "Change Set", "kind": "struct", "description": "What a decision changes, raises and starts.", "fields": [
+      { "name": "writes", "type": "list<write>" }, { "name": "events", "type": "list<event-out>" }, { "name": "calls", "type": "list<call-out>" } ] },
+    { "id": "need", "name": "Need", "kind": "struct", "description": "The rows of a record whose field has a value.", "fields": [
+      { "name": "record", "type": "string" }, { "name": "field", "type": "string" }, { "name": "value", "type": "cell" } ] },
+    { "id": "cart-row", "name": "Cart Row", "kind": "struct", "fields": [{ "name": "id", "type": "string" }, { "name": "customer", "type": "string" }] },
+    { "id": "line-row", "name": "Line Row", "kind": "struct", "fields": [
+      { "name": "id", "type": "string" }, { "name": "cart", "type": "string" }, { "name": "sku", "type": "string" },
+      { "name": "quantity", "type": "i64" }, { "name": "price", "type": "i64" } ] },
+    { "id": "stock-row", "name": "Stock Row", "kind": "struct", "fields": [
+      { "name": "sku", "type": "string" }, { "name": "available", "type": "i64" }, { "name": "version", "type": "i64" } ] },
+    { "id": "coupon-row", "name": "Coupon Row", "kind": "struct", "fields": [
+      { "name": "code", "type": "string" }, { "name": "percent", "type": "i64" }, { "name": "uses", "type": "i64" }, { "name": "max-uses", "type": "i64" } ] },
+    { "id": "placed", "name": "Placed", "kind": "struct", "description": "What place-order decides.", "fields": [
+      { "name": "changes", "type": "change-set" }, { "name": "order", "type": "string" }, { "name": "total", "type": "i64" } ] },
+    { "id": "order-error", "name": "Order Error", "kind": "union", "description": "Why an order is not placed.", "variants": [
+      { "name": "CartNotFound", "fields": [] },
+      { "name": "EmptyCart", "fields": [] },
+      { "name": "CouponUnknown", "fields": [] },
+      { "name": "CouponExhausted", "fields": [] },
+      { "name": "InsufficientState", "newtype": true, "fields": [{ "name": "need", "type": "need" }] } ] },
+    { "id": "total-error", "name": "Total Error", "kind": "union", "description": "Why a cart total is not given.", "variants": [
+      { "name": "CartNotFound", "fields": [] } ] }
+  ],
+  "functions": [
+    { "id": "text-value", "description": "A text field of a written row.",
+      "params": [{ "name": "field", "type": "string" }, { "name": "value", "type": "string" }], "returns": "field-value",
+      "body": "field-value{field: field, value: cell.Text(value)}",
+      "examples": [{ "args": { "field": "id", "value": "o-1" }, "result": { "field": "id", "value": { "Text": "o-1" } } }] },
+    { "id": "int-value", "description": "An integer field of a written row.",
+      "params": [{ "name": "field", "type": "string" }, { "name": "value", "type": "i64" }], "returns": "field-value",
+      "body": "field-value{field: field, value: cell.Int(value)}",
+      "examples": [{ "args": { "field": "uses", "value": 3 }, "result": { "field": "uses", "value": { "Int": 3 } } }] },
+    { "id": "order-needs", "description": "The cart, its lines and the coupon an order needs.",
+      "params": [{ "name": "cart", "type": "string" }, { "name": "coupon", "type": "option<string>" }], "returns": "list<need>",
+      "body": "concat([need{record: 'cart', field: 'id', value: cell.Text(cart)}, need{record: 'cart-line', field: 'cart', value: cell.Text(cart)}], match coupon { Some(k) => [need{record: 'coupon', field: 'code', value: cell.Text(k)}], None => [] })",
+      "examples": [{ "args": { "cart": "c-1", "coupon": null }, "result": [
+        { "record": "cart", "field": "id", "value": { "Text": "c-1" } }, { "record": "cart-line", "field": "cart", "value": { "Text": "c-1" } } ] }] },
+    { "id": "place-order-decide", "description": "Price the cart, apply the coupon, take the stock and write the order.",
+      "params": [
+        { "name": "order", "type": "string" }, { "name": "cart", "type": "string" }, { "name": "coupon", "type": "option<string>" },
+        { "name": "carts", "type": "list<cart-row>" }, { "name": "lines", "type": "list<line-row>" },
+        { "name": "stocks", "type": "list<stock-row>" }, { "name": "coupons", "type": "list<coupon-row>" } ],
+      "returns": "placed", "errors": "order-error",
+      "body": "match find(c in carts, c.id == cart) { None => fail(order-error.CartNotFound), Some(c) => if length(lines) == 0 then fail(order-error.EmptyCart) else match find(l in lines, !any(s in stocks, s.sku == l.sku)) { Some(l) => fail(order-error.InsufficientState(need{record: 'stock', field: 'sku', value: cell.Text(l.sku)})), None => let subtotal = fold(l in lines, acc = 0, acc + l.quantity * l.price) in let found = match coupon { Some(code) => find(k in coupons, k.code == code), None => null } in if coupon != null && found == null then fail(order-error.CouponUnknown) else match found { Some(k) => if k.uses >= k.max-uses then fail(order-error.CouponExhausted) else call place-order-changes(order, c, lines, stocks, subtotal - subtotal * k.percent / 100, [write.Update{record: 'coupon', key: [call text-value('code', k.code)], set: [call int-value('uses', k.uses + 1)]}], coupon), None => call place-order-changes(order, c, lines, stocks, subtotal, [], coupon) } } }",
+      "examples": [
+        { "args": { "order": "o-1", "cart": "c-1", "coupon": null, "carts": [], "lines": [], "stocks": [], "coupons": [] }, "error": "CartNotFound" },
+        { "args": { "order": "o-1", "cart": "c-1", "coupon": null, "carts": [{ "id": "c-1", "customer": "u" }],
+            "lines": [{ "id": "l-1", "cart": "c-1", "sku": "s-1", "quantity": 1, "price": 100 }], "stocks": [], "coupons": [] },
+          "error": { "InsufficientState": { "record": "stock", "field": "sku", "value": { "Text": "s-1" } } } },
+        { "args": { "order": "o-1", "cart": "c-1", "coupon": null, "carts": [{ "id": "c-1", "customer": "u" }], "lines": [], "stocks": [], "coupons": [] }, "error": "EmptyCart" },
+        { "args": { "order": "o-1", "cart": "c-1", "coupon": "X", "carts": [{ "id": "c-1", "customer": "u" }], "lines": [{ "id": "l-1", "cart": "c-1", "sku": "s-1", "quantity": 2, "price": 100 }], "stocks": [{ "sku": "s-1", "available": 5, "version": 1 }], "coupons": [] }, "error": "CouponUnknown" },
+        { "args": { "order": "o-1", "cart": "c-1", "coupon": "X", "carts": [{ "id": "c-1", "customer": "u" }], "lines": [{ "id": "l-1", "cart": "c-1", "sku": "s-1", "quantity": 2, "price": 100 }], "stocks": [{ "sku": "s-1", "available": 5, "version": 1 }], "coupons": [{ "code": "X", "percent": 5, "uses": 2, "max-uses": 2 }] }, "error": "CouponExhausted" },
+        { "args": { "order": "o-1", "cart": "c-1", "coupon": null, "carts": [{ "id": "c-1", "customer": "u" }], "lines": [{ "id": "l-1", "cart": "c-1", "sku": "s-1", "quantity": 2, "price": 100 }], "stocks": [{ "sku": "s-1", "available": 5, "version": 1 }], "coupons": [] },
+          "result": { "changes": { "writes": [
+            { "Insert": { "record": "order", "row": [
+              { "field": "id", "value": { "Text": "o-1" } }, { "field": "customer", "value": { "Text": "u" } }, { "field": "cart", "value": { "Text": "c-1" } },
+              { "field": "total", "value": { "Int": 200 } }, { "field": "coupon", "value": "Absent" } ] } },
+            { "Insert": { "record": "order-line", "row": [
+              { "field": "order", "value": { "Text": "o-1" } }, { "field": "sku", "value": { "Text": "s-1" } },
+              { "field": "quantity", "value": { "Int": 2 } }, { "field": "price", "value": { "Int": 100 } } ] } },
+            { "Update": { "record": "stock", "key": [{ "field": "sku", "value": { "Text": "s-1" } }],
+              "set": [{ "field": "available", "value": { "Int": 3 } }], "version": 1 } } ],
+            "events": [{ "event": "order-placed", "payload": [{ "field": "order", "value": { "Text": "o-1" } }] }], "calls": [] },
+            "order": "o-1", "total": 200 } } ] },
+    { "id": "place-order-changes", "description": "The change set of a placed order.",
+      "params": [
+        { "name": "order", "type": "string" }, { "name": "c", "type": "cart-row" }, { "name": "lines", "type": "list<line-row>" },
+        { "name": "stocks", "type": "list<stock-row>" }, { "name": "total", "type": "i64" }, { "name": "extra", "type": "list<write>" },
+        { "name": "coupon", "type": "option<string>" } ],
+      "returns": "placed",
+      "body": "placed{changes: change-set{writes: concat(concat([write.Insert{record: 'order', row: [call text-value('id', order), call text-value('customer', c.customer), call text-value('cart', c.id), call int-value('total', total), field-value{field: 'coupon', value: match coupon { Some(k) => cell.Text(k), None => cell.Absent }}]}], map(l in lines, write.Insert{record: 'order-line', row: [call text-value('order', order), call text-value('sku', l.sku), call int-value('quantity', l.quantity), call int-value('price', l.price)]})), concat(map(l in lines, match find(s in stocks, s.sku == l.sku) { Some(s) => write.Update{record: 'stock', key: [call text-value('sku', s.sku)], set: [call int-value('available', s.available - l.quantity)], version: s.version}, None => write.Delete{record: 'stock', key: [call text-value('sku', l.sku)]} }), extra)), events: [event-out{event: 'order-placed', payload: [call text-value('order', order)]}], calls: []}, order: order, total: total}",
+      "examples": [{ "args": { "order": "o-1", "c": { "id": "c-1", "customer": "u" }, "lines": [], "stocks": [], "total": 0, "extra": [], "coupon": null },
+        "result": { "changes": { "writes": [{ "Insert": { "record": "order", "row": [
+          { "field": "id", "value": { "Text": "o-1" } }, { "field": "customer", "value": { "Text": "u" } }, { "field": "cart", "value": { "Text": "c-1" } },
+          { "field": "total", "value": { "Int": 0 } }, { "field": "coupon", "value": "Absent" } ] } }],
+          "events": [{ "event": "order-placed", "payload": [{ "field": "order", "value": { "Text": "o-1" } }] }], "calls": [] },
+          "order": "o-1", "total": 0 } }] },
+    { "id": "cart-needs", "description": "The cart and its lines.",
+      "params": [{ "name": "cart", "type": "string" }], "returns": "list<need>",
+      "body": "[need{record: 'cart', field: 'id', value: cell.Text(cart)}, need{record: 'cart-line', field: 'cart', value: cell.Text(cart)}]",
+      "examples": [{ "args": { "cart": "c-1" }, "result": [
+        { "record": "cart", "field": "id", "value": { "Text": "c-1" } }, { "record": "cart-line", "field": "cart", "value": { "Text": "c-1" } } ] }] },
+    { "id": "cart-total-decide", "description": "The sum of a cart's lines.",
+      "params": [{ "name": "cart", "type": "string" }, { "name": "carts", "type": "list<cart-row>" }, { "name": "lines", "type": "list<line-row>" }],
+      "returns": "i64", "errors": "total-error",
+      "body": "if any(c in carts, c.id == cart) then fold(l in lines, acc = 0, acc + l.quantity * l.price) else fail(total-error.CartNotFound)",
+      "examples": [{ "args": { "cart": "c-1", "carts": [], "lines": [] }, "error": "CartNotFound" },
+        { "args": { "cart": "c-1", "carts": [{ "id": "c-1", "customer": "u" }], "lines": [{ "id": "l-1", "cart": "c-1", "sku": "s-1", "quantity": 2, "price": 100 }], }, "result": 200 }] }
+  ],
+  "records": [
+    { "id": "customer", "name": "Customer", "owner": "db", "key": ["id"], "schemaVersion": 1, "storage": { "partition": "tenant" },
+      "fields": [{ "name": "id", "type": "string" }, { "name": "region", "type": "string" }] },
+    { "id": "product", "name": "Product", "owner": "db", "key": ["sku"], "schemaVersion": 1, "storage": { "partition": "tenant" },
+      "fields": [{ "name": "sku", "type": "string" }, { "name": "price", "type": "i64", "constraints": { "min": 0 } }] },
+    { "id": "stock", "name": "Stock", "owner": "db", "key": ["sku"], "version": "version", "schemaVersion": 1, "storage": { "partition": "tenant" },
+      "fields": [
+        { "name": "sku", "type": "string", "refersTo": "product", "onDelete": "restrict" },
+        { "name": "available", "type": "i64", "constraints": { "min": 0 } },
+        { "name": "version", "type": "i64" } ] },
+    { "id": "cart", "name": "Cart", "owner": "db", "key": ["id"],
+      "schemaVersion": 1, "storage": { "partition": "tenant", "rowPolicies": [{ "name": "own-cart", "kind": "owner", "field": "customer", "for": "select" }] },
+      "fields": [{ "name": "id", "type": "string" }, { "name": "customer", "type": "string", "refersTo": "customer", "onDelete": "restrict" }] },
+    { "id": "cart-line", "name": "Cart line", "owner": "db", "key": ["id"], "schemaVersion": 1, "storage": { "partition": "tenant" },
+      "fields": [
+        { "name": "id", "type": "string" }, { "name": "cart", "type": "string", "refersTo": "cart", "onDelete": "restrict" },
+        { "name": "sku", "type": "string", "refersTo": "product", "onDelete": "restrict" },
+        { "name": "quantity", "type": "i64", "constraints": { "min": 1 } }, { "name": "price", "type": "i64", "constraints": { "min": 0 } } ] },
+    { "id": "coupon", "name": "Coupon", "owner": "db", "key": ["code"], "schemaVersion": 1, "storage": { "partition": "tenant" },
+      "fields": [
+        { "name": "code", "type": "string" }, { "name": "percent", "type": "i64", "constraints": { "min": 0, "max": 100 } },
+        { "name": "uses", "type": "i64", "constraints": { "min": 0 } }, { "name": "max-uses", "type": "i64" } ] },
+    { "id": "order", "name": "Order", "owner": "db", "key": ["id"], "schemaVersion": 1, "storage": { "partition": "tenant" },
+      "fields": [
+        { "name": "id", "type": "string", "constraints": { "minLength": 1 } },
+        { "name": "customer", "type": "string", "refersTo": "customer", "onDelete": "restrict" }, { "name": "cart", "type": "string", "refersTo": "cart", "onDelete": "restrict" },
+        { "name": "total", "type": "i64", "constraints": { "min": 0 } },
+        { "name": "coupon", "type": "string", "refersTo": "coupon", "optional": true, "onDelete": "restrict" } ] },
+    { "id": "order-line", "name": "Order line", "owner": "db", "key": ["order", "sku"], "schemaVersion": 1, "storage": { "partition": "tenant" },
+      "fields": [
+        { "name": "order", "type": "string", "refersTo": "order", "onDelete": "restrict" }, { "name": "sku", "type": "string", "refersTo": "product", "onDelete": "restrict" },
+        { "name": "quantity", "type": "i64", "constraints": { "min": 1 } }, { "name": "price", "type": "i64" } ] }
+  ],
+  "events": [
+    { "id": "order-placed", "name": "Order placed", "payload": [{ "name": "order", "type": "string" }] }
+  ],
+  "contracts": [
+    { "id": "place-order", "name": "Place order", "realisation": "derived", "implementedBy": "orders",
+      "exposure": "internal", "tenantScope": "request", "tenantFrom": { "source": "session" },
+      "auth": { "anyOf": [
+        { "scheme": "session", "membership": "tenant", "requires": ["orders-write"] },
+        { "scheme": "session", "requires": ["orders-admin"] } ] },
+      "rowAccess": [{ "record": "customer", "kind": "owner", "field": "id" }],
+      "inputs": [
+        { "name": "order", "type": "string" }, { "name": "cart", "type": "string" },
+        { "name": "coupon", "type": "string", "optional": true } ],
+      "outputs": [{ "name": "order", "type": "string" }, { "name": "total", "type": "i64" }],
+      "errors": [
+        { "name": "cart-not-found" }, { "name": "empty-cart" }, { "name": "coupon-unknown" }, { "name": "coupon-exhausted" },
+        { "name": "insufficient-state", "type": "need" }, { "name": "conflict" }, { "name": "fault" } ],
+      "derivation": { "kind": "command", "needs": "order-needs", "decide": "place-order-decide",
+        "rows": { "carts": "cart", "lines": "cart-line", "stocks": "stock", "coupons": "coupon" },
+        "conflict": "conflict", "insufficient": "InsufficientState", "needRounds": 4, "retries": 2, "fault": "fault" } },
+    { "id": "cart-total", "name": "Cart total", "realisation": "derived", "implementedBy": "orders", "readOnly": true,
+      "exposure": "internal", "tenantScope": "request", "tenantFrom": { "source": "session" },
+      "auth": { "scheme": "session", "membership": "tenant", "requires": ["orders-read"] },
+      "inputs": [{ "name": "cart", "type": "string" }],
+      "outputs": [{ "name": "total", "type": "i64" }],
+      "errors": [{ "name": "cart-not-found" }],
+      "derivation": { "kind": "read", "needs": "cart-needs", "decide": "cart-total-decide", "rows": { "carts": "cart", "lines": "cart-line" } } }
+  ],
+  "worldStates": [
+    { "id": "before-sale", "description": "Tenant t-a with two buyers, their carts, stock and coupons; tenant t-b with a cart of the same id.",
+      "tenants": [{ "id": "t-a", "plan": "standard" }, { "id": "t-b", "plan": "standard" }, { "id": "t-c", "plan": "closed" }],
+      "principals": [
+        { "id": "alice", "roles": [{ "role": "buyer", "tenant": "t-a" }] },
+        { "id": "bob", "roles": [{ "role": "buyer", "tenant": "t-a" }] },
+        { "id": "carol", "roles": [{ "role": "buyer", "tenant": "t-b" }, { "role": "buyer", "tenant": "t-c" }] },
+        { "id": "dave", "roles": [{ "role": "buyer", "tenant": "t-b" }] } ],
+      "rows": {
+        "customer": [
+          { "tenant": "t-a", "id": "alice", "region": "domestic" }, { "tenant": "t-a", "id": "bob", "region": "abroad" },
+          { "tenant": "t-b", "id": "carol", "region": "domestic" } ],
+        "product": [
+          { "tenant": "t-a", "sku": "sku-1", "price": 2500 }, { "tenant": "t-a", "sku": "sku-2", "price": 3400 },
+          { "tenant": "t-b", "sku": "sku-1", "price": 2500 } ],
+        "stock": [
+          { "tenant": "t-a", "sku": "sku-1", "available": 5, "version": 1 }, { "tenant": "t-a", "sku": "sku-2", "available": 1, "version": 3 } ],
+        "cart": [
+          { "tenant": "t-a", "id": "c-17", "customer": "alice" }, { "tenant": "t-a", "id": "c-18", "customer": "bob" },
+          { "tenant": "t-b", "id": "c-17", "customer": "carol" } ],
+        "cart-line": [
+          { "tenant": "t-a", "id": "l-1", "cart": "c-17", "sku": "sku-1", "quantity": 2, "price": 2500 },
+          { "tenant": "t-a", "id": "l-2", "cart": "c-17", "sku": "sku-2", "quantity": 1, "price": 3400 },
+          { "tenant": "t-a", "id": "l-3", "cart": "c-18", "sku": "sku-2", "quantity": 2, "price": 3400 },
+          { "tenant": "t-b", "id": "l-1", "cart": "c-17", "sku": "sku-1", "quantity": 1, "price": 2500 } ],
+        "coupon": [
+          { "tenant": "t-a", "code": "SPRING", "percent": 10, "uses": 41, "max-uses": 100 },
+          { "tenant": "t-a", "code": "OLD", "percent": 5, "uses": 10, "max-uses": 10 } ],
+        "order": [{ "tenant": "t-a", "id": "o-1", "customer": "bob", "cart": "c-18", "total": 6800 }] } },
+    { "id": "sale-restocked", "description": "before-sale with sku-2 restocked.", "basedOn": "before-sale",
+      "rows": { "stock": [{ "tenant": "t-a", "sku": "sku-2", "available": 10, "version": 4 }] } }
+  ]
+}

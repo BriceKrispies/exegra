@@ -17,6 +17,8 @@ import { checkFunctions } from './function.js';
 import { checkFunctionComposition } from './function-composition.js';
 import { checkTenantData } from './tenant-data.js';
 import { checkDerivations } from './derivation.js';
+import { checkChangeSetTypes } from './change-set.js';
+import { checkWorldStates } from './world-state.js';
 import { checkSuppliedInputs } from './supplied-inputs.js';
 import { checkConstructConsistency } from './constructs.js';
 import { checkUiConsistency } from './ui.js';
@@ -889,6 +891,8 @@ export function validateModel(model, opts = {}) {
 
   out.push(...checkTenantData(model));
   out.push(...checkDerivations(model));
+  out.push(...checkChangeSetTypes(model));
+  out.push(...checkWorldStates(model));
   out.push(...checkSuppliedInputs(model));
   out.push(...checkConstructConsistency(model));
   out.push(...checkUiConsistency(model));
