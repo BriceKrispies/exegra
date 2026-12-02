@@ -998,6 +998,13 @@
       "from": "lean-call-boundary",
       "to": "fn-core",
       "description": "Registers fn.run and fn.check (formal/Exegra/Api/Fn.lean)."
+    },
+    {
+      "id": "lean-call-boundary-calls-req-step",
+      "kind": "invokes",
+      "from": "lean-call-boundary",
+      "to": "req-step",
+      "description": "Registers req.run and req.checkState (formal/Exegra/Api/Req.lean)."
     }
   ]
 }

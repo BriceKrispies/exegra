@@ -1611,6 +1611,161 @@
       "evaluate": {
         "method": "external-evidence"
       }
+    },
+    {
+      "id": "req-refusal-inert",
+      "kind": "invariant",
+      "statement": "A request that ends without a response (refused at admission or at its inputs, or ending with an error of its derivation or commit) leaves the store unchanged and queues nothing: Exegra.Req.request_refusal_inert.",
+      "subjects": [
+        "req-step"
+      ],
+      "assumptions": [
+        "trusted-lean-kernel"
+      ],
+      "rationale": "docs/request-simulation.md section 9. The proof is a case analysis over the phases of request; it holds because every path that does not end in a response returns the store the request started from and an empty queue.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "theorem": "Exegra.Req.request_refusal_inert",
+        "about": [
+          "Exegra.Req.request"
+        ]
+      }
+    },
+    {
+      "id": "req-commit-atomic",
+      "kind": "invariant",
+      "statement": "The store after a request is either the store before it or the store before it with the request's whole change set applied, write after write, in the request's tenant: Exegra.Req.request_atomic.",
+      "subjects": [
+        "req-step",
+        "req-store"
+      ],
+      "assumptions": [
+        "trusted-lean-kernel"
+      ],
+      "rationale": "docs/request-simulation.md section 9. Atomicity is that no partly applied change set is ever the result: applyWrites returns a store only when every write succeeded, and request returns either its input store or a commit's result (commit_applies).",
+      "evaluate": {
+        "method": "lean-theorem",
+        "theorem": "Exegra.Req.request_atomic",
+        "about": [
+          "Exegra.Req.request",
+          "Exegra.Req.applyWrites"
+        ]
+      }
+    },
+    {
+      "id": "req-rules-preserved",
+      "kind": "invariant",
+      "statement": "If the store satisfies every record rule before a request, it does after it: Exegra.Req.request_rules_preserved.",
+      "subjects": [
+        "req-step",
+        "req-store"
+      ],
+      "assumptions": [
+        "trusted-lean-kernel"
+      ],
+      "rationale": "docs/request-simulation.md section 9. Holds by construction of the generic commit, which checks every rule (violations) on its result and refuses one that breaks any (commit_rules); the theorem shows that no other path of request changes the store. What the rules are is the definition of violations, not a separate specification.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "theorem": "Exegra.Req.request_rules_preserved",
+        "about": [
+          "Exegra.Req.request",
+          "Exegra.Req.violations"
+        ]
+      }
+    },
+    {
+      "id": "req-row-access",
+      "kind": "invariant",
+      "statement": "Every row a request loads, in every round of the need loop and every retry, is a row of the store the request started from that its contract may read: of the request's tenant for a contract scoped to it, admitted by every row access entry of the contract for its record and by the record's row policies (Exegra.Req.request_row_access); decide is given only the rows load returned.",
+      "subjects": [
+        "req-step"
+      ],
+      "assumptions": [
+        "trusted-lean-kernel"
+      ],
+      "rationale": "docs/request-simulation.md section 9. load filters the store by visible, so each load is sound by construction (load_sound); the proof carries it through the need loop (rounds_loaded) and the retry loop (attempts_loaded). A row policy kind is applied only through the meaning its kind states (tenant or principal); one without a meaning is refused by the simulator before the request runs.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "theorem": "Exegra.Req.request_row_access",
+        "about": [
+          "Exegra.Req.request",
+          "Exegra.Req.load",
+          "Exegra.Req.visible"
+        ]
+      }
+    },
+    {
+      "id": "req-tenant-isolation",
+      "kind": "invariant",
+      "statement": "A request made in tenant x changes no row of another tenant and no shared row: the rows of the store after it whose tenant is not x are those before it (Exegra.Req.request_tenant_isolation).",
+      "subjects": [
+        "req-step",
+        "req-store"
+      ],
+      "assumptions": [
+        "trusted-lean-kernel"
+      ],
+      "rationale": "docs/request-simulation.md section 9. Follows from the commit: an insert into a per-tenant record lands in the request's tenant, an update or delete matches only rows of that tenant and keeps the tenant of the row it changes, and a shared record is never written from a tenant's request (applyWrite_others, commit_others).",
+      "evaluate": {
+        "method": "lean-theorem",
+        "theorem": "Exegra.Req.request_tenant_isolation",
+        "about": [
+          "Exegra.Req.request",
+          "Exegra.Req.commit"
+        ]
+      }
+    },
+    {
+      "id": "world-state-rules-checked",
+      "kind": "invariant",
+      "statement": "A world state that breaks a record rule (a reference that does not resolve within the row's tenant, a duplicate key or unique set, a missing required field, a value of the wrong type or out of its constraints, an undeclared field or record, a row whose tenant does not fit the record's partition) is reported by validate with the state, the rule, the row and the field, and no request is run on it.",
+      "subjects": [
+        "world-states",
+        "req-store"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "rationale": "docs/request-simulation.md section 3: a trace never starts from data the specification forbids. The rules are those of the Lean store (violations); the test runs broken states of the shop fixture through validate and simulate.",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "change-set-derivation-checked",
+      "kind": "invariant",
+      "statement": "A derivation that loads from the store or commits generically is checked: the built-in change-set types keep their shape, needs gives list<need>, each rows parameter is a list of a struct of fields of its record, and decide gives a change-set or a struct holding it at changes beside exactly the contract's outputs; each departure is a derivation.store or change-set.type error.",
+      "subjects": [
+        "change-sets",
+        "generation-readiness"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "rationale": "docs/request-simulation.md section 4: a decide function returns a change set instead of naming a commit contract; the checks are tested on the shop fixture and its broken variants.",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "request-simulation-shop",
+      "kind": "invariant",
+      "statement": "On the shop fixture, exegra simulate --contract runs requests through the Lean request step: an admitted order commits its change set and answers with its outputs; a request refused at admission, at its inputs, or with a rule violation or a conflict at commit leaves the store unchanged; rows other principals may not read are not loaded.",
+      "subjects": [
+        "request-simulator",
+        "req-step",
+        "world-states"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "rationale": "docs/request-simulation.md section 12, steps 2 to 4. The theorems state the guarantees in general; the test shows the whole path from a specification to a printed phase tree.",
+      "evaluate": {
+        "method": "external-evidence"
+      }
     }
   ]
 }
