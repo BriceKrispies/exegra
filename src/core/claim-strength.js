@@ -707,7 +707,9 @@ function contractOf(ctx, eventId) {
 
 /** @param {Ctx} ctx @param {string} contractId */
 function requiresText(ctx, contractId) {
-  const req = arr(entityOf(ctx, contractId, 'contract')?.data.auth?.requires).filter((x) => typeof x === 'string');
+  const auth = entityOf(ctx, contractId, 'contract')?.data.auth;
+  // With alternative admissions (auth.anyOf), what any alternative requires.
+  const req = [...new Set((Array.isArray(auth?.anyOf) ? auth.anyOf : [auth]).flatMap((/** @type {any} */ x) => arr(x?.requires)).filter((x) => typeof x === 'string'))];
   return req.length ? `, which requires ${quoted(req)}` : '';
 }
 

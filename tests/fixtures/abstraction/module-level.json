@@ -2013,6 +2013,13 @@
    "elements": 1
   },
   {
+   "id": "module:src/core/operation-declaration.js",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
    "id": "module:src/core/operations.js",
    "kind": "module",
    "implicit": false,
@@ -2126,6 +2133,13 @@
   },
   {
    "id": "module:src/core/refinement.js",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:src/core/relational-storage.js",
    "kind": "module",
    "implicit": false,
    "knowledge": "transparent",
@@ -31908,6 +31922,41 @@
    }
   },
   {
+   "key": "module:src/core/operation-declaration.js->module:src/core/relational-storage.js:imports",
+   "from": "module:src/core/operation-declaration.js",
+   "to": "module:src/core/relational-storage.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/operation-declaration.js=>src/core/relational-storage.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/operation-declaration.js=>src/core/relational-storage.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/operation-declaration.js",
+     "to": "module:src/core/relational-storage.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
    "key": "module:src/core/operations.js->module:src/core/expr.js:imports",
    "from": "module:src/core/operations.js",
    "to": "module:src/core/expr.js",
@@ -33413,6 +33462,41 @@
    }
   },
   {
+   "key": "module:src/core/readiness.js->module:src/core/operation-declaration.js:imports",
+   "from": "module:src/core/readiness.js",
+   "to": "module:src/core/operation-declaration.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/readiness.js=>src/core/operation-declaration.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/readiness.js=>src/core/operation-declaration.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/readiness.js",
+     "to": "module:src/core/operation-declaration.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
    "key": "module:src/core/readiness.js->module:src/core/readiness-machines.js:imports",
    "from": "module:src/core/readiness.js",
    "to": "module:src/core/readiness-machines.js",
@@ -33443,6 +33527,41 @@
     "query": {
      "from": "module:src/core/readiness.js",
      "to": "module:src/core/readiness-machines.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/core/readiness.js->module:src/core/relational-storage.js:imports",
+   "from": "module:src/core/readiness.js",
+   "to": "module:src/core/relational-storage.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/readiness.js=>src/core/relational-storage.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/readiness.js=>src/core/relational-storage.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/readiness.js",
+     "to": "module:src/core/relational-storage.js",
      "kind": "imports"
     }
    }
@@ -33723,6 +33842,111 @@
     "query": {
      "from": "module:src/core/refinement.js",
      "to": "module:src/core/expr.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/core/relational-storage.js->module:src/core/builtin-types.js:imports",
+   "from": "module:src/core/relational-storage.js",
+   "to": "module:src/core/builtin-types.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/relational-storage.js=>src/core/builtin-types.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/relational-storage.js=>src/core/builtin-types.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/relational-storage.js",
+     "to": "module:src/core/builtin-types.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/core/relational-storage.js->module:src/core/codegen-model.js:imports",
+   "from": "module:src/core/relational-storage.js",
+   "to": "module:src/core/codegen-model.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/relational-storage.js=>src/core/codegen-model.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/relational-storage.js=>src/core/codegen-model.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/relational-storage.js",
+     "to": "module:src/core/codegen-model.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/core/relational-storage.js->module:src/core/data-model.js:imports",
+   "from": "module:src/core/relational-storage.js",
+   "to": "module:src/core/data-model.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/relational-storage.js=>src/core/data-model.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/relational-storage.js=>src/core/data-model.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/relational-storage.js",
+     "to": "module:src/core/data-model.js",
      "kind": "imports"
     }
    }
@@ -35023,6 +35247,41 @@
    }
   },
   {
+   "key": "module:src/core/validate.js->module:src/core/operation-declaration.js:imports",
+   "from": "module:src/core/validate.js",
+   "to": "module:src/core/operation-declaration.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/validate.js=>src/core/operation-declaration.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/validate.js=>src/core/operation-declaration.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/validate.js",
+     "to": "module:src/core/operation-declaration.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
    "key": "module:src/core/validate.js->module:src/core/own.js:imports",
    "from": "module:src/core/validate.js",
    "to": "module:src/core/own.js",
@@ -35263,6 +35522,41 @@
     "query": {
      "from": "module:src/core/validate.js",
      "to": "module:src/core/realisation.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/core/validate.js->module:src/core/relational-storage.js:imports",
+   "from": "module:src/core/validate.js",
+   "to": "module:src/core/relational-storage.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/validate.js=>src/core/relational-storage.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/validate.js=>src/core/relational-storage.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/validate.js",
+     "to": "module:src/core/relational-storage.js",
      "kind": "imports"
     }
    }
@@ -47552,6 +47846,7 @@
   "module:src/core/metamodel.json": [],
   "module:src/core/metric-claims.js": [],
   "module:src/core/metric-stats.js": [],
+  "module:src/core/operation-declaration.js": [],
   "module:src/core/operations.js": [],
   "module:src/core/own.js": [],
   "module:src/core/parameter-sources.js": [],
@@ -47569,6 +47864,7 @@
   "module:src/core/recorded-trace.js": [],
   "module:src/core/refinement-explore.js": [],
   "module:src/core/refinement.js": [],
+  "module:src/core/relational-storage.js": [],
   "module:src/core/replay.js": [],
   "module:src/core/residency.js": [],
   "module:src/core/scenario-input.js": [],
@@ -49933,6 +50229,7 @@
    "in": [
     "extracted:imports:src/core/codegen-model.js=>src/core/builtin-types.js",
     "extracted:imports:src/core/contract-trace.js=>src/core/builtin-types.js",
+    "extracted:imports:src/core/relational-storage.js=>src/core/builtin-types.js",
     "extracted:imports:src/core/scenario-input.js=>src/core/builtin-types.js"
    ]
   },
@@ -50355,6 +50652,7 @@
     "extracted:imports:src/core/machine-coverage.js=>src/core/codegen-model.js",
     "extracted:imports:src/core/readiness-machines.js=>src/core/codegen-model.js",
     "extracted:imports:src/core/readiness.js=>src/core/codegen-model.js",
+    "extracted:imports:src/core/relational-storage.js=>src/core/codegen-model.js",
     "extracted:imports:src/core/scenario-input.js=>src/core/codegen-model.js",
     "extracted:imports:src/core/telemetry.js=>src/core/codegen-model.js",
     "extracted:imports:src/core/tenant-data.js=>src/core/codegen-model.js",
@@ -50451,6 +50749,7 @@
     "extracted:imports:src/core/codegen-model.js=>src/core/data-model.js",
     "extracted:imports:src/core/constructs.js=>src/core/data-model.js",
     "extracted:imports:src/core/projections.js=>src/core/data-model.js",
+    "extracted:imports:src/core/relational-storage.js=>src/core/data-model.js",
     "extracted:imports:src/core/tenant-data.js=>src/core/data-model.js",
     "extracted:imports:src/core/validate.js=>src/core/data-model.js",
     "extracted:imports:src/ui/inspector.js=>src/core/data-model.js"
@@ -50999,6 +51298,15 @@
     "extracted:imports:src/core/validate.js=>src/core/metric-stats.js"
    ]
   },
+  "module:src/core/operation-declaration.js": {
+   "out": [
+    "extracted:imports:src/core/operation-declaration.js=>src/core/relational-storage.js"
+   ],
+   "in": [
+    "extracted:imports:src/core/readiness.js=>src/core/operation-declaration.js",
+    "extracted:imports:src/core/validate.js=>src/core/operation-declaration.js"
+   ]
+  },
   "module:src/core/operations.js": {
    "out": [
     "extracted:imports:src/core/operations.js=>src/core/expr.js",
@@ -51189,7 +51497,9 @@
     "extracted:imports:src/core/readiness.js=>src/core/derivation.js",
     "extracted:imports:src/core/readiness.js=>src/core/function.js",
     "extracted:imports:src/core/readiness.js=>src/core/language.js",
+    "extracted:imports:src/core/readiness.js=>src/core/operation-declaration.js",
     "extracted:imports:src/core/readiness.js=>src/core/readiness-machines.js",
+    "extracted:imports:src/core/readiness.js=>src/core/relational-storage.js",
     "extracted:imports:src/core/readiness.js=>src/core/telemetry.js",
     "extracted:imports:src/core/readiness.js=>src/core/ui.js"
    ],
@@ -51236,6 +51546,18 @@
    "in": [
     "extracted:imports:src/core/claims/refines.js=>src/core/refinement.js",
     "extracted:imports:src/core/refinement-explore.js=>src/core/refinement.js"
+   ]
+  },
+  "module:src/core/relational-storage.js": {
+   "out": [
+    "extracted:imports:src/core/relational-storage.js=>src/core/builtin-types.js",
+    "extracted:imports:src/core/relational-storage.js=>src/core/codegen-model.js",
+    "extracted:imports:src/core/relational-storage.js=>src/core/data-model.js"
+   ],
+   "in": [
+    "extracted:imports:src/core/operation-declaration.js=>src/core/relational-storage.js",
+    "extracted:imports:src/core/readiness.js=>src/core/relational-storage.js",
+    "extracted:imports:src/core/validate.js=>src/core/relational-storage.js"
    ]
   },
   "module:src/core/replay.js": {
@@ -51408,6 +51730,7 @@
     "extracted:imports:src/core/validate.js=>src/core/journey.js",
     "extracted:imports:src/core/validate.js=>src/core/language.js",
     "extracted:imports:src/core/validate.js=>src/core/metric-stats.js",
+    "extracted:imports:src/core/validate.js=>src/core/operation-declaration.js",
     "extracted:imports:src/core/validate.js=>src/core/own.js",
     "extracted:imports:src/core/validate.js=>src/core/parameter-sources.js",
     "extracted:imports:src/core/validate.js=>src/core/pool-rules.js",
@@ -51415,6 +51738,7 @@
     "extracted:imports:src/core/validate.js=>src/core/readiness-machines.js",
     "extracted:imports:src/core/validate.js=>src/core/readiness.js",
     "extracted:imports:src/core/validate.js=>src/core/realisation.js",
+    "extracted:imports:src/core/validate.js=>src/core/relational-storage.js",
     "extracted:imports:src/core/validate.js=>src/core/residency.js",
     "extracted:imports:src/core/validate.js=>src/core/scenario-input.js",
     "extracted:imports:src/core/validate.js=>src/core/supplied-inputs.js",
@@ -59563,6 +59887,7 @@
      "witnesses": [
       "extracted:imports:src/core/codegen-model.js=>src/core/builtin-types.js",
       "extracted:imports:src/core/contract-trace.js=>src/core/builtin-types.js",
+      "extracted:imports:src/core/relational-storage.js=>src/core/builtin-types.js",
       "extracted:imports:src/core/scenario-input.js=>src/core/builtin-types.js"
      ],
      "events": [],
@@ -60591,6 +60916,7 @@
       "extracted:imports:src/core/machine-coverage.js=>src/core/codegen-model.js",
       "extracted:imports:src/core/readiness-machines.js=>src/core/codegen-model.js",
       "extracted:imports:src/core/readiness.js=>src/core/codegen-model.js",
+      "extracted:imports:src/core/relational-storage.js=>src/core/codegen-model.js",
       "extracted:imports:src/core/scenario-input.js=>src/core/codegen-model.js",
       "extracted:imports:src/core/telemetry.js=>src/core/codegen-model.js",
       "extracted:imports:src/core/tenant-data.js=>src/core/codegen-model.js",
@@ -60833,6 +61159,7 @@
       "extracted:imports:src/core/codegen-model.js=>src/core/data-model.js",
       "extracted:imports:src/core/constructs.js=>src/core/data-model.js",
       "extracted:imports:src/core/projections.js=>src/core/data-model.js",
+      "extracted:imports:src/core/relational-storage.js=>src/core/data-model.js",
       "extracted:imports:src/core/tenant-data.js=>src/core/data-model.js",
       "extracted:imports:src/core/validate.js=>src/core/data-model.js",
       "extracted:imports:src/ui/inspector.js=>src/core/data-model.js"
@@ -62290,6 +62617,37 @@
    ],
    "ports": []
   },
+  "module:src/core/operation-declaration.js": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/core/readiness.js=>src/core/operation-declaration.js",
+      "extracted:imports:src/core/validate.js=>src/core/operation-declaration.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/core/operation-declaration.js=>src/core/relational-storage.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
   "module:src/core/operations.js": {
    "authority": "derived",
    "groups": [
@@ -62754,7 +63112,9 @@
       "extracted:imports:src/core/readiness.js=>src/core/derivation.js",
       "extracted:imports:src/core/readiness.js=>src/core/function.js",
       "extracted:imports:src/core/readiness.js=>src/core/language.js",
+      "extracted:imports:src/core/readiness.js=>src/core/operation-declaration.js",
       "extracted:imports:src/core/readiness.js=>src/core/readiness-machines.js",
+      "extracted:imports:src/core/readiness.js=>src/core/relational-storage.js",
       "extracted:imports:src/core/readiness.js=>src/core/telemetry.js",
       "extracted:imports:src/core/readiness.js=>src/core/ui.js"
      ],
@@ -62874,6 +63234,40 @@
      "contract": null,
      "witnesses": [
       "extracted:imports:src/core/refinement.js=>src/core/expr.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "module:src/core/relational-storage.js": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/core/operation-declaration.js=>src/core/relational-storage.js",
+      "extracted:imports:src/core/readiness.js=>src/core/relational-storage.js",
+      "extracted:imports:src/core/validate.js=>src/core/relational-storage.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/core/relational-storage.js=>src/core/builtin-types.js",
+      "extracted:imports:src/core/relational-storage.js=>src/core/codegen-model.js",
+      "extracted:imports:src/core/relational-storage.js=>src/core/data-model.js"
      ],
      "events": [],
      "ports": [],
@@ -63342,6 +63736,7 @@
       "extracted:imports:src/core/validate.js=>src/core/journey.js",
       "extracted:imports:src/core/validate.js=>src/core/language.js",
       "extracted:imports:src/core/validate.js=>src/core/metric-stats.js",
+      "extracted:imports:src/core/validate.js=>src/core/operation-declaration.js",
       "extracted:imports:src/core/validate.js=>src/core/own.js",
       "extracted:imports:src/core/validate.js=>src/core/parameter-sources.js",
       "extracted:imports:src/core/validate.js=>src/core/pool-rules.js",
@@ -63349,6 +63744,7 @@
       "extracted:imports:src/core/validate.js=>src/core/readiness-machines.js",
       "extracted:imports:src/core/validate.js=>src/core/readiness.js",
       "extracted:imports:src/core/validate.js=>src/core/realisation.js",
+      "extracted:imports:src/core/validate.js=>src/core/relational-storage.js",
       "extracted:imports:src/core/validate.js=>src/core/residency.js",
       "extracted:imports:src/core/validate.js=>src/core/scenario-input.js",
       "extracted:imports:src/core/validate.js=>src/core/supplied-inputs.js",

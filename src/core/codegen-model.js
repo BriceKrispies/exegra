@@ -240,8 +240,16 @@ export function checkCodegenConsistency(model) {
       });
     });
     (Array.isArray(r.data.indexes) ? r.data.indexes : []).forEach((/** @type {any} */ ix, /** @type {number} */ i) => {
+      const label = isObj(ix) && typeof ix.name === 'string' ? `Index "${ix.name}"` : `Index ${i + 1}`;
       (isObj(ix) && Array.isArray(ix.fields) ? ix.fields : []).forEach((/** @type {any} */ n, /** @type {number} */ j) => {
-        if (typeof n === 'string' && !names.has(n)) err('record.index-field', r, `Index "${ix.name}" of record "${r.id}" names "${n}", which is not one of its fields.`, ['indexes', i, 'fields', j]);
+        // An entry is a field name, or {field, order} for a column in a stated order.
+        if (isObj(n)) {
+          for (const k of Object.keys(n)) if (k !== 'field' && k !== 'order') err('record.index-field', r, `${label} of record "${r.id}": entry ${j + 1} has "${k}"; an entry is a field name or {field, order}.`, ['indexes', i, 'fields', j, k]);
+          if (n.order !== undefined && n.order !== 'asc' && n.order !== 'desc') err('record.index-field', r, `${label} of record "${r.id}": the order of entry ${j + 1} is ${JSON.stringify(n.order)}; it is asc or desc.`, ['indexes', i, 'fields', j, 'order']);
+          n = n.field;
+        }
+        if (typeof n !== 'string') err('record.index-field', r, `${label} of record "${r.id}": entry ${j + 1} is neither a field name nor {field, order}.`, ['indexes', i, 'fields', j]);
+        else if (!names.has(n)) err('record.index-field', r, `${label} of record "${r.id}" names "${n}", which is not one of its fields.`, ['indexes', i, 'fields', j]);
       });
     });
     const version = r.data.schemaVersion;

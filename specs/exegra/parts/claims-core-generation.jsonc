@@ -613,6 +613,57 @@
       "evaluate": {
         "method": "external-evidence"
       }
+    },
+    {
+      "id": "relational-storage-rules",
+      "kind": "invariant",
+      "subjects": [
+        "generation-readiness",
+        "validator"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "evaluate": {
+        "method": "external-evidence"
+      },
+      "statement": "A record may state how it is held in a relational store, with the conventions named once on system.generation (storageNaming, storageTypes, partitions, rowPolicyKinds) and a record stating only where it deviates (storage, fields[].column, index and check names); validation refuses a name template with an unknown placeholder (generation.storage-naming), a storage type keyed by something that is not a type (generation.storage-types), a partition or row policy kind declared twice (generation.partitions, generation.row-policy-kinds), a record in an undeclared partition (record.storage-partition), a row policy of an undeclared kind, on an undeclared field, named twice or missing the field its kind reads (record.row-policy), a check without an expression, on an undeclared field or with neither name nor field (record.storage-check), a malformed column override or default (record.column), a unique name for a set the record lacks (record.unique-name), an index entry that is neither a field nor {field, order} (record.index-field) and two records in one table (record.table-duplicate); an expression default is a warning; a specification without these properties is unchanged.",
+      "rationale": "EX-35: a Postgres and TypeScript generator needs the table declarations to come from the specification. Evidence is the core tests: a passing shop specification stored in two partitions, and for each code a mutation breaking exactly that rule, refused once with that code. Supported, not verified: Exegra does not check its own validation rules."
+    },
+    {
+      "id": "operation-declaration-rules",
+      "kind": "invariant",
+      "subjects": [
+        "generation-readiness",
+        "validator"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "evaluate": {
+        "method": "external-evidence"
+      },
+      "statement": "A contract may state the input that carries its tenant (tenantInput), its agent tool name (binding.tool), its idempotency ({mode, key?}), its message namespace (messages), stable error codes (errors[].code) and alternative admissions (auth.anyOf, each alternative an auth of its own); validation refuses a tenantInput that is not an input or on a contract not scoped to the request (contract.tenant-input), a malformed or shared tool name (contract.binding-tool), an idempotency key without mode required or that is not an input (contract.idempotency), an empty or shared error code (contract.error-code), an anyOf with fewer than two alternatives or with members beside it (contract.auth-structured), and applies every exposure, auth and capability rule to each alternative; a contract with alternatives requires what any alternative requires; a specification without these properties is unchanged.",
+      "rationale": "EX-35: a TypeScript service framework declares these facts for every operation, and a person session or a service credential are often both admitted. Evidence is the core tests: a passing shop with served operations, and for each code a mutation breaking exactly that rule, refused once with that code. Supported, not verified: Exegra does not check its own validation rules."
+    },
+    {
+      "id": "typescript-postgres-readiness",
+      "kind": "invariant",
+      "subjects": [
+        "generation-readiness",
+        "validator"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "evaluate": {
+        "method": "external-evidence"
+      },
+      "statement": "When system.generation sets target typescript and storage postgres, readiness reports a record without storage.namespace (ready.storage-namespace-missing) or storage.partition (ready.storage-partition-missing), a record in a per-tenant partition without a row policy (ready.row-policy-missing), a field with no column type (ready.column-type-unresolved), and a served operation without binding.method and binding.path (ready.binding-missing), messages (ready.messages-missing) or idempotency (ready.idempotency-missing), or scoped to the request without tenantInput or binding.suppliedBy (ready.tenant-source-missing); for any other target none of them is reported.",
+      "rationale": "EX-35: the parts a Postgres and TypeScript generator needs become mandatory only under that target, as the existing ready rules are under system.generation. Evidence is the core tests: each gap left once in the shop is reported once under typescript with postgres and not at all under rust. Supported, not verified: Exegra does not check its own validation rules."
     }
   ]
 }

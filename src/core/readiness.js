@@ -10,6 +10,8 @@ import { telemetryReadiness } from './telemetry.js';
 import { languageReadiness } from './language.js';
 import { functionReadiness } from './function.js';
 import { derivationReadiness } from './derivation.js';
+import { relationalReadiness } from './relational-storage.js';
+import { operationReadiness } from './operation-declaration.js';
 
 /** @typedef {import('./types.js').Model} Model */
 /** @typedef {import('./types.js').Entity} Entity */
@@ -113,7 +115,7 @@ function functionRules(model) {
  * implementation-level behavior whether the switch is set or not.
  * @type {((model: Model) => Gap[])[]}
  */
-export const READINESS_RULES = [recordReadiness, contractReadiness, eventReadiness, requirementReadiness, constructReadiness, uiReadiness, telemetryReadiness, languageReadiness, functionRules, derivationReadiness];
+export const READINESS_RULES = [recordReadiness, contractReadiness, eventReadiness, requirementReadiness, constructReadiness, uiReadiness, telemetryReadiness, languageReadiness, functionRules, derivationReadiness, relationalReadiness, operationReadiness];
 
 /** Every readiness gap of the model: the switch-gated rules, then the machine rules. @param {Model} model @returns {Gap[]} */
 export function readinessGaps(model) {
