@@ -4667,7 +4667,7 @@
   {
    "path": "src/core/codegen-model.js",
    "language": "js",
-   "digest": "sha256:11f1e7dfcbe20a819c4b2700de6c3da6912c2abf29a4f03658ebf8bf66251766",
+   "digest": "sha256:0c0f7cfc8df2edc78376d51f1a1617db9ca553ea68d35107c9a8bee1eee62045",
    "imports": [
     {
      "spec": "./builtin-types.js",
@@ -5782,7 +5782,7 @@
   {
    "path": "src/core/metamodel.json",
    "language": "json",
-   "digest": "sha256:bc562d56a9c2a69e9974109fb532bae1d46e456974ddf149573bbcd3cfccbde5",
+   "digest": "sha256:62632b18aea1e11c56db8f2095a139e11c0e71f57cbacc2448d75c2541f6bb1c",
    "imports": []
   },
   {
@@ -6291,7 +6291,7 @@
   {
    "path": "src/core/relational-storage.js",
    "language": "js",
-   "digest": "sha256:c09b302430c65356354ad1899023f96d1879116d19ed70e48a6ae99ae8cef6d5",
+   "digest": "sha256:486964a5c940e716bf2ca7496d10efe5f8fd1394558d308cef8abab4a3bd5272",
    "imports": [
     {
      "spec": "./builtin-types.js",
@@ -13778,6 +13778,48 @@
    "ref": "tests/core/spec-store.test.js#exegra store import and export through the command line",
    "file": "tests/core/spec-store.test.js",
    "line": 250
+  },
+  {
+   "claim": "relational-storage-columns",
+   "ref": "tests/core/storage-columns.test.js#a record with array identity and generated columns and parameterised policies is ready",
+   "file": "tests/core/storage-columns.test.js",
+   "line": 18
+  },
+  {
+   "claim": "relational-storage-columns",
+   "ref": "tests/core/storage-columns.test.js#array columns take one dimension per list level",
+   "file": "tests/core/storage-columns.test.js",
+   "line": 29
+  },
+  {
+   "claim": "relational-storage-columns",
+   "ref": "tests/core/storage-columns.test.js#onUpdate on a field that refers to nothing is reported once as record.on-update",
+   "file": "tests/core/storage-columns.test.js",
+   "line": 44
+  },
+  {
+   "claim": "relational-storage-columns",
+   "ref": "tests/core/storage-columns.test.js#referred fields that are not a unique set is reported once as record.refers-to-fields",
+   "file": "tests/core/storage-columns.test.js",
+   "line": 45
+  },
+  {
+   "claim": "relational-storage-columns",
+   "ref": "tests/core/storage-columns.test.js#an identity column with a default is reported once as record.column",
+   "file": "tests/core/storage-columns.test.js",
+   "line": 46
+  },
+  {
+   "claim": "relational-storage-columns",
+   "ref": "tests/core/storage-columns.test.js#an expression index without a name is reported once as record.index",
+   "file": "tests/core/storage-columns.test.js",
+   "line": 47
+  },
+  {
+   "claim": "relational-storage-columns",
+   "ref": "tests/core/storage-columns.test.js#a row policy without a parameter its kind declares is reported once as record.row-policy",
+   "file": "tests/core/storage-columns.test.js",
+   "line": 48
   },
   {
    "claim": "telemetry-logging-rules",

@@ -102,11 +102,11 @@ test('a specification without the additions is unchanged', () => {
     for (const x of d.records) {
       delete x.storage;
       for (const f of x.fields) {
-        delete f.column; delete f.referenceScope;
+        delete f.column; delete f.referenceScope; delete f.refersToFields; delete f.onUpdate;
         if (f.onDelete === 'no-action') f.onDelete = 'restrict';
         if (f.constraints) { for (const k of ['minLength', 'trimmed', 'finite']) delete f.constraints[k]; }
       }
-      x.indexes = (x.indexes ?? []).map((/** @type {any} */ ix, /** @type {number} */ i) => ({ name: `ix-${i}`, fields: ix.fields.map((/** @type {any} */ f) => (typeof f === 'string' ? f : f.field)) }));
+      x.indexes = (x.indexes ?? []).map((/** @type {any} */ ix, /** @type {number} */ i) => ({ name: `ix-${i}`, fields: ix.fields.map((/** @type {any} */ f) => (typeof f === 'string' ? f : f.field)).filter(Boolean) })).filter((/** @type {any} */ ix) => ix.fields.length);
     }
     for (const c of d.contracts) {
       for (const k of ['tenantInput', 'idempotency', 'messages']) delete c[k];

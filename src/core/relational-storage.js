@@ -1,6 +1,8 @@
 // Relational storage: how records map to tables of a relational store (EX-35). system.generation names the
 // conventions once (storageNaming, storageTypes, partitions, rowPolicyKinds); a record states only where it
-// deviates (storage, fields[].column, index and check names). The consistency rules are errors, always on; the
+// deviates (storage, fields[].column, index and check names). EX-38 adds array, identity and generated columns,
+// onUpdate, references to a unique set other than the key, index methods and expression entries, and row policy
+// kinds with parameters, modes and roles. The consistency rules are errors, always on; the
 // readiness rules apply only when system.generation sets target typescript and storage postgres.
 // docs/model-and-format.md#relational-storage. Pure and deterministic.
 
@@ -22,6 +24,15 @@ export const DEFAULT_STORAGE_NAMING = Object.freeze({
 
 /** The placeholders each name template may use. */
 const TEMPLATE_PLACEHOLDERS = Object.freeze({ foreignKey: ['table', 'column'], unique: ['table', 'columns'], index: ['table', 'columns'], check: ['table', 'column'], rowPolicy: ['table', 'policy'] });
+
+/** The index methods of the store. */
+export const INDEX_METHODS = Object.freeze(['btree', 'hash', 'gin', 'gist', 'brin', 'spgist']);
+
+/** The integer representations an identity column may have. */
+const INTEGER_REPRS = Object.freeze(['u8', 'u16', 'u32', 'u64', 'i32', 'i64']);
+
+/** A placeholder of a row policy condition: {column} or a parameter of its kind. */
+const PLACEHOLDER_RE = /\{([a-z][a-z0-9_-]*)\}/g;
 
 /** @param {any} v */
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -92,9 +103,88 @@ export function storageTypeOf(model, type, seen = new Set()) {
   return storageTypeOf(model, t.data.repr, seen);
 }
 
-/** The column type of a record field: its column.type, or its type through storageTypes. @param {Model} model @param {any} field */
+/**
+ * The element type and the number of dimensions of a list or set type (through option and shared), or undefined
+ * for any other type: list<list<i32>> is i32 in two dimensions.
+ * @param {any} type @returns {{element: string, dimensions: number}|undefined}
+ */
+export function arrayShape(type) {
+  if (typeof type !== 'string') return undefined;
+  let p = parseTypeName(type);
+  while (p.k === 'option' || p.k === 'shared') p = parseTypeName(p.of);
+  if (p.k !== 'list' && p.k !== 'set') return undefined;
+  let dimensions = 0;
+  let element = type;
+  while (p.k === 'list' || p.k === 'set' || p.k === 'option' || p.k === 'shared') {
+    if (p.k === 'list' || p.k === 'set') dimensions += 1;
+    element = p.of;
+    p = parseTypeName(p.of);
+  }
+  return { element, dimensions };
+}
+
+/**
+ * The column type of a record field: its column.type; else, for column.array, the column type of the element with
+ * [] for each dimension; else its type through storageTypes.
+ * @param {Model} model @param {any} field
+ */
 export function columnType(model, field) {
-  return isObj(field.column) && nonEmpty(field.column.type) ? field.column.type : storageTypeOf(model, field.type);
+  if (isObj(field.column) && nonEmpty(field.column.type)) return field.column.type;
+  if (isObj(field.column) && field.column.array === true) {
+    const shape = arrayShape(field.type);
+    if (shape) {
+      const element = storageTypeOf(model, shape.element);
+      return element === undefined ? undefined : element + '[]'.repeat(shape.dimensions);
+    }
+  }
+  return storageTypeOf(model, field.type);
+}
+
+/** The built-in representation of a type text (through option, shared, ids and scalars), or undefined. @param {Model} model @param {any} type @returns {string|undefined} */
+function reprOf(model, type) {
+  if (typeof type !== 'string') return undefined;
+  const p = parseTypeName(type);
+  if (p.k === 'option' || p.k === 'shared') return reprOf(model, p.of);
+  if (p.k !== 'name') return undefined;
+  if (isBuiltinType(p.name)) return p.name;
+  const t = model.entities.get(p.name);
+  return t?.kind === 'type' && (t.data.kind === 'id' || t.data.kind === 'scalar') && typeof t.data.repr === 'string' ? t.data.repr : undefined;
+}
+
+/** The declared row policy kinds, by name. @param {Model} model @returns {Map<string, any>} */
+export function rowPolicyKinds(model) {
+  return new Map(list(generation(model).rowPolicyKinds).filter((k) => isObj(k) && typeof k.name === 'string').map((k) => [k.name, k]));
+}
+
+/** The placeholders a row policy kind's conditions use. @param {any} kind @returns {Set<string>} */
+function placeholders(kind) {
+  return new Set([kind.using, kind.withCheck].filter((x) => typeof x === 'string').flatMap((x) => [...x.matchAll(PLACEHOLDER_RE)].map((m) => m[1])));
+}
+
+/**
+ * What is wrong with one use of a row policy kind (a record's row policy or a contract's row access): its kind is
+ * declared, its field is a field of the record, a kind that reads {column} names a field, and it gives exactly the
+ * parameters its kind declares, each a non-empty text.
+ * @param {Map<string, any>} kinds @param {any} use @param {Set<string>} fieldNames
+ * @returns {{message: string, at: (string|number)[]}[]}
+ */
+export function policyUseProblems(kinds, use, fieldNames) {
+  /** @type {{message: string, at: (string|number)[]}[]} */
+  const out = [];
+  const k = typeof use.kind === 'string' ? kinds.get(use.kind) : undefined;
+  if (!k) out.push({ message: `is of kind ${JSON.stringify(use.kind)}, which system.generation.rowPolicyKinds does not declare (${[...kinds.keys()].join(', ') || 'none declared'})`, at: ['kind'] });
+  if (use.field !== undefined && !fieldNames.has(use.field)) out.push({ message: `reads field "${use.field}", which the record does not have`, at: ['field'] });
+  else if (use.field === undefined && k && placeholders(k).has('column')) out.push({ message: `is of kind "${k.name}", whose condition reads {column}, so it names the "field" whose column that is`, at: [] });
+  if (!k) return out;
+  const declared = list(k.params).filter((x) => typeof x === 'string');
+  const given = isObj(use.params) ? use.params : {};
+  if (use.params !== undefined && !isObj(use.params)) out.push({ message: 'gives its "params" as an object {parameter: SQL text}', at: ['params'] });
+  const missing = declared.filter((n) => !Object.hasOwn(given, n));
+  const extra = Object.keys(given).filter((n) => !declared.includes(n));
+  if (missing.length) out.push({ message: `gives no value for ${missing.map((n) => `"${n}"`).join(', ')}, which kind "${k.name}" declares in params`, at: ['params'] });
+  if (extra.length) out.push({ message: `gives ${extra.map((n) => `"${n}"`).join(', ')}, which kind "${k.name}" does not declare in params`, at: ['params'] });
+  for (const [n, v] of Object.entries(given)) if (declared.includes(n) && !nonEmpty(v)) out.push({ message: `gives parameter "${n}" as ${JSON.stringify(v)}; a parameter value is a non-empty SQL text`, at: ['params', n] });
+  return out;
 }
 
 /** True when a field's type is an enum (through option and shared). @param {Model} model @param {any} type */
@@ -103,6 +193,25 @@ function isEnumType(model, type) {
   const p = parseTypeName(type);
   if (p.k === 'option' || p.k === 'shared') return isEnumType(model, p.of);
   return p.k === 'name' && model.entities.get(p.name)?.kind === 'type' && model.entities.get(p.name)?.data.kind === 'enum';
+}
+
+/**
+ * The field sets that identify one row of a record: its key, its unique sets and its unique indexes without a
+ * condition whose entries are all fields.
+ * @param {Entity} record @returns {string[][]}
+ */
+export function uniqueSets(record) {
+  const d = record.data;
+  /** @type {string[][]} */
+  const out = [];
+  if (Array.isArray(d.key) && d.key.length) out.push(d.key.filter((/** @type {any} */ x) => typeof x === 'string'));
+  for (const u of list(d.unique)) if (Array.isArray(u)) out.push(u.filter((x) => typeof x === 'string'));
+  for (const ix of list(d.indexes)) {
+    if (!isObj(ix) || ix.unique !== true || ix.where !== undefined) continue;
+    const names = list(ix.fields).map((f) => (typeof f === 'string' ? f : isObj(f) ? f.field : undefined));
+    if (names.every((n) => typeof n === 'string')) out.push(/** @type {string[]} */ (names));
+  }
+  return out;
 }
 
 /**
@@ -146,6 +255,18 @@ export function checkRelationalStorage(model) {
     if (!isObj(k) || typeof k.name !== 'string') return;
     if (policyKinds.has(k.name)) err('generation.row-policy-kinds', sys, `system.generation.rowPolicyKinds declares "${k.name}" twice.`, ['generation', 'rowPolicyKinds', i]);
     policyKinds.set(k.name, k);
+    // A kind with parameters fills each {name} of its conditions; every placeholder is {column} or a parameter.
+    if (k.params !== undefined) {
+      const at = ['generation', 'rowPolicyKinds', i, 'params'];
+      const names = list(k.params);
+      const valid = Array.isArray(k.params) && names.every((n) => typeof n === 'string' && /^[a-z][a-z0-9_-]*$/.test(n) && n !== 'column');
+      if (!valid) err('generation.row-policy-kinds', sys, `The params of row policy kind "${k.name}" are a list of parameter names (lower case, digits, _ and -), none of them "column".`, at);
+      else if (new Set(names).size !== names.length) err('generation.row-policy-kinds', sys, `Row policy kind "${k.name}" declares a parameter twice.`, at);
+      else {
+        const unknown = [...placeholders(k)].filter((n) => n !== 'column' && !names.includes(n));
+        if (unknown.length) err('generation.row-policy-kinds', sys, `The conditions of row policy kind "${k.name}" read ${unknown.map((n) => `{${n}}`).join(', ')}, which is neither {column} nor one of its params.`, ['generation', 'rowPolicyKinds', i]);
+      }
+    }
   });
 
   /** @type {Map<string, Entity>} */
@@ -156,6 +277,23 @@ export function checkRelationalStorage(model) {
     const s = r.data.storage;
 
     for (const { field, index } of fields) {
+      // What updating the referred key does, as onDelete says what deleting it does.
+      if (field.onUpdate !== undefined) {
+        if (field.refersTo === undefined) err('record.on-update', r, `Field "${field.name}" of record "${r.id}" has "onUpdate" but no "refersTo".`, ['fields', index, 'onUpdate']);
+        else if (field.onUpdate === 'set-null' && field.optional !== true) err('record.on-update', r, `Field "${field.name}" of record "${r.id}" is "set-null" on update, so it must be "optional": true.`, ['fields', index, 'onUpdate']);
+      }
+      // A reference to a unique set of the referred record other than its key.
+      if (field.refersToFields !== undefined) {
+        const at = ['fields', index, 'refersToFields'];
+        const target = typeof field.refersTo === 'string' ? model.entities.get(field.refersTo) : undefined;
+        const targetNames = new Set(target?.kind === 'record' ? recordFields(target).map(({ field: f }) => f.name) : []);
+        const named = list(field.refersToFields);
+        const want = list(field.referenceScope).length + 1;
+        if (!target || target.kind !== 'record') err('record.refers-to-fields', r, `Field "${field.name}" of record "${r.id}" states refersToFields but refers to no record ("refersTo").`, at);
+        else if (!named.length || !named.every((n) => typeof n === 'string' && targetNames.has(n))) err('record.refers-to-fields', r, `The refersToFields of field "${field.name}" of record "${r.id}" list fields of record "${target.id}"; found ${JSON.stringify(field.refersToFields)}.`, at);
+        else if (named.length !== want) err('record.refers-to-fields', r, `Field "${field.name}" of record "${r.id}" holds ${want} column${want === 1 ? '' : 's'} (its referenceScope and itself) but refersToFields lists ${named.length}.`, at);
+        else if (!uniqueSets(target).some((u) => u.length === named.length && u.every((n) => named.includes(n)))) err('record.refers-to-fields', r, `The refersToFields of field "${field.name}" of record "${r.id}" (${named.join(', ')}) are not the key, a unique set or a unique index without a condition of record "${target.id}", so nothing makes them identify one row.`, at);
+      }
       // A composite reference: the leading fields have the names of fields of the referred record.
       if (field.referenceScope !== undefined) {
         const target = typeof field.refersTo === 'string' ? model.entities.get(field.refersTo) : undefined;
@@ -184,6 +322,17 @@ export function checkRelationalStorage(model) {
       const at = ['fields', index, 'column'];
       if (col.check !== undefined && !isEnumType(model, field.type)) err('record.column', r, `Field "${field.name}" of record "${r.id}" states column.check, but only an enum field derives a check to turn off.`, [...at, 'check']);
       if (col.check === true) err('record.column', r, `Field "${field.name}" of record "${r.id}" states column.check true; an enum field derives its check unless column.check is false, so state only false.`, [...at, 'check']);
+      if (col.array !== undefined && (col.array !== true || !arrayShape(field.type))) err('record.column', r, `Field "${field.name}" of record "${r.id}" states column.array, which is only true and only on a list or set field (stored as an array of its element's column type, one dimension per level).`, [...at, 'array']);
+      if (col.identity !== undefined) {
+        if (col.identity !== 'always' && col.identity !== 'by-default') err('record.column', r, `The identity of field "${field.name}" of record "${r.id}" is ${JSON.stringify(col.identity)}; it is always or by-default.`, [...at, 'identity']);
+        else if (!INTEGER_REPRS.includes(reprOf(model, field.type) ?? '')) err('record.column', r, `Field "${field.name}" of record "${r.id}" is an identity column, so its type is represented as an integer (${INTEGER_REPRS.join(', ')}).`, [...at, 'identity']);
+      }
+      if (col.generated !== undefined) {
+        const gen = col.generated;
+        if (!isObj(gen) || !nonEmpty(gen.sql) || (gen.stored !== undefined && typeof gen.stored !== 'boolean') || Object.keys(gen).some((k) => k !== 'sql' && k !== 'stored')) err('record.column', r, `The generated column "${field.name}" of record "${r.id}" is {sql, stored?}: the SQL expression it is computed from, and whether it is stored (default true).`, [...at, 'generated']);
+      }
+      const valueSources = ['default', 'identity', 'generated'].filter((k) => col[k] !== undefined);
+      if (valueSources.length > 1) err('record.column', r, `Field "${field.name}" of record "${r.id}" states ${valueSources.join(' and ')}; a column takes its value from at most one of default, identity and generated.`, at);
       if (col.foreignKeyName !== undefined && field.refersTo === undefined) err('record.column', r, `Field "${field.name}" of record "${r.id}" names a foreign key but refers to nothing ("refersTo").`, [...at, 'foreignKeyName']);
       const d = col.default;
       if (isObj(d)) {
@@ -196,6 +345,13 @@ export function checkRelationalStorage(model) {
         }
       }
     }
+
+    // Index methods, and a name for an index the convention cannot name (one with an expression entry).
+    list(r.data.indexes).forEach((ix, i) => {
+      if (!isObj(ix)) return;
+      if (ix.method !== undefined && !INDEX_METHODS.includes(ix.method)) err('record.index', r, `The method of index ${ix.name ? `"${ix.name}"` : i + 1} of record "${r.id}" is ${JSON.stringify(ix.method)}; it is one of ${INDEX_METHODS.join(', ')} (default btree).`, ['indexes', i, 'method']);
+      if (!nonEmpty(ix.name) && list(ix.fields).some((f) => isObj(f) && f.expression !== undefined)) err('record.index', r, `Index ${i + 1} of record "${r.id}" has an expression entry, which the index template cannot name; state its "name".`, ['indexes', i]);
+    });
 
     // Unique sets named where they deviate from the convention.
     if (isObj(s) && s.uniqueNames !== undefined) {
@@ -219,10 +375,9 @@ export function checkRelationalStorage(model) {
         if (policyNames.has(p.name)) err('record.row-policy', r, `Record "${r.id}" states row policy "${p.name}" twice.`, [...at, 'name']);
         policyNames.add(p.name);
       }
-      const k = typeof p.kind === 'string' ? policyKinds.get(p.kind) : undefined;
-      if (!k) err('record.row-policy', r, `Row policy "${p.name}" of record "${r.id}" is of kind ${JSON.stringify(p.kind)}, which system.generation.rowPolicyKinds does not declare (${[...policyKinds.keys()].join(', ') || 'none declared'}).`, [...at, 'kind']);
-      if (p.field !== undefined && !byName.has(p.field)) err('record.row-policy', r, `Row policy "${p.name}" of record "${r.id}" reads field "${p.field}", which is not one of its fields.`, [...at, 'field']);
-      else if (p.field === undefined && k && [k.using, k.withCheck].some((x) => typeof x === 'string' && x.includes('{column}'))) err('record.row-policy', r, `Row policy "${p.name}" of record "${r.id}" is of kind "${k.name}", whose condition reads {column}, so it names the "field" whose column that is.`, at);
+      for (const pr of policyUseProblems(policyKinds, p, new Set(byName.keys()))) err('record.row-policy', r, `Row policy "${p.name}" of record "${r.id}" ${pr.message}.`, [...at, ...pr.at]);
+      if (p.mode !== undefined && p.mode !== 'permissive' && p.mode !== 'restrictive') err('record.row-policy', r, `The mode of row policy "${p.name}" of record "${r.id}" is ${JSON.stringify(p.mode)}; it is permissive (default: any permissive policy admits a row) or restrictive (every restrictive policy must admit it too).`, [...at, 'mode']);
+      if (p.roles !== undefined && !(Array.isArray(p.roles) && p.roles.length && p.roles.every(nonEmpty))) err('record.row-policy', r, `The roles of row policy "${p.name}" of record "${r.id}" are a non-empty list of database role names it applies to (default: every role).`, [...at, 'roles']);
     });
 
     list(s.checks).forEach((c, i) => {
