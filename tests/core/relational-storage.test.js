@@ -109,7 +109,7 @@ test('a specification without the additions is unchanged', () => {
       x.indexes = (x.indexes ?? []).map((/** @type {any} */ ix, /** @type {number} */ i) => ({ name: `ix-${i}`, fields: ix.fields.map((/** @type {any} */ f) => (typeof f === 'string' ? f : f.field)).filter(Boolean) })).filter((/** @type {any} */ ix) => ix.fields.length);
     }
     for (const c of d.contracts) {
-      for (const k of ['tenantInput', 'idempotency', 'messages']) delete c[k];
+      for (const k of ['tenantInput', 'idempotency', 'messages', 'surfaces', 'rowAccess']) delete c[k];
       if (c.binding) { delete c.binding.tool; delete c.binding.catalogId; delete c.binding.tags; }
       for (const e of c.errors ?? []) { delete e.code; delete e.messageKey; }
       if (c.auth.anyOf) c.auth = c.auth.anyOf[0];

@@ -570,7 +570,7 @@ When `system.generation` sets `target: "typescript"` and `storage: "postgres"`, 
 | `ready.binding-missing` | Every served operation ([Operation declarations](#operation-declarations)) states `binding.method` and `binding.path`. |
 | `ready.messages-missing` | Every served operation states `messages`. |
 | `ready.idempotency-missing` | Every served operation states `idempotency`. |
-| `ready.tenant-source-missing` | Every served operation with `tenantScope: "request"` states `tenantInput` or a `binding.suppliedBy`. |
+| `ready.tenant-source-missing` | Every served operation with `tenantScope: "request"` states `tenantInput`, a `binding.suppliedBy` or `tenantFrom`. |
 
 That every reference states `onDelete` is `ready.on-delete-missing`, and that every capability a contract requires is conferred by a role is `capability.unreachable` with `delegation.exceeds` (a grant confers only what its issuer role holds), both already in force.
 
@@ -941,7 +941,7 @@ Who may call a contract, and from where, is data, so validation can check the se
 "auth": {
   "scheme": "session",        // how the caller proves who it is (below)
   "requires": ["content-publish"], // the capabilities a call needs, every one ([Capabilities, plans and roles](#capabilities-plans-and-roles))
-  "membership": "tenant",     // or "authenticated": who is admitted without a capability (session, delegation; below)
+  "membership": "tenant",     // "authenticated", "tenant" (session, delegation) or "none" (no principal): admitted without a capability (below)
   "roles": ["author"],        // any one of these roles admits the caller (session, delegation, in-process)
   "policies": ["p-save"],     // policies of this contract that must permit the call (session, delegation, in-process)
   "tenantPolicies": true,     // the tenant's own policies, data the running system holds, decide in the handler
@@ -965,15 +965,24 @@ Who may call a contract, and from where, is data, so validation can check the se
 
 A member on a scheme it does not apply to is refused. Nothing unstated is admitted: a generated authorizer refuses a contract whose auth it cannot read, and the scheme decides everything the route checks.
 
-**Membership admission (EX-38).** `membership` says that an admission needs a principal and no capability: `authenticated` admits any signed-in principal (of any tenant, or of none), `tenant` admits any principal who is a member of the tenant the request is made in (through a role of the tenant, a team of the tenant, or a live grant for it). It applies to the `session` and `delegation` schemes, the two that present a principal. It may stand alone, `{"scheme": "session", "membership": "tenant"}`, or beside `requires`, when the principal must be a member and hold the capabilities. With `tenant` the contract is scoped to the request's tenant (`tenantScope: "request"`) and says where that tenant comes from: `tenantInput` or an input of `binding.suppliedBy` ([Operation declarations](#operation-declarations)). An admission by membership alone is not checked against the tenant's plan or its feature flags, since it uses no capability; a generated authorizer checks only that the caller is signed in, and for `tenant` that the caller's memberships include the request's tenant. Each `anyOf` alternative states its own.
+**Membership admission (EX-38).** `membership` says that an admission needs a principal and no capability: `authenticated` admits any signed-in principal (of any tenant, or of none), `tenant` admits any principal who is a member of the tenant the request is made in (through a role of the tenant, a team of the tenant, or a live grant for it). It applies to the `session` and `delegation` schemes, the two that present a principal. `none` is for the schemes that present no principal (`anonymous`, `signature`, `signed-address`, `provisioning-token`): the credential, or nothing, is the whole admission, so a public page, a webhook or a token-only endpoint needs no synthetic capability held by a synthetic visitor role. It may stand alone, `{"scheme": "session", "membership": "tenant"}`, or beside `requires`, when the principal must be a member and hold the capabilities. With `tenant` the contract is scoped to the request's tenant (`tenantScope: "request"`) and says where that tenant comes from: `tenantInput` or an input of `binding.suppliedBy` ([Operation declarations](#operation-declarations)). An admission by membership alone is not checked against the tenant's plan or its feature flags, since it uses no capability; a generated authorizer checks only that the caller is signed in, and for `tenant` that the caller's memberships include the request's tenant. Each `anyOf` alternative states its own.
+
+**Token-only endpoints.** An `anonymous` admission may name `tokenInput`, the input that carries a one-time token the handler verifies (an invitation, a password reset, an unsubscribe link). The token is a credential no browser attaches by itself, so a public write admitted this way is verified and needs no `csrf` and `origin` (`auth.public-write`); `auth.anonymous` still asks for a `justification` and a quota. Where a signed address is meant (the address itself is signed with a secret), the scheme is `signed-address`.
+
+```jsonc
+"auth": { "scheme": "anonymous", "membership": "none", "tokenInput": "token", "justification": "The one-time invitation token is the credential." }
+```
+
+**Any of several capabilities.** One admission needs every capability in its `requires`. A call that any one of several capabilities admits is written as alternatives that differ only in `requires`: `{"anyOf": [{"scheme": "service", "requires": ["tenants-suspend"]}, {"scheme": "service", "requires": ["tenants-admin"]}]}`. Nothing else is needed: two alternatives may share a scheme.
 
 | Code | Rule |
 |---|---|
-| `auth.membership` | An admission with `membership: "tenant"` is on a contract whose `tenantScope` is `request` and that states `tenantInput` or `binding.suppliedBy`. A `membership` on another scheme than session or delegation, or of another value, is `contract.auth-structured`. |
+| `auth.membership` | An admission with `membership: "tenant"` is on a contract whose `tenantScope` is `request` and that states `tenantInput`, `binding.suppliedBy` or `tenantFrom`. `authenticated` or `tenant` on another scheme than session or delegation, `none` on a scheme that presents a principal, or another value, is `contract.auth-structured`. |
+| `auth.token-input` | The `tokenInput` of an anonymous admission is an input of the contract, and not one the session supplies. |
 
 **Alternative admissions.** `{"anyOf": [<auth>, <auth>, ...], "description"?: "..."}` admits a call that any one alternative admits, such as a person's session or a service credential. It lists two or more alternatives, each an auth `{scheme, ...}` of its own (no `anyOf` inside), and holds nothing else beside them. Every rule below applies to each alternative: each states its `requires`, a public contract accepts the service credential in none, a public write is protected in every one. What a contract requires is what any alternative requires.
 
-**Read-only, tenant scope, development.** `readOnly: true` marks a contract that changes no state. `tenantScope` says what tenant data it reads and returns: `request` (only the data of the tenant the request is made in, which a principal's own tenant must match), `none`, or `platform` (across tenants). `development` names the deployment condition (one of `system.generation.developmentConditions`, such as `STRATA_DEV`) without which a development or fixture contract does not exist.
+**Read-only, tenant scope, development.** `readOnly: true` marks a contract that changes no state. `tenantScope` says what tenant data it reads and returns: `request` (only the data of the tenant the request is made in, which a principal's own tenant must match), `none`, or `platform` (across tenants; a platform operation on one tenant names it with `tenantInput` or a `tenantFrom` lookup, [Operation declarations](#operation-declarations)). `development` names the deployment condition (one of `system.generation.developmentConditions`, such as `STRATA_DEV`) without which a development or fixture contract does not exist.
 
 **Prose.** Without `system.generation`, `auth` may still be a sentence and `exposure` may be left out. With it, both are required on every contract and a sentence is refused.
 
@@ -1124,7 +1133,11 @@ A service framework declares more about each served operation than its types and
 
 | Property | Meaning |
 |---|---|
-| `tenantInput` | With `tenantScope: "request"`: the input that carries the tenant the request is made in. It may itself be supplied by the route or the session (`binding.suppliedBy`). |
+| `tenantInput` | With `tenantScope: "request"`: the input that carries the tenant the request is made in. With `tenantScope: "platform"` (EX-38): the tenant a platform operation (administration across tenants) acts on, which is not the caller's own. It may itself be supplied by the route or the session (`binding.suppliedBy`). |
+| `tenantFrom` | (EX-38) Where the tenant comes from when no input of the contract carries it; not beside `tenantInput`. `{"source": "session"}`: the tenant of the signed-in session (every admission is a session or delegation); `{"source": "route"}`: the tenant the router resolved from the host or path; both with `tenantScope: "request"`. `{"source": "lookup", "input", "record", "field", "by"?}`: the value of `field` in the row of `record` whose `by` field (default its key, when that is one field) equals `input`, as `{"source": "lookup", "input": "line-id", "record": "order-line", "field": "tenant-id"}`; with `tenantScope` `request` or `platform`. |
+| `surfaces` | (EX-38) `{kinds, paired?, transitional?}`: the surfaces the contract is offered on, stated instead of derived from its binding. `kinds` lists `http` (bound with `binding.method` and `binding.path`) and `tool` (bound with `binding.tool`); every listed surface is bound and every bound one is listed. `paired: true` makes the route and the tool one operation that must be bound together (both kinds listed). `transitional: true`, only on a paired contract, marks a pairing still being completed: a listed surface not yet bound is the warning `contract.surfaces-transitional` instead of the error. |
+| `rowAccess` | (EX-38) `[{record, kind, field?, params?}]`: which rows of a record the caller may read through this contract, beyond admission. Each entry applies a row policy kind of `system.generation.rowPolicyKinds` ([Relational storage](#relational-storage)) to what the handler reads of `record`, with `field` read as `{column}` and `params` filling the kind's parameters, as a record's row policy does in the store. |
+| `actsFor` | (EX-38) `{input, onBehalfRequires}`: the principal the call acts for is the one `input` names, or the caller when the input is absent (make it `option<T>`); acting for a principal other than the caller needs the capabilities of `onBehalfRequires` beside the admission's. A call with no acting person at all (a service) is an `anyOf` alternative of its own. |
 | `binding.catalogId` | The stable operation id in the service catalog: dotted segments such as `orders.lines.list` (an entity id cannot hold a dot), unique among contracts. |
 | `binding.tags` | Labels operations are grouped by in a catalog or an API description. |
 | `binding.tool` | The name the contract is offered under as an agent tool (MCP style): 1 to 64 letters, digits, `_` or `-`, unique among contracts. |
@@ -1139,7 +1152,12 @@ A *served* operation is a contract with `implementedBy` that is neither a `facad
 
 | Code | Rule |
 |---|---|
-| `contract.tenant-input` | `tenantInput` names a declared input, on a contract whose `tenantScope` is `request`. |
+| `contract.tenant-input` | `tenantInput` names a declared input, on a contract whose `tenantScope` is `request` or `platform`. |
+| `contract.tenant-from` | `tenantFrom` has a known `source` and only its members, does not sit beside `tenantInput`; `session` and `route` are on a contract scoped to the request, `session` only where every admission is a session or delegation; a `lookup` is on a request or platform contract and names an input, a record, a field of it and a `by` field (or a one-field key) of the input's type. |
+| `contract.surfaces` | `surfaces.kinds` lists distinct surfaces of `http` and `tool`; every listed one is bound and every bound one listed; `paired` takes both kinds; `transitional` only with `paired`. |
+| `contract.surfaces-transitional` | (warning) A transitional pairing lists a surface that is not bound yet. |
+| `contract.row-access` | `rowAccess` is a non-empty list; each entry governs a record, is of a declared row policy kind, reads a field of that record (named when the kind reads `{column}`) and gives exactly the kind's parameters. |
+| `contract.acts-for` | `actsFor` is `{input, onBehalfRequires}` with `input` an input of the contract and `onBehalfRequires` a non-empty list of capabilities (an unknown one is `ref.unresolved`). |
 | `contract.binding-tool` | `binding.tool` is 1 to 64 letters, digits, `_` or `-`, and no two contracts share one. |
 | `contract.idempotency` | `idempotency.key` comes only with mode `required` and names a declared input. |
 | `contract.error-code` | An error's `code` is a non-empty text, and no two errors of a contract share one. |

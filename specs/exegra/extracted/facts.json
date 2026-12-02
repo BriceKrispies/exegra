@@ -3662,7 +3662,7 @@
   {
    "path": "src/core/access.js",
    "language": "js",
-   "digest": "sha256:2a10cc76d791282e24c71a9be072d4835b45520ac2713a67a302ed5ee1a9ed2d",
+   "digest": "sha256:bd3b9819e03707d8522b4786720e6b985e2b44841c8ee747a68b39e46463d01b",
    "imports": [
     {
      "spec": "./constructs.js",
@@ -3712,7 +3712,7 @@
   {
    "path": "src/core/capabilities.js",
    "language": "js",
-   "digest": "sha256:a0b9a2b61669ce864613717d090356e76f53932bc67c83f46f6537fe2aeb0c95",
+   "digest": "sha256:2e1700e495b94d7104ac480a74219d35fb153cf20a00b33a5ad509d2d6addf5f",
    "imports": [
     {
      "spec": "./constructs.js",
@@ -5782,7 +5782,7 @@
   {
    "path": "src/core/metamodel.json",
    "language": "json",
-   "digest": "sha256:62632b18aea1e11c56db8f2095a139e11c0e71f57cbacc2448d75c2541f6bb1c",
+   "digest": "sha256:fc3b76cbfbd2fd4a345f263d53efa688565df18f362ab44e8dc897b61326e3a7",
    "imports": []
   },
   {
@@ -5819,12 +5819,18 @@
   {
    "path": "src/core/operation-declaration.js",
    "language": "js",
-   "digest": "sha256:b8f1642ad30f5ae2db513d49dcdd9bfa3819842154700e88a736c843a14b58e2",
+   "digest": "sha256:791f109b895435350a85f20968d8f6947c0bdaba3837bdc7c971c6ae752a8f8a",
    "imports": [
     {
      "spec": "./relational-storage.js",
      "how": "static",
      "resolved": "src/core/relational-storage.js",
+     "external": false
+    },
+    {
+     "spec": "./data-model.js",
+     "how": "static",
+     "resolved": "src/core/data-model.js",
      "external": false
     }
    ]
@@ -9229,31 +9235,79 @@
    "claim": "membership-admission",
    "ref": "tests/core/admission.test.js#contracts admitted by membership alone validate and are ready",
    "file": "tests/core/admission.test.js",
-   "line": 19
+   "line": 20
   },
   {
    "claim": "membership-admission",
    "ref": "tests/core/admission.test.js#membership on the service scheme is reported once as contract.auth-structured",
    "file": "tests/core/admission.test.js",
-   "line": 33
+   "line": 34
   },
   {
    "claim": "membership-admission",
    "ref": "tests/core/admission.test.js#tenant membership on a contract not scoped to the request is reported once as auth.membership",
    "file": "tests/core/admission.test.js",
-   "line": 34
+   "line": 35
   },
   {
    "claim": "membership-admission",
    "ref": "tests/core/admission.test.js#tenant membership with no tenant source is reported once as auth.membership",
    "file": "tests/core/admission.test.js",
-   "line": 35
+   "line": 36
   },
   {
    "claim": "membership-admission",
    "ref": "tests/core/admission.test.js#an admission with neither requires nor membership is reported once as capability.required",
    "file": "tests/core/admission.test.js",
-   "line": 36
+   "line": 37
+  },
+  {
+   "claim": "operation-authorization",
+   "ref": "tests/core/admission.test.js#operations with explicit tenant sources surfaces row access and acting for validate and are ready",
+   "file": "tests/core/admission.test.js",
+   "line": 51
+  },
+  {
+   "claim": "operation-authorization",
+   "ref": "tests/core/admission.test.js#a transitional pairing with a surface still unbound is a warning",
+   "file": "tests/core/admission.test.js",
+   "line": 66
+  },
+  {
+   "claim": "operation-authorization",
+   "ref": "tests/core/admission.test.js#a token input that is not an input is reported once as auth.token-input",
+   "file": "tests/core/admission.test.js",
+   "line": 77
+  },
+  {
+   "claim": "operation-authorization",
+   "ref": "tests/core/admission.test.js#a tenant from the session with an anonymous admission is reported once as contract.tenant-from",
+   "file": "tests/core/admission.test.js",
+   "line": 78
+  },
+  {
+   "claim": "operation-authorization",
+   "ref": "tests/core/admission.test.js#a tenant looked up by an input of another type is reported once as contract.tenant-from",
+   "file": "tests/core/admission.test.js",
+   "line": 79
+  },
+  {
+   "claim": "operation-authorization",
+   "ref": "tests/core/admission.test.js#surfaces listing a tool that is not bound is reported once as contract.surfaces",
+   "file": "tests/core/admission.test.js",
+   "line": 80
+  },
+  {
+   "claim": "operation-authorization",
+   "ref": "tests/core/admission.test.js#row access without the parameter its kind declares is reported once as contract.row-access",
+   "file": "tests/core/admission.test.js",
+   "line": 81
+  },
+  {
+   "claim": "operation-authorization",
+   "ref": "tests/core/admission.test.js#acting for a principal named by no input is reported once as contract.acts-for",
+   "file": "tests/core/admission.test.js",
+   "line": 82
   },
   {
    "claim": "admit-never-writes-a-rejected-change",

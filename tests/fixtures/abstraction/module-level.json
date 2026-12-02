@@ -31957,6 +31957,41 @@
    }
   },
   {
+   "key": "module:src/core/operation-declaration.js->module:src/core/data-model.js:imports",
+   "from": "module:src/core/operation-declaration.js",
+   "to": "module:src/core/data-model.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/operation-declaration.js=>src/core/data-model.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/operation-declaration.js=>src/core/data-model.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/operation-declaration.js",
+     "to": "module:src/core/data-model.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
    "key": "module:src/core/operation-declaration.js->module:src/core/relational-storage.js:imports",
    "from": "module:src/core/operation-declaration.js",
    "to": "module:src/core/relational-storage.js",
@@ -50784,6 +50819,7 @@
     "extracted:imports:src/core/claims/structural.js=>src/core/data-model.js",
     "extracted:imports:src/core/codegen-model.js=>src/core/data-model.js",
     "extracted:imports:src/core/constructs.js=>src/core/data-model.js",
+    "extracted:imports:src/core/operation-declaration.js=>src/core/data-model.js",
     "extracted:imports:src/core/projections.js=>src/core/data-model.js",
     "extracted:imports:src/core/relational-storage.js=>src/core/data-model.js",
     "extracted:imports:src/core/tenant-data.js=>src/core/data-model.js",
@@ -51336,6 +51372,7 @@
   },
   "module:src/core/operation-declaration.js": {
    "out": [
+    "extracted:imports:src/core/operation-declaration.js=>src/core/data-model.js",
     "extracted:imports:src/core/operation-declaration.js=>src/core/relational-storage.js"
    ],
    "in": [
@@ -61196,6 +61233,7 @@
       "extracted:imports:src/core/claims/structural.js=>src/core/data-model.js",
       "extracted:imports:src/core/codegen-model.js=>src/core/data-model.js",
       "extracted:imports:src/core/constructs.js=>src/core/data-model.js",
+      "extracted:imports:src/core/operation-declaration.js=>src/core/data-model.js",
       "extracted:imports:src/core/projections.js=>src/core/data-model.js",
       "extracted:imports:src/core/relational-storage.js=>src/core/data-model.js",
       "extracted:imports:src/core/tenant-data.js=>src/core/data-model.js",
@@ -62677,6 +62715,7 @@
      "kind": "imports",
      "contract": null,
      "witnesses": [
+      "extracted:imports:src/core/operation-declaration.js=>src/core/data-model.js",
       "extracted:imports:src/core/operation-declaration.js=>src/core/relational-storage.js"
      ],
      "events": [],

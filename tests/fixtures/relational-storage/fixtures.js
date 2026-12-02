@@ -97,16 +97,20 @@ export function spec(mutate = () => {}, { generation = 'typescript' } = {}) {
     capabilities: [
       { id: 'orders-read', name: 'Read orders', core: true },
       { id: 'orders-write', name: 'Write orders', core: true },
+      { id: 'orders-for-others', name: 'Place orders for others', core: true },
+      { id: 'tenants-suspend', name: 'Suspend a tenant', core: true },
+      { id: 'tenants-admin', name: 'Administer tenants', core: true },
     ],
     roles: [
-      { id: 'clerk', name: 'Clerk', level: 'tenant', holders: ['person', 'agent'], capabilities: ['orders-read', 'orders-write'] },
-      { id: 'platform-service', name: 'Platform service', level: 'platform', holders: ['service'], capabilities: ['orders-read', 'orders-write'] },
+      { id: 'clerk', name: 'Clerk', level: 'tenant', holders: ['person', 'agent'], capabilities: ['orders-read', 'orders-write', 'orders-for-others'] },
+      { id: 'platform-service', name: 'Platform service', level: 'platform', holders: ['service'], capabilities: ['orders-read', 'orders-write', 'tenants-suspend', 'tenants-admin'] },
     ],
     contracts: [
       { id: 'list-order-lines', name: 'List order lines', realisation: 'hand', ref: 'H-12', implementedBy: 'orders',
         postconditions: ['Returns the lines of the order in the request tenant.'],
         readOnly: true, exposure: 'public', tenantScope: 'request', tenantInput: 'tenant-id',
         binding: { protocol: 'http', method: 'GET', path: '/api/orders/:order-id/lines', operation: 'listOrderLines', catalogId: 'orders.lines.list', tags: ['orders'], tool: 'list_order_lines', suppliedBy: { 'tenant-id': 'route' } },
+        surfaces: { kinds: ['http', 'tool'], paired: true },
         idempotency: { mode: 'not-applicable' },
         messages: { namespace: 'operations/orders', keyPrefix: 'listOrderLines' },
         auth: { anyOf: [{ scheme: 'session', requires: ['orders-read'] }, { scheme: 'delegation', requires: ['orders-read'] }], description: 'A signed-in clerk or an agent acting for one.' },
@@ -126,6 +130,7 @@ export function spec(mutate = () => {}, { generation = 'typescript' } = {}) {
       { id: 'current-principal', name: 'Who am I', realisation: 'generated', implementedBy: 'orders',
         readOnly: true, exposure: 'public', tenantScope: 'none',
         binding: { protocol: 'http', method: 'GET', path: '/api/me', operation: 'currentPrincipal' },
+        surfaces: { kinds: ['http'] },
         idempotency: { mode: 'not-applicable' }, messages: { namespace: 'operations/orders', keyPrefix: 'currentPrincipal' },
         auth: { scheme: 'session', membership: 'authenticated' },
         outputs: [{ name: 'principal-id', type: 'string' }] },
@@ -135,9 +140,45 @@ export function spec(mutate = () => {}, { generation = 'typescript' } = {}) {
         idempotency: { mode: 'not-applicable' }, messages: { namespace: 'operations/orders', keyPrefix: 'countOpenLines' },
         auth: { anyOf: [{ scheme: 'session', membership: 'tenant' }, { scheme: 'delegation', membership: 'tenant', requires: ['orders-read'] }] },
         inputs: [{ name: 'tenant-id', type: 'tenant-id' }], outputs: [{ name: 'count', type: 'i64' }] },
+      // A token-only public write with no principal; a tenant from the session with a row read policy; a tenant
+      // looked up from another input; acting for another principal; a platform operation on one tenant admitted by
+      // either of two service capabilities (EX-38).
+      { id: 'accept-invitation', name: 'Accept an invitation', realisation: 'generated', implementedBy: 'orders',
+        exposure: 'public', tenantScope: 'none',
+        binding: { protocol: 'http', method: 'POST', path: '/api/invitations/accept', operation: 'acceptInvitation' },
+        idempotency: { mode: 'not-applicable' }, messages: { namespace: 'operations/orders', keyPrefix: 'acceptInvitation' },
+        auth: { scheme: 'anonymous', membership: 'none', tokenInput: 'token', justification: 'The one-time invitation token is the credential.' },
+        inputs: [{ name: 'token', type: 'string' }], outputs: [{ name: 'accepted', type: 'bool' }] },
+      { id: 'list-products', name: 'List products', realisation: 'generated', implementedBy: 'orders',
+        readOnly: true, exposure: 'public', tenantScope: 'request', tenantFrom: { source: 'session' },
+        binding: { protocol: 'http', method: 'GET', path: '/api/products', operation: 'listProducts' },
+        idempotency: { mode: 'not-applicable' }, messages: { namespace: 'operations/orders', keyPrefix: 'listProducts' },
+        auth: { scheme: 'session', membership: 'tenant' },
+        rowAccess: [{ record: 'product', kind: 'flag-or-setting', field: 'visible', params: { setting: "'app.show_hidden'" } }],
+        outputs: [{ name: 'skus', type: 'list<string>' }] },
+      { id: 'void-order-line', name: 'Void an order line', realisation: 'generated', implementedBy: 'orders',
+        exposure: 'internal', tenantScope: 'request', tenantFrom: { source: 'lookup', input: 'line-id', record: 'order-line', field: 'tenant-id' },
+        binding: { protocol: 'http', method: 'POST', path: '/internal/order-lines/void', operation: 'voidOrderLine' },
+        idempotency: { mode: 'deferred' }, messages: { namespace: 'operations/orders', keyPrefix: 'voidOrderLine' },
+        auth: { scheme: 'service', requires: ['orders-write'] },
+        inputs: [{ name: 'line-id', type: 'order-line-id' }] },
+      { id: 'place-order', name: 'Place an order', realisation: 'generated', implementedBy: 'orders',
+        exposure: 'internal', tenantScope: 'request', tenantInput: 'tenant-id',
+        binding: { protocol: 'http', method: 'POST', path: '/internal/orders', operation: 'placeOrder', suppliedBy: { 'tenant-id': 'session' } },
+        idempotency: { mode: 'required' }, messages: { namespace: 'operations/orders', keyPrefix: 'placeOrder' },
+        auth: { scheme: 'session', requires: ['orders-write'] },
+        actsFor: { input: 'owner-id', onBehalfRequires: ['orders-for-others'] },
+        inputs: [{ name: 'tenant-id', type: 'tenant-id' }, { name: 'owner-id', type: 'option<uuid>' }], outputs: [{ name: 'order-id', type: 'order-id' }] },
+      { id: 'suspend-tenant', name: 'Suspend a tenant', realisation: 'generated', implementedBy: 'orders',
+        exposure: 'internal', tenantScope: 'platform', tenantInput: 'tenant-id',
+        binding: { protocol: 'http', method: 'POST', path: '/internal/tenants/suspend', operation: 'suspendTenant' },
+        idempotency: { mode: 'not-applicable' }, messages: { namespace: 'operations/orders', keyPrefix: 'suspendTenant' },
+        auth: { anyOf: [{ scheme: 'service', requires: ['tenants-suspend'] }, { scheme: 'service', requires: ['tenants-admin'] }] },
+        inputs: [{ name: 'tenant-id', type: 'tenant-id' }] },
       { id: 'price-line', name: 'Price a line', realisation: 'generated', implementedBy: 'orders', exposure: 'local',
         auth: { scheme: 'in-process' }, inputs: [{ name: 'qty', type: 'i32' }], outputs: [{ name: 'price', type: 'money' }] },
     ],
+    quotas: [{ id: 'q-accept', scope: 'source-address', contract: 'accept-invitation', limit: 10, window: '1 min', onExceed: 'throttle', heldBy: 'orders' }],
     audits: [
       { id: 'order-line-added', action: 'order.line.added', contract: 'add-order-line', record: 'audit-entry', immutability: 'append-only',
         capture: [{ field: 'line-id', from: 'response.line-id' }, { field: 'at', from: 'time' }] },
@@ -232,6 +273,29 @@ export const MEMBERSHIP_FIXTURES = [
   ['tenant membership on a contract not scoped to the request', 'auth.membership', (d) => { con(d, 'current-principal').auth.membership = 'tenant'; }],
   ['tenant membership with no tenant source', 'auth.membership', (d) => { const c = con(d, 'count-open-lines'); delete c.tenantInput; delete c.binding.suppliedBy; delete c.auth.anyOf[1].membership; delete c.implementedBy; }],
   ['an admission with neither requires nor membership', 'capability.required', (d) => { delete con(d, 'count-open-lines').auth.anyOf[0].membership; }],
+];
+
+/**
+ * The operation and authorization rules of EX-38, each broken once.
+ * @type {[string, string, (d: any) => void][]}
+ */
+export const OPERATION_FIXTURES_38 = [
+  ['membership none on a session', 'contract.auth-structured', (d) => { con(d, 'current-principal').auth.membership = 'none'; }],
+  ['membership tenant on an anonymous admission', 'contract.auth-structured', (d) => { con(d, 'accept-invitation').auth.membership = 'tenant'; }],
+  ['a token input that is not an input', 'auth.token-input', (d) => { con(d, 'accept-invitation').auth.tokenInput = 'code'; }],
+  ['a token input the session supplies', 'auth.token-input', (d) => { con(d, 'accept-invitation').binding.suppliedBy = { token: 'session' }; }],
+  ['an anonymous public write with neither a token nor csrf', 'auth.public-write', (d) => { delete con(d, 'accept-invitation').auth.tokenInput; }],
+  ['a tenant from the session beside a tenant input', 'contract.tenant-from', (d) => { const c = con(d, 'list-products'); c.tenantInput = 'tenant-id'; c.inputs = [{ name: 'tenant-id', type: 'tenant-id' }]; }],
+  ['a tenant from the session with an anonymous admission', 'contract.tenant-from', (d) => { con(d, 'list-products').auth = { anyOf: [{ scheme: 'session', membership: 'tenant' }, { scheme: 'anonymous', membership: 'none' }] }; d.quotas.push({ id: 'q-list', scope: 'source-address', contract: 'list-products', limit: 60, window: '1 min', onExceed: 'throttle', heldBy: 'orders' }); }],
+  ['a tenant looked up from a field the record lacks', 'contract.tenant-from', (d) => { con(d, 'void-order-line').tenantFrom.field = 'shop-id'; }],
+  ['a tenant looked up by an input of another type', 'contract.tenant-from', (d) => { con(d, 'void-order-line').inputs[0].type = 'order-id'; }],
+  ['surfaces listing a tool that is not bound', 'contract.surfaces', (d) => { con(d, 'current-principal').surfaces.kinds = ['http', 'tool']; }],
+  ['a bound tool the surfaces do not list', 'contract.surfaces', (d) => { con(d, 'current-principal').binding.tool = 'current_principal'; }],
+  ['paired surfaces of one kind', 'contract.surfaces', (d) => { con(d, 'current-principal').surfaces.paired = true; }],
+  ['row access of an undeclared kind', 'contract.row-access', (d) => { con(d, 'list-products').rowAccess[0].kind = 'owner-only'; }],
+  ['row access without the parameter its kind declares', 'contract.row-access', (d) => { delete con(d, 'list-products').rowAccess[0].params; }],
+  ['acting for a principal named by no input', 'contract.acts-for', (d) => { con(d, 'place-order').actsFor.input = 'customer-id'; }],
+  ['acting for others with an unknown capability', 'ref.unresolved', (d) => { con(d, 'place-order').actsFor.onBehalfRequires = ['orders-impersonate']; }],
 ];
 
 /**

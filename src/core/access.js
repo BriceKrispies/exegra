@@ -6,7 +6,8 @@
 // never accepted on a public contract, and an internal or local contract is never routable through the gateway.
 // An auth may list alternative admissions (anyOf), each checked as an auth of its own. A session or delegation
 // admission may need only membership (an authenticated principal, or a member of the request's tenant) instead of
-// a capability.
+// a capability, and an admission without a principal may say it needs none; an anonymous admission may name the
+// input carrying a one-time token the handler verifies.
 // Pure and deterministic; run from validate.js. See docs/model-and-format.md#contract-exposure-and-auth.
 
 import { durationNs } from './constructs.js';
@@ -23,10 +24,16 @@ export const EXPOSURES = Object.freeze(['public', 'internal', 'local']);
 export const AUTH_SCHEMES = Object.freeze(['anonymous', 'session', 'service', 'provisioning-token', 'signature', 'signed-address', 'delegation', 'in-process']);
 
 /**
- * What an admission needs of the principal besides capabilities: authenticated (any signed-in principal) or tenant
- * (a member of the tenant the request is made in).
+ * What an admission needs of the principal besides capabilities: authenticated (any signed-in principal), tenant
+ * (a member of the tenant the request is made in) or none (no principal at all: the credential is the admission).
  */
-export const MEMBERSHIPS = Object.freeze(['authenticated', 'tenant']);
+export const MEMBERSHIPS = Object.freeze(['authenticated', 'tenant', 'none']);
+
+/** The schemes that present a principal, for membership authenticated and tenant. */
+const PRINCIPAL_SCHEMES = Object.freeze(['session', 'delegation']);
+
+/** The schemes that present no principal, for membership none. */
+const NO_PRINCIPAL_SCHEMES = Object.freeze(['anonymous', 'signature', 'signed-address', 'provisioning-token']);
 
 /** What a contract may return of tenant data. */
 export const TENANT_SCOPES = Object.freeze(['request', 'none', 'platform']);
@@ -47,7 +54,8 @@ const MEMBERS = {
   stepUp: ['session', 'delegation'],
   secret: ['signature', 'signed-address'],
   justification: ['anonymous'],
-  membership: ['session', 'delegation'],
+  membership: [...PRINCIPAL_SCHEMES, ...NO_PRINCIPAL_SCHEMES],
+  tokenInput: ['anonymous'],
 };
 
 /** Schemes whose credential a browser never attaches by itself, so a write needs no CSRF token: it is verified. */
@@ -157,7 +165,9 @@ export function checkAccessConsistency(model) {
       const readOnly = d.readOnly === true;
       if (exposure === 'public' && scheme && !readOnly) {
         const browserChecked = (scheme === 'session' || scheme === 'anonymous') && a.csrf === true && a.origin === true;
-        if (!browserChecked && !VERIFIED_WRITE.includes(scheme)) {
+        // A one-time token the request carries is a credential no browser attaches by itself.
+        const tokenVerified = scheme === 'anonymous' && nonEmpty(a.tokenInput);
+        if (!browserChecked && !tokenVerified && !VERIFIED_WRITE.includes(scheme)) {
           err('auth.public-write', c, `Contract "${c.id}" is public and changes state (it is not marked readOnly), so its auth must be a session with csrf and origin checked, or a verified credential (signature, signed-address, provisioning-token, delegation); it is ${scheme}${scheme === 'session' || scheme === 'anonymous' ? ` without ${[a.csrf === true ? '' : 'csrf', a.origin === true ? '' : 'origin'].filter(Boolean).join(' and ')}` : ''}.`, at());
         }
       }
@@ -184,9 +194,17 @@ export function checkAccessConsistency(model) {
       }
 
       // Membership of the request's tenant needs a request tenant and somewhere it is read from.
-      if (a.membership === 'tenant' && scheme && MEMBERS.membership?.includes(scheme)) {
+      // The token input of an anonymous admission is an input the request carries, not one the session supplies.
+      if (scheme === 'anonymous' && a.tokenInput !== undefined && nonEmpty(a.tokenInput)) {
+        const inputs = new Set((Array.isArray(d.inputs) ? d.inputs : []).filter(isObj).map((i) => i.name));
+        const supplied = isObj(d.binding) && isObj(d.binding.suppliedBy) ? d.binding.suppliedBy[a.tokenInput] : undefined;
+        if (!inputs.has(a.tokenInput)) err('auth.token-input', c, `An admission of contract "${c.id}" names token input "${a.tokenInput}", which the contract does not have.`, at('tokenInput'));
+        else if (supplied === 'session') err('auth.token-input', c, `An admission of contract "${c.id}" names token input "${a.tokenInput}", which the session supplies; an anonymous caller has no session, so the token comes with the request.`, at('tokenInput'));
+      }
+
+      if (a.membership === 'tenant' && scheme && PRINCIPAL_SCHEMES.includes(scheme)) {
         if (d.tenantScope !== 'request') err('auth.membership', c, `An admission of contract "${c.id}" needs membership of the request's tenant, but the contract's tenantScope is ${d.tenantScope === undefined ? 'not stated' : `"${d.tenantScope}"`}; only a contract scoped to the request's tenant (request) has one to be a member of.`, at('membership'));
-        else if (!hasTenantSource(c)) err('auth.membership', c, `An admission of contract "${c.id}" needs membership of the request's tenant, but the contract says neither which input carries the tenant (tenantInput) nor what the route or session supplies (binding.suppliedBy).`, at('membership'));
+        else if (!hasTenantSource(c)) err('auth.membership', c, `An admission of contract "${c.id}" needs membership of the request's tenant, but the contract says neither which input carries the tenant (tenantInput), what the route or session supplies (binding.suppliedBy), nor where it comes from without an input (tenantFrom).`, at('membership'));
       }
 
       // Development and fixture contracts are never open to anonymous callers.
@@ -241,8 +259,10 @@ function checkShape(c, a, err, at) {
     if (key === 'requires' && !(Array.isArray(v) && v.length && v.every(nonEmpty))) bad('"requires" is a non-empty list of capability ids, every one of which a call needs.', [key]);
     if (['tenantPolicies', 'csrf', 'origin'].includes(key) && typeof v !== 'boolean') bad(`"${key}" is true or false.`, [key]);
     if (key === 'membership' && !MEMBERSHIPS.includes(v)) bad(`"membership" is ${JSON.stringify(v)}; it is one of ${MEMBERSHIPS.join(', ')}.`, [key]);
+    else if (key === 'membership' && v === 'none' && !NO_PRINCIPAL_SCHEMES.includes(a.scheme)) bad(`"membership" none is for a scheme that presents no principal (${NO_PRINCIPAL_SCHEMES.join(', ')}); the ${a.scheme} scheme presents one.`, [key]);
+    else if (key === 'membership' && v !== 'none' && !PRINCIPAL_SCHEMES.includes(a.scheme)) bad(`"membership" ${v} is for a scheme that presents a principal (${PRINCIPAL_SCHEMES.join(', ')}), not ${a.scheme}.`, [key]);
     if (key === 'stepUp' && durationNs(v) === null) bad('"stepUp" is how recently the caller must have proved who it is, a positive duration such as "5 min".', [key]);
-    if (['secret', 'justification', 'description'].includes(key) && !nonEmpty(v)) bad(`"${key}" is a non-empty text.`, [key]);
+    if (['secret', 'justification', 'description', 'tokenInput'].includes(key) && !nonEmpty(v)) bad(`"${key}" is a non-empty text.`, [key]);
   }
   if ((a.scheme === 'signature' || a.scheme === 'signed-address') && !nonEmpty(a.secret)) bad(`the ${a.scheme} scheme names the secret it is verified with ("secret").`, []);
 }
