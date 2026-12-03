@@ -66,6 +66,7 @@ export {};
  * @property {string} semanticHash
  * @property {string[]} affected         entity ids touched
  * @property {boolean} semanticChanged
+ * @property {Record<string, any>[]} [reports]  what operations reported beside their edits (renames: spellings, rewrites, mentions)
  */
 
 /**

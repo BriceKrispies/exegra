@@ -14,6 +14,8 @@ import { parseExpr, exprRefs } from './expr.js';
 import { insertInArray } from './text-edit.js';
 import { declarationSite, ownedBy } from './query.js';
 import metamodel from './metamodel.json' with { type: 'json' };
+import { identityTable, deriveUid, seedOf, entityUid, memberUid, IDENTITY_KIND } from './identity.js';
+import { memberReferenceEdits, mentionsOf, verifyRename } from './rename.js';
 
 /** @typedef {import('./types.js').Model} Model */
 /** @typedef {import('./types.js').Entity} Entity */
@@ -228,6 +230,8 @@ export class Tx {
     this.specEdited = false;
     this.layoutEdited = false;
     this.diverged = false;
+    /** @type {Record<string, any>[]} what operations report beside their edits (renames) */
+    this.reports = [];
     /** How many times this transaction derived the model. */
     this.derivations = 0;
   }
@@ -743,6 +747,8 @@ export function planDelete(model, id) {
       if (!doomed.has(ref.target) || doomed.has(ref.from)) continue;
       const from = model.entities.get(ref.from);
       if (!from) continue;
+      // An identity record belongs to its element and goes with it.
+      if (from.kind === IDENTITY_KIND) { doomed.add(from.id); changed = true; continue; }
       const rel = ref.path.slice(from.path.length);
       const via = rel.filter((s) => typeof s === 'string').join('.');
       if (!dependents.has(from.id + '|' + via)) dependents.set(from.id + '|' + via, { id: from.id, kind: from.kind, via });
@@ -860,6 +866,119 @@ function deleteEntity(tx, id, cascade) {
   }
 }
 
+/**
+ * Check a rename's result (verifyRename) and report it: the spellings that changed, the ones an override kept, the
+ * references rewritten and the mentions left.
+ * @param {Tx} tx @param {Model} before @param {import('./identity.js').Element} el @param {string} site
+ * @param {{path: (string|number)[]}[]} rewritten @param {any[]} [mentions]
+ */
+function finishRename(tx, before, el, site, rewritten, mentions = []) {
+  const v = verifyRename(before, tx.model, el.uid, site);
+  if (v.problems.length) throw new OpError('rename.side-effect', `Renaming "${el.site}" would change more than its name: ${v.problems.join(' ')}`);
+  tx.reports.push({
+    type: 'rename', uid: el.uid, from: el.site, to: site, spellings: v.spellings,
+    ...(v.unchanged.length ? { unchanged: v.unchanged } : {}), ...(v.pinned.length ? { pinned: v.pinned } : {}),
+    rewritten: rewritten.map((r) => r.path.join('.')), mentions,
+  });
+}
+
+/**
+ * Rename the object member at `path` to `key` in place, keeping its value, its position and the text around it.
+ * @param {Tx} tx @param {(string|number)[]} path @param {string} key
+ */
+function renameKeyAt(tx, path, key) {
+  const text = tx.specText;
+  const node = findNodeAtLocation(/** @type {any} */ (parseTree(text, [], { allowTrailingComma: true })), path);
+  const k = node?.parent?.type === 'property' ? node.parent.children?.[0] : undefined;
+  if (!k) throw new OpError('edit.path', `No member at "${path.join('.')}".`);
+  tx.specText = text.slice(0, k.offset) + JSON.stringify(key) + text.slice(k.offset + k.length);
+  tx.specEdited = true;
+}
+
+/**
+ * Remove an identity record a rename back to the element's birth name made redundant: its uid is derived again.
+ * A record that overrides a spelling stays.
+ * @param {Tx} tx @param {Model} model the model before the rename @param {string} id
+ */
+function dropRedundant(tx, model, id) {
+  const r = model.entities.get(id);
+  if (!r || r.data.spellings !== undefined || r.data.description !== undefined) return;
+  tx.setSpec(r.path, undefined);
+  tx.affected.add(id);
+}
+
+/** @param {Tx} tx @param {string} element @param {string} member */
+function memberOf(tx, element, member) {
+  tx.entity(element);
+  const el = identityTable(tx.model).bySite.get(`${element}/${member}`);
+  if (!el || el.member === null) throw new OpError('member.unknown', `"${element}" has no member "${member}".`);
+  return el;
+}
+
+/** @param {Tx} tx @param {string} element @param {string} member @param {string} newName */
+function renameMember(tx, element, member, newName) {
+  const model = tx.model;
+  const t = identityTable(model);
+  const el = memberOf(tx, element, member);
+  if (newName === el.name) throw new OpError('rename.same', `"${el.site}" is already named "${newName}".`);
+  if (t.elements.some((x) => x.scope === el.scope && x.name === newName)) throw new OpError('rename.taken', `A sibling of "${el.site}" is already named "${newName}".`);
+  const newMember = /** @type {string} */ (el.member).slice(0, -el.name.length) + newName;
+  const edits = memberReferenceEdits(model, el, newName);
+  const mentions = mentionsOf(model, el, edits);
+  tx.setSpec(el.namePath, newName);
+  for (const e of edits) {
+    if (e.key !== undefined) renameKeyAt(tx, e.path, e.key);
+    else tx.setSpec(e.path, e.value);
+  }
+  const oldPrefix = el.member + '/';
+  for (const r of model.byKind[IDENTITY_KIND] ?? []) {
+    if (r.data.element !== element || typeof r.data.member !== 'string') continue;
+    if (r.data.member === el.member) {
+      if (memberUid(/** @type {string} */ (el.parent), /** @type {string} */ (el.prop), newName) === el.uid) dropRedundant(tx, model, r.id);
+      else tx.setSpec([...r.path, 'member'], newMember);
+    }
+    else if (r.data.member.startsWith(oldPrefix)) tx.setSpec([...r.path, 'member'], newMember + '/' + r.data.member.slice(oldPrefix.length));
+  }
+  if (!el.recorded) createEntity(tx, IDENTITY_KIND, { id: el.uid, element, member: newMember });
+  tx.affected.add(element);
+  finishRename(tx, model, el, `${element}/${newMember}`, edits, mentions);
+}
+
+/** @param {Tx} tx @param {string} element @param {string} member */
+function deleteMember(tx, element, member) {
+  const model = tx.model;
+  const el = memberOf(tx, element, member);
+  const records = (model.byKind[IDENTITY_KIND] ?? [])
+    .filter((r) => r.data.element === element && typeof r.data.member === 'string' && (r.data.member === member || r.data.member.startsWith(member + '/')))
+    .sort((a, b) => b.loc.offset - a.loc.offset);
+  // The member first: it is inside another declaration, so removing it moves no identity record.
+  tx.setSpec(el.path, undefined);
+  for (const r of records) { tx.setSpec(r.path, undefined); tx.affected.add(r.id); }
+  tx.affected.add(element);
+}
+
+/**
+ * Give a fresh recorded identity to every element whose derived uid an identity record already holds: a name
+ * reused after a rename. Run once at the end of a transaction; the elements it touches are new in it.
+ * @param {Tx} tx
+ */
+export function settleIdentities(tx) {
+  if (!tx.specEdited || !(tx.model.byKind[IDENTITY_KIND]?.length)) return;
+  const t = identityTable(tx.model);
+  const taken = new Set([...tx.model.entities.keys(), ...t.byUid.keys()]);
+  for (const els of t.byUid.values()) {
+    if (els.length < 2 || !els.some((e) => e.recorded)) continue;
+    for (const el of els) {
+      if (el.recorded) continue;
+      let n = 1;
+      let uid = deriveUid(seedOf(el) + '#' + n);
+      while (taken.has(uid)) uid = deriveUid(seedOf(el) + '#' + ++n);
+      taken.add(uid);
+      createEntity(tx, IDENTITY_KIND, el.member === null ? { id: uid, element: el.entity } : { id: uid, element: el.entity, member: el.member });
+    }
+  }
+}
+
 /** @type {Record<string, OperationDef>} */
 export const OPERATIONS = {
   CreateEntity: {
@@ -887,9 +1006,11 @@ export const OPERATIONS = {
     apply: (tx, op) => {
       const id = requireString(op.id, 'id');
       const entity = tx.entity(id);
+      if (entity.kind === IDENTITY_KIND) throw new OpError('rename.identity', `"${id}" is an identity; a uid never changes.`);
       tx.requireFreshId(op.newId);
       // References and expressions of the current text, read before the edits below change it.
       const model = tx.model;
+      const el = identityTable(model).bySite.get(id);
       const refs = model.refs.filter((r) => r.target === id);
       const exprs = model.exprs.filter((x) => x.src.includes(id));
       tx.setSpec([...entity.path, 'id'], op.newId);
@@ -919,7 +1040,28 @@ export const OPERATIONS = {
       }
       tx.affected.add(id);
       tx.affected.add(op.newId);
+      if (el) {
+        if (!el.recorded) createEntity(tx, IDENTITY_KIND, { id: el.uid, element: op.newId });
+        else if (entityUid(op.newId) === el.uid) dropRedundant(tx, model, el.recorded);
+        finishRename(tx, model, el, op.newId, []);
+      }
     },
+  },
+  RenameMember: {
+    doc: 'Rename a named member of an entity (a record or struct field, a union variant, an enum value, a contract input, an event payload field, a machine variable, ...) keeping its identity, and rewrite the references to it.',
+    params: { element: 'the entity that holds the member', member: 'its member path, such as fields/total or variants/card', newName: 'the new name' },
+    preconditions: ['the member exists', 'newName is a non-empty string no sibling has'],
+    effects: 'The member is renamed and its identity recorded (or its record moved), so its uid is unchanged. Structured references (keys, unique sets, indexes, row policies, refersToFields, event.<field>, a variable in its machine, scenario payload keys, ...) are rewritten; other texts that still name it are listed in the report, with the spellings that changed. Refused when another element would change its spelling or identity.',
+    persistence: 'spec', semantic: true,
+    apply: (tx, op) => renameMember(tx, requireString(op.element, 'element'), requireString(op.member, 'member'), requireString(op.newName, 'newName')),
+  },
+  DeleteMember: {
+    doc: 'Remove a named member of an entity together with the identities recorded for it and the members nested in it.',
+    params: { element: 'the entity that holds the member', member: 'its member path' },
+    preconditions: ['the member exists'],
+    effects: 'The member and its identity records are removed. References to it elsewhere are not repaired: validation reports them.',
+    persistence: 'spec', semantic: true,
+    apply: (tx, op) => deleteMember(tx, requireString(op.element, 'element'), requireString(op.member, 'member')),
   },
   SetProperty: {
     doc: 'Set, replace or remove one property of an entity.',

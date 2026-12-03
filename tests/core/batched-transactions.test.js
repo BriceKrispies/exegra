@@ -303,11 +303,11 @@ test('a batched transaction derives the model once for property edits and creati
   assert.throws(() => tx.entity('db-in'), /No entity has id "db-in"/);
   assert.equal(tx.derivations, 1);
   OPERATIONS.RenameEntity.apply(tx, { type: 'RenameEntity', id: 'tock', newId: 'tock-two' });
-  assert.equal(tx.derivations, 2, 'a rename reads the references of the current text');
+  assert.equal(tx.derivations, 3, 'a rename reads the references of the current text and derives its result once to check it');
   OPERATIONS.SetProperty.apply(tx, { type: 'SetProperty', id: 'tock-two', property: 'name', value: 'Tock two' });
   OPERATIONS.DeleteEntity.apply(tx, { type: 'DeleteEntity', id: 'tock-two' });
   OPERATIONS.SetProperty.apply(tx, { type: 'SetProperty', id: 'worker', property: 'name', value: 'Worker two' });
-  assert.equal(tx.derivations, 3, 'a deletion reads the references of the current text, and nothing after it derives');
+  assert.equal(tx.derivations, 4, 'a deletion reads the references of the current text, and nothing after it derives');
   assert.equal(tx.has('tock-two'), false);
   tx.parsed();
   assert.equal(tx.diverged, false);

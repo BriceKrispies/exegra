@@ -425,6 +425,7 @@ export async function applyOperationList(ctx, list, extra = {}) {
     semanticHashAfter: project.semanticHash,
     semanticChanged: tx.semanticChanged,
     affected: tx.affected,
+    ...(tx.reports ? { reports: tx.reports } : {}),
     written,
     dryRun,
     ...(journalWarnings.length ? { journalWarnings } : {}),

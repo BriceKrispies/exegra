@@ -15,7 +15,7 @@
 import { analyzeSpec } from './analyze.js';
 import { analyzeLayers } from './layers.js';
 import { semanticHash } from './hash.js';
-import { OPERATIONS, OpError, Tx, parseLayout, EMPTY_LAYOUT } from './operations.js';
+import { OPERATIONS, OpError, Tx, parseLayout, EMPTY_LAYOUT, settleIdentities } from './operations.js';
 import { own } from './own.js';
 import { newErrorViolations, describeCounterexample } from './integrity.js';
 import { attachExtracted, attachObserved, attachCheckedBy, extractedChange, stripExtracted, derivedEvidenceDiagnostics } from './extraction.js';
@@ -206,6 +206,7 @@ export class Project {
       const tx = new Tx(this.specText, this.layoutText, /** @type {Model} */ (this.baseModel ?? this.model), { eager, diagnostics: this.diagnostics });
       try {
         for (const op of list) OPERATIONS[op.type].apply(tx, op);
+        settleIdentities(tx);
         return { tx, parsed: tx.specEdited ? tx.parsed() : null, error: null };
       } catch (e) {
         if (!(e instanceof OpError)) throw e;
@@ -243,12 +244,13 @@ export class Project {
       origin: opts.origin ?? 'ui',
       ops: list.map((o) => o.type),
       affected: [...tx.affected],
+      ...(tx.reports.length ? { reports: tx.reports } : {}),
     }, true, analysis);
   }
 
   /**
    * @param {string} specText @param {string} layoutText
-   * @param {{label: string, origin: string, ops: string[], affected: string[]}} meta
+   * @param {{label: string, origin: string, ops: string[], affected: string[], reports?: Record<string, any>[]}} meta
    * @param {boolean} recordUndo
    * @param {Analysis} [analysis] analysis of `specText`, when already computed
    * @param {boolean} [layersChanged] the product files changed: the model is derived again though the text is the same
@@ -267,15 +269,16 @@ export class Project {
     this.revision++;
     const semanticChanged = this.semanticHash !== hashBefore;
     if (semanticChanged) this.semanticRevision++;
+    const { reports, ...logged } = meta;
     /** @type {HistoryEntry} */
-    const entry = { revision: this.revision, ...meta, semanticChanged, specChanged, layoutChanged, hashBefore, hashAfter: this.semanticHash };
+    const entry = { revision: this.revision, ...logged, semanticChanged, specChanged, layoutChanged, hashBefore, hashAfter: this.semanticHash };
     this.history.push(entry);
     if (recordUndo) {
       this.undoStack.push({ ...before, entry });
       this.redoStack.length = 0;
     }
     /** @type {TransactionResult} */
-    const result = { ok: true, diagnostics: this.diagnostics, revision: this.revision, semanticHash: this.semanticHash, affected: meta.affected, semanticChanged };
+    const result = { ok: true, diagnostics: this.diagnostics, revision: this.revision, semanticHash: this.semanticHash, affected: meta.affected, semanticChanged, ...(reports ? { reports } : {}) };
     for (const fn of this.listeners) fn({ type: 'commit', result, entry });
     return result;
   }

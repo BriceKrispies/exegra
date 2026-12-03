@@ -13,6 +13,7 @@
     "parts/structure-core-model.jsonc",
     "parts/structure-core-verdicts.jsonc",
     "parts/structure-core-engines.jsonc",
+    "parts/structure-core-identity.jsonc",
     "parts/contracts.jsonc",
     "parts/events-faults.jsonc",
     "parts/behaviors-app.jsonc",
@@ -28,6 +29,7 @@
     "parts/claims-core-formal.jsonc",
     "parts/claims-core-formal-calculus.jsonc",
     "parts/claims-core-generation.jsonc",
+    "parts/claims-core-identity.jsonc",
     "parts/claims-app-ui.jsonc",
     "parts/claims-persistence-agent-tooling.jsonc",
     "parts/records-and-decisions.jsonc",
@@ -94,7 +96,8 @@
         "visualization": "parts/structure-visualization.jsonc",
         "persistence": "parts/structure-persistence.jsonc",
         "agent-interface": "parts/structure-agent-interface.jsonc",
-        "tooling": "parts/structure-tooling.jsonc"
+        "tooling": "parts/structure-tooling.jsonc",
+        "identity-and-spelling": "parts/structure-core-identity.jsonc"
       },
       "default": "parts/structure-top.jsonc"
     },
@@ -158,7 +161,8 @@
         "visualization": "parts/structure-visualization.jsonc",
         "persistence": "parts/structure-persistence.jsonc",
         "agent-interface": "parts/structure-agent-interface.jsonc",
-        "tooling": "parts/structure-tooling.jsonc"
+        "tooling": "parts/structure-tooling.jsonc",
+        "identity-and-spelling": "parts/structure-core-identity.jsonc"
       },
       "default": "parts/structure-top.jsonc"
     },
@@ -249,7 +253,8 @@
         "composition-root": "parts/claims-app-ui.jsonc",
         "persistence": "parts/claims-persistence-agent-tooling.jsonc",
         "agent-interface": "parts/claims-persistence-agent-tooling.jsonc",
-        "tooling": "parts/claims-persistence-agent-tooling.jsonc"
+        "tooling": "parts/claims-persistence-agent-tooling.jsonc",
+        "identity-and-spelling": "parts/claims-core-identity.jsonc"
       },
       "default": "parts/claims-app-ui.jsonc"
     },
@@ -318,7 +323,8 @@
         "composition-root": "parts/claims-app-ui.jsonc",
         "persistence": "parts/claims-persistence-agent-tooling.jsonc",
         "agent-interface": "parts/claims-persistence-agent-tooling.jsonc",
-        "tooling": "parts/claims-persistence-agent-tooling.jsonc"
+        "tooling": "parts/claims-persistence-agent-tooling.jsonc",
+        "identity-and-spelling": "parts/claims-core-identity.jsonc"
       },
       "default": "parts/claims-app-ui.jsonc"
     },
