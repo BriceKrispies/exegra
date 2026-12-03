@@ -61,6 +61,20 @@ test('two members of one record spelled alike in any form are a spelling collisi
   assert.deepEqual(t.diagnostics.filter((d) => d.code === 'generation.spelling').length, 2);
 });
 
+// @evidence spelling-collision-detected
+test('digit runs stay apart in camel and pascal, so sec-1-1 and sec-11 do not collide', () => {
+  assert.deepEqual(formsOf('sec-1-1'), { camel: 'sec1_1', pascal: 'Sec1_1', snake: 'sec_1_1', kebab: 'sec-1-1', screaming: 'SEC_1_1' });
+  assert.deepEqual(formsOf('sec-11'), { camel: 'sec11', pascal: 'Sec11', snake: 'sec_11', kebab: 'sec-11', screaming: 'SEC_11' });
+  assert.equal(spell('v2-api', 'camel'), 'v2Api');
+  const field = '{ "name": "status", "type": "loan-status" }';
+  const apart = analyzeSpec(once(field, `${field}, { "name": "sec-1-1", "type": "string" }, { "name": "sec-11", "type": "string" }`));
+  assert.deepEqual(apart.diagnostics.filter((d) => d.code === 'spelling.collision'), []);
+  const alike = analyzeSpec(once(field, `${field}, { "name": "order-id", "type": "string" }, { "name": "order_id", "type": "string" }`));
+  const hits = alike.diagnostics.filter((d) => d.code === 'spelling.collision');
+  assert.equal(hits.length, 1);
+  assert.match(hits[0].message, /"loan\/fields\/order-id" and "loan\/fields\/order_id" are spelled alike: camel "orderId".*column "order_id"/);
+});
+
 // @evidence rename-keeps-identity
 test('RenameMember keeps the uid rewrites the structured references and reports every spelling that moved', () => {
   const p = library();
