@@ -41,7 +41,7 @@ import { variantWireName } from './type-shapes.js';
 
 export const IDENTITY_KIND = 'identity';
 /** Kinds that describe other elements and have no identity of their own. */
-const META_KINDS = new Set([IDENTITY_KIND, 'handFile']);
+const META_KINDS = new Set([IDENTITY_KIND, 'handFile', 'revision']);
 /** Members that are plain strings: the values of an enum type. */
 const STRING_MEMBERS = /** @type {Record<string, string[]>} */ ({ type: ['values'] });
 

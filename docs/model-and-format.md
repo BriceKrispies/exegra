@@ -65,7 +65,7 @@ Exegra splices the product entities into the platform text at the end of their s
 ```
 exegra  system  vocabulary  components  elementKinds  hierarchies  facets  cuts  relationships  contracts  events
 behaviors  faults  environments  failureModes  faultModels  types  functions  exampleFixtures  records  copies  policies  validations  retentions
-quotas  retries  audits  scenarios  assumptions  claims  integrityRules  integrityRelations  evidence  views  identities  handFiles
+quotas  retries  audits  scenarios  assumptions  claims  integrityRules  integrityRelations  evidence  views  identities  handFiles  revisions
 ```
 
 `exegra` is the schema version string, currently `"0.1"`; a missing or different value is an error (`schema.missing`, `schema.version`). `system` is a single object; every other entity section is an array. An unknown top-level section or property is an error: nothing is dropped silently.
@@ -188,6 +188,7 @@ A scenario's `premises` are faults from its `faults` list, each of kind `enable-
 | `view` | `views` | `projection` (`structural`, `claims`, `behavior`, `references`, `data`, `reader`), `filter` (including `entityKinds`), `display` (`colorBy`, `showPorts`, `depth`, `layout`), `reader` (`blocks`, for the reader projection). |
 | `identity` | `identities` | The recorded uid of one element: `element` (any entity), `member` (the member path inside it), `spellings` (per-target overrides) (see [Identity and spelling](#identity-and-spelling)). |
 | `handFile` | `handFiles` | A hand-written file of the realisation: `path`, `hash`, the elements it `implements` and its `references`, by uid (see [Generation-gap realisation](#generation-gap-realisation)). |
+| `revision` | `revisions` | One ordered change set of the stored-data schema, keyed by uid: `steps` (add, remove, rename, retype, change) (see [Revisions](#revisions)). |
 
 A specification can declare further kinds in its `vocabulary` (below); they are entities like these, in sections of their own.
 
@@ -288,7 +289,7 @@ A name says how an element is written; it is not what the element is. Every **el
               "rewritten": ["records.1.unique.0.1", "records.1.indexes.0.fields.1.field"], "mentions": [] }]
 ```
 
-`DeleteMember` removes a member with the identity records of it and of what it holds. `exegra refs` answers by identity (a uid, an entity or a site such as `loan/fields/due-at`), and `exegra identities` prints every element's uid, site and spellings ([agent-interface.md](agent-interface.md)). Hand-written code refers to elements by uid ([Generation-gap realisation](#generation-gap-realisation)).
+`DeleteMember` removes a member with the identity records of it and of what it holds. `exegra refs` answers by identity (a uid, an entity or a site such as `loan/fields/due-at`), and `exegra identities` prints every element's uid, site and spellings ([agent-interface.md](agent-interface.md)). Hand-written code refers to elements by uid ([Generation-gap realisation](#generation-gap-realisation)). Revisions record schema changes by uid ([Revisions](#revisions)).
 
 ## Generation-gap realisation
 
@@ -375,6 +376,38 @@ The meta-model says which slots take a marker (a property definition's `unlifted
 | `unlifted.missing` | (warning, `exegra drift`) The anchored file is still in the tree. |
 
 `node cli/exegra.js unlifted --project <p>` prints the backlog: the markers grouped by kind, then reason, each group with its count and its markers (where each stands and its anchor), and the raw code texts still held in slots that accept a marker. Slots of the expression language (guards, conditions, captures) do not take a marker yet: their readers expect an expression.
+
+## Revisions
+
+A specification can record how its stored data came to be: **revisions** (section `revisions`, kind `revision`, `src/core/revisions.js`, EX-65), ordered change sets over the **schema**: every element of a record or a type (the records and types themselves, their fields, variants and enum values) with its kind, its parent's uid, its name and the properties that shape stored data (`type`, `optional`, `key`, `unique`, `indexes`, `refersTo`, `column`, `storage`, ...; descriptions and bookkeeping such as `schemaVersion` and `changes` are left out). Elements are keyed by uid ([Identity and spelling](#identity-and-spelling)), and inside those properties member names and entity ids are written as `@uid`, so a rename moves one name and nothing else, and a migration can tell a renamed column from a dropped one and a new one.
+
+```jsonc
+"revisions": [
+  { "id": "revision-1", "description": "Baseline.", "steps": [
+    { "op": "add", "element": "u-30287a9706a2", "kind": "record", "name": "loan", "attrs": { "key": ["@u-d56e5f03eaea"] } },
+    { "op": "add", "element": "u-d56e5f03eaea", "kind": "record.fields", "parent": "u-30287a9706a2", "name": "id", "attrs": { "type": "uuid" } }
+  ] },
+  { "id": "revision-2", "steps": [
+    { "op": "rename", "element": "u-c88fb1fc672c", "from": "due-at", "to": "return-by" },
+    { "op": "retype", "element": "u-4f1a0c9e2b77", "from": "i32", "to": "i64" },
+    { "op": "change", "element": "u-28c86da76e89", "property": "optional", "to": true }
+  ] }
+]
+```
+
+| Step | Applies when | Effect on stored data |
+|---|---|---|
+| `add` {element, kind, parent?, name, attrs?} | the uid is new and its parent exists | `additive`; a required record field (not optional, no `option<...>` type, no column default) under a record that already holds rows is `needs-backfill` |
+| `remove` {element} | it exists and holds no member | `destructive` |
+| `rename` {element, from, to} | it is named `from` | `rename` |
+| `retype` {element, from, to} | its type is `from` | `additive` for a widening (`i32` to `i64`, `T` to `option<T>`), otherwise `needs-backfill` |
+| `change` {element, property, from?, to?} (an absent side is unset) | the property is `from` | making a field optional, dropping a key, unique set or reference: `additive`; making it required or adding one: `needs-backfill`; a column, code or wire name alone: `rename`; another column change: `needs-backfill`; anything else: `none` |
+
+**What is checked** (only when the specification records revisions): replaying the revisions in order from the empty schema, every step applies to the schema before it (`revision.apply`, with the reason), and the schema the last one ends at is the schema of the current model (`revision.current`, listing the steps still unrecorded). The effects say what a migration has to do: additive steps need nothing, a rename moves a column, `needs-backfill` needs a value or a check for rows already there, and `destructive` loses data.
+
+`node cli/exegra.js revise --project <p> [--id <id>] [--from <earlier spec>] [--description <text>] [--write]` records a revision: the steps from where the recorded revisions end (or from the schema of an earlier copy of the specification; uids match through recorded identities) to the current schema, removes first (members before what holds them), then adds (what holds before its members), renames, retypes and changes, each with its effect. It prints the revision and writes it through `apply` only with `--write`; the first `revise` of a specification records its whole schema as additions. `exegra revisions` replays them and prints each step with the element's site now and its effect, the steps that do not apply and whether the revisions are current.
+
+**Proved in Lean** (`formal/Exegra/Revision.lean`): the step semantics as a model, a schema being a map from uid to entry. Replay is a function of the steps (`replay_deterministic`) and replaying a concatenation is replaying its parts in turn (`replay_append`); a rename and a change that apply are undone by the step back (`rename_inverse`, `change_inverse`); an add is undone by a remove when nothing named the uid as parent (`add_inverse`), and a remove by adding back the entry it removed when that entry's parent is another element (`remove_inverse`). The theorems are about the Lean model of the steps; `src/core/revisions.js` runs the same rules and its tests check the same round trips on the fixture, but the two are not compared differentially.
 
 ## Data model
 

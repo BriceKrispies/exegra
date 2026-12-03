@@ -218,6 +218,187 @@
       "evaluate": {
         "method": "external-evidence"
       }
+    },
+    {
+      "id": "revisions-replay-to-current",
+      "kind": "invariant",
+      "statement": "When a specification records revisions, every step applies to the schema the steps before it give, from the empty schema (else revision.apply), and the last revision ends at the schema of the current model (else revision.current, listing what is unrecorded); exegra revise records the missing revision from there or from an earlier copy, and writes it only with --write.",
+      "subjects": [
+        "model-revisions",
+        "validator",
+        "agent-cli"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "rationale": "docs/model-and-format.md, Revisions.",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "revision-steps-keep-identity",
+      "kind": "invariant",
+      "statement": "The schema keys elements by uid and writes member names and entity ids inside properties as uids, so renaming an element is one rename step of its uid and changes no other entry.",
+      "subjects": [
+        "model-revisions"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "rationale": "A migration must tell a renamed column from a dropped one and a new one.",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "revision-effects-classified",
+      "kind": "invariant",
+      "statement": "Each step is classified by its effect on stored data: adds are additive except a required field under a record that already held rows (needs-backfill), removes destructive, renames rename, widening retypes additive and other retypes needs-backfill, and constraint changes additive when they relax and needs-backfill when they tighten.",
+      "subjects": [
+        "model-revisions"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "rationale": "docs/model-and-format.md, Revisions: the effects are what a migration has to do.",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "revision-steps-invertible",
+      "kind": "invariant",
+      "statement": "In src/core/revisions.js replaying a list of steps gives one schema and replaying a concatenation is replaying its parts in turn, and every step that applies is undone by its inverse (a remove from the entry it removed).",
+      "subjects": [
+        "model-revisions"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "rationale": "The JavaScript counterpart of the Lean theorems of formal/Exegra/Revision.lean, checked on the fixture.",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "revision-replay-deterministic",
+      "kind": "structural",
+      "statement": "In the Lean model of revision steps, replaying one list of steps from one schema gives at most one schema.",
+      "subjects": [
+        "model-revisions"
+      ],
+      "assumptions": [
+        "trusted-lean-kernel"
+      ],
+      "rationale": "Theorem of formal/Exegra/Revision.lean about the model of the steps, not the JavaScript that runs.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "theorem": "Exegra.Revision.replay_deterministic",
+        "about": [
+          "Exegra.Revision.replay"
+        ]
+      }
+    },
+    {
+      "id": "revision-replay-composes",
+      "kind": "structural",
+      "statement": "In the Lean model of revision steps, replaying a concatenation of step lists is replaying the first and then the second from where it ended.",
+      "subjects": [
+        "model-revisions"
+      ],
+      "assumptions": [
+        "trusted-lean-kernel"
+      ],
+      "rationale": "Theorem of formal/Exegra/Revision.lean about the model of the steps.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "theorem": "Exegra.Revision.replay_append",
+        "about": [
+          "Exegra.Revision.replay"
+        ]
+      }
+    },
+    {
+      "id": "revision-rename-round-trips",
+      "kind": "structural",
+      "statement": "In the Lean model of revision steps, a rename that applies is undone by the rename back.",
+      "subjects": [
+        "model-revisions"
+      ],
+      "assumptions": [
+        "trusted-lean-kernel"
+      ],
+      "rationale": "Theorem of formal/Exegra/Revision.lean about the model of the steps.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "theorem": "Exegra.Revision.rename_inverse",
+        "about": [
+          "Exegra.Revision.applyStep"
+        ]
+      }
+    },
+    {
+      "id": "revision-change-round-trips",
+      "kind": "structural",
+      "statement": "In the Lean model of revision steps, a change of a property that applies is undone by the change back.",
+      "subjects": [
+        "model-revisions"
+      ],
+      "assumptions": [
+        "trusted-lean-kernel"
+      ],
+      "rationale": "Theorem of formal/Exegra/Revision.lean about the model of the steps.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "theorem": "Exegra.Revision.change_inverse",
+        "about": [
+          "Exegra.Revision.applyStep"
+        ]
+      }
+    },
+    {
+      "id": "revision-add-round-trips",
+      "kind": "structural",
+      "statement": "In the Lean model of revision steps, an add that applies is undone by removing what it added when no entry already named the uid as parent.",
+      "subjects": [
+        "model-revisions"
+      ],
+      "assumptions": [
+        "trusted-lean-kernel"
+      ],
+      "rationale": "Theorem of formal/Exegra/Revision.lean about the model of the steps.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "theorem": "Exegra.Revision.add_inverse",
+        "about": [
+          "Exegra.Revision.applyStep"
+        ]
+      }
+    },
+    {
+      "id": "revision-remove-round-trips",
+      "kind": "structural",
+      "statement": "In the Lean model of revision steps, the inverse of a remove that applies adds back the entry it removed, and that add undoes it when the entry's parent is another element.",
+      "subjects": [
+        "model-revisions"
+      ],
+      "assumptions": [
+        "trusted-lean-kernel"
+      ],
+      "rationale": "Theorem of formal/Exegra/Revision.lean about the model of the steps.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "theorem": "Exegra.Revision.remove_inverse",
+        "about": [
+          "Exegra.Revision.applyStep",
+          "Exegra.Revision.inverse"
+        ]
+      }
     }
   ]
 }

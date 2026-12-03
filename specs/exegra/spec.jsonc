@@ -98,7 +98,8 @@
         "agent-interface": "parts/structure-agent-interface.jsonc",
         "tooling": "parts/structure-tooling.jsonc",
         "identity-and-spelling": "parts/structure-core-identity.jsonc",
-        "hand-realisation": "parts/structure-core-identity.jsonc"
+        "hand-realisation": "parts/structure-core-identity.jsonc",
+        "model-revisions": "parts/structure-core-identity.jsonc"
       },
       "default": "parts/structure-top.jsonc"
     },
@@ -164,7 +165,8 @@
         "agent-interface": "parts/structure-agent-interface.jsonc",
         "tooling": "parts/structure-tooling.jsonc",
         "identity-and-spelling": "parts/structure-core-identity.jsonc",
-        "hand-realisation": "parts/structure-core-identity.jsonc"
+        "hand-realisation": "parts/structure-core-identity.jsonc",
+        "model-revisions": "parts/structure-core-identity.jsonc"
       },
       "default": "parts/structure-top.jsonc"
     },
@@ -257,7 +259,8 @@
         "agent-interface": "parts/claims-persistence-agent-tooling.jsonc",
         "tooling": "parts/claims-persistence-agent-tooling.jsonc",
         "identity-and-spelling": "parts/claims-core-identity.jsonc",
-        "hand-realisation": "parts/claims-core-identity.jsonc"
+        "hand-realisation": "parts/claims-core-identity.jsonc",
+        "model-revisions": "parts/claims-core-identity.jsonc"
       },
       "default": "parts/claims-app-ui.jsonc"
     },
@@ -328,7 +331,8 @@
         "agent-interface": "parts/claims-persistence-agent-tooling.jsonc",
         "tooling": "parts/claims-persistence-agent-tooling.jsonc",
         "identity-and-spelling": "parts/claims-core-identity.jsonc",
-        "hand-realisation": "parts/claims-core-identity.jsonc"
+        "hand-realisation": "parts/claims-core-identity.jsonc",
+        "model-revisions": "parts/claims-core-identity.jsonc"
       },
       "default": "parts/claims-app-ui.jsonc"
     },

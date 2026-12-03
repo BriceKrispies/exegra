@@ -1,5 +1,5 @@
 // Commands that judge a change to the specification without writing it unless asked: admit, mutate, impact,
-// plan-delete and replay-edits.
+// plan-delete, replay-edits and revise.
 
 import fs from 'node:fs';
 import { planDelete } from '../src/core/operations.js';
@@ -10,7 +10,9 @@ import { dependencyGraph, impactedClaims, fileNodes, changeImpact, changedNode }
 import { expandCoverage } from './test-batch.js';
 import { snapshot, compare, sideCounts, NON_ACKNOWLEDGEABLE, withClaimStrength, POSITIVE_STATUSES } from './admit.js';
 import { mutationCandidates, sampleMutants, mutationReport, mutationScope, inScope, perClaim, mergeRecord, MUTATION_OPERATORS, BEHAVIOUR_OPERATORS } from './mutate.js';
-import { CliError, usage, INLINE_OPTIONS, serializeDiagnostic, listValue, requireEntity, requireModel, positional, loadProject, readOperations, writeProjectFiles } from './context.js';
+import { CliError, usage, INLINE_OPTIONS, serializeDiagnostic, listValue, requireEntity, requireModel, positional, loadProject, readOperations, writeProjectFiles, applyOperationList } from './context.js';
+import { Project } from '../src/core/project.js';
+import { schemaOf, replay, diffSchemas, applyStep, dataEffect } from '../src/core/revisions.js';
 import { stampsFor, withLean } from './recorded.js';
 import { exploreClaims } from '../tools/claim-explorer.js';
 import { readChangeSet, changedEntityNodes } from './verify.js';
@@ -258,6 +260,48 @@ export const CHANGE_COMMANDS = {
         throw new CliError(`replay.${result.verdict}`, result.reason, { result: { ...result, semanticHash: project.semanticHash } });
       }
       return { result, semanticHash: project.semanticHash };
+    },
+  },
+
+  revise: {
+    usage: 'revise [--id <revision id>] [--from <spec file>] [--description <text>] [--write] [--label <text>]',
+    summary: 'Record a revision: the steps (add, remove, rename, retype, change) that turn an earlier stored-data schema into the current one, each with its effect on stored data. The earlier schema is where the recorded revisions end, or that of the specification --from names (an earlier copy; uids match through recorded identities). Prints the revision; --write appends it to the revisions section through apply.',
+    options: { id: { type: 'string' }, from: { type: 'string' }, description: { type: 'string' }, write: { type: 'boolean' }, label: { type: 'string' }, ...INLINE_OPTIONS },
+    run: async (ctx) => {
+      const loaded = await loadProject(ctx);
+      const model = requireModel(loaded.project);
+      /** @type {Map<string, any>} */
+      let before;
+      if (typeof ctx.values.from === 'string') {
+        const earlier = new Project({ specText: fs.readFileSync(String(ctx.values.from), 'utf8') });
+        if (!earlier.model) throw new CliError('revise.from', `${ctx.values.from} does not parse.`);
+        before = schemaOf(earlier.model);
+      } else {
+        const r = replay(model);
+        if (r.problems.length) throw new CliError('revise.replay', `The recorded revisions do not apply (${r.problems[0].revision.id}, step ${r.problems[0].step + 1}: ${r.problems[0].reason}); fix them before recording another.`);
+        before = r.schema;
+      }
+      const steps = diffSchemas(before, schemaOf(model));
+      /** @type {{effect: string}[]} */
+      const effects = [];
+      let s = before;
+      /** @type {Set<string>} */
+      const fresh = new Set();
+      for (const st of steps) {
+        effects.push({ effect: dataEffect(s, st, fresh) });
+        if (st.op === 'add') fresh.add(st.element);
+        const next = applyStep(s, st);
+        if (!next.ok) throw new CliError('internal.revise', `A computed step does not apply: ${next.reason}.`);
+        s = next.schema;
+      }
+      const taken = new Set(model.entities.keys());
+      let id = typeof ctx.values.id === 'string' ? ctx.values.id : `revision-${(model.byKind.revision ?? []).length + 1}`;
+      if (ctx.values.id === undefined) for (let n = 2; taken.has(id); n++) id = `revision-${(model.byKind.revision ?? []).length + n}`;
+      const data = { id, ...(typeof ctx.values.description === 'string' ? { description: ctx.values.description } : {}), steps };
+      const result = { revision: data, effects: steps.map((st, i) => ({ step: i, op: st.op, element: st.element, effect: effects[i].effect })), empty: steps.length === 0 };
+      if (ctx.values.write !== true || !steps.length) return { result, semanticHash: loaded.project.semanticHash };
+      const applied = await applyOperationList(ctx, [{ type: 'CreateEntity', kind: 'revision', data }], { loaded, label: ctx.values.label ?? `revise ${id}` });
+      return { result: { ...result, applied: applied.result }, semanticHash: applied.semanticHash };
     },
   },
 };

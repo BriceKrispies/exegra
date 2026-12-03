@@ -113,7 +113,7 @@
    "kind": "subsystem",
    "implicit": false,
    "knowledge": "transparent",
-   "elements": 316
+   "elements": 319
   },
   {
    "id": "sqlite-engine",
@@ -404,6 +404,8 @@
     "extracted:imports:cli/change-commands.js=>src/core/footprints.js",
     "extracted:imports:cli/change-commands.js=>src/core/impact.js",
     "extracted:imports:cli/change-commands.js=>src/core/operations.js",
+    "extracted:imports:cli/change-commands.js=>src/core/project.js",
+    "extracted:imports:cli/change-commands.js=>src/core/revisions.js",
     "extracted:imports:cli/change-commands.js=>tools/claim-explorer.js",
     "extracted:imports:cli/claim-commands.js=>src/core/abstraction.js",
     "extracted:imports:cli/claim-commands.js=>src/core/claim-methods.js",
@@ -439,6 +441,7 @@
     "extracted:imports:cli/read-commands.js=>src/core/parameter-sources.js",
     "extracted:imports:cli/read-commands.js=>src/core/query.js",
     "extracted:imports:cli/read-commands.js=>src/core/rename.js",
+    "extracted:imports:cli/read-commands.js=>src/core/revisions.js",
     "extracted:imports:cli/read-commands.js=>src/core/unlifted.js",
     "extracted:imports:cli/recorded.js=>src/core/claims.js",
     "extracted:imports:cli/sim-commands.js=>src/core/claims.js",
@@ -459,15 +462,15 @@
     "extracted:imports:cli/verify.js=>tools/claim-explorer.js"
    ],
    "summary": {
-    "count": 70,
+    "count": 73,
     "kinds": {
-     "imports": 70
+     "imports": 73
     },
     "contracts": [],
     "carries": [],
     "delivery": [],
     "provenance": {
-     "extracted": 70
+     "extracted": 73
     },
     "ports": []
    },
@@ -490,6 +493,8 @@
      "extracted:imports:cli/change-commands.js=>src/core/footprints.js",
      "extracted:imports:cli/change-commands.js=>src/core/impact.js",
      "extracted:imports:cli/change-commands.js=>src/core/operations.js",
+     "extracted:imports:cli/change-commands.js=>src/core/project.js",
+     "extracted:imports:cli/change-commands.js=>src/core/revisions.js",
      "extracted:imports:cli/change-commands.js=>tools/claim-explorer.js",
      "extracted:imports:cli/claim-commands.js=>src/core/abstraction.js",
      "extracted:imports:cli/claim-commands.js=>src/core/claim-methods.js",
@@ -525,6 +530,7 @@
      "extracted:imports:cli/read-commands.js=>src/core/parameter-sources.js",
      "extracted:imports:cli/read-commands.js=>src/core/query.js",
      "extracted:imports:cli/read-commands.js=>src/core/rename.js",
+     "extracted:imports:cli/read-commands.js=>src/core/revisions.js",
      "extracted:imports:cli/read-commands.js=>src/core/unlifted.js",
      "extracted:imports:cli/recorded.js=>src/core/claims.js",
      "extracted:imports:cli/sim-commands.js=>src/core/claims.js",
@@ -572,6 +578,7 @@
     "agent-cli-calls-integrity-rules",
     "agent-cli-calls-lean-call-boundary",
     "agent-cli-calls-machine-coverage",
+    "agent-cli-calls-model-revisions",
     "agent-cli-calls-proof-export",
     "agent-cli-calls-queries",
     "agent-cli-calls-recorded-traces",
@@ -584,9 +591,9 @@
     "agent-cli-invokes-semantic-abstraction"
    ],
    "summary": {
-    "count": 22,
+    "count": 23,
     "kinds": {
-     "invokes": 22
+     "invokes": 23
     },
     "contracts": [
      "evaluate-claims",
@@ -595,7 +602,7 @@
     "carries": [],
     "delivery": [],
     "provenance": {
-     "declared": 22
+     "declared": 23
     },
     "ports": []
    },
@@ -613,6 +620,7 @@
      "agent-cli-calls-integrity-rules",
      "agent-cli-calls-lean-call-boundary",
      "agent-cli-calls-machine-coverage",
+     "agent-cli-calls-model-revisions",
      "agent-cli-calls-proof-export",
      "agent-cli-calls-queries",
      "agent-cli-calls-recorded-traces",
@@ -4036,6 +4044,7 @@
    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Random.lean",
    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Req.lean",
    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Resource.lean",
+   "extracted:imports:formal/Exegra.lean=>formal/Exegra/Revision.lean",
    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Search.lean",
    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Trace.lean",
    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Value.lean",
@@ -4563,6 +4572,8 @@
    "extracted:imports:src/core/request-sim.js=>src/core/relational-storage.js",
    "extracted:imports:src/core/request-sim.js=>src/core/world-state.js",
    "extracted:imports:src/core/residency.js=>src/core/constructs.js",
+   "extracted:imports:src/core/revisions.js=>src/core/identity.js",
+   "extracted:imports:src/core/revisions.js=>src/core/rename.js",
    "extracted:imports:src/core/scenario-input.js=>src/core/builtin-types.js",
    "extracted:imports:src/core/scenario-input.js=>src/core/codegen-model.js",
    "extracted:imports:src/core/scenario-input.js=>src/core/type-expr.js",
@@ -4611,6 +4622,7 @@
    "extracted:imports:src/core/validate.js=>src/core/realisation.js",
    "extracted:imports:src/core/validate.js=>src/core/relational-storage.js",
    "extracted:imports:src/core/validate.js=>src/core/residency.js",
+   "extracted:imports:src/core/validate.js=>src/core/revisions.js",
    "extracted:imports:src/core/validate.js=>src/core/scenario-input.js",
    "extracted:imports:src/core/validate.js=>src/core/supplied-inputs.js",
    "extracted:imports:src/core/validate.js=>src/core/telemetry.js",
@@ -4666,6 +4678,8 @@
    "metric-claims-calls-verdict-boundary",
    "metric-claims-reads-performance-metrics",
    "model-derivation-calls-model-hash",
+   "model-revisions-calls-identity-and-spelling",
+   "model-revisions-reads-metamodel",
    "parser-calls-derivation-cache",
    "parser-calls-lean-call-boundary",
    "parser-reads-claim-method-registry",
@@ -4724,6 +4738,7 @@
    "validator-calls-integrity-rules",
    "validator-calls-journey-evaluator",
    "validator-calls-metric-claims",
+   "validator-calls-model-revisions",
    "validator-calls-parser",
    "validator-invokes-semantic-abstraction",
    "validator-reads-claim-method-registry",
@@ -4822,6 +4837,7 @@
     "agent-cli-calls-lean-call-boundary",
     "agent-cli-calls-machine-coverage",
     "agent-cli-calls-markdown-importer",
+    "agent-cli-calls-model-revisions",
     "agent-cli-calls-playwright-runner",
     "agent-cli-calls-proof-export",
     "agent-cli-calls-queries",
@@ -4858,6 +4874,8 @@
     "extracted:imports:cli/change-commands.js=>src/core/footprints.js",
     "extracted:imports:cli/change-commands.js=>src/core/impact.js",
     "extracted:imports:cli/change-commands.js=>src/core/operations.js",
+    "extracted:imports:cli/change-commands.js=>src/core/project.js",
+    "extracted:imports:cli/change-commands.js=>src/core/revisions.js",
     "extracted:imports:cli/change-commands.js=>tools/claim-explorer.js",
     "extracted:imports:cli/claim-commands.js=>src/core/abstraction.js",
     "extracted:imports:cli/claim-commands.js=>src/core/claim-methods.js",
@@ -4901,6 +4919,7 @@
     "extracted:imports:cli/read-commands.js=>src/core/parameter-sources.js",
     "extracted:imports:cli/read-commands.js=>src/core/query.js",
     "extracted:imports:cli/read-commands.js=>src/core/rename.js",
+    "extracted:imports:cli/read-commands.js=>src/core/revisions.js",
     "extracted:imports:cli/read-commands.js=>src/core/unlifted.js",
     "extracted:imports:cli/recorded.js=>src/core/claims.js",
     "extracted:imports:cli/recorded.js=>tools/lean-theorems.js",
@@ -5281,6 +5300,7 @@
     "agent-cli-calls-integrity-rules",
     "agent-cli-calls-lean-call-boundary",
     "agent-cli-calls-machine-coverage",
+    "agent-cli-calls-model-revisions",
     "agent-cli-calls-proof-export",
     "agent-cli-calls-queries",
     "agent-cli-calls-recorded-traces",
@@ -5317,6 +5337,8 @@
     "extracted:imports:cli/change-commands.js=>src/core/footprints.js",
     "extracted:imports:cli/change-commands.js=>src/core/impact.js",
     "extracted:imports:cli/change-commands.js=>src/core/operations.js",
+    "extracted:imports:cli/change-commands.js=>src/core/project.js",
+    "extracted:imports:cli/change-commands.js=>src/core/revisions.js",
     "extracted:imports:cli/change-commands.js=>tools/claim-explorer.js",
     "extracted:imports:cli/claim-commands.js=>src/core/abstraction.js",
     "extracted:imports:cli/claim-commands.js=>src/core/claim-methods.js",
@@ -5353,6 +5375,7 @@
     "extracted:imports:cli/read-commands.js=>src/core/parameter-sources.js",
     "extracted:imports:cli/read-commands.js=>src/core/query.js",
     "extracted:imports:cli/read-commands.js=>src/core/rename.js",
+    "extracted:imports:cli/read-commands.js=>src/core/revisions.js",
     "extracted:imports:cli/read-commands.js=>src/core/unlifted.js",
     "extracted:imports:cli/recorded.js=>src/core/claims.js",
     "extracted:imports:cli/sim-commands.js=>src/core/claims.js",
@@ -5783,6 +5806,8 @@
       "extracted:imports:cli/change-commands.js=>src/core/footprints.js",
       "extracted:imports:cli/change-commands.js=>src/core/impact.js",
       "extracted:imports:cli/change-commands.js=>src/core/operations.js",
+      "extracted:imports:cli/change-commands.js=>src/core/project.js",
+      "extracted:imports:cli/change-commands.js=>src/core/revisions.js",
       "extracted:imports:cli/change-commands.js=>tools/claim-explorer.js",
       "extracted:imports:cli/claim-commands.js=>src/core/abstraction.js",
       "extracted:imports:cli/claim-commands.js=>src/core/claim-methods.js",
@@ -5826,6 +5851,7 @@
       "extracted:imports:cli/read-commands.js=>src/core/parameter-sources.js",
       "extracted:imports:cli/read-commands.js=>src/core/query.js",
       "extracted:imports:cli/read-commands.js=>src/core/rename.js",
+      "extracted:imports:cli/read-commands.js=>src/core/revisions.js",
       "extracted:imports:cli/read-commands.js=>src/core/unlifted.js",
       "extracted:imports:cli/recorded.js=>src/core/claims.js",
       "extracted:imports:cli/recorded.js=>tools/lean-theorems.js",
@@ -5883,6 +5909,7 @@
       "agent-cli-calls-lean-call-boundary",
       "agent-cli-calls-machine-coverage",
       "agent-cli-calls-markdown-importer",
+      "agent-cli-calls-model-revisions",
       "agent-cli-calls-playwright-runner",
       "agent-cli-calls-proof-export",
       "agent-cli-calls-queries",
@@ -6979,6 +7006,8 @@
       "extracted:imports:cli/change-commands.js=>src/core/footprints.js",
       "extracted:imports:cli/change-commands.js=>src/core/impact.js",
       "extracted:imports:cli/change-commands.js=>src/core/operations.js",
+      "extracted:imports:cli/change-commands.js=>src/core/project.js",
+      "extracted:imports:cli/change-commands.js=>src/core/revisions.js",
       "extracted:imports:cli/change-commands.js=>tools/claim-explorer.js",
       "extracted:imports:cli/claim-commands.js=>src/core/abstraction.js",
       "extracted:imports:cli/claim-commands.js=>src/core/claim-methods.js",
@@ -7015,6 +7044,7 @@
       "extracted:imports:cli/read-commands.js=>src/core/parameter-sources.js",
       "extracted:imports:cli/read-commands.js=>src/core/query.js",
       "extracted:imports:cli/read-commands.js=>src/core/rename.js",
+      "extracted:imports:cli/read-commands.js=>src/core/revisions.js",
       "extracted:imports:cli/read-commands.js=>src/core/unlifted.js",
       "extracted:imports:cli/recorded.js=>src/core/claims.js",
       "extracted:imports:cli/sim-commands.js=>src/core/claims.js",
@@ -7136,6 +7166,7 @@
       "agent-cli-calls-integrity-rules",
       "agent-cli-calls-lean-call-boundary",
       "agent-cli-calls-machine-coverage",
+      "agent-cli-calls-model-revisions",
       "agent-cli-calls-proof-export",
       "agent-cli-calls-queries",
       "agent-cli-calls-recorded-traces",

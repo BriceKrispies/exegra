@@ -50,6 +50,30 @@
         ],
         "notes": "Built in EX-66. Run from validate.js, from the rename report in operations.js, and from drift and unlifted in cli/read-commands.js."
       }
+    },
+    {
+      "id": "model-revisions",
+      "name": "Model revisions",
+      "parent": "semantic-core",
+      "category": "logical",
+      "runsIn": "both",
+      "owner": "semantic-core",
+      "purpose": "Records how the stored-data schema came to be: ordered revisions of add, remove, rename, retype and change steps keyed by uid, replayed from nothing to the current model, each step classified by what it does to data already stored.",
+      "responsibilities": [
+        "Derive the schema of a model: every element of a record or a type with its kind, parent uid, name and the properties that shape stored data, member names and entity ids written as uids",
+        "Apply a step or say why it does not apply, invert a step, and replay the revisions of a specification (revision.apply, revision.current)",
+        "Classify each step as additive, destructive, needs-backfill, rename or none",
+        "Compute the revision between two schemas, removes before adds before renames, retypes and changes"
+      ],
+      "implementation": {
+        "status": "manual",
+        "language": "js",
+        "modules": [
+          "src/core/revisions.js",
+          "formal/Exegra/Revision.lean"
+        ],
+        "notes": "Built in EX-65. Run from validate.js and from revise (cli/change-commands.js) and revisions (cli/read-commands.js). formal/Exegra/Revision.lean models the step semantics and proves replay and inverse properties of the model."
+      }
     }
   ],
   "relationships": [
@@ -136,6 +160,34 @@
       "from": "hand-realisation",
       "to": "metamodel",
       "description": "Reads which property slots take an unlifted marker, and of what kind."
+    },
+    {
+      "id": "validator-calls-model-revisions",
+      "kind": "invokes",
+      "from": "validator",
+      "to": "model-revisions",
+      "description": "Replays the revisions and compares their end with the current schema."
+    },
+    {
+      "id": "agent-cli-calls-model-revisions",
+      "kind": "invokes",
+      "from": "agent-cli",
+      "to": "model-revisions",
+      "description": "Records a revision (revise) and lists the replay with effects (revisions)."
+    },
+    {
+      "id": "model-revisions-calls-identity-and-spelling",
+      "kind": "invokes",
+      "from": "model-revisions",
+      "to": "identity-and-spelling",
+      "description": "Reads the elements and uids of the schema and the member references a name appears in."
+    },
+    {
+      "id": "model-revisions-reads-metamodel",
+      "kind": "reads",
+      "from": "model-revisions",
+      "to": "metamodel",
+      "description": "Reads the member collections left out of an element's properties."
     }
   ]
 }
