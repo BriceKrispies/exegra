@@ -1,6 +1,7 @@
 // Spelling rules: the forms every name is written in, derived from its words (docs/model-and-format.md,
 // "Identity and spelling"). A name's words are split at - _ spaces and lower-to-upper changes; each form writes
-// the same words, so two names with the same words have the same spelling in every form.
+// the same words, so two names with the same words have the same spelling in every form. camel and pascal keep a _
+// between two words that meet as digits, so digit runs stay apart (sec1_1 is not sec11).
 //
 // Targets are named places a generator writes names (wire, table, column, code, and any the specification
 // declares in system.generation.spelling.targets); each takes one form, and an element may override its spelling
@@ -36,6 +37,12 @@ export function wordsOf(name) {
 const cap = (w) => w.charAt(0).toUpperCase() + w.slice(1);
 
 /**
+ * Joins cased words, keeping a _ between two digit runs so that sec-1-1 (sec1_1) and sec-11 (sec11) stay apart.
+ * @param {string[]} w @returns {string}
+ */
+const joinCased = (w) => w.reduce((acc, x, i) => acc + (i && /[0-9]$/.test(w[i - 1]) && /^[0-9]/.test(x) ? '_' : '') + x, '');
+
+/**
  * A name written in a form.
  * @param {string} name @param {string} form one of TARGET_FORMS
  * @returns {string}
@@ -44,8 +51,8 @@ export function spell(name, form) {
   if (form === 'as-written') return String(name);
   const w = wordsOf(name);
   switch (form) {
-    case 'camel': return w.map((x, i) => (i ? cap(x) : x)).join('');
-    case 'pascal': return w.map(cap).join('');
+    case 'camel': return joinCased(w.map((x, i) => (i ? cap(x) : x)));
+    case 'pascal': return joinCased(w.map(cap));
     case 'snake': return w.join('_');
     case 'kebab': return w.join('-');
     case 'screaming': return w.join('_').toUpperCase();
