@@ -403,7 +403,7 @@
       ],
       "unknowns": [
         "Only JUnit XML is read; a root whose runner cannot write JUnit cannot provide test evidence.",
-        "Results are not tied to the commit of the root they were recorded from (WK-393 follow-up)."
+        "Results are not tied to the commit of the root they were recorded from (an open follow-up)."
       ],
       "implementation": {
         "status": "manual",

@@ -2229,7 +2229,7 @@ Lets a project be realised in other repositories: reads the realisation roots a 
 #### Known unknowns
 
 - Only JUnit XML is read; a root whose runner cannot write JUnit cannot provide test evidence.
-- Results are not tied to the commit of the root they were recorded from (WK-393 follow-up).
+- Results are not tied to the commit of the root they were recorded from (an open follow-up).
 
 #### Implementation
 
@@ -2880,8 +2880,8 @@ Declarative consistency rules over a whole specification (the built-in integrity
 
 #### Known unknowns
 
-- Property access reads top-level properties of entities only: a nested object property such as implementation.status or evaluate.method cannot be addressed (follow-up of WK-396).
-- Entity ids written as literals in a rule are not references: a rename does not rewrite them and a delete does not see them (follow-up of WK-396).
+- Property access reads top-level properties of entities only: a nested object property such as implementation.status or evaluate.method cannot be addressed (an open follow-up).
+- Entity ids written as literals in a rule are not references: a rename does not rewrite them and a delete does not see them (an open follow-up).
 - Undo, redo and reload are not checked by the ratchet: they restore or adopt text that was valid before, and may bring back a violation.
 - The Lean facts are exported by JavaScript: that they are the specification is checked differentially (exegra-lean integrity against the evaluator), not proved.
 - Derived relations are evaluated by naive iteration: every candidate tuple of the product of the parameter domains, each clause through the general formula evaluator, with no semi-naive evaluation and no indexing of atoms. Relations above 100000 candidates are refused, and a relation over Exegra's own relationships and components would slow every edit, so Exegra's own specification declares none yet; the examples are in tests/fixtures/integrity/relations.jsonc (WG-5267).

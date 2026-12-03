@@ -373,8 +373,8 @@
         "Run exegra prove-integrity: the Lean checker (exegra-lean integrity) must find the program stratified and solved, its relation tables must equal the JavaScript tables, and it must agree with the JavaScript evaluator on the verdict and every counterexample; Lean must accept the file, and every theorem may depend on the standard axioms only; each Lean process runs under a time limit (--timeout, default 300 s) and a rule whose relations have more than --max-candidates candidate tuples (default 500) is not sent to the kernel; otherwise, or past a limit, the rule is incomplete"
       ],
       "unknowns": [
-        "Property access reads top-level properties of entities only: a nested object property such as implementation.status or evaluate.method cannot be addressed (follow-up of WK-396).",
-        "Entity ids written as literals in a rule are not references: a rename does not rewrite them and a delete does not see them (follow-up of WK-396).",
+        "Property access reads top-level properties of entities only: a nested object property such as implementation.status or evaluate.method cannot be addressed (an open follow-up).",
+        "Entity ids written as literals in a rule are not references: a rename does not rewrite them and a delete does not see them (an open follow-up).",
         "Undo, redo and reload are not checked by the ratchet: they restore or adopt text that was valid before, and may bring back a violation.",
         "The Lean facts are exported by JavaScript: that they are the specification is checked differentially (exegra-lean integrity against the evaluator), not proved.",
         "Derived relations are evaluated by naive iteration: every candidate tuple of the product of the parameter domains, each clause through the general formula evaluator, with no semi-naive evaluation and no indexing of atoms. Relations above 100000 candidates are refused, and a relation over Exegra's own relationships and components would slow every edit, so Exegra's own specification declares none yet; the examples are in tests/fixtures/integrity/relations.jsonc (WG-5267)."
