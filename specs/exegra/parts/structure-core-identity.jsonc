@@ -1,0 +1,74 @@
+// Identity, spelling, hand-written realisation and revisions: components and relationships (EX-64, EX-66, EX-65).
+{
+  "components": [
+    {
+      "id": "identity-and-spelling",
+      "name": "Identity and spelling",
+      "parent": "semantic-core",
+      "category": "logical",
+      "runsIn": "both",
+      "owner": "semantic-core",
+      "purpose": "Gives every element (entity, field, variant, enum value, input, payload field, variable and every other named member) a uid that a rename keeps, derived from where it was born and recorded once when its name first moves, and derives each name's spelling in every form and target.",
+      "responsibilities": [
+        "Enumerate the elements of a model from the meta-model's named member collections and give each a uid: the recorded one, or one derived from its birth (an entity from its id, a member from its parent's uid and its name)",
+        "Derive the forms of a name (camel, pascal, snake, kebab, screaming) from its words, and its spelling in the built-in targets (wire, table, column, code, read from wireCase, storageNaming, codeName, column.name and storage.table) and the declared ones, with per-element overrides from identity records",
+        "Report identity.unresolved, identity.recorded-twice, identity.duplicate, identity.spelling-target, spelling.collision within a scope and generation.spelling",
+        "Compute the structured references a member rename rewrites and the texts it can only report as mentions, and check that a rename kept the element's uid and changed no other element's uid or spelling"
+      ],
+      "implementation": {
+        "status": "manual",
+        "language": "js",
+        "modules": [
+          "src/core/identity.js",
+          "src/core/spelling.js",
+          "src/core/rename.js"
+        ],
+        "notes": "Built in EX-64. Run from validate.js, from the RenameEntity, RenameMember and DeleteMember operations and the end-of-transaction settlement in operations.js, and from refs and identities in cli/read-commands.js."
+      }
+    }
+  ],
+  "relationships": [
+    {
+      "id": "identity-and-spelling-calls-generation-readiness",
+      "kind": "invokes",
+      "from": "identity-and-spelling",
+      "to": "generation-readiness",
+      "description": "Reads table and column names and variant wire names for the built-in targets."
+    },
+    {
+      "id": "identity-and-spelling-calls-expression-language",
+      "kind": "invokes",
+      "from": "identity-and-spelling",
+      "to": "expression-language",
+      "description": "Parses guards and effects to rewrite event.<field> and variable references."
+    },
+    {
+      "id": "identity-and-spelling-reads-metamodel",
+      "kind": "reads",
+      "from": "identity-and-spelling",
+      "to": "metamodel",
+      "description": "Reads the named member collections of every entity kind."
+    },
+    {
+      "id": "validator-calls-identity-and-spelling",
+      "kind": "invokes",
+      "from": "validator",
+      "to": "identity-and-spelling",
+      "description": "Runs the identity and spelling rules."
+    },
+    {
+      "id": "transactions-calls-identity-and-spelling",
+      "kind": "invokes",
+      "from": "transactions",
+      "to": "identity-and-spelling",
+      "description": "Records identities in renames, computes the member references they rewrite, checks their result and gives reused names a fresh uid."
+    },
+    {
+      "id": "agent-cli-calls-identity-and-spelling",
+      "kind": "invokes",
+      "from": "agent-cli",
+      "to": "identity-and-spelling",
+      "description": "Answers refs by identity and prints the identity table."
+    }
+  ]
+}

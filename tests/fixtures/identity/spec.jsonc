@@ -1,0 +1,65 @@
+{
+  // A small lending library: the fixture of identity, spelling, hand-written realisation and revisions.
+  "exegra": "0.1",
+  "system": {
+    "id": "library", "name": "Lending library",
+    "generation": { "target": "typescript", "wireCase": "camelCase", "spelling": { "targets": { "constant": "screaming" } } }
+  },
+  "components": [
+    { "id": "catalog", "name": "Catalog", "category": "computational", "purpose": "Holds the books.", "implementation": { "status": "manual" } },
+    { "id": "lending", "name": "Lending", "category": "computational", "purpose": "Lends books to members.", "implementation": { "status": "manual" } },
+    { "id": "billing", "name": "Billing", "category": "computational", "purpose": "Charges late fees.", "implementation": { "status": "manual" } },
+    { "id": "library-db", "name": "Library database", "category": "storage", "purpose": "Stores books and loans.", "implementation": { "status": "manual" } }
+  ],
+  "relationships": [
+    { "id": "lending-reads-catalog", "kind": "invokes", "from": "lending", "to": "catalog" },
+    { "id": "lending-writes-db", "kind": "writes", "from": "lending", "to": "library-db" },
+    { "id": "catalog-writes-db", "kind": "writes", "from": "catalog", "to": "library-db" }
+  ],
+  "types": [
+    { "id": "book-id", "name": "Book id", "kind": "id", "repr": "uuid" },
+    { "id": "loan-status", "name": "Loan status", "kind": "enum", "values": ["open", "returned", "overdue"] },
+    { "id": "money", "name": "Money", "kind": "struct", "fields": [ { "name": "amount-cents", "type": "i64" }, { "name": "currency", "type": "string" } ] },
+    { "id": "payment", "name": "Payment", "kind": "union", "variants": [ { "name": "card", "fields": [ { "name": "last-four", "type": "string" } ] }, { "name": "cash" } ] }
+  ],
+  "records": [
+    {
+      "id": "book", "name": "Book", "owner": "library-db", "key": ["id"], "schemaVersion": 1, "changes": [ { "version": 1, "description": "Created." } ],
+      "fields": [ { "name": "id", "type": "book-id" }, { "name": "title", "type": "string" }, { "name": "shelf-code", "type": "string", "column": { "name": "shelf" } } ]
+    },
+    {
+      "id": "loan", "name": "Loan", "owner": "library-db", "key": ["id"], "schemaVersion": 1, "changes": [ { "version": 1, "description": "Created." } ],
+      "fields": [
+        { "name": "id", "type": "uuid" },
+        { "name": "book-id", "type": "book-id", "refersTo": "book", "onDelete": "restrict" },
+        { "name": "due-at", "type": "timestamp" },
+        { "name": "status", "type": "loan-status" }
+      ],
+      "unique": [["book-id", "due-at"]],
+      "indexes": [ { "fields": ["status", { "field": "due-at", "order": "desc" }] } ]
+    }
+  ],
+  "contracts": [
+    {
+      "id": "open-loan", "name": "Open a loan", "implementedBy": "lending", "realisation": "generated", "exposure": "local", "auth": { "scheme": "in-process" },
+      "inputs": [ { "name": "book-id", "type": "book-id" }, { "name": "days", "type": "u32" } ],
+      "outputs": [ { "name": "loan-id", "type": "uuid" } ]
+    }
+  ],
+  "events": [
+    { "id": "loan-opened", "name": "Loan opened", "payload": [ { "name": "loan-id", "type": "uuid" }, { "name": "days", "type": "u32" } ] }
+  ],
+  "behaviors": [
+    {
+      "id": "loan-clock", "name": "Loan clock", "subject": "lending", "initial": "lent",
+      "variables": [ { "name": "days_left", "type": "number", "initial": 0 } ],
+      "states": [ { "id": "lent", "name": "Lent" } ],
+      "transitions": [
+        { "id": "clock-start", "from": "lent", "to": "lent", "on": "loan-opened", "guard": "event.days > 0", "effects": [ { "set": "days_left", "to": "event.days" } ] }
+      ]
+    }
+  ],
+  "scenarios": [
+    { "id": "lend-one", "name": "Lend one book", "behaviors": ["loan-clock"], "steps": [ { "at": 0, "event": "loan-opened", "payload": { "loan-id": "7b1e0a52-58f4-4c1a-9f0e-2d3c4b5a6978", "days": 14 } } ] }
+  ]
+}

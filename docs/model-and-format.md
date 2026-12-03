@@ -65,7 +65,7 @@ Exegra splices the product entities into the platform text at the end of their s
 ```
 exegra  system  vocabulary  components  elementKinds  hierarchies  facets  cuts  relationships  contracts  events
 behaviors  faults  environments  failureModes  faultModels  types  functions  exampleFixtures  records  copies  policies  validations  retentions
-quotas  retries  audits  scenarios  assumptions  claims  integrityRules  integrityRelations  evidence  views
+quotas  retries  audits  scenarios  assumptions  claims  integrityRules  integrityRelations  evidence  views  identities
 ```
 
 `exegra` is the schema version string, currently `"0.1"`; a missing or different value is an error (`schema.missing`, `schema.version`). `system` is a single object; every other entity section is an array. An unknown top-level section or property is an error: nothing is dropped silently.
@@ -186,6 +186,7 @@ A scenario's `premises` are faults from its `faults` list, each of kind `enable-
 | `integrityRelation` | `integrityRelations` | `statement`, `params` (`[{name, kinds}]`, kinds a list of entity kinds or `"*"`), `clauses` (formulas of the rule language), `rationale`, `basis`. A derived relation for integrity rules: the least relation over its parameter domains closed under its clauses, used as an atom `id(t1, ..., tn)` ([integrity-rules.md](integrity-rules.md#derived-relations)). |
 | `evidence` | `evidence` | `claim`, `kind` (`test`, `measurement`, `document`, `review`), `ref`, `supports`, `observed`. |
 | `view` | `views` | `projection` (`structural`, `claims`, `behavior`, `references`, `data`, `reader`), `filter` (including `entityKinds`), `display` (`colorBy`, `showPorts`, `depth`, `layout`), `reader` (`blocks`, for the reader projection). |
+| `identity` | `identities` | The recorded uid of one element: `element` (any entity), `member` (the member path inside it), `spellings` (per-target overrides) (see [Identity and spelling](#identity-and-spelling)). |
 
 A specification can declare further kinds in its `vocabulary` (below); they are entities like these, in sections of their own.
 
@@ -236,6 +237,57 @@ What can fail, and what the environment guarantees, are entities, so a claim can
 Every `rate`, `duration`, `guarantees[]` item and `bounds[]` item names a `source`, the entity that justifies the value: a requirement or other claim, an assumption, an evidence entity, or an entity of any kind the specification declares (a project's constraints, for example). A source is a reference whose allowed kinds are `["*"]`: the **any-kind reference**. It resolves to any entity, and it takes part in the reference index like every other reference, so renaming a source rewrites it and deleting a source that is still cited is refused (or repaired by cascade). The same `"ref": ["*"]` is available to a specification's own `vocabulary` properties. A value whose justification is only an estimate cites an `assumption` that says so.
 
 Diagnostics specific to this model: `failure-mode.no-rate-source` (error: no rate, or a rate with no source), `failure-mode.no-duration-source`, `environment.guarantee-no-source` and `fault-model.bound-no-source` (errors), `failure-mode.value`, `environment.guarantee-value` and `fault-model.bound-value` (errors for impossible values), `fault-model.bound-mode-outside` and `scenario.fault-outside-model` (warnings: a bound limits a mode the model does not list; a scenario fault realises a mode that is not in the scenario's fault model), and `gap.no-fault-model` (info: an invariant, temporal or measured claim names no fault model while the specification declares at least one). Wrong enums, unresolved references and wrong kinds are the generic `property.enum`, `ref.unresolved` and `ref.kind`. The rules live in `src/core/fault-model.js`.
+
+## Identity and spelling
+
+A name says how an element is written; it is not what the element is. Every **element** (an entity, and every named member of one: a record or struct field, a union variant and its fields, an enum value, a contract input, output or error, an event payload field, a machine variable, a function parameter, and every other list item the meta-model gives a required `name`) has an **identity**, a uid that a rename keeps (`src/core/identity.js`, EX-64). Generators, importers, hand-written realisations and revisions refer to elements by uid, so a rename is a rename and not a removal and an addition.
+
+**A generated id recorded once.** A uid is `u-` and twelve hexadecimal digits of a SHA-256: of `e:<id>` for an entity, of `<parent uid>:<collection>/<name>` for a member (`fields/total` under its record; `fields/number` under the variant `card`). It is derived from where the element was born, so an element nobody renamed needs no record and an existing specification is unchanged: every uid is derived once, on reading. The rename operations record the uid before the name changes, in an `identity` entity (section `identities`):
+
+```jsonc
+"identities": [
+  { "id": "u-c88fb1fc672c", "element": "loan", "member": "fields/return-by" },
+  { "id": "u-30287a9706a2", "element": "borrowing" },
+  { "id": "u-e998af343d09", "element": "book", "member": "fields/shelf-mark", "spellings": { "column": "shelf" } }
+]
+```
+
+`element` is a reference of any kind, so a rename of the entity rewrites it and deleting the entity deletes its identity records with it; `member` is the member path inside it. A member's uid is derived from its parent's, so renaming a record records one uid and its fields follow. This was chosen over an explicit uid on every declaration: an explicit uid would have to be written on every one of thousands of declarations, and could not be written on an enum value, which is a plain string; a record kept only where a name has moved is small, uniform for every kind of member, and leaves untouched specifications as they are.
+
+**Why a rename must go through the operation.** A rename made by hand in the text gives the element the uid of its new name. When the old name had a record, the record now names nothing, and `identity.unresolved` (an error) says so; when it had none, a comparison of the two models shows the change as a removal and an addition, a destructive step, rather than a rename. Either way the loss is reported, never silent.
+
+| Code | Rule |
+|---|---|
+| `identity.unresolved` | A recorded identity names an element or member that exists. Rename with `RenameMember` or `RenameEntity`; delete the record (or use `DeleteMember`) when the element was removed. |
+| `identity.recorded-twice` | No two identity records name one element. |
+| `identity.duplicate` | No two elements have one uid. A name reused after a rename would derive the uid its old holder recorded; `Project.apply` gives such a new element a fresh recorded uid (`<seed>#n`) at the end of the transaction, so the error is reached only by a hand edit. |
+| `identity.spelling-target` | An override names a built-in or declared target. |
+| `spelling.collision` | Two elements of one scope with different names are spelled alike in a form or a target (`order-id` and `orderId`; `order_line` and `order-line`). A scope is the members of one collection of one element, or the entities of one kind (types and records together, since generated code names both). |
+| `generation.spelling` | `system.generation.spelling` is `{targets: {<name>: <form>}}`, names lower case, forms known, built-in targets not redeclared. |
+
+**Spelling rules** (`src/core/spelling.js`). A name's words are split at `-`, `_`, spaces and lower-to-upper changes; each **form** writes the words: `camel` (`returnBy`), `pascal` (`ReturnBy`), `snake` (`return_by`), `kebab` (`return-by`), `screaming` (`RETURN_BY`). A **target** is a place generated code writes names, with one form (or `as-written`), and an element may override its spelling for a target in its identity record (`spellings`). The built-in targets generalise the naming rules that already exist, and read them, so a target says what the generators emit:
+
+| Target | Elements | Rule | Override |
+|---|---|---|---|
+| `wire` | struct and variant fields, contract inputs, outputs and errors, event payload fields, union variants | the struct's `wireCase`, the contract's `binding.case`, `system.generation.wireCase`; a variant's `encoding.variantCase` | identity `spellings.wire` |
+| `table` | records | `storageNaming.table` | `storage.table`, identity `spellings.table` |
+| `column` | record fields | `storageNaming.column` | `column.name`, identity `spellings.column` |
+| `code` | types and records | `pascal` | `codeName`, identity `spellings.code` |
+| declared | every element | `system.generation.spelling.targets.<name>` | identity `spellings.<name>` |
+
+```jsonc
+"generation": { "wireCase": "camelCase", "spelling": { "targets": { "constant": "screaming", "file": "kebab" } } }
+```
+
+**Renames that keep identity.** `RenameEntity` and `RenameMember` (`{element, member, newName}`) record the uid (or move its record), change the name and rewrite the structured references to it: for an entity, every reference and expression, as before; for a record field, the record's key, unique sets, indexes, guards, reference scopes, row policies, checks and `uniqueNames`, the `refersToFields` of the records that refer to it and the storage of the machines held in it; for an event payload field, `event.<field>` in the transitions on the event and the payload keys of the scenario steps and injected faults that deliver it; for a machine variable, its own expressions, `<machine>.<variable>` elsewhere, its `set` effects and `storage.fields`; for a struct field, an error body's fields; for a contract input, `tenantInput`. Any other text in the element or in an entity that refers to it that still names the member (SQL in a check, a function body, a description) is listed as a mention. The operation then checks its own result (`verifyRename`, `src/core/rename.js`): the element keeps its uid; **every other element keeps its uid and every spelling**, and no element appears or disappears, otherwise the transaction is refused (`rename.side-effect`); and every spelling of the element changed. A form or target that did not change is reported, as `unchanged` (the new name has the same words in that form) or `pinned` (an override such as `column.name` kept it, which is how a stored column survives a rename of its field). `apply` returns all of it:
+
+```jsonc
+"reports": [{ "type": "rename", "uid": "u-c88fb1fc672c", "from": "loan/fields/due-at", "to": "loan/fields/return-by",
+              "spellings": { "camel": ["dueAt", "returnBy"], "column": ["due_at", "return_by"], ... },
+              "rewritten": ["records.1.unique.0.1", "records.1.indexes.0.fields.1.field"], "mentions": [] }]
+```
+
+`DeleteMember` removes a member with the identity records of it and of what it holds. `exegra refs` answers by identity (a uid, an entity or a site such as `loan/fields/due-at`), and `exegra identities` prints every element's uid, site and spellings ([agent-interface.md](agent-interface.md)).
 
 ## Data model
 

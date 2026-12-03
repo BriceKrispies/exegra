@@ -122,8 +122,11 @@ Targeted search. Every filter given must hold.
 
 Result: `{total, returned, truncated, entities: [{id, kind, label, source, fields?}]}`.
 
-### `refs <id>`
-The references of one entity: `{id, outbound: [{path, target, line}], inbound: [{from, path, line}]}`, exactly what `model.refs` holds.
+### `refs <id | uid | entity/member>`
+The references of one element, by identity ([model-and-format.md](model-and-format.md#identity-and-spelling)). For an entity: `{id, identity: {uid, site, recorded}, outbound: [{path, target, targetUid, line}], inbound: [{from, fromUid, path, line}]}`, the references `model.refs` holds with the uid of the other side. For a member, named by its uid or its site (`order/fields/total`): `{id, identity, inbound: [{from, path, asKey?}], mentions: [{from, path, text}]}`, the structured references a rename of it rewrites and the texts that only mention it.
+
+### `identities [--under <entity or site>] [--recorded]`
+Every element with its uid, its site, its kind (`record`, `record.fields`, ...), its name and its spellings: `{total, elements: [{uid, site, kind, name, recorded, forms, targets}]}`. This is the table a generator or an importer reads to name elements by identity.
 
 ### The guard
 `tools/spec-guard.js` is a Claude Code PreToolUse hook, wired in `.claude/settings.json` with the matcher `Read|Edit|Write|MultiEdit|Grep|Glob|Bash`. It reads the hook JSON on stdin, exits 2 with the reason on stderr to refuse and 0 silently to allow.
@@ -485,7 +488,9 @@ Every change is one operation or an array of operations. An array is atomic: all
 |---|---|---|---|
 | `CreateEntity` | `kind`, `data` (with a fresh `id`), `owner` (nested kinds), `index` | Known kind; well-formed unused id; owner exists | spec |
 | `DeleteEntity` | `id`, `cascade` (default false) | Exists; not the system; nothing refers to it unless `cascade` | spec + layout |
-| `RenameEntity` | `id`, `newId` | Exists; `newId` well-formed and unused | spec + layout |
+| `RenameEntity` | `id`, `newId` | Exists; `newId` well-formed and unused; not an identity | spec + layout |
+| `RenameMember` | `element`, `member` (`fields/total`), `newName` | The member exists; no sibling has `newName`; nothing but the member changes spelling | spec |
+| `DeleteMember` | `element`, `member` | The member exists | spec |
 | `SetProperty` | `id`, `property` (name, dotted path or array), `value` (`null` removes) | Exists; not `id` | spec |
 | `CreateRelationship` | `kind`, `from`, `to`, optional `id`, `label`, `description` | Known relationship kind; endpoints identify components or ports | spec |
 | `DeleteRelationship` | `id`, `cascade` | Exists and is a relationship | spec |
@@ -497,7 +502,7 @@ Every change is one operation or an array of operations. An array is atomic: all
 | `ReplaceSource` | `text` | Parses and validates | spec |
 | `ReplaceLayout` | `text` | Valid layout document | layout only |
 
-Effects are listed in full by `exegra ops`. `MovePresentationNode` and `ReplaceLayout` cannot change the semantic hash.
+Effects are listed in full by `exegra ops`. A rename records the element's identity before its name changes and returns a `reports` entry `{type: "rename", uid, from, to, spellings: {form or target: [before, after]}, unchanged?, pinned?, rewritten, mentions}` in the `apply` result. `MovePresentationNode` and `ReplaceLayout` cannot change the semantic hash.
 
 ## Optimistic concurrency
 

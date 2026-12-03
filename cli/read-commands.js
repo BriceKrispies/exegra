@@ -9,6 +9,8 @@ import { locate } from './locations.js';
 import { entityLabel } from '../src/core/query.js';
 import { realityParameters, uncalibratedParameters } from '../src/core/parameter-sources.js';
 import { INLINE_OPTIONS, usage, listValue, requireEntity, requireModel, loadProject, positiveInt } from './context.js';
+import { identityTable, identityReport, resolveElement } from '../src/core/identity.js';
+import { memberReferenceEdits, mentionsOf } from '../src/core/rename.js';
 
 export const DEFAULT_FIND_LIMIT = 100;
 
@@ -67,6 +69,19 @@ function sourceOf(e, specFile) {
 function lineOf(loc) {
   const at = locate(loc);
   return { ...(at.file !== undefined && loc?.file === undefined ? { file: at.file } : {}), line: at.line };
+}
+
+/**
+ * The entity a JSON path is inside and the dotted path relative to it.
+ * @param {Model} model @param {(string|number)[]} path
+ */
+function entityPath(model, path) {
+  /** @type {Entity|null} */
+  let best = null;
+  for (const e of model.entities.values()) {
+    if (e.path.length <= path.length && e.path.every((p, i) => p === path[i]) && (!best || e.path.length > best.path.length)) best = e;
+  }
+  return { from: best?.id ?? null, path: path.slice(best ? best.path.length : 0).map(String).join('.') };
 }
 
 /** @param {Model} model @param {string} id */
@@ -167,16 +182,40 @@ export const READ_COMMANDS = {
   },
 
   refs: {
-    usage: 'refs <id>',
-    summary: 'References of one entity: outbound (property path to target) and inbound (source and path), as model.refs holds them.',
+    usage: 'refs <id | uid | entity/member>',
+    summary: 'References of one element by identity. For an entity: its uid, and outbound (property path to target) and inbound (source and path) references as model.refs holds them, each with the other side\'s uid. For a member (a uid or a site such as order/fields/total): its uid and the references a rename of it rewrites, with the texts that only mention it.',
     options: { ...INLINE_OPTIONS },
     run: async (/** @type {any} */ ctx) => {
       const { project } = await loadProject(ctx);
       const model = requireModel(project);
       const id = ctx.positionals[0];
       if (id === undefined || id === '') throw usage('missing-argument', 'Missing argument <id>.');
-      requireEntity(model, id);
-      return { result: { id, outbound: outboundOf(model, id), inbound: inboundOf(model, id) }, semanticHash: project.semanticHash };
+      const el = model.entities.has(id) ? identityTable(model).bySite.get(id) : resolveElement(model, id);
+      if (!el) { requireEntity(model, id); return { result: { id, outbound: outboundOf(model, id), inbound: inboundOf(model, id) }, semanticHash: project.semanticHash }; }
+      const identity = { uid: el.uid, site: el.site, recorded: el.recorded !== null };
+      if (el.member === null) {
+        const uidOf = (/** @type {string} */ x) => identityTable(model).bySite.get(x)?.uid ?? null;
+        const outbound = outboundOf(model, el.entity).map((r) => ({ ...r, targetUid: uidOf(r.target) }));
+        const inbound = inboundOf(model, el.entity).map((r) => ({ ...r, fromUid: uidOf(r.from) }));
+        return { result: { id: el.entity, identity, outbound, inbound }, semanticHash: project.semanticHash };
+      }
+      const edits = memberReferenceEdits(model, el, el.name);
+      const inbound = edits.map((e) => ({ ...entityPath(model, e.path), ...(e.key !== undefined ? { asKey: true } : {}) }));
+      const mentions = mentionsOf(model, el, edits).map((m) => ({ ...entityPath(model, m.path), text: m.text }));
+      return { result: { id: el.site, identity, inbound, mentions }, semanticHash: project.semanticHash };
+    },
+  },
+
+  identities: {
+    usage: 'identities [--under <entity or site>] [--recorded]',
+    summary: 'Every element with its uid, where it is now, its kind, and its spellings in each form and target: the table a generator or an importer reads. --under keeps an entity (or member) and what it holds; --recorded keeps the elements whose identity is recorded.',
+    options: { under: { type: 'string' }, recorded: { type: 'boolean' }, ...INLINE_OPTIONS },
+    run: async (/** @type {any} */ ctx) => {
+      const { project } = await loadProject(ctx);
+      const model = requireModel(project);
+      const under = ctx.values.under;
+      const rows = identityReport(model).filter((r) => (under === undefined || r.site === under || r.site.startsWith(under + '/')) && (ctx.values.recorded !== true || r.recorded));
+      return { result: { total: rows.length, elements: rows }, semanticHash: project.semanticHash };
     },
   },
 

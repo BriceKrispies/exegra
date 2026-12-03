@@ -91,8 +91,10 @@ test('comments and unrelated formatting survive create, rename, connect and dele
     '{ "id": "cache",   "name": "Cache",   "category": "storage", "purpose": "Caches."   }',
     '{ "id": "api-reads-cache", "kind": "reads", "from": "api", "to": "cache", "description": "r" }',
   ]) assert.ok(p.specText.includes(fragment), `lost: ${fragment}`);
-  // Only the rename remains as a difference from the original text.
-  assert.equal(p.specText, SPEC.replaceAll('"db"', '"database"'));
+  // Only the rename remains as a difference from the original text, with the identity record it keeps the uid in.
+  const identity = /,\n  "identities": \[\n    \{\n      "id": "u-[0-9a-f]{12}",\n      "element": "database"\n    \}\n  \]\n(?=\}\n$)/;
+  assert.match(p.specText, identity);
+  assert.equal(p.specText.replace(identity, '\n'), SPEC.replaceAll('"db"', '"database"'));
 });
 
 test('renaming an id rewrites every reference, including those inside claim evaluations', () => {

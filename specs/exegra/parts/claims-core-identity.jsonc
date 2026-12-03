@@ -1,0 +1,122 @@
+// Identity, spelling, hand-written realisation and revisions: claims (EX-64, EX-66, EX-65).
+{
+  "claims": [
+    {
+      "id": "identity-derived-once",
+      "kind": "invariant",
+      "statement": "In a specification no rename has touched, every element (entities and their named members, enum values included) has a uid derived from its birth and none is recorded: an entity's from its id, a member's from its parent's uid and its own name, so existing specifications are unchanged.",
+      "subjects": [
+        "identity-and-spelling"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "rationale": "docs/model-and-format.md, Identity and spelling (EX-64).",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "spelling-rules-derive-forms",
+      "kind": "invariant",
+      "statement": "Each name's forms (camel, pascal, snake, kebab, screaming) are written from its words, and its spelling in the wire, table, column and code targets is what wireCase, binding.case, storageNaming, codeName, column.name and storage.table give, with declared targets and identity overrides beside them.",
+      "subjects": [
+        "identity-and-spelling"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "rationale": "docs/model-and-format.md, Identity and spelling: the targets generalise the existing naming rules instead of replacing them.",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "spelling-collision-detected",
+      "kind": "invariant",
+      "statement": "Two elements of one scope with different names that are spelled alike in any form or target are a spelling.collision error, and malformed spelling rules are generation.spelling errors.",
+      "subjects": [
+        "identity-and-spelling",
+        "validator"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "rationale": "A generator that writes two fields as the same camelCase name produces code that does not compile or silently merges them.",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "rename-keeps-identity",
+      "kind": "invariant",
+      "statement": "RenameEntity and RenameMember keep the element's uid (recording it once, or moving its record), rewrite the structured references to it (keys, unique sets, indexes, event.<field> in guards and effects, scenario payload keys, a variable in its machine) and report each spelling before and after, with the targets an override pinned.",
+      "subjects": [
+        "identity-and-spelling",
+        "transactions"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "rationale": "docs/model-and-format.md, Identity and spelling: a rename that loses identity reads as a removal and an addition, which loses stored data.",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "rename-hand-edit-caught",
+      "kind": "invariant",
+      "statement": "A rename made by hand of an element whose identity is recorded is identity.unresolved and refused; a name reused after a rename is given a fresh recorded uid at the end of the transaction, and two elements with one uid are identity.duplicate.",
+      "subjects": [
+        "identity-and-spelling",
+        "transactions"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "rationale": "The identity of a renamed element must never be lost silently.",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "rename-changes-nothing-else",
+      "kind": "invariant",
+      "statement": "A rename is refused (rename.side-effect) unless every other element keeps its uid and every spelling and no element appears or disappears; verifyRename reports any element whose spelling changed besides the renamed one.",
+      "subjects": [
+        "identity-and-spelling",
+        "transactions"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "rationale": "docs/model-and-format.md, Identity and spelling.",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "identity-refs",
+      "kind": "invariant",
+      "statement": "exegra refs answers by identity: for an entity with its uid and the uids of the other side of each reference, for a member named by uid or site with the references a rename of it rewrites; exegra identities prints every element's uid, site and spellings.",
+      "subjects": [
+        "identity-and-spelling",
+        "agent-cli"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "rationale": "docs/agent-interface.md, refs and identities.",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    }
+  ]
+}

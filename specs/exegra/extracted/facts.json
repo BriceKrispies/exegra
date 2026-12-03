@@ -303,7 +303,7 @@
   {
    "path": "cli/context.js",
    "language": "js",
-   "digest": "sha256:72e0b7c55420bcc74880e5147da14768145c7a4298c39d6397e7e98af016f97c",
+   "digest": "sha256:f59000756a8570ff0c3a821c53629a3d28cee3bb0ec894bda43d8bc0887891c7",
    "imports": [
     {
      "spec": "node:crypto",
@@ -613,7 +613,7 @@
   {
    "path": "cli/read-commands.js",
    "language": "js",
-   "digest": "sha256:d04591ebfd3ab199ae90c8f57d5f1a8aeddbcb90d7cfaa595f25f8638c9fac6a",
+   "digest": "sha256:929465abad35d0a113e8b81a0fd295321832bf819959c6a9b6a6c9d789fc5a05",
    "imports": [
     {
      "spec": "./locations.js",
@@ -637,6 +637,18 @@
      "spec": "./context.js",
      "how": "static",
      "resolved": "cli/context.js",
+     "external": false
+    },
+    {
+     "spec": "../src/core/identity.js",
+     "how": "static",
+     "resolved": "src/core/identity.js",
+     "external": false
+    },
+    {
+     "spec": "../src/core/rename.js",
+     "how": "static",
+     "resolved": "src/core/rename.js",
      "external": false
     }
    ]
@@ -5391,7 +5403,7 @@
   {
    "path": "src/core/derivation.js",
    "language": "js",
-   "digest": "sha256:598549c3205600df3afd8568b040cfaa595da1ef03493966b94dc6e4f7cd56d4",
+   "digest": "sha256:1a29cefb09d582279c45214ed823288f3eb1ddbf7b63ae90b248b59ba30008fb",
    "imports": [
     {
      "spec": "./function.js",
@@ -5936,6 +5948,37 @@
    ]
   },
   {
+   "path": "src/core/identity.js",
+   "language": "js",
+   "digest": "sha256:b0fc1958fa1807412f4c7846dc2154d36be66529c094ec37df4273aabe876f23",
+   "imports": [
+    {
+     "spec": "./sha256.js",
+     "how": "static",
+     "resolved": "src/core/sha256.js",
+     "external": false
+    },
+    {
+     "spec": "./spelling.js",
+     "how": "static",
+     "resolved": "src/core/spelling.js",
+     "external": false
+    },
+    {
+     "spec": "./relational-storage.js",
+     "how": "static",
+     "resolved": "src/core/relational-storage.js",
+     "external": false
+    },
+    {
+     "spec": "./type-shapes.js",
+     "how": "static",
+     "resolved": "src/core/type-shapes.js",
+     "external": false
+    }
+   ]
+  },
+  {
    "path": "src/core/impact.js",
    "language": "js",
    "digest": "sha256:2fd8f7507c76e4a0ecb4fdcf037b2b12d39a9df227e996db6b85e759316b381d",
@@ -6282,7 +6325,7 @@
   {
    "path": "src/core/metamodel.json",
    "language": "json",
-   "digest": "sha256:b8c40e26c62c9375edc045d98d0787275ce6f57801d66b126fceaa68568aa6bf",
+   "digest": "sha256:5489e7474daa9202176bae97af27fe717af6e7e9073b2081fa7f357e5bd86ef1",
    "imports": []
   },
   {
@@ -6338,7 +6381,7 @@
   {
    "path": "src/core/operations.js",
    "language": "js",
-   "digest": "sha256:f39831e06d825673502f4b3563b1309274eca75f47e394efdcb0199c607d9ff2",
+   "digest": "sha256:67d8be4ef3683da8987e21fb53f2a93c736b69be90bfe61693d43a596cf639dc",
    "imports": [
     {
      "spec": "jsonc-parser",
@@ -6374,6 +6417,18 @@
      "spec": "./metamodel.json",
      "how": "static",
      "resolved": "src/core/metamodel.json",
+     "external": false
+    },
+    {
+     "spec": "./identity.js",
+     "how": "static",
+     "resolved": "src/core/identity.js",
+     "external": false
+    },
+    {
+     "spec": "./rename.js",
+     "how": "static",
+     "resolved": "src/core/rename.js",
      "external": false
     }
    ]
@@ -6456,7 +6511,7 @@
   {
    "path": "src/core/project.js",
    "language": "js",
-   "digest": "sha256:209b7f8e87b7dced198542a21ae9ae8ce629faa7ba9fbb7c80e71a91e6068431",
+   "digest": "sha256:a720c9dc5d5f123f83cdc12266f3a92fd8c63ccc84f1d024cafb2b6e21335bbf",
    "imports": [
     {
      "spec": "./analyze.js",
@@ -6845,6 +6900,31 @@
    ]
   },
   {
+   "path": "src/core/rename.js",
+   "language": "js",
+   "digest": "sha256:01ca1fd1a690e62b94ac14bdfcdc31d5e231f6645a82d2d31480c77c7ac5255a",
+   "imports": [
+    {
+     "spec": "./expr.js",
+     "how": "static",
+     "resolved": "src/core/expr.js",
+     "external": false
+    },
+    {
+     "spec": "./identity.js",
+     "how": "static",
+     "resolved": "src/core/identity.js",
+     "external": false
+    },
+    {
+     "spec": "./spelling.js",
+     "how": "static",
+     "resolved": "src/core/spelling.js",
+     "external": false
+    }
+   ]
+  },
+  {
    "path": "src/core/replay.js",
    "language": "js",
    "digest": "sha256:f2e388f689d5b0df4acb27b1d2d648997052de34e4297599f15dff2ec776148d",
@@ -6975,6 +7055,12 @@
    "imports": []
   },
   {
+   "path": "src/core/spelling.js",
+   "language": "js",
+   "digest": "sha256:fb89d7450b1dfd058f70552e011480d682ecc41219892bc24d68207fe0a082d2",
+   "imports": []
+  },
+  {
    "path": "src/core/stable-json.js",
    "language": "js",
    "digest": "sha256:d75d013ea8edbe892c1daf9b03daf5212a401b5b4c5446df902ae597046ce33c",
@@ -7065,7 +7151,7 @@
   {
    "path": "src/core/types.js",
    "language": "js",
-   "digest": "sha256:b3820d55a3ddb36ec44772c125760a8330a59d40bcac060c7fbc6d8462ba0620",
+   "digest": "sha256:fc4b57ecc07d730de08e208c52a7b20cc973ac1aa5f95bbc66ac6ff840654d4f",
    "imports": []
   },
   {
@@ -7115,7 +7201,7 @@
   {
    "path": "src/core/validate.js",
    "language": "js",
-   "digest": "sha256:4db4c1e7dec5a294559ccc97c8a17dac6d17a2b4e6ff9c25ace228742ec6e83a",
+   "digest": "sha256:45d279ef5b038a0088af3b8d666c162c695971434fa53e91a381d7908027d8ed",
    "imports": [
     {
      "spec": "./expr.js",
@@ -7355,6 +7441,12 @@
      "spec": "./composition.js",
      "how": "static",
      "resolved": "src/core/composition.js",
+     "external": false
+    },
+    {
+     "spec": "./identity.js",
+     "how": "static",
+     "resolved": "src/core/identity.js",
      "external": false
     }
    ]
@@ -12130,6 +12222,78 @@
    "line": 151
   },
   {
+   "claim": "identity-derived-once",
+   "ref": "tests/core/identity.test.js#every element of an unrenamed specification has a derived uid and none is recorded",
+   "file": "tests/core/identity.test.js",
+   "line": 27
+  },
+  {
+   "claim": "spelling-rules-derive-forms",
+   "ref": "tests/core/identity.test.js#spelling forms come from the words of a name and targets follow wireCase storage naming and overrides",
+   "file": "tests/core/identity.test.js",
+   "line": 40
+  },
+  {
+   "claim": "spelling-collision-detected",
+   "ref": "tests/core/identity.test.js#two members of one record spelled alike in any form are a spelling collision",
+   "file": "tests/core/identity.test.js",
+   "line": 54
+  },
+  {
+   "claim": "rename-keeps-identity",
+   "ref": "tests/core/identity.test.js#RenameMember keeps the uid rewrites the structured references and reports every spelling that moved",
+   "file": "tests/core/identity.test.js",
+   "line": 64
+  },
+  {
+   "claim": "rename-keeps-identity",
+   "ref": "tests/core/identity.test.js#a rename that an override keeps from a target reports the target as pinned",
+   "file": "tests/core/identity.test.js",
+   "line": 84
+  },
+  {
+   "claim": "rename-keeps-identity",
+   "ref": "tests/core/identity.test.js#renaming an event payload field rewrites event references and scenario payload keys in place",
+   "file": "tests/core/identity.test.js",
+   "line": 93
+  },
+  {
+   "claim": "rename-keeps-identity",
+   "ref": "tests/core/identity.test.js#renaming an entity records its uid once and its members keep theirs",
+   "file": "tests/core/identity.test.js",
+   "line": 105
+  },
+  {
+   "claim": "rename-hand-edit-caught",
+   "ref": "tests/core/identity.test.js#a hand rename of a recorded member is identity.unresolved and the transaction is refused",
+   "file": "tests/core/identity.test.js",
+   "line": 120
+  },
+  {
+   "claim": "rename-hand-edit-caught",
+   "ref": "tests/core/identity.test.js#a name reused after a rename gets a fresh recorded uid and a hand-made duplicate is identity.duplicate",
+   "file": "tests/core/identity.test.js",
+   "line": 132
+  },
+  {
+   "claim": "rename-changes-nothing-else",
+   "ref": "tests/core/identity.test.js#verifyRename refuses a change in which another element changed its spelling",
+   "file": "tests/core/identity.test.js",
+   "line": 148
+  },
+  {
+   "claim": "identity-refs",
+   "ref": "tests/core/identity.test.js#refs answers for a member by site or uid and for an entity with the uids of both sides",
+   "file": "tests/core/identity.test.js",
+   "line": 164
+  },
+  {
+   "claim": "rename-keeps-identity",
+   "ref": "tests/core/identity.test.js#renaming an element back to its birth name drops its now redundant identity record",
+   "file": "tests/core/identity.test.js",
+   "line": 179
+  },
+  {
    "claim": "register-import-holds-every-line",
    "ref": "tests/core/import-register.test.js#the fixture imports and validates and rebuilds line for line",
    "file": "tests/core/import-register.test.js",
@@ -14371,19 +14535,19 @@
    "claim": "rejected-edit-changes-nothing",
    "ref": "tests/core/roundtrip.test.js#invalid operations are rejected atomically",
    "file": "tests/core/roundtrip.test.js",
-   "line": 153
+   "line": 155
   },
   {
    "claim": "invalid-source-keeps-last-valid-model",
    "ref": "tests/core/roundtrip.test.js#an invalid source draft is rejected",
    "file": "tests/core/roundtrip.test.js",
-   "line": 176
+   "line": 178
   },
   {
    "claim": "layout-moves-are-not-semantic",
    "ref": "tests/core/roundtrip.test.js#moving a node is presentation only",
    "file": "tests/core/roundtrip.test.js",
-   "line": 217
+   "line": 219
   },
   {
    "claim": "runtime-stores-modelled",

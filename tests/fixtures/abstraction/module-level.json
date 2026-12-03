@@ -277,6 +277,13 @@
    "elements": 1
   },
   {
+   "id": "identity-and-spelling",
+   "kind": "component",
+   "implicit": true,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
    "id": "implementation-refinement",
    "kind": "component",
    "implicit": false,
@@ -2027,6 +2034,13 @@
    "elements": 1
   },
   {
+   "id": "module:src/core/identity.js",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
    "id": "module:src/core/impact.js",
    "kind": "module",
    "implicit": false,
@@ -2335,6 +2349,13 @@
    "elements": 1
   },
   {
+   "id": "module:src/core/rename.js",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
    "id": "module:src/core/replay.js",
    "kind": "module",
    "implicit": false,
@@ -2364,6 +2385,13 @@
   },
   {
    "id": "module:src/core/sha256.js",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:src/core/spelling.js",
    "kind": "module",
    "implicit": false,
    "knowledge": "transparent",
@@ -3931,6 +3959,7 @@
   "generation-readiness",
   "generators",
   "hash-binding",
+  "identity-and-spelling",
   "inspector",
   "integrity-rules",
   "journey-evaluator",
@@ -4380,6 +4409,41 @@
     "query": {
      "from": "agent-cli",
      "to": "generators",
+     "kind": "invokes"
+    }
+   }
+  },
+  {
+   "key": "agent-cli->identity-and-spelling:invokes",
+   "from": "agent-cli",
+   "to": "identity-and-spelling",
+   "kind": "invokes",
+   "class": "runtime",
+   "lifted": false,
+   "witnesses": [
+    "agent-cli-calls-identity-and-spelling"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "invokes": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "declared": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "agent-cli-calls-identity-and-spelling"
+    ],
+    "reads": [],
+    "query": {
+     "from": "agent-cli",
+     "to": "identity-and-spelling",
      "kind": "invokes"
     }
    }
@@ -8422,6 +8486,111 @@
      "from": "hash-binding",
      "to": "lean-call-boundary",
      "kind": "invokes"
+    }
+   }
+  },
+  {
+   "key": "identity-and-spelling->expression-language:invokes",
+   "from": "identity-and-spelling",
+   "to": "expression-language",
+   "kind": "invokes",
+   "class": "runtime",
+   "lifted": false,
+   "witnesses": [
+    "identity-and-spelling-calls-expression-language"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "invokes": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "declared": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "identity-and-spelling-calls-expression-language"
+    ],
+    "reads": [],
+    "query": {
+     "from": "identity-and-spelling",
+     "to": "expression-language",
+     "kind": "invokes"
+    }
+   }
+  },
+  {
+   "key": "identity-and-spelling->generation-readiness:invokes",
+   "from": "identity-and-spelling",
+   "to": "generation-readiness",
+   "kind": "invokes",
+   "class": "runtime",
+   "lifted": false,
+   "witnesses": [
+    "identity-and-spelling-calls-generation-readiness"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "invokes": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "declared": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "identity-and-spelling-calls-generation-readiness"
+    ],
+    "reads": [],
+    "query": {
+     "from": "identity-and-spelling",
+     "to": "generation-readiness",
+     "kind": "invokes"
+    }
+   }
+  },
+  {
+   "key": "identity-and-spelling->metamodel:reads",
+   "from": "identity-and-spelling",
+   "to": "metamodel",
+   "kind": "reads",
+   "class": "runtime",
+   "lifted": false,
+   "witnesses": [
+    "identity-and-spelling-reads-metamodel"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "reads": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "declared": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "identity-and-spelling-reads-metamodel"
+    ],
+    "reads": [],
+    "query": {
+     "from": "identity-and-spelling",
+     "to": "metamodel",
+     "kind": "reads"
     }
    }
   },
@@ -12490,6 +12659,41 @@
    }
   },
   {
+   "key": "module:cli/read-commands.js->module:src/core/identity.js:imports",
+   "from": "module:cli/read-commands.js",
+   "to": "module:src/core/identity.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:cli/read-commands.js=>src/core/identity.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:cli/read-commands.js=>src/core/identity.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:cli/read-commands.js",
+     "to": "module:src/core/identity.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
    "key": "module:cli/read-commands.js->module:src/core/parameter-sources.js:imports",
    "from": "module:cli/read-commands.js",
    "to": "module:src/core/parameter-sources.js",
@@ -12555,6 +12759,41 @@
     "query": {
      "from": "module:cli/read-commands.js",
      "to": "module:src/core/query.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:cli/read-commands.js->module:src/core/rename.js:imports",
+   "from": "module:cli/read-commands.js",
+   "to": "module:src/core/rename.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:cli/read-commands.js=>src/core/rename.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:cli/read-commands.js=>src/core/rename.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:cli/read-commands.js",
+     "to": "module:src/core/rename.js",
      "kind": "imports"
     }
    }
@@ -33105,6 +33344,146 @@
    }
   },
   {
+   "key": "module:src/core/identity.js->module:src/core/relational-storage.js:imports",
+   "from": "module:src/core/identity.js",
+   "to": "module:src/core/relational-storage.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/identity.js=>src/core/relational-storage.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/identity.js=>src/core/relational-storage.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/identity.js",
+     "to": "module:src/core/relational-storage.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/core/identity.js->module:src/core/sha256.js:imports",
+   "from": "module:src/core/identity.js",
+   "to": "module:src/core/sha256.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/identity.js=>src/core/sha256.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/identity.js=>src/core/sha256.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/identity.js",
+     "to": "module:src/core/sha256.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/core/identity.js->module:src/core/spelling.js:imports",
+   "from": "module:src/core/identity.js",
+   "to": "module:src/core/spelling.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/identity.js=>src/core/spelling.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/identity.js=>src/core/spelling.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/identity.js",
+     "to": "module:src/core/spelling.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/core/identity.js->module:src/core/type-shapes.js:imports",
+   "from": "module:src/core/identity.js",
+   "to": "module:src/core/type-shapes.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/identity.js=>src/core/type-shapes.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/identity.js=>src/core/type-shapes.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/identity.js",
+     "to": "module:src/core/type-shapes.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
    "key": "module:src/core/impact.js->module:src/core/claim-methods.js:imports",
    "from": "module:src/core/impact.js",
    "to": "module:src/core/claim-methods.js",
@@ -34365,6 +34744,41 @@
    }
   },
   {
+   "key": "module:src/core/operations.js->module:src/core/identity.js:imports",
+   "from": "module:src/core/operations.js",
+   "to": "module:src/core/identity.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/operations.js=>src/core/identity.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/operations.js=>src/core/identity.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/operations.js",
+     "to": "module:src/core/identity.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
    "key": "module:src/core/operations.js->module:src/core/metamodel.json:imports",
    "from": "module:src/core/operations.js",
    "to": "module:src/core/metamodel.json",
@@ -34465,6 +34879,41 @@
     "query": {
      "from": "module:src/core/operations.js",
      "to": "module:src/core/query.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/core/operations.js->module:src/core/rename.js:imports",
+   "from": "module:src/core/operations.js",
+   "to": "module:src/core/rename.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/operations.js=>src/core/rename.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/operations.js=>src/core/rename.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/operations.js",
+     "to": "module:src/core/rename.js",
      "kind": "imports"
     }
    }
@@ -36430,6 +36879,111 @@
    }
   },
   {
+   "key": "module:src/core/rename.js->module:src/core/expr.js:imports",
+   "from": "module:src/core/rename.js",
+   "to": "module:src/core/expr.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/rename.js=>src/core/expr.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/rename.js=>src/core/expr.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/rename.js",
+     "to": "module:src/core/expr.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/core/rename.js->module:src/core/identity.js:imports",
+   "from": "module:src/core/rename.js",
+   "to": "module:src/core/identity.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/rename.js=>src/core/identity.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/rename.js=>src/core/identity.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/rename.js",
+     "to": "module:src/core/identity.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/core/rename.js->module:src/core/spelling.js:imports",
+   "from": "module:src/core/rename.js",
+   "to": "module:src/core/spelling.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/rename.js=>src/core/spelling.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/rename.js=>src/core/spelling.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/rename.js",
+     "to": "module:src/core/spelling.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
    "key": "module:src/core/replay.js->module:src/core/engine.js:imports",
    "from": "module:src/core/replay.js",
    "to": "module:src/core/engine.js",
@@ -37930,6 +38484,41 @@
     "query": {
      "from": "module:src/core/validate.js",
      "to": "module:src/core/function.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/core/validate.js->module:src/core/identity.js:imports",
+   "from": "module:src/core/validate.js",
+   "to": "module:src/core/identity.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/validate.js=>src/core/identity.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/validate.js=>src/core/identity.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/validate.js",
+     "to": "module:src/core/identity.js",
      "kind": "imports"
     }
    }
@@ -49371,6 +49960,41 @@
    }
   },
   {
+   "key": "transactions->identity-and-spelling:invokes",
+   "from": "transactions",
+   "to": "identity-and-spelling",
+   "kind": "invokes",
+   "class": "runtime",
+   "lifted": false,
+   "witnesses": [
+    "transactions-calls-identity-and-spelling"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "invokes": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "declared": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "transactions-calls-identity-and-spelling"
+    ],
+    "reads": [],
+    "query": {
+     "from": "transactions",
+     "to": "identity-and-spelling",
+     "kind": "invokes"
+    }
+   }
+  },
+  {
    "key": "transactions->integrity-rules:invokes",
    "from": "transactions",
    "to": "integrity-rules",
@@ -49926,6 +50550,41 @@
     "query": {
      "from": "validator",
      "to": "generation-readiness",
+     "kind": "invokes"
+    }
+   }
+  },
+  {
+   "key": "validator->identity-and-spelling:invokes",
+   "from": "validator",
+   "to": "identity-and-spelling",
+   "kind": "invokes",
+   "class": "runtime",
+   "lifted": false,
+   "witnesses": [
+    "validator-calls-identity-and-spelling"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "invokes": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "declared": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "validator-calls-identity-and-spelling"
+    ],
+    "reads": [],
+    "query": {
+     "from": "validator",
+     "to": "identity-and-spelling",
      "kind": "invokes"
     }
    }
@@ -50811,6 +51470,7 @@
   "generation-readiness": [],
   "generators": [],
   "hash-binding": [],
+  "identity-and-spelling": [],
   "implementation-refinement": [],
   "infrastructure-generator": [],
   "inspector": [],
@@ -51061,6 +51721,7 @@
   "module:src/core/generate/manifest.js": [],
   "module:src/core/generate/task-manifest.js": [],
   "module:src/core/hash.js": [],
+  "module:src/core/identity.js": [],
   "module:src/core/impact.js": [],
   "module:src/core/integrity-export.js": [],
   "module:src/core/integrity.js": [],
@@ -51105,11 +51766,13 @@
   "module:src/core/refinement-explore.js": [],
   "module:src/core/refinement.js": [],
   "module:src/core/relational-storage.js": [],
+  "module:src/core/rename.js": [],
   "module:src/core/replay.js": [],
   "module:src/core/request-sim.js": [],
   "module:src/core/residency.js": [],
   "module:src/core/scenario-input.js": [],
   "module:src/core/sha256.js": [],
+  "module:src/core/spelling.js": [],
   "module:src/core/stable-json.js": [],
   "module:src/core/supplied-inputs.js": [],
   "module:src/core/telemetry.js": [],
@@ -51351,6 +52014,7 @@
     "agent-cli-calls-filesystem",
     "agent-cli-calls-generation-readiness",
     "agent-cli-calls-generators",
+    "agent-cli-calls-identity-and-spelling",
     "agent-cli-calls-integrity-rules",
     "agent-cli-calls-lean-call-boundary",
     "agent-cli-calls-machine-coverage",
@@ -51667,6 +52331,7 @@
     "claim-evaluator-calls-expression-language",
     "claim-strength-calls-expression-language",
     "generation-readiness-calls-expression-language",
+    "identity-and-spelling-calls-expression-language",
     "machine-coverage-calls-expression-language",
     "proof-export-calls-expression-language",
     "self-model-replay-calls-expression-language",
@@ -51751,6 +52416,7 @@
    "in": [
     "agent-cli-calls-generation-readiness",
     "data-cases-evaluator-calls-generation-readiness",
+    "identity-and-spelling-calls-generation-readiness",
     "machine-coverage-calls-generation-readiness",
     "spec-layers-calls-generation-readiness",
     "validator-calls-generation-readiness"
@@ -51780,6 +52446,18 @@
     "generators-calls-hash-binding",
     "spec-checker-calls-hash-binding",
     "transactions-calls-hash-binding"
+   ]
+  },
+  "identity-and-spelling": {
+   "out": [
+    "identity-and-spelling-calls-expression-language",
+    "identity-and-spelling-calls-generation-readiness",
+    "identity-and-spelling-reads-metamodel"
+   ],
+   "in": [
+    "agent-cli-calls-identity-and-spelling",
+    "transactions-calls-identity-and-spelling",
+    "validator-calls-identity-and-spelling"
    ]
   },
   "implementation-refinement": {
@@ -51942,6 +52620,7 @@
     "data-model-reads-metamodel",
     "dialogs-reads-metamodel",
     "generation-readiness-reads-metamodel",
+    "identity-and-spelling-reads-metamodel",
     "parser-reads-metamodel",
     "spec-layers-reads-metamodel",
     "spec-store-reads-metamodel",
@@ -52153,8 +52832,10 @@
    "out": [
     "extracted:imports:cli/read-commands.js=>cli/context.js",
     "extracted:imports:cli/read-commands.js=>cli/locations.js",
+    "extracted:imports:cli/read-commands.js=>src/core/identity.js",
     "extracted:imports:cli/read-commands.js=>src/core/parameter-sources.js",
-    "extracted:imports:cli/read-commands.js=>src/core/query.js"
+    "extracted:imports:cli/read-commands.js=>src/core/query.js",
+    "extracted:imports:cli/read-commands.js=>src/core/rename.js"
    ],
    "in": []
   },
@@ -54346,6 +55027,7 @@
     "extracted:imports:src/core/readiness-machines.js=>src/core/expr.js",
     "extracted:imports:src/core/readiness-time.js=>src/core/expr.js",
     "extracted:imports:src/core/refinement.js=>src/core/expr.js",
+    "extracted:imports:src/core/rename.js=>src/core/expr.js",
     "extracted:imports:src/core/replay.js=>src/core/expr.js",
     "extracted:imports:src/core/ui.js=>src/core/expr.js",
     "extracted:imports:src/core/validate.js=>src/core/expr.js"
@@ -54597,6 +55279,20 @@
     "extracted:imports:tools/spec-store.js=>src/core/hash.js"
    ]
   },
+  "module:src/core/identity.js": {
+   "out": [
+    "extracted:imports:src/core/identity.js=>src/core/relational-storage.js",
+    "extracted:imports:src/core/identity.js=>src/core/sha256.js",
+    "extracted:imports:src/core/identity.js=>src/core/spelling.js",
+    "extracted:imports:src/core/identity.js=>src/core/type-shapes.js"
+   ],
+   "in": [
+    "extracted:imports:cli/read-commands.js=>src/core/identity.js",
+    "extracted:imports:src/core/operations.js=>src/core/identity.js",
+    "extracted:imports:src/core/rename.js=>src/core/identity.js",
+    "extracted:imports:src/core/validate.js=>src/core/identity.js"
+   ]
+  },
   "module:src/core/impact.js": {
    "out": [
     "extracted:imports:src/core/impact.js=>src/core/claim-methods.js",
@@ -54844,9 +55540,11 @@
   "module:src/core/operations.js": {
    "out": [
     "extracted:imports:src/core/operations.js=>src/core/expr.js",
+    "extracted:imports:src/core/operations.js=>src/core/identity.js",
     "extracted:imports:src/core/operations.js=>src/core/metamodel.json",
     "extracted:imports:src/core/operations.js=>src/core/parse.js",
     "extracted:imports:src/core/operations.js=>src/core/query.js",
+    "extracted:imports:src/core/operations.js=>src/core/rename.js",
     "extracted:imports:src/core/operations.js=>src/core/text-edit.js"
    ],
    "in": [
@@ -55100,11 +55798,23 @@
     "extracted:imports:src/core/relational-storage.js=>src/core/data-model.js"
    ],
    "in": [
+    "extracted:imports:src/core/identity.js=>src/core/relational-storage.js",
     "extracted:imports:src/core/operation-declaration.js=>src/core/relational-storage.js",
     "extracted:imports:src/core/readiness.js=>src/core/relational-storage.js",
     "extracted:imports:src/core/request-sim.js=>src/core/relational-storage.js",
     "extracted:imports:src/core/validate.js=>src/core/relational-storage.js",
     "extracted:imports:src/core/world-state.js=>src/core/relational-storage.js"
+   ]
+  },
+  "module:src/core/rename.js": {
+   "out": [
+    "extracted:imports:src/core/rename.js=>src/core/expr.js",
+    "extracted:imports:src/core/rename.js=>src/core/identity.js",
+    "extracted:imports:src/core/rename.js=>src/core/spelling.js"
+   ],
+   "in": [
+    "extracted:imports:cli/read-commands.js=>src/core/rename.js",
+    "extracted:imports:src/core/operations.js=>src/core/rename.js"
    ]
   },
   "module:src/core/replay.js": {
@@ -55160,9 +55870,17 @@
     "extracted:imports:src/app/session.js=>src/core/sha256.js",
     "extracted:imports:src/core/claims/exploration.js=>src/core/sha256.js",
     "extracted:imports:src/core/extraction.js=>src/core/sha256.js",
+    "extracted:imports:src/core/identity.js=>src/core/sha256.js",
     "extracted:imports:src/core/recorded-trace.js=>src/core/sha256.js",
     "extracted:imports:src/ui/realisation-panel.js=>src/core/sha256.js",
     "extracted:imports:src/ui/toolbar.js=>src/core/sha256.js"
+   ]
+  },
+  "module:src/core/spelling.js": {
+   "out": [],
+   "in": [
+    "extracted:imports:src/core/identity.js=>src/core/spelling.js",
+    "extracted:imports:src/core/rename.js=>src/core/spelling.js"
    ]
   },
   "module:src/core/stable-json.js": {
@@ -55243,6 +55961,7 @@
     "extracted:imports:src/core/type-shapes.js=>src/core/codegen-model.js"
    ],
    "in": [
+    "extracted:imports:src/core/identity.js=>src/core/type-shapes.js",
     "extracted:imports:src/core/validate.js=>src/core/type-shapes.js",
     "extracted:imports:src/core/wire.js=>src/core/type-shapes.js"
    ]
@@ -55290,6 +56009,7 @@
     "extracted:imports:src/core/validate.js=>src/core/fault-model.js",
     "extracted:imports:src/core/validate.js=>src/core/function-composition.js",
     "extracted:imports:src/core/validate.js=>src/core/function.js",
+    "extracted:imports:src/core/validate.js=>src/core/identity.js",
     "extracted:imports:src/core/validate.js=>src/core/integrity.js",
     "extracted:imports:src/core/validate.js=>src/core/interactions.js",
     "extracted:imports:src/core/validate.js=>src/core/journey.js",
@@ -56859,6 +57579,7 @@
    "out": [
     "transactions-calls-expression-language",
     "transactions-calls-hash-binding",
+    "transactions-calls-identity-and-spelling",
     "transactions-calls-integrity-rules",
     "transactions-calls-parser",
     "transactions-calls-queries",
@@ -56893,6 +57614,7 @@
     "validator-calls-expression-language",
     "validator-calls-fault-model",
     "validator-calls-generation-readiness",
+    "validator-calls-identity-and-spelling",
     "validator-calls-integrity-rules",
     "validator-calls-journey-evaluator",
     "validator-calls-metric-claims",
@@ -57122,6 +57844,7 @@
       "agent-cli-calls-filesystem",
       "agent-cli-calls-generation-readiness",
       "agent-cli-calls-generators",
+      "agent-cli-calls-identity-and-spelling",
       "agent-cli-calls-integrity-rules",
       "agent-cli-calls-lean-call-boundary",
       "agent-cli-calls-machine-coverage",
@@ -58298,6 +59021,7 @@
       "claim-evaluator-calls-expression-language",
       "claim-strength-calls-expression-language",
       "generation-readiness-calls-expression-language",
+      "identity-and-spelling-calls-expression-language",
       "machine-coverage-calls-expression-language",
       "proof-export-calls-expression-language",
       "self-model-replay-calls-expression-language",
@@ -58573,6 +59297,7 @@
      "witnesses": [
       "agent-cli-calls-generation-readiness",
       "data-cases-evaluator-calls-generation-readiness",
+      "identity-and-spelling-calls-generation-readiness",
       "machine-coverage-calls-generation-readiness",
       "spec-layers-calls-generation-readiness",
       "validator-calls-generation-readiness"
@@ -58708,6 +59433,51 @@
      "events": [],
      "ports": [],
      "id": "out:invokes:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "identity-and-spelling": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "invokes",
+     "contract": null,
+     "witnesses": [
+      "agent-cli-calls-identity-and-spelling",
+      "transactions-calls-identity-and-spelling",
+      "validator-calls-identity-and-spelling"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:invokes:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "invokes",
+     "contract": null,
+     "witnesses": [
+      "identity-and-spelling-calls-expression-language",
+      "identity-and-spelling-calls-generation-readiness"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:invokes:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "reads",
+     "contract": null,
+     "witnesses": [
+      "identity-and-spelling-reads-metamodel"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:reads:-",
      "matchedBy": []
     }
    ],
@@ -59289,6 +60059,7 @@
       "data-model-reads-metamodel",
       "dialogs-reads-metamodel",
       "generation-readiness-reads-metamodel",
+      "identity-and-spelling-reads-metamodel",
       "parser-reads-metamodel",
       "spec-layers-reads-metamodel",
       "spec-store-reads-metamodel",
@@ -59809,8 +60580,10 @@
      "witnesses": [
       "extracted:imports:cli/read-commands.js=>cli/context.js",
       "extracted:imports:cli/read-commands.js=>cli/locations.js",
+      "extracted:imports:cli/read-commands.js=>src/core/identity.js",
       "extracted:imports:cli/read-commands.js=>src/core/parameter-sources.js",
-      "extracted:imports:cli/read-commands.js=>src/core/query.js"
+      "extracted:imports:cli/read-commands.js=>src/core/query.js",
+      "extracted:imports:cli/read-commands.js=>src/core/rename.js"
      ],
      "events": [],
      "ports": [],
@@ -65728,6 +66501,7 @@
       "extracted:imports:src/core/readiness-machines.js=>src/core/expr.js",
       "extracted:imports:src/core/readiness-time.js=>src/core/expr.js",
       "extracted:imports:src/core/refinement.js=>src/core/expr.js",
+      "extracted:imports:src/core/rename.js=>src/core/expr.js",
       "extracted:imports:src/core/replay.js=>src/core/expr.js",
       "extracted:imports:src/core/ui.js=>src/core/expr.js",
       "extracted:imports:src/core/validate.js=>src/core/expr.js"
@@ -66389,6 +67163,42 @@
      "contract": null,
      "witnesses": [
       "extracted:imports:src/core/hash.js=>src/core/lean.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "module:src/core/identity.js": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:cli/read-commands.js=>src/core/identity.js",
+      "extracted:imports:src/core/operations.js=>src/core/identity.js",
+      "extracted:imports:src/core/rename.js=>src/core/identity.js",
+      "extracted:imports:src/core/validate.js=>src/core/identity.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/core/identity.js=>src/core/relational-storage.js",
+      "extracted:imports:src/core/identity.js=>src/core/sha256.js",
+      "extracted:imports:src/core/identity.js=>src/core/spelling.js",
+      "extracted:imports:src/core/identity.js=>src/core/type-shapes.js"
      ],
      "events": [],
      "ports": [],
@@ -67076,9 +67886,11 @@
      "contract": null,
      "witnesses": [
       "extracted:imports:src/core/operations.js=>src/core/expr.js",
+      "extracted:imports:src/core/operations.js=>src/core/identity.js",
       "extracted:imports:src/core/operations.js=>src/core/metamodel.json",
       "extracted:imports:src/core/operations.js=>src/core/parse.js",
       "extracted:imports:src/core/operations.js=>src/core/query.js",
+      "extracted:imports:src/core/operations.js=>src/core/rename.js",
       "extracted:imports:src/core/operations.js=>src/core/text-edit.js"
      ],
      "events": [],
@@ -67688,6 +68500,7 @@
      "kind": "imports",
      "contract": null,
      "witnesses": [
+      "extracted:imports:src/core/identity.js=>src/core/relational-storage.js",
       "extracted:imports:src/core/operation-declaration.js=>src/core/relational-storage.js",
       "extracted:imports:src/core/readiness.js=>src/core/relational-storage.js",
       "extracted:imports:src/core/request-sim.js=>src/core/relational-storage.js",
@@ -67707,6 +68520,39 @@
       "extracted:imports:src/core/relational-storage.js=>src/core/builtin-types.js",
       "extracted:imports:src/core/relational-storage.js=>src/core/codegen-model.js",
       "extracted:imports:src/core/relational-storage.js=>src/core/data-model.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "module:src/core/rename.js": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:cli/read-commands.js=>src/core/rename.js",
+      "extracted:imports:src/core/operations.js=>src/core/rename.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/core/rename.js=>src/core/expr.js",
+      "extracted:imports:src/core/rename.js=>src/core/identity.js",
+      "extracted:imports:src/core/rename.js=>src/core/spelling.js"
      ],
      "events": [],
      "ports": [],
@@ -67862,9 +68708,29 @@
       "extracted:imports:src/app/session.js=>src/core/sha256.js",
       "extracted:imports:src/core/claims/exploration.js=>src/core/sha256.js",
       "extracted:imports:src/core/extraction.js=>src/core/sha256.js",
+      "extracted:imports:src/core/identity.js=>src/core/sha256.js",
       "extracted:imports:src/core/recorded-trace.js=>src/core/sha256.js",
       "extracted:imports:src/ui/realisation-panel.js=>src/core/sha256.js",
       "extracted:imports:src/ui/toolbar.js=>src/core/sha256.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "module:src/core/spelling.js": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/core/identity.js=>src/core/spelling.js",
+      "extracted:imports:src/core/rename.js=>src/core/spelling.js"
      ],
      "events": [],
      "ports": [],
@@ -68081,6 +68947,7 @@
      "kind": "imports",
      "contract": null,
      "witnesses": [
+      "extracted:imports:src/core/identity.js=>src/core/type-shapes.js",
       "extracted:imports:src/core/validate.js=>src/core/type-shapes.js",
       "extracted:imports:src/core/wire.js=>src/core/type-shapes.js"
      ],
@@ -68210,6 +69077,7 @@
       "extracted:imports:src/core/validate.js=>src/core/fault-model.js",
       "extracted:imports:src/core/validate.js=>src/core/function-composition.js",
       "extracted:imports:src/core/validate.js=>src/core/function.js",
+      "extracted:imports:src/core/validate.js=>src/core/identity.js",
       "extracted:imports:src/core/validate.js=>src/core/integrity.js",
       "extracted:imports:src/core/validate.js=>src/core/interactions.js",
       "extracted:imports:src/core/validate.js=>src/core/journey.js",
@@ -72925,6 +73793,7 @@
      "witnesses": [
       "transactions-calls-expression-language",
       "transactions-calls-hash-binding",
+      "transactions-calls-identity-and-spelling",
       "transactions-calls-integrity-rules",
       "transactions-calls-parser",
       "transactions-calls-queries",
@@ -73009,6 +73878,7 @@
       "validator-calls-expression-language",
       "validator-calls-fault-model",
       "validator-calls-generation-readiness",
+      "validator-calls-identity-and-spelling",
       "validator-calls-integrity-rules",
       "validator-calls-journey-evaluator",
       "validator-calls-metric-claims",
