@@ -221,6 +221,13 @@
    "elements": 26
   },
   {
+   "id": "hand-realisation",
+   "kind": "component",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 4
+  },
+  {
    "id": "hash-binding",
    "kind": "component",
    "implicit": false,
@@ -1126,6 +1133,78 @@
     "query": {
      "from": "agent-interface",
      "to": "generation-readiness",
+     "kind": "invokes"
+    }
+   }
+  },
+  {
+   "key": "agent-interface->hand-realisation:imports",
+   "from": "agent-interface",
+   "to": "hand-realisation",
+   "kind": "imports",
+   "class": "static",
+   "lifted": true,
+   "witnesses": [
+    "extracted:imports:cli/read-commands.js=>src/core/ledger.js",
+    "extracted:imports:cli/read-commands.js=>src/core/unlifted.js"
+   ],
+   "summary": {
+    "count": 2,
+    "kinds": {
+     "imports": 2
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 2
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:cli/read-commands.js=>src/core/ledger.js",
+     "extracted:imports:cli/read-commands.js=>src/core/unlifted.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "agent-interface",
+     "to": "hand-realisation",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "agent-interface->hand-realisation:invokes",
+   "from": "agent-interface",
+   "to": "hand-realisation",
+   "kind": "invokes",
+   "class": "runtime",
+   "lifted": true,
+   "witnesses": [
+    "agent-cli-calls-hand-realisation"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "invokes": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "declared": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "agent-cli-calls-hand-realisation"
+    ],
+    "reads": [],
+    "query": {
+     "from": "agent-interface",
+     "to": "hand-realisation",
      "kind": "invokes"
     }
    }
@@ -9337,6 +9416,185 @@
    }
   },
   {
+   "key": "hand-realisation->identity-and-spelling:imports",
+   "from": "hand-realisation",
+   "to": "identity-and-spelling",
+   "kind": "imports",
+   "class": "static",
+   "lifted": true,
+   "witnesses": [
+    "extracted:imports:src/core/hand-code.js=>src/core/identity.js",
+    "extracted:imports:src/core/ledger.js=>src/core/identity.js"
+   ],
+   "summary": {
+    "count": 2,
+    "kinds": {
+     "imports": 2
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 2
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/hand-code.js=>src/core/identity.js",
+     "extracted:imports:src/core/ledger.js=>src/core/identity.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "hand-realisation",
+     "to": "identity-and-spelling",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "hand-realisation->identity-and-spelling:invokes",
+   "from": "hand-realisation",
+   "to": "identity-and-spelling",
+   "kind": "invokes",
+   "class": "runtime",
+   "lifted": false,
+   "witnesses": [
+    "hand-realisation-calls-identity-and-spelling"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "invokes": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "declared": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "hand-realisation-calls-identity-and-spelling"
+    ],
+    "reads": [],
+    "query": {
+     "from": "hand-realisation",
+     "to": "identity-and-spelling",
+     "kind": "invokes"
+    }
+   }
+  },
+  {
+   "key": "hand-realisation->metamodel:reads",
+   "from": "hand-realisation",
+   "to": "metamodel",
+   "kind": "reads",
+   "class": "runtime",
+   "lifted": false,
+   "witnesses": [
+    "hand-realisation-reads-metamodel"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "reads": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "declared": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "hand-realisation-reads-metamodel"
+    ],
+    "reads": [],
+    "query": {
+     "from": "hand-realisation",
+     "to": "metamodel",
+     "kind": "reads"
+    }
+   }
+  },
+  {
+   "key": "hand-realisation->queries:imports",
+   "from": "hand-realisation",
+   "to": "queries",
+   "kind": "imports",
+   "class": "static",
+   "lifted": true,
+   "witnesses": [
+    "extracted:imports:src/core/hand-code.js=>src/core/interactions.js",
+    "extracted:imports:src/core/hand-code.js=>src/core/query.js"
+   ],
+   "summary": {
+    "count": 2,
+    "kinds": {
+     "imports": 2
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 2
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/hand-code.js=>src/core/interactions.js",
+     "extracted:imports:src/core/hand-code.js=>src/core/query.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "hand-realisation",
+     "to": "queries",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "hand-realisation->queries:invokes",
+   "from": "hand-realisation",
+   "to": "queries",
+   "kind": "invokes",
+   "class": "runtime",
+   "lifted": false,
+   "witnesses": [
+    "hand-realisation-calls-queries"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "invokes": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "declared": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "hand-realisation-calls-queries"
+    ],
+    "reads": [],
+    "query": {
+     "from": "hand-realisation",
+     "to": "queries",
+     "kind": "invokes"
+    }
+   }
+  },
+  {
    "key": "hash-binding->lean-call-boundary:imports",
    "from": "hash-binding",
    "to": "lean-call-boundary",
@@ -16466,6 +16724,76 @@
    }
   },
   {
+   "key": "transactions->hand-realisation:imports",
+   "from": "transactions",
+   "to": "hand-realisation",
+   "kind": "imports",
+   "class": "static",
+   "lifted": true,
+   "witnesses": [
+    "extracted:imports:src/core/operations.js=>src/core/hand-code.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/operations.js=>src/core/hand-code.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "transactions",
+     "to": "hand-realisation",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "transactions->hand-realisation:invokes",
+   "from": "transactions",
+   "to": "hand-realisation",
+   "kind": "invokes",
+   "class": "runtime",
+   "lifted": false,
+   "witnesses": [
+    "transactions-calls-hand-realisation"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "invokes": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "declared": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "transactions-calls-hand-realisation"
+    ],
+    "reads": [],
+    "query": {
+     "from": "transactions",
+     "to": "hand-realisation",
+     "kind": "invokes"
+    }
+   }
+  },
+  {
    "key": "transactions->hash-binding:imports",
    "from": "transactions",
    "to": "hash-binding",
@@ -17734,6 +18062,78 @@
     "query": {
      "from": "validator",
      "to": "generation-readiness",
+     "kind": "invokes"
+    }
+   }
+  },
+  {
+   "key": "validator->hand-realisation:imports",
+   "from": "validator",
+   "to": "hand-realisation",
+   "kind": "imports",
+   "class": "static",
+   "lifted": true,
+   "witnesses": [
+    "extracted:imports:src/core/validate.js=>src/core/hand-code.js",
+    "extracted:imports:src/core/validate.js=>src/core/unlifted.js"
+   ],
+   "summary": {
+    "count": 2,
+    "kinds": {
+     "imports": 2
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 2
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/validate.js=>src/core/hand-code.js",
+     "extracted:imports:src/core/validate.js=>src/core/unlifted.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "validator",
+     "to": "hand-realisation",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "validator->hand-realisation:invokes",
+   "from": "validator",
+   "to": "hand-realisation",
+   "kind": "invokes",
+   "class": "runtime",
+   "lifted": false,
+   "witnesses": [
+    "validator-calls-hand-realisation"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "invokes": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "declared": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "validator-calls-hand-realisation"
+    ],
+    "reads": [],
+    "query": {
+     "from": "validator",
+     "to": "hand-realisation",
      "kind": "invokes"
     }
    }
@@ -19264,6 +19664,11 @@
    "extracted:imports:src/core/wire.js=>src/core/function-value.js",
    "extracted:imports:src/core/wire.js=>src/core/type-shapes.js"
   ],
+  "hand-realisation": [
+   "extracted:imports:src/core/ledger.js=>src/core/hand-code.js",
+   "extracted:imports:src/core/ledger.js=>src/core/unlifted.js",
+   "extracted:imports:src/core/unlifted.js=>src/core/hand-code.js"
+  ],
   "hash-binding": [],
   "identity-and-spelling": [
    "extracted:imports:src/core/identity.js=>src/core/spelling.js",
@@ -19557,6 +19962,7 @@
     "agent-cli-calls-filesystem",
     "agent-cli-calls-generation-readiness",
     "agent-cli-calls-generators",
+    "agent-cli-calls-hand-realisation",
     "agent-cli-calls-identity-and-spelling",
     "agent-cli-calls-integrity-rules",
     "agent-cli-calls-lean-call-boundary",
@@ -19637,9 +20043,11 @@
     "extracted:imports:cli/model-commands.js=>tools/traceability.js",
     "extracted:imports:cli/model-commands.js=>tools/workspace.js",
     "extracted:imports:cli/read-commands.js=>src/core/identity.js",
+    "extracted:imports:cli/read-commands.js=>src/core/ledger.js",
     "extracted:imports:cli/read-commands.js=>src/core/parameter-sources.js",
     "extracted:imports:cli/read-commands.js=>src/core/query.js",
     "extracted:imports:cli/read-commands.js=>src/core/rename.js",
+    "extracted:imports:cli/read-commands.js=>src/core/unlifted.js",
     "extracted:imports:cli/recorded.js=>src/core/claims.js",
     "extracted:imports:cli/recorded.js=>tools/lean-theorems.js",
     "extracted:imports:cli/recorded.js=>tools/tree-stamp.js",
@@ -20515,6 +20923,27 @@
     "validator-calls-generation-readiness"
    ]
   },
+  "hand-realisation": {
+   "out": [
+    "extracted:imports:src/core/hand-code.js=>src/core/identity.js",
+    "extracted:imports:src/core/hand-code.js=>src/core/interactions.js",
+    "extracted:imports:src/core/hand-code.js=>src/core/query.js",
+    "extracted:imports:src/core/ledger.js=>src/core/identity.js",
+    "hand-realisation-calls-identity-and-spelling",
+    "hand-realisation-calls-queries",
+    "hand-realisation-reads-metamodel"
+   ],
+   "in": [
+    "agent-cli-calls-hand-realisation",
+    "extracted:imports:cli/read-commands.js=>src/core/ledger.js",
+    "extracted:imports:cli/read-commands.js=>src/core/unlifted.js",
+    "extracted:imports:src/core/operations.js=>src/core/hand-code.js",
+    "extracted:imports:src/core/validate.js=>src/core/hand-code.js",
+    "extracted:imports:src/core/validate.js=>src/core/unlifted.js",
+    "transactions-calls-hand-realisation",
+    "validator-calls-hand-realisation"
+   ]
+  },
   "hash-binding": {
    "out": [
     "extracted:imports:src/core/hash.js=>src/core/lean.js",
@@ -20549,9 +20978,12 @@
     "agent-cli-calls-identity-and-spelling",
     "extracted:imports:cli/read-commands.js=>src/core/identity.js",
     "extracted:imports:cli/read-commands.js=>src/core/rename.js",
+    "extracted:imports:src/core/hand-code.js=>src/core/identity.js",
+    "extracted:imports:src/core/ledger.js=>src/core/identity.js",
     "extracted:imports:src/core/operations.js=>src/core/identity.js",
     "extracted:imports:src/core/operations.js=>src/core/rename.js",
     "extracted:imports:src/core/validate.js=>src/core/identity.js",
+    "hand-realisation-calls-identity-and-spelling",
     "transactions-calls-identity-and-spelling",
     "validator-calls-identity-and-spelling"
    ]
@@ -20774,6 +21206,7 @@
     "extracted:imports:src/ui/dialogs.js=>src/core/metamodel.json",
     "extracted:imports:tools/spec-store.js=>src/core/metamodel.json",
     "generation-readiness-reads-metamodel",
+    "hand-realisation-reads-metamodel",
     "identity-and-spelling-reads-metamodel",
     "parser-reads-metamodel",
     "spec-layers-reads-metamodel",
@@ -21028,6 +21461,8 @@
     "extracted:imports:src/core/generate/claims-report.js=>src/core/query.js",
     "extracted:imports:src/core/generate/manifest.js=>src/core/query.js",
     "extracted:imports:src/core/generate/task-manifest.js=>src/core/query.js",
+    "extracted:imports:src/core/hand-code.js=>src/core/interactions.js",
+    "extracted:imports:src/core/hand-code.js=>src/core/query.js",
     "extracted:imports:src/core/operations.js=>src/core/query.js",
     "extracted:imports:src/core/project.js=>src/core/own.js",
     "extracted:imports:src/core/projections.js=>src/core/interactions.js",
@@ -21050,6 +21485,7 @@
     "extracted:imports:tools/import-scan.js=>src/core/query.js",
     "extracted:imports:tools/traceability.js=>src/core/query.js",
     "generators-calls-queries",
+    "hand-realisation-calls-queries",
     "inspector-calls-queries",
     "projection-system-calls-queries",
     "property-controls-calls-queries",
@@ -21516,6 +21952,7 @@
   "transactions": {
    "out": [
     "extracted:imports:src/core/operations.js=>src/core/expr.js",
+    "extracted:imports:src/core/operations.js=>src/core/hand-code.js",
     "extracted:imports:src/core/operations.js=>src/core/identity.js",
     "extracted:imports:src/core/operations.js=>src/core/metamodel.json",
     "extracted:imports:src/core/operations.js=>src/core/parse.js",
@@ -21528,6 +21965,7 @@
     "extracted:imports:src/core/project.js=>src/core/layers.js",
     "extracted:imports:src/core/project.js=>src/core/own.js",
     "transactions-calls-expression-language",
+    "transactions-calls-hand-realisation",
     "transactions-calls-hash-binding",
     "transactions-calls-identity-and-spelling",
     "transactions-calls-integrity-rules",
@@ -21587,6 +22025,7 @@
     "extracted:imports:src/core/validate.js=>src/core/fault-model.js",
     "extracted:imports:src/core/validate.js=>src/core/function-composition.js",
     "extracted:imports:src/core/validate.js=>src/core/function.js",
+    "extracted:imports:src/core/validate.js=>src/core/hand-code.js",
     "extracted:imports:src/core/validate.js=>src/core/identity.js",
     "extracted:imports:src/core/validate.js=>src/core/integrity.js",
     "extracted:imports:src/core/validate.js=>src/core/interactions.js",
@@ -21605,6 +22044,7 @@
     "extracted:imports:src/core/validate.js=>src/core/type-expr.js",
     "extracted:imports:src/core/validate.js=>src/core/type-shapes.js",
     "extracted:imports:src/core/validate.js=>src/core/ui.js",
+    "extracted:imports:src/core/validate.js=>src/core/unlifted.js",
     "extracted:imports:src/core/validate.js=>src/core/world-state.js",
     "validator-calls-contract-conformance",
     "validator-calls-data-cases-evaluator",
@@ -21613,6 +22053,7 @@
     "validator-calls-expression-language",
     "validator-calls-fault-model",
     "validator-calls-generation-readiness",
+    "validator-calls-hand-realisation",
     "validator-calls-identity-and-spelling",
     "validator-calls-integrity-rules",
     "validator-calls-journey-evaluator",
@@ -21876,9 +22317,11 @@
       "extracted:imports:cli/model-commands.js=>tools/traceability.js",
       "extracted:imports:cli/model-commands.js=>tools/workspace.js",
       "extracted:imports:cli/read-commands.js=>src/core/identity.js",
+      "extracted:imports:cli/read-commands.js=>src/core/ledger.js",
       "extracted:imports:cli/read-commands.js=>src/core/parameter-sources.js",
       "extracted:imports:cli/read-commands.js=>src/core/query.js",
       "extracted:imports:cli/read-commands.js=>src/core/rename.js",
+      "extracted:imports:cli/read-commands.js=>src/core/unlifted.js",
       "extracted:imports:cli/recorded.js=>src/core/claims.js",
       "extracted:imports:cli/recorded.js=>tools/lean-theorems.js",
       "extracted:imports:cli/recorded.js=>tools/tree-stamp.js",
@@ -21929,6 +22372,7 @@
       "agent-cli-calls-filesystem",
       "agent-cli-calls-generation-readiness",
       "agent-cli-calls-generators",
+      "agent-cli-calls-hand-realisation",
       "agent-cli-calls-identity-and-spelling",
       "agent-cli-calls-integrity-rules",
       "agent-cli-calls-lean-call-boundary",
@@ -24149,6 +24593,82 @@
    ],
    "ports": []
   },
+  "hand-realisation": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:cli/read-commands.js=>src/core/ledger.js",
+      "extracted:imports:cli/read-commands.js=>src/core/unlifted.js",
+      "extracted:imports:src/core/operations.js=>src/core/hand-code.js",
+      "extracted:imports:src/core/validate.js=>src/core/hand-code.js",
+      "extracted:imports:src/core/validate.js=>src/core/unlifted.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "in",
+     "kind": "invokes",
+     "contract": null,
+     "witnesses": [
+      "agent-cli-calls-hand-realisation",
+      "transactions-calls-hand-realisation",
+      "validator-calls-hand-realisation"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:invokes:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/core/hand-code.js=>src/core/identity.js",
+      "extracted:imports:src/core/hand-code.js=>src/core/interactions.js",
+      "extracted:imports:src/core/hand-code.js=>src/core/query.js",
+      "extracted:imports:src/core/ledger.js=>src/core/identity.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "invokes",
+     "contract": null,
+     "witnesses": [
+      "hand-realisation-calls-identity-and-spelling",
+      "hand-realisation-calls-queries"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:invokes:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "reads",
+     "contract": null,
+     "witnesses": [
+      "hand-realisation-reads-metamodel"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:reads:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
   "hash-binding": {
    "authority": "derived",
    "groups": [
@@ -24223,6 +24743,8 @@
      "witnesses": [
       "extracted:imports:cli/read-commands.js=>src/core/identity.js",
       "extracted:imports:cli/read-commands.js=>src/core/rename.js",
+      "extracted:imports:src/core/hand-code.js=>src/core/identity.js",
+      "extracted:imports:src/core/ledger.js=>src/core/identity.js",
       "extracted:imports:src/core/operations.js=>src/core/identity.js",
       "extracted:imports:src/core/operations.js=>src/core/rename.js",
       "extracted:imports:src/core/validate.js=>src/core/identity.js"
@@ -24238,6 +24760,7 @@
      "contract": null,
      "witnesses": [
       "agent-cli-calls-identity-and-spelling",
+      "hand-realisation-calls-identity-and-spelling",
       "transactions-calls-identity-and-spelling",
       "validator-calls-identity-and-spelling"
      ],
@@ -24834,6 +25357,7 @@
       "data-model-reads-metamodel",
       "dialogs-reads-metamodel",
       "generation-readiness-reads-metamodel",
+      "hand-realisation-reads-metamodel",
       "identity-and-spelling-reads-metamodel",
       "parser-reads-metamodel",
       "spec-layers-reads-metamodel",
@@ -25603,6 +26127,8 @@
       "extracted:imports:src/core/generate/claims-report.js=>src/core/query.js",
       "extracted:imports:src/core/generate/manifest.js=>src/core/query.js",
       "extracted:imports:src/core/generate/task-manifest.js=>src/core/query.js",
+      "extracted:imports:src/core/hand-code.js=>src/core/interactions.js",
+      "extracted:imports:src/core/hand-code.js=>src/core/query.js",
       "extracted:imports:src/core/operations.js=>src/core/query.js",
       "extracted:imports:src/core/project.js=>src/core/own.js",
       "extracted:imports:src/core/projections.js=>src/core/interactions.js",
@@ -25642,6 +26168,7 @@
       "dialogs-calls-queries",
       "explorer-calls-queries",
       "generators-calls-queries",
+      "hand-realisation-calls-queries",
       "inspector-calls-queries",
       "projection-system-calls-queries",
       "property-controls-calls-queries",
@@ -27072,6 +27599,7 @@
      "contract": null,
      "witnesses": [
       "extracted:imports:src/core/operations.js=>src/core/expr.js",
+      "extracted:imports:src/core/operations.js=>src/core/hand-code.js",
       "extracted:imports:src/core/operations.js=>src/core/identity.js",
       "extracted:imports:src/core/operations.js=>src/core/metamodel.json",
       "extracted:imports:src/core/operations.js=>src/core/parse.js",
@@ -27095,6 +27623,7 @@
      "contract": null,
      "witnesses": [
       "transactions-calls-expression-language",
+      "transactions-calls-hand-realisation",
       "transactions-calls-hash-binding",
       "transactions-calls-identity-and-spelling",
       "transactions-calls-integrity-rules",
@@ -27229,6 +27758,7 @@
       "extracted:imports:src/core/validate.js=>src/core/fault-model.js",
       "extracted:imports:src/core/validate.js=>src/core/function-composition.js",
       "extracted:imports:src/core/validate.js=>src/core/function.js",
+      "extracted:imports:src/core/validate.js=>src/core/hand-code.js",
       "extracted:imports:src/core/validate.js=>src/core/identity.js",
       "extracted:imports:src/core/validate.js=>src/core/integrity.js",
       "extracted:imports:src/core/validate.js=>src/core/interactions.js",
@@ -27247,6 +27777,7 @@
       "extracted:imports:src/core/validate.js=>src/core/type-expr.js",
       "extracted:imports:src/core/validate.js=>src/core/type-shapes.js",
       "extracted:imports:src/core/validate.js=>src/core/ui.js",
+      "extracted:imports:src/core/validate.js=>src/core/unlifted.js",
       "extracted:imports:src/core/validate.js=>src/core/world-state.js"
      ],
      "events": [],
@@ -27266,6 +27797,7 @@
       "validator-calls-expression-language",
       "validator-calls-fault-model",
       "validator-calls-generation-readiness",
+      "validator-calls-hand-realisation",
       "validator-calls-identity-and-spelling",
       "validator-calls-integrity-rules",
       "validator-calls-journey-evaluator",

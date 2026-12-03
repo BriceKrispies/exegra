@@ -117,6 +117,107 @@
       "evaluate": {
         "method": "external-evidence"
       }
+    },
+    {
+      "id": "hand-references-checked",
+      "kind": "invariant",
+      "statement": "A hand file's path is relative and claimed once, its hash is sha256, what it implements resolves to an element or a declared module, every reference resolves by uid (a site is refused with the uid to use), and a reference to an element owned by a component the file's components may not reach is hand.reference-forbidden.",
+      "subjects": [
+        "hand-realisation",
+        "validator"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "rationale": "docs/model-and-format.md, Generation-gap realisation: reach is read from the relationships the specification already states, not transitively.",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "rename-reports-hand-references",
+      "kind": "invariant",
+      "statement": "A rename of an element hand code refers to keeps the reference valid by uid, lists each reference as handReferences with the spelling the code should use now, and leaves a hand.reference-stale warning until the importer reads the updated file.",
+      "subjects": [
+        "hand-realisation",
+        "transactions"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "rationale": "Exegra never edits hand-written code; it says what to change.",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "ledger-claims-once",
+      "kind": "invariant",
+      "statement": "A realisation ledger lists every path once, each producer (generated or hand) resolves to an element, a hand-realised path is the path of a hand file implementing its producer, and every hand file is listed; otherwise checkLedger reports the ledger.* error.",
+      "subjects": [
+        "hand-realisation"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "rationale": "docs/model-and-format.md, Generation-gap realisation.",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "ledger-drift-warns",
+      "kind": "invariant",
+      "statement": "Against a working tree, a listed file that is missing or whose content hash (CRLF read as LF) changed, a hand file whose hash changed, and with --scan a file no entry claims are warnings; exegra drift fails only on a ledger error.",
+      "subjects": [
+        "hand-realisation",
+        "agent-cli"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "rationale": "Drift is a prompt to regenerate or re-import, not a broken specification.",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "unlifted-markers-typed",
+      "kind": "invariant",
+      "statement": "An unlifted marker {unlifted, kind, reason, anchor: {path, locator, hash}} is accepted in every slot the meta-model marks as taking raw code, refused elsewhere (unlifted.slot), checked against its slot's kind (unlifted.kind), unique by id, and always reported as an unlifted.pending warning rather than as a checked fact.",
+      "subjects": [
+        "hand-realisation",
+        "validator"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "rationale": "docs/model-and-format.md, Unlifted markers.",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "unlifted-backlog",
+      "kind": "invariant",
+      "statement": "exegra unlifted lists every marker grouped by kind and then reason with counts, and the raw code texts still held in slots that accept a marker.",
+      "subjects": [
+        "hand-realisation",
+        "agent-cli"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "rationale": "The backlog is what an importer still has to lift.",
+      "evaluate": {
+        "method": "external-evidence"
+      }
     }
   ]
 }

@@ -5,12 +5,17 @@
 /** @typedef {import('../src/core/types.js').Model} Model */
 /** @typedef {import('../src/core/types.js').Entity} Entity */
 /** @typedef {import('../src/core/types.js').Ref} Ref */
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
 import { locate } from './locations.js';
 import { entityLabel } from '../src/core/query.js';
 import { realityParameters, uncalibratedParameters } from '../src/core/parameter-sources.js';
-import { INLINE_OPTIONS, usage, listValue, requireEntity, requireModel, loadProject, positiveInt } from './context.js';
+import { CliError, INLINE_OPTIONS, usage, listValue, requireEntity, requireModel, loadProject, positiveInt } from './context.js';
 import { identityTable, identityReport, resolveElement } from '../src/core/identity.js';
 import { memberReferenceEdits, mentionsOf } from '../src/core/rename.js';
+import { unliftedBacklog } from '../src/core/unlifted.js';
+import { checkLedger, driftOf, contentHash } from '../src/core/ledger.js';
 
 export const DEFAULT_FIND_LIMIT = 100;
 
@@ -216,6 +221,55 @@ export const READ_COMMANDS = {
       const under = ctx.values.under;
       const rows = identityReport(model).filter((r) => (under === undefined || r.site === under || r.site.startsWith(under + '/')) && (ctx.values.recorded !== true || r.recorded));
       return { result: { total: rows.length, elements: rows }, semanticHash: project.semanticHash };
+    },
+  },
+
+  unlifted: {
+    usage: 'unlifted',
+    summary: 'The lifting backlog: every unlifted marker (code an importer could not lift, anchored outside the specification) grouped by kind, then reason, with counts, and the raw code texts still held in slots that accept a marker. Changes nothing.',
+    options: { ...INLINE_OPTIONS },
+    run: async (/** @type {any} */ ctx) => {
+      const { project } = await loadProject(ctx);
+      return { result: unliftedBacklog(requireModel(project)), semanticHash: project.semanticHash };
+    },
+  },
+
+  drift: {
+    usage: 'drift [--ledger <file>] [--root <dir>] [--scan <dir,...>]',
+    summary: 'Checks the realisation ledger (default specs/<project>/ledger.json) against the specification and a working tree (default the current directory): every path claimed once by a producer that resolves, every hand file listed, and each listed file, hand file and unlifted anchor still present with its recorded hash. --scan lists files under those directories that no entry claims. Fails only on an error; drift is a warning.',
+    options: { ledger: { type: 'string' }, root: { type: 'string' }, scan: { type: 'string' }, ...INLINE_OPTIONS },
+    run: async (/** @type {any} */ ctx) => {
+      const { project } = await loadProject(ctx);
+      const model = requireModel(project);
+      const file = ctx.values.ledger ?? path.join(ctx.specs, ctx.projectName, 'ledger.json');
+      let doc;
+      try { doc = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (err) {
+        throw new CliError('drift.ledger', `Cannot read the ledger ${file}: ${/** @type {Error} */ (err).message}`);
+      }
+      const root = path.resolve(ctx.values.root ?? process.cwd());
+      const hashOf = (/** @type {string} */ p) => {
+        try { return contentHash(fs.readFileSync(path.join(root, p), 'utf8'), (t) => crypto.createHash('sha256').update(t).digest('hex')); } catch { return null; }
+      };
+      /** @type {string[]|undefined} */
+      let files;
+      if (typeof ctx.values.scan === 'string') {
+        files = [];
+        /** @param {string} dir */
+        const walk = (dir) => {
+          for (const d of fs.readdirSync(path.join(root, dir), { withFileTypes: true })) {
+            const rel = dir ? `${dir}/${d.name}` : d.name;
+            if (d.isDirectory()) walk(rel);
+            else /** @type {string[]} */ (files).push(rel);
+          }
+        };
+        for (const d of listValue(ctx.values.scan)) walk(d.replace(/\\/g, '/').replace(/\/$/, ''));
+      }
+      const { entries, findings } = checkLedger(model, doc);
+      findings.push(...driftOf(model, entries, { hashOf, list: files }));
+      const errors = findings.filter((f) => f.severity === 'error').length;
+      const result = { ledger: path.relative(process.cwd(), file).replace(/\\/g, '/'), entries: entries.length, findings, errors, warnings: findings.length - errors };
+      if (errors) throw new CliError('drift.ledger-invalid', `The ledger has ${errors} error(s).`, { result });
+      return { result, semanticHash: project.semanticHash };
     },
   },
 

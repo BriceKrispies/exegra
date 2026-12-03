@@ -300,6 +300,7 @@ export function parseSpec(text) {
     /** @param {string} code @param {string} message */
     const bad = (code, message) => { diagnostics.push({ code, severity: 'error', message, loc: loc(node), path, entityId: ownerId }); };
     const t = def.type;
+    if (typeof def.unlifted === 'string' && node.type === 'object' && (node.children ?? []).some((p) => p.children?.[0]?.value === 'unlifted' && p.children?.[1]?.type === 'string')) return;
     switch (t) {
       case 'id': case 'string': case 'text':
         if (node.type !== 'string') bad('property.type', `${label} must be a string.`);

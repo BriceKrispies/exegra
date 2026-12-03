@@ -761,6 +761,8 @@ def checkValue (ctx : Ctx) : Nat → Value → Node → List Value → String �
     let bad (code message : String) : M Unit :=
       push { code, message, raw := node.raw, path := some path, entityId := some owner }
     let t := get pd "type"
+    -- An unlifted marker in a slot that accepts one is checked by the realisation rules.
+    if isString (get pd "unlifted") && isObject node.v && isString (get node.v "unlifted") then return
     match segKey t, node.v with
     | "id", v | "string", v | "text", v =>
       if !isString v then bad "property.type" s!"{label} must be a string."
