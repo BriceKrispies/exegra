@@ -128,6 +128,12 @@ The references of one element, by identity ([model-and-format.md](model-and-form
 ### `identities [--under <entity or site>] [--recorded]`
 Every element with its uid, its site, its kind (`record`, `record.fields`, ...), its name and its spellings: `{total, elements: [{uid, site, kind, name, recorded, forms, targets}]}`. This is the table a generator or an importer reads to name elements by identity.
 
+### `unlifted`
+The lifting backlog ([model-and-format.md](model-and-format.md#generation-gap-realisation)): `{total, kinds: [{kind, count, reasons: [{reason, count, markers: [{id, at, slot, anchor}]}]}], raw: {count, slots: [{at, slot}]}}`, kinds and reasons by count. `raw` lists the code texts still held in slots that accept a marker. Changes nothing.
+
+### `drift [--ledger <file>] [--root <dir>] [--scan <dir,...>]`
+Checks the realisation ledger (default `specs/<project>/ledger.json`) against the specification and the working tree under `--root` (default the current directory): `{ledger, entries, findings: [{code, severity, message, path?, entry?}], errors, warnings}`. The ledger rules are errors and fail the command (`drift.ledger-invalid`, with the result); drift of a listed file, a hand file or an unlifted anchor, and with `--scan` a file no entry claims, are warnings.
+
 ### The guard
 `tools/spec-guard.js` is a Claude Code PreToolUse hook, wired in `.claude/settings.json` with the matcher `Read|Edit|Write|MultiEdit|Grep|Glob|Bash`. It reads the hook JSON on stdin, exits 2 with the reason on stderr to refuse and 0 silently to allow.
 - Refused: Read, Edit, Write and MultiEdit of a specification file or a part file of a manifest specification; a Grep whose path or glob names one; shell commands that print or edit one (`cat`, `type`, `Get-Content`, `head`, `tail`, `less`, `sed`, `grep`, redirections).
@@ -502,7 +508,7 @@ Every change is one operation or an array of operations. An array is atomic: all
 | `ReplaceSource` | `text` | Parses and validates | spec |
 | `ReplaceLayout` | `text` | Valid layout document | layout only |
 
-Effects are listed in full by `exegra ops`. A rename records the element's identity before its name changes and returns a `reports` entry `{type: "rename", uid, from, to, spellings: {form or target: [before, after]}, unchanged?, pinned?, rewritten, mentions}` in the `apply` result. `MovePresentationNode` and `ReplaceLayout` cannot change the semantic hash.
+Effects are listed in full by `exegra ops`. A rename records the element's identity before its name changes and returns a `reports` entry `{type: "rename", uid, from, to, spellings: {form or target: [before, after]}, unchanged?, pinned?, rewritten, mentions, handReferences}` in the `apply` result; `handReferences` lists each hand-file reference to the element, `{handFile, path, as, now}`, with the spelling the code should use now. `MovePresentationNode` and `ReplaceLayout` cannot change the semantic hash.
 
 ## Optimistic concurrency
 

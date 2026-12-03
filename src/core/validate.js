@@ -46,6 +46,8 @@ import { LOGICAL, hierarchyOf, moduleDeclarations, cutMap, cutHierarchyId, isFac
 import { portConnectionProblems, checkRealisations } from './abstraction.js';
 import { checkComposition } from './composition.js';
 import { checkIdentity } from './identity.js';
+import { checkHandFiles } from './hand-code.js';
+import { checkUnlifted } from './unlifted.js';
 
 /** @typedef {import('./types.js').Model} Model */
 /** @typedef {import('./types.js').Entity} Entity */
@@ -907,6 +909,8 @@ export function validateModel(model, opts = {}) {
   out.push(...checkPools(model));
   out.push(...checkComposition(model));
   out.push(...checkIdentity(model));
+  out.push(...checkHandFiles(model));
+  out.push(...checkUnlifted(model));
   if (model.system.data.generation !== undefined) {
     // The machine rules are reported above for every implementation-level behavior, switch or not.
     for (const g of READINESS_RULES.flatMap((rule) => rule(model))) {

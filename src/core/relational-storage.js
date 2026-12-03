@@ -40,6 +40,9 @@ const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const list = (v) => (Array.isArray(v) ? v : []);
 /** @param {any} v */
 const nonEmpty = (v) => typeof v === 'string' && v.trim() !== '';
+// Raw code text, or an unlifted marker in its place (src/core/unlifted.js checks the marker).
+/** @param {any} v */
+const codeText = (v) => nonEmpty(v) || (isObj(v) && typeof v.unlifted === 'string');
 
 /** @param {Model} model @returns {any} */
 const generation = (model) => (isObj(model.system.data.generation) ? model.system.data.generation : {});
@@ -183,7 +186,7 @@ export function policyUseProblems(kinds, use, fieldNames) {
   const extra = Object.keys(given).filter((n) => !declared.includes(n));
   if (missing.length) out.push({ message: `gives no value for ${missing.map((n) => `"${n}"`).join(', ')}, which kind "${k.name}" declares in params`, at: ['params'] });
   if (extra.length) out.push({ message: `gives ${extra.map((n) => `"${n}"`).join(', ')}, which kind "${k.name}" does not declare in params`, at: ['params'] });
-  for (const [n, v] of Object.entries(given)) if (declared.includes(n) && !nonEmpty(v)) out.push({ message: `gives parameter "${n}" as ${JSON.stringify(v)}; a parameter value is a non-empty SQL text`, at: ['params', n] });
+  for (const [n, v] of Object.entries(given)) if (declared.includes(n) && !codeText(v)) out.push({ message: `gives parameter "${n}" as ${JSON.stringify(v)}; a parameter value is a non-empty SQL text`, at: ['params', n] });
   return out;
 }
 
@@ -329,7 +332,7 @@ export function checkRelationalStorage(model) {
       }
       if (col.generated !== undefined) {
         const gen = col.generated;
-        if (!isObj(gen) || !nonEmpty(gen.sql) || (gen.stored !== undefined && typeof gen.stored !== 'boolean') || Object.keys(gen).some((k) => k !== 'sql' && k !== 'stored')) err('record.column', r, `The generated column "${field.name}" of record "${r.id}" is {sql, stored?}: the SQL expression it is computed from, and whether it is stored (default true).`, [...at, 'generated']);
+        if (!isObj(gen) || !codeText(gen.sql) || (gen.stored !== undefined && typeof gen.stored !== 'boolean') || Object.keys(gen).some((k) => k !== 'sql' && k !== 'stored')) err('record.column', r, `The generated column "${field.name}" of record "${r.id}" is {sql, stored?}: the SQL expression it is computed from, and whether it is stored (default true).`, [...at, 'generated']);
       }
       const valueSources = ['default', 'identity', 'generated'].filter((k) => col[k] !== undefined);
       if (valueSources.length > 1) err('record.column', r, `Field "${field.name}" of record "${r.id}" states ${valueSources.join(' and ')}; a column takes its value from at most one of default, identity and generated.`, at);
@@ -340,8 +343,8 @@ export function checkRelationalStorage(model) {
         if (extra.length) err('record.column', r, `The default of field "${field.name}" of record "${r.id}" is ${d.kind} and takes no ${extra.map((k) => `"${k}"`).join(', ')}.`, [...at, 'default']);
         if (d.kind === 'literal' && !(Object.hasOwn(d, 'value') && (d.value === null || ['string', 'number', 'boolean'].includes(typeof d.value)))) err('record.column', r, `The literal default of field "${field.name}" of record "${r.id}" states its "value": a string, number, boolean or null.`, [...at, 'default']);
         if (d.kind === 'expression') {
-          if (!nonEmpty(d.sql)) err('record.column', r, `The expression default of field "${field.name}" of record "${r.id}" states its SQL in "sql".`, [...at, 'default']);
-          else err('record.column-default-expression', r, `The default of field "${field.name}" of record "${r.id}" is raw SQL (${d.sql}); nothing checks it against the store.`, [...at, 'default'], 'warning');
+          if (!codeText(d.sql)) err('record.column', r, `The expression default of field "${field.name}" of record "${r.id}" states its SQL in "sql".`, [...at, 'default']);
+          else if (typeof d.sql === 'string') err('record.column-default-expression', r, `The default of field "${field.name}" of record "${r.id}" is raw SQL (${d.sql}); nothing checks it against the store.`, [...at, 'default'], 'warning');
         }
       }
     }
@@ -383,7 +386,7 @@ export function checkRelationalStorage(model) {
     list(s.checks).forEach((c, i) => {
       if (!isObj(c)) return;
       const at = ['storage', 'checks', i];
-      if (!nonEmpty(c.expression)) err('record.storage-check', r, `Check ${i + 1} of record "${r.id}" states no SQL condition ("expression").`, at);
+      if (!codeText(c.expression)) err('record.storage-check', r, `Check ${i + 1} of record "${r.id}" states no SQL condition ("expression").`, at);
       if (c.field !== undefined && !byName.has(c.field)) err('record.storage-check', r, `Check ${i + 1} of record "${r.id}" is about field "${c.field}", which is not one of its fields.`, [...at, 'field']);
       if (c.name === undefined && c.field === undefined) err('record.storage-check', r, `Check ${i + 1} of record "${r.id}" states neither a "name" nor the "field" its conventional name is made from.`, at);
     });

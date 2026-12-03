@@ -14,7 +14,8 @@ import { parseExpr, exprRefs } from './expr.js';
 import { insertInArray } from './text-edit.js';
 import { declarationSite, ownedBy } from './query.js';
 import metamodel from './metamodel.json' with { type: 'json' };
-import { identityTable, deriveUid, seedOf, entityUid, memberUid, IDENTITY_KIND } from './identity.js';
+import { identityTable, deriveUid, seedOf, entityUid, memberUid, resolveElement, IDENTITY_KIND } from './identity.js';
+import { handReferencesToUpdate } from './hand-code.js';
 import { memberReferenceEdits, mentionsOf, verifyRename } from './rename.js';
 
 /** @typedef {import('./types.js').Model} Model */
@@ -879,6 +880,7 @@ function finishRename(tx, before, el, site, rewritten, mentions = []) {
     type: 'rename', uid: el.uid, from: el.site, to: site, spellings: v.spellings,
     ...(v.unchanged.length ? { unchanged: v.unchanged } : {}), ...(v.pinned.length ? { pinned: v.pinned } : {}),
     rewritten: rewritten.map((r) => r.path.join('.')), mentions,
+    handReferences: handReferencesToUpdate(before, el.uid, { name: [el.name, resolveElement(tx.model, el.uid)?.name ?? el.name], ...v.spellings }),
   });
 }
 

@@ -613,8 +613,26 @@
   {
    "path": "cli/read-commands.js",
    "language": "js",
-   "digest": "sha256:929465abad35d0a113e8b81a0fd295321832bf819959c6a9b6a6c9d789fc5a05",
+   "digest": "sha256:9ce952099b364d87d2e5c26bca8bd2df4cdc7d74568554b3bd01979996a8fbfb",
    "imports": [
+    {
+     "spec": "node:fs",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "node:path",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "node:crypto",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
     {
      "spec": "./locations.js",
      "how": "static",
@@ -649,6 +667,18 @@
      "spec": "../src/core/rename.js",
      "how": "static",
      "resolved": "src/core/rename.js",
+     "external": false
+    },
+    {
+     "spec": "../src/core/unlifted.js",
+     "how": "static",
+     "resolved": "src/core/unlifted.js",
+     "external": false
+    },
+    {
+     "spec": "../src/core/ledger.js",
+     "how": "static",
+     "resolved": "src/core/ledger.js",
      "external": false
     }
    ]
@@ -3227,7 +3257,7 @@
   {
    "path": "formal/Exegra/Model.lean",
    "language": "lean",
-   "digest": "sha256:c88c0b938e3a64a30d503530f65e4ad9c295dbe2acd0a7e095e8ae58141d5541",
+   "digest": "sha256:eabcca5be89aee59a7836c49cbc4fed9578401cd6e70bd5c1ea8edc82fa3d144",
    "imports": [
     {
      "spec": "Std.Data.HashMap",
@@ -5130,7 +5160,7 @@
   {
    "path": "src/core/codegen-model.js",
    "language": "js",
-   "digest": "sha256:cdecac98f5f89cbf7bd9fdbe645ec8aec972d55676759aabf02ff3275734191b",
+   "digest": "sha256:bd5be78759c268f6fe06d68907dc6db72aa787189e51426d8b828d2296e6b4e5",
    "imports": [
     {
      "spec": "./builtin-types.js",
@@ -5935,6 +5965,31 @@
    ]
   },
   {
+   "path": "src/core/hand-code.js",
+   "language": "js",
+   "digest": "sha256:60348330074bff7207a2ba7b185b9ecdfd0e9bc299d7f042c5cf6421b2a08451",
+   "imports": [
+    {
+     "spec": "./identity.js",
+     "how": "static",
+     "resolved": "src/core/identity.js",
+     "external": false
+    },
+    {
+     "spec": "./query.js",
+     "how": "static",
+     "resolved": "src/core/query.js",
+     "external": false
+    },
+    {
+     "spec": "./interactions.js",
+     "how": "static",
+     "resolved": "src/core/interactions.js",
+     "external": false
+    }
+   ]
+  },
+  {
    "path": "src/core/hash.js",
    "language": "js",
    "digest": "sha256:e70aab78f9f83396fd501cae1e16ef1e21a432f98792827248aaf5753a71a14e",
@@ -6292,6 +6347,31 @@
    ]
   },
   {
+   "path": "src/core/ledger.js",
+   "language": "js",
+   "digest": "sha256:ec6f8029242e7f0a9f4bcd1494eff2306249730aba6e8ba031146a9f22bf6ea5",
+   "imports": [
+    {
+     "spec": "./identity.js",
+     "how": "static",
+     "resolved": "src/core/identity.js",
+     "external": false
+    },
+    {
+     "spec": "./hand-code.js",
+     "how": "static",
+     "resolved": "src/core/hand-code.js",
+     "external": false
+    },
+    {
+     "spec": "./unlifted.js",
+     "how": "static",
+     "resolved": "src/core/unlifted.js",
+     "external": false
+    }
+   ]
+  },
+  {
    "path": "src/core/machine-coverage.js",
    "language": "js",
    "digest": "sha256:c99db03f788a286d5d16fce748a3e1e24987ccff7f73f707f5b6612aa10260df",
@@ -6325,7 +6405,7 @@
   {
    "path": "src/core/metamodel.json",
    "language": "json",
-   "digest": "sha256:5489e7474daa9202176bae97af27fe717af6e7e9073b2081fa7f357e5bd86ef1",
+   "digest": "sha256:74cad7c71167fabe61d918c87f37a12e3f78c142b493d2bd59be112db6909a88",
    "imports": []
   },
   {
@@ -6381,7 +6461,7 @@
   {
    "path": "src/core/operations.js",
    "language": "js",
-   "digest": "sha256:67d8be4ef3683da8987e21fb53f2a93c736b69be90bfe61693d43a596cf639dc",
+   "digest": "sha256:6a49fed2bc3ba119e87e93d5a0a14933c0f59fe1753e6bf48f88666e4ec3a920",
    "imports": [
     {
      "spec": "jsonc-parser",
@@ -6423,6 +6503,12 @@
      "spec": "./identity.js",
      "how": "static",
      "resolved": "src/core/identity.js",
+     "external": false
+    },
+    {
+     "spec": "./hand-code.js",
+     "how": "static",
+     "resolved": "src/core/hand-code.js",
      "external": false
     },
     {
@@ -6877,7 +6963,7 @@
   {
    "path": "src/core/relational-storage.js",
    "language": "js",
-   "digest": "sha256:486964a5c940e716bf2ca7496d10efe5f8fd1394558d308cef8abab4a3bd5272",
+   "digest": "sha256:741167c41248b8f76a0f8155452b8e6db08fa7b6ed3658b6f73b70f2ec49f712",
    "imports": [
     {
      "spec": "./builtin-types.js",
@@ -7199,9 +7285,22 @@
    ]
   },
   {
+   "path": "src/core/unlifted.js",
+   "language": "js",
+   "digest": "sha256:9e23110f360f21f940f615410e77bd6c57801dd7f13bbc46018b76ea5f31e86b",
+   "imports": [
+    {
+     "spec": "./hand-code.js",
+     "how": "static",
+     "resolved": "src/core/hand-code.js",
+     "external": false
+    }
+   ]
+  },
+  {
    "path": "src/core/validate.js",
    "language": "js",
-   "digest": "sha256:45d279ef5b038a0088af3b8d666c162c695971434fa53e91a381d7908027d8ed",
+   "digest": "sha256:4a7e2382228c1cd9794065ddf1a93765ed768dd9f54b27c5ed2c372652331168",
    "imports": [
     {
      "spec": "./expr.js",
@@ -7447,6 +7546,18 @@
      "spec": "./identity.js",
      "how": "static",
      "resolved": "src/core/identity.js",
+     "external": false
+    },
+    {
+     "spec": "./hand-code.js",
+     "how": "static",
+     "resolved": "src/core/hand-code.js",
+     "external": false
+    },
+    {
+     "spec": "./unlifted.js",
+     "how": "static",
+     "resolved": "src/core/unlifted.js",
      "external": false
     }
    ]
@@ -12220,6 +12331,66 @@
    "ref": "tests/core/generate.test.js#the capability matrix lists a proved claim of class 4 as established in row 4",
    "file": "tests/core/generate.test.js",
    "line": 151
+  },
+  {
+   "claim": "hand-references-checked",
+   "ref": "tests/core/hand-realisation.test.js#a hand file whose references resolve by uid and stay within reach validates clean",
+   "file": "tests/core/hand-realisation.test.js",
+   "line": 56
+  },
+  {
+   "claim": "hand-references-checked",
+   "ref": "tests/core/hand-realisation.test.js#unresolved sites and malformed hand files are refused with the uid to use",
+   "file": "tests/core/hand-realisation.test.js",
+   "line": 69
+  },
+  {
+   "claim": "hand-references-checked",
+   "ref": "tests/core/hand-realisation.test.js#a reference to an element owned by a component the file may not reach is forbidden",
+   "file": "tests/core/hand-realisation.test.js",
+   "line": 80
+  },
+  {
+   "claim": "rename-reports-hand-references",
+   "ref": "tests/core/hand-realisation.test.js#a rename lists the hand references to update and a stale spelling stays a warning until reimported",
+   "file": "tests/core/hand-realisation.test.js",
+   "line": 88
+  },
+  {
+   "claim": "ledger-claims-once",
+   "ref": "tests/core/hand-realisation.test.js#the ledger claims every path once with a producer that resolves and lists every hand file",
+   "file": "tests/core/hand-realisation.test.js",
+   "line": 101
+  },
+  {
+   "claim": "ledger-drift-warns",
+   "ref": "tests/core/hand-realisation.test.js#drift against a working tree is a warning per missing changed or unlisted file and the hash ignores CRLF",
+   "file": "tests/core/hand-realisation.test.js",
+   "line": 121
+  },
+  {
+   "claim": "ledger-drift-warns",
+   "ref": "tests/core/hand-realisation.test.js#exegra drift reads the ledger and the tree and fails only on a ledger error",
+   "file": "tests/core/hand-realisation.test.js",
+   "line": 140
+  },
+  {
+   "claim": "unlifted-markers-typed",
+   "ref": "tests/core/hand-realisation.test.js#an unlifted marker is accepted where raw code can go and is a pending warning not a fact",
+   "file": "tests/core/hand-realisation.test.js",
+   "line": 167
+  },
+  {
+   "claim": "unlifted-markers-typed",
+   "ref": "tests/core/hand-realisation.test.js#a marker of the wrong kind or outside a slot or malformed or reused is refused",
+   "file": "tests/core/hand-realisation.test.js",
+   "line": 178
+  },
+  {
+   "claim": "unlifted-backlog",
+   "ref": "tests/core/hand-realisation.test.js#exegra unlifted lists the markers by kind and reason with counts and the raw code texts left",
+   "file": "tests/core/hand-realisation.test.js",
+   "line": 191
   },
   {
    "claim": "identity-derived-once",

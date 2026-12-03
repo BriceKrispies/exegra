@@ -25,6 +25,31 @@
         ],
         "notes": "Built in EX-64. Run from validate.js, from the RenameEntity, RenameMember and DeleteMember operations and the end-of-transaction settlement in operations.js, and from refs and identities in cli/read-commands.js."
       }
+    },
+    {
+      "id": "hand-realisation",
+      "name": "Hand realisation",
+      "parent": "semantic-core",
+      "category": "logical",
+      "runsIn": "both",
+      "owner": "semantic-core",
+      "purpose": "Keeps generated and hand-written code apart: hand files the specification refers to by path, hash and the elements they implement and reference by uid, the realisation ledger of every output path, and unlifted markers that stand where code the model could not take in would be.",
+      "responsibilities": [
+        "Check hand files: a relative path claimed once, a sha256 hash, implemented elements and modules that resolve, references that resolve by uid and stay within what the file's components may reach, and spellings still current (hand.*)",
+        "Check a realisation ledger against the specification (every path once, producers that resolve, every hand file listed) and against a working tree (missing, changed and unlisted files, hand files and unlifted anchors that drifted)",
+        "Find every unlifted marker in the slots the meta-model marks, check its form, id and kind against its slot, report it as pending, and group the backlog by kind and reason",
+        "List the hand-file references a rename leaves to update in code, with the spelling the code should use now"
+      ],
+      "implementation": {
+        "status": "manual",
+        "language": "js",
+        "modules": [
+          "src/core/hand-code.js",
+          "src/core/ledger.js",
+          "src/core/unlifted.js"
+        ],
+        "notes": "Built in EX-66. Run from validate.js, from the rename report in operations.js, and from drift and unlifted in cli/read-commands.js."
+      }
     }
   ],
   "relationships": [
@@ -69,6 +94,48 @@
       "from": "agent-cli",
       "to": "identity-and-spelling",
       "description": "Answers refs by identity and prints the identity table."
+    },
+    {
+      "id": "validator-calls-hand-realisation",
+      "kind": "invokes",
+      "from": "validator",
+      "to": "hand-realisation",
+      "description": "Runs the hand file and unlifted marker rules."
+    },
+    {
+      "id": "transactions-calls-hand-realisation",
+      "kind": "invokes",
+      "from": "transactions",
+      "to": "hand-realisation",
+      "description": "Adds the hand references a rename leaves to update to its report."
+    },
+    {
+      "id": "agent-cli-calls-hand-realisation",
+      "kind": "invokes",
+      "from": "agent-cli",
+      "to": "hand-realisation",
+      "description": "Checks the ledger and the tree for drift and prints the unlifted backlog."
+    },
+    {
+      "id": "hand-realisation-calls-identity-and-spelling",
+      "kind": "invokes",
+      "from": "hand-realisation",
+      "to": "identity-and-spelling",
+      "description": "Resolves uids and reads the spellings a reference may use."
+    },
+    {
+      "id": "hand-realisation-calls-queries",
+      "kind": "invokes",
+      "from": "hand-realisation",
+      "to": "queries",
+      "description": "Reads component ownership, ancestry, module declarations and relationship kind classes for reach."
+    },
+    {
+      "id": "hand-realisation-reads-metamodel",
+      "kind": "reads",
+      "from": "hand-realisation",
+      "to": "metamodel",
+      "description": "Reads which property slots take an unlifted marker, and of what kind."
     }
   ]
 }
