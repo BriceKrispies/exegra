@@ -131,6 +131,12 @@ Every element with its uid, its site, its kind (`record`, `record.fields`, ...),
 ### `unlifted`
 The lifting backlog ([model-and-format.md](model-and-format.md#generation-gap-realisation)): `{total, kinds: [{kind, count, reasons: [{reason, count, markers: [{id, at, slot, anchor}]}]}], raw: {count, slots: [{at, slot}]}}`, kinds and reasons by count. `raw` lists the code texts still held in slots that accept a marker. Changes nothing.
 
+### `revisions`
+Replays the recorded revisions ([model-and-format.md](model-and-format.md#revisions)): `{revisions: [{id, steps: [{step, op, element, site, effect}]}], problems: [{revision, step, reason}], current, unrecorded?}`. `site` is where the element is now (null once removed); `unrecorded` lists the steps from where the revisions end to the current schema. Changes nothing.
+
+### `revise [--id <id>] [--from <spec file>] [--description <text>] [--write] [--label <text>]`
+The revision from where the recorded revisions end (or from the schema of the specification `--from` names) to the current schema: `{revision: {id, description?, steps}, effects: [{step, op, element, effect}], empty, applied?}`. Fails with `revise.replay` when the recorded revisions do not apply. `--write` appends it to `revisions` through `apply` (`applied` is the apply result); an empty revision is never written.
+
 ### `drift [--ledger <file>] [--root <dir>] [--scan <dir,...>]`
 Checks the realisation ledger (default `specs/<project>/ledger.json`) against the specification and the working tree under `--root` (default the current directory): `{ledger, entries, findings: [{code, severity, message, path?, entry?}], errors, warnings}`. The ledger rules are errors and fail the command (`drift.ledger-invalid`, with the result); drift of a listed file, a hand file or an unlifted anchor, and with `--scan` a file no entry claims, are warnings.
 

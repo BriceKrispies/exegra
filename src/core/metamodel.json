@@ -62,7 +62,8 @@
     "evidence": { "entity": "evidence" },
     "views": { "entity": "view" },
     "identities": { "entity": "identity" },
-    "handFiles": { "entity": "handFile" }
+    "handFiles": { "entity": "handFile" },
+    "revisions": { "entity": "revision" }
   },
   "vocabulary": {
     "categories": {
@@ -1289,6 +1290,15 @@
         "implements": { "type": "list", "items": { "type": "string" }, "label": "Implements", "doc": "Uids of the elements the file realises, or module:<path> of a declared module." },
         "references": { "type": "list", "label": "References", "doc": "The elements the file uses: {element: uid, as?: the spelling the code uses}.", "items": { "type": "object", "fields": { "element": { "type": "string", "required": true }, "as": { "type": "string" } } } },
         "description": { "type": "text", "label": "Description" }
+      }
+    },
+    "revision": {
+      "label": "Revision",
+      "doc": "One ordered change set of the stored-data schema (records and types and their members), keyed by uid: replaying every revision in order from nothing gives the schema of the current model (docs/model-and-format.md, Revisions). exegra revise records one from the difference between two model states.",
+      "properties": {
+        "id": { "type": "id", "required": true },
+        "description": { "type": "text", "label": "Description" },
+        "steps": { "type": "list", "required": true, "label": "Steps", "doc": "In order: {op: add, element, kind, parent?, name, attrs?}, {op: remove, element}, {op: rename, element, from, to}, {op: retype, element, from, to} or {op: change, element, property, from?, to?}; element is a uid.", "items": { "type": "any" } }
       }
     },
     "realisation": {

@@ -347,6 +347,13 @@
    "elements": 3
   },
   {
+   "id": "model-revisions",
+   "kind": "component",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 3
+  },
+  {
    "id": "module:src/core/types.js",
    "kind": "module",
    "implicit": false,
@@ -1496,6 +1503,78 @@
    }
   },
   {
+   "key": "agent-interface->model-revisions:imports",
+   "from": "agent-interface",
+   "to": "model-revisions",
+   "kind": "imports",
+   "class": "static",
+   "lifted": true,
+   "witnesses": [
+    "extracted:imports:cli/change-commands.js=>src/core/revisions.js",
+    "extracted:imports:cli/read-commands.js=>src/core/revisions.js"
+   ],
+   "summary": {
+    "count": 2,
+    "kinds": {
+     "imports": 2
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 2
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:cli/change-commands.js=>src/core/revisions.js",
+     "extracted:imports:cli/read-commands.js=>src/core/revisions.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "agent-interface",
+     "to": "model-revisions",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "agent-interface->model-revisions:invokes",
+   "from": "agent-interface",
+   "to": "model-revisions",
+   "kind": "invokes",
+   "class": "runtime",
+   "lifted": true,
+   "witnesses": [
+    "agent-cli-calls-model-revisions"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "invokes": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "declared": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "agent-cli-calls-model-revisions"
+    ],
+    "reads": [],
+    "query": {
+     "from": "agent-interface",
+     "to": "model-revisions",
+     "kind": "invokes"
+    }
+   }
+  },
+  {
    "key": "agent-interface->nodejs-runtime:depends-on",
    "from": "agent-interface",
    "to": "nodejs-runtime",
@@ -2508,25 +2587,27 @@
    "lifted": true,
    "witnesses": [
     "extracted:imports:cli/change-commands.js=>src/core/operations.js",
+    "extracted:imports:cli/change-commands.js=>src/core/project.js",
     "extracted:imports:cli/context.js=>src/core/operations.js",
     "extracted:imports:cli/context.js=>src/core/project.js"
    ],
    "summary": {
-    "count": 3,
+    "count": 4,
     "kinds": {
-     "imports": 3
+     "imports": 4
     },
     "contracts": [],
     "carries": [],
     "delivery": [],
     "provenance": {
-     "extracted": 3
+     "extracted": 4
     },
     "ports": []
    },
    "footprint": {
     "witnesses": [
      "extracted:imports:cli/change-commands.js=>src/core/operations.js",
+     "extracted:imports:cli/change-commands.js=>src/core/project.js",
      "extracted:imports:cli/context.js=>src/core/operations.js",
      "extracted:imports:cli/context.js=>src/core/project.js"
     ],
@@ -8880,6 +8961,41 @@
    }
   },
   {
+   "key": "formal-root->model-revisions:imports",
+   "from": "formal-root",
+   "to": "model-revisions",
+   "kind": "imports",
+   "class": "static",
+   "lifted": true,
+   "witnesses": [
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Revision.lean"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Revision.lean"
+    ],
+    "reads": [],
+    "query": {
+     "from": "formal-root",
+     "to": "model-revisions",
+     "kind": "imports"
+    }
+   }
+  },
+  {
    "key": "formal-root->proof-export:imports",
    "from": "formal-root",
    "to": "proof-export",
@@ -11330,6 +11446,113 @@
      "from": "model-hash",
      "to": "formal-semantics",
      "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "model-revisions->identity-and-spelling:imports",
+   "from": "model-revisions",
+   "to": "identity-and-spelling",
+   "kind": "imports",
+   "class": "static",
+   "lifted": true,
+   "witnesses": [
+    "extracted:imports:src/core/revisions.js=>src/core/identity.js",
+    "extracted:imports:src/core/revisions.js=>src/core/rename.js"
+   ],
+   "summary": {
+    "count": 2,
+    "kinds": {
+     "imports": 2
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 2
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/revisions.js=>src/core/identity.js",
+     "extracted:imports:src/core/revisions.js=>src/core/rename.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "model-revisions",
+     "to": "identity-and-spelling",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "model-revisions->identity-and-spelling:invokes",
+   "from": "model-revisions",
+   "to": "identity-and-spelling",
+   "kind": "invokes",
+   "class": "runtime",
+   "lifted": false,
+   "witnesses": [
+    "model-revisions-calls-identity-and-spelling"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "invokes": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "declared": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "model-revisions-calls-identity-and-spelling"
+    ],
+    "reads": [],
+    "query": {
+     "from": "model-revisions",
+     "to": "identity-and-spelling",
+     "kind": "invokes"
+    }
+   }
+  },
+  {
+   "key": "model-revisions->metamodel:reads",
+   "from": "model-revisions",
+   "to": "metamodel",
+   "kind": "reads",
+   "class": "runtime",
+   "lifted": false,
+   "witnesses": [
+    "model-revisions-reads-metamodel"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "reads": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "declared": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "model-revisions-reads-metamodel"
+    ],
+    "reads": [],
+    "query": {
+     "from": "model-revisions",
+     "to": "metamodel",
+     "kind": "reads"
     }
    }
   },
@@ -18419,6 +18642,76 @@
    }
   },
   {
+   "key": "validator->model-revisions:imports",
+   "from": "validator",
+   "to": "model-revisions",
+   "kind": "imports",
+   "class": "static",
+   "lifted": true,
+   "witnesses": [
+    "extracted:imports:src/core/validate.js=>src/core/revisions.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/validate.js=>src/core/revisions.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "validator",
+     "to": "model-revisions",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "validator->model-revisions:invokes",
+   "from": "validator",
+   "to": "model-revisions",
+   "kind": "invokes",
+   "class": "runtime",
+   "lifted": false,
+   "witnesses": [
+    "validator-calls-model-revisions"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "invokes": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "declared": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "validator-calls-model-revisions"
+    ],
+    "reads": [],
+    "query": {
+     "from": "validator",
+     "to": "model-revisions",
+     "kind": "invokes"
+    }
+   }
+  },
+  {
    "key": "validator->parser:imports",
    "from": "validator",
    "to": "parser",
@@ -19758,6 +20051,7 @@
   "model-hash": [
    "extracted:imports:formal/Exegra/HashProps.lean=>formal/Exegra/Hash.lean"
   ],
+  "model-revisions": [],
   "module:src/core/types.js": [],
   "nodejs-runtime": [],
   "parser": [],
@@ -19968,6 +20262,7 @@
     "agent-cli-calls-lean-call-boundary",
     "agent-cli-calls-machine-coverage",
     "agent-cli-calls-markdown-importer",
+    "agent-cli-calls-model-revisions",
     "agent-cli-calls-playwright-runner",
     "agent-cli-calls-proof-export",
     "agent-cli-calls-queries",
@@ -20004,6 +20299,8 @@
     "extracted:imports:cli/change-commands.js=>src/core/footprints.js",
     "extracted:imports:cli/change-commands.js=>src/core/impact.js",
     "extracted:imports:cli/change-commands.js=>src/core/operations.js",
+    "extracted:imports:cli/change-commands.js=>src/core/project.js",
+    "extracted:imports:cli/change-commands.js=>src/core/revisions.js",
     "extracted:imports:cli/change-commands.js=>tools/claim-explorer.js",
     "extracted:imports:cli/claim-commands.js=>src/core/abstraction.js",
     "extracted:imports:cli/claim-commands.js=>src/core/claim-methods.js",
@@ -20047,6 +20344,7 @@
     "extracted:imports:cli/read-commands.js=>src/core/parameter-sources.js",
     "extracted:imports:cli/read-commands.js=>src/core/query.js",
     "extracted:imports:cli/read-commands.js=>src/core/rename.js",
+    "extracted:imports:cli/read-commands.js=>src/core/revisions.js",
     "extracted:imports:cli/read-commands.js=>src/core/unlifted.js",
     "extracted:imports:cli/recorded.js=>src/core/claims.js",
     "extracted:imports:cli/recorded.js=>tools/lean-theorems.js",
@@ -20779,6 +21077,7 @@
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Random.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Req.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Resource.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Revision.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Search.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Trace.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Value.lean",
@@ -20982,8 +21281,11 @@
     "extracted:imports:src/core/ledger.js=>src/core/identity.js",
     "extracted:imports:src/core/operations.js=>src/core/identity.js",
     "extracted:imports:src/core/operations.js=>src/core/rename.js",
+    "extracted:imports:src/core/revisions.js=>src/core/identity.js",
+    "extracted:imports:src/core/revisions.js=>src/core/rename.js",
     "extracted:imports:src/core/validate.js=>src/core/identity.js",
     "hand-realisation-calls-identity-and-spelling",
+    "model-revisions-calls-identity-and-spelling",
     "transactions-calls-identity-and-spelling",
     "validator-calls-identity-and-spelling"
    ]
@@ -21208,6 +21510,7 @@
     "generation-readiness-reads-metamodel",
     "hand-realisation-reads-metamodel",
     "identity-and-spelling-reads-metamodel",
+    "model-revisions-reads-metamodel",
     "parser-reads-metamodel",
     "spec-layers-reads-metamodel",
     "spec-store-reads-metamodel",
@@ -21258,6 +21561,22 @@
     "extracted:imports:formal/Exegra/ModelProps.lean=>formal/Exegra/HashProps.lean",
     "lean-call-boundary-calls-model-hash",
     "model-derivation-calls-model-hash"
+   ]
+  },
+  "model-revisions": {
+   "out": [
+    "extracted:imports:src/core/revisions.js=>src/core/identity.js",
+    "extracted:imports:src/core/revisions.js=>src/core/rename.js",
+    "model-revisions-calls-identity-and-spelling",
+    "model-revisions-reads-metamodel"
+   ],
+   "in": [
+    "agent-cli-calls-model-revisions",
+    "extracted:imports:cli/change-commands.js=>src/core/revisions.js",
+    "extracted:imports:cli/read-commands.js=>src/core/revisions.js",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Revision.lean",
+    "extracted:imports:src/core/validate.js=>src/core/revisions.js",
+    "validator-calls-model-revisions"
    ]
   },
   "module:src/core/types.js": {
@@ -21983,6 +22302,7 @@
     "decomposition-evaluator-calls-transactions",
     "dialogs-submits-edits-transactions",
     "extracted:imports:cli/change-commands.js=>src/core/operations.js",
+    "extracted:imports:cli/change-commands.js=>src/core/project.js",
     "extracted:imports:cli/context.js=>src/core/operations.js",
     "extracted:imports:cli/context.js=>src/core/project.js",
     "extracted:imports:src/app/session.js=>src/core/project.js",
@@ -22037,6 +22357,7 @@
     "extracted:imports:src/core/validate.js=>src/core/query.js",
     "extracted:imports:src/core/validate.js=>src/core/readiness.js",
     "extracted:imports:src/core/validate.js=>src/core/relational-storage.js",
+    "extracted:imports:src/core/validate.js=>src/core/revisions.js",
     "extracted:imports:src/core/validate.js=>src/core/scenario-input.js",
     "extracted:imports:src/core/validate.js=>src/core/supplied-inputs.js",
     "extracted:imports:src/core/validate.js=>src/core/telemetry.js",
@@ -22058,6 +22379,7 @@
     "validator-calls-integrity-rules",
     "validator-calls-journey-evaluator",
     "validator-calls-metric-claims",
+    "validator-calls-model-revisions",
     "validator-calls-parser",
     "validator-invokes-semantic-abstraction",
     "validator-reads-claim-method-registry"
@@ -22278,6 +22600,8 @@
       "extracted:imports:cli/change-commands.js=>src/core/footprints.js",
       "extracted:imports:cli/change-commands.js=>src/core/impact.js",
       "extracted:imports:cli/change-commands.js=>src/core/operations.js",
+      "extracted:imports:cli/change-commands.js=>src/core/project.js",
+      "extracted:imports:cli/change-commands.js=>src/core/revisions.js",
       "extracted:imports:cli/change-commands.js=>tools/claim-explorer.js",
       "extracted:imports:cli/claim-commands.js=>src/core/abstraction.js",
       "extracted:imports:cli/claim-commands.js=>src/core/claim-methods.js",
@@ -22321,6 +22645,7 @@
       "extracted:imports:cli/read-commands.js=>src/core/parameter-sources.js",
       "extracted:imports:cli/read-commands.js=>src/core/query.js",
       "extracted:imports:cli/read-commands.js=>src/core/rename.js",
+      "extracted:imports:cli/read-commands.js=>src/core/revisions.js",
       "extracted:imports:cli/read-commands.js=>src/core/unlifted.js",
       "extracted:imports:cli/recorded.js=>src/core/claims.js",
       "extracted:imports:cli/recorded.js=>tools/lean-theorems.js",
@@ -22378,6 +22703,7 @@
       "agent-cli-calls-lean-call-boundary",
       "agent-cli-calls-machine-coverage",
       "agent-cli-calls-markdown-importer",
+      "agent-cli-calls-model-revisions",
       "agent-cli-calls-playwright-runner",
       "agent-cli-calls-proof-export",
       "agent-cli-calls-queries",
@@ -24322,6 +24648,7 @@
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/Random.lean",
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/Req.lean",
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/Resource.lean",
+      "extracted:imports:formal/Exegra.lean=>formal/Exegra/Revision.lean",
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/Search.lean",
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/Trace.lean",
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/Value.lean",
@@ -24747,6 +25074,8 @@
       "extracted:imports:src/core/ledger.js=>src/core/identity.js",
       "extracted:imports:src/core/operations.js=>src/core/identity.js",
       "extracted:imports:src/core/operations.js=>src/core/rename.js",
+      "extracted:imports:src/core/revisions.js=>src/core/identity.js",
+      "extracted:imports:src/core/revisions.js=>src/core/rename.js",
       "extracted:imports:src/core/validate.js=>src/core/identity.js"
      ],
      "events": [],
@@ -24761,6 +25090,7 @@
      "witnesses": [
       "agent-cli-calls-identity-and-spelling",
       "hand-realisation-calls-identity-and-spelling",
+      "model-revisions-calls-identity-and-spelling",
       "transactions-calls-identity-and-spelling",
       "validator-calls-identity-and-spelling"
      ],
@@ -25359,6 +25689,7 @@
       "generation-readiness-reads-metamodel",
       "hand-realisation-reads-metamodel",
       "identity-and-spelling-reads-metamodel",
+      "model-revisions-reads-metamodel",
       "parser-reads-metamodel",
       "spec-layers-reads-metamodel",
       "spec-store-reads-metamodel",
@@ -25556,6 +25887,77 @@
      "events": [],
      "ports": [],
      "id": "out:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "model-revisions": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:cli/change-commands.js=>src/core/revisions.js",
+      "extracted:imports:cli/read-commands.js=>src/core/revisions.js",
+      "extracted:imports:formal/Exegra.lean=>formal/Exegra/Revision.lean",
+      "extracted:imports:src/core/validate.js=>src/core/revisions.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "in",
+     "kind": "invokes",
+     "contract": null,
+     "witnesses": [
+      "agent-cli-calls-model-revisions",
+      "validator-calls-model-revisions"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:invokes:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/core/revisions.js=>src/core/identity.js",
+      "extracted:imports:src/core/revisions.js=>src/core/rename.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "invokes",
+     "contract": null,
+     "witnesses": [
+      "model-revisions-calls-identity-and-spelling"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:invokes:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "reads",
+     "contract": null,
+     "witnesses": [
+      "model-revisions-reads-metamodel"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:reads:-",
      "matchedBy": []
     }
    ],
@@ -27488,6 +27890,7 @@
      "contract": null,
      "witnesses": [
       "extracted:imports:cli/change-commands.js=>src/core/operations.js",
+      "extracted:imports:cli/change-commands.js=>src/core/project.js",
       "extracted:imports:cli/context.js=>src/core/operations.js",
       "extracted:imports:cli/context.js=>src/core/project.js",
       "extracted:imports:src/app/session.js=>src/core/project.js",
@@ -27770,6 +28173,7 @@
       "extracted:imports:src/core/validate.js=>src/core/query.js",
       "extracted:imports:src/core/validate.js=>src/core/readiness.js",
       "extracted:imports:src/core/validate.js=>src/core/relational-storage.js",
+      "extracted:imports:src/core/validate.js=>src/core/revisions.js",
       "extracted:imports:src/core/validate.js=>src/core/scenario-input.js",
       "extracted:imports:src/core/validate.js=>src/core/supplied-inputs.js",
       "extracted:imports:src/core/validate.js=>src/core/telemetry.js",
@@ -27802,6 +28206,7 @@
       "validator-calls-integrity-rules",
       "validator-calls-journey-evaluator",
       "validator-calls-metric-claims",
+      "validator-calls-model-revisions",
       "validator-calls-parser",
       "validator-invokes-semantic-abstraction"
      ],

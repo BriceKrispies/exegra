@@ -113,7 +113,7 @@
   {
    "path": "cli/change-commands.js",
    "language": "js",
-   "digest": "sha256:7d3ff9a5a7d806b99991ed41dad29ac2e0b4fbb74548495463f43be3d32a658e",
+   "digest": "sha256:dbd39097114c7c68140bfddf7895d98fe34c8927d226aec4f1f83df5949ba2fb",
    "imports": [
     {
      "spec": "node:fs",
@@ -173,6 +173,18 @@
      "spec": "./context.js",
      "how": "static",
      "resolved": "cli/context.js",
+     "external": false
+    },
+    {
+     "spec": "../src/core/project.js",
+     "how": "static",
+     "resolved": "src/core/project.js",
+     "external": false
+    },
+    {
+     "spec": "../src/core/revisions.js",
+     "how": "static",
+     "resolved": "src/core/revisions.js",
      "external": false
     },
     {
@@ -613,7 +625,7 @@
   {
    "path": "cli/read-commands.js",
    "language": "js",
-   "digest": "sha256:9ce952099b364d87d2e5c26bca8bd2df4cdc7d74568554b3bd01979996a8fbfb",
+   "digest": "sha256:7d7a31d0511521a3c8f41d0c114ae8a7a86274c98c5c6e3c34757f030560c0d6",
    "imports": [
     {
      "spec": "node:fs",
@@ -679,6 +691,12 @@
      "spec": "../src/core/ledger.js",
      "how": "static",
      "resolved": "src/core/ledger.js",
+     "external": false
+    },
+    {
+     "spec": "../src/core/revisions.js",
+     "how": "static",
+     "resolved": "src/core/revisions.js",
      "external": false
     }
    ]
@@ -1347,7 +1365,7 @@
   {
    "path": "formal/Exegra.lean",
    "language": "lean",
-   "digest": "sha256:d73f6f90f4596a12dfac2917cffee3d93baece68cd0c47f5313ff1c0aa4127c8",
+   "digest": "sha256:3c9be69a35162a457a5aa3c4b94aba9020b9b4e53945d2ba4576556694496be2",
    "imports": [
     {
      "spec": "Exegra.Number",
@@ -1761,6 +1779,12 @@
      "spec": "Exegra.Proofs.VisualEditFlow",
      "how": "import",
      "resolved": "formal/Exegra/Proofs/VisualEditFlow.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.Revision",
+     "how": "import",
+     "resolved": "formal/Exegra/Revision.lean",
      "external": false
     }
    ]
@@ -3550,6 +3574,12 @@
    "path": "formal/Exegra/Resource.lean",
    "language": "lean",
    "digest": "sha256:aadc4a0cee43f09683850191ca6dd4ce638aab01a1978363edf155402a573f83",
+   "imports": []
+  },
+  {
+   "path": "formal/Exegra/Revision.lean",
+   "language": "lean",
+   "digest": "sha256:dc6d2ceef3e2dcb7eceacc7e5ca33201d5727f5e186cf692bf0425c77492f6d3",
    "imports": []
   },
   {
@@ -6005,7 +6035,7 @@
   {
    "path": "src/core/identity.js",
    "language": "js",
-   "digest": "sha256:b0fc1958fa1807412f4c7846dc2154d36be66529c094ec37df4273aabe876f23",
+   "digest": "sha256:4e20a21c9e36d9ec6db2ec91f0f440944cd8bc5f6c2c06c8398df95532840304",
    "imports": [
     {
      "spec": "./sha256.js",
@@ -6405,7 +6435,7 @@
   {
    "path": "src/core/metamodel.json",
    "language": "json",
-   "digest": "sha256:74cad7c71167fabe61d918c87f37a12e3f78c142b493d2bd59be112db6909a88",
+   "digest": "sha256:c1694d670259a3a0888678096841dcde7c89b85f9fdb108b40267591ce167cd0",
    "imports": []
   },
   {
@@ -7110,6 +7140,25 @@
    ]
   },
   {
+   "path": "src/core/revisions.js",
+   "language": "js",
+   "digest": "sha256:e2b97f68ada6de20f5e1ac018dc418682050d12a23d9177cab7763729094ef21",
+   "imports": [
+    {
+     "spec": "./identity.js",
+     "how": "static",
+     "resolved": "src/core/identity.js",
+     "external": false
+    },
+    {
+     "spec": "./rename.js",
+     "how": "static",
+     "resolved": "src/core/rename.js",
+     "external": false
+    }
+   ]
+  },
+  {
    "path": "src/core/scenario-input.js",
    "language": "js",
    "digest": "sha256:b2383484c55544efa409571a87eeeecca7caed9666bcd0097b52e81c30088ad7",
@@ -7300,7 +7349,7 @@
   {
    "path": "src/core/validate.js",
    "language": "js",
-   "digest": "sha256:4a7e2382228c1cd9794065ddf1a93765ed768dd9f54b27c5ed2c372652331168",
+   "digest": "sha256:7c56fd2cd474367892d261cffb8786bff3677858372fa96b5d37cb693cb946d7",
    "imports": [
     {
      "spec": "./expr.js",
@@ -7558,6 +7607,12 @@
      "spec": "./unlifted.js",
      "how": "static",
      "resolved": "src/core/unlifted.js",
+     "external": false
+    },
+    {
+     "spec": "./revisions.js",
+     "how": "static",
+     "resolved": "src/core/revisions.js",
      "external": false
     }
    ]
@@ -14695,6 +14750,42 @@
    "ref": "tests/core/residency.test.js#integrity rules read regions and placements and follow carried data through a recursive relation",
    "file": "tests/core/residency.test.js",
    "line": 131
+  },
+  {
+   "claim": "revisions-replay-to-current",
+   "ref": "tests/core/revisions.test.js#revise records the whole schema as a first revision and the revisions then end at the current model",
+   "file": "tests/core/revisions.test.js",
+   "line": 33
+  },
+  {
+   "claim": "revisions-replay-to-current",
+   "ref": "tests/core/revisions.test.js#a step that does not apply and a model that moved past the last revision are errors",
+   "file": "tests/core/revisions.test.js",
+   "line": 57
+  },
+  {
+   "claim": "revision-steps-keep-identity",
+   "ref": "tests/core/revisions.test.js#a rename recorded as a revision is a rename of the same uid and nothing else",
+   "file": "tests/core/revisions.test.js",
+   "line": 80
+  },
+  {
+   "claim": "revision-effects-classified",
+   "ref": "tests/core/revisions.test.js#each step is classified by its effect on stored data",
+   "file": "tests/core/revisions.test.js",
+   "line": 93
+  },
+  {
+   "claim": "revision-steps-invertible",
+   "ref": "tests/core/revisions.test.js#replay is a function of the steps and every step that applies is undone by its inverse",
+   "file": "tests/core/revisions.test.js",
+   "line": 118
+  },
+  {
+   "claim": "revisions-replay-to-current",
+   "ref": "tests/core/revisions.test.js#revise --from compares with an earlier copy of the specification by uid",
+   "file": "tests/core/revisions.test.js",
+   "line": 141
   },
   {
    "claim": "edit-representations-equivalent",

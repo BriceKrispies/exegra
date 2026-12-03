@@ -16,6 +16,7 @@ import { identityTable, identityReport, resolveElement } from '../src/core/ident
 import { memberReferenceEdits, mentionsOf } from '../src/core/rename.js';
 import { unliftedBacklog } from '../src/core/unlifted.js';
 import { checkLedger, driftOf, contentHash } from '../src/core/ledger.js';
+import { replay, schemaOf, diffSchemas } from '../src/core/revisions.js';
 
 export const DEFAULT_FIND_LIMIT = 100;
 
@@ -231,6 +232,32 @@ export const READ_COMMANDS = {
     run: async (/** @type {any} */ ctx) => {
       const { project } = await loadProject(ctx);
       return { result: unliftedBacklog(requireModel(project)), semanticHash: project.semanticHash };
+    },
+  },
+
+  revisions: {
+    usage: 'revisions',
+    summary: 'Replays the recorded revisions from the empty schema: each step with the element it touches (its site now, when it still exists) and its effect on stored data (additive, destructive, needs-backfill, rename or none), the steps that do not apply, and whether the last revision ends at the current schema. Changes nothing.',
+    options: { ...INLINE_OPTIONS },
+    run: async (/** @type {any} */ ctx) => {
+      const { project } = await loadProject(ctx);
+      const model = requireModel(project);
+      const r = replay(model);
+      const t = identityTable(model);
+      const pending = r.problems.length ? null : diffSchemas(r.schema, schemaOf(model));
+      const revisions = (model.byKind.revision ?? []).map((rev) => ({
+        id: rev.id,
+        steps: r.effects.filter((x) => x.revision === rev.id).map((x) => ({ step: x.step, op: x.op, element: x.element, site: t.byUid.get(x.element)?.[0]?.site ?? null, effect: x.effect })),
+      }));
+      return {
+        result: {
+          revisions,
+          problems: r.problems.map((p) => ({ revision: p.revision.id, step: p.step, reason: p.reason })),
+          current: pending !== null && pending.length === 0,
+          ...(pending && pending.length ? { unrecorded: pending } : {}),
+        },
+        semanticHash: project.semanticHash,
+      };
     },
   },
 

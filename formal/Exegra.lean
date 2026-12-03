@@ -67,3 +67,4 @@ import Exegra.ProveLive
 import Exegra.ProveLiveSound
 import Exegra.ProveKernel
 import Exegra.Proofs.VisualEditFlow
+import Exegra.Revision
