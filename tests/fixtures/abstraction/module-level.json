@@ -2433,6 +2433,13 @@
    "elements": 1
   },
   {
+   "id": "module:src/core/spec-ir.js",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
    "id": "module:src/core/spelling.js",
    "kind": "module",
    "implicit": false,
@@ -4057,6 +4064,7 @@
   "source-editor",
   "spec-checker",
   "spec-guard",
+  "spec-ir",
   "spec-layers",
   "spec-store",
   "stable-serialization",
@@ -52844,6 +52852,7 @@
   "module:src/core/revisions.js": [],
   "module:src/core/scenario-input.js": [],
   "module:src/core/sha256.js": [],
+  "module:src/core/spec-ir.js": [],
   "module:src/core/spelling.js": [],
   "module:src/core/stable-json.js": [],
   "module:src/core/supplied-inputs.js": [],
@@ -57030,6 +57039,10 @@
     "extracted:imports:src/ui/realisation-panel.js=>src/core/sha256.js",
     "extracted:imports:src/ui/toolbar.js=>src/core/sha256.js"
    ]
+  },
+  "module:src/core/spec-ir.js": {
+   "out": [],
+   "in": []
   },
   "module:src/core/spelling.js": {
    "out": [],
@@ -70117,6 +70130,11 @@
      "matchedBy": []
     }
    ],
+   "ports": []
+  },
+  "module:src/core/spec-ir.js": {
+   "authority": "derived",
+   "groups": [],
    "ports": []
   },
   "module:src/core/spelling.js": {

@@ -99,7 +99,8 @@
         "tooling": "parts/structure-tooling.jsonc",
         "identity-and-spelling": "parts/structure-core-identity.jsonc",
         "hand-realisation": "parts/structure-core-identity.jsonc",
-        "model-revisions": "parts/structure-core-identity.jsonc"
+        "model-revisions": "parts/structure-core-identity.jsonc",
+        "spec-ir": "parts/structure-core-identity.jsonc"
       },
       "default": "parts/structure-top.jsonc"
     },
@@ -166,7 +167,8 @@
         "tooling": "parts/structure-tooling.jsonc",
         "identity-and-spelling": "parts/structure-core-identity.jsonc",
         "hand-realisation": "parts/structure-core-identity.jsonc",
-        "model-revisions": "parts/structure-core-identity.jsonc"
+        "model-revisions": "parts/structure-core-identity.jsonc",
+        "spec-ir": "parts/structure-core-identity.jsonc"
       },
       "default": "parts/structure-top.jsonc"
     },
@@ -260,7 +262,8 @@
         "tooling": "parts/claims-persistence-agent-tooling.jsonc",
         "identity-and-spelling": "parts/claims-core-identity.jsonc",
         "hand-realisation": "parts/claims-core-identity.jsonc",
-        "model-revisions": "parts/claims-core-identity.jsonc"
+        "model-revisions": "parts/claims-core-identity.jsonc",
+        "spec-ir": "parts/claims-core-identity.jsonc"
       },
       "default": "parts/claims-app-ui.jsonc"
     },
@@ -332,7 +335,8 @@
         "tooling": "parts/claims-persistence-agent-tooling.jsonc",
         "identity-and-spelling": "parts/claims-core-identity.jsonc",
         "hand-realisation": "parts/claims-core-identity.jsonc",
-        "model-revisions": "parts/claims-core-identity.jsonc"
+        "model-revisions": "parts/claims-core-identity.jsonc",
+        "spec-ir": "parts/claims-core-identity.jsonc"
       },
       "default": "parts/claims-app-ui.jsonc"
     },

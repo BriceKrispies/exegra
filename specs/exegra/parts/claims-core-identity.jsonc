@@ -399,6 +399,54 @@
           "Exegra.Revision.inverse"
         ]
       }
+    },
+    {
+      "id": "spec-ir-container-shape",
+      "kind": "invariant",
+      "statement": "A Spec IR module is stored only if it has the container shape of docs/spec-ir.md section 3: a container version and dialect versions the registry accepts (same major, not newer), well-formed uids used once, arguments that are an op, a reference by uid or a literal, types in the IR's type language, and foreign items with a contract, an anchor and a reason from the closed list; each departure is refused with a spec-ir code naming its path.",
+      "subjects": [
+        "spec-ir"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "rationale": "docs/spec-ir.md, The stored container (EX-69).",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "spec-ir-store-rejects-low-ops",
+      "kind": "invariant",
+      "statement": "The stored-form validator refuses any module that holds an op of a low dialect (in a body, nested in arguments or regions, or named in the header), an op of an unregistered dialect, or an op whose dialect the module header does not declare, so nothing a lifter could not raise is stored as if it were meaning.",
+      "subjects": [
+        "spec-ir"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "rationale": "docs/spec-ir.md, The stored container and Low ops are lifter-internal (EX-69).",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "spec-ir-tiers-from-store",
+      "kind": "invariant",
+      "statement": "Every stored declaration's coverage tier is a function of its own ops and signature: foreign items are foreign; a declaration that uses a binding op or an opaque capability op, carries a foreign type in its signature or a lib effect in its row is library-bound; everything else is neutral, and modelled when every capability it uses has a Lean model. A binding entry with means is neutral. Lines per tier sum to the census total.",
+      "subjects": [
+        "spec-ir"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "rationale": "docs/spec-ir.md, Coverage tiers (EX-69).",
+      "evaluate": {
+        "method": "external-evidence"
+      }
     }
   ]
 }

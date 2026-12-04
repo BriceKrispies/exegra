@@ -74,6 +74,36 @@
         ],
         "notes": "Built in EX-65. Run from validate.js and from revise (cli/change-commands.js) and revisions (cli/read-commands.js). formal/Exegra/Revision.lean models the step semantics and proves replay and inverse properties of the model."
       }
+    },
+    {
+      "id": "spec-ir",
+      "name": "Spec IR container",
+      "parent": "semantic-core",
+      "category": "logical",
+      "runsIn": "both",
+      "owner": "semantic-core",
+      "purpose": "Holds the stored form of the Spec IR, the language-neutral representation between the specification and target-language plugins: one op container (dialect.name, uid, args, attrs, regions, type) for every layer, with a version per dialect, and computes from it alone which declarations are neutral, library-bound or foreign.",
+      "responsibilities": [
+        "Check a module document against the container shape: semver container and dialect versions accepted by the registry, uids well-formed and unique, references by uid, types in the IR's type language, rows over registered dialects or declared effects, foreign items with a contract, an anchor and a reason from the closed list",
+        "Refuse to store a low op, an op of an unregistered dialect, or an op whose dialect is missing from the module header (spec-ir.low-op, spec-ir.dialect-unknown, spec-ir.dialect-undeclared)",
+        "Register the standard dialects: core, effects, the capability library with each capability's model status and opaque ops, and the structure kinds; plugins add binding packs and their private low dialects",
+        "Classify each declaration's local tier (neutral, library-bound, foreign) with the modelled and thin-wrapper signals, and total lines per tier for a census"
+      ],
+      "implementation": {
+        "status": "manual",
+        "language": "js",
+        "modules": [
+          "src/core/spec-ir.js"
+        ],
+        "notes": "Built in EX-69; the design is docs/spec-ir.md. Not yet called by validate.js or the command line: no specification stores IR modules until the TypeScript plugin lifts them."
+      },
+      "unknowns": [
+        "Effects, handlers, rows and interaction trees in the Lean core are design only (EX-70).",
+        "Schemes, closures with defunctionalisation, dyn, f64, refinements and opaque types in the checker and in Lean are design only (EX-71).",
+        "The capability library is registered by name and model status only; its types, op signatures, laws and Lean models are EX-72.",
+        "No plugin lifts or lowers yet: the TypeScript plugin, its spelling sidecar and binding packs are EX-73, the UI, view and style dialects EX-74, the SQL plugin EX-75.",
+        "Upgrade functions for dialect version bumps, the spelling sidecar format and the transitive portability census are specified in docs/spec-ir.md but not built (EX-69 follow-up under EX-68)."
+      ]
     }
   ],
   "relationships": [

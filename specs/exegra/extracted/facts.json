@@ -7190,9 +7190,15 @@
    "imports": []
   },
   {
+   "path": "src/core/spec-ir.js",
+   "language": "js",
+   "digest": "sha256:45a86cb03fee05c6c5b50600b4d12c2130df888c875420c4f5850464be5938db",
+   "imports": []
+  },
+  {
    "path": "src/core/spelling.js",
    "language": "js",
-   "digest": "sha256:fb89d7450b1dfd058f70552e011480d682ecc41219892bc24d68207fe0a082d2",
+   "digest": "sha256:f122a87e670cbf7f5663024024aafa4e861a8b96b7c95dfac957a8841d6dc857",
    "imports": []
   },
   {
@@ -12466,58 +12472,64 @@
    "line": 54
   },
   {
-   "claim": "rename-keeps-identity",
-   "ref": "tests/core/identity.test.js#RenameMember keeps the uid rewrites the structured references and reports every spelling that moved",
+   "claim": "spelling-collision-detected",
+   "ref": "tests/core/identity.test.js#digit runs stay apart in camel and pascal, so sec-1-1 and sec-11 do not collide",
    "file": "tests/core/identity.test.js",
    "line": 64
   },
   {
    "claim": "rename-keeps-identity",
+   "ref": "tests/core/identity.test.js#RenameMember keeps the uid rewrites the structured references and reports every spelling that moved",
+   "file": "tests/core/identity.test.js",
+   "line": 78
+  },
+  {
+   "claim": "rename-keeps-identity",
    "ref": "tests/core/identity.test.js#a rename that an override keeps from a target reports the target as pinned",
    "file": "tests/core/identity.test.js",
-   "line": 84
+   "line": 98
   },
   {
    "claim": "rename-keeps-identity",
    "ref": "tests/core/identity.test.js#renaming an event payload field rewrites event references and scenario payload keys in place",
    "file": "tests/core/identity.test.js",
-   "line": 93
+   "line": 107
   },
   {
    "claim": "rename-keeps-identity",
    "ref": "tests/core/identity.test.js#renaming an entity records its uid once and its members keep theirs",
    "file": "tests/core/identity.test.js",
-   "line": 105
+   "line": 119
   },
   {
    "claim": "rename-hand-edit-caught",
    "ref": "tests/core/identity.test.js#a hand rename of a recorded member is identity.unresolved and the transaction is refused",
    "file": "tests/core/identity.test.js",
-   "line": 120
+   "line": 134
   },
   {
    "claim": "rename-hand-edit-caught",
    "ref": "tests/core/identity.test.js#a name reused after a rename gets a fresh recorded uid and a hand-made duplicate is identity.duplicate",
    "file": "tests/core/identity.test.js",
-   "line": 132
+   "line": 146
   },
   {
    "claim": "rename-changes-nothing-else",
    "ref": "tests/core/identity.test.js#verifyRename refuses a change in which another element changed its spelling",
    "file": "tests/core/identity.test.js",
-   "line": 148
+   "line": 162
   },
   {
    "claim": "identity-refs",
    "ref": "tests/core/identity.test.js#refs answers for a member by site or uid and for an entity with the uids of both sides",
    "file": "tests/core/identity.test.js",
-   "line": 164
+   "line": 178
   },
   {
    "claim": "rename-keeps-identity",
    "ref": "tests/core/identity.test.js#renaming an element back to its birth name drops its now redundant identity record",
    "file": "tests/core/identity.test.js",
-   "line": 179
+   "line": 193
   },
   {
    "claim": "register-import-holds-every-line",
@@ -14989,6 +15001,30 @@
    "claim": "guard-leaves-other-calls-alone",
    "ref": "tests/core/spec-guard.test.js#the hook script exits 2 with the reason on stderr to refuse and 0 silently to allow",
    "file": "tests/core/spec-guard.test.js",
+   "line": 91
+  },
+  {
+   "claim": "spec-ir-container-shape",
+   "ref": "tests/core/spec-ir.test.js#a well-formed module validates, and the example in docs/spec-ir.md validates too",
+   "file": "tests/core/spec-ir.test.js",
+   "line": 49
+  },
+  {
+   "claim": "spec-ir-container-shape",
+   "ref": "tests/core/spec-ir.test.js#malformed containers are refused with a precise code",
+   "file": "tests/core/spec-ir.test.js",
+   "line": 58
+  },
+  {
+   "claim": "spec-ir-store-rejects-low-ops",
+   "ref": "tests/core/spec-ir.test.js#the store refuses a low op, an unregistered dialect and a dialect missing from the header",
+   "file": "tests/core/spec-ir.test.js",
+   "line": 71
+  },
+  {
+   "claim": "spec-ir-tiers-from-store",
+   "ref": "tests/core/spec-ir.test.js#each declaration gets its tier from the stored IR alone",
+   "file": "tests/core/spec-ir.test.js",
    "line": 91
   },
   {
