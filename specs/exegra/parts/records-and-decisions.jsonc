@@ -1662,6 +1662,23 @@
         "Library calls counted as a separate ffi tier without a path out: not taken. Binding entries with means make the tier mechanical and promotion one-way."
       ],
       "consequences": "What becomes assumed is exactly the set of native handlers and binding meanings, each named in a row or a binding and checked by conformance runs. Multi-shot handlers run only in Lean and the simulator; every plugin refuses them. The container validator and tier classifier exist; the calculus, the type additions, the capability models and the plugins are EX-70 to EX-75 under EX-68. docs/spec-ir.md is the specification."
+    },
+    {
+      "id": "dec-spec-ir-1-1",
+      "title": "Spec IR 1.1: exact means for host primitives, tiers per outlined unit, checked catalogues, and a spelling profile with deviations only",
+      "status": "accepted",
+      "task": "EX-76",
+      "subjects": [
+        "spec-ir"
+      ],
+      "context": "A first lift of real code into the IR round-tripped byte for byte with no foreign items, but its tiers were dominated by three host primitives left unbacked (number parsing, URL handling and date strings), one library-bound expression made a whole factory library-bound, unknown op names validated, packs were bare names, and the spelling sidecar recorded every formatter-visible detail.",
+      "decision": "Number parsing (ECMA-262 StringToNumber), the WHATWG URL Standard and the zone-independent ECMA date-string forms are ops with exact meaning, so their bindings take an exact means; other date strings take a domain means and stay library-bound unless the lifter shows the domain. Tiers attach to outlined units (closures, statements, record members) with owned lines. Every dialect declares a catalogue the validator checks, with the version that added each op; member references are resolved. Binding packs are validated data read by the classifier. Each capability has an opaque host escape and plugins may add opaque ops. Lifter gaps are an unrepresented tier. Spelling is a repository profile (formatter-implied layout, defaults, local rules) plus per-site deviations. The container is 1.1.0.",
+      "alternatives": [
+        "Keep tiers per declaration and ask lifters to split declarations: not taken. It changes the program the plugin must reproduce; outlining needs only a uid and a span.",
+        "Count lifter gaps as foreign: not taken. Foreign is a reviewed decision with a contract; a gap is a defect, and hiding it there would overstate review.",
+        "A means for every date string: not taken. The non-ISO fallback is implementation-defined, so no op can mean it exactly."
+      ],
+      "consequences": "Ordinary code that parses numbers, handles URLs or reads ISO timestamps is neutral; cap.url is assumed until it has a Lean model, so the modelled share falls where it was only high because such code was library-bound. A module that used an invented op no longer validates. Spelling density now measures choices; how far it falls is measured separately."
     }
   ]
 }

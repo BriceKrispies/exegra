@@ -1,29 +1,42 @@
-// The Spec IR's stored container (docs/spec-ir.md, section 3): the shape check, the stored-form guard
-// (no low ops, every dialect registered and declared) and the coverage tier of each declaration.
+// The Spec IR's stored container (docs/spec-ir.md): the shape check, the stored-form guard, op catalogues,
+// binding packs as data, coverage tiers per outlined unit, and the spelling sidecar schema.
 
-export const SPEC_IR_VERSION = '1.0.0';
+import { parseSig, STANDARD_DIALECTS } from './spec-ir-catalogue.js';
+
+export { parseSig } from './spec-ir-catalogue.js';
+export const SPEC_IR_VERSION = '1.1.0';
+export const SPELLING_VERSION = '1.0.0';
 
 /** @typedef {'core'|'effect'|'capability'|'structure'|'binding'|'low'} DialectClass */
-/** @typedef {'neutral'|'library-bound'|'foreign'} Tier */
+/** @typedef {'neutral'|'library-bound'|'foreign'|'unrepresented'} Tier */
+/** @typedef {import('./spec-ir-catalogue.js').OpSig & {means?: Means, symbol?: string}} CatalogueOp */
 /**
- * @typedef {{name: string, version: string, cls: DialectClass, model?: 'lean'|'oracle'|'assumed', opaqueOps?: string[]}} Dialect
+ * @typedef {{op: string, fidelity: 'exact'|'domain', domain?: string, args?: number[], chain?: boolean, spec?: string}} Means
+ * @typedef {{pack: string, version: string, plugin: string, package: {name: string, range: string}, types?: string[],
+ *   entries: Array<{sig: string, symbol: string, means?: Means}>}} BindingPack
+ * @typedef {{name: string, version: string, cls: DialectClass, model?: 'lean'|'oracle'|'assumed', ops?: Map<string, CatalogueOp>, pack?: BindingPack}} Dialect
  * @typedef {{code: string, severity: 'error', message: string, path: string}} IrFinding
  * @typedef {{uid: string, tier: Tier, lines: number, bindingDensity: number, modelled: boolean}} DeclReport
+ * @typedef {DeclReport & {decl: string, parent: string|null, kind: 'decl'|'closure'|'statement'|'member'|'unrepresented', ownLines: number}} UnitReport
  */
 
 export const DIALECT_CLASSES = ['core', 'effect', 'capability', 'structure', 'binding', 'low'];
 export const DECL_KINDS = ['type', 'effect', 'fn', 'handler', 'const', 'struct', 'binding', 'foreign'];
 export const FOREIGN_REASONS = ['meta-object-protocol', 'dynamic-code', 'host-object-model', 'frame-timing', 'dynamic-sql', 'other-with-review'];
+export const TIERS = /** @type {Tier[]} */ (['neutral', 'library-bound', 'foreign', 'unrepresented']);
 
 const UID_RE = /^u-[0-9a-f]{12}$/;
 const SEMVER_RE = /^(\d+)\.(\d+)\.(\d+)$/;
 const OP_RE = /^[a-z][a-z0-9-]*(\.[a-z0-9-]+)+$/;
+const PACK_RE = /^lib\.[a-z0-9-]+\.[a-z0-9-]+(\.[a-z0-9-]+)*$/;
 const ATOM_TYPES = ['unit', 'bool', 'num', 'f64', 'str', 'bytes', 'instant', 'date', 'duration', 'zone', 'uuid', 'dyn'];
 
-/** @param {any} v */
+/** @param {any} v @returns {v is Record<string, any>} */
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 /** @param {string} op */
 export const dialectOf = (op) => op.slice(0, op.lastIndexOf('.'));
+/** @param {string} op */
+const opName = (op) => op.slice(op.lastIndexOf('.') + 1);
 
 /** @param {string} a @param {string} b @returns {number} */
 function compareSemver(a, b) {
@@ -34,47 +47,108 @@ function compareSemver(a, b) {
 }
 
 /**
- * The standard dialects Exegra registers: core, effects, the capability library and the structure kinds.
- * Binding packs and low dialects are registered by plugins.
+ * The standard dialects with their op catalogues: core, effects, the capability library and the structure kinds.
+ * Binding packs (registerPack) and low dialects are added by plugins.
  * @returns {Map<string, Dialect>}
  */
 export function standardRegistry() {
-  /** @type {Dialect[]} */
-  const ds = [
-    { name: 'core', version: '1.0.0', cls: 'core' },
-    { name: 'eff', version: '1.0.0', cls: 'effect' },
-  ];
-  /** @type {Array<[string, 'lean'|'oracle'|'assumed', string[]?]>} */
-  const caps = [
-    ['json', 'lean'], ['time', 'lean'], ['random', 'oracle'], ['crypto', 'assumed'], ['st', 'lean'], ['div', 'lean'],
-    ['fail', 'lean'], ['fault', 'lean'], ['async', 'lean'], ['persist.rel', 'lean', ['cap.persist.rel.raw']],
-    ['persist.schema', 'lean'], ['persist.blob', 'lean'], ['messaging', 'lean'], ['http.serve', 'lean'],
-    ['http.client', 'oracle'], ['identity', 'lean'], ['observe', 'lean'], ['config', 'lean'], ['stream', 'lean'],
-    ['i18n', 'lean'], ['ui.host', 'lean'], ['ui.context', 'lean'], ['fs', 'oracle'], ['process', 'oracle'],
-  ];
-  for (const [id, model, opaque] of caps) ds.push({ name: `cap.${id}`, version: '1.0.0', cls: 'capability', model, ...(opaque ? { opaqueOps: opaque } : {}) });
-  for (const id of ['data', 'query', 'http', 'event', 'ui', 'config', 'mach', 'i18n', 'infra']) ds.push({ name: `struct.${id}`, version: '1.0.0', cls: 'structure' });
-  ds.push({ name: 'struct.style', version: '1.0.0', cls: 'structure', opaqueOps: ['struct.style.raw'] });
-  return new Map(ds.map((d) => [d.name, d]));
-}
-
-/** Every op of a list, depth first, through args and regions. @param {any[]} ops @returns {Generator<any>} */
-function* walkOps(ops) {
-  for (const o of ops) {
-    if (!isObj(o)) continue;
-    yield o;
-    for (const a of Array.isArray(o.args) ? o.args : []) if (isObj(a) && 'op' in a) yield* walkOps([a]);
-    for (const r of Array.isArray(o.regions) ? o.regions : []) if (isObj(r) && Array.isArray(r.body)) yield* walkOps(r.body);
+  /** @type {Map<string, Dialect>} */
+  const reg = new Map();
+  for (const src of STANDARD_DIALECTS) {
+    /** @type {Map<string, CatalogueOp>} */
+    const ops = new Map();
+    for (const [since, sigs] of Object.entries(src.ops)) for (const text of sigs) {
+      const sig = parseSig(text, since);
+      if (!sig) throw new Error(`Bad catalogue signature in ${src.name}: ${text}`);
+      ops.set(sig.name, sig);
+    }
+    reg.set(src.name, { name: src.name, version: src.version, cls: src.cls, ...(src.model ? { model: src.model } : {}), ops });
   }
+  return reg;
 }
 
-/** The ops a declaration holds. @param {any} d @returns {any[]} */
-function declOps(d) {
+/**
+ * Adds an opaque op to a capability's catalogue: a capability-specific host feature, counted as library-bound.
+ * @param {Map<string, Dialect>} registry @param {string} dialect @param {string} sigText @returns {CatalogueOp}
+ */
+export function addOpaqueOp(registry, dialect, sigText) {
+  const reg = registry.get(dialect);
+  if (!reg || reg.cls !== 'capability') throw new Error(`${dialect} is not a registered capability.`);
+  const sig = parseSig(sigText.replace(/\s*!?\s*$/, ' !'), reg.version);
+  if (!sig) throw new Error(`Bad signature: ${sigText}`);
+  if (reg.ops?.has(sig.name)) throw new Error(`${dialect}.${sig.name} is already in the catalogue.`);
+  (reg.ops ??= new Map()).set(sig.name, sig);
+  return sig;
+}
+
+/**
+ * Format and `means` findings for a binding pack (docs/spec-ir.md, section 9.2). Empty means it may be registered.
+ * @param {any} pack @param {Map<string, Dialect>} [registry] @returns {IrFinding[]}
+ */
+export function validatePack(pack, registry = standardRegistry()) {
+  /** @type {IrFinding[]} */
+  const findings = [];
+  /** @param {string} path @param {string} message */
+  const err = (path, message) => findings.push({ code: 'spec-ir.pack', severity: 'error', message, path });
+  if (!isObj(pack)) { err('', 'A binding pack is {pack, version, plugin, package, entries}.'); return findings; }
+  if (typeof pack.pack !== 'string' || !PACK_RE.test(pack.pack)) err('pack', `Pack name ${JSON.stringify(pack.pack)} is not lib.<plugin>.<package>.`);
+  else if (pack.pack.split('.')[1] !== pack.plugin) err('plugin', `Pack ${pack.pack} belongs to plugin ${pack.pack.split('.')[1]}, not ${pack.plugin}.`);
+  if (!SEMVER_RE.test(String(pack.version))) err('version', 'A pack has a semver version.');
+  if (!isObj(pack.package) || typeof pack.package.name !== 'string' || typeof pack.package.range !== 'string') err('package', 'package is {name, range}: the library and the versions the pack was generated from.');
+  if (pack.types !== undefined && (!Array.isArray(pack.types) || !pack.types.every((t) => typeof t === 'string'))) err('types', 'types lists the opaque type names the pack owns.');
+  if (!Array.isArray(pack.entries)) { err('entries', 'entries is a list of {sig, symbol, means?}.'); return findings; }
+  const seen = new Set();
+  pack.entries.forEach((/** @type {any} */ e, /** @type {number} */ i) => {
+    const p = `entries/${i}`;
+    const sig = isObj(e) && typeof e.sig === 'string' ? parseSig(e.sig) : null;
+    if (!sig) { err(`${p}/sig`, `Entry signature ${JSON.stringify(e?.sig)} does not parse.`); return; }
+    if (seen.has(sig.name)) err(`${p}/sig`, `Entry ${sig.name} is declared twice.`);
+    seen.add(sig.name);
+    if (typeof e.symbol !== 'string' || !e.symbol) err(`${p}/symbol`, 'An entry names the library symbol it binds.');
+    if (e.means === undefined) return;
+    const m = e.means;
+    if (!isObj(m) || typeof m.op !== 'string' || !OP_RE.test(m.op)) { err(`${p}/means`, 'means is {op, fidelity, domain?, args?, chain?, spec?}.'); return; }
+    const target = registry.get(dialectOf(m.op));
+    const tsig = target?.ops?.get(opName(m.op));
+    if (!target || !tsig || target.cls === 'binding' || target.cls === 'low') err(`${p}/means/op`, `${m.op} is not a core, effect, capability or structure op in the catalogue.`);
+    if (m.fidelity !== 'exact' && m.fidelity !== 'domain') err(`${p}/means/fidelity`, 'fidelity is exact or domain.');
+    if (m.fidelity === 'domain' && (typeof m.domain !== 'string' || !m.domain)) err(`${p}/means/domain`, 'A domain means names the input domain on which it agrees with the library.');
+    if (m.fidelity === 'exact' && m.domain !== undefined) err(`${p}/means/domain`, 'An exact means agrees on every input; it has no domain.');
+    if (m.args !== undefined && (!Array.isArray(m.args) || !m.args.every((/** @type {any} */ n) => Number.isInteger(n) && n >= 0 && n < sig.max))) err(`${p}/means/args`, 'args lists, for each argument of the meant op, the position of the binding argument it takes.');
+    if (tsig && !m.chain) {
+      const [lo, hi] = m.args ? [m.args.length, m.args.length] : [sig.min, sig.max];
+      if (lo < tsig.min || hi > tsig.max) err(`${p}/means/op`, `${sig.name} passes ${lo === hi ? lo : `${lo} to ${hi}`} arguments; ${m.op} takes ${tsig.min === tsig.max ? tsig.min : `${tsig.min} to ${tsig.max}`}.`);
+    }
+  });
+  return findings;
+}
+
+/**
+ * Registers a binding pack as a binding dialect whose catalogue is its entries.
+ * @param {Map<string, Dialect>} registry @param {BindingPack} pack @returns {IrFinding[]}
+ */
+export function registerPack(registry, pack) {
+  const findings = validatePack(pack, registry);
+  if (findings.length) return findings;
+  /** @type {Map<string, CatalogueOp>} */
+  const ops = new Map();
+  for (const e of pack.entries) {
+    const sig = /** @type {import('./spec-ir-catalogue.js').OpSig} */ (parseSig(e.sig));
+    ops.set(sig.name, { ...sig, openAttrs: true, symbol: e.symbol, ...(e.means ? { means: e.means } : {}) });
+  }
+  registry.set(pack.pack, { name: pack.pack, version: pack.version, cls: 'binding', ops, pack });
+  return [];
+}
+
+/** The ops a declaration holds, each with its position. @param {any} d @returns {Array<[any, 'statement'|'arg']>} */
+function declRoots(d) {
+  /** @param {any} r @returns {Array<[any, 'statement']>} */
+  const body = (r) => (isObj(r) && Array.isArray(r.body) ? r.body.map((/** @type {any} */ o) => [o, 'statement']) : []);
   switch (d.kind) {
-    case 'fn': return isObj(d.body) && Array.isArray(d.body.body) ? d.body.body : [];
-    case 'const': return isObj(d.value) ? [d.value] : [];
-    case 'struct': return Array.isArray(d.body) ? d.body : [];
-    case 'handler': return (Array.isArray(d.clauses) ? d.clauses : []).flatMap((/** @type {any} */ c) => (isObj(c) && isObj(c.body) && Array.isArray(c.body.body) ? c.body.body : []));
+    case 'fn': return body(d.body);
+    case 'const': return isObj(d.value) ? [[d.value, 'arg']] : [];
+    case 'struct': return Array.isArray(d.body) ? d.body.map((/** @type {any} */ o) => [o, 'statement']) : [];
+    case 'handler': return (Array.isArray(d.clauses) ? d.clauses : []).flatMap((/** @type {any} */ c) => body(c?.body));
     default: return [];
   }
 }
@@ -96,7 +170,7 @@ function signatureTypes(d) {
 }
 
 /**
- * Shape and stored-form findings for one module document. Empty means it may be stored.
+ * Shape, catalogue and stored-form findings for one module document. Empty means it may be stored.
  * @param {any} doc @param {Map<string, Dialect>} [registry]
  * @returns {IrFinding[]}
  */
@@ -111,9 +185,12 @@ export function validateModule(doc, registry = standardRegistry()) {
   if (!ir) err('spec-ir.format', 'ir', `ir ${JSON.stringify(doc.ir)} is not a semver.`);
   else if (ir[1] !== SEMVER_RE.exec(SPEC_IR_VERSION)?.[1] || compareSemver(doc.ir, SPEC_IR_VERSION) > 0) err('spec-ir.version', 'ir', `Container ${doc.ir} is not accepted; this store reads ${SPEC_IR_VERSION} and older minors of the same major.`);
   if (typeof doc.path !== 'string' || !doc.path) err('spec-ir.format', 'path', 'A module has a logical path.');
+  /** Uids an import makes visible: declarations and their members. */
+  const imported = new Set();
   if (!Array.isArray(doc.imports)) err('spec-ir.format', 'imports', 'imports is a list of {module, names}.');
   else doc.imports.forEach((/** @type {any} */ im, /** @type {number} */ i) => {
     if (!isObj(im) || !UID_RE.test(String(im.module)) || !Array.isArray(im.names) || !im.names.every((/** @type {any} */ n) => UID_RE.test(String(n)))) err('spec-ir.format', `imports/${i}`, 'An import is {module: uid, names: [uid]}.');
+    else for (const n of im.names) imported.add(n);
   });
 
   /** @type {Record<string, string>} */
@@ -130,6 +207,9 @@ export function validateModule(doc, registry = standardRegistry()) {
 
   /** @type {Map<string, string>} */
   const uids = new Map();
+  const fieldUids = new Set(), variantUids = new Set();
+  /** Member references, resolved once every type is seen. @type {Array<{kind: 'field'|'variant', uid: any, path: string}>} */
+  const memberRefs = [];
   /** @param {any} u @param {string} path @param {boolean} required */
   const uid = (u, path, required) => {
     if (u === undefined && !required) return;
@@ -164,7 +244,12 @@ export function validateModule(doc, registry = standardRegistry()) {
       case 'record': case 'sum': {
         const key = t.k === 'record' ? 'fields' : 'variants';
         if (!Array.isArray(t[key])) { err('spec-ir.type', path, `${t.k} has ${key}: [{uid, ty}].`); return; }
-        t[key].forEach((/** @type {any} */ m, /** @type {number} */ i) => { if (!isObj(m)) { err('spec-ir.type', `${path}/${key}/${i}`, 'A member is {uid, ty}.'); return; } uid(m.uid, `${path}/${key}/${i}/uid`, true); sub(m.ty, `${key}/${i}/ty`); });
+        t[key].forEach((/** @type {any} */ m, /** @type {number} */ i) => {
+          if (!isObj(m)) { err('spec-ir.type', `${path}/${key}/${i}`, 'A member is {uid, ty}.'); return; }
+          uid(m.uid, `${path}/${key}/${i}/uid`, true);
+          (t.k === 'record' ? fieldUids : variantUids).add(m.uid);
+          sub(m.ty, `${key}/${i}/ty`);
+        });
         return;
       }
       case 'refine': sub(t.of, 'of'); if (t.pred === undefined) err('spec-ir.type', path, 'refine has a pred.'); return;
@@ -194,6 +279,45 @@ export function validateModule(doc, registry = standardRegistry()) {
     checkParams(r.params, `${path}/params`);
     r.body.forEach((/** @type {any} */ o, /** @type {number} */ i) => checkOp(o, `${path}/body/${i}`));
   };
+  /** @param {string} kind @param {any} v @param {string} path @param {string} what */
+  const checkAttr = (kind, v, path, what) => {
+    const bad = (/** @type {string} */ expected) => err('spec-ir.op-attrs', path, `${what} is ${expected}; got ${JSON.stringify(v)}.`);
+    switch (kind) {
+      case 'field': case 'variant': memberRefs.push({ kind, uid: v, path }); return;
+      case 'fields': case 'variants':
+        if (!Array.isArray(v)) return bad('a list of member uids');
+        v.forEach((x, i) => memberRefs.push({ kind: kind === 'fields' ? 'field' : 'variant', uid: x, path: `${path}/${i}` }));
+        return;
+      case 'uid': if (!UID_RE.test(String(v))) bad('a uid'); return;
+      case 'str': if (typeof v !== 'string') bad('a string'); return;
+      case 'num': if (typeof v !== 'number') bad('a number'); return;
+      case 'int': if (!Number.isInteger(v)) bad('an integer'); return;
+      case 'bool': if (typeof v !== 'boolean') bad('a boolean'); return;
+      case 'type': checkTy(v, path); return;
+      case 'any': return;
+      default: if (!kind.split('|').includes(v)) bad(`one of ${kind.split('|').join(', ')}`);
+    }
+  };
+  /** @param {any} o @param {CatalogueOp} sig @param {string} path */
+  const checkAgainst = (o, sig, path) => {
+    const n = Array.isArray(o.args) ? o.args.length : 0;
+    if (n < sig.min || n > sig.max) err('spec-ir.op-arity', `${path}/args`, `${o.op} takes ${sig.min === sig.max ? sig.min : sig.max === Infinity ? `at least ${sig.min}` : `${sig.min} to ${sig.max}`} arguments; got ${n}.`);
+    const regions = Array.isArray(o.regions) ? o.regions : [];
+    if (sig.regions) {
+      if (regions.length !== sig.regions.length) err('spec-ir.op-regions', `${path}/regions`, `${o.op} has ${sig.regions.length} regions; got ${regions.length}.`);
+      else sig.regions.forEach((k, i) => {
+        const got = Array.isArray(regions[i]?.params) ? regions[i].params.length : 0;
+        if (k >= 0 && got !== k) err('spec-ir.op-regions', `${path}/regions/${i}/params`, `Region ${i} of ${o.op} binds ${k} parameters; got ${got}.`);
+      });
+    }
+    const attrs = isObj(o.attrs) ? o.attrs : {};
+    for (const [name, a] of Object.entries(sig.attrs)) if (attrs[name] === undefined && !a.optional) err('spec-ir.op-attrs', `${path}/attrs`, `${o.op} requires attribute ${name}.`);
+    for (const [name, v] of Object.entries(attrs)) {
+      const a = sig.attrs[name];
+      if (a) checkAttr(a.kind, v, `${path}/attrs/${name}`, `${o.op} attribute ${name}`);
+      else if (!sig.openAttrs) err('spec-ir.op-attrs', `${path}/attrs/${name}`, `${o.op} has no attribute ${name}.`);
+    }
+  };
   /** @param {any} o @param {string} path */
   const checkOp = (o, path) => {
     if (!isObj(o) || typeof o.op !== 'string' || !OP_RE.test(o.op)) { err('spec-ir.format', path, `An op is {op: "dialect.name", ...}; got ${JSON.stringify(isObj(o) ? o.op : o)}.`); return; }
@@ -202,6 +326,14 @@ export function validateModule(doc, registry = standardRegistry()) {
     if (!reg) err('spec-ir.dialect-unknown', path, `${o.op}: dialect ${dn} is not registered.`);
     else if (reg.cls === 'low') err('spec-ir.low-op', path, `${o.op} is a low op and may not be stored; raise it or outline it as a foreign item.`);
     else if (header[dn] === undefined) err('spec-ir.dialect-undeclared', path, `${o.op}: ${dn} is not in the module header.`);
+    else {
+      const sig = reg.ops?.get(opName(o.op));
+      if (!sig) err('spec-ir.op-unknown', path, `${o.op} is not in the ${dn} ${reg.version} catalogue.`);
+      else {
+        if (SEMVER_RE.test(String(header[dn])) && compareSemver(String(header[dn]), sig.since) < 0) err('spec-ir.version', path, `${o.op} needs ${dn} ${sig.since}; the module header declares ${header[dn]}.`);
+        checkAgainst(o, sig, path);
+      }
+    }
     uid(o.uid, `${path}/uid`, false);
     if (o.args !== undefined) {
       if (!Array.isArray(o.args)) err('spec-ir.format', `${path}/args`, 'args is a list.');
@@ -246,6 +378,7 @@ export function validateModule(doc, registry = standardRegistry()) {
         const reg = registry.get(String(d.dialect));
         if (!reg || reg.cls !== 'structure') err('spec-ir.dialect-unknown', `${p}/dialect`, `${d.dialect} is not a registered structure dialect.`);
         else if (header[d.dialect] === undefined) err('spec-ir.dialect-undeclared', `${p}/dialect`, `${d.dialect} is not in the module header.`);
+        else if (typeof d.entity === 'string' && !reg.ops?.has(d.entity)) err('spec-ir.op-unknown', `${p}/entity`, `${d.entity} is not a declaration kind of ${d.dialect}.`);
         if (typeof d.entity !== 'string') err('spec-ir.format', `${p}/entity`, 'A structure declaration names its entity kind.');
         if (!Array.isArray(d.body)) err('spec-ir.format', `${p}/body`, 'A structure declaration has a body of ops.');
         else d.body.forEach((/** @type {any} */ o, /** @type {number} */ j) => checkOp(o, `${p}/body/${j}`));
@@ -262,11 +395,29 @@ export function validateModule(doc, registry = standardRegistry()) {
       case 'foreign':
         checkTy(d.ty, `${p}/ty`); checkRow(d.row, `${p}/row`);
         if (!isObj(d.contract)) err('spec-ir.foreign', `${p}/contract`, 'A foreign item has a contract.');
-        if (!isObj(d.anchor) || typeof d.anchor.path !== 'string' || typeof d.anchor.locator !== 'string' || typeof d.anchor.hash !== 'string') err('spec-ir.foreign', `${p}/anchor`, 'A foreign item has an anchor {path, locator, hash}.');
+        if (!isAnchor(d.anchor)) err('spec-ir.foreign', `${p}/anchor`, 'A foreign item has an anchor {path, locator, hash}.');
         if (!FOREIGN_REASONS.includes(d.because)) err('spec-ir.foreign', `${p}/because`, `because is one of ${FOREIGN_REASONS.join(', ')}.`);
         break;
     }
   });
+
+  if (doc.unrepresented !== undefined) {
+    if (!Array.isArray(doc.unrepresented)) err('spec-ir.unrepresented', 'unrepresented', 'unrepresented is a list of {uid, anchor, construct, lines?}.');
+    else doc.unrepresented.forEach((/** @type {any} */ g, /** @type {number} */ i) => {
+      const p = `unrepresented/${i}`;
+      if (!isObj(g)) { err('spec-ir.unrepresented', p, 'A gap is {uid, anchor, construct, lines?, note?}.'); return; }
+      uid(g.uid, `${p}/uid`, true);
+      if (!isAnchor(g.anchor)) err('spec-ir.unrepresented', `${p}/anchor`, 'A gap has an anchor {path, locator, hash}.');
+      if (typeof g.construct !== 'string' || !g.construct) err('spec-ir.unrepresented', `${p}/construct`, 'A gap names the source construct the lifter could not represent.');
+      if (g.lines !== undefined && (!Number.isInteger(g.lines) || g.lines < 1)) err('spec-ir.unrepresented', `${p}/lines`, 'lines is a positive integer.');
+    });
+  }
+
+  for (const r of memberRefs) {
+    const known = (r.kind === 'field' ? fieldUids : variantUids).has(r.uid) || imported.has(r.uid);
+    if (!UID_RE.test(String(r.uid))) err('spec-ir.ref', r.path, `A ${r.kind} reference names a uid; got ${JSON.stringify(r.uid)}.`);
+    else if (!known) err(`spec-ir.${r.kind}-unknown`, r.path, `${r.uid} is not a ${r.kind} of a record or sum type in this module or its imports.`);
+  }
   return findings;
 
   /** @param {any} params @param {string} path */
@@ -275,46 +426,256 @@ export function validateModule(doc, registry = standardRegistry()) {
   }
 }
 
+/** @param {any} a */
+const isAnchor = (a) => isObj(a) && typeof a.path === 'string' && typeof a.locator === 'string' && typeof a.hash === 'string';
+
 /**
- * The local coverage tier of one declaration, from its own ops and signature (docs/spec-ir.md, section 9.1).
+ * Tiers per outlined unit of one declaration (docs/spec-ir.md, section 9.2). A unit is the declaration itself, or
+ * a closure, a statement or a record member with a recorded uid and a line count; each op counts toward its
+ * innermost unit, and a unit owns its lines minus those of its child units.
+ * @param {any} d @param {Map<string, Dialect>} [registry] @param {Record<string, number>} [linesByUid]
+ * @returns {UnitReport[]}
+ */
+export function classifyUnits(d, registry = standardRegistry(), linesByUid = {}) {
+  const rootLines = linesByUid[d.uid] ?? 1;
+  if (d.kind === 'foreign') return [{ uid: d.uid, decl: d.uid, parent: null, kind: 'decl', tier: 'foreign', lines: rootLines, ownLines: rootLines, bindingDensity: 0, modelled: false }];
+  /** @typedef {{uid: string, parent: string|null, kind: UnitReport['kind'], lines: number, total: number, bound: number, unmodelled: boolean, forced: boolean}} Acc */
+  /** @type {Acc[]} */
+  const units = [];
+  /** @param {string} uid @param {string|null} parent @param {UnitReport['kind']} kind @param {number} lines @returns {Acc} */
+  const unit = (uid, parent, kind, lines) => { const u = { uid, parent, kind, lines, total: 0, bound: 0, unmodelled: false, forced: false }; units.push(u); return u; };
+  const root = unit(d.uid, null, 'decl', rootLines);
+  const performed = new Set();
+  /** @param {any} o @param {Acc} u */
+  const tally = (o, u) => {
+    // A closure is a binder, not an operation: it does not dilute its body's binding density.
+    if (o.op === 'eff.clo') return;
+    u.total++;
+    let reg = registry.get(dialectOf(String(o.op)));
+    let sig = reg?.ops?.get(opName(String(o.op)));
+    if (reg?.cls === 'binding') {
+      // An exact means counts as the op it means; a domain means stays library-bound until the lifter proves the domain.
+      if (sig?.means?.fidelity !== 'exact') { u.bound++; return; }
+      reg = registry.get(dialectOf(sig.means.op));
+      sig = reg?.ops?.get(opName(sig.means.op));
+    }
+    if (sig?.opaque) u.bound++;
+    if (reg?.cls === 'capability') { performed.add(reg.name); if (reg.model !== 'lean') u.unmodelled = true; }
+  };
+  /** @param {any} o @param {Acc} u @param {'statement'|'member'|'arg'} pos */
+  const visit = (o, u, pos) => {
+    if (!isObj(o)) return;
+    let here = u;
+    if (typeof o.uid === 'string' && linesByUid[o.uid] !== undefined && (o.op === 'eff.clo' || pos !== 'arg')) here = unit(o.uid, u.uid, o.op === 'eff.clo' || pos === 'arg' ? 'closure' : pos, linesByUid[o.uid]);
+    tally(o, here);
+    for (const a of Array.isArray(o.args) ? o.args : []) if (isObj(a) && 'op' in a) visit(a, here, o.op === 'core.record' ? 'member' : 'arg');
+    for (const r of Array.isArray(o.regions) ? o.regions : []) for (const b of isObj(r) && Array.isArray(r.body) ? r.body : []) visit(b, here, 'statement');
+  };
+  for (const [o, pos] of declRoots(d)) visit(o, root, pos);
+
+  const rows = d.kind === 'fn' || d.kind === 'binding' || d.kind === 'handler' ? (d.row?.effects ?? []) : [];
+  const anyBound = units.some((u) => u.bound > 0);
+  // Row labels are derived from the body; one counts on the remainder only where no op of the body accounts for it.
+  if (signatureTypes(d).some(tyHasForeign) || (!anyBound && rows.some((/** @type {string} */ l) => l.startsWith('lib.')))) root.forced = true;
+  for (const l of rows) { const reg = registry.get(l); if (reg?.cls === 'capability' && reg.model !== 'lean' && !performed.has(l)) root.unmodelled = true; }
+
+  return units.map((u) => {
+    const childLines = units.filter((c) => c.parent === u.uid).reduce((s, c) => s + c.lines, 0);
+    /** @type {Tier} */
+    const tier = u === root && d.kind === 'binding' ? (d.means ? 'neutral' : 'library-bound') : u.bound > 0 || u.forced ? 'library-bound' : 'neutral';
+    return { uid: u.uid, decl: d.uid, parent: u.parent, kind: u.kind, tier, lines: u.lines, ownLines: Math.max(0, u.lines - childLines),
+      bindingDensity: u.total ? u.bound / u.total : 0, modelled: tier === 'neutral' && !u.unmodelled };
+  });
+}
+
+/**
+ * The local coverage tier of one whole declaration, from its own ops and signature (docs/spec-ir.md, section 9.1).
  * @param {any} d @param {Map<string, Dialect>} [registry] @param {number} [lines]
  * @returns {DeclReport}
  */
 export function classifyDecl(d, registry = standardRegistry(), lines = 1) {
-  if (d.kind === 'foreign') return { uid: d.uid, tier: 'foreign', lines, bindingDensity: 0, modelled: false };
-  let total = 0, bound = 0, modelled = true;
-  for (const o of walkOps(declOps(d))) {
-    total++;
-    const reg = registry.get(dialectOf(String(o.op)));
-    if (reg?.cls === 'binding' || reg?.opaqueOps?.includes(o.op)) bound++;
-    if (reg?.cls === 'capability' && reg.model !== 'lean') modelled = false;
-  }
-  const rows = d.kind === 'fn' || d.kind === 'binding' || d.kind === 'handler' ? (d.row?.effects ?? []) : [];
-  for (const l of rows) { const reg = registry.get(l); if (reg?.cls === 'capability' && reg.model !== 'lean') modelled = false; }
-  const libRow = rows.some((/** @type {string} */ l) => l.startsWith('lib.'));
-  const sigForeign = signatureTypes(d).some(tyHasForeign);
-  // A binding entry with `means` is capability-backed: its uses are stored as the op it means.
-  const tier = d.kind === 'binding' ? (d.means ? 'neutral' : 'library-bound') : bound > 0 || libRow || sigForeign ? 'library-bound' : 'neutral';
-  return { uid: d.uid, tier, lines, bindingDensity: total ? bound / total : 0, modelled: tier === 'neutral' && modelled };
+  const [r] = classifyUnits(d, registry, { [d.uid]: lines });
+  return { uid: r.uid, tier: r.tier, lines: r.lines, bindingDensity: r.bindingDensity, modelled: r.modelled };
 }
 
 /**
- * Lines per tier over stored modules, with the modelled and thin-wrapper sub-shares. Lines come from the
- * spelling layer's anchors; a declaration without an entry counts as one line.
+ * Lines per tier over stored modules, with the modelled and thin-wrapper sub-shares. Lines come from the spelling
+ * layer's anchors, per declaration and per outlined unit; a declaration without an entry counts as one line.
  * @param {any[]} modules @param {Map<string, Dialect>} [registry] @param {Record<string, number>} [linesByUid]
+ * @param {{granularity?: 'unit'|'decl'}} [options]
  */
-export function census(modules, registry = standardRegistry(), linesByUid = {}) {
+export function census(modules, registry = standardRegistry(), linesByUid = {}, options = {}) {
   /** @type {Record<Tier, number>} */
-  const lines = { neutral: 0, 'library-bound': 0, foreign: 0 };
+  const lines = { neutral: 0, 'library-bound': 0, foreign: 0, unrepresented: 0 };
   let modelled = 0, thinWrapper = 0;
-  /** @type {DeclReport[]} */
+  /** @type {UnitReport[]} */
   const reports = [];
-  for (const m of modules) for (const d of m.decls ?? []) {
-    const r = classifyDecl(d, registry, linesByUid[d.uid] ?? 1);
-    reports.push(r);
-    lines[r.tier] += r.lines;
-    if (r.modelled) modelled += r.lines;
-    if (r.tier === 'library-bound' && r.bindingDensity > 0.5) thinWrapper += r.lines;
+  for (const m of modules) {
+    for (const d of m.decls ?? []) {
+      const units = classifyUnits(d, registry, options.granularity === 'decl' ? { [d.uid]: linesByUid[d.uid] ?? 1 } : linesByUid);
+      for (const r of units) {
+        reports.push(r);
+        lines[r.tier] += r.ownLines;
+        if (r.modelled) modelled += r.ownLines;
+        if (r.tier === 'library-bound' && r.bindingDensity > 0.5) thinWrapper += r.ownLines;
+      }
+    }
+    for (const g of m.unrepresented ?? []) {
+      const n = g.lines ?? linesByUid[g.uid] ?? 1;
+      reports.push({ uid: g.uid, decl: g.uid, parent: null, kind: 'unrepresented', tier: 'unrepresented', lines: n, ownLines: n, bindingDensity: 0, modelled: false });
+      lines.unrepresented += n;
+    }
   }
-  return { reports, lines, modelled, thinWrapper, total: lines.neutral + lines['library-bound'] + lines.foreign };
+  return { reports, lines, modelled, thinWrapper, total: TIERS.reduce((s, t) => s + lines[t], 0) };
+}
+
+// The spelling sidecar (docs/spec-ir.md, section 10).
+
+const PROFILE_KEYS = ['profile', 'id', 'version', 'plugin', 'formatter', 'layout', 'defaults', 'rules', 'naming', 'effects', 'representations', 'ext'];
+const SIDECAR_KEYS = ['spelling', 'module', 'profile', 'names', 'deviations', 'layout', 'residue', 'ext'];
+const WHEN_KEYS = ['op', 'dialect', 'kind', 'parent', 'role', 'in'];
+const LAYOUT_KINDS = ['comment', 'blank', 'expanded', 'collapsed'];
+const ROLE_PATH_RE = /^[a-z]+\/\d+(\/[a-z]+\/\d+)*$/;
+const FORM_RE = /^([a-z][a-z0-9-]*:)?[a-z][a-z0-9.-]*$/;
+
+/**
+ * Findings for a spelling profile: the formatter, its layout policy, per-project defaults and local context rules.
+ * @param {any} p @returns {IrFinding[]}
+ */
+export function validateProfile(p) {
+  /** @type {IrFinding[]} */
+  const findings = [];
+  /** @param {string} path @param {string} message */
+  const err = (path, message) => findings.push({ code: 'spelling.profile', severity: 'error', message, path });
+  if (!isObj(p)) { err('', 'A profile is {profile, id, version, plugin, formatter, layout, defaults, rules}.'); return findings; }
+  for (const k of Object.keys(p)) if (!PROFILE_KEYS.includes(k)) err(k, `Unknown profile key ${k}; extensions go under ext.`);
+  if (SEMVER_RE.exec(String(p.profile))?.[1] !== SEMVER_RE.exec(SPELLING_VERSION)?.[1]) err('profile', `profile is the schema version, ${SPELLING_VERSION} or an older minor.`);
+  if (typeof p.id !== 'string' || !p.id) err('id', 'A profile has an id.');
+  if (!SEMVER_RE.test(String(p.version))) err('version', 'A profile has a semver version.');
+  if (typeof p.plugin !== 'string') err('plugin', 'A profile names the plugin that reads it.');
+  if (!isObj(p.formatter) || typeof p.formatter.name !== 'string' || typeof p.formatter.version !== 'string') err('formatter', 'formatter is {name, version, config?}: the pinned formatter whose output implies layout.');
+  if (p.layout !== undefined && (!isObj(p.layout) || !Object.values(p.layout).every((v) => typeof v === 'string'))) err('layout', 'layout maps a layout fact kind to its policy.');
+  if (p.defaults !== undefined && !isObj(p.defaults)) err('defaults', 'defaults maps a form to its project default.');
+  else for (const f of Object.keys(p.defaults ?? {})) if (!FORM_RE.test(f)) err(`defaults/${f}`, `${f} is not a form name.`);
+  if (p.rules !== undefined && !Array.isArray(p.rules)) err('rules', 'rules is a list of {when, form, value}.');
+  else (p.rules ?? []).forEach((/** @type {any} */ r, /** @type {number} */ i) => {
+    if (!isObj(r) || !isObj(r.when) || typeof r.form !== 'string' || !FORM_RE.test(r.form) || r.value === undefined) { err(`rules/${i}`, 'A rule is {when, form, value}.'); return; }
+    for (const [k, v] of Object.entries(r.when)) if (!WHEN_KEYS.includes(k) || typeof v !== 'string') err(`rules/${i}/when/${k}`, `A rule matches on ${WHEN_KEYS.join(', ')}, each a string.`);
+  });
+  if (p.ext !== undefined && !isObj(p.ext)) err('ext', 'ext is an object of namespaced extensions.');
+  return findings;
+}
+
+/**
+ * The form a profile gives a site: the most specific matching rule (the later one on a tie), else the project
+ * default, else undefined (the formatter decides).
+ * @param {any} profile @param {string} form
+ * @param {{op?: string, dialect?: string, kind?: string, parent?: string, role?: string, ancestors?: string[]}} site
+ */
+export function resolveForm(profile, form, site) {
+  let best, score = -1;
+  for (const r of profile?.rules ?? []) {
+    if (r.form !== form) continue;
+    const keys = Object.entries(r.when ?? {});
+    const ok = keys.every(([k, v]) => (k === 'in' ? (site.ancestors ?? []).includes(v) : /** @type {any} */ (site)[k] === v));
+    if (ok && keys.length >= score) { best = r.value; score = keys.length; }
+  }
+  return score >= 0 ? best : profile?.defaults?.[form];
+}
+
+/**
+ * Locates a sidecar site in a module: a recorded uid, then a role path below it.
+ * @param {any} module @param {string} at @param {string} [path]
+ * @returns {{op?: string, dialect?: string, kind?: string, parent?: string, role?: string, ancestors: string[]}|null}
+ */
+export function locateSite(module, at, path) {
+  /** @type {{node: any, kind: string, ancestors: string[], role?: string}|undefined} */
+  let start;
+  /** @param {any} o @param {string} kind @param {string[]} anc @param {string} role */
+  const scan = (o, kind, anc, role) => {
+    if (!isObj(o) || start) return;
+    if (o.uid === at && typeof o.op === 'string') { start = { node: o, kind, ancestors: anc, role }; return; }
+    const next = typeof o.op === 'string' ? [...anc, o.op] : anc;
+    (Array.isArray(o.args) ? o.args : []).forEach((a) => scan(a, kind, next, 'args'));
+    for (const r of Array.isArray(o.regions) ? o.regions : []) (isObj(r) && Array.isArray(r.body) ? r.body : []).forEach((/** @type {any} */ b) => scan(b, kind, next, 'body'));
+  };
+  for (const d of Array.isArray(module?.decls) ? module.decls : []) {
+    if (d?.uid === at) { start = { node: d, kind: d.kind, ancestors: [] }; break; }
+    for (const [o, pos] of declRoots(d)) scan(o, d.kind, [], pos === 'statement' ? 'body' : 'value');
+    for (const c of d?.kind === 'handler' && Array.isArray(d.clauses) ? d.clauses : []) if (c?.uid === at) start = { node: c, kind: d.kind, ancestors: [] };
+    if (start) break;
+  }
+  if (!start) return null;
+  let { node, ancestors, role } = start;
+  const segs = path ? path.split('/') : [];
+  for (let i = 0; i < segs.length; i += 2) {
+    const key = segs[i], idx = Number(segs[i + 1]);
+    const v = node?.[key];
+    const next = Array.isArray(v) ? v[idx] : isObj(v) && Array.isArray(v.body) ? v.body[idx] : undefined;
+    if (!isObj(next)) return null;
+    if (typeof node.op === 'string') ancestors = [...ancestors, node.op];
+    node = next; role = key;
+  }
+  const op = typeof node.op === 'string' ? node.op : undefined;
+  return { op, dialect: op ? dialectOf(op) : undefined, kind: start.kind, parent: ancestors.at(-1), role, ancestors };
+}
+
+/**
+ * Findings for a spelling sidecar. With the module, every site must resolve; with the profile too, a deviation that
+ * restates what the profile already resolves is refused, so the sidecar holds deviations only.
+ * @param {any} sc @param {{module?: any, profile?: any}} [ctx] @returns {IrFinding[]}
+ */
+export function validateSpelling(sc, ctx = {}) {
+  /** @type {IrFinding[]} */
+  const findings = [];
+  /** @param {string} code @param {string} path @param {string} message */
+  const err = (code, path, message) => findings.push({ code, severity: 'error', message, path });
+  if (!isObj(sc)) { err('spelling.format', '', 'A sidecar is {spelling, module, profile, names?, deviations?, layout?, residue?, ext?}.'); return findings; }
+  for (const k of Object.keys(sc)) if (!SIDECAR_KEYS.includes(k)) err('spelling.format', k, `Unknown sidecar key ${k}; extensions go under ext.`);
+  if (SEMVER_RE.exec(String(sc.spelling))?.[1] !== SEMVER_RE.exec(SPELLING_VERSION)?.[1] || compareSemver(String(sc.spelling), SPELLING_VERSION) > 0) err('spelling.format', 'spelling', `spelling is the schema version, ${SPELLING_VERSION} or an older minor.`);
+  if (!UID_RE.test(String(sc.module))) err('spelling.format', 'module', 'module is the uid of the module it spells.');
+  else if (ctx.module && ctx.module.uid !== sc.module) err('spelling.anchor', 'module', `The sidecar spells ${sc.module}, not ${ctx.module.uid}.`);
+  if (typeof sc.profile !== 'string' || !/^[^@\s]+@\d+\.\d+\.\d+$/.test(sc.profile)) err('spelling.format', 'profile', 'profile names the repository profile as id@version.');
+  else if (ctx.profile && sc.profile !== `${ctx.profile.id}@${ctx.profile.version}`) err('spelling.profile', 'profile', `The sidecar was written against ${sc.profile}, not ${ctx.profile.id}@${ctx.profile.version}.`);
+  if (sc.names !== undefined && (!isObj(sc.names) || !Object.entries(sc.names).every(([k, v]) => UID_RE.test(k) && typeof v === 'string'))) err('spelling.format', 'names', 'names maps a uid to the name its spelling rules cannot derive.');
+  if (sc.ext !== undefined && !isObj(sc.ext)) err('spelling.format', 'ext', 'ext is an object of namespaced extensions.');
+
+  /** @param {any} s @param {string} p */
+  const site = (s, p) => {
+    if (!UID_RE.test(String(s.at))) { err('spelling.format', `${p}/at`, 'A site is anchored at a recorded uid.'); return null; }
+    if (s.path !== undefined && (typeof s.path !== 'string' || !ROLE_PATH_RE.test(s.path))) { err('spelling.format', `${p}/path`, 'path is a role path such as body/0/args/1.'); return null; }
+    if (!ctx.module) return null;
+    const loc = locateSite(ctx.module, s.at, s.path);
+    if (!loc) err('spelling.anchor', p, `No op at ${s.at}${s.path ? `/${s.path}` : ''}.`);
+    return loc;
+  };
+  /** @param {string} key @param {(x: any, p: string) => void} each */
+  const list = (key, each) => {
+    if (sc[key] === undefined) return;
+    if (!Array.isArray(sc[key])) { err('spelling.format', key, `${key} is a list.`); return; }
+    sc[key].forEach((/** @type {any} */ x, /** @type {number} */ i) => (isObj(x) ? each(x, `${key}/${i}`) : err('spelling.format', `${key}/${i}`, 'An entry is an object with a site.')));
+  };
+  list('deviations', (x, p) => {
+    if (typeof x.form !== 'string' || !FORM_RE.test(x.form) || x.value === undefined) err('spelling.format', p, 'A deviation is {at, path?, form, value}.');
+    const loc = site(x, p);
+    if (loc && ctx.profile && JSON.stringify(resolveForm(ctx.profile, x.form, loc)) === JSON.stringify(x.value)) err('spelling.redundant', p, `The profile already gives ${x.form} = ${JSON.stringify(x.value)} here; a sidecar records deviations only.`);
+  });
+  list('layout', (x, p) => {
+    if (!LAYOUT_KINDS.includes(x.kind)) err('spelling.format', `${p}/kind`, `A layout fact is one of ${LAYOUT_KINDS.join(', ')}.`);
+    if (x.kind === 'comment' && typeof x.text !== 'string') err('spelling.format', `${p}/text`, 'A comment carries its text.');
+    if (x.edge !== undefined && !['before', 'after', 'inside'].includes(x.edge)) err('spelling.format', `${p}/edge`, 'edge is before, after or inside.');
+    site(x, p);
+  });
+  list('residue', (x, p) => {
+    if (typeof x.text !== 'string' || typeof x.hash !== 'string') err('spelling.format', p, 'A residue hunk is {at, path?, text, hash}.');
+    site(x, p);
+  });
+  return findings;
+}
+
+/** Spelling facts by kind, the numerator of facts per thousand lines. @param {any} sc */
+export function spellingFacts(sc) {
+  const names = Object.keys(sc?.names ?? {}).length, deviations = (sc?.deviations ?? []).length;
+  const layout = (sc?.layout ?? []).length, residue = (sc?.residue ?? []).length;
+  return { names, deviations, layout, residue, total: names + deviations + layout + residue };
 }
