@@ -5,7 +5,7 @@
 //   info    - a gap: something a complete specification is expected to state
 
 import { parseExpr, exprRefs } from './expr.js';
-import { CLAIM_METHODS } from './claim-methods.js';
+import { CLAIM_METHODS, methodEvaluation } from './claim-methods.js';
 import { own } from './own.js';
 import { checkTaxonomy } from './interactions.js';
 import { validateFaultModels } from './fault-model.js';
@@ -624,7 +624,7 @@ export function validateModel(model, opts = {}) {
         else if (typeof fx.to !== v.type) report('error', 'effect.value', t, `Effect sets ${v.type} variable "${fx.set}" to ${JSON.stringify(fx.to)}.`, sub);
       } else if ('timer' in fx) {
         // Format 2 (docs/simulation.md, "Latency, timeouts and timers").
-        for (const k of keys) if (!['timer', 'after', 'emit', 'payload'].includes(k)) report('error', 'effect.unknown', t, `Unsupported field "${k}" in a "timer" effect.`, sub);
+        for (const k of keys) if (!['timer', 'after', 'emit', 'payload', 'source'].includes(k)) report('error', 'effect.unknown', t, `Unsupported field "${k}" in a "timer" effect.`, sub);
         if (typeof fx.timer !== 'string') report('error', 'effect.timer', t, 'Effect "timer" must be a timer name.', sub);
         const e = get(fx.emit);
         if (!e || e.kind !== 'event') report('error', 'effect.emit', t, `Timer "${fx.timer}" emits "${fx.emit}", which is not an event.`, sub);
@@ -652,7 +652,7 @@ export function validateModel(model, opts = {}) {
         if (verb === 'use' && fx.demand === undefined) report('error', 'effect.demand', t, 'A "use" effect needs "demand".', sub);
         else if (verb === 'use') { const p = distributionProblem(fx.demand); if (p) report('error', 'effect.demand', t, `The "demand" of a "use" effect must be a duration or a distribution: ${p}.`, [...sub, 'demand']); }
       } else if ('emit' in fx) {
-        for (const k of keys) if (!['emit', 'after', 'payload', 'target', 'via', 'size', 'fanout', 'to'].includes(k)) report('error', 'effect.unknown', t, `Unsupported field "${k}" in an "emit" effect.`, sub);
+        for (const k of keys) if (!['emit', 'after', 'payload', 'target', 'via', 'size', 'fanout', 'to', 'source'].includes(k)) report('error', 'effect.unknown', t, `Unsupported field "${k}" in an "emit" effect.`, sub);
         if (typeof fx.emit !== 'string') report('error', 'effect.emit', t, 'Effect "emit" must be an event id.', sub);
         if ('via' in fx) {
           const l = get(fx.via);
@@ -976,6 +976,9 @@ export function validateModel(model, opts = {}) {
   }
   if (kind('faultModel').length) {
     for (const c of kind('claim')) {
+      // A theorem or a case table about pure functions runs in no environment, so no fault model scopes it.
+      const family = methodEvaluation(c.data.evaluate?.method)?.family;
+      if (family === 'lean' || family === 'data-cases') continue;
       if (['invariant', 'temporal', 'measured'].includes(c.data.kind) && c.data.faultModel === undefined) report('info', 'gap.no-fault-model', c, `Claim "${c.id}" is evaluated under no fault model, though this specification declares ${kind('faultModel').length === 1 ? 'one' : 'some'}.`);
     }
   }

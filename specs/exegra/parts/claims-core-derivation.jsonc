@@ -2059,6 +2059,21 @@
       "evaluate": {
         "method": "external-evidence"
       }
+    },
+    {
+      "id": "rename-type-rewrites-type-texts",
+      "kind": "invariant",
+      "statement": "Renaming a type rewrites every type text that names it as a whole token (a field, input, output, error or parameter type, a function's returns, inside list, set, option and map) and every constructor or unit variant of it in a function body or let, and leaves a local variable that shares its name unchanged.",
+      "subjects": [
+        "transactions"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "evaluate": {
+        "method": "external-evidence"
+      }
     }
   ]
 }

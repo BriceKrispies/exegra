@@ -76,3 +76,17 @@ test('exegra parameters lists the parameters per entity, filtered to the unsourc
     assert.deepEqual(cal.result.entities.map((/** @type {any} */ e) => [e.id, e.parameters[0].uncalibratedFor]), [['orders', ['fast']], ['serve', ['fast']]]);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
+
+// @evidence effect-source-names-delay-source
+test('a timer or emit effect names its delay source with source; it counts as sourced and is not engine input', async () => {
+  const d = spec();
+  /** @type {any} */ (d.behaviors[0].transitions[1].effects[0]).source = { kind: 'assumed', ref: 'tick' };
+  const { model, diagnostics } = analyze(d);
+  assert.equal(diagnostics.some((x) => x.code === 'gap.parameter-unsourced' && x.entityId === 'remind'), false);
+  const p = realityParameters(/** @type {any} */ (model)).find((x) => x.entity === 'remind');
+  assert.equal(p?.source?.kind, 'assumed');
+  const { initEngine, engineInput } = await import('../../src/core/engine.js');
+  await initEngine();
+  const input = JSON.stringify(engineInput(/** @type {any} */ (model), 'load'));
+  assert.equal(input.includes('"tick"'), false);
+});

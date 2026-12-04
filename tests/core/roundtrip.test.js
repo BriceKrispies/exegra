@@ -126,6 +126,37 @@ test('renaming a behavior rewrites expressions that name it', () => {
   assert.equal(m.entities.get('inv').data.evaluate.expr, "api-machine.state == 's1' => api-machine.done");
 });
 
+// @evidence rename-type-rewrites-type-texts
+test('renaming a type rewrites the type texts and function constructors that name it, and no local variable', () => {
+  const text = SPEC.replace('"claims": [', `"types": [
+    { "id": "want", "name": "Want", "kind": "union", "variants": [
+      { "name": "one", "fields": [ { "name": "id", "type": "u32" } ] },
+      { "name": "all", "newtype": true, "fields": [ { "name": "value", "type": "string" } ] },
+      { "name": "none", "fields": [] } ] },
+    { "id": "plan", "name": "Plan", "kind": "struct", "fields": [ { "name": "wants", "type": "list<want>" }, { "name": "by", "type": "map<string, want>" } ] }
+  ],
+  "functions": [
+    { "id": "first-want", "description": "d", "params": [ { "name": "want", "type": "u32" } ], "returns": "list<want>",
+      "body": "[want.one{id: want}, want.all('x')]" },
+    { "id": "no-want", "description": "d", "params": [], "returns": "want", "body": "want.none" }
+  ],
+  "claims": [`);
+  const p = new Project({ specText: text });
+  assert.equal(p.errorCount, 0, JSON.stringify(p.diagnostics));
+  const r = p.apply({ type: 'RenameEntity', id: 'want', newId: 'state-want' });
+  assert.equal(r.ok, true, r.message);
+  const m = /** @type {any} */ (p.model);
+  assert.deepEqual(m.entities.get('plan').data.fields.map((/** @type {any} */ f) => f.type), ['list<state-want>', 'map<string, state-want>']);
+  const fn = m.entities.get('first-want').data;
+  assert.equal(fn.returns, 'list<state-want>');
+  assert.equal(fn.params[0].type, 'u32');
+  // The parameter called `want` keeps its name and its uses; only the constructors follow the type.
+  assert.equal(fn.body, "[state-want.one{id: want}, state-want.all('x')]");
+  assert.equal(m.entities.get('no-want').data.body, 'state-want.none');
+  assert.equal(m.entities.get('no-want').data.returns, 'state-want');
+  assert.equal(p.errorCount, 0, JSON.stringify(p.diagnostics));
+});
+
 test('deleting a referenced entity is refused with the dependents; cascade repairs them', () => {
   const p = fresh();
   const refused = p.apply({ type: 'DeleteEntity', id: 'db' });

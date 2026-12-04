@@ -1623,6 +1623,7 @@
    "extracted:imports:src/core/operation-declaration.js=>src/core/data-model.js",
    "extracted:imports:src/core/operation-declaration.js=>src/core/relational-storage.js",
    "extracted:imports:src/core/operations.js=>src/core/expr.js",
+   "extracted:imports:src/core/operations.js=>src/core/function-syntax.js",
    "extracted:imports:src/core/operations.js=>src/core/hand-code.js",
    "extracted:imports:src/core/operations.js=>src/core/identity.js",
    "extracted:imports:src/core/operations.js=>src/core/metamodel.json",
