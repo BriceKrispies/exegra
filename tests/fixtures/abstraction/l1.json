@@ -113,7 +113,7 @@
    "kind": "subsystem",
    "implicit": false,
    "knowledge": "transparent",
-   "elements": 321
+   "elements": 322
   },
   {
    "id": "sqlite-engine",
@@ -4578,6 +4578,7 @@
    "extracted:imports:src/core/scenario-input.js=>src/core/builtin-types.js",
    "extracted:imports:src/core/scenario-input.js=>src/core/codegen-model.js",
    "extracted:imports:src/core/scenario-input.js=>src/core/type-expr.js",
+   "extracted:imports:src/core/spec-ir.js=>src/core/spec-ir-catalogue.js",
    "extracted:imports:src/core/telemetry.js=>src/core/codegen-model.js",
    "extracted:imports:src/core/tenant-data.js=>src/core/codegen-model.js",
    "extracted:imports:src/core/tenant-data.js=>src/core/data-model.js",

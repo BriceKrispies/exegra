@@ -498,7 +498,7 @@
    "kind": "component",
    "implicit": false,
    "knowledge": "transparent",
-   "elements": 2
+   "elements": 3
   },
   {
    "id": "spec-layers",
@@ -20187,7 +20187,9 @@
    "extracted:imports:src/app/engine-runner.js=>src/core/engine.js",
    "extracted:imports:src/app/engine-worker.js=>src/core/engine.js"
   ],
-  "spec-ir": [],
+  "spec-ir": [
+   "extracted:imports:src/core/spec-ir.js=>src/core/spec-ir-catalogue.js"
+  ],
   "spec-layers": [
    "extracted:imports:src/core/layers.js=>src/core/layer-expr.js",
    "extracted:imports:src/core/layers.js=>src/core/layer-values.js"
