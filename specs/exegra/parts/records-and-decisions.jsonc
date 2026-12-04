@@ -1643,6 +1643,25 @@
         "A scenario boolean saying a member is burst-eligible or throttled: not taken; eligibility is an event set by the reseller and the throttle follows from usage, so exploration over injected events covers the cases."
       ],
       "consequences": "Harbourline BR-12 is written with no scenario boolean (tests/fixtures/pooled-quotas/harbourline.jsonc), and a claim that a burst-eligible client is never throttled after eligibility was set holds by exploration and fails when eligibility is effective only from the next window. A specification must say when a throttle lifts. The machines are not entities: renaming a pool does not rewrite claim expressions that name them, and the simulator panel and inspector do not show them (WG-5281). The model runs 1 to 4 members with equal contributions; unequal plans across members, usage that spans windows and revocation of eligibility are not modelled."
+    },
+    {
+      "id": "dec-spec-ir",
+      "title": "Spec IR: an effects-first calculus stored as one op container, with capabilities as the standard effect library and spelling kept apart from meaning",
+      "status": "accepted",
+      "task": "EX-69",
+      "subjects": [
+        "spec-ir"
+      ],
+      "context": "Target-language plugins need one representation to lift existing code into and lower it back out byte for byte. Three candidate designs were compared: an effects-first calculus (the pure total core plus algebraic effects and handlers), layered dialects (one generic stored op form, a low imperative level stored and raised later, a census per dialect) and capability-first (a standard effect library with contracts, UI and style declarations, a spelling layer). Each was right about a different part.",
+      "decision": "Meaning is the core extended with direct-style perform and handle over row types, given by interaction trees in Lean; handler resumption classes (tail-once, never, at-most-once, many) decide how a target lowers an effect. The stored form is one op container {op: dialect.name, uid, args, attrs, regions, ty} with a version per dialect. The capabilities are the standard effect library, each with a contract and a Lean model or an assumed marker. Structure (records, queries, routes, events, components, sheets, resources) is stored as dialects that elaborate to core and capability terms. Library calls go through plugin binding packs; an entry with means is stored as the op it means. Low ops never reach the store; what cannot be raised is an explicit foreign item. Spelling is a sidecar that carries no meaning. Coverage is three tiers computed from the stored IR (src/core/spec-ir.js).",
+      "alternatives": [
+        "A stored low imperative level raised later: not taken. Stored target code in JSON counts as covered and means nothing; with st, fail, div and closures most of it has a neutral form, and the rest is a named foreign item.",
+        "A monadic Prog value per effectful computation: not taken as the surface. It is the same free monad as an interaction tree, but direct style is what source code looks like, so lift and lower stay closer to the text.",
+        "Monomorphised generics: not taken for storage. Polymorphic storage keeps one declaration per source declaration for byte-exact output and renames; instantiation happens for checking only.",
+        "Hooks as effects in a ui effect: not taken. An Elm-style component keeps view pure and update total, and messages fit the defunctionalisation argument for closures.",
+        "Library calls counted as a separate ffi tier without a path out: not taken. Binding entries with means make the tier mechanical and promotion one-way."
+      ],
+      "consequences": "What becomes assumed is exactly the set of native handlers and binding meanings, each named in a row or a binding and checked by conformance runs. Multi-shot handlers run only in Lean and the simulator; every plugin refuses them. The container validator and tier classifier exist; the calculus, the type additions, the capability models and the plugins are EX-70 to EX-75 under EX-68. docs/spec-ir.md is the specification."
     }
   ]
 }

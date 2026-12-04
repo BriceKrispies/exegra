@@ -494,6 +494,13 @@
    "elements": 4
   },
   {
+   "id": "spec-ir",
+   "kind": "component",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 2
+  },
+  {
    "id": "spec-layers",
    "kind": "component",
    "implicit": false,
@@ -20145,6 +20152,7 @@
    "extracted:imports:src/app/engine-runner.js=>src/core/engine.js",
    "extracted:imports:src/app/engine-worker.js=>src/core/engine.js"
   ],
+  "spec-ir": [],
   "spec-layers": [
    "extracted:imports:src/core/layers.js=>src/core/layer-expr.js",
    "extracted:imports:src/core/layers.js=>src/core/layer-values.js"
@@ -22083,6 +22091,10 @@
     "test-suites-calls-simulation-engine",
     "traffic-recorder-observes-simulation-engine"
    ]
+  },
+  "spec-ir": {
+   "out": [],
+   "in": []
   },
   "spec-layers": {
    "out": [
@@ -27417,6 +27429,11 @@
      ]
     }
    ]
+  },
+  "spec-ir": {
+   "authority": "derived",
+   "groups": [],
+   "ports": []
   },
   "spec-layers": {
    "authority": "derived",
