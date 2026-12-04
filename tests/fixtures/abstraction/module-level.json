@@ -2433,6 +2433,13 @@
    "elements": 1
   },
   {
+   "id": "module:src/core/spec-ir-catalogue.js",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
    "id": "module:src/core/spec-ir.js",
    "kind": "module",
    "implicit": false,
@@ -38373,6 +38380,41 @@
    }
   },
   {
+   "key": "module:src/core/spec-ir.js->module:src/core/spec-ir-catalogue.js:imports",
+   "from": "module:src/core/spec-ir.js",
+   "to": "module:src/core/spec-ir-catalogue.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/spec-ir.js=>src/core/spec-ir-catalogue.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/spec-ir.js=>src/core/spec-ir-catalogue.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/spec-ir.js",
+     "to": "module:src/core/spec-ir-catalogue.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
    "key": "module:src/core/telemetry.js->module:src/core/codegen-model.js:imports",
    "from": "module:src/core/telemetry.js",
    "to": "module:src/core/codegen-model.js",
@@ -52852,6 +52894,7 @@
   "module:src/core/revisions.js": [],
   "module:src/core/scenario-input.js": [],
   "module:src/core/sha256.js": [],
+  "module:src/core/spec-ir-catalogue.js": [],
   "module:src/core/spec-ir.js": [],
   "module:src/core/spelling.js": [],
   "module:src/core/stable-json.js": [],
@@ -57040,8 +57083,16 @@
     "extracted:imports:src/ui/toolbar.js=>src/core/sha256.js"
    ]
   },
-  "module:src/core/spec-ir.js": {
+  "module:src/core/spec-ir-catalogue.js": {
    "out": [],
+   "in": [
+    "extracted:imports:src/core/spec-ir.js=>src/core/spec-ir-catalogue.js"
+   ]
+  },
+  "module:src/core/spec-ir.js": {
+   "out": [
+    "extracted:imports:src/core/spec-ir.js=>src/core/spec-ir-catalogue.js"
+   ],
    "in": []
   },
   "module:src/core/spelling.js": {
@@ -70132,9 +70183,40 @@
    ],
    "ports": []
   },
+  "module:src/core/spec-ir-catalogue.js": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/core/spec-ir.js=>src/core/spec-ir-catalogue.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
   "module:src/core/spec-ir.js": {
    "authority": "derived",
-   "groups": [],
+   "groups": [
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/core/spec-ir.js=>src/core/spec-ir-catalogue.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    }
+   ],
    "ports": []
   },
   "module:src/core/spelling.js": {

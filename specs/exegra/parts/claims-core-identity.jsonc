@@ -435,7 +435,7 @@
     {
       "id": "spec-ir-tiers-from-store",
       "kind": "invariant",
-      "statement": "Every stored declaration's coverage tier is a function of its own ops and signature: foreign items are foreign; a declaration that uses a binding op or an opaque capability op, carries a foreign type in its signature or a lib effect in its row is library-bound; everything else is neutral, and modelled when every capability it uses has a Lean model. A binding entry with means is neutral. Lines per tier sum to the census total.",
+      "statement": "Every stored declaration's coverage tier is a function of its own ops and signature and the registered binding packs: foreign items are foreign; a declaration that uses a binding op without an exact means or an opaque op, carries a foreign type in its signature or an unexplained lib effect in its row is library-bound; everything else is neutral, and modelled when every capability it uses, through a means the meant op's, has a Lean model. A binding entry with means is neutral. Lines per tier sum to the census total.",
       "subjects": [
         "spec-ir"
       ],
@@ -443,7 +443,135 @@
         "tests-exercise-shipped-modules",
         "recorded-results-reflect-current-code"
       ],
-      "rationale": "docs/spec-ir.md, Coverage tiers (EX-69).",
+      "rationale": "docs/spec-ir.md, Coverage tiers (EX-69, EX-76).",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "spec-ir-op-catalogues",
+      "kind": "invariant",
+      "statement": "Every stored op is checked against its dialect's catalogue: an op the catalogue does not declare, an argument count outside its arity, regions that differ in number or parameter count, a missing required attribute, an undeclared attribute or one of the wrong kind, and an op newer than the dialect version the module header declares are each refused with a spec-ir code; a dialect without a catalogue accepts no ops, and every standard catalogue line parses.",
+      "subjects": [
+        "spec-ir"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "rationale": "docs/spec-ir.md, Op catalogues (EX-76).",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "spec-ir-member-refs-checked",
+      "kind": "invariant",
+      "statement": "A field or variant reference in an op attribute names the uid of a field of a record type or a variant of a sum type declared in the module or listed in an import, or the module is refused with spec-ir.field-unknown or spec-ir.variant-unknown; a field uid does not satisfy a variant reference.",
+      "subjects": [
+        "spec-ir"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "rationale": "docs/spec-ir.md, Member references (EX-76).",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "spec-ir-binding-packs-as-data",
+      "kind": "invariant",
+      "statement": "A binding pack is registered only if its name, plugin, version, package range and entries are well formed and every means names a non-binding catalogue op that can take the arguments, with an exact fidelity or a domain fidelity that names its domain; the classifier counts a use of an entry with an exact means as the meant op (neutral, modelled as the meant op's capability) and a use of an entry with a domain means or none as library-bound.",
+      "subjects": [
+        "spec-ir"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "rationale": "docs/spec-ir.md, Binding packs as data (EX-76).",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "spec-ir-opaque-ops",
+      "kind": "invariant",
+      "statement": "An op marked opaque in a catalogue, whether a standard one, a capability's host escape or one a plugin adds to a capability with addOpaqueOp, validates as part of that capability and makes the unit that uses it library-bound; addOpaqueOp refuses a dialect that is not a capability and a name already in the catalogue.",
+      "subjects": [
+        "spec-ir"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "rationale": "docs/spec-ir.md, Opaque ops (EX-76).",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "spec-ir-unit-tiers",
+      "kind": "invariant",
+      "statement": "Tiers are computed per outlined unit: a closure, a statement or a record member with a recorded uid and a line count is scored on the ops it holds apart from the enclosing declaration, each op counting toward its innermost unit; a signature foreign type stays with the declaration and a lib row label taints it only when no op of the declaration accounts for it; each unit owns its lines minus its child units' lines, so owned lines per tier sum to the total, and without sub-unit line counts the census equals the whole-declaration census.",
+      "subjects": [
+        "spec-ir"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "rationale": "docs/spec-ir.md, Outlined units (EX-76).",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "spec-ir-unrepresented-tier",
+      "kind": "invariant",
+      "statement": "Source a lifter could not represent is recorded as a gap in the module's unrepresented list, with a uid, an anchor and a construct, and counted in an unrepresented tier separate from foreign; a malformed gap is refused with spec-ir.unrepresented.",
+      "subjects": [
+        "spec-ir"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "rationale": "docs/spec-ir.md, Unrepresented source (EX-76).",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "spec-ir-spelling-sidecar",
+      "kind": "invariant",
+      "statement": "A spelling profile is accepted only with a schema version, an id, a version, a plugin, a pinned formatter, defaults and rules of a known shape; a sidecar is accepted only with known keys, sites that resolve to an op of its module, and deviations that differ from what the profile resolves at the site, where the most specific matching rule wins, then the default; extensions go under ext.",
+      "subjects": [
+        "spec-ir"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "rationale": "docs/spec-ir.md, The spelling layer (EX-76).",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "spec-ir-query-scalars-and-context",
+      "kind": "invariant",
+      "statement": "The query algebra's catalogue holds database-side scalar functions (coalesce, casts, string, numeric, date and time including interval arithmetic and truncation, and the session context read) and persist.rel holds set-context with a required transaction or session scope, so statements using them validate as neutral structure and capability ops.",
+      "subjects": [
+        "spec-ir"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "rationale": "docs/spec-ir.md, Structure (EX-76).",
       "evaluate": {
         "method": "external-evidence"
       }

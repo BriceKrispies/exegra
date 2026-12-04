@@ -7190,10 +7190,23 @@
    "imports": []
   },
   {
+   "path": "src/core/spec-ir-catalogue.js",
+   "language": "js",
+   "digest": "sha256:d9c829b41c81ff1a78a22d3dd248564921d7aef8dc6d79e53b9296d25ea7c2d8",
+   "imports": []
+  },
+  {
    "path": "src/core/spec-ir.js",
    "language": "js",
-   "digest": "sha256:45a86cb03fee05c6c5b50600b4d12c2130df888c875420c4f5850464be5938db",
-   "imports": []
+   "digest": "sha256:0b6274d4bcd6289e19091e20e1fcd2bfea678fb4db32ee7d98bc7c8afbc33aa8",
+   "imports": [
+    {
+     "spec": "./spec-ir-catalogue.js",
+     "how": "static",
+     "resolved": "src/core/spec-ir-catalogue.js",
+     "external": false
+    }
+   ]
   },
   {
    "path": "src/core/spelling.js",
@@ -15007,25 +15020,73 @@
    "claim": "spec-ir-container-shape",
    "ref": "tests/core/spec-ir.test.js#a well-formed module validates, and the example in docs/spec-ir.md validates too",
    "file": "tests/core/spec-ir.test.js",
-   "line": 49
+   "line": 79
   },
   {
    "claim": "spec-ir-container-shape",
    "ref": "tests/core/spec-ir.test.js#malformed containers are refused with a precise code",
    "file": "tests/core/spec-ir.test.js",
-   "line": 58
+   "line": 86
   },
   {
    "claim": "spec-ir-store-rejects-low-ops",
    "ref": "tests/core/spec-ir.test.js#the store refuses a low op, an unregistered dialect and a dialect missing from the header",
    "file": "tests/core/spec-ir.test.js",
-   "line": 71
+   "line": 99
   },
   {
    "claim": "spec-ir-tiers-from-store",
    "ref": "tests/core/spec-ir.test.js#each declaration gets its tier from the stored IR alone",
    "file": "tests/core/spec-ir.test.js",
-   "line": 91
+   "line": 119
+  },
+  {
+   "claim": "spec-ir-op-catalogues",
+   "ref": "tests/core/spec-ir.test.js#every standard catalogue line parses, and ops are checked against their catalogue",
+   "file": "tests/core/spec-ir.test.js",
+   "line": 139
+  },
+  {
+   "claim": "spec-ir-query-scalars-and-context",
+   "ref": "tests/core/spec-ir.test.js#database-side scalar functions and the session-context op are in the catalogue",
+   "file": "tests/core/spec-ir.test.js",
+   "line": 175
+  },
+  {
+   "claim": "spec-ir-member-refs-checked",
+   "ref": "tests/core/spec-ir.test.js#field and variant references must name a declared or imported member",
+   "file": "tests/core/spec-ir.test.js",
+   "line": 193
+  },
+  {
+   "claim": "spec-ir-binding-packs-as-data",
+   "ref": "tests/core/spec-ir.test.js#binding packs are data: validated, registered, and read by the classifier per entry",
+   "file": "tests/core/spec-ir.test.js",
+   "line": 215
+  },
+  {
+   "claim": "spec-ir-opaque-ops",
+   "ref": "tests/core/spec-ir.test.js#a capability-specific opaque op is registered per capability and counts as library-bound",
+   "file": "tests/core/spec-ir.test.js",
+   "line": 255
+  },
+  {
+   "claim": "spec-ir-unit-tiers",
+   "ref": "tests/core/spec-ir.test.js#tiers attach to outlined closures, members and statements, and owned lines sum to the total",
+   "file": "tests/core/spec-ir.test.js",
+   "line": 273
+  },
+  {
+   "claim": "spec-ir-unrepresented-tier",
+   "ref": "tests/core/spec-ir.test.js#lifter gaps are their own tier, distinct from foreign",
+   "file": "tests/core/spec-ir.test.js",
+   "line": 323
+  },
+  {
+   "claim": "spec-ir-spelling-sidecar",
+   "ref": "tests/core/spec-ir.test.js#the spelling sidecar holds deviations from a profile of formatter layout, defaults and local rules",
+   "file": "tests/core/spec-ir.test.js",
+   "line": 338
   },
   {
    "claim": "specification-manifest-parts",
