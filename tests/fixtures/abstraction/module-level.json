@@ -35468,6 +35468,41 @@
    }
   },
   {
+   "key": "module:src/core/operations.js->module:src/core/function-syntax.js:imports",
+   "from": "module:src/core/operations.js",
+   "to": "module:src/core/function-syntax.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/operations.js=>src/core/function-syntax.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/operations.js=>src/core/function-syntax.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/operations.js",
+     "to": "module:src/core/function-syntax.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
    "key": "module:src/core/operations.js->module:src/core/hand-code.js:imports",
    "from": "module:src/core/operations.js",
    "to": "module:src/core/hand-code.js",
@@ -56273,7 +56308,8 @@
   "module:src/core/function-syntax.js": {
    "out": [],
    "in": [
-    "extracted:imports:src/core/function.js=>src/core/function-syntax.js"
+    "extracted:imports:src/core/function.js=>src/core/function-syntax.js",
+    "extracted:imports:src/core/operations.js=>src/core/function-syntax.js"
    ]
   },
   "module:src/core/function-value.js": {
@@ -56689,6 +56725,7 @@
   "module:src/core/operations.js": {
    "out": [
     "extracted:imports:src/core/operations.js=>src/core/expr.js",
+    "extracted:imports:src/core/operations.js=>src/core/function-syntax.js",
     "extracted:imports:src/core/operations.js=>src/core/hand-code.js",
     "extracted:imports:src/core/operations.js=>src/core/identity.js",
     "extracted:imports:src/core/operations.js=>src/core/metamodel.json",
@@ -68152,7 +68189,8 @@
      "kind": "imports",
      "contract": null,
      "witnesses": [
-      "extracted:imports:src/core/function.js=>src/core/function-syntax.js"
+      "extracted:imports:src/core/function.js=>src/core/function-syntax.js",
+      "extracted:imports:src/core/operations.js=>src/core/function-syntax.js"
      ],
      "events": [],
      "ports": [],
@@ -69260,6 +69298,7 @@
      "contract": null,
      "witnesses": [
       "extracted:imports:src/core/operations.js=>src/core/expr.js",
+      "extracted:imports:src/core/operations.js=>src/core/function-syntax.js",
       "extracted:imports:src/core/operations.js=>src/core/hand-code.js",
       "extracted:imports:src/core/operations.js=>src/core/identity.js",
       "extracted:imports:src/core/operations.js=>src/core/metamodel.json",

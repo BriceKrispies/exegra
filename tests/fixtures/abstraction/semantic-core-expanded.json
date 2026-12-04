@@ -16954,6 +16954,41 @@
    }
   },
   {
+   "key": "transactions->generation-readiness:imports",
+   "from": "transactions",
+   "to": "generation-readiness",
+   "kind": "imports",
+   "class": "static",
+   "lifted": true,
+   "witnesses": [
+    "extracted:imports:src/core/operations.js=>src/core/function-syntax.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/operations.js=>src/core/function-syntax.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "transactions",
+     "to": "generation-readiness",
+     "kind": "imports"
+    }
+   }
+  },
+  {
    "key": "transactions->hand-realisation:imports",
    "from": "transactions",
    "to": "hand-realisation",
@@ -21193,6 +21228,7 @@
     "extracted:imports:src/core/layer-values.js=>src/core/codegen-model.js",
     "extracted:imports:src/core/layers.js=>src/core/codegen-model.js",
     "extracted:imports:src/core/machine-coverage.js=>src/core/codegen-model.js",
+    "extracted:imports:src/core/operations.js=>src/core/function-syntax.js",
     "extracted:imports:src/core/pool-rules.js=>src/core/capabilities.js",
     "extracted:imports:src/core/pool-rules.js=>src/core/constructs.js",
     "extracted:imports:src/core/query-term.js=>src/core/function-value.js",
@@ -22283,6 +22319,7 @@
   "transactions": {
    "out": [
     "extracted:imports:src/core/operations.js=>src/core/expr.js",
+    "extracted:imports:src/core/operations.js=>src/core/function-syntax.js",
     "extracted:imports:src/core/operations.js=>src/core/hand-code.js",
     "extracted:imports:src/core/operations.js=>src/core/identity.js",
     "extracted:imports:src/core/operations.js=>src/core/metamodel.json",
@@ -24825,6 +24862,7 @@
       "extracted:imports:src/core/layer-values.js=>src/core/codegen-model.js",
       "extracted:imports:src/core/layers.js=>src/core/codegen-model.js",
       "extracted:imports:src/core/machine-coverage.js=>src/core/codegen-model.js",
+      "extracted:imports:src/core/operations.js=>src/core/function-syntax.js",
       "extracted:imports:src/core/pool-rules.js=>src/core/capabilities.js",
       "extracted:imports:src/core/pool-rules.js=>src/core/constructs.js",
       "extracted:imports:src/core/query-term.js=>src/core/function-value.js",
@@ -28019,6 +28057,7 @@
      "contract": null,
      "witnesses": [
       "extracted:imports:src/core/operations.js=>src/core/expr.js",
+      "extracted:imports:src/core/operations.js=>src/core/function-syntax.js",
       "extracted:imports:src/core/operations.js=>src/core/hand-code.js",
       "extracted:imports:src/core/operations.js=>src/core/identity.js",
       "extracted:imports:src/core/operations.js=>src/core/metamodel.json",

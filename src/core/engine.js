@@ -83,6 +83,14 @@ function loweredData(kind, data) {
     if (kind === 'behavior' && (k === 'states' || k === 'transitions')) continue;
     out[k] = data[k];
   }
+  // An effect's `source` says where its delay comes from (parameter-sources.js); the engine never reads it.
+  if (kind === 'transition' && Array.isArray(out.effects)) {
+    out.effects = out.effects.map((/** @type {any} */ fx) => {
+      if (!fx || typeof fx !== 'object' || Array.isArray(fx) || !('source' in fx)) return fx;
+      const { source: _source, ...rest } = fx;
+      return rest;
+    });
+  }
   return out;
 }
 

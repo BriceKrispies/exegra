@@ -5501,7 +5501,7 @@
   {
    "path": "src/core/engine.js",
    "language": "js",
-   "digest": "sha256:6864032ad5654ca7025dd595bf839d6947904417c8501a1cd2c8f631abe240ff",
+   "digest": "sha256:2f3e3fe4fcca8f70ef9b3b2d7ee4792e743e8c7f7455c44cdd513ffa2b2b5710",
    "imports": [
     {
      "spec": "./lean.js",
@@ -6491,7 +6491,7 @@
   {
    "path": "src/core/operations.js",
    "language": "js",
-   "digest": "sha256:6a49fed2bc3ba119e87e93d5a0a14933c0f59fe1753e6bf48f88666e4ec3a920",
+   "digest": "sha256:20a0450b991a998e63e6c24f0596ace5d0b635cd081444f99579dec825f56479",
    "imports": [
     {
      "spec": "jsonc-parser",
@@ -6545,6 +6545,12 @@
      "spec": "./rename.js",
      "how": "static",
      "resolved": "src/core/rename.js",
+     "external": false
+    },
+    {
+     "spec": "./function-syntax.js",
+     "how": "static",
+     "resolved": "src/core/function-syntax.js",
      "external": false
     }
    ]
@@ -7355,7 +7361,7 @@
   {
    "path": "src/core/validate.js",
    "language": "js",
-   "digest": "sha256:7c56fd2cd474367892d261cffb8786bff3677858372fa96b5d37cb693cb946d7",
+   "digest": "sha256:80b8c662ecbdc3763b80c5e8d6c38711cb79d8708b471073f98496acf39d156d",
    "imports": [
     {
      "spec": "./expr.js",
@@ -12070,6 +12076,12 @@
    "line": 66
   },
   {
+   "claim": "pure-claims-need-no-fault-model",
+   "ref": "tests/core/fault-model.test.js#gap.no-fault-model skips claims decided by a Lean theorem or a data-cases table",
+   "file": "tests/core/fault-model.test.js",
+   "line": 141
+  },
+  {
    "claim": "sim-flow-matches-trace",
    "ref": "tests/core/flows.test.js",
    "file": "tests/core/flows.test.js",
@@ -13714,6 +13726,12 @@
    "line": 62
   },
   {
+   "claim": "effect-source-names-delay-source",
+   "ref": "tests/core/parameter-sources.test.js#a timer or emit effect names its delay source with source; it counts as sourced and is not engine input",
+   "file": "tests/core/parameter-sources.test.js",
+   "line": 80
+  },
+  {
    "claim": "plan-allowances-checked",
    "ref": "tests/core/plan-allowances.test.js#plans that state every meter and a quota that reads its plan pass",
    "file": "tests/core/plan-allowances.test.js",
@@ -14806,22 +14824,28 @@
    "line": 43
   },
   {
+   "claim": "rename-type-rewrites-type-texts",
+   "ref": "tests/core/roundtrip.test.js#renaming a type rewrites the type texts and function constructors that name it, and no local variable",
+   "file": "tests/core/roundtrip.test.js",
+   "line": 129
+  },
+  {
    "claim": "rejected-edit-changes-nothing",
    "ref": "tests/core/roundtrip.test.js#invalid operations are rejected atomically",
    "file": "tests/core/roundtrip.test.js",
-   "line": 155
+   "line": 186
   },
   {
    "claim": "invalid-source-keeps-last-valid-model",
    "ref": "tests/core/roundtrip.test.js#an invalid source draft is rejected",
    "file": "tests/core/roundtrip.test.js",
-   "line": 178
+   "line": 209
   },
   {
    "claim": "layout-moves-are-not-semantic",
    "ref": "tests/core/roundtrip.test.js#moving a node is presentation only",
    "file": "tests/core/roundtrip.test.js",
-   "line": 219
+   "line": 250
   },
   {
    "claim": "runtime-stores-modelled",

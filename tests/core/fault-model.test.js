@@ -138,6 +138,16 @@ test('gap.no-fault-model is info on claims without one, and only when a fault mo
   assert.equal(bare.diagnostics.filter((d) => d.code === 'gap.no-fault-model').length, 0);
 });
 
+// @evidence pure-claims-need-no-fault-model
+test('gap.no-fault-model skips claims decided by a Lean theorem or a data-cases table', () => {
+  const text = SPEC.replace('"claims": [', `"claims": [
+    { "id": "c-lean", "kind": "invariant", "statement": "x", "evaluate": { "method": "lean-theorem", "theorem": "Exegra.runInput_terminates" } },`);
+  const a = load(text);
+  const gaps = a.diagnostics.filter((d) => d.code === 'gap.no-fault-model').map((d) => d.entityId);
+  assert.ok(gaps.includes('c-bare'), JSON.stringify(gaps));
+  assert.ok(!gaps.includes('c-lean'), JSON.stringify(gaps));
+});
+
 test('a fault realising a mode outside its scenario fault model is a warning', () => {
   const a = load(variant('"faults": ["f-drop"]', '"faults": ["f-drop", "f-late"]'));
   const w = a.diagnostics.filter((d) => d.code === 'scenario.fault-outside-model');

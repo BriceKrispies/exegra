@@ -17,6 +17,7 @@ import metamodel from './metamodel.json' with { type: 'json' };
 import { identityTable, deriveUid, seedOf, entityUid, memberUid, resolveElement, IDENTITY_KIND } from './identity.js';
 import { handReferencesToUpdate } from './hand-code.js';
 import { memberReferenceEdits, mentionsOf, verifyRename } from './rename.js';
+import { parseFnExpr } from './function-syntax.js';
 
 /** @typedef {import('./types.js').Model} Model */
 /** @typedef {import('./types.js').Entity} Entity */
@@ -26,6 +27,86 @@ import { memberReferenceEdits, mentionsOf, verifyRename } from './rename.js';
 const ID_RE = new RegExp(metamodel.idPattern);
 export const LAYOUT_VERSION = '0.1';
 export const EMPTY_LAYOUT = `{\n  // Presentation only. Nothing in this file carries architectural meaning.\n  "exegraLayout": "${LAYOUT_VERSION}",\n  "views": {}\n}\n`;
+
+/** The keys under which a declaration holds a type text (a field's, input's, output's, error's or parameter's
+ * `type`, a function's `returns`). */
+const TYPE_TEXT_KEYS = new Set(['type', 'returns']);
+/** A type text: names, angle brackets, commas and spaces only. */
+const TYPE_TEXT_RE = /^[A-Za-z0-9_.\-<>, ]+$/;
+/** @param {string} text @param {string} id */
+const typeTextNames = (text, id) => TYPE_TEXT_RE.test(text) && text.split(/[<>, ]+/).includes(id);
+/**
+ * Replace every whole-token occurrence of `id` in a type text with `newId`.
+ * @param {string} text @param {string} id @param {string} newId
+ */
+export function renameTypeToken(text, id, newId) {
+  return text.split(/([<>, ]+)/).map((tok) => (tok === id ? newId : tok)).join('');
+}
+/**
+ * Every type text in the specification that names type `id`, with its source path and owning entity. A nested
+ * entity appears inside its owner's data and as an entity of its own; each path is reported once.
+ * @param {Model} model @param {string} id
+ * @returns {{path: (string|number)[], text: string, owner: string}[]}
+ */
+function typeTextsNaming(model, id) {
+  /** @type {{path: (string|number)[], text: string, owner: string}[]} */
+  const out = [];
+  const seen = new Set();
+  /** @param {any} v @param {(string|number)[]} path @param {string} owner @param {string|number|undefined} key */
+  const walk = (v, path, owner, key) => {
+    if (typeof v === 'string') {
+      if (key !== undefined && TYPE_TEXT_KEYS.has(String(key)) && typeTextNames(v, id)) {
+        const k = JSON.stringify(path);
+        if (!seen.has(k)) { seen.add(k); out.push({ path, text: v, owner }); }
+      }
+    } else if (Array.isArray(v)) v.forEach((x, i) => walk(x, [...path, i], owner, key));
+    else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) walk(x, [...path, k], owner, k);
+  };
+  for (const e of model.entities.values()) if (Array.isArray(e.path)) walk(e.data, e.path, e.id, undefined);
+  return out;
+}
+
+/** Stands in for a renamed type in a function text between finding the occurrences and writing the new id. */
+const FN_TYPE_MARK = '\u0000type\u0000';
+/**
+ * The function texts (a body and its lets) that name type `t` as a constructor (`T{...}`, `T.V{...}`, `T.V(e)`) or
+ * as a unit variant (`T.V`), each with the occurrences replaced by FN_TYPE_MARK. Only parsed positions are touched,
+ * so a local variable that shares the type's name is left alone.
+ * @param {Model} model @param {Entity} t
+ * @returns {{path: (string|number)[], text: string, owner: string}[]}
+ */
+function functionTextsNaming(model, t) {
+  const variants = new Set((Array.isArray(t.data?.variants) ? t.data.variants : []).map((/** @type {any} */ v) => v?.name));
+  /** @type {{path: (string|number)[], text: string, owner: string}[]} */
+  const out = [];
+  /** @param {string} src @param {(string|number)[]} path @param {string} owner */
+  const scan = (src, path, owner) => {
+    if (typeof src !== 'string' || !src.includes(t.id)) return;
+    const r = parseFnExpr(src);
+    if (!r.ok) return;
+    /** @type {number[]} */
+    const hits = [];
+    const walk = (/** @type {any} */ n) => {
+      if (Array.isArray(n)) { n.forEach(walk); return; }
+      if (!n || typeof n !== 'object') return;
+      if (Array.isArray(n.path) && n.path[0] === t.id && typeof n.pos === 'number' && src.startsWith(t.id, n.pos)) {
+        if (n.t === 'ctor' || n.t === 'newtype' || (n.t === 'ref' && n.path.length === 2 && variants.has(n.path[1]))) hits.push(n.pos);
+      }
+      for (const v of Object.values(n)) if (v && typeof v === 'object') walk(v);
+    };
+    walk(r.ast);
+    if (!hits.length) return;
+    let text = src;
+    for (const pos of [...new Set(hits)].sort((a, b) => b - a)) text = text.slice(0, pos) + FN_TYPE_MARK + text.slice(pos + t.id.length);
+    out.push({ path, text, owner });
+  };
+  for (const e of model.entities.values()) {
+    if (e.kind !== 'function' || !Array.isArray(e.path)) continue;
+    scan(e.data?.body, [...e.path, 'body'], e.id);
+    (Array.isArray(e.data?.let) ? e.data.let : []).forEach((/** @type {any} */ l, i) => scan(l?.expr, [...e.path, 'let', i, 'expr'], e.id));
+  }
+  return out;
+}
 
 export class OpError extends Error {
   /** @param {string} code @param {string} message @param {Diagnostic[]} [diagnostics] */
@@ -1015,8 +1096,15 @@ export const OPERATIONS = {
       const el = identityTable(model).bySite.get(id);
       const refs = model.refs.filter((r) => r.target === id);
       const exprs = model.exprs.filter((x) => x.src.includes(id));
+      const typeTexts = entity.kind === 'type' ? typeTextsNaming(model, id) : [];
       tx.setSpec([...entity.path, 'id'], op.newId);
       for (const r of refs) { tx.setSpec(r.path, op.newId); tx.affected.add(r.from); }
+      // A type is also named inside type texts (`list<need>`, `map<string, need>`, an error's type), which are not
+      // references: rewrite each whole-token occurrence.
+      for (const t of typeTexts) { tx.setSpec(t.path, renameTypeToken(t.text, id, op.newId)); tx.affected.add(t.owner); }
+      if (entity.kind === 'type') {
+        for (const f of functionTextsNaming(model, entity)) { tx.setSpec(f.path, f.text.replaceAll(FN_TYPE_MARK, op.newId)); tx.affected.add(f.owner); }
+      }
       for (const x of exprs) {
         const parsed = parseExpr(x.src);
         if (!parsed.ok) continue;

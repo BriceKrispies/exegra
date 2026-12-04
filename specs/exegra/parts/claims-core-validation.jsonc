@@ -976,6 +976,36 @@
       "evaluate": {
         "method": "external-evidence"
       }
+    },
+    {
+      "id": "pure-claims-need-no-fault-model",
+      "kind": "invariant",
+      "statement": "A claim decided by a Lean theorem or a data-cases table is never reported as gap.no-fault-model; every other invariant, temporal or measured claim without a fault model still is, when the specification declares one.",
+      "subjects": [
+        "validator"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "effect-source-names-delay-source",
+      "kind": "invariant",
+      "statement": "A timer or emit effect may carry source, naming where its delay comes from; such a delay is listed with that source, raises no gap.parameter-unsourced, and the source never reaches the engine input.",
+      "subjects": [
+        "validator"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "evaluate": {
+        "method": "external-evidence"
+      }
     }
   ]
 }
