@@ -122,6 +122,10 @@ def exprLean {S : Core.Behav.Sig} {me : Fin S.machines} : Core.Behav.Expr S me �
 def payloadLean {S : Core.Behav.Sig} {me : Fin S.machines} (pl : List (Nat × Core.Behav.Expr S me)) : String :=
   listLean (fun (p : Nat × Core.Behav.Expr S me) => s!"({p.1}, {exprLean p.2})") pl
 
+def optExprLean {S : Core.Behav.Sig} {me : Fin S.machines} : Option (Core.Behav.Expr S me) → String
+  | none => "none"
+  | some x => s!"(some {exprLean x})"
+
 def effectLean {S : Core.Behav.Sig} {me : Fin S.machines} : Core.Behav.Effect S me → String
   | .set v rhs => s!"(.set {finLean v.val} {exprLean rhs})"
   | .emit ev a pl => s!"(.emit {ev} {a} {payloadLean pl})"
@@ -129,9 +133,9 @@ def effectLean {S : Core.Behav.Sig} {me : Fin S.machines} : Core.Behav.Effect S 
   | .timer n (.expr x sc) ev pl => s!"(.timer {n} (.expr {exprLean x} {sc}) {ev} {payloadLean pl})"
   | .cancel n => s!"(.cancel {n})"
   | .reply ev a pl => s!"(.reply {ev} {a} {payloadLean pl})"
-  | .request r cl u k th rf d st pl =>
-    s!"(.request {r} {cl} {u} {reqKindLean k} {th} {optLean rf} {distLean0 d} ({st.1}, {st.2}) {payloadLean pl})"
-  | .release r cl u => s!"(.release {r} {cl} {u})"
+  | .request r cl u ux k th rf d st pl =>
+    s!"(.request {r} {cl} {u} {optExprLean ux} {reqKindLean k} {th} {optLean rf} {distLean0 d} ({st.1}, {st.2}) {payloadLean pl})"
+  | .release r cl u ux => s!"(.release {r} {cl} {u} {optExprLean ux})"
   | .send ev l f rp sz ck pl =>
     s!"(.send {ev} {l} {f} {rp} {match sz with | none => "none" | some x => s!"(some {exprLean x})"} {ck} {payloadLean pl})"
 

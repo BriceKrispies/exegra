@@ -129,8 +129,8 @@ def Effect.rename {S : Sig} (π : MPerm S.machines) {me : Fin S.machines} :
   | .timer n after ev pl => .timer n (after.rename π) ev (renamePayload π pl)
   | .cancel n => .cancel n
   | .reply ev after pl => .reply ev after (renamePayload π pl)
-  | .request r cl u k th rf d st pl => .request r cl u k th rf d st (renamePayload π pl)
-  | .release r cl u => .release r cl u
+  | .request r cl u ux k th rf d st pl => .request r cl u (ux.map (Expr.rename π)) k th rf d st (renamePayload π pl)
+  | .release r cl u ux => .release r cl u (ux.map (Expr.rename π))
   | .send ev l f rp sz ck pl => .send ev l f rp (sz.map (Expr.rename π)) ck (renamePayload π pl)
 
 def Trans.rename {S : Sig} (π : MPerm S.machines) {me : Fin S.machines} (t : Trans S (π.g me)) :
@@ -371,6 +371,12 @@ theorem sizeOfE_rename {S : Sig} (π : MPerm S.machines) {me : Fin S.machines} {
   | none => rfl
   | some x => by simp only [Option.map_some, sizeOfE, Expr.eval_rename π hl x]
 
+theorem unitsOfE_rename {S : Sig} (π : MPerm S.machines) {me : Fin S.machines} {cx : Ctx}
+    (hl : cx.snap.length = S.machines) (res units : Nat) : (ux : Option (Expr S (π.g me))) →
+    unitsOfE (cx.rename π) res units (ux.map (Expr.rename π)) = unitsOfE cx res units ux
+  | none => rfl
+  | some x => by simp only [Option.map_some, unitsOfE, Expr.eval_rename π hl x]
+
 theorem Delay.eval_rename {S : Sig} (π : MPerm S.machines) {me : Fin S.machines} {cx : Ctx}
     (hl : cx.snap.length = S.machines) (name : Nat) : (d : Delay S (π.g me)) →
     (d.rename π).eval (cx.rename π) name = d.eval cx name
@@ -473,13 +479,31 @@ theorem runEffects_rename {S : Sig} (π : MPerm S.machines) {me : Fin S.machines
           | ok r =>
             obtain ⟨st, outs, tn⟩ := r
             simp [Out.rename, Entry.rename, EKind.rename, π.nat_g, Cfg.renameFull]
-  | .request r cl u k th rf d st pl :: rest, own => by
+  | .request r cl u ux k th rf d st pl :: rest, own => by
     rw [List.map_cons]
     unfold Effect.rename runEffects
-    rw [ctxOf_renameFull, evalPayload_rename π hl]
-    cases evalPayload (ctxOf c e own) pl with
+    rw [ctxOf_renameFull, unitsOfE_rename π hl, evalPayload_rename π hl]
+    cases unitsOfE (ctxOf c e own) r u ux with
     | error err => rfl
-    | ok vs =>
+    | ok n =>
+      dsimp only
+      cases evalPayload (ctxOf c e own) pl with
+      | error err => rfl
+      | ok vs =>
+        dsimp only
+        erw [runEffects_rename π e hl rest own]
+        cases runEffects c e rest own with
+        | error err => rfl
+        | ok r =>
+          obtain ⟨st', outs, tn⟩ := r
+          simp [Out.rename, Entry.rename, EKind.rename, π.nat_g, Cfg.renameFull, opEntry]
+  | .release r cl u ux :: rest, own => by
+    rw [List.map_cons]
+    unfold Effect.rename runEffects
+    rw [ctxOf_renameFull, unitsOfE_rename π hl]
+    cases unitsOfE (ctxOf c e own) r u ux with
+    | error err => rfl
+    | ok n =>
       dsimp only
       erw [runEffects_rename π e hl rest own]
       cases runEffects c e rest own with
@@ -487,15 +511,6 @@ theorem runEffects_rename {S : Sig} (π : MPerm S.machines) {me : Fin S.machines
       | ok r =>
         obtain ⟨st', outs, tn⟩ := r
         simp [Out.rename, Entry.rename, EKind.rename, π.nat_g, Cfg.renameFull, opEntry]
-  | .release r cl u :: rest, own => by
-    rw [List.map_cons]
-    unfold Effect.rename runEffects
-    erw [runEffects_rename π e hl rest own]
-    cases runEffects c e rest own with
-    | error err => rfl
-    | ok r =>
-      obtain ⟨st', outs, tn⟩ := r
-      simp [Out.rename, Entry.rename, EKind.rename, π.nat_g, Cfg.renameFull, opEntry]
   | .send ev l f rp sz ck pl :: rest, own => by
     rw [List.map_cons]
     unfold Effect.rename runEffects

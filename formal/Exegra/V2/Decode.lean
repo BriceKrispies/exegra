@@ -82,6 +82,16 @@ def dist (v : Value) (path : String) : R Dist :=
     | _ => .error s!"Distribution \"{path}\" has an unknown kind."
   | _ => .error s!"Field \"{path}\" must be an integer or a distribution."
 
+/-- The `units` of a `use`, `acquire` or `release`: a literal integer in `[1, 2^32)` (default 1), or
+`{"expr": "<expression>"}`, evaluated when the effect runs (`docs/fidelity.md`, "Computed resource
+units"). -/
+def unitsIn (fx : List (String × Value)) (what : String) : R UnitsIn :=
+  match field fx "units" with
+  | .obj _ o =>
+    if objHas o "expr" then (string o "expr" s!"{what}.units").map .expr
+    else .error s!"Field \"{what}.units\" must be an integer in [1, {two32 - 1}] or an object with \"expr\"."
+  | _ => (intOr fx "units" s!"{what}.units" 1 (two32 - 1) 1).map .lit
+
 def effect (v : Value) (what : String) : R Effect :=
   match v with
   | .obj _ fx =>
@@ -138,7 +148,7 @@ def effect (v : Value) (what : String) : R Effect :=
       let kind := if objHas fx "use" then Res.ReqKind.use else .acquire
       let res ← string fx (if kind == .use then "use" else "acquire") what
       let cls ← optStr fx "class" what
-      let units ← intOr fx "units" s!"{what}.units" 1 (two32 - 1) 1
+      let units ← unitsIn fx what
       let demand ← if kind == .use then dist (field fx "demand") s!"{what}.demand" else pure (.fixed 0)
       let thenEv ← string fx "then" what
       let refused ← optStr fx "refused" what
@@ -147,7 +157,7 @@ def effect (v : Value) (what : String) : R Effect :=
     else if objHas fx "release" then do
       let res ← string fx "release" what
       let cls ← optStr fx "class" what
-      let units ← intOr fx "units" s!"{what}.units" 1 (two32 - 1) 1
+      let units ← unitsIn fx what
       pure (.release res cls units)
     else .ok .malformed
   | _ => .ok .malformed
