@@ -1,0 +1,94 @@
+{
+  // Quantity refinement across levels (docs/fidelity.md, "5. Quantity refinement"): a heap that one
+  // abstraction acquires as a whole and two members acquire in parts. tests/core/quantity-refinement.test.js
+  // varies this fixture for each relation, a seeded defect and each validation code.
+  // - heap-flow abstracts part-a-flow and part-b-flow; on alloc it acquires 3 units of heap, the members 1 of
+  //   heap-a and 2 of heap-b in the same step; on free both release them. heap = heap-a + heap-b at every
+  //   corresponding step (equals).
+  // - heap-loose-flow abstracts the same members and acquires 4 units of heap-loose: it bounds the members'
+  //   sum but does not equal it.
+  // - alloc, allocated, free and freed are the boundary. heap-granted, the grant of every acquire, is internal:
+  //   the members consume it and nothing outside does, so it is hidden in both runs. The abstractions name it
+  //   as their grant event without consuming it (a grant payload names its resource, so an abstraction's own
+  //   grant event could never match a member's step on the boundary).
+  "exegra": "0.1",
+  "system": { "id": "quantity-refinement", "name": "Quantity refinement fixture", "illustrative": true },
+
+  "components": [
+    { "id": "client", "name": "Client", "category": "logical", "purpose": "Asks for memory." },
+    { "id": "heap-sys", "name": "Heap", "kind": "subsystem", "category": "logical", "purpose": "Holds memory." },
+    { "id": "part-a", "name": "Part A", "category": "logical", "parent": "heap-sys", "purpose": "One part of the heap." },
+    { "id": "part-b", "name": "Part B", "category": "logical", "parent": "heap-sys", "purpose": "The other part of the heap." }
+  ],
+
+  "events": [
+    { "id": "alloc", "name": "Allocate" },
+    { "id": "allocated", "name": "Allocated" },
+    { "id": "free", "name": "Free" },
+    { "id": "freed", "name": "Freed" },
+    { "id": "heap-granted", "name": "Heap part granted" }
+  ],
+
+  "behaviors": [
+    {
+      "id": "client-flow", "name": "Client", "subject": "client", "initial": "c-idle",
+      "states": [{ "id": "c-idle", "name": "Idle" }, { "id": "c-holding", "name": "Holding" }, { "id": "c-done", "name": "Done" }],
+      "transitions": [
+        { "id": "c-allocated", "from": "c-idle", "to": "c-holding", "on": "allocated" },
+        { "id": "c-freed", "from": "c-holding", "to": "c-done", "on": "freed" }
+      ]
+    },
+    {
+      "id": "part-a-flow", "name": "Part A", "subject": "part-a", "initial": "a-idle",
+      "states": [{ "id": "a-idle", "name": "Idle" }],
+      "transitions": [
+        { "id": "a-alloc", "from": "a-idle", "to": "a-idle", "on": "alloc", "effects": [{ "acquire": "heap-a", "units": 1, "then": "heap-granted" }] },
+        { "id": "a-granted", "from": "a-idle", "to": "a-idle", "on": "heap-granted" },
+        { "id": "a-free", "from": "a-idle", "to": "a-idle", "on": "free", "effects": [{ "release": "heap-a", "units": 1 }] }
+      ]
+    },
+    {
+      "id": "part-b-flow", "name": "Part B", "subject": "part-b", "initial": "b-idle",
+      "states": [{ "id": "b-idle", "name": "Idle" }],
+      "transitions": [
+        { "id": "b-alloc", "from": "b-idle", "to": "b-idle", "on": "alloc", "effects": [{ "acquire": "heap-b", "units": 2, "then": "heap-granted" }, { "emit": "allocated" }] },
+        { "id": "b-granted", "from": "b-idle", "to": "b-idle", "on": "heap-granted" },
+        { "id": "b-free", "from": "b-idle", "to": "b-idle", "on": "free", "effects": [{ "release": "heap-b", "units": 2 }, { "emit": "freed" }] }
+      ]
+    },
+    {
+      "id": "heap-flow", "name": "Heap (abstract)", "subject": "heap-sys", "initial": "h-idle",
+      "abstracts": { "members": ["part-a-flow", "part-b-flow"],
+                     "quantities": [{ "resource": "heap", "members": ["heap-a", "heap-b"], "relation": "equals" }] },
+      "states": [{ "id": "h-idle", "name": "Idle" }],
+      "transitions": [
+        { "id": "h-alloc", "from": "h-idle", "to": "h-idle", "on": "alloc", "effects": [{ "acquire": "heap", "units": 3, "then": "heap-granted" }, { "emit": "allocated" }] },
+        { "id": "h-free", "from": "h-idle", "to": "h-idle", "on": "free", "effects": [{ "release": "heap", "units": 3 }, { "emit": "freed" }] }
+      ]
+    },
+    {
+      "id": "heap-loose-flow", "name": "Heap (loose abstract)", "subject": "heap-sys", "initial": "l-idle",
+      "abstracts": { "members": ["part-a-flow", "part-b-flow"],
+                     "quantities": [{ "resource": "heap-loose", "members": ["heap-a", "heap-b"], "relation": "bounds" }] },
+      "states": [{ "id": "l-idle", "name": "Idle" }],
+      "transitions": [
+        { "id": "l-alloc", "from": "l-idle", "to": "l-idle", "on": "alloc", "effects": [{ "acquire": "heap-loose", "units": 4, "then": "heap-granted" }, { "emit": "allocated" }] },
+        { "id": "l-free", "from": "l-idle", "to": "l-idle", "on": "free", "effects": [{ "release": "heap-loose", "units": 4 }, { "emit": "freed" }] }
+      ]
+    }
+  ],
+
+  "resources": [
+    { "id": "heap", "kind": "pool", "capacity": 8 },
+    { "id": "heap-loose", "kind": "pool", "capacity": 8 },
+    { "id": "heap-a", "kind": "pool", "capacity": 4 },
+    { "id": "heap-b", "kind": "pool", "capacity": 4 }
+  ],
+
+  "scenarios": [
+    { "id": "alloc-free", "name": "Allocate and free at the abstract level", "behaviors": ["client-flow", "heap-flow"],
+      "steps": [{ "at": 0, "event": "alloc" }, { "at": 10, "event": "free" }] },
+    { "id": "alloc-free-loose", "name": "Allocate and free at the loose abstract level", "behaviors": ["client-flow", "heap-loose-flow"],
+      "steps": [{ "at": 0, "event": "alloc" }, { "at": 10, "event": "free" }] }
+  ]
+}

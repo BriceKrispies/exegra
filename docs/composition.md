@@ -61,9 +61,19 @@ A behaviour may declare that it abstracts a set of members:
 - the same outcome;
 - the same final configuration of every machine outside the region.
 
-Hidden steps of the members are stutters and are listed as such. The result is per scenario either a **certificate**, the step correspondence (which members' step realises each abstract boundary step, and which members' steps are stutters), or a **counterexample**: the first differing boundary step on each side, the agreed prefix and the reason (`event`, `payload`, `kind`, `time`, `abstract-longer`, `concrete-longer`, `outcome`, `environment`).
+Hidden steps of the members are stutters and are listed as such. The result is per scenario either a **certificate**, the step correspondence (which members' step realises each abstract boundary step, and which members' steps are stutters), or a **counterexample**: the first differing boundary step on each side, the agreed prefix and the reason (`event`, `payload`, `kind`, `time`, `abstract-longer`, `concrete-longer`, `outcome`, `environment`, and `quantity` for a declared quantity, below).
 
 The driving scenarios are the listed ones, else every scenario that runs the abstraction, else every scenario that runs all its members. Faults that act on a transition of a machine not running at one of the two levels are left out of both runs and listed.
+
+### Quantities
+
+A declared abstraction may also relate its resources to its members' (`abstracts.quantities: [{resource, members,
+relation}]`, `relation` `equals` or `bounds`). When the boundary comparison gives a certificate, `engine.refineBoundary`
+compares, at the initial configurations and at every pair of the correspondence, the units the abstract run holds of
+`resource` with the sum of the units the members' run holds of `members`. A pair that breaks the relation is a
+counterexample with reason `quantity`. The form, its validation (`behavior.abstraction-quantity`), the result, the
+reading at the finest level and the laws proved in `formal/Exegra/Quantity.lean` are in
+[fidelity.md](fidelity.md#5-quantity-refinement).
 
 ### Strength
 
