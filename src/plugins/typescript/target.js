@@ -74,11 +74,13 @@ export function open({ root, profile, packs: packsDir, files, encoding = "compac
     /** Validation findings per file for stored modules and their sidecars. */
     validate(specDir, list) {
       const profile = started();
-      const mods = new Map(list.map((f) => [f, readModule(path.join(specDir, `${f}.ir.json`))]));
-      const reg = registryFor([...mods.values()]);
+      const load = (f) => readModule(path.join(specDir, `${f}.ir.json`));
+      // two passes holding one module at a time: a whole project's decoded modules need not fit in memory
+      const reg = registryFor((function* () { for (const f of list) yield load(f); })());
       const doc = profile.documents[0];
       const out = {};
-      for (const [f, mod] of mods) {
+      for (const f of list) {
+        const mod = load(f);
         const sc = readJson(path.join(specDir, `${f}.spelling.json`));
         out[f] = [...validateModule(mod, reg), ...exegra.validateSpelling(sc, { module: mod, registry: reg, ...(doc ? { profile: doc } : {}) })].map((x) => `${x.code} ${x.path}: ${x.message}`);
       }

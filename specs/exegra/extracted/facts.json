@@ -8872,7 +8872,7 @@
   {
    "path": "src/plugins/typescript/target.js",
    "language": "js",
-   "digest": "sha256:023e36a0f727a079a5ca04f24676061589fe841058d128d4cbb561ebdef72f88",
+   "digest": "sha256:e3f2b781371d9665f4cf77f738fb3174927b997b8c5b9d0a43856a1860fb443e",
    "imports": [
     {
      "spec": "node:crypto",
