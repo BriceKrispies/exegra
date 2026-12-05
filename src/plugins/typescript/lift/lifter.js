@@ -294,6 +294,9 @@ export class Lifter {
             return abs(`observe.${name}`);
         if (origin === "elysia" || origin === "@sinclair/typebox")
             return abs(`http.serve.${name}`);
+        // tables, columns and query builders are relational schema and query values
+        if (origin === "drizzle-orm")
+            return abs(`persist.rel.${name}`);
         if (origin === "zod")
             return abs(`json.schema.${name}`);
         return { k: "foreign", binding: `${origin}.${name || "T"}` };
@@ -381,15 +384,19 @@ export class Lifter {
         let regions;
         let cbUid;
         const used = new Set();
-        for (const [name, i] of Object.entries(e.attrs ?? {})) {
-            if (i >= bargs.length)
-                continue;
-            const a = bargs[i];
+        const attrAt = {};
+        for (const [name, at] of Object.entries(e.attrs ?? {})) {
             const kind = sig.attrs[name]?.kind;
-            const ok = "lit" in a && (kind === "int" ? Number.isInteger(a.lit) : kind === "num" || kind === "f64" ? typeof a.lit === "number" : typeof a.lit === "string");
-            if (!ok)
+            const lit = (a) => !!a && "lit" in a && (kind === "int" ? Number.isInteger(a.lit) : kind === "num" || kind === "f64" ? typeof a.lit === "number" : typeof a.lit === "string");
+            // a list of indexes: the first literal wins (one entry for a static call and a receiver call)
+            const cands = Array.isArray(at) ? at : [at];
+            if (cands.every((j) => j >= bargs.length))
+                continue;
+            const i = cands.find((j) => lit(bargs[j]));
+            if (i === undefined)
                 return null;
-            attrs[name] = a.lit;
+            attrs[name] = bargs[i].lit;
+            attrAt[i] = name;
             used.add(i);
         }
         if (e.region !== undefined) {
@@ -428,8 +435,8 @@ export class Lifter {
         bargs.forEach((_, i) => {
             if (e.region === i)
                 layout.push("r");
-            else if (Object.entries(e.attrs ?? {}).some(([, j]) => j === i) && used.has(i))
-                layout.push(`@${Object.entries(e.attrs ?? {}).find(([, j]) => j === i)[0]}`);
+            else if (attrAt[i] !== undefined)
+                layout.push(`@${attrAt[i]}`);
             else if (i in dropped)
                 layout.push(`d${JSON.stringify(dropped[i])}`);
             else

@@ -44,7 +44,7 @@ export function packs(meantOps = standardRegistry()) {
             return;
         const d = e.means ? e.means.slice(0, e.means.lastIndexOf(".")) : "";
         const sig = e.means ? meantOps.get(d)?.ops?.get(e.means.slice(d.length + 1)) : undefined;
-        const used = new Set([...(e.region !== undefined ? [e.region] : []), ...Object.values(e.attrs ?? {}), ...(e.drop ?? [])]);
+        const used = new Set([...(e.region !== undefined ? [e.region] : []), ...Object.values(e.attrs ?? {}).flat(), ...(e.drop ?? [])]);
         const args = e.args ?? Array.from({ length: sig?.min ?? 0 }, (_, i) => i).filter((i) => !used.has(i));
         const means = sig ? { op: e.means, fidelity: e.fidelity ?? "exact", ...(e.domain ? { domain: e.domain } : {}), args } : undefined;
         m.set(e.op, { sig: `${e.op}/0+ {*} @*`, symbol: symbol, ...(means ? { means } : {}) });

@@ -1013,6 +1013,34 @@
       "unknowns": [
         "A contract whose load or commit is a hand-written contract cannot be run: stand-ins are not built (EX-54); what-if comparison is EX-55."
       ]
+    },
+    {
+      "id": "relational-derivation",
+      "name": "Relational and route derivation",
+      "parent": "semantic-core",
+      "category": "logical",
+      "runsIn": "both",
+      "owner": "semantic-core",
+      "purpose": "Derives from stored Spec IR modules the relational schema they declare (namespaces, enums, tables with columns, keys, references, indexes, checks, unique constraints and policies), the HTTP routes (method, full path, guard hooks, schemas, middleware) and the shape of each query, and states the migration intent between two schema snapshots, reading struct.data, struct.query and struct.http ops only, so every plugin that lifts a schema or router to them is served.",
+      "responsibilities": [
+        "Fold a column's chain of struct.data modifiers into one column (storage type and parameters, not-null, defaults, key, identity, array, unique, enum), and resolve references, enum values and option records across modules by uid",
+        "Read a table's entries (indexes with sorted parts and predicates, checks, unique constraints, table keys, foreign keys with their actions, policies), rendering raw SQL fragments with their column holes",
+        "Derive the route table: module and group prefixes, guards scoped to their closure or to the routes chained after them, literal hook members, schemas",
+        "Derive query shapes: kind, tables read and written, clauses",
+        "Hash a snapshot by content and diff two snapshots into ordered neutral migration steps carried by a struct.data.migration op"
+      ],
+      "implementation": {
+        "status": "manual",
+        "language": "js",
+        "modules": [
+          "src/core/relational-snapshot.js"
+        ],
+        "notes": "Built in EX-85. The TypeScript plugin reads a spec directory, at a git revision or in the working tree, and calls it: exegra ts snapshot|migrate."
+      },
+      "unknowns": [
+        "Raw SQL fragments (checks, partial index predicates, SQL defaults) are rendered as text, not parsed into struct.query terms; a SQL plugin would lift them (EX-75).",
+        "Migration intent has no rename detection: a renamed column or table reads as a drop and an add (EX-85)."
+      ]
     }
   ],
   "relationships": [

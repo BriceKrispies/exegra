@@ -23,6 +23,921 @@
     "drizzle-orm|PgRole.name": {
       "op": "role-name",
       "why": "a database role object; no capability owns roles yet"
+    },
+    "drizzle-orm|pgTable": {
+      "op": "pg-table",
+      "means": "struct.data.record",
+      "attrs": {
+        "table": 0
+      }
+    },
+    "drizzle-orm|PgTableFn.withRLS": {
+      "op": "pg-table-fn-with-rls",
+      "means": "struct.data.record",
+      "attrs": {
+        "table": [
+          0,
+          1
+        ]
+      },
+      "fixed": {
+        "rls": true
+      }
+    },
+    "drizzle-orm|PgSchema.table": {
+      "op": "pg-schema-table",
+      "means": "struct.data.record",
+      "attrs": {
+        "table": 1
+      }
+    },
+    "drizzle-orm|pgSchema": {
+      "op": "pg-schema",
+      "means": "struct.data.namespace",
+      "attrs": {
+        "name": 0
+      }
+    },
+    "drizzle-orm|pgEnum": {
+      "op": "pg-enum",
+      "means": "struct.data.enum",
+      "attrs": {
+        "name": 0
+      }
+    },
+    "drizzle-orm|PgSchema.enum": {
+      "op": "pg-schema-enum",
+      "means": "struct.data.enum",
+      "attrs": {
+        "name": 1
+      }
+    },
+    "drizzle-orm|uuid": {
+      "op": "uuid",
+      "means": "struct.data.field",
+      "attrs": {
+        "column": 0
+      },
+      "fixed": {
+        "type": "uuid"
+      }
+    },
+    "drizzle-orm|text": {
+      "op": "text",
+      "means": "struct.data.field",
+      "attrs": {
+        "column": 0
+      },
+      "fixed": {
+        "type": "text"
+      }
+    },
+    "drizzle-orm|varchar": {
+      "op": "varchar",
+      "means": "struct.data.field",
+      "attrs": {
+        "column": 0
+      },
+      "fixed": {
+        "type": "varchar"
+      }
+    },
+    "drizzle-orm|char": {
+      "op": "char",
+      "means": "struct.data.field",
+      "attrs": {
+        "column": 0
+      },
+      "fixed": {
+        "type": "char"
+      }
+    },
+    "drizzle-orm|integer": {
+      "op": "integer",
+      "means": "struct.data.field",
+      "attrs": {
+        "column": 0
+      },
+      "fixed": {
+        "type": "integer"
+      }
+    },
+    "drizzle-orm|smallint": {
+      "op": "smallint",
+      "means": "struct.data.field",
+      "attrs": {
+        "column": 0
+      },
+      "fixed": {
+        "type": "smallint"
+      }
+    },
+    "drizzle-orm|bigint": {
+      "op": "bigint",
+      "means": "struct.data.field",
+      "attrs": {
+        "column": 0
+      },
+      "fixed": {
+        "type": "bigint"
+      }
+    },
+    "drizzle-orm|serial": {
+      "op": "serial",
+      "means": "struct.data.field",
+      "attrs": {
+        "column": 0
+      },
+      "fixed": {
+        "type": "serial"
+      }
+    },
+    "drizzle-orm|bigserial": {
+      "op": "bigserial",
+      "means": "struct.data.field",
+      "attrs": {
+        "column": 0
+      },
+      "fixed": {
+        "type": "bigserial"
+      }
+    },
+    "drizzle-orm|boolean": {
+      "op": "boolean",
+      "means": "struct.data.field",
+      "attrs": {
+        "column": 0
+      },
+      "fixed": {
+        "type": "boolean"
+      }
+    },
+    "drizzle-orm|date": {
+      "op": "date",
+      "means": "struct.data.field",
+      "attrs": {
+        "column": 0
+      },
+      "fixed": {
+        "type": "date"
+      }
+    },
+    "drizzle-orm|time": {
+      "op": "time",
+      "means": "struct.data.field",
+      "attrs": {
+        "column": 0
+      },
+      "fixed": {
+        "type": "time"
+      }
+    },
+    "drizzle-orm|timestamp": {
+      "op": "timestamp",
+      "means": "struct.data.field",
+      "attrs": {
+        "column": 0
+      },
+      "fixed": {
+        "type": "timestamp"
+      }
+    },
+    "drizzle-orm|interval": {
+      "op": "interval",
+      "means": "struct.data.field",
+      "attrs": {
+        "column": 0
+      },
+      "fixed": {
+        "type": "interval"
+      }
+    },
+    "drizzle-orm|json": {
+      "op": "json",
+      "means": "struct.data.field",
+      "attrs": {
+        "column": 0
+      },
+      "fixed": {
+        "type": "json"
+      }
+    },
+    "drizzle-orm|jsonb": {
+      "op": "jsonb",
+      "means": "struct.data.field",
+      "attrs": {
+        "column": 0
+      },
+      "fixed": {
+        "type": "jsonb"
+      }
+    },
+    "drizzle-orm|numeric": {
+      "op": "numeric",
+      "means": "struct.data.field",
+      "attrs": {
+        "column": 0
+      },
+      "fixed": {
+        "type": "numeric"
+      }
+    },
+    "drizzle-orm|decimal": {
+      "op": "decimal",
+      "means": "struct.data.field",
+      "attrs": {
+        "column": 0
+      },
+      "fixed": {
+        "type": "numeric"
+      }
+    },
+    "drizzle-orm|real": {
+      "op": "real",
+      "means": "struct.data.field",
+      "attrs": {
+        "column": 0
+      },
+      "fixed": {
+        "type": "real"
+      }
+    },
+    "drizzle-orm|doublePrecision": {
+      "op": "double-precision",
+      "means": "struct.data.field",
+      "attrs": {
+        "column": 0
+      },
+      "fixed": {
+        "type": "double precision"
+      }
+    },
+    "drizzle-orm|inet": {
+      "op": "inet",
+      "means": "struct.data.field",
+      "attrs": {
+        "column": 0
+      },
+      "fixed": {
+        "type": "inet"
+      }
+    },
+    "drizzle-orm|vector": {
+      "op": "vector",
+      "means": "struct.data.field",
+      "attrs": {
+        "column": 0
+      },
+      "fixed": {
+        "type": "vector"
+      }
+    },
+    "drizzle-orm|bytea": {
+      "op": "bytea",
+      "means": "struct.data.field",
+      "attrs": {
+        "column": 0
+      },
+      "fixed": {
+        "type": "bytea"
+      }
+    },
+    "drizzle-orm|PgColumnBuilder.notNull": {
+      "op": "pg-column-builder-not-null",
+      "means": "struct.data.constraint",
+      "fixed": {
+        "kind": "not-null"
+      }
+    },
+    "drizzle-orm|PgColumnBuilder.default": {
+      "op": "pg-column-builder-default",
+      "means": "struct.data.constraint",
+      "fixed": {
+        "kind": "default"
+      }
+    },
+    "drizzle-orm|PgColumnBuilder.$default": {
+      "op": "pg-column-builder-dollar-default",
+      "means": "struct.data.constraint",
+      "fixed": {
+        "kind": "default-fn"
+      }
+    },
+    "drizzle-orm|PgColumnBuilder.$defaultFn": {
+      "op": "pg-column-builder-dollar-default-fn",
+      "means": "struct.data.constraint",
+      "fixed": {
+        "kind": "default-fn"
+      }
+    },
+    "drizzle-orm|PgColumnBuilder.$onUpdate": {
+      "op": "pg-column-builder-dollar-on-update",
+      "means": "struct.data.constraint",
+      "fixed": {
+        "kind": "on-update-fn"
+      }
+    },
+    "drizzle-orm|PgColumnBuilder.$onUpdateFn": {
+      "op": "pg-column-builder-dollar-on-update-fn",
+      "means": "struct.data.constraint",
+      "fixed": {
+        "kind": "on-update-fn"
+      }
+    },
+    "drizzle-orm|PgColumnBuilder.$type": {
+      "op": "pg-column-builder-type",
+      "means": "struct.data.constraint",
+      "fixed": {
+        "kind": "value-type"
+      }
+    },
+    "drizzle-orm|PgColumnBuilder.array": {
+      "op": "pg-column-builder-array",
+      "means": "struct.data.constraint",
+      "fixed": {
+        "kind": "array"
+      }
+    },
+    "drizzle-orm|PgColumnBuilder.unique": {
+      "op": "pg-column-builder-unique",
+      "means": "struct.data.constraint",
+      "fixed": {
+        "kind": "unique"
+      }
+    },
+    "drizzle-orm|PgColumnBuilder.generatedAlwaysAs": {
+      "op": "pg-column-builder-generated-always-as",
+      "means": "struct.data.constraint",
+      "fixed": {
+        "kind": "generated"
+      }
+    },
+    "drizzle-orm|PgIntColumnBuilder.generatedAlwaysAsIdentity": {
+      "op": "pg-int-column-builder-generated-always-as-identity",
+      "means": "struct.data.constraint",
+      "fixed": {
+        "kind": "identity"
+      }
+    },
+    "drizzle-orm|PgIntColumnBuilder.generatedByDefaultAsIdentity": {
+      "op": "pg-int-column-builder-generated-by-default-as-identity",
+      "means": "struct.data.constraint",
+      "fixed": {
+        "kind": "identity-by-default"
+      }
+    },
+    "drizzle-orm|PgDateColumnBuilder.defaultNow": {
+      "op": "pg-date-column-builder-default-now",
+      "means": "struct.data.constraint",
+      "fixed": {
+        "kind": "default-now"
+      }
+    },
+    "drizzle-orm|PgUUIDBuilder.defaultRandom": {
+      "op": "pg-uuidbuilder-default-random",
+      "means": "struct.data.constraint",
+      "fixed": {
+        "kind": "default-random"
+      }
+    },
+    "drizzle-orm|PgColumnBuilder.primaryKey": {
+      "op": "pg-column-builder-primary-key",
+      "means": "struct.data.key"
+    },
+    "drizzle-orm|PgColumnBuilder.references": {
+      "op": "pg-column-builder-references",
+      "means": "struct.data.reference"
+    },
+    "drizzle-orm|index": {
+      "op": "index",
+      "means": "struct.data.index",
+      "attrs": {
+        "name": 0
+      }
+    },
+    "drizzle-orm|uniqueIndex": {
+      "op": "unique-index",
+      "means": "struct.data.index",
+      "attrs": {
+        "name": 0
+      },
+      "fixed": {
+        "unique": true
+      }
+    },
+    "drizzle-orm|IndexBuilderOn.on": {
+      "op": "index-builder-on-on",
+      "means": "struct.data.index",
+      "fixed": {
+        "step": "on"
+      }
+    },
+    "drizzle-orm|IndexBuilderOn.onOnly": {
+      "op": "index-builder-on-on-only",
+      "means": "struct.data.index",
+      "fixed": {
+        "step": "on-only"
+      }
+    },
+    "drizzle-orm|IndexBuilderOn.using": {
+      "op": "index-builder-on-using",
+      "means": "struct.data.index",
+      "fixed": {
+        "step": "using"
+      }
+    },
+    "drizzle-orm|IndexBuilder.where": {
+      "op": "index-builder-where",
+      "means": "struct.data.index",
+      "fixed": {
+        "step": "where"
+      }
+    },
+    "drizzle-orm|IndexBuilder.concurrently": {
+      "op": "index-builder-concurrently",
+      "means": "struct.data.index",
+      "fixed": {
+        "step": "concurrently"
+      }
+    },
+    "drizzle-orm|ExtraConfigColumn.desc": {
+      "op": "extra-config-column-desc",
+      "means": "struct.query.sort",
+      "fixed": {
+        "dir": "desc"
+      }
+    },
+    "drizzle-orm|ExtraConfigColumn.asc": {
+      "op": "extra-config-column-asc",
+      "means": "struct.query.sort",
+      "fixed": {
+        "dir": "asc"
+      }
+    },
+    "drizzle-orm|ExtraConfigColumn.nullsFirst": {
+      "op": "extra-config-column-nulls-first",
+      "means": "struct.query.sort",
+      "fixed": {
+        "nulls": "first"
+      }
+    },
+    "drizzle-orm|ExtraConfigColumn.nullsLast": {
+      "op": "extra-config-column-nulls-last",
+      "means": "struct.query.sort",
+      "fixed": {
+        "nulls": "last"
+      }
+    },
+    "drizzle-orm|nullsFirst": {
+      "op": "nulls-first",
+      "means": "struct.query.sort",
+      "fixed": {
+        "nulls": "first"
+      }
+    },
+    "drizzle-orm|nullsLast": {
+      "op": "nulls-last",
+      "means": "struct.query.sort",
+      "fixed": {
+        "nulls": "last"
+      }
+    },
+    "drizzle-orm|check": {
+      "op": "check",
+      "means": "struct.data.constraint",
+      "attrs": {
+        "name": 0
+      },
+      "fixed": {
+        "kind": "check"
+      }
+    },
+    "drizzle-orm|unique": {
+      "op": "unique",
+      "means": "struct.data.constraint",
+      "attrs": {
+        "name": 0
+      },
+      "fixed": {
+        "kind": "unique"
+      }
+    },
+    "drizzle-orm|UniqueOnConstraintBuilder.on": {
+      "op": "unique-on-constraint-builder-on",
+      "means": "struct.data.constraint",
+      "fixed": {
+        "kind": "unique",
+        "step": "on"
+      }
+    },
+    "drizzle-orm|primaryKey": {
+      "op": "primary-key",
+      "means": "struct.data.key"
+    },
+    "drizzle-orm|foreignKey": {
+      "op": "foreign-key",
+      "means": "struct.data.reference"
+    },
+    "drizzle-orm|ForeignKeyBuilder.onDelete": {
+      "op": "foreign-key-builder-on-delete",
+      "means": "struct.data.reference",
+      "fixed": {
+        "step": "on-delete"
+      }
+    },
+    "drizzle-orm|ForeignKeyBuilder.onUpdate": {
+      "op": "foreign-key-builder-on-update",
+      "means": "struct.data.reference",
+      "fixed": {
+        "step": "on-update"
+      }
+    },
+    "drizzle-orm|pgPolicy": {
+      "op": "pg-policy",
+      "means": "struct.data.policy",
+      "attrs": {
+        "name": 0
+      }
+    },
+    "drizzle-orm|PgAsyncDatabase.select": {
+      "op": "pg-async-database-select",
+      "means": "struct.query.select"
+    },
+    "drizzle-orm|PgAsyncDatabase.selectDistinct": {
+      "op": "pg-async-database-select-distinct",
+      "means": "struct.query.select",
+      "fixed": {
+        "distinct": true
+      }
+    },
+    "drizzle-orm|PgAsyncDatabase.insert": {
+      "op": "pg-async-database-insert",
+      "means": "struct.query.insert"
+    },
+    "drizzle-orm|PgAsyncDatabase.update": {
+      "op": "pg-async-database-update",
+      "means": "struct.query.update"
+    },
+    "drizzle-orm|PgAsyncDatabase.delete": {
+      "op": "pg-async-database-delete",
+      "means": "struct.query.delete"
+    },
+    "drizzle-orm|PgAsyncDatabase.execute": {
+      "op": "pg-async-database-execute",
+      "means": "struct.query.run"
+    },
+    "drizzle-orm|PgAsyncDatabase.transaction": {
+      "op": "pg-async-database-transaction",
+      "means": "cap.persist.rel.transaction",
+      "region": 1
+    },
+    "drizzle-orm|PgDatabase.select": {
+      "op": "pg-database-select",
+      "means": "struct.query.select"
+    },
+    "drizzle-orm|PgDatabase.selectDistinct": {
+      "op": "pg-database-select-distinct",
+      "means": "struct.query.select",
+      "fixed": {
+        "distinct": true
+      }
+    },
+    "drizzle-orm|PgDatabase.insert": {
+      "op": "pg-database-insert",
+      "means": "struct.query.insert"
+    },
+    "drizzle-orm|PgDatabase.update": {
+      "op": "pg-database-update",
+      "means": "struct.query.update"
+    },
+    "drizzle-orm|PgDatabase.delete": {
+      "op": "pg-database-delete",
+      "means": "struct.query.delete"
+    },
+    "drizzle-orm|PgDatabase.execute": {
+      "op": "pg-database-execute",
+      "means": "struct.query.run"
+    },
+    "drizzle-orm|PgDatabase.transaction": {
+      "op": "pg-database-transaction",
+      "means": "cap.persist.rel.transaction",
+      "region": 1
+    },
+    "drizzle-orm|select": {
+      "op": "select",
+      "means": "struct.query.select"
+    },
+    "drizzle-orm|selectDistinct": {
+      "op": "select-distinct",
+      "means": "struct.query.select",
+      "fixed": {
+        "distinct": true
+      }
+    },
+    "drizzle-orm|insert": {
+      "op": "insert",
+      "means": "struct.query.insert"
+    },
+    "drizzle-orm|update": {
+      "op": "update",
+      "means": "struct.query.update"
+    },
+    "drizzle-orm|delete": {
+      "op": "delete",
+      "means": "struct.query.delete"
+    },
+    "drizzle-orm|execute": {
+      "op": "execute",
+      "means": "struct.query.run"
+    },
+    "drizzle-orm|transaction": {
+      "op": "transaction",
+      "means": "cap.persist.rel.transaction",
+      "region": 1
+    },
+    "drizzle-orm|PgSelectBuilder.from": {
+      "op": "pg-select-builder-from",
+      "means": "struct.query.from"
+    },
+    "drizzle-orm|from": {
+      "op": "from",
+      "means": "struct.query.from"
+    },
+    "drizzle-orm|PgSelectBase.where": {
+      "op": "pg-select-base-where",
+      "means": "struct.query.filter"
+    },
+    "drizzle-orm|PgSelectBase.returning": {
+      "op": "pg-select-base-returning",
+      "means": "struct.query.returning"
+    },
+    "drizzle-orm|PgUpdateBase.where": {
+      "op": "pg-update-base-where",
+      "means": "struct.query.filter"
+    },
+    "drizzle-orm|PgUpdateBase.returning": {
+      "op": "pg-update-base-returning",
+      "means": "struct.query.returning"
+    },
+    "drizzle-orm|PgDeleteBase.where": {
+      "op": "pg-delete-base-where",
+      "means": "struct.query.filter"
+    },
+    "drizzle-orm|PgDeleteBase.returning": {
+      "op": "pg-delete-base-returning",
+      "means": "struct.query.returning"
+    },
+    "drizzle-orm|where": {
+      "op": "where",
+      "means": "struct.query.filter"
+    },
+    "drizzle-orm|returning": {
+      "op": "returning",
+      "means": "struct.query.returning"
+    },
+    "drizzle-orm|PgSelectBase.innerJoin": {
+      "op": "pg-select-base-inner-join",
+      "means": "struct.query.join-on",
+      "fixed": {
+        "kind": "inner"
+      }
+    },
+    "drizzle-orm|PgSelectBase.leftJoin": {
+      "op": "pg-select-base-left-join",
+      "means": "struct.query.join-on",
+      "fixed": {
+        "kind": "left"
+      }
+    },
+    "drizzle-orm|PgSelectBase.rightJoin": {
+      "op": "pg-select-base-right-join",
+      "means": "struct.query.join-on",
+      "fixed": {
+        "kind": "right"
+      }
+    },
+    "drizzle-orm|PgSelectBase.fullJoin": {
+      "op": "pg-select-base-full-join",
+      "means": "struct.query.join-on",
+      "fixed": {
+        "kind": "full"
+      }
+    },
+    "drizzle-orm|PgSelectBase.orderBy": {
+      "op": "pg-select-base-order-by",
+      "means": "struct.query.order"
+    },
+    "drizzle-orm|PgSelectBase.groupBy": {
+      "op": "pg-select-base-group-by",
+      "means": "struct.query.group"
+    },
+    "drizzle-orm|PgSelectBase.limit": {
+      "op": "pg-select-base-limit",
+      "means": "struct.query.limit"
+    },
+    "drizzle-orm|PgSelectBase.offset": {
+      "op": "pg-select-base-offset",
+      "means": "struct.query.offset"
+    },
+    "drizzle-orm|innerJoin": {
+      "op": "inner-join",
+      "means": "struct.query.join-on",
+      "fixed": {
+        "kind": "inner"
+      }
+    },
+    "drizzle-orm|leftJoin": {
+      "op": "left-join",
+      "means": "struct.query.join-on",
+      "fixed": {
+        "kind": "left"
+      }
+    },
+    "drizzle-orm|rightJoin": {
+      "op": "right-join",
+      "means": "struct.query.join-on",
+      "fixed": {
+        "kind": "right"
+      }
+    },
+    "drizzle-orm|fullJoin": {
+      "op": "full-join",
+      "means": "struct.query.join-on",
+      "fixed": {
+        "kind": "full"
+      }
+    },
+    "drizzle-orm|orderBy": {
+      "op": "order-by",
+      "means": "struct.query.order"
+    },
+    "drizzle-orm|groupBy": {
+      "op": "group-by",
+      "means": "struct.query.group"
+    },
+    "drizzle-orm|limit": {
+      "op": "limit",
+      "means": "struct.query.limit"
+    },
+    "drizzle-orm|offset": {
+      "op": "offset",
+      "means": "struct.query.offset"
+    },
+    "drizzle-orm|PgInsertBuilder.values": {
+      "op": "pg-insert-builder-values",
+      "means": "struct.query.values"
+    },
+    "drizzle-orm|values": {
+      "op": "values",
+      "means": "struct.query.values"
+    },
+    "drizzle-orm|PgInsertBase.returning": {
+      "op": "pg-insert-base-returning",
+      "means": "struct.query.returning"
+    },
+    "drizzle-orm|PgInsertBase.onConflictDoNothing": {
+      "op": "pg-insert-base-on-conflict-do-nothing",
+      "means": "struct.query.on-conflict",
+      "fixed": {
+        "action": "nothing"
+      }
+    },
+    "drizzle-orm|PgInsertBase.onConflictDoUpdate": {
+      "op": "pg-insert-base-on-conflict-do-update",
+      "means": "struct.query.on-conflict",
+      "fixed": {
+        "action": "update"
+      }
+    },
+    "drizzle-orm|PgUpdateBuilder.set": {
+      "op": "pg-update-builder-set",
+      "means": "struct.query.set"
+    },
+    "drizzle-orm|set": {
+      "op": "set",
+      "means": "struct.query.set"
+    },
+    "drizzle-orm|eq": {
+      "op": "eq",
+      "means": "struct.query.cmp",
+      "fixed": {
+        "op": "eq"
+      }
+    },
+    "drizzle-orm|ne": {
+      "op": "ne",
+      "means": "struct.query.cmp",
+      "fixed": {
+        "op": "ne"
+      }
+    },
+    "drizzle-orm|gt": {
+      "op": "gt",
+      "means": "struct.query.cmp",
+      "fixed": {
+        "op": "gt"
+      }
+    },
+    "drizzle-orm|gte": {
+      "op": "gte",
+      "means": "struct.query.cmp",
+      "fixed": {
+        "op": "ge"
+      }
+    },
+    "drizzle-orm|lt": {
+      "op": "lt",
+      "means": "struct.query.cmp",
+      "fixed": {
+        "op": "lt"
+      }
+    },
+    "drizzle-orm|lte": {
+      "op": "lte",
+      "means": "struct.query.cmp",
+      "fixed": {
+        "op": "le"
+      }
+    },
+    "drizzle-orm|and": {
+      "op": "and",
+      "means": "struct.query.and"
+    },
+    "drizzle-orm|or": {
+      "op": "or",
+      "means": "struct.query.or"
+    },
+    "drizzle-orm|not": {
+      "op": "not",
+      "means": "struct.query.not"
+    },
+    "drizzle-orm|isNull": {
+      "op": "is-null",
+      "means": "struct.query.is-null"
+    },
+    "drizzle-orm|isNotNull": {
+      "op": "is-not-null",
+      "means": "struct.query.is-null",
+      "fixed": {
+        "negated": true
+      }
+    },
+    "drizzle-orm|inArray": {
+      "op": "in-array",
+      "means": "struct.query.in"
+    },
+    "drizzle-orm|exists": {
+      "op": "exists",
+      "means": "struct.query.exists"
+    },
+    "drizzle-orm|like": {
+      "op": "like",
+      "means": "struct.query.like"
+    },
+    "drizzle-orm|ilike": {
+      "op": "ilike",
+      "means": "struct.query.like",
+      "fixed": {
+        "insensitive": true
+      }
+    },
+    "drizzle-orm|arrayOverlaps": {
+      "op": "array-overlaps",
+      "means": "struct.query.array-overlaps"
+    },
+    "drizzle-orm|asc": {
+      "op": "asc",
+      "means": "struct.query.sort",
+      "fixed": {
+        "dir": "asc"
+      }
+    },
+    "drizzle-orm|desc": {
+      "op": "desc",
+      "means": "struct.query.sort",
+      "fixed": {
+        "dir": "desc"
+      }
+    },
+    "drizzle-orm|count": {
+      "op": "count",
+      "means": "struct.query.count"
+    },
+    "drizzle-orm|sum": {
+      "op": "sum",
+      "means": "struct.query.sum"
+    },
+    "drizzle-orm|min": {
+      "op": "min",
+      "means": "struct.query.min"
+    },
+    "drizzle-orm|max": {
+      "op": "max",
+      "means": "struct.query.max"
+    },
+    "drizzle-orm|avg": {
+      "op": "avg",
+      "means": "struct.query.avg"
     }
   }
 }

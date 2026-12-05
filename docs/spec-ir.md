@@ -940,6 +940,57 @@ capability: `schedule-render` (a state write schedules a re-render; `set` and `u
 `target-checked` (the control an input event came from). Timers are `cap.time.after` (section
 6.4), so a debounced value is neutral.
 
+### 8.4 Schemas, queries and routes from builder libraries
+
+Table builders, query builders and routers are libraries, but what they build is structure the IR
+already has: a table is a `struct.data.record`, a query a `struct.query` chain, a route a
+`struct.http.route`. A plugin lifts their calls through binding means (section 9.3), each call to the
+op that says what it builds, so the code is neutral and the schema, the queries and the routes can be
+read from the store alone. The entry's spelling keeps which library call it was, so lowering is
+unchanged.
+
+A builder chain lifts as written: each call wraps the value it extends, its first argument. A column
+is a `struct.data.field @type @column` (the storage type the builder names, and the column name)
+wrapped by `struct.data.constraint @kind` modifiers (`not-null`, `default`, `default-now`,
+`default-random`, `default-fn`, `on-update-fn`, `array`, `unique`, `identity`, `generated`,
+`value-type`), `struct.data.key` and `struct.data.reference`. A table is
+`struct.data.record @table` over an optional namespace, a record of columns and a closure returning
+its table-level entries: `struct.data.index @name @unique?` with `@step` wrappers (`on`, `where`,
+`using`), checks (`struct.data.constraint @kind:check @name`), table keys, foreign keys
+(`struct.data.reference` with `on-delete` and `on-update` steps) and `struct.data.policy`. Raw SQL
+fragments stay the opaque `cap.persist.rel.raw-fragment` (section 9.4).
+
+Additions, each with the dialect version that added it:
+
+| Dialect | Ops | Kind |
+|---|---|---|
+| `struct.data` 1.2.0 | `enum` (an enumerated value type: name and values), `namespace` (where records live) | structure |
+| `struct.query` 1.2.0 | builder-chain forms that take the query they extend first: `select @distinct?`, `from`, `filter`, `join-on @kind`, `values`, `set`, `on-conflict @action`, `run`; database-side predicates and orderings: `cmp @op`, `and`, `or`, `not`, `is-null @negated?`, `array-overlaps`, `sort @dir? @nulls?` | structure |
+| `cap.persist.rel` 1.2.0 | `transaction {1}`: a transaction whose region receives the handle its statements run on | capability |
+| `cap.http.serve` 1.2.0 | `request-part @part` (one part of a handler's request context: body, params, query, headers, cookie, path, request, store), `set-status` | capability |
+
+A route is `struct.http.route @method` over the router it extends, its path, its handler and its hook
+record; `struct.http.module` is a router (with `@group` for a prefix group whose routes are built in a
+closure) and `struct.http.middleware @kind` a guard, derivation or lifecycle hook. A middleware given
+a closure scopes to the routes built inside it; without one it applies to the routes chained after it.
+
+**Derivations.** `src/core/relational-snapshot.js` reads these ops back:
+
+- `schemaSnapshot(modules, {names})`: namespaces, enums (values followed through constants across
+  modules), and per table its columns (a column's modifier chain folded into one record), table key,
+  foreign keys, indexes, checks, unique constraints and policies, with raw SQL rendered as text
+  whose column holes name columns; what it cannot resolve is listed, never guessed. `names` is the
+  spelling layer's uid-to-name table, used for option-record keys and field names.
+- `routeTable(modules, {names})`: per route its method, full path under module and group prefixes,
+  the middleware kinds and guard hook literals in force, its schemas, and where it is declared.
+- `queryShapes(modules, {names})`: per builder chain its kind and the tables it reads and writes.
+- `diffSnapshots(a, b)`: the migration intent, a `struct.data.migration @from @to @steps` between the
+  two snapshots' content hashes, with steps in dependency order (namespaces and enums, then tables,
+  columns, keys, indexes, checks, unique constraints, foreign keys and policies, then drops).
+
+A snapshot at a revision is the snapshot of the spec directory as that revision stored it, so a
+migration between two revisions needs no hand-written migration history.
+
 ## 9. Coverage tiers
 
 ### 9.1 Definitions

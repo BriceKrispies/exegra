@@ -471,11 +471,13 @@ export class Lowerer {
                 body = first.regions[0].body;
                 continue;
             }
+            // a generator's body is the generate region's, and its parameter defaults sit inside it
+            if (f.generator && body.length === 1 && first?.op === "cap.stream.generate") {
+                body = first.regions[0].body;
+                continue;
+            }
             break;
         }
-        // a generator's body is the generate region's
-        if (f.generator && body.length === 1 && body[0].op === "cap.stream.generate")
-            body = body[0].regions[0].body;
         const paramNodes = region.params.map((p, i) => {
             const pat = pattern.get(p.uid);
             const ty = p.ty;
@@ -793,7 +795,8 @@ export class Lowerer {
         const indented = (indent, text) => text.split("\n").map((l) => (l.startsWith("\u0001") ? l : l ? indent + l : "")).join("\n");
         return out
             .replace(/^([ \t]*)\/\*__C(\d+)__\*\/\n/gm, (_m, ind, i) => `${indented(ind, this.notes[Number(i)])}\n`)
-            .replace(/\/\*__C(\d+)__\*\/\n/g, (_m, i) => `\n${this.notes[Number(i)]}\n`)
+            // a line break already forced before the comment is its own leading newline
+            .replace(/(?:\/\*__NL__\*\/ ?)?\/\*__C(\d+)__\*\/\n/g, (_m, i) => `\n${this.notes[Number(i)]}\n`)
             .replace(/\/\*__NL__\*\/ ?/g, "\n")
             .replace(/ ?\/\*__T(\d+)__\*\/(\n?)/g, (_m, i, nl) => { const t = this.notes[Number(i)]; return ` ${t}${nl || (t.startsWith("//") ? "\n" : "")}`; })
             .replace(/ ?\/\*__K(\d+)__\*\/ ?/g, (_m, i) => `\n${this.notes[Number(i)]}\n`)

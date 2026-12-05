@@ -27,3 +27,4 @@ src/engine/lean/
 
 # The TypeScript plugin's sample project vendors minimal type stubs as packages.
 !tests/fixtures/ts-library/node_modules/
+!tests/fixtures/ts-shop/node_modules/
