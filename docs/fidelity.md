@@ -109,25 +109,35 @@ naming an unknown probe is `measure` too, with reason `unknown-probe`. A replay'
 
 ## 4. Fit and hold-out
 
-The coefficients of a computed demand are behaviour variables (integers: a coefficient is a numerator and a
-denominator). `exegra fit --project <p> --calibration <claim>` reads the claim's measurement file, takes its `fit`
-runs, and sets the variables the claim lists in `parameters` by exact least squares over the rationals (normal
-equations solved with `BigInt` fractions), each rounded to the stated denominator. It prints the operations that set
-them (`--apply` applies them through a transaction). Fitting never reads a hold-out run.
+The coefficients of a computed demand are behaviour variables (the language has no fractions in a variable's
+initial value, so a coefficient is stored scaled: `perInput` with scale 1000 is read as `perInput / 1000` by the
+behaviour's own expression). `exegra fit <claim> [--out ops.json]` reads the claim's recording, takes its fit runs,
+and computes the parameters by weighted least squares over the rationals (normal equations solved with `BigInt`
+fractions, weight `1/m^2`, so it minimises the squared relative error), each coefficient times its scale rounded to
+an integer. It prints the coefficients and the `SetProperty` operations that set the variables; `--out` writes them
+for `exegra apply --file`. It changes nothing itself, and it never reads a hold-out run. A parameter may list `also`
+targets, further `{behavior, variable}` set to the same value: the same coefficient at another level of the model
+(section 5), so the members of an abstraction carry exactly the abstraction's fitted coefficients.
 
-The claim method `fidelity`:
+The claim method `fidelity` (the self-specification's claim is `lean-core-heap-model-fits`):
 
 ```jsonc
 "evaluate": { "method": "fidelity",
   "probe": "lean-heap-peak",
-  "scenario": "lean-core-memory-sim",        // the scenario that runs the model for one recorded run
+  "scenario": "lean-core-heap-sim",          // the scenario that runs the model for one recorded run
+  "measurement": { "file": "evidence/memory/lean-heap.jsonl", "digest": "sha256:<hex>" },
   "inputs": { "engine-call-started": ["inputBytes"], "engine-call-replied": ["outputBytes"] },
-  "measurement": "evidence/memory/lean-heap.jsonl", "digest": "sha256:<hex>",
-  "parameters": [ { "behavior": "lean-core-memory-flow", "variable": "heapBase" }, ... ],
-  "fit": { "every": 2, "offset": 0 },        // or a list of run ids
-  "holdout": { "every": 2, "offset": 1 },
-  "minHoldout": 8 }
+  "parameters": [
+    { "behavior": "lean-core-heap-flow", "variable": "base", "feature": "1", "scale": 1 },
+    { "behavior": "lean-core-heap-flow", "variable": "perInput", "feature": "inputBytes", "scale": 1000,
+      "also": [{ "behavior": "lean-input-heap-flow", "variable": "perInput" }] }, ... ],
+  "split": { "every": 2, "holdout": 1 },     // default; or "fit": [run ids] and "holdout": [run ids], never overlapping
+  "minHoldout": 8 }                          // default 8
 ```
+
+A feature is `1` (the constant term) or the name of an input field. The split holds out every `every`-th run from
+offset `holdout`, in the order runs first appear in the recording. The split is fixed by the claim before the fit
+runs, so changing it after seeing a result is visible in the specification's history.
 
 For each hold-out run the scenario's payloads for the listed events are replaced by the run's recorded values, the
 Lean engine runs the scenario, and the probe's modelled reading is taken from its measured outputs (`max-held` is

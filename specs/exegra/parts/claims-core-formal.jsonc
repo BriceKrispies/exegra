@@ -1006,6 +1006,97 @@
       "evaluate": {
         "method": "external-evidence"
       }
+    },
+    {
+      "id": "quantity-check-exact",
+      "kind": "invariant",
+      "statement": "The quantity comparison finds no mismatch exactly when the abstract readings and the member readings have the same number of points and every abstract reading is related to the member readings at its point.",
+      "rationale": "formal/Exegra/Quantity.lean. The refinement result reads none as holds, so this is what makes a quantity verdict neither miss a mismatch nor report a false one.",
+      "subjects": [
+        "formal-semantics",
+        "refinement-checker"
+      ],
+      "guaranteeClass": "refinement",
+      "evaluate": {
+        "method": "lean-theorem",
+        "theorem": "Exegra.Quantity.qcheck_none_iff",
+        "about": [
+          "Exegra.Quantity.qcheck",
+          "Exegra.Quantity.related"
+        ]
+      }
+    },
+    {
+      "id": "quantity-bounds-compose",
+      "kind": "invariant",
+      "statement": "If an abstraction bounds the sum of its members at every point and each member bounds the sum of its own finer members, the abstraction bounds the sum of all the finer members at every point.",
+      "rationale": "formal/Exegra/Quantity.lean. A spec refined level by level (recursive expansion) keeps its quantity bounds down to the finest level without re-checking the coarse level against it.",
+      "subjects": [
+        "formal-semantics",
+        "refinement-checker"
+      ],
+      "guaranteeClass": "refinement",
+      "evaluate": {
+        "method": "lean-theorem",
+        "theorem": "Exegra.Quantity.bounds_trans",
+        "about": [
+          "Exegra.Quantity.related"
+        ]
+      }
+    },
+    {
+      "id": "quantity-equals-compose",
+      "kind": "invariant",
+      "statement": "If an abstraction equals the sum of its members at every point and each member equals the sum of its own finer members, the abstraction equals the sum of all the finer members at every point.",
+      "rationale": "formal/Exegra/Quantity.lean. As quantity-bounds-compose, for equals.",
+      "subjects": [
+        "formal-semantics",
+        "refinement-checker"
+      ],
+      "guaranteeClass": "refinement",
+      "evaluate": {
+        "method": "lean-theorem",
+        "theorem": "Exegra.Quantity.equals_trans",
+        "about": [
+          "Exegra.Quantity.related"
+        ]
+      }
+    },
+    {
+      "id": "quantity-equals-implies-bounds",
+      "kind": "invariant",
+      "statement": "A quantity that equals the sum of its members also bounds it.",
+      "rationale": "formal/Exegra/Quantity.lean. Lets an equals level sit under a bounds level in one chain.",
+      "subjects": [
+        "formal-semantics",
+        "refinement-checker"
+      ],
+      "guaranteeClass": "refinement",
+      "evaluate": {
+        "method": "lean-theorem",
+        "theorem": "Exegra.Quantity.equals_bounds",
+        "about": [
+          "Exegra.Quantity.related"
+        ]
+      }
+    },
+    {
+      "id": "quantity-sum-order-free",
+      "kind": "invariant",
+      "statement": "The sum of member readings does not depend on the order of the members.",
+      "rationale": "formal/Exegra/Quantity.lean. The order of members in a declaration or the scheduler's order of behaviours cannot change a quantity verdict.",
+      "subjects": [
+        "formal-semantics",
+        "refinement-checker"
+      ],
+      "guaranteeClass": "refinement",
+      "evaluate": {
+        "method": "lean-theorem",
+        "theorem": "Exegra.Quantity.sum_perm",
+        "about": [
+          "Exegra.Quantity.related"
+        ]
+      }
     }
   ]
 }
