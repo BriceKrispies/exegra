@@ -285,7 +285,18 @@ theorem runEffects_fit {S : Sig} {me : Fin S.machines} {c : Cfg} {e : Entry} :
           · rename_i st outs tn hr
             cases h
             exact runEffects_fit rest own (st, outs, tn) hf hr
-  | .request _ _ _ _ _ _ _ _ pl :: rest, own, r, hf, h => by
+  | .request _ _ _ _ _ _ _ _ _ pl :: rest, own, r, hf, h => by
+    simp only [runEffects] at h
+    split at h
+    · cases h
+    · split at h
+      · cases h
+      · split at h
+        · cases h
+        · rename_i st outs tn hr
+          cases h
+          exact runEffects_fit rest own (st, outs, tn) hf hr
+  | .release _ _ _ _ :: rest, own, r, hf, h => by
     simp only [runEffects] at h
     split at h
     · cases h
@@ -294,13 +305,6 @@ theorem runEffects_fit {S : Sig} {me : Fin S.machines} {c : Cfg} {e : Entry} :
       · rename_i st outs tn hr
         cases h
         exact runEffects_fit rest own (st, outs, tn) hf hr
-  | .release _ _ _ :: rest, own, r, hf, h => by
-    simp only [runEffects] at h
-    split at h
-    · cases h
-    · rename_i st outs tn hr
-      cases h
-      exact runEffects_fit rest own (st, outs, tn) hf hr
   | .send _ _ _ _ _ _ _ :: rest, own, r, hf, h => by
     simp only [runEffects] at h
     split at h
@@ -638,6 +642,22 @@ theorem sizeOfE_ne_shape {S : Sig} {me : Fin S.machines} {cx : Ctx} (hcx : cx.Sh
     · rename_i err hr; exact ne_shape_of (Expr.eval_ne_shape hcx x) hr
     · intro h; cases sizeOfVal_err (n := 0) h
 
+theorem unitsOfVal_err {res : Nat} {v : Val} {err : Err}
+    (h : unitsOfVal res v = .error err) : err = .units res v := by
+  unfold unitsOfVal at h
+  split at h
+  · split at h <;> cases h; rfl
+  · cases h; rfl
+
+theorem unitsOfE_ne_shape {S : Sig} {me : Fin S.machines} {cx : Ctx} (hcx : cx.Shaped S me) (res units : Nat) :
+    (ux : Option (Expr S me)) → unitsOfE cx res units ux ≠ .error .shape
+  | none => by simp [unitsOfE]
+  | some x => by
+    simp only [unitsOfE]
+    split
+    · rename_i err hr; exact ne_shape_of (Expr.eval_ne_shape hcx x) hr
+    · intro h; cases unitsOfVal_err h
+
 theorem delayVal_err {name scale : Nat} {v : Val} {err : Err} (h : delayVal name scale v = .error err) :
     err = .delay name v ∨ err = .delayBound name := by
   unfold delayVal at h
@@ -715,18 +735,22 @@ theorem runEffects_ne_shape {S : Sig} {me : Fin S.machines} {c : Cfg} {e : Entry
         · split
           · rename_i err hr; exact ne_shape_of (runEffects_ne_shape hsnap rest own hl) hr
           · intro h; cases h
-  | .request _ _ _ _ _ _ _ _ pl :: rest, own, hl => by
+  | .request res _ units ux _ _ _ _ _ pl :: rest, own, hl => by
     simp only [runEffects]
     split
-    · rename_i err hr; exact ne_shape_of (evalPayload_ne_shape ⟨hsnap, hl⟩ pl) hr
+    · rename_i err hr; exact ne_shape_of (unitsOfE_ne_shape ⟨hsnap, hl⟩ res units ux) hr
+    · split
+      · rename_i err hr; exact ne_shape_of (evalPayload_ne_shape ⟨hsnap, hl⟩ pl) hr
+      · split
+        · rename_i err hr; exact ne_shape_of (runEffects_ne_shape hsnap rest own hl) hr
+        · intro h; cases h
+  | .release res _ units ux :: rest, own, hl => by
+    simp only [runEffects]
+    split
+    · rename_i err hr; exact ne_shape_of (unitsOfE_ne_shape ⟨hsnap, hl⟩ res units ux) hr
     · split
       · rename_i err hr; exact ne_shape_of (runEffects_ne_shape hsnap rest own hl) hr
       · intro h; cases h
-  | .release _ _ _ :: rest, own, hl => by
-    simp only [runEffects]
-    split
-    · rename_i err hr; exact ne_shape_of (runEffects_ne_shape hsnap rest own hl) hr
-    · intro h; cases h
   | .send ev _ _ _ sz chk pl :: rest, own, hl => by
     simp only [runEffects]
     split

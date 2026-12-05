@@ -70,6 +70,17 @@ def ResourceDecl.reservedOf (d : ResourceDecl) (i : Nat) : Nat :=
 def ResourceDecl.priorityOf (d : ResourceDecl) (i : Nat) : Int :=
   ((d.classAt? i).map (·.priority)).getD 0
 
+/-- The most units class `c` can ever be granted at once: its limit (or the capacity), and no more
+than the capacity less the units every other class reserves. -/
+def ResourceDecl.maxGrant (d : ResourceDecl) (c : Nat) : Nat :=
+  let others := ((List.range d.classes.length).filter (· != c)).foldl (fun acc k => acc + d.reservedOf k) 0
+  min ((d.limitOf c).getD d.capacity) (d.capacity - others)
+
+/-- A request of `n` units of class `c` can never be granted (`docs/fidelity.md`, "Computed
+resource units"): the static refusal of literal units, and the run-time refusal (reason `never`) of
+computed ones. -/
+def ResourceDecl.neverGrants (d : ResourceDecl) (c n : Nat) : Bool := decide (d.maxGrant c < n)
+
 /-- The demand factor `num/den` at occupancy `o`. -/
 def DemandFactor.at (f : DemandFactor) (o : Nat) : Nat × Nat :=
   match f with

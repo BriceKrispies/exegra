@@ -223,6 +223,23 @@ def delayOf (name : String) (v : Value) (scale : Nat) : Except String Nat :=
     else .error (err (Json.write v))
   | _ => .error (err v.typeName)
 
+/-- Computed resource units (`docs/fidelity.md`, "Computed resource units"): the expression's
+value, a whole number in `[1, 2^32)`. -/
+def unitsVal (res : String) (v : Value) : Except String Nat :=
+  let err (x : String) := s!"Effect units of \"{res}\" evaluated to {x}, not a whole number in [1, 2^32)."
+  match v with
+  | .num x =>
+    if Num.isInteger x && x ≥ 1 && x < 4294967296 then .ok x.floor.toNat else .error (err (Json.write v))
+  | _ => .error (err v.typeName)
+
+/-- The units of a `use`, `acquire` or `release` of `res`: the literal, or the expression evaluated
+in the effect's scope. -/
+def unitsOf (env : Env) (res : String) (u : UnitsIn) (view start : Conf) (mk : String) (inst payload : Value)
+    (time : Nat) : Except String Nat :=
+  match u with
+  | .lit n => .ok n
+  | .expr src => do unitsVal res (← evalIn env src view start mk inst payload time)
+
 def runEffects (env : Env) (start : Conf) (head : Entry) (w : Winner) :
     Nat → List Effect → FireState → List SetRecord → List EmitRecord →
     Except String (FireState × List SetRecord × List EmitRecord)
@@ -290,6 +307,10 @@ def runEffects (env : Env) (start : Conf) (head : Entry) (w : Winner) :
         match classIndex d cls with
         | none => .error s!"Effect names no class of \"{res}\"."
         | some ci =>
+          -- ORDER: the units (a computed count evaluated) come before the payload.
+          match unitsOf env res units s.next start w.key w.inst head.payload time with
+          | .error e => .error e
+          | .ok units =>
           match evalEntries env s.next start w.key w.inst head.payload time entries [] s.nid with
           | .error e => .error e
           | .ok (fs, nid) =>
@@ -308,6 +329,9 @@ def runEffects (env : Env) (start : Conf) (head : Entry) (w : Winner) :
         match classIndex d cls with
         | none => .error s!"Effect names no class of \"{res}\"."
         | some ci =>
+          match unitsOf env res units s.next start w.key w.inst head.payload time with
+          | .error e => .error e
+          | .ok units =>
           runEffects env start head w (k + 1) rest
             { s with ops := s.ops ++ [(res, .release w.key ci units)] } sets emits
     | .send event size entries reply via fan =>
@@ -550,8 +574,16 @@ def settleOne (env : Env) (res : String) (ops : List Op) (st : Settle) : Except 
   for op in ops do
     if let .req r maxWait := op then
       let r := { r with id := st.seq }
-      fresh := fresh ++ [r.id]
       st := { st with seq := st.seq + 1 }
+      -- a request the class can never grant (computed units: literal ones are refused statically)
+      -- is refused at once, reason `never`, without joining the queue
+      if d.neverGrants r.cls r.units then
+        st := match r.info.refused with
+          | some ev => answer st res d r ev "refused" [("waited", .num 0), ("reason", .str "never")]
+          | none => st
+        st := { st with recs := st.recs ++ [{ resRec res d r "refused" now with waited := some 0, reason := some "never" }] }
+        continue
+      fresh := fresh ++ [r.id]
       s := { s with waiting := s.waiting ++ [r] }
       if let some mw := maxWait then
         if now + mw ≥ two53 then throw "Value time exceeds 2^53."

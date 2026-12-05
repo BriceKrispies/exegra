@@ -57,6 +57,16 @@ theorem enqueuesOf_ok {now ri : Nat} {d : Res.ResourceDecl} :
       · simp only [List.mem_singleton] at ha; subst ha; trivial
     simp only [enqueuesOf]
     split
+    · refine enqueuesOf_ok rest _ _ _ (fun a ha => ?_)
+      rcases List.mem_append.mp ha with ha | ha
+      · rcases List.mem_append.mp ha with ha | ha
+        · exact h a ha
+        · simp only [List.mem_singleton] at ha; subst ha; trivial
+      · unfold neverActs at ha
+        split at ha
+        · simp only [List.mem_singleton] at ha; subst ha; exact ⟨Nat.le_refl _, id⟩
+        · simp at ha
+    split
     · split
       · intro a ha
         rcases List.mem_append.mp ha with ha | ha
@@ -439,7 +449,21 @@ theorem runEffects_times {S : Sig} {me : Fin S.machines} {c : Cfg} {e : Entry} :
             rcases List.mem_cons.mp hx with rfl | hx
             · exact ⟨Nat.le_add_right _ _, Nat.lt_of_not_le hl⟩
             · exact runEffects_times rest own (st, outs, tn) hr x hx hk
-  | .request _ _ _ _ _ _ _ _ pl :: rest, own, r, h => by
+  | .request _ _ _ _ _ _ _ _ _ pl :: rest, own, r, h => by
+    simp only [runEffects] at h
+    split at h
+    · cases h
+    · split at h
+      · cases h
+      · split at h
+        · cases h
+        · rename_i st outs tn hr
+          cases h
+          intro x hx hk
+          rcases List.mem_cons.mp hx with rfl | hx
+          · simp [opEntry] at hk
+          · exact runEffects_times rest own (st, outs, tn) hr x hx hk
+  | .release _ _ _ _ :: rest, own, r, h => by
     simp only [runEffects] at h
     split at h
     · cases h
@@ -451,16 +475,6 @@ theorem runEffects_times {S : Sig} {me : Fin S.machines} {c : Cfg} {e : Entry} :
         rcases List.mem_cons.mp hx with rfl | hx
         · simp [opEntry] at hk
         · exact runEffects_times rest own (st, outs, tn) hr x hx hk
-  | .release _ _ _ :: rest, own, r, h => by
-    simp only [runEffects] at h
-    split at h
-    · cases h
-    · rename_i st outs tn hr
-      cases h
-      intro x hx hk
-      rcases List.mem_cons.mp hx with rfl | hx
-      · simp [opEntry] at hk
-      · exact runEffects_times rest own (st, outs, tn) hr x hx hk
   | .send _ _ _ _ _ _ _ :: rest, own, r, h => by
     simp only [runEffects] at h
     split at h
