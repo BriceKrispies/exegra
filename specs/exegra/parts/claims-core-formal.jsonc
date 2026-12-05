@@ -1097,6 +1097,110 @@
           "Exegra.Quantity.related"
         ]
       }
+    },
+    {
+      "id": "lean-core-heap-model-fits",
+      "kind": "measured",
+      "statement": "For every hold-out run of the recording of the Lean core's engine calls, the heap model lean-core-heap-flow, run by the Lean engine with that run's request and reply sizes, predicts the allocator's peak (probe lean-heap-peak) within 5% of the reading.",
+      "rationale": "docs/fidelity.md. The recording is exegra measure over every scenario of exegra, its fixtures and the benchmark spec, each call alone on a fresh instance; the coefficients are fitted by exegra fit on the fit runs only (every second run); the tolerance was fixed before the fit. Supported, never verified: it holds of the build the recording names, on those inputs, and a change of the Lean core makes it inconclusive until re-measured.",
+      "subjects": [
+        "lean-call-boundary",
+        "fidelity-checker"
+      ],
+      "guaranteeClass": "fidelity",
+      "evaluate": {
+        "method": "fidelity",
+        "probe": "lean-heap-peak",
+        "scenario": "lean-core-heap-sim",
+        "measurement": {
+          "file": "evidence/memory/lean-heap.jsonl",
+          "digest": "sha256:90b10cbe01073bc0935a4d081b2aa7c0621c4851b8637f5676732e0a8d82855d"
+        },
+        "inputs": {
+          "engine-call-started": [
+            "inputBytes"
+          ],
+          "engine-call-replied": [
+            "outputBytes"
+          ]
+        },
+        "parameters": [
+          {
+            "behavior": "lean-core-heap-flow",
+            "variable": "base",
+            "feature": "1",
+            "scale": 1,
+            "also": [
+              {
+                "behavior": "lean-input-heap-flow",
+                "variable": "base"
+              }
+            ]
+          },
+          {
+            "behavior": "lean-core-heap-flow",
+            "variable": "perInput",
+            "feature": "inputBytes",
+            "scale": 1000,
+            "also": [
+              {
+                "behavior": "lean-input-heap-flow",
+                "variable": "perInput"
+              }
+            ]
+          },
+          {
+            "behavior": "lean-core-heap-flow",
+            "variable": "perOutput",
+            "feature": "outputBytes",
+            "scale": 1000,
+            "also": [
+              {
+                "behavior": "lean-reply-heap-flow",
+                "variable": "perOutput"
+              }
+            ]
+          }
+        ],
+        "split": {
+          "every": 2,
+          "holdout": 1
+        },
+        "minHoldout": 8
+      }
+    },
+    {
+      "id": "lean-core-heap-phases-refine",
+      "kind": "temporal",
+      "statement": "The heap model of one engine call is refined by its two phases: run with the request-phase and reply-phase members instead of lean-core-heap-flow, the call shows the same boundary trace, and at the start and after every corresponding step the bytes lean-core-heap-flow holds equal the bytes the two phases hold together.",
+      "rationale": "docs/fidelity.md, 5. Quantity refinement. The phases carry the abstraction's fitted coefficients (the fit's also targets), so the coarse model the fidelity claim judges and the finer one agree by refinement, not by being fitted twice.",
+      "subjects": [
+        "lean-call-boundary",
+        "refinement-checker"
+      ],
+      "guaranteeClass": "refinement",
+      "evaluate": {
+        "method": "refines-composition",
+        "behavior": "lean-core-heap-flow",
+        "scenarios": [
+          "lean-core-heap-sim"
+        ]
+      }
+    },
+    {
+      "id": "computed-resource-units",
+      "kind": "invariant",
+      "statement": "The units of a resource effect (use, acquire, release) are a whole number in [1, 2^32) or {expr}, an expression evaluated in the effect's scope when it runs, in both the behaviour calculus and the legacy interpreter with the same trace; a computed value outside [1, 2^32) fails the step with the error naming the resource and the value, and a request no class of the declared resource can ever grant is refused at once with reason never instead of waiting forever; a literal over that bound is refused before the run, and units that are neither form, or an expression that does not parse, is out of scope or is not a number, is the validation error effect.units.",
+      "rationale": "docs/fidelity.md, 1, and docs/simulation.md, Resources. A demand that depends on the run (bytes read, items held) could not be modelled with literal units. The never refusal closes a gap the computed form exposed: a request above every class would have waited forever. The frozen Rust engine refuses computed units; its two fixtures are listed expected differences.",
+      "subjects": [
+        "formal-semantics",
+        "simulation-engine",
+        "validator"
+      ],
+      "guaranteeClass": "consistency",
+      "evaluate": {
+        "method": "external-evidence"
+      }
     }
   ]
 }

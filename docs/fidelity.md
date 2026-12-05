@@ -94,17 +94,22 @@ covers exactly one `engine.run` call and the runtime's initialisation), and writ
 ```
 
 The file starts with a header row `{"header": {...}}`: the tool and its version, the build of the Lean core
-(`src/engine/lean/build-info.json`'s key), the Node version, the date, and each probe's repeats. A recorded run is
+(`src/engine/lean/build-info.json`'s key), the Node version, the date, the repeat count and the projects measured. Appending (`--append`) to a file whose
+header names another build or repeat count is refused (`measure.append`), so one file is always one build. A recorded run is
 evidence: a fidelity claim names the file and its digest.
 
 ## 3. The `measure` divergence
 
-`replayRecordedTrace` keeps, while it replays, the units each behaviour holds per resource (acquire and use add the
-evaluated units, release removes them; requests are assumed granted at once, since a replay drives no contention,
-and that assumption is stated in the result). After a row with `measures`, each measured probe whose `models`
-resource is held by a replayed behaviour is compared with the replay's reading (`held` or `max-held`). A reading
-outside the probe's comparison is the divergence `measure` (`probe`, `predicted`, `measured`, `tolerance`). A row
-naming an unknown probe is `measure` too, with reason `unknown-probe`. A replay's result lists every comparison
+`replayRecordedTrace` keeps, while it replays, the units each behaviour holds per resource (acquire adds the
+evaluated units and release removes them; `use` counts towards `max-held` only; requests are assumed granted at once,
+since a replay drives no contention, and the `then` and `refused` events of resource effects are not predicted).
+A recording keys its `measures` by the registry's reading ids, never by probe ids: the specification binds a reading
+to the model through a probe's `reads`, so the recording does not depend on what the specification calls its probes.
+After a row with `measures`, every probe whose `reads` names one of them is compared with the replay's reading of
+its `models` resource (`held` or `max-held`). A reading outside the probe's comparison is the divergence `measure`
+(`probe`, `predicted`, `measured`, `tolerance`). A reading the registry does not know is `measure` too, with reason
+`unknown-reading`; a registry reading no probe reads is an observation the specification predicts nothing about and
+is not compared. A replay's result lists every comparison
 (`measures`: row, probe, predicted, measured, agrees).
 
 ## 4. Fit and hold-out
@@ -142,9 +147,12 @@ runs, so changing it after seeing a result is visible in the specification's his
 For each hold-out run the scenario's payloads for the listed events are replaced by the run's recorded values, the
 Lean engine runs the scenario, and the probe's modelled reading is taken from its measured outputs (`max-held` is
 the utilisation metric's `maxHeld` of the resource, `held` the units held at the end of the run). The run agrees when
-the reading lies within the probe's comparison of the measured value. The result lists every hold-out run with
-predicted, measured and relative error, the largest error, the range of each predictor over fit and hold-out runs,
-and the build the file measured.
+the reading lies within the probe's comparison of the measured value. The fit runs are judged the
+same way against the model fitted on them: a fit run outside the comparison violates the claim too, because it shows
+a demand the model's form does not have (a weighted fit absorbs such a run, and a hold-out verdict alone would never
+show it). The result lists every hold-out run (`runs`) and every fit run (`fit`) with predicted, measured and
+relative error, the largest error of each (`worst`, `fitWorst`), the range of each input over the fit runs, the
+hold-out runs outside it (`extrapolated`), and the build the file measured.
 
 ## 5. Quantity refinement
 

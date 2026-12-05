@@ -48,7 +48,7 @@
 
 import { engineInput } from './engine.js';
 import { evaluate, parseExpr } from './expr.js';
-import { probeComparison, agrees, relativeError } from './probes.js';
+import { probeComparison, agrees, relativeError, PROBE_READINGS } from './probes.js';
 import { splitRuns } from './recorded-trace.js';
 
 /** @typedef {import('./types.js').Model} Model */
@@ -234,14 +234,21 @@ export function createReplay(model, opts = {}) {
    * row's effects: `held` (units held now, by every behavior) or `max-held` (the most held at any point so far).
    * @param {number} index @param {RecordedEvent} ev @param {Divergence[]} here
    */
+  const probes = model.byKind.probe ?? [];
   function compareMeasures(index, ev, here) {
-    for (const [probeId, measured] of Object.entries(ev.measures ?? {})) {
-      const probe = model.entities.get(probeId);
-      if (probe?.kind !== 'probe') {
-        here.push(diverge({ kind: 'measure', reason: 'unknown-probe', probe: probeId, stepIndex: index, seq: ev.seq, event: ev.id, explanation: `The recording reads probe "${probeId}", which the specification does not declare.` }));
-        continue;
-      }
+    // A recording keys readings by the registry's reading id (src/core/probes.js); a probe binds a reading to the
+    // model through `reads`. A reading the registry does not know is a divergence; a known reading no probe reads is
+    // an observation the specification makes no prediction about, and is not compared.
+    const got = ev.measures ?? {};
+    for (const readingId of Object.keys(got)) {
+      if (!Object.hasOwn(PROBE_READINGS, readingId))
+        here.push(diverge({ kind: 'measure', reason: 'unknown-reading', probe: readingId, stepIndex: index, seq: ev.seq, event: ev.id, explanation: `The recording carries the reading "${readingId}", which is not in the probe registry.` }));
+    }
+    for (const probe of probes) {
       const d = /** @type {any} */ (probe.data);
+      if (typeof d.reads !== 'string' || !Object.hasOwn(got, d.reads)) continue;
+      const measured = /** @type {number} */ (got[d.reads]);
+      const probeId = probe.id;
       const r = d.models?.resource;
       const reading = d.models?.reading;
       const cmp = probeComparison(d.comparison ?? 'exact');

@@ -2058,6 +2058,275 @@
           ]
         }
       ]
+    },
+    {
+      "id": "lean-input-heap-flow",
+      "name": "Lean heap: request phase",
+      "subject": "lean-call-boundary",
+      "initial": "lih-idle",
+      "description": "Holds the runtime's base and the demand of the request from the start of a call to its end.",
+      "variables": [
+        {
+          "name": "base",
+          "type": "number",
+          "initial": 1358518
+        },
+        {
+          "name": "perInput",
+          "type": "number",
+          "initial": 17312
+        },
+        {
+          "name": "held",
+          "type": "number",
+          "initial": 0
+        }
+      ],
+      "states": [
+        {
+          "id": "lih-idle",
+          "name": "Idle"
+        },
+        {
+          "id": "lih-running",
+          "name": "Running"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "lih-start",
+          "from": "lih-idle",
+          "to": "lih-running",
+          "on": "engine-call-started",
+          "effects": [
+            {
+              "set": "held",
+              "to": "base + (event.inputBytes * perInput - (event.inputBytes * perInput) % 1000) / 1000"
+            },
+            {
+              "acquire": "lean-core-heap-input",
+              "units": {
+                "expr": "held"
+              },
+              "then": "lean-heap-granted"
+            }
+          ]
+        },
+        {
+          "id": "lih-granted",
+          "from": "lih-running",
+          "to": "lih-running",
+          "on": "lean-heap-granted"
+        },
+        {
+          "id": "lih-finish",
+          "from": "lih-running",
+          "to": "lih-idle",
+          "on": "engine-call-finished",
+          "effects": [
+            {
+              "release": "lean-core-heap-input",
+              "units": {
+                "expr": "held"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lean-reply-heap-flow",
+      "name": "Lean heap: reply phase",
+      "subject": "lean-call-boundary",
+      "initial": "lrh-idle",
+      "description": "Holds the demand of the reply from the reply to the end of the call.",
+      "variables": [
+        {
+          "name": "perOutput",
+          "type": "number",
+          "initial": 9577
+        },
+        {
+          "name": "held",
+          "type": "number",
+          "initial": 0
+        }
+      ],
+      "states": [
+        {
+          "id": "lrh-idle",
+          "name": "Idle"
+        },
+        {
+          "id": "lrh-replied",
+          "name": "Replied"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "lrh-reply",
+          "from": "lrh-idle",
+          "to": "lrh-replied",
+          "on": "engine-call-replied",
+          "effects": [
+            {
+              "set": "held",
+              "to": "1 + (event.outputBytes * perOutput - (event.outputBytes * perOutput) % 1000) / 1000"
+            },
+            {
+              "acquire": "lean-core-heap-reply",
+              "units": {
+                "expr": "held"
+              },
+              "then": "lean-heap-granted"
+            }
+          ]
+        },
+        {
+          "id": "lrh-granted",
+          "from": "lrh-replied",
+          "to": "lrh-replied",
+          "on": "lean-heap-granted"
+        },
+        {
+          "id": "lrh-finish",
+          "from": "lrh-replied",
+          "to": "lrh-idle",
+          "on": "engine-call-finished",
+          "effects": [
+            {
+              "release": "lean-core-heap-reply",
+              "units": {
+                "expr": "held"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lean-core-heap-flow",
+      "name": "Lean heap of one engine call",
+      "subject": "lean-call-boundary",
+      "initial": "lch-idle",
+      "description": "The heap of one engine.run call: base + perInput/1000 per request byte from the start, + 1 + perOutput/1000 per reply byte from the reply, all released at the end. Its most held is what the probe lean-heap-peak reads. It abstracts the two phases and declares that it holds exactly what they hold together. It names the members' grant event as its own without consuming it (a known limit of quantity refinement, docs/fidelity.md).",
+      "abstracts": {
+        "members": [
+          "lean-input-heap-flow",
+          "lean-reply-heap-flow"
+        ],
+        "quantities": [
+          {
+            "resource": "lean-core-heap",
+            "members": [
+              "lean-core-heap-input",
+              "lean-core-heap-reply"
+            ],
+            "relation": "equals"
+          }
+        ]
+      },
+      "variables": [
+        {
+          "name": "base",
+          "type": "number",
+          "initial": 1358518
+        },
+        {
+          "name": "perInput",
+          "type": "number",
+          "initial": 17312
+        },
+        {
+          "name": "perOutput",
+          "type": "number",
+          "initial": 9577
+        },
+        {
+          "name": "inputHeld",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "outputHeld",
+          "type": "number",
+          "initial": 0
+        }
+      ],
+      "states": [
+        {
+          "id": "lch-idle",
+          "name": "Idle"
+        },
+        {
+          "id": "lch-running",
+          "name": "Running"
+        },
+        {
+          "id": "lch-replied",
+          "name": "Replied"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "lch-start",
+          "from": "lch-idle",
+          "to": "lch-running",
+          "on": "engine-call-started",
+          "effects": [
+            {
+              "set": "inputHeld",
+              "to": "base + (event.inputBytes * perInput - (event.inputBytes * perInput) % 1000) / 1000"
+            },
+            {
+              "acquire": "lean-core-heap",
+              "units": {
+                "expr": "inputHeld"
+              },
+              "then": "lean-heap-granted"
+            }
+          ]
+        },
+        {
+          "id": "lch-reply",
+          "from": "lch-running",
+          "to": "lch-replied",
+          "on": "engine-call-replied",
+          "effects": [
+            {
+              "set": "outputHeld",
+              "to": "1 + (event.outputBytes * perOutput - (event.outputBytes * perOutput) % 1000) / 1000"
+            },
+            {
+              "acquire": "lean-core-heap",
+              "units": {
+                "expr": "outputHeld"
+              },
+              "then": "lean-heap-granted"
+            }
+          ]
+        },
+        {
+          "id": "lch-finish",
+          "from": "lch-replied",
+          "to": "lch-idle",
+          "on": "engine-call-finished",
+          "effects": [
+            {
+              "release": "lean-core-heap",
+              "units": {
+                "expr": "inputHeld"
+              }
+            },
+            {
+              "release": "lean-core-heap",
+              "units": {
+                "expr": "outputHeld"
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }
