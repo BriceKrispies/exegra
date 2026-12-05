@@ -35,7 +35,8 @@ What it does not give:
 - A prediction for inputs outside the measured range: the result states the range of each input over the fit runs,
   and a hold-out run outside it is flagged `extrapolated` (the flag does not change the verdict).
 - A prediction before the run, when an input is known only after it: the self-specification's heap model reads the
-  reply's size (`outputBytes`), so it describes a call after the fact rather than forecasting it.
+  reply's shape (its JSON `values` and `stringBytes`), so it describes a call after the fact rather than forecasting
+  it. Runs whose reply hides their work (metrics-only output) are outside it.
 - A statement about another build of the measured code. The build is the link key in
   `src/engine/lean/build-info.json`, a build output that git ignores, so a fresh checkout reads the claim as
   inconclusive until the core is built. The key hashes object names and sizes, not their bytes, so a change to the
@@ -144,12 +145,13 @@ The claim method `fidelity` (the self-specification's claim is `lean-core-heap-m
   "probe": "lean-heap-peak",
   "scenario": "lean-core-heap-sim",          // the scenario that runs the model for one recorded run
   "measurement": { "file": "evidence/memory/lean-heap.jsonl", "digest": "sha256:<hex>" },
-  "inputs": { "engine-call-started": ["inputBytes"], "engine-call-replied": ["outputBytes"] },
+  "inputs": { "engine-call-started": ["inputBytes"], "engine-call-replied": ["values", "stringBytes"] },
   "parameters": [
     { "behavior": "lean-core-heap-flow", "variable": "base", "feature": "1", "scale": 1 },
     { "behavior": "lean-core-heap-flow", "variable": "perInput", "feature": "inputBytes", "scale": 1000,
       "also": [{ "behavior": "lean-input-heap-flow", "variable": "perInput" }] }, ... ],
-  "split": { "every": 2, "holdout": 1 },     // default; or "fit": [run ids] and "holdout": [run ids], never overlapping
+  "split": { "every": 2, "holdout": 1 },     // default; or "fit"/"holdout": [run ids], never overlapping;
+                                             // or "holdoutMatching": [substrings]: a run whose id contains one is held out
   "minHoldout": 8 }                          // default 8
 ```
 

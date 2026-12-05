@@ -1,5 +1,90 @@
 # Worked example: the Lean core's heap, simulated and measured
 
+Two rounds. Round 2 (below) is current; round 1 follows it as it was run, with its adversarial review.
+
+## Round 2 (current)
+
+**In one sentence:** after fixing an engine defect that round 1 exposed and modelling the trace the engine builds
+rather than the bytes it writes, the model predicts the Lean core's peak heap within 5% on 850 of 863 runs it had
+never seen, including 828 of 830 ordinary runs of a different system (Strata); the 13 it misses are runs whose work is
+hidden from the model (metrics-only output), and they exposed two more engine defects.
+
+### What changed
+
+1. **An engine defect, fixed at the engine.** Round 1's 97% miss (`big-draw`, 41 MB) was not a modelling problem: to
+   decide whether a drawn value is allowed, the engine built the distribution's whole support as a list (a million
+   values, about 40 bytes each) on every step. It now decides from the range: `Dist.supportMem`, `Dist.drawMem` and
+   `Dist.first` in `formal/Exegra/Core/Behav/`, each proved equal to the list form (`supportMem_iff`, `drawMem_iff`,
+   `first_eq`), so every theorem about runs still holds and no trace changed (conformance and the calculus
+   differential: 0 mismatches). The same run now peaks at 1.395 MB whether it draws from ten values or a hundred
+   million. Claim `draw-memory-independent-of-support`, test `tests/core/draw-memory.test.js`.
+2. **What the model reads.** The Lean core holds the trace it builds as one object per JSON value, so memory follows
+   the reply's *shape*, not its byte count: across every large run the cost was 134-141 bytes per value but 9-10.6 per
+   byte. The model is now `base + perInput * request bytes + perValue * reply values + perStringByte * reply string
+   bytes`, and `exegra measure` records `values` and `stringBytes`.
+3. **A fair test.** Round 1's hold-out runs had been used to choose this model form, so they are fit runs now. The
+   model form, the tolerance (0.05) and the rule for hold-out runs (every run of the Strata specification and every
+   fault variant, `split.holdoutMatching: ["../strata/", "--"]`) were committed and pushed (commit ab63170) *before*
+   any hold-out run was measured. The evaluation refuses coefficients that are not the fit (round 1's review).
+
+### The fit (77 runs: exegra and its fixtures, as declared)
+
+| Coefficient | Value |
+|---|---|
+| base | 1,349,648 B |
+| perInput | 18.977 B per request byte |
+| perValue | 115.885 B per reply JSON value |
+| perStringByte | 2.530 B per reply string byte |
+
+All 77 fit runs are within 5% of the model fitted on them (worst 4.1%). The phase members carry the same coefficients
+and the refinement (whole = request phase + reply phase at every step) still holds on both scenarios.
+
+### The result: violated, 850 of 863 hold-out runs within 5%
+
+| Hold-out runs | Within 5% | Median error | Worst |
+|---|---|---|---|
+| fault variants of exegra and its fixtures (22) | 22 / 22 | 0.46% | 1.6% |
+| Strata, ordinary scenarios (830) | 828 / 830 | 1.58% | 7.4% |
+| Strata, performance scenarios with metrics-only output (11) | 0 / 11 | 80% | 98.6% |
+
+Strata is measured at its commit 7f62646; 841 of its 842 scenarios ran (one trapped, below). 766 of the 830
+ordinary Strata runs are within 2%. The two ordinary misses are `twr-writer-pauses` (7.4%) and `twr-writer-crashes`
+(6.5%), both over-predicted.
+
+**Why the 11 performance runs miss.** They run a workload (8 to 1000 simulated clients, up to 21,757 steps) and reply
+with a metrics summary, so the reply's shape does not show the work, and the model reads the reply. Their requests
+(about 458 KB) are also seven times larger than any fit run's, so they are extrapolations, flagged as such. But the
+numbers say more than "out of scope":
+
+| Run | Clients | Steps | Peak |
+|---|---|---|---|
+| perf-rate-2500 | 500 | 10,885 | 238 MB |
+| perf-rate-5000 | 1,000 | 21,757 | 877 MB |
+
+Twice the clients, 3.7 times the memory, for a reply of 13 KB. That is consistent with the engine holding the whole
+trace in memory in metrics mode, each step's configuration carrying every client, so memory grows with steps times
+clients. Not investigated further here; recorded as an unknown of `lean-call-boundary`.
+
+**A second engine defect.** `perf-rate-10000` (2,000 clients) does not finish: the Lean core traps with "Maximum call
+stack size exceeded". Some recursion over the run is not bounded by the stack. Recorded; not fixed here.
+
+### What it means
+
+For runs that return their trace, which is how exegra's own scenarios, its fixtures and almost all of Strata run, the
+simulator now predicts the Lean core's memory to about 1.5% (median), within 5% on 99.8% of runs it had not seen, on
+a different system's specification. It does so from the logical result of the run (the trace), which any
+implementation of the semantics produces; it does not forecast before running, which is impossible in general
+because a run's length is only known by running it (the step limit only bounds it). It does not yet cover runs whose
+output hides their work, and measuring them found that the engine may hold far more than it needs there.
+
+Next: model the trace the engine builds internally in every output mode (the step count times the configuration
+size, which `exegra measure` can record by asking for the trace), then decide whether metrics mode should stream; fix
+the stack trap.
+
+---
+
+# Round 1
+
 This is the first real use of the fidelity machinery of [fidelity.md](fidelity.md): exegra's own specification models
 the heap its Lean core uses for one engine call, exegra measures the real heap over every scenario it has, and the
 claim `lean-core-heap-model-fits` compares the two. The result is **violated**, and the reasons are the useful part.

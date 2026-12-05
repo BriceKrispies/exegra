@@ -1114,7 +1114,7 @@
         "scenario": "lean-core-heap-sim",
         "measurement": {
           "file": "evidence/memory/lean-heap.jsonl",
-          "digest": "sha256:c9d9c5de24f7e2a66e34e7008b333aa451b51754816eb6d35a5b8c7e82c46cc1"
+          "digest": "sha256:11a0cf9da3289cec30a1eef3f28b731a312f0359c76899c790f3fa0ca1f83813"
         },
         "inputs": {
           "engine-call-started": [
