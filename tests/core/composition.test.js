@@ -449,6 +449,28 @@ test('safety over the boundary transfers down a certified refinement and not dow
   assert.match(broken.reason, /fails/);
 });
 
+// A transfers claim reads its source claim's verdict. The source must be evaluated with the same options (recorded
+// results, stamps, explorations): without them a source that holds reads inconclusive and nothing transfers, which is
+// what the self-specification's save-order-transfers-to-persistence-members did once its source needed explorations.
+test('a claim evaluated on behalf of a transfers claim gets the evaluation options of the claim that reads it', async () => {
+  const { decide } = await import('../../src/core/claims/prepare.js');
+  const { semanticHash } = await import('../../src/core/hash.js');
+  const doc = fixtureDoc();
+  doc.claims.push({ id: 'save-transfers', kind: 'temporal', statement: 'The save order transfers to the store members.',
+    evaluate: { method: 'transfers', claim: 'save-follows-go', abstraction: 'store-flow' } });
+  const m = modelOf(doc);
+  const opts = { explorations: { results: {}, maxStates: 1, timeoutMs: 1 } };
+  /** @type {[string, any][]} */
+  const seen = [];
+  const [r] = decide(m, [/** @type {any} */ (m.entities.get('save-transfers'))], semanticHash(m), opts,
+    (/** @type {any} */ mm, /** @type {string} */ id, /** @type {any} */ o) => { seen.push([id, o]); return evaluateClaim(mm, id, o); });
+  assert.deepEqual(seen.map(([id]) => id), ['save-follows-go']);
+  assert.equal(seen[0][1], opts, 'the source is evaluated with the options of the claim that reads it');
+  // The transfer reads the verdict the source has under those options, whatever it is.
+  const direct = evaluateClaim(m, 'save-follows-go', /** @type {any} */ (opts)).status;
+  assert.match(r.scope, new RegExp(`\\(${direct} at the level where`));
+});
+
 test('liveness never transfers without fairness, and a claim on the abstraction\'s own state is not expressible below it', () => {
   const m = modelOf(fixtureDoc());
   const live = transferClaim(m, 'writer-eventually-done', 'store-flow');

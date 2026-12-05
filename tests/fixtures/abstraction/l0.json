@@ -1418,6 +1418,8 @@
    "extracted:imports:src/core/claims/fidelity.js=>src/core/engine.js",
    "extracted:imports:src/core/claims/fidelity.js=>src/core/probes.js",
    "extracted:imports:src/core/claims/fidelity.js=>src/core/recorded-trace.js",
+   "extracted:imports:src/core/claims/fidelity.js=>src/core/sha256.js",
+   "extracted:imports:src/core/claims/fidelity.js=>src/core/stable-json.js",
    "extracted:imports:src/core/claims/graph.js=>src/core/claims/text.js",
    "extracted:imports:src/core/claims/graph.js=>src/core/interactions.js",
    "extracted:imports:src/core/claims/graph.js=>src/core/query.js",

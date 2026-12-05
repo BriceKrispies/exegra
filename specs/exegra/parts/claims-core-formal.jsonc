@@ -1114,7 +1114,7 @@
         "scenario": "lean-core-heap-sim",
         "measurement": {
           "file": "evidence/memory/lean-heap.jsonl",
-          "digest": "sha256:21ed7b44c6dcf6e25abde49cf77ce9b5a0eb4d95e4ea5b474bc693e4895752af"
+          "digest": "sha256:2e3922e9ba7405b1fe1d6cec849ac913b55bb4f4b727826244189f61238fc491"
         },
         "inputs": {
           "engine-call-started": [
@@ -1248,8 +1248,8 @@
     {
       "id": "metrics-run-memory-independent-of-state-size",
       "kind": "invariant",
-      "statement": "A run whose output is metrics only does not keep a configuration per step: the Lean core's heap for it grows with the number of steps and requests by a bounded amount each, not with the size of the configuration, so the same number of steps with ten times as many waiting requests peaks within a small constant of the smaller run.",
-      "rationale": "Found by the heap model of the Lean core (docs/fidelity-worked-example.md, round 2): metrics-mode runs of Strata peaked at 238 MB (500 clients) and 877 MB (1,000 clients) for replies of about 13 KB, because the run kept every step's record with its resource state (each queue of waiting requests) until the end, and the calculus path kept whole configurations. The implementation (Exegra.Impl.runInputV2) now folds the measured outputs as the run goes (Exegra.V2.Stream) and keeps only the latest configuration; the definition (Exegra.runAnyValue) still keeps every step, and engine-run-refines-definition proves the two return the same text on every input.",
+      "statement": "A run whose output is metrics only keeps neither a configuration per step nor the firings of each step: it keeps the latest configuration, each request's lifecycle, each step's resource records and one count per transition per window, so the Lean core's heap for it grows with its requests and resource records, not with the size of a configuration nor with the number of steps times the firings of a step.",
+      "rationale": "Found by the heap model of the Lean core (docs/fidelity-worked-example.md, round 2): metrics-mode runs of Strata peaked at 238 MB (500 clients) and 877 MB (1,000 clients) for replies of about 13 KB, because the run kept every step's record with its resource state (each queue of waiting requests) until the end, and the calculus path kept whole configurations. Round 3 folded the measured outputs as the run goes (Exegra.V2.Stream) but still kept each step's firings, which the adversarial review of round 3 found (it said \"keeps no step\", which was false): 200 instances firing on each of 400 steps grew the heap 12.4 MB. Round 4 counts the firings of each transition per window (Encode.Counter, transitionsOf_fold). Each request's samples and the resource records are kept because the quantiles are exact. The definition (Exegra.runAnyValue) still keeps every step, and engine-run-refines-definition proves the two return the same text on every input.",
       "subjects": [
         "formal-semantics",
         "simulation-engine",
@@ -1264,7 +1264,7 @@
       "id": "streamed-metrics-equal-trace-metrics",
       "kind": "invariant",
       "statement": "The measured outputs folded step by step as a run goes (Exegra.V2.Stream) are exactly the measured outputs computed from the whole trace (Exegra.V2.Encode.metrics), for every input, initial configuration and list of steps.",
-      "rationale": "The definition of the measured outputs is a function of the whole trace (docs/simulation.md, Measured outputs). A run in metrics mode does not keep the trace; this theorem is what lets it fold instead. Request lifecycles are folds already; resource signals are integrated segment by segment from the latest configuration; transition firings and resource records are kept as names and records, not configurations.",
+      "rationale": "The definition of the measured outputs is a function of the whole trace (docs/simulation.md, Measured outputs). A run in metrics mode does not keep the trace; this theorem is what lets it fold instead. Request lifecycles are folds already; resource signals are integrated segment by segment from the latest configuration; the firings of each transition are counted per window (Exegra.V2.Encode.transitionsOf_fold proves counting equals filtering the steps' firings); resource records are kept as records, not configurations.",
       "subjects": [
         "formal-semantics",
         "simulation-engine"
@@ -1282,7 +1282,7 @@
       "id": "simultaneous-firings-bounded-stack",
       "kind": "invariant",
       "statement": "A step whose entry many instances receive at once (an event delivered to thousands of instances) runs to completion on both paths of the engine: the Lean core's stack does not grow with the number of instances or of pending entries, so a step firing 3000 instances completes on a tenth of Node's default stack.",
-      "rationale": "Found by measuring Strata's perf-rate-10000 (docs/fidelity-worked-example.md, round 2), which trapped with Maximum call stack size exceeded, and by the test written for it (tests/core/metrics-stream.test.js), which found the rest: six evaluations recursed once per instance or per pending entry without a tail call. The legacy interpreter's fireAll (now an accumulator, fireAll_eq_rec), copyMachines and copyPending; the calculus's winnersOf (the scheduler runs winnersGo, winnersGo_eq and winners_eq), phase2 (the scheduler runs phase2Fast, phase2Fast_eq and deliverAt_eq) and finList (now List.finRange, with finList_succ giving the recursion's equation; it was also quadratic). The definitions the theorems are about are unchanged except finList, so every theorem about a run still holds. The test runs in a child process with a tenth of the stack, so that any evaluation recursing once per instance traps at a few hundred instances; on the round-2 engine it traps on both paths.",
+      "rationale": "Found by measuring Strata's perf-rate-10000 (docs/fidelity-worked-example.md, round 2), which trapped with Maximum call stack size exceeded, and by the test written for it (tests/core/metrics-stream.test.js), which found the rest: six evaluations recursed once per instance or per pending entry without a tail call. The legacy interpreter's fireAll (now an accumulator, fireAll_eq_rec), copyMachines and copyPending (accumulators, copyMachines_eq and copyPending_eq, proved in round 4 after the review found them unproved); the calculus's winnersOf (the scheduler runs winnersGo, winnersGo_eq and winners_eq), phase2 (the scheduler runs phase2Fast, phase2Fast_eq and deliverAt_eq) and finList (now List.finRange, with finList_succ giving the recursion's equation; it was also quadratic). The definitions the theorems are about are unchanged except finList, so every theorem about a run still holds. The test runs in a child process with a tenth of the stack, so that any evaluation recursing once per instance traps at a few hundred instances; on the round-2 engine it traps on both paths.",
       "subjects": [
         "formal-semantics",
         "simulation-engine"
@@ -1304,6 +1304,40 @@
         "about": [
           "Exegra.V2.fireAll",
           "Exegra.V2.fireAllRec"
+        ]
+      }
+    },
+    {
+      "id": "copy-equals-recursive",
+      "kind": "invariant",
+      "statement": "Copying the machines' variables with an accumulator (Exegra.V2.copyMachines) returns exactly what copying them by structural recursion (Exegra.V2.copyMachinesRec, the definition before round 3) returns, for every list of machines and starting number.",
+      "rationale": "The adversarial review of round 3 found that copyMachines and copyPending had been redefined as accumulators with no theorem relating them to the recursion they replaced, so their equivalence rested on the goldens. The recursive forms are kept as the definitions and proved equal.",
+      "subjects": [
+        "formal-semantics"
+      ],
+      "evaluate": {
+        "method": "lean-theorem",
+        "theorem": "Exegra.V2.copyMachines_eq",
+        "about": [
+          "Exegra.V2.copyMachines",
+          "Exegra.V2.copyMachinesRec"
+        ]
+      }
+    },
+    {
+      "id": "copy-pending-equals-recursive",
+      "kind": "invariant",
+      "statement": "Copying the pending entries' payloads with an accumulator (Exegra.V2.copyPending) returns exactly what copying them by structural recursion (Exegra.V2.copyPendingRec) returns, for every list and starting number.",
+      "rationale": "As copy-equals-recursive, for the pending entries.",
+      "subjects": [
+        "formal-semantics"
+      ],
+      "evaluate": {
+        "method": "lean-theorem",
+        "theorem": "Exegra.V2.copyPending_eq",
+        "about": [
+          "Exegra.V2.copyPending",
+          "Exegra.V2.copyPendingRec"
         ]
       }
     }

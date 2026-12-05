@@ -455,7 +455,7 @@
   {
    "path": "cli/measure-commands.js",
    "language": "js",
-   "digest": "sha256:a0ded1bc8d5efe72a8c61067e5b1685c515d415a15c7ac989111a82ca22372ac",
+   "digest": "sha256:8928d83c966cf94fa032c1298c23bcbd87bf64103396a08a6adad31643e21b87",
    "imports": [
     {
      "spec": "node:fs",
@@ -1243,7 +1243,7 @@
   {
    "path": "engine/exegra-engine/src/v2.rs",
    "language": "rust",
-   "digest": "sha256:8789ecda6c27de0502b28d7af3631cab6cf1b4f89b79b5549040777016a2503f",
+   "digest": "sha256:078f1c87cff6afd44cef8a24f7a7cfd66aebdecf99e16ea04001e6d001bfdd7e",
    "imports": [
     {
      "spec": "std::cell::RefCell",
@@ -3806,7 +3806,7 @@
   {
    "path": "formal/Exegra/V2/Encode.lean",
    "language": "lean",
-   "digest": "sha256:b2f2fa73bff23e2446938b8a5d516a1382fa757a04ebe2d64e1c4c162ba56ca2",
+   "digest": "sha256:f8915ba47c9d0abf09ca95d9b2627b4dc5679a58f428ab53453b9ebac5072821",
    "imports": [
     {
      "spec": "Exegra.V2.Metrics",
@@ -3862,7 +3862,7 @@
   {
    "path": "formal/Exegra/V2/Interp.lean",
    "language": "lean",
-   "digest": "sha256:2f05e43826357d73d11cc9c3331674f1673e2fed6a43c695398200c1e992cdc7",
+   "digest": "sha256:c5b2c76421b26e0ab5af53bbf299e89098bcabe759fd19720c86a011bdf4c831",
    "imports": [
     {
      "spec": "Exegra.V2.Effects",
@@ -3901,7 +3901,7 @@
   {
    "path": "formal/Exegra/V2/Stream.lean",
    "language": "lean",
-   "digest": "sha256:2dc41d1142a7d06b93e5cfd07f027a1d4e34bede3292095bf76647badd41abee",
+   "digest": "sha256:1f22e6ad9b50099bca4b4f6df44282e56e50dfc5ad5a7809485cc47df8246c30",
    "imports": [
     {
      "spec": "Exegra.V2.Encode",
@@ -4377,7 +4377,7 @@
   {
    "path": "src/core/claim-methods.js",
    "language": "js",
-   "digest": "sha256:c0f14208f1b80983a63ca0556ce797258e4986d40d9a6bbba908e7e9bdafba09",
+   "digest": "sha256:d5e1629ecefb5fb3b8b80bf51d3986f05b663db9e21199b93fca9a9a65df6cc2",
    "imports": []
   },
   {
@@ -4630,7 +4630,7 @@
   {
    "path": "src/core/claims/exploration.js",
    "language": "js",
-   "digest": "sha256:60140ab54c1c9afab0ffbfec65df0fa0232c92f2cfb923d0955054c07a76ff12",
+   "digest": "sha256:eafd9cce7a049d8b20d6f5d2c359062f1b59b43200a0eeb1f8a6dfc0368bc9ec",
    "imports": [
     {
      "spec": "../proof-export.js",
@@ -4673,7 +4673,7 @@
   {
    "path": "src/core/claims/fidelity.js",
    "language": "js",
-   "digest": "sha256:2652a1a0b3376508108e282b17348bb335cb57ec02be7fd84b3112c1bbdb72fa",
+   "digest": "sha256:71d231fd344791175ec8aa513f29865b9161c9245300cb087c03a67de3aee58f",
    "imports": [
     {
      "spec": "../recorded-trace.js",
@@ -4691,6 +4691,18 @@
      "spec": "../probes.js",
      "how": "static",
      "resolved": "src/core/probes.js",
+     "external": false
+    },
+    {
+     "spec": "../sha256.js",
+     "how": "static",
+     "resolved": "src/core/sha256.js",
+     "external": false
+    },
+    {
+     "spec": "../stable-json.js",
+     "how": "static",
+     "resolved": "src/core/stable-json.js",
      "external": false
     }
    ]
@@ -4872,7 +4884,7 @@
   {
    "path": "src/core/claims/prepare.js",
    "language": "js",
-   "digest": "sha256:105cf7a3f2e019dad9089c9599886b29230c769476228cb422a0c3ed6cc439b2",
+   "digest": "sha256:5cab421d493d38a26f4371f69aa3d030331bb5ca73cad6627a77601aefcd4943",
    "imports": [
     {
      "spec": "../claim-methods.js",
@@ -6645,7 +6657,7 @@
   {
    "path": "src/core/operations.js",
    "language": "js",
-   "digest": "sha256:20a0450b991a998e63e6c24f0596ace5d0b635cd081444f99579dec825f56479",
+   "digest": "sha256:977a9fbb9ef3a41109b1cc79da57cb410f094594fd42abbdf0c665b96266cb0d",
    "imports": [
     {
      "spec": "jsonc-parser",
@@ -7209,7 +7221,7 @@
   {
    "path": "src/core/replay.js",
    "language": "js",
-   "digest": "sha256:1dab32487ae06cdde67cbbf632cf7d8f1a9c3c42ef793f86aaddd94f906a633e",
+   "digest": "sha256:b44b788c8fc2319a33bda33a8b6f86a0dd7570db7cd0f49966c98402d540090e",
    "imports": [
     {
      "spec": "./engine.js",
@@ -12358,6 +12370,24 @@
    "line": 253
   },
   {
+   "claim": "fidelity-criterion-judges-discriminating-runs",
+   "ref": "tests/core/fidelity.test.js#the excess criterion judges only discriminating runs, on the part above the baseline, next to a constant",
+   "file": "tests/core/fidelity.test.js",
+   "line": 333
+  },
+  {
+   "claim": "fidelity-extrapolation-undecided",
+   "ref": "tests/core/fidelity.test.js#a hold-out run outside the range of the fit runs is reported with its error and not judged",
+   "file": "tests/core/fidelity.test.js",
+   "line": 375
+  },
+  {
+   "claim": "fidelity-preregistration-enforced",
+   "ref": "tests/core/fidelity.test.js#a pre-registered fidelity claim is undecided when its form, fit runs or hold-out runs drift, and fitting changes nothing",
+   "file": "tests/core/fidelity.test.js",
+   "line": 405
+  },
+  {
    "claim": "sim-flow-matches-trace",
    "ref": "tests/core/flows.test.js",
    "file": "tests/core/flows.test.js",
@@ -13711,7 +13741,13 @@
    "claim": "simultaneous-firings-bounded-stack",
    "ref": "tests/core/metrics-stream.test.js#a step that fires a transition in 3000 instances at once runs to completion on a tenth of the stack, on both paths",
    "file": "tests/core/metrics-stream.test.js",
-   "line": 117
+   "line": 121
+  },
+  {
+   "claim": "metrics-run-memory-independent-of-state-size",
+   "ref": "tests/core/metrics-stream.test.js#the heap of a metrics-only run does not grow with its firings",
+   "file": "tests/core/metrics-stream.test.js",
+   "line": 148
   },
   {
    "claim": "model-derivation-matches-javascript",

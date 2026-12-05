@@ -8425,6 +8425,43 @@
    }
   },
   {
+   "key": "fidelity-checker->stable-serialization:imports",
+   "from": "fidelity-checker",
+   "to": "stable-serialization",
+   "kind": "imports",
+   "class": "static",
+   "lifted": true,
+   "witnesses": [
+    "extracted:imports:src/core/claims/fidelity.js=>src/core/sha256.js",
+    "extracted:imports:src/core/claims/fidelity.js=>src/core/stable-json.js"
+   ],
+   "summary": {
+    "count": 2,
+    "kinds": {
+     "imports": 2
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 2
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/claims/fidelity.js=>src/core/sha256.js",
+     "extracted:imports:src/core/claims/fidelity.js=>src/core/stable-json.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "fidelity-checker",
+     "to": "stable-serialization",
+     "kind": "imports"
+    }
+   }
+  },
+  {
    "key": "fn-core->formal-semantics:imports",
    "from": "fn-core",
    "to": "formal-semantics",
@@ -21516,7 +21553,9 @@
   "fidelity-checker": {
    "out": [
     "extracted:imports:src/core/claims/fidelity.js=>src/core/engine.js",
-    "extracted:imports:src/core/claims/fidelity.js=>src/core/recorded-trace.js"
+    "extracted:imports:src/core/claims/fidelity.js=>src/core/recorded-trace.js",
+    "extracted:imports:src/core/claims/fidelity.js=>src/core/sha256.js",
+    "extracted:imports:src/core/claims/fidelity.js=>src/core/stable-json.js"
    ],
    "in": [
     "extracted:imports:cli/context.js=>src/core/claims/fidelity.js",
@@ -22709,6 +22748,8 @@
     "extracted:imports:cli/sim-commands.js=>src/core/stable-json.js",
     "extracted:imports:src/app/session.js=>src/core/sha256.js",
     "extracted:imports:src/core/claims/exploration.js=>src/core/sha256.js",
+    "extracted:imports:src/core/claims/fidelity.js=>src/core/sha256.js",
+    "extracted:imports:src/core/claims/fidelity.js=>src/core/stable-json.js",
     "extracted:imports:src/core/extraction.js=>src/core/sha256.js",
     "extracted:imports:src/core/generate/architecture-doc.js=>src/core/stable-json.js",
     "extracted:imports:src/core/generate/manifest.js=>src/core/stable-json.js",
@@ -25084,7 +25125,9 @@
      "contract": null,
      "witnesses": [
       "extracted:imports:src/core/claims/fidelity.js=>src/core/engine.js",
-      "extracted:imports:src/core/claims/fidelity.js=>src/core/recorded-trace.js"
+      "extracted:imports:src/core/claims/fidelity.js=>src/core/recorded-trace.js",
+      "extracted:imports:src/core/claims/fidelity.js=>src/core/sha256.js",
+      "extracted:imports:src/core/claims/fidelity.js=>src/core/stable-json.js"
      ],
      "events": [],
      "ports": [],
@@ -28250,6 +28293,8 @@
       "extracted:imports:cli/sim-commands.js=>src/core/stable-json.js",
       "extracted:imports:src/app/session.js=>src/core/sha256.js",
       "extracted:imports:src/core/claims/exploration.js=>src/core/sha256.js",
+      "extracted:imports:src/core/claims/fidelity.js=>src/core/sha256.js",
+      "extracted:imports:src/core/claims/fidelity.js=>src/core/stable-json.js",
       "extracted:imports:src/core/extraction.js=>src/core/sha256.js",
       "extracted:imports:src/core/generate/architecture-doc.js=>src/core/stable-json.js",
       "extracted:imports:src/core/generate/manifest.js=>src/core/stable-json.js",

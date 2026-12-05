@@ -1026,11 +1026,15 @@
         "Validate probes: the reading is in the registry, the modelled resource and its reading (held or max-held) exist, the component is a component, a nondeterministic reading is not declared deterministic, the comparison is exact or an exact-decimal tolerance",
         "Decide whether a reading agrees with a prediction in integer arithmetic: equal, or |m - p| <= tolerance * m",
         "Split a recording into fit runs and hold-out runs that never overlap, and fit a claim's parameters on the fit runs by weighted least squares in exact rational arithmetic (weights 1/m^2), each rounded to its scale",
-        "Evaluate a fidelity claim: refuse a missing or changed recording or one of another build, run the claim's scenario in the Lean engine once per hold-out run with its recorded input values, read the modelled quantity from the trace, compare it with the reading, and report every run with its relative error, the largest error, the input ranges of the fit runs and the hold-out runs outside them"
+        "Evaluate a fidelity claim: refuse a missing or changed recording or one of another build, run the claim's scenario in the Lean engine once per hold-out run with its recorded input values, read the modelled quantity from the trace, and judge it under the claim's criterion: by default the probe's comparison on the whole reading; with criterion {on: \"excess\", baseline, minExcess, tolerance} the error on the part above the baseline, judged only on runs whose excess is at least minExcess (a run near the baseline cannot tell a model from a constant)",
+        "Judge only the hold-out runs inside the range of the fit runs: a run outside it is an extrapolation, reported with its error but never counted for or against the claim, and fewer judged runs than minHoldout leave the claim undecided",
+        "Report next to every verdict how a constant fitted on the fit runs does under the same criterion on the same judged runs, so that a criterion a trivial model passes is visible",
+        "Enforce a stored pre-registration: the digests of the model form (what is judged and how, without the fitted values), the fit runs and, when given, the hold-out runs; a claim whose form, fit runs or hold-out runs differ from what it registered is undecided, and exegra fit --preregister computes the digests"
       ],
       "unknowns": [
         "The fit reads the model as linear in its features; a model whose computed units are not linear in its parameters is still judged on its hold-out runs, but the fit cannot set its parameters.",
-        "In the application there is no recording reader and no build provider, so a fidelity claim is inconclusive there."
+        "In the application there is no recording reader and no build provider, so a fidelity claim is inconclusive there.",
+        "A pre-registration records what was decided, not when: the digests in the claim show their commit in the history, and nothing checks that the hold-out runs were measured after it."
       ],
       "implementation": {
         "status": "manual",

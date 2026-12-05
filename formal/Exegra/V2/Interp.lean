@@ -366,6 +366,45 @@ def copyPending : List Entry → Nat → (acc : List Entry := []) → List Entry
     let (payload, n1) := p.payload.copy n
     copyPending ps n1 ({ p with payload } :: acc)
 
+/-- The copies of the machines' variables by structural recursion, as `copyMachines` was defined
+before it took an accumulator: the definition its result is proved equal to (`copyMachines_eq`). -/
+def copyMachinesRec : List (String × Machine) → Nat → List (String × Machine) × Nat
+  | [], n => ([], n)
+  | (id, m) :: ms, n =>
+    let (vars, n1) := Value.copyFields m.vars n
+    let (rest, n2) := copyMachinesRec ms n1
+    ((id, { m with vars }) :: rest, n2)
+
+/-- The copies of the pending entries' payloads by structural recursion (as `copyMachinesRec`). -/
+def copyPendingRec : List Entry → Nat → List Entry × Nat
+  | [], n => ([], n)
+  | p :: ps, n =>
+    let (payload, n1) := p.payload.copy n
+    let (rest, n2) := copyPendingRec ps n1
+    ({ p with payload } :: rest, n2)
+
+theorem copyMachines_acc : ∀ (ms : List (String × Machine)) (n : Nat) (acc : List (String × Machine)),
+    copyMachines ms n acc = (acc.reverse ++ (copyMachinesRec ms n).1, (copyMachinesRec ms n).2)
+  | [], n, acc => by simp [copyMachines, copyMachinesRec]
+  | (id, m) :: ms, n, acc => by
+    simp only [copyMachines, copyMachinesRec, copyMachines_acc ms, List.reverse_cons, List.append_assoc,
+      List.singleton_append]
+
+theorem copyPending_acc : ∀ (ps : List Entry) (n : Nat) (acc : List Entry),
+    copyPending ps n acc = (acc.reverse ++ (copyPendingRec ps n).1, (copyPendingRec ps n).2)
+  | [], n, acc => by simp [copyPending, copyPendingRec]
+  | p :: ps, n, acc => by
+    simp only [copyPending, copyPendingRec, copyPending_acc ps, List.reverse_cons, List.append_assoc,
+      List.singleton_append]
+
+/-- **The accumulator copy is the recursive copy** it replaced (claim `simultaneous-firings-bounded-stack`). -/
+theorem copyMachines_eq (ms : List (String × Machine)) (n : Nat) : copyMachines ms n = copyMachinesRec ms n := by
+  simp [copyMachines_acc]
+
+/-- **The accumulator copy of the pending entries is the recursive copy** it replaced. -/
+theorem copyPending_eq (ps : List Entry) (n : Nat) : copyPending ps n = copyPendingRec ps n := by
+  simp [copyPending_acc]
+
 /-- The deep copy of a configuration (machines, then pending payloads), as in format 1. -/
 def Conf.copy (c : Conf) (n : Nat) : Conf × Nat :=
   let (machines, n1) := copyMachines c.machines n

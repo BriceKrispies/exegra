@@ -77,23 +77,23 @@
    ],
    "variables": [
     {
-     "initial": 1349648,
+     "initial": 1349355,
      "name": "base"
     },
     {
-     "initial": 18977,
+     "initial": 18945,
      "name": "perInput"
     },
     {
-     "initial": 115885,
+     "initial": 113945,
      "name": "perValue"
     },
     {
-     "initial": 2530,
+     "initial": 2804,
      "name": "perStringByte"
     },
     {
-     "initial": 500000,
+     "initial": 491843,
      "name": "perHiddenStep"
     },
     {

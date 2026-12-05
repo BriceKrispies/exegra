@@ -128,6 +128,12 @@ export function createReplay(model, opts = {}) {
     return c ? [c, 'requestId'] : ['requestId'];
   };
 
+  /** The transition `tid` of behaviour `bid` as the specification declares it, when it lists effects. */
+  const specTransition = (/** @type {string} */ bid, /** @type {string} */ tid) => {
+    const ts = model.entities.get(bid)?.data?.transitions;
+    const spec = Array.isArray(ts) ? ts.find((/** @type {any} */ x) => x && x.id === tid) : null;
+    return spec && Array.isArray(spec.effects) ? spec : null;
+  };
   /**
    * The delay of a timer an implementation-level machine computes at run time ({expr, simulate}): the engine input
    * carries only the simulated stand-in, but a replay has the recorded event the transition fires on, so it evaluates
@@ -136,11 +142,6 @@ export function createReplay(model, opts = {}) {
    * @param {string} bid @param {string} tid @param {any} fx @param {(e: string) => any} val
    * @returns {[number, number] | null}
    */
-  const specTransition = (/** @type {string} */ bid, /** @type {string} */ tid) => {
-    const ts = model.entities.get(bid)?.data?.transitions;
-    const spec = Array.isArray(ts) ? ts.find((/** @type {any} */ x) => x && x.id === tid) : null;
-    return spec && Array.isArray(spec.effects) ? spec : null;
-  };
   const runtimeDelay = (bid, tid, fx, val) => {
     const spec = specTransition(bid, tid);
     if (!spec) return null;

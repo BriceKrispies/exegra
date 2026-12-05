@@ -7,7 +7,7 @@ import { measureRuns, measureHeader, leanBuild } from '../tools/measure.js';
 import { variantsOf } from '../tools/record-goldens.js';
 import { traceDigest } from '../src/core/recorded-trace.js';
 import { PROBE_READINGS } from '../src/core/probes.js';
-import { fitParameters } from '../src/core/claims/fidelity.js';
+import { fitParameters, preregistrationOf } from '../src/core/claims/fidelity.js';
 import { CliError, usage, INLINE_OPTIONS, listValue, requireModel, requireEntity, positional, loadProject, positiveInt, REPO_ROOT } from './context.js';
 
 /** @type {Record<string, import('./context.js').CommandDef>} */
@@ -63,9 +63,9 @@ export const MEASURE_COMMANDS = {
     },
   },
   fit: {
-    usage: 'fit <claimId> [--out <ops.json>]',
-    summary: 'Fit the parameters of a fidelity claim on its fit runs (docs/fidelity.md, "4. Fit and hold-out"): exact weighted least squares over the recorded runs the claim does not hold out, minimising the squared relative error, each parameter (a behaviour variable) set to its coefficient times its scale, rounded. Never reads a hold-out run. Prints the coefficients and the operations that set the variables; --out writes the operations for exegra apply --file. Changes nothing itself.',
-    options: { out: { type: 'string' }, ...INLINE_OPTIONS },
+    usage: 'fit <claimId> [--out <ops.json>] [--preregister [--holdout-list <file>] [--replace]]',
+    summary: 'Fit the parameters of a fidelity claim on its fit runs (docs/fidelity.md, "4. Fit and hold-out"): exact weighted least squares over the recorded runs the claim does not hold out, minimising the squared relative error, each parameter (a behaviour variable) set to its coefficient times its scale, rounded. Never reads a hold-out run. Prints the coefficients and the operations that set the variables; --out writes the operations for exegra apply --file. With --preregister the operations also record the claim\'s pre-registration (claim fidelity-preregistration-enforced): the digests of its model form and its fit runs and, with --holdout-list (a file of run ids, one per line, the hold-out runs to be measured), of its hold-out runs; commit them before measuring the hold-out runs. A claim already registered is refused unless --replace. Changes nothing itself.',
+    options: { out: { type: 'string' }, preregister: { type: 'boolean' }, 'holdout-list': { type: 'string' }, replace: { type: 'boolean' }, ...INLINE_OPTIONS },
     run: async (ctx) => {
       const { project } = await loadProject(ctx);
       const model = requireModel(project);
@@ -87,8 +87,19 @@ export const MEASURE_COMMANDS = {
         vars.set(v.behavior, list);
       }
       const ops = [...vars].map(([id, value]) => ({ type: 'SetProperty', id, property: 'variables', value }));
+      /** @type {any} */
+      let preregistration = null;
+      if (ctx.values.preregister) {
+        if (ev.preregistration && !ctx.values.replace) throw new CliError('fit.registered', `Claim "${claim.id}" is already pre-registered; registering again changes what its verdict means, so it needs --replace (and the history shows it).`);
+        /** @type {string[]} */
+        let holdout = [];
+        if (typeof ctx.values['holdout-list'] === 'string') holdout = fs.readFileSync(path.resolve(process.cwd(), ctx.values['holdout-list']), 'utf8').split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
+        const all = preregistrationOf(model, ev, /** @type {string[]} */ (f.allFitRuns), holdout);
+        preregistration = { form: all.form, fitRuns: all.fitRuns, ...(holdout.length ? { holdoutRuns: all.holdoutRuns } : {}) };
+        ops.push({ type: 'SetProperty', id: claim.id, property: 'evaluate', value: { ...ev, preregistration } });
+      }
       if (typeof ctx.values.out === 'string') fs.writeFileSync(path.resolve(process.cwd(), ctx.values.out), JSON.stringify(ops, null, 2) + '\n');
-      return { result: { claim: claim.id, file: f.file, digest: f.digest, fitRuns: f.fitRuns, holdoutRuns: f.holdoutRuns, parameters: f.values, ops }, semanticHash: project.semanticHash };
+      return { result: { claim: claim.id, file: f.file, digest: f.digest, fitRuns: f.fitRuns, holdoutRuns: f.holdoutRuns, parameters: f.values, preregistration, ops }, semanticHash: project.semanticHash };
     },
   },
 };

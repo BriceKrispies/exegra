@@ -6377,7 +6377,7 @@ fn initial_instants(i: &Input, c: &mut Conf, seq: &mut u64) -> Vec<Draw> {
 /// Whether an input is in the integer fragment of the behaviour calculus (formal/Exegra/Elab.lean,
 /// `preCheck`): no workloads, or scenario steps addressed to an instance of
 /// a keyed behaviour (`sample` effects, resources, resource faults, routes, keyed instances and links are
-/// in it since WG-5683). Such an input runs with snapshot reads and checked integer arithmetic, as
+/// in it since WG-5683, timer delays computed from an expression since EX-4). Such an input runs with snapshot reads and checked integer arithmetic, as
 /// the calculus runs it; any other input runs as before.
 fn in_fragment(i: &Input) -> bool {
     let keyed = |id: &str| {
@@ -6390,20 +6390,8 @@ fn in_fragment(i: &Input) -> bool {
         && i.resources.iter().all(|r| r.wake.is_none())
         // So is a crash of an instance (the calculus has no incarnations).
         && !i.scenario.faults.iter().any(|id| i.fault(id).is_some_and(|f| f.is_crash() || f.is_kind("pause-instance") || f.is_kind("clock-skew")))
-        // So is a timer delay computed from an expression (Elab.lean, the timer effect).
-        && i.behaviors.iter().all(|b| {
-            b.transitions.iter().all(|t| {
-                t.effects.iter().all(|e| {
-                    !matches!(
-                        e,
-                        Effect::Timer {
-                            after: DelayIn::Expr(..),
-                            ..
-                        }
-                    )
-                })
-            })
-        })
+        // A timer delay computed from an expression is in it (Elab.lean, the timer effect, EX-4:
+        // `Core.Behav.Delay.expr`, evaluated when the timer is set).
         && i.scenario.steps.iter().all(|st| match &st.target {
             Some((bn, _)) => !keyed(bn),
             None => true,

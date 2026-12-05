@@ -125,6 +125,11 @@ export function explorationJobs(model, opts = {}) {
   /** @type {Map<string, ExploreJob>} */
   const jobs = new Map();
   const only = opts.claims ? new Set(opts.claims) : null;
+  // A transfers claim reads its source claim's verdict, so the source's explorations are needed too.
+  if (only) for (const id of [...only]) {
+    const ev = /** @type {any} */ (model.entities.get(id)?.data)?.evaluate;
+    if (ev?.method === 'transfers') for (const src of [ev.claim].flat()) if (typeof src === 'string') only.add(src);
+  }
   for (const claim of model.byKind.claim ?? []) {
     if (only && !only.has(claim.id)) continue;
     const ev = claim.data.evaluate;

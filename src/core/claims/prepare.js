@@ -55,13 +55,16 @@ const MODEL_EVALUATOR_IDS = {
 
 /**
  * Prepare every claim's facts, have Lean decide all statuses in one call, and format the results.
- * @param {Model} model @param {Entity[]} claims @param {string} hash @param {EvalOptions} opts
+ * @param {(model: Model, claimId: string, opts?: EvalOptions) => ClaimResult} evaluateClaim
  * @param {Ctx['evaluateClaim']} evaluateClaim
  * @returns {ClaimResult[]}
  */
 export function decide(model, claims, hash, opts, evaluateClaim) {
   /** @type {Ctx} */
-  const ctx = { model, hash, recorded: opts.recorded ?? undefined, stamps: opts.stamps ?? null, assumptionFacts: opts.assumptionFacts ?? [], atCut: opts.atCut ?? null, explorations: opts.explorations ?? null, evaluateClaim };
+  const ctx = { model, hash, recorded: opts.recorded ?? undefined, stamps: opts.stamps ?? null, assumptionFacts: opts.assumptionFacts ?? [], atCut: opts.atCut ?? null, explorations: opts.explorations ?? null,
+    // A claim evaluated on behalf of another (a transfers claim reads its source's status) sees the same evidence:
+    // recorded results, stamps and explorations. Without them its source would read inconclusive although it holds.
+    evaluateClaim: (/** @type {Model} */ m, /** @type {string} */ id) => evaluateClaim(m, id, opts) };
   const prepared = claims.map((c) => prepare(ctx, c));
   const verdicts = decideStatuses(prepared.map((p) => ({ claim: p.claim, facts: p.facts })));
   const mutation = mutationVerdicts(ctx, prepared, verdicts);

@@ -2145,6 +2145,46 @@
       "evaluate": {
         "method": "external-evidence"
       }
+    },
+    {
+      "id": "fidelity-criterion-judges-discriminating-runs",
+      "kind": "invariant",
+      "statement": "A fidelity claim with the excess criterion judges a run by |measured - predicted| <= tolerance * (measured - baseline), in exact arithmetic, and judges only runs whose measured excess over the baseline is at least minExcess; a run below it neither supports nor violates the claim, and fewer judged hold-out runs than minHoldout leave it inconclusive. Every verdict reports how a constant fitted on the fit runs does on the same judged runs under the same criterion.",
+      "rationale": "docs/fidelity.md, 4. Fit and hold-out; the adversarial review of round 3 (docs/fidelity-worked-example.md): with every run within 5% of the total, a constant passed 718 of the 800 ordinary Strata runs the model passed 798 of, because the runtime's fixed heap is most of every reading. The error on the excess is what a constant cannot pass.",
+      "subjects": [
+        "fidelity-checker"
+      ],
+      "guaranteeClass": "fidelity",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "fidelity-extrapolation-undecided",
+      "kind": "invariant",
+      "statement": "A hold-out run with an input value outside the range of that input over the fit runs is reported with its prediction and error but neither supports nor violates a fidelity claim; only runs inside the range are judged.",
+      "rationale": "The adversarial review of round 3: the Strata performance runs' requests were 7.3 times the largest fit run's, so their predictions were extrapolations whose verdict said nothing about the model in the range it was fitted on.",
+      "subjects": [
+        "fidelity-checker"
+      ],
+      "guaranteeClass": "fidelity",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "fidelity-preregistration-enforced",
+      "kind": "invariant",
+      "statement": "A fidelity claim that records a pre-registration is inconclusive when the digest of its model form (probe, scenario, inputs, parameters, split, criterion, minimum hold-out, and the behaviours its parameters set with the fitted values left out), of its fit run ids or, when registered, of its hold-out run ids differs from the recorded one; changing a fitted value alone changes no digest. A claim without one reports that it is not pre-registered.",
+      "rationale": "The adversarial review of round 3: pre-registration lived in commit messages, so the evaluator could not see that the fit set and the model form had changed between rounds. Stored as data it is checked on every evaluation; when it was decided is still only in the history.",
+      "subjects": [
+        "fidelity-checker",
+        "agent-cli"
+      ],
+      "guaranteeClass": "fidelity",
+      "evaluate": {
+        "method": "external-evidence"
+      }
     }
   ]
 }

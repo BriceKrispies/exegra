@@ -1102,8 +1102,9 @@ export const OPERATIONS = {
       // A type is also named inside type texts (`list<need>`, `map<string, need>`, an error's type), which are not
       // references: rewrite each whole-token occurrence.
       for (const t of typeTexts) { tx.setSpec(t.path, renameTypeToken(t.text, id, op.newId)); tx.affected.add(t.owner); }
-      if (entity.kind === 'type') {
-        for (const f of functionTextsNaming(model, entity)) { tx.setSpec(f.path, f.text.replaceAll(FN_TYPE_MARK, op.newId)); tx.affected.add(f.owner); }
+      const typeEntity = entity.kind === 'type' ? model.entities.get(id) : undefined;
+      if (typeEntity) {
+        for (const f of functionTextsNaming(model, typeEntity)) { tx.setSpec(f.path, f.text.replaceAll(FN_TYPE_MARK, op.newId)); tx.affected.add(f.owner); }
       }
       for (const x of exprs) {
         const parsed = parseExpr(x.src);

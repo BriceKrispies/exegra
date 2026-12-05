@@ -15,6 +15,8 @@
 import { loadRecordedTrace, splitRuns } from '../recorded-trace.js';
 import { engineInput, runEngine } from '../engine.js';
 import { probeComparison, agrees, relativeError } from '../probes.js';
+import { sha256Hex } from '../sha256.js';
+import { stableStringify } from '../stable-json.js';
 
 /** @typedef {import('../types.js').Model} Model */
 /** @typedef {import('../recorded-trace.js').TraceRow} TraceRow */
@@ -186,7 +188,7 @@ export function fitParameters(model, ev) {
     const also = Array.isArray(p.also) ? p.also.filter((/** @type {any} */ a) => a && typeof a.behavior === 'string' && typeof a.variable === 'string').map((/** @type {any} */ a) => ({ behavior: a.behavior, variable: a.variable })) : [];
     return { behavior: p.behavior, variable: p.variable, also, feature: String(p.feature ?? '1'), scale, coefficient: decimal(beta[i], 6), value: Number(round(mul(beta[i], q(BigInt(scale))))) };
   });
-  return { ok: true, file: loaded.file, digest: loaded.digest, fitRuns: fitRuns.map((r) => r.run), holdoutRuns: split.holdout, values };
+  return { ok: true, file: loaded.file, digest: loaded.digest, fitRuns: fitRuns.map((r) => r.run), allFitRuns: split.fit, holdoutRuns: split.holdout, values };
 }
 
 /**
@@ -223,9 +225,63 @@ export function predictRun(baseInput, values, resource, reading) {
 }
 
 /**
- * A fidelity claim. Supported (a pass, about the implementation) when every hold-out run's prediction agrees with its
- * reading; violated with the first run that does not; undecided for a missing or changed recording, a recording of
- * another build, a fit run used as a hold-out run, or too few hold-out runs.
+ * How a claim judges a run (claim fidelity-criterion-judges-discriminating-runs). By default the probe's comparison on
+ * the whole reading, and every run is judged. With {on: "excess", baseline, minExcess, tolerance} the error is taken
+ * on the part of the reading above `baseline`, and only a run whose measured excess is at least `minExcess` is judged:
+ * near the baseline a constant agrees as well as any model, so such a run cannot tell them apart.
+ * @param {any} c @param {ReturnType<typeof probeComparison>} probeCmp
+ * @returns {{ok: true, on: 'total', cmp: any} | {ok: true, on: 'excess', cmp: any, baseline: number, minExcess: number, text: string} | {ok: false, explanation: string}}
+ */
+export function criterionOf(c, probeCmp) {
+  if (c === undefined || c === null) return { ok: true, on: 'total', cmp: probeCmp };
+  if (typeof c !== 'object' || c.on !== 'excess') return { ok: false, explanation: 'criterion must be {on: "excess", baseline, minExcess, tolerance}.' };
+  const cmp = probeComparison({ tolerance: c.tolerance });
+  if (!cmp || cmp.exact) return { ok: false, explanation: 'criterion.tolerance must be an exact decimal text, such as "0.10".' };
+  if (!Number.isInteger(c.baseline) || c.baseline < 0) return { ok: false, explanation: 'criterion.baseline must be a whole number of the probe\'s unit.' };
+  if (!Number.isInteger(c.minExcess) || c.minExcess < 1) return { ok: false, explanation: 'criterion.minExcess must be a positive whole number.' };
+  return { ok: true, on: 'excess', cmp, baseline: c.baseline, minExcess: c.minExcess, text: `within ${c.tolerance} of the excess over ${c.baseline}, on runs whose excess is at least ${c.minExcess}` };
+}
+
+/** @param {string} text */
+const digestOf = (text) => `sha256:${sha256Hex(text)}`;
+
+/**
+ * The digests a claim pre-registers (claim fidelity-preregistration-enforced): the model form, everything that
+ * decides what is judged and how, with the fitted values left out, so that fitting changes no digest and anything
+ * else does; the fit run ids; the hold-out run ids.
+ * @param {Model} model @param {any} ev @param {string[]} fitRuns @param {string[]} holdoutRuns
+ */
+export function preregistrationOf(model, ev, fitRuns, holdoutRuns) {
+  const params = Array.isArray(ev.parameters) ? ev.parameters : [];
+  /** @type {Map<string, Set<string>>} */
+  const fitted = new Map();
+  for (const p of params) for (const t of [p, ...(Array.isArray(p?.also) ? p.also : [])]) {
+    if (t && typeof t.behavior === 'string' && typeof t.variable === 'string') fitted.set(t.behavior, (fitted.get(t.behavior) ?? new Set()).add(t.variable));
+  }
+  /** @type {Record<string, any>} */
+  const behaviors = {};
+  for (const [id, vars] of [...fitted].sort(([a], [b]) => a.localeCompare(b))) {
+    const data = JSON.parse(JSON.stringify(/** @type {any} */ (model.entities.get(id)?.data) ?? null));
+    if (data && Array.isArray(data.variables)) for (const v of data.variables) if (v && vars.has(v.name)) delete v.initial;
+    behaviors[id] = data;
+  }
+  const probe = /** @type {any} */ (model.entities.get(ev.probe)?.data) ?? null;
+  const form = {
+    probe: probe && { reads: probe.reads, models: probe.models, comparison: probe.comparison ?? 'exact' },
+    scenario: ev.scenario, scenarioData: model.entities.get(ev.scenario)?.data ?? null,
+    inputs: ev.inputs ?? null, parameters: params, split: ev.split ?? null, fit: ev.fit ?? null, holdout: ev.holdout ?? null,
+    minHoldout: ev.minHoldout ?? null, criterion: ev.criterion ?? null, behaviors,
+  };
+  const ids = (/** @type {string[]} */ xs) => digestOf([...xs].sort().join('\n'));
+  return { form: digestOf(stableStringify(form)), fitRuns: ids(fitRuns), holdoutRuns: ids(holdoutRuns) };
+}
+
+/**
+ * A fidelity claim. Supported (a pass, about the implementation) when every judged hold-out run's prediction agrees
+ * with its reading under the claim's criterion; violated with the first that does not; undecided for a missing or
+ * changed recording, a recording of another build, coefficients that are not the fit, a form, fit set or hold-out set
+ * other than the pre-registered one, or fewer judged hold-out runs than minHoldout. A hold-out run outside the range
+ * of the fit runs is reported but not judged (claim fidelity-extrapolation-undecided).
  * @param {Model} model @param {any} ev
  */
 export function evaluateFidelity(model, ev) {
@@ -247,6 +303,21 @@ export function evaluateFidelity(model, ev) {
   if (!recordedBuild) return undecided(`The recording ${file} does not name the build it measured.`);
   if (!currentBuild) return undecided('The build of the measured code cannot be read here, so the recording cannot be tied to it.');
   if (recordedBuild !== currentBuild) return undecided(`The recording ${file} measured build ${recordedBuild.slice(0, 12)}, but the current build is ${currentBuild.slice(0, 12)}: measure again (exegra measure) and record the new digest.`);
+  // The recording keys readings by the registry's reading id; the probe binds that reading to the model.
+  const runs = recordedRuns(loaded.rows, ev.inputs ?? {}, pd.reads);
+  const split = splitFit(runs.map((r) => r.run), ev);
+  if (!split.ok) return undecided(split.explanation);
+  // A stored pre-registration: what is judged and how, and on which runs, must be what was registered.
+  const reg = ev.preregistration;
+  const preregistered = reg !== undefined && reg !== null;
+  if (preregistered) {
+    if (typeof reg !== 'object' || typeof reg.form !== 'string' || typeof reg.fitRuns !== 'string') return undecided('preregistration must give the digests form and fitRuns (exegra fit --preregister computes them).');
+    const now = preregistrationOf(model, ev, split.fit, split.holdout);
+    const label = { form: 'model form', fitRuns: 'set of fit runs', holdoutRuns: 'set of hold-out runs' };
+    for (const k of /** @type {const} */ (['form', 'fitRuns', 'holdoutRuns'])) {
+      if (reg[k] !== undefined && reg[k] !== now[k]) return undecided(`The ${label[k]} is not the one pre-registered (${String(reg[k]).slice(0, 19)}…, now ${now[k].slice(0, 19)}…): a verdict would judge a model or runs chosen after the registration. Restore them, or register again (exegra fit --preregister), which the history then shows.`);
+    }
+  }
   // Provenance of the coefficients: the variables the claim lists must be exactly what the fit of its fit runs gives,
   // or a hold-out verdict would judge coefficients chosen with the hold-out runs in view (hand-tuned or stale).
   if (Array.isArray(ev.parameters) && ev.parameters.length) {
@@ -261,16 +332,13 @@ export function evaluateFidelity(model, ev) {
       }
     }
   }
-  // The recording keys readings by the registry's reading id; the probe binds that reading to the model.
-  const runs = recordedRuns(loaded.rows, ev.inputs ?? {}, pd.reads);
-  const split = splitFit(runs.map((r) => r.run), ev);
-  if (!split.ok) return undecided(split.explanation);
+  const crit = criterionOf(ev.criterion, cmp);
+  if (!crit.ok) return undecided(crit.explanation);
   const minHoldout = Number.isInteger(ev.minHoldout) && ev.minHoldout >= 1 ? ev.minHoldout : DEFAULT_MIN_HOLDOUT;
   const holdout = runs.filter((r) => split.holdout.includes(r.run));
-  if (holdout.length < minHoldout) return undecided(`${holdout.length} hold-out run${holdout.length === 1 ? '' : 's'}, fewer than the ${minHoldout} the claim needs.`);
   const incomplete = holdout.filter((r) => r.missing.length || typeof r.measured !== 'number');
   if (incomplete.length) return undecided(`Hold-out run ${incomplete[0].run} lacks ${incomplete[0].missing.length ? incomplete[0].missing.join(', ') : `a reading of ${ev.probe}`}.`);
-  // The range of each input over the fit runs: a hold-out run outside it is an extrapolation, flagged.
+  // The range of each input over the fit runs: a hold-out run outside it is an extrapolation, reported, not judged.
   const fitRuns = runs.filter((r) => split.fit.includes(r.run));
   /** @type {Record<string, [number, number]>} */
   const ranges = {};
@@ -281,13 +349,19 @@ export function evaluateFidelity(model, ev) {
   }
   let baseInput;
   try { baseInput = engineInput(model, ev.scenario, []); } catch (e) { return undecided(`Scenario ${ev.scenario} could not be lowered: ${/** @type {Error} */ (e).message}`); }
+  /** Whether a prediction agrees with a reading under the criterion. @param {number} measured @param {number} predicted */
+  const agreesUnder = (measured, predicted) => crit.on === 'excess' ? agrees(crit.cmp, measured - crit.baseline, predicted - crit.baseline) : agrees(crit.cmp, measured, predicted);
+  /** Whether a run's reading can tell a model from a constant under the criterion. @param {number} measured */
+  const discriminating = (measured) => crit.on !== 'excess' || measured - crit.baseline >= crit.minExcess;
   /** @param {typeof runs[number]} r @param {boolean} flagRange */
   const judge = (r, flagRange) => {
     const predicted = predictRun(baseInput, r.values, resource, reading);
     const measured = /** @type {number} */ (r.measured);
     const extrapolated = flagRange && Object.entries(r.values).some(([e, fs]) => Object.entries(fs).some(([f, v]) => { const g = ranges[`${e}.${f}`]; return typeof v === 'number' && (!g || v < g[0] || v > g[1]); }));
-    return { run: r.run, predicted, measured, relativeError: relativeError(measured, predicted), agrees: agrees(cmp, measured, predicted), extrapolated, inputs: r.values };
+    const excessError = crit.on === 'excess' ? relativeError(measured - crit.baseline, predicted - crit.baseline) : null;
+    return { run: r.run, predicted, measured, relativeError: relativeError(measured, predicted), excessError, agrees: agreesUnder(measured, predicted), judged: discriminating(measured) && !extrapolated, extrapolated, inputs: r.values };
   };
+  /** @type {ReturnType<typeof judge>[]} */
   const results = [];
   /** @type {ReturnType<typeof judge>[]} */
   const residuals = [];
@@ -299,25 +373,56 @@ export function evaluateFidelity(model, ev) {
   } catch (e) {
     return undecided(`The model could not be run: ${/** @type {Error} */ (e).message}`);
   }
-  const worstOf = (/** @type {ReturnType<typeof judge>[]} */ xs) => xs.reduce((a, b) => (Number(b.relativeError ?? 0) > Number(a.relativeError ?? 0) ? b : a));
-  const worst = worstOf(results);
-  const failing = results.filter((x) => !x.agrees);
-  const misfit = residuals.filter((x) => !x.agrees);
-  const tol = cmp.exact ? 'exactly' : `within ${cmp.text}`;
-  const fitWorst = residuals.length ? worstOf(residuals) : null;
-  const fidelity = { probe: probe.id, resource, reading, comparison: cmp.exact ? 'exact' : cmp.text, file: loaded.file, digest: loaded.digest, build: recordedBuild, fitRuns: split.fit.length, holdoutRuns: results.length, ranges, worst: { run: worst.run, relativeError: worst.relativeError }, fitWorst: fitWorst && { run: fitWorst.run, relativeError: fitWorst.relativeError }, extrapolated: results.filter((x) => x.extrapolated).map((x) => x.run), runs: results, fit: residuals };
+  const judged = results.filter((x) => x.judged);
+  const judgedFit = residuals.filter((x) => x.judged);
+  const errorOf = (/** @type {ReturnType<typeof judge>} */ x) => Number((crit.on === 'excess' ? x.excessError : x.relativeError) ?? 0);
+  const worstOf = (/** @type {ReturnType<typeof judge>[]} */ xs) => xs.length ? xs.reduce((a, b) => (errorOf(b) > errorOf(a) ? b : a)) : null;
+  // The trivial model: the constant a weighted fit of the fit runs gives (Σ 1/m over Σ 1/m², exactly), judged on the
+  // same runs under the same criterion. A criterion it passes says little about the model.
+  const fitReadings = residuals.map((x) => BigInt(x.measured)).filter((m) => m > 0n);
+  /** @type {number|null} */
+  let constant = null;
+  if (fitReadings.length) {
+    let num = q(0n), den = q(0n);
+    for (const m of fitReadings) { num = add(num, q(1n, m)); den = add(den, q(1n, m * m)); }
+    constant = Number(round(div(num, den)));
+  }
+  const baselines = constant === null ? [] : [{ model: 'constant fitted on the fit runs', value: constant, agrees: judged.filter((x) => agreesUnder(x.measured, /** @type {number} */ (constant))).length, of: judged.length }];
+  const extrapolated = results.filter((x) => x.extrapolated);
+  const notDiscriminating = results.filter((x) => !x.extrapolated && !discriminating(x.measured));
+  const worst = worstOf(judged);
+  const fitWorst = worstOf(judgedFit);
+  const tol = crit.on === 'excess' ? crit.text : cmp.exact ? 'exactly' : `within ${cmp.text}`;
+  const fidelity = {
+    probe: probe.id, resource, reading, comparison: cmp.exact ? 'exact' : cmp.text, criterion: crit.on === 'excess' ? { on: 'excess', baseline: crit.baseline, minExcess: crit.minExcess, tolerance: crit.cmp.text } : { on: 'total' },
+    preregistered, file: loaded.file, digest: loaded.digest, build: recordedBuild, fitRuns: split.fit.length, holdoutRuns: results.length, judgedRuns: judged.length, judgedFitRuns: judgedFit.length,
+    notDiscriminating: notDiscriminating.length, ranges,
+    worst: worst && { run: worst.run, relativeError: worst.relativeError, excessError: worst.excessError },
+    fitWorst: fitWorst && { run: fitWorst.run, relativeError: fitWorst.relativeError, excessError: fitWorst.excessError },
+    extrapolated: extrapolated.map((x) => x.run), extrapolatedAgree: extrapolated.filter((x) => x.agrees).length, baselines, runs: results, fit: residuals,
+  };
+  const context = [
+    notDiscriminating.length ? `${notDiscriminating.length} hold-out run${notDiscriminating.length === 1 ? ' is' : 's are'} below minExcess and not judged.` : '',
+    extrapolated.length ? `${extrapolated.length} hold-out run${extrapolated.length === 1 ? ' lies' : 's lie'} outside the range of the fit runs and ${extrapolated.length === 1 ? 'is' : 'are'} not judged (${extrapolated.filter((x) => x.agrees).length} would agree): ${extrapolated.map((x) => x.run).join(', ')}.` : '',
+    baselines.length ? `A constant fitted on the fit runs (${constant}) agrees on ${baselines[0].agrees} of the ${judged.length} judged hold-out runs.` : '',
+    preregistered ? 'Pre-registered: the form and the runs are the ones registered.' : 'Not pre-registered.',
+  ].filter(Boolean).join(' ');
+  if (judged.length < minHoldout) return { ...undecided(`${judged.length} hold-out run${judged.length === 1 ? ' is' : 's are'} judged, fewer than the ${minHoldout} the claim needs. ${context}`), fidelity };
+  const failing = judged.filter((x) => !x.agrees);
+  const misfit = judgedFit.filter((x) => !x.agrees);
+  const errText = (/** @type {ReturnType<typeof judge>} */ f) => crit.on === 'excess' ? `error on the excess ${f.excessError}` : `relative error ${f.relativeError}`;
   if (failing.length || misfit.length) {
     const f = failing[0] ?? misfit[0];
     const which = failing.length ? 'Hold-out' : 'Fit';
     const parts = [];
-    if (failing.length) parts.push(`${failing.length} of ${results.length} hold-out runs disagree`);
-    if (misfit.length) parts.push(`${misfit.length} of ${residuals.length} fit runs disagree with the model fitted on them`);
+    if (failing.length) parts.push(`${failing.length} of ${judged.length} judged hold-out runs disagree`);
+    if (misfit.length) parts.push(`${misfit.length} of ${judgedFit.length} judged fit runs disagree with the model fitted on them`);
     return {
       ...base, outcome: 'fail', scope, fidelity,
-      explanation: `${parts.join('; ')}: for ${f.run} the model predicts ${f.predicted} and ${probe.id} read ${f.measured} (relative error ${f.relativeError}), not ${tol}.`,
-      counterexample: { summary: `${which} run ${f.run}: predicted ${f.predicted}, measured ${f.measured}, relative error ${f.relativeError}.`, entities: [probe.id, ev.scenario] },
+      explanation: `${parts.join('; ')}: for ${f.run} the model predicts ${f.predicted} and ${probe.id} read ${f.measured} (${errText(f)}), not ${tol}. ${context}`,
+      counterexample: { summary: `${which} run ${f.run}: predicted ${f.predicted}, measured ${f.measured}, ${errText(f)}.`, entities: [probe.id, ev.scenario] },
     };
   }
-  const ex = fidelity.extrapolated.length ? ` ${fidelity.extrapolated.length} hold-out run${fidelity.extrapolated.length === 1 ? ' lies' : 's lie'} outside the range of the fit runs (extrapolated): ${fidelity.extrapolated.join(', ')}.` : '';
-  return { ...base, outcome: 'pass', scope, fidelity, explanation: `All ${results.length} hold-out runs agree ${tol}: the largest relative error is ${worst.relativeError} (${worst.run}), ${Array.isArray(ev.parameters) && ev.parameters.length ? `with the parameters fitted on ${split.fit.length} other runs (checked equal to the fit), all of which agree too (largest ${fitWorst?.relativeError ?? 'none'})` : `with coefficients the claim does not fit; the ${split.fit.length} other runs agree too (largest ${fitWorst?.relativeError ?? 'none'})`}.${ex}` };
+  const w = /** @type {ReturnType<typeof judge>} */ (worst);
+  return { ...base, outcome: 'pass', scope, fidelity, explanation: `All ${judged.length} judged hold-out runs agree ${tol}: the largest ${crit.on === 'excess' ? 'error on the excess' : 'relative error'} is ${errorOf(w).toFixed(6)} (${w.run}), ${Array.isArray(ev.parameters) && ev.parameters.length ? `with the parameters fitted on ${split.fit.length} other runs (checked equal to the fit), all ${judgedFit.length} judged of which agree too (largest ${fitWorst ? errorOf(fitWorst).toFixed(6) : 'none'})` : `with coefficients the claim does not fit; the ${judgedFit.length} judged fit runs agree too (largest ${fitWorst ? errorOf(fitWorst).toFixed(6) : 'none'})`}. ${context}` };
 }

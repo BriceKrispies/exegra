@@ -303,3 +303,137 @@ test('a fidelity claim evaluates to supported, violated or inconclusive', () => 
   assert.equal(status(recording({ bad: 5 }), vals).status, 'violated');
   assert.equal(status(recording({ n: 10 }), vals).status, 'inconclusive');
 });
+
+/**
+ * `text` with run `i`'s reading moved by `by` (bytes), or with runs appended: each [id, inputBytes, outputBytes, reading].
+ * @param {string} text @param {{move?: [number, number], add?: [string, number, number, number][]}} o
+ */
+function edited(text, o) {
+  const lines = text.trim().split('\n');
+  if (o.move) {
+    const [i, by] = o.move;
+    const k = 3 + 3 * i;
+    const row = JSON.parse(lines[k]);
+    row.measures['lean-heap-peak'] += by;
+    lines[k] = JSON.stringify(row);
+  }
+  for (const [run, inB, outB, m] of o.add ?? []) {
+    lines.push(JSON.stringify({ run, time: 0, event: 'engine-call-started', payload: { inputBytes: inB } }));
+    lines.push(JSON.stringify({ run, time: 1, event: 'engine-call-replied', payload: { outputBytes: outB, steps: 1 } }));
+    lines.push(JSON.stringify({ run, time: 2, event: 'engine-call-finished', measures: { 'lean-heap-peak': m } }));
+  }
+  return lines.join('\n') + '\n';
+}
+
+/** The fixture model fitted on `text`'s fit runs. @param {string} text */
+const fittedOn = (text) => withCoefficients(Object.fromEntries(withRecording(text, (ev) => fitParameters(model, ev)).values.map((/** @type {any} */ x) => [x.variable, x.value])));
+
+// The excess criterion judges the part of a reading above the baseline, only on runs whose excess is large enough to
+// tell a model from a constant, and every verdict reports how a constant fitted on the fit runs does.
+// @evidence fidelity-criterion-judges-discriminating-runs
+test('the excess criterion judges only discriminating runs, on the part above the baseline, next to a constant', () => {
+  const text = recording({ noise: 0 });
+  const m = fittedOn(text);
+  const criterion = { on: 'excess', baseline: 1300000, minExcess: 1000000, tolerance: '0.10' };
+  const ev = (/** @type {any} */ e) => ({ ...e, criterion, minHoldout: 3 });
+  // Hold-out runs are the odd ones; inside the range of the fit runs, their excess decides whether they are judged.
+  const pass = withRecording(text, (e) => evaluateFidelity(m, ev(e)));
+  assert.equal(pass.outcome, 'pass', pass.explanation);
+  const index = (/** @type {string} */ run) => Number(run.slice(-2));
+  const excess = (/** @type {number} */ i) => truth(5000 + ((i * 7919) % 60000), 3000 + ((i * 104729) % 130000)) - 1300000;
+  const inRange = pass.fidelity.runs.filter((/** @type {any} */ x) => !x.extrapolated).map((/** @type {any} */ x) => index(x.run));
+  const small = inRange.find((/** @type {number} */ i) => excess(i) < 800000);
+  const large = inRange.filter((/** @type {number} */ i) => excess(i) >= 1000000);
+  assert.ok(small !== undefined && large.length >= 3, 'the recording has runs on both sides of minExcess');
+  assert.equal(pass.fidelity.judgedRuns, large.length);
+  assert.equal(pass.fidelity.notDiscriminating, inRange.length - large.length);
+  assert.deepEqual(pass.fidelity.criterion, { on: 'excess', baseline: 1300000, minExcess: 1000000, tolerance: '0.10' });
+  // The constant is reported on the same judged runs, and it does not pass them: the excess is what it cannot predict.
+  const [c] = pass.fidelity.baselines;
+  assert.equal(c.of, large.length);
+  assert.ok(c.agrees < large.length, `the constant agrees on ${c.agrees} of ${c.of}`);
+  assert.match(pass.explanation, /A constant fitted on the fit runs \(\d+\) agrees on \d+ of the \d+ judged hold-out runs\./);
+  // A run below minExcess is not judged, however far off (here by more than 15% of its excess, and still below):
+  // it cannot tell a model from a constant.
+  const offSmall = withRecording(edited(text, { move: [/** @type {number} */ (small), 150000] }), (e) => evaluateFidelity(m, ev(e)));
+  assert.equal(offSmall.outcome, 'pass', offSmall.explanation);
+  // Seeded defects: a judged run off by 15% of its excess fails; by 5%, it agrees (the error is on the excess).
+  const i = large[0];
+  const off = withRecording(edited(text, { move: [i, Math.round(excess(i) * 0.15)] }), (e) => evaluateFidelity(m, ev(e)));
+  assert.equal(off.outcome, 'fail');
+  assert.match(off.counterexample.summary, new RegExp(`run-${String(i).padStart(2, '0')}.*error on the excess 0\\.1`));
+  assert.equal(withRecording(edited(text, { move: [i, Math.round(excess(i) * 0.05)] }), (e) => evaluateFidelity(m, ev(e))).outcome, 'pass');
+  // Fewer judged runs than minHoldout: undecided, with the counts.
+  const few = withRecording(text, (e) => evaluateFidelity(m, { ...ev(e), minHoldout: large.length + 1 }));
+  assert.equal(few.outcome, 'undecided');
+  assert.match(few.explanation, new RegExp(`^${large.length} hold-out runs are judged, fewer than the ${large.length + 1}`));
+  // A malformed criterion is refused.
+  assert.equal(withRecording(text, (e) => evaluateFidelity(m, { ...e, criterion: { on: 'excess', baseline: 1300000, minExcess: 0, tolerance: '0.10' } })).outcome, 'undecided');
+});
+
+// A hold-out run outside the range of the fit runs is reported, not judged.
+// @evidence fidelity-extrapolation-undecided
+test('a hold-out run outside the range of the fit runs is reported with its error and not judged', () => {
+  // Run 24 is a fit run inside the range; run 25, a hold-out run, has a request ten times the largest and a reading
+  // 50% above the model: an extrapolation, so it neither fails nor supports the claim.
+  const text = edited(recording(), { add: [['fixture/run-24', 30000, 60000, truth(30000, 60000)], ['fixture/run-25', 650000, 60000, Math.round(truth(650000, 60000) * 1.5)]] });
+  const m = fittedOn(text);
+  const r = withRecording(text, (e) => evaluateFidelity(m, e));
+  assert.equal(r.outcome, 'pass', r.explanation);
+  const m0 = fittedOn(recording());
+  const before = withRecording(recording(), (e) => evaluateFidelity(m0, e));
+  assert.deepEqual(r.fidelity.extrapolated, [...before.fidelity.extrapolated, 'fixture/run-25']);
+  assert.equal(r.fidelity.judgedRuns, before.fidelity.judgedRuns);
+  assert.equal(r.fidelity.judgedRuns + r.fidelity.extrapolated.length, 13);
+  const big = r.fidelity.runs.find((/** @type {any} */ x) => x.run === 'fixture/run-25');
+  assert.equal(big.judged, false);
+  assert.equal(big.agrees, false);
+  assert.match(r.explanation, /hold-out runs lie outside the range of the fit runs and are not judged \(\d+ would agree\): .*fixture\/run-25\./);
+  // Inside the range, the same miss fails the claim.
+  const inside = edited(recording(), { add: [['fixture/run-24', 30000, 60000, truth(30000, 60000)], ['fixture/run-25', 40000, 60000, Math.round(truth(40000, 60000) * 1.5)]] });
+  const mi = fittedOn(inside);
+  assert.equal(withRecording(inside, (e) => evaluateFidelity(mi, e)).outcome, 'fail');
+  // Only extrapolations left to judge: undecided.
+  const fitIds = Array.from({ length: 25 }, (_, i) => `fixture/run-${String(i).padStart(2, '0')}`);
+  const allOut = withRecording(text, (e) => evaluateFidelity(m, { ...e, parameters: [], fit: fitIds, holdout: ['fixture/run-25'], minHoldout: 1 }));
+  assert.equal(allOut.outcome, 'undecided');
+  assert.match(allOut.explanation, /^0 hold-out runs are judged, fewer than the 1 the claim needs\. 1 hold-out run lies outside/);
+});
+
+// A stored pre-registration is checked on every evaluation: the model form, the fit runs and the hold-out runs must be
+// the registered ones, and fitting alone changes no digest.
+// @evidence fidelity-preregistration-enforced
+test('a pre-registered fidelity claim is undecided when its form, fit runs or hold-out runs drift, and fitting changes nothing', async () => {
+  const { preregistrationOf } = await import('../../src/core/claims/fidelity.js');
+  const text = recording();
+  const m = fittedOn(text);
+  const ids = splitFit(Array.from({ length: 24 }, (_, i) => `fixture/run-${String(i).padStart(2, '0')}`), {});
+  assert.ok(ids.ok);
+  const reg = withRecording(text, (e) => preregistrationOf(model, e, ids.fit, ids.holdout));
+  // Fitting changes no digest: the fitted values are left out of the form.
+  assert.deepEqual(withRecording(text, (e) => preregistrationOf(m, e, ids.fit, ids.holdout)), reg);
+  const ok = withRecording(text, (e) => evaluateFidelity(m, { ...e, preregistration: reg }));
+  assert.equal(ok.outcome, 'pass', ok.explanation);
+  assert.equal(ok.fidelity.preregistered, true);
+  assert.match(ok.explanation, /Pre-registered: the form and the runs are the ones registered\.$/);
+  assert.match(withRecording(text, (e) => evaluateFidelity(m, e)).explanation, /Not pre-registered\.$/);
+  // Seeded drifts, each refused: the form (a stricter minimum, a criterion, another split), the fit runs (a run
+  // added to the recording joins them), the hold-out runs (one dropped from the recording).
+  const drifted = (/** @type {string} */ t, /** @type {(e: any) => any} */ change) => withRecording(t, (e) => evaluateFidelity(m, { ...change(e), preregistration: reg }));
+  for (const change of [(/** @type {any} */ e) => ({ ...e, minHoldout: 9 }), (/** @type {any} */ e) => ({ ...e, criterion: { on: 'excess', baseline: 1300000, minExcess: 1, tolerance: '0.10' } }), (/** @type {any} */ e) => ({ ...e, split: { every: 3 } })]) {
+    const r = drifted(text, change);
+    assert.equal(r.outcome, 'undecided');
+    assert.match(r.explanation, /^The (model form|set of fit runs|set of hold-out runs) is not the one pre-registered/);
+  }
+  assert.match(drifted(text, (e) => ({ ...e, minHoldout: 9 })).explanation, /^The model form is not/);
+  const more = edited(text, { add: [['fixture/run-24', 30000, 60000, truth(30000, 60000)]] });
+  assert.match(drifted(more, (e) => e).explanation, /^The set of fit runs is not/);
+  const fewer = text.trim().split('\n').slice(0, -3).join('\n') + '\n';
+  assert.match(drifted(fewer, (e) => e).explanation, /^The set of hold-out runs is not/);
+  // A behaviour's form, not its fitted value, is in the digest: a variable the fit does not set changes it.
+  const spec = JSON.parse(SPEC.replace(/^\s*\/\/.*$/gm, ''));
+  spec.behaviors.find((/** @type {any} */ x) => x.id === 'heap-flow').variables.push({ name: 'extra', type: 'number', initial: 0 });
+  const changedForm = analyzeSpec(JSON.stringify(spec)).model;
+  assert.ok(changedForm);
+  assert.notEqual(withRecording(text, (e) => preregistrationOf(changedForm, e, ids.fit, ids.holdout)).form, reg.form);
+});

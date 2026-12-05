@@ -12,18 +12,18 @@
    "lean-input-heap-flow": {
     "state": "lih-idle",
     "vars": {
-     "base": 1349648,
-     "held": 1729188,
-     "perInput": 18977
+     "base": 1349355,
+     "held": 1728255,
+     "perInput": 18945
     }
    },
    "lean-reply-heap-flow": {
     "state": "lrh-idle",
     "vars": {
-     "held": 1814741,
-     "perHiddenStep": 500000,
-     "perStringByte": 2530,
-     "perValue": 115885
+     "held": 1797548,
+     "perHiddenStep": 491843,
+     "perStringByte": 2804,
+     "perValue": 113945
     }
    }
   },
@@ -64,18 +64,18 @@
    "lean-input-heap-flow": {
     "state": "lih-idle",
     "vars": {
-     "base": 1349648,
+     "base": 1349355,
      "held": 0,
-     "perInput": 18977
+     "perInput": 18945
     }
    },
    "lean-reply-heap-flow": {
     "state": "lrh-idle",
     "vars": {
      "held": 0,
-     "perHiddenStep": 500000,
-     "perStringByte": 2530,
-     "perValue": 115885
+     "perHiddenStep": 491843,
+     "perStringByte": 2804,
+     "perValue": 113945
     }
    }
   },
@@ -164,18 +164,18 @@
      "lean-input-heap-flow": {
       "state": "lih-running",
       "vars": {
-       "base": 1349648,
-       "held": 1729188,
-       "perInput": 18977
+       "base": 1349355,
+       "held": 1728255,
+       "perInput": 18945
       }
      },
      "lean-reply-heap-flow": {
       "state": "lrh-idle",
       "vars": {
        "held": 0,
-       "perHiddenStep": 500000,
-       "perStringByte": 2530,
-       "perValue": 115885
+       "perHiddenStep": 491843,
+       "perStringByte": 2804,
+       "perValue": 113945
       }
      }
     },
@@ -244,7 +244,7 @@
        {
         "class": "default",
         "instance": "lean-input-heap-flow",
-        "units": 1729188
+        "units": 1728255
        }
       ],
       "waiting": []
@@ -284,7 +284,7 @@
      "instance": 0,
      "sets": [
       {
-       "after": 1729188,
+       "after": 1728255,
        "before": 0,
        "variable": "held"
       }
@@ -342,18 +342,18 @@
      "lean-input-heap-flow": {
       "state": "lih-running",
       "vars": {
-       "base": 1349648,
-       "held": 1729188,
-       "perInput": 18977
+       "base": 1349355,
+       "held": 1728255,
+       "perInput": 18945
       }
      },
      "lean-reply-heap-flow": {
       "state": "lrh-idle",
       "vars": {
        "held": 0,
-       "perHiddenStep": 500000,
-       "perStringByte": 2530,
-       "perValue": 115885
+       "perHiddenStep": 491843,
+       "perStringByte": 2804,
+       "perValue": 113945
       }
      }
     },
@@ -400,7 +400,7 @@
        {
         "class": "default",
         "instance": "lean-input-heap-flow",
-        "units": 1729188
+        "units": 1728255
        }
       ],
       "waiting": []
@@ -478,18 +478,18 @@
      "lean-input-heap-flow": {
       "state": "lih-running",
       "vars": {
-       "base": 1349648,
-       "held": 1729188,
-       "perInput": 18977
+       "base": 1349355,
+       "held": 1728255,
+       "perInput": 18945
       }
      },
      "lean-reply-heap-flow": {
       "state": "lrh-replied",
       "vars": {
-       "held": 1814741,
-       "perHiddenStep": 500000,
-       "perStringByte": 2530,
-       "perValue": 115885
+       "held": 1797548,
+       "perHiddenStep": 491843,
+       "perStringByte": 2804,
+       "perValue": 113945
       }
      }
     },
@@ -541,7 +541,7 @@
        {
         "class": "default",
         "instance": "lean-input-heap-flow",
-        "units": 1729188
+        "units": 1728255
        }
       ],
       "waiting": []
@@ -552,7 +552,7 @@
        {
         "class": "default",
         "instance": "lean-reply-heap-flow",
-        "units": 1814741
+        "units": 1797548
        }
       ],
       "waiting": []
@@ -591,7 +591,7 @@
      "instance": 0,
      "sets": [
       {
-       "after": 1814741,
+       "after": 1797548,
        "before": 0,
        "variable": "held"
       }
@@ -649,18 +649,18 @@
      "lean-input-heap-flow": {
       "state": "lih-running",
       "vars": {
-       "base": 1349648,
-       "held": 1729188,
-       "perInput": 18977
+       "base": 1349355,
+       "held": 1728255,
+       "perInput": 18945
       }
      },
      "lean-reply-heap-flow": {
       "state": "lrh-replied",
       "vars": {
-       "held": 1814741,
-       "perHiddenStep": 500000,
-       "perStringByte": 2530,
-       "perValue": 115885
+       "held": 1797548,
+       "perHiddenStep": 491843,
+       "perStringByte": 2804,
+       "perValue": 113945
       }
      }
     },
@@ -690,7 +690,7 @@
        {
         "class": "default",
         "instance": "lean-input-heap-flow",
-        "units": 1729188
+        "units": 1728255
        }
       ],
       "waiting": []
@@ -701,7 +701,7 @@
        {
         "class": "default",
         "instance": "lean-reply-heap-flow",
-        "units": 1814741
+        "units": 1797548
        }
       ],
       "waiting": []
@@ -774,18 +774,18 @@
      "lean-input-heap-flow": {
       "state": "lih-idle",
       "vars": {
-       "base": 1349648,
-       "held": 1729188,
-       "perInput": 18977
+       "base": 1349355,
+       "held": 1728255,
+       "perInput": 18945
       }
      },
      "lean-reply-heap-flow": {
       "state": "lrh-idle",
       "vars": {
-       "held": 1814741,
-       "perHiddenStep": 500000,
-       "perStringByte": 2530,
-       "perValue": 115885
+       "held": 1797548,
+       "perHiddenStep": 491843,
+       "perStringByte": 2804,
+       "perValue": 113945
       }
      }
     },
@@ -859,7 +859,7 @@
      "class": "default",
      "request": null,
      "resource": "lean-core-heap-input",
-     "units": 1729188
+     "units": 1728255
     },
     {
      "action": "released",
@@ -867,7 +867,7 @@
      "class": "default",
      "request": null,
      "resource": "lean-core-heap-reply",
-     "units": 1814741
+     "units": 1797548
     }
    ],
    "responsible": [

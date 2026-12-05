@@ -183,10 +183,58 @@ def transitionsOf (i : Input) (fs : List (Nat × List (String × String))) (lo h
 def transitionsValue (i : Input) (steps : List Step2) (lo hi : Nat) : Value :=
   transitionsOf i (steps.map firings) lo hi
 
+/-! ### Firing counters
+
+What `transitionsOf` reads of a window, counted as the run goes: one count per transition, so a run
+whose output is metrics only keeps a counter per window instead of every step's firings
+(`Exegra.V2.Stream`). -/
+
+/-- The firings of the transition `k` in a step's firings. -/
+def countOf (k : String × String) (fired : List (String × String)) : Nat :=
+  (fired.filter fun f => f.1 == k.1 && f.2 == k.2).length
+
+/-- One count per transition, `(behavior, transition)`, in the input's order. -/
+abbrev Counter := List ((String × String) × Nat)
+
+def Counter.init (i : Input) : Counter :=
+  i.behaviors.flatMap fun b => b.transitions.map fun tr => ((b.id, tr.id), 0)
+
+/-- Count a step's firings when its time is in `[lo, hi)`. -/
+def Counter.push (lo hi : Nat) (c : Counter) (p : Nat × List (String × String)) : Counter :=
+  if decide (lo ≤ p.1) && decide (p.1 < hi) then c.map fun e => (e.1, e.2 + countOf e.1 p.2) else c
+
+def Counter.value (c : Counter) : Value := o (c.map fun e => (s!"{e.1.1}.{e.1.2}", n e.2))
+
+theorem Counter.push_fold (lo hi : Nat) :
+    ∀ (fs : List (Nat × List (String × String))) (c : Counter),
+      fs.foldl (Counter.push lo hi) c =
+        c.map fun e => (e.1, e.2 + countOf e.1 ((fs.filter fun p => decide (lo ≤ p.1) && decide (p.1 < hi)).flatMap (·.2)))
+  | [], c => by simp [countOf]
+  | p :: fs, c => by
+    rw [List.foldl_cons, Counter.push_fold lo hi fs]
+    by_cases hp : (decide (lo ≤ p.1) && decide (p.1 < hi)) = true
+    · simp only [Counter.push, hp, ↓reduceIte, List.map_map, Function.comp_def, List.filter_cons,
+        List.flatMap_cons, countOf, List.filter_append, List.length_append, Nat.add_assoc]
+    · simp only [Counter.push, hp, Bool.false_eq_true, ↓reduceIte, List.filter_cons]
+
+/-- **Counting as the run goes gives the firings of each transition in the window.** -/
+theorem transitionsOf_fold (i : Input) (fs : List (Nat × List (String × String))) (lo hi : Nat) :
+    (fs.foldl (Counter.push lo hi) (Counter.init i)).value = transitionsOf i fs lo hi := by
+  rw [Counter.push_fold]
+  simp [Counter.value, Counter.init, transitionsOf, countOf, List.map_flatMap, Function.comp_def]
+
+/-- The series' buckets `[lo, hi)` over the main window, none without a series. -/
+def buckets (i : Input) : List (Nat × Nat) :=
+  let w := i.scenario.warmup.getD 0
+  let h := i.scenario.horizon.getD 0
+  match i.series with
+  | some b => (List.range ((h - w) / b)).map fun k => (w + k * b, w + k * b + b)
+  | none => []
+
 /-- The requests, transitions and resources measured in `[w, h)`, from what the measured outputs read
-of the run: each request class's lifecycle, the steps' firings, their resource records, and each
-resource's signals integrated over the window. -/
-def windowMetricsWith (i : Input) (accs : List (ReqClassIn × ClassAcc)) (fs : List (Nat × List (String × String)))
+of the run: each request class's lifecycle, the transitions fired in the window (`tv`), the steps'
+resource records, and each resource's signals integrated over the window. -/
+def windowMetricsWith (i : Input) (accs : List (ReqClassIn × ClassAcc)) (tv : Value)
     (recs : List ResRecord) (sgs : List (ResourceDecl × ResSignals)) (w h : Nat) : List (String × Value) :=
   let qs := i.metrics.getD [("0.5", 1, 2), ("0.9", 9, 10), ("0.99", 99, 100)]
   [("requests", o (accs.map fun (c, acc) =>
@@ -194,7 +242,7 @@ def windowMetricsWith (i : Input) (accs : List (ReqClassIn × ClassAcc)) (fs : L
        | .obj k fs => .obj k (fs ++ [("unkeyed", n acc.unkeyed), ("duplicate", n acc.duplicate),
                                      ("lateEnds", n acc.lateEnds), ("window", n (h - w))])
        | v => v))),
-   ("transitions", transitionsOf i fs w h),
+   ("transitions", tv),
    ("resources", o (sgs.map fun (d, sg) =>
      let ws := waitSamples d.id w h recs
      let fin := ws.filterMap id
@@ -206,27 +254,27 @@ def windowMetricsWith (i : Input) (accs : List (ReqClassIn × ClassAcc)) (fs : L
                           ("max", match fin.max? with | some m => n m | none => .null),
                           ("quantiles", o (qs.map fun (key, a, b) => (key, quantileValue (nearestRank ws a b))))])])))]
 
-/-- The measured outputs from what they read of the run (`windowMetricsWith`), with the signals of
-each resource over the main window (`sgs`) and over each extra window (`wins`, in `metrics.windows`
-order). -/
-def metricsWith (i : Input) (accs : List (ReqClassIn × ClassAcc)) (fs : List (Nat × List (String × String)))
+/-- The measured outputs from what they read of the run (`windowMetricsWith`): the transitions fired
+in the main window (`tv`) and in each bucket of the series (`series`, in `buckets` order), the signals
+of each resource over the main window (`sgs`), and each extra window's signals and transitions
+(`wins`, in `metrics.windows` order). -/
+def metricsWith (i : Input) (accs : List (ReqClassIn × ClassAcc)) (tv : Value) (series : List ((Nat × Nat) × Value))
     (recs : List ResRecord) (sgs : List (ResourceDecl × ResSignals))
-    (wins : List ((Nat × Nat) × List (ResourceDecl × ResSignals))) : Value :=
+    (wins : List ((Nat × Nat) × List (ResourceDecl × ResSignals) × Value)) : Value :=
   let w := i.scenario.warmup.getD 0
   let h := i.scenario.horizon.getD 0
   let qs := i.metrics.getD [("0.5", 1, 2), ("0.9", 9, 10), ("0.99", 99, 100)]
-  o ([("window", o [("from", n w), ("until", n h)])] ++ windowMetricsWith i accs fs recs sgs w h ++
+  o ([("window", o [("from", n w), ("until", n h)])] ++ windowMetricsWith i accs tv recs sgs w h ++
      (match i.series with
      | some b =>
-       [("series", o [("bucket", n b), ("buckets", a ((List.range ((h - w) / b)).map fun k =>
-          let lo := w + k * b
-          o [("from", n lo), ("until", n (lo + b)),
-             ("requests", o (accs.map fun (c, acc) => (c.id, classValue qs acc lo (lo + b)))),
-             ("transitions", transitionsOf i fs lo (lo + b))]))])]
+       [("series", o [("bucket", n b), ("buckets", a (series.map fun ((lo, hi), btv) =>
+          o [("from", n lo), ("until", n hi),
+             ("requests", o (accs.map fun (c, acc) => (c.id, classValue qs acc lo hi))),
+             ("transitions", btv)]))])]
      | none => []) ++
      (if i.windows.isEmpty then [] else
-       [("windows", a (wins.map fun ((lo, hi), sgs) =>
-          o ([("from", n lo), ("until", n hi)] ++ windowMetricsWith i accs fs recs sgs lo hi)))]))
+       [("windows", a (wins.map fun ((lo, hi), sgs, wtv) =>
+          o ([("from", n lo), ("until", n hi)] ++ windowMetricsWith i accs wtv recs sgs lo hi)))]))
 
 /-- Each resource's signals integrated over `[w, h)` from the run's configurations. -/
 def signalsOver (t : Trace2) (w h : Nat) : List (ResourceDecl × ResSignals) :=
@@ -237,10 +285,13 @@ outputs"). A run whose output is metrics only computes them without keeping the 
 (`Exegra.V2.Stream`, equal by `Stream.metrics_fold`). -/
 def metrics (t : Trace2) : Value :=
   let i := t.input
-  metricsWith i (i.requests.map fun c => (c, lifecycle i c t.steps)) (t.steps.map firings)
-    (t.steps.flatMap (·.resources))
-    (signalsOver t (i.scenario.warmup.getD 0) (i.scenario.horizon.getD 0))
-    (i.windows.map fun (lo, hi) => ((lo, hi), signalsOver t lo hi))
+  let fs := t.steps.map firings
+  let w := i.scenario.warmup.getD 0
+  let h := i.scenario.horizon.getD 0
+  metricsWith i (i.requests.map fun c => (c, lifecycle i c t.steps)) (transitionsOf i fs w h)
+    ((buckets i).map fun (lo, hi) => ((lo, hi), transitionsOf i fs lo hi))
+    (t.steps.flatMap (·.resources)) (signalsOver t w h)
+    (i.windows.map fun (lo, hi) => ((lo, hi), signalsOver t lo hi, transitionsOf i fs lo hi))
 
 /-- A trace from its parts: `body` is the initial configuration and the steps, or nothing when the
 output is metrics only; `measured` gives the measured outputs, asked only when the input measures. -/

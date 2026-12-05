@@ -25,15 +25,21 @@ The five parts, in dependency order:
 A proof is about the model. A fidelity result is about the model against recorded runs of a real system: it says the
 model's prediction lay within the stated tolerance of what was measured, on the hold-out runs and the fit runs, for
 the build and the inputs that were measured. It never reads *verified* or *proved*. A fidelity claim all of whose
-runs lie in tolerance is **supported** (the evidence is the measurement file, pinned by digest); one with a run
-outside tolerance is **violated**, with that run as its counterexample; a missing file, a digest mismatch, a
-recording of another build, a run listed both to fit and to hold out, too few hold-out runs, or coefficients that are
-not exactly what the fit of the fit runs gives (hand-tuned or stale) make it **inconclusive**.
+judged runs lie in tolerance is **supported** (the evidence is the measurement file, pinned by digest); one with a
+judged run outside tolerance is **violated**, with that run as its counterexample; a missing file, a digest mismatch,
+a recording of another build, a run listed both to fit and to hold out, coefficients that are not exactly what the
+fit of the fit runs gives (hand-tuned or stale), a model form, fit set or hold-out set other than the pre-registered
+one, or fewer judged hold-out runs than the claim needs make it **inconclusive**.
+
+A run is *judged* when it lies inside the range of the fit runs (an extrapolation is reported with its error and
+never counted) and, under the excess criterion, when its reading is far enough above the baseline to tell a model
+from a constant (section 4). Every result also reports how a constant fitted on the fit runs does on the same judged
+runs: a criterion that a constant passes says little about the model.
 
 What it does not give:
 
 - A prediction for inputs outside the measured range: the result states the range of each input over the fit runs,
-  and a hold-out run outside it is flagged `extrapolated` (the flag does not change the verdict).
+  and a hold-out run outside it is `extrapolated`: reported, never judged.
 - A prediction before the run, when an input is known only after it: the self-specification's heap model reads the
   reply's shape (its JSON `values` and `stringBytes`), so it describes a call after the fact rather than forecasting
   it. Runs whose reply hides their work (metrics-only output) are outside it.
@@ -44,9 +50,12 @@ What it does not give:
 - Anything about readings that are not deterministic beyond the spread the repeats showed, about functions or
   instances that were not measured (only one `engine.run` per fresh instance is), or about the process's memory
   outside the Lean core's allocator.
-- Confidence that a small relative error is about the call: when a fixed part of the reading (the Lean runtime's
-  initialisation footprint, about 1.38 MB) dominates, a relative tolerance on the total says little about the part
-  that varies. The worked example (docs/fidelity-worked-example.md) reports both.
+- Confidence that a small relative error is about the call, under the default criterion: when a fixed part of the
+  reading (the Lean runtime's initialisation footprint, about 1.38 MB) dominates, a relative tolerance on the total
+  says little about the part that varies. In round 3 a constant passed 718 of the 800 ordinary Strata runs the model
+  passed 798 of. The excess criterion (section 4) judges the part that varies, on runs where it is large.
+- When the pre-registration was decided. The digests in the claim show their commit in the history; nothing checks
+  that the hold-out runs were measured after it.
 
 ## 1. Computed resource units
 
@@ -152,7 +161,11 @@ The claim method `fidelity` (the self-specification's claim is `lean-core-heap-m
       "also": [{ "behavior": "lean-input-heap-flow", "variable": "perInput" }] }, ... ],
   "split": { "every": 2, "holdout": 1 },     // default; or "fit"/"holdout": [run ids], never overlapping;
                                              // or "holdoutMatching": [substrings]: a run whose id contains one is held out
-  "minHoldout": 8 }                          // default 8
+  "minHoldout": 8,                           // default 8: the fewest judged hold-out runs that decide
+  "criterion": { "on": "excess", "baseline": 1382496, "minExcess": 500000, "tolerance": "0.10" },
+                                             // optional; without it, the probe's comparison on the whole reading
+  "preregistration": { "form": "sha256:<hex>", "fitRuns": "sha256:<hex>", "holdoutRuns": "sha256:<hex>" } }
+                                             // optional; exegra fit --preregister computes it
 ```
 
 A feature is `1` (the constant term) or the name of an input field. The split holds out every `every`-th run from
@@ -167,7 +180,24 @@ same way against the model fitted on them: a fit run outside the comparison viol
 a demand the model's form does not have (a weighted fit absorbs such a run, and a hold-out verdict alone would never
 show it). The result lists every hold-out run (`runs`) and every fit run (`fit`) with predicted, measured and
 relative error, the largest error of each (`worst`, `fitWorst`), the range of each input over the fit runs, the
-hold-out runs outside it (`extrapolated`), and the build the file measured.
+hold-out runs outside it (`extrapolated`, with how many of them would agree), how many runs were judged, how a
+constant fitted on the fit runs does on the judged ones (`baselines`), whether the claim is pre-registered, and the
+build the file measured.
+
+**The criterion.** By default a run agrees when the probe's comparison holds of the whole reading, and every run inside
+the fit range is judged. With `criterion: {on: "excess", baseline, minExcess, tolerance}` a run agrees when
+`|m - p| <= tolerance * (m - baseline)`, in exact arithmetic, and only runs whose measured excess `m - baseline` is at
+least `minExcess` are judged: near the baseline a constant agrees as well as any model, so such a run says nothing
+about the model. Choose the baseline from the fit runs (the self-specification uses the smallest peak of any fit run)
+and fix the criterion before the hold-out runs are measured.
+
+**Pre-registration.** `exegra fit <claim> --preregister [--holdout-list <file>] --out ops.json` adds to the fit's
+operations the claim's `preregistration`: the sha-256 digests of its model form (probe, scenario, inputs, parameters,
+split, criterion, minimum hold-out, and the behaviours its parameters set, with the fitted values left out, so that
+fitting changes no digest), of its fit run ids and, with `--holdout-list` (one run id per line), of the hold-out run
+ids to be measured. Commit it before measuring the hold-out runs. A claim whose current form, fit runs or hold-out runs
+differ from the registered ones is inconclusive: a verdict would judge a model or runs chosen after the registration.
+Registering again needs `--replace`, and the history shows it. Without a pre-registration the result says so.
 
 ## 5. Quantity refinement
 

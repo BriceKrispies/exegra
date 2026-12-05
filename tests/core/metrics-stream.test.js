@@ -84,6 +84,10 @@ for (const steps of [false, true]) {
     assert.ok(p3 > p1 && p5 > p3, `${p1} ${p3} ${p5}`);
     const ratio = (p5 - p1) / (p3 - p1);
     assert.ok(ratio < 2.3, `growth 1 s to 5 s is ${ratio.toFixed(2)} times growth 1 s to 3 s (${p1} ${p3} ${p5})`);
+    // The positive control: the same runs with their trace keep every step, and grow faster than their length.
+    const [q1, q3, q5] = [1, 3, 5].map((s) => peak(queueInput(s, { steps, output: 'trace' })));
+    const traced = (q5 - q1) / (q3 - q1);
+    assert.ok(traced > 2.5, `with the trace, growth 1 s to 5 s is ${traced.toFixed(2)} times growth 1 s to 3 s (${q1} ${q3} ${q5})`);
   });
 }
 
@@ -122,4 +126,35 @@ test('a step that fires a transition in 3000 instances at once runs to completio
     assert.equal(t.outcome, 'quiescent');
     assert.equal(t.metrics.transitions['cell.hit'], 3000);
   }
+});
+
+/**
+ * A run of `n` instances that each fire on every arrival of a constant workload (1000 a second for `seconds`), on the
+ * legacy interpreter: the steps grow with `seconds` and each fires `n` transitions, while the input stays the same size.
+ * @param {number} n @param {number} seconds @param {string} output
+ */
+function fanRun(n, seconds, output) {
+  return JSON.stringify({
+    format: 'exegra-sim-input', version: 2, time: { unit: 'us', perSecond: 1000000 },
+    scenario: { id: 'fan-heap', steps: [], faults: [], stepLimit: 100000, seed: '1', horizon: seconds * 1000000, warmup: null, stopAt: null, output },
+    behaviors: [{ id: 'cell', subject: 'c', initial: 's', variables: [], states: ['s'], instances: { count: n }, transitions: [
+      { id: 'hit', from: 's', to: 's', on: 'ping', guard: null, effects: [], faultOnly: false }] }],
+    events: [{ id: 'ping' }], faults: [], routes: [], resources: [], links: [],
+    workloads: [{ id: 'pings', kind: 'open', event: 'ping', process: 'constant', phases: [{ from: 0, until: seconds * 1000000, rate: { num: 1000, den: 1 } }] }],
+    requests: [],
+  });
+}
+
+// @evidence metrics-run-memory-independent-of-state-size # the heap of a metrics-only run does not grow with its firings
+test('the heap of a metrics-only run does not grow with its firings, where the same run with its trace does', () => {
+  // 50 and 400 steps of 200 firings each. The trace run is the positive control: it keeps every step, so its heap
+  // grows by tens of megabytes. The metrics run counts each transition's firings per window, so its heap grows by
+  // far less; the round-3 engine kept every step's firings and grew 12.4 MB here (10% of the trace run's growth).
+  const hits = run(fanRun(200, 0.4, 'metrics')).metrics.transitions['cell.hit'];
+  assert.equal(hits, 80000);
+  const [m1, m2, t1, t2] = [['metrics', 0.05], ['metrics', 0.4], ['trace', 0.05], ['trace', 0.4]].map(([o, s]) => peak(fanRun(200, /** @type {number} */ (s), /** @type {string} */ (o))));
+  const traceGrowth = t2 - t1;
+  const metricsGrowth = m2 - m1;
+  assert.ok(traceGrowth > 50_000_000, `the trace run grows ${traceGrowth} B`);
+  assert.ok(metricsGrowth < traceGrowth / 50, `the metrics run grows ${metricsGrowth} B, ${(100 * metricsGrowth / traceGrowth).toFixed(1)}% of the trace run's ${traceGrowth} B`);
 });
