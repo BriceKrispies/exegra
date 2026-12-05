@@ -2106,7 +2106,7 @@
     {
       "id": "replay-reports-measure-divergence",
       "kind": "invariant",
-      "statement": "Replaying a recording that carries probe readings compares each reading, after the row's effects, with the model's reading of the resource the probe models (units held by every replayed behaviour, or the most held so far, with acquire and release units literal or computed from the recorded event): a reading outside the probe's comparison, or of a probe the specification does not declare, is the divergence measure at that row; a recording of several runs replays run by run.",
+      "statement": "Replaying a recording that carries readings (keyed by the probe registry's reading ids) compares, after each row's effects, the reading of every probe that reads one of them with the model's reading of the resource the probe models (units held by every replayed behaviour, or the most held so far, with acquire and release units literal or computed from the recorded event): a reading outside the probe's comparison, or a reading the registry does not know, is the divergence measure at that row; a registry reading no probe reads is not compared; a recording of several runs replays run by run.",
       "rationale": "docs/fidelity.md, 3. The measure divergence. A replay assumes every request granted at once (it drives no contention) and does not predict the then and refused events of resource effects; both are stated in the module and the result.",
       "subjects": [
         "self-model-replay",
@@ -2135,7 +2135,7 @@
     {
       "id": "fidelity-judged-on-holdout",
       "kind": "invariant",
-      "statement": "A fidelity claim is supported only when, for every hold-out run, the Lean engine running the claim's scenario with that run's recorded input values predicts a reading within the probe's comparison of the recorded one; one disagreeing hold-out run violates it and is its counterexample; a missing or changed recording, a recording of another build of the measured code, or fewer hold-out runs than the claim needs leave it inconclusive.",
+      "statement": "A fidelity claim is supported only when, for every hold-out run and every fit run, the Lean engine running the claim's scenario with that run's recorded input values predicts a reading within the probe's comparison of the recorded one; one disagreeing hold-out run, or one fit run the fitted model misses, violates it and is its counterexample; a missing or changed recording, a recording of another build of the measured code, or fewer hold-out runs than the claim needs leave it inconclusive.",
       "rationale": "docs/fidelity.md, What a result means. Supported, never verified or proved: the result is about the measured build on the measured inputs. The tests use synthetic recordings generated from a known model, so they check the method; the recordings of the real Lean core are evidence for lean-core-heap-model-fits.",
       "subjects": [
         "fidelity-checker",

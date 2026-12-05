@@ -43,7 +43,7 @@ function recording(o = {}) {
     const run = `fixture/run-${String(i).padStart(2, '0')}`;
     lines.push(JSON.stringify({ run, time: 0, event: 'engine-call-started', payload: { inputBytes: inB } }));
     lines.push(JSON.stringify({ run, time: 1, event: 'engine-call-replied', payload: { outputBytes: outB, steps: 1 } }));
-    lines.push(JSON.stringify({ run, time: 2, event: 'engine-call-finished', measures: { 'heap-peak': m } }));
+    lines.push(JSON.stringify({ run, time: 2, event: 'engine-call-finished', measures: { 'lean-heap-peak': m } }));
   }
   return lines.join('\n') + '\n';
 }
@@ -84,7 +84,7 @@ test('a recording carries a header, runs and probe readings, and splits into run
   assert.deepEqual(p.problems, []);
   assert.equal(p.header?.tool, 'exegra-measure');
   assert.equal(p.rows.length, 9);
-  assert.equal(typeof p.rows[2].measures?.['heap-peak'], 'number');
+  assert.equal(typeof p.rows[2].measures?.['lean-heap-peak'], 'number');
   const runs = splitRuns(p.rows);
   assert.deepEqual(runs.map((r) => r.run), ['fixture/run-00', 'fixture/run-01', 'fixture/run-02']);
   assert.deepEqual(runs[1].rows.map((r) => r.index), [0, 1, 2]);
@@ -167,10 +167,10 @@ test('a comparison is exact or a relative tolerance, decided in integer arithmet
 });
 
 // A recorded reading outside the probe's comparison is the divergence measure, at the row that carries it; a reading
-// within it is listed as agreeing; an undeclared probe is a divergence too.
+// within it is listed as agreeing; a reading the registry does not know is a divergence too.
 // @evidence replay-reports-measure-divergence
 test('a replay compares recorded probe readings with the model and reports the measure divergence', () => {
-  const rows = (/** @type {number} */ m, probe = 'heap-peak') => parseRecordedTrace([
+  const rows = (/** @type {number} */ m, probe = 'lean-heap-peak') => parseRecordedTrace([
     '{"time":0,"event":"engine-call-started","payload":{"inputBytes":1}}',
     `{"time":2,"event":"engine-call-finished","measures":{"${probe}":${m}}}`,
   ].join('\n')).rows;
@@ -185,9 +185,14 @@ test('a replay compares recorded probe readings with the model and reports the m
   assert.equal(off.divergences[0].stepIndex, 1);
   assert.equal(off.divergences[0].predicted, 5);
   assert.match(off.divergences[0].explanation, /outside the tolerance 0\.05/);
-  const unknown = replayRecordedTrace(model, { behaviors: ['lit-flow'] }, rows(5, 'no-probe'), { untimed: true });
-  assert.equal(unknown.divergences[0].kind, 'measure');
-  assert.equal(unknown.divergences[0].reason, 'unknown-probe');
+  // The recording names readings, not probes: the probe heap-peak binds the reading lean-heap-peak. A reading
+  // named by the probe's id is not a registry reading, and a registry reading no probe reads is not compared.
+  const byProbeId = replayRecordedTrace(model, { behaviors: ['lit-flow'] }, rows(5, 'heap-peak'), { untimed: true });
+  assert.equal(byProbeId.divergences[0].kind, 'measure');
+  assert.equal(byProbeId.divergences[0].reason, 'unknown-reading');
+  const unbound = replayRecordedTrace(model, { behaviors: ['lit-flow'] }, rows(123, 'js-heap-used'), { untimed: true });
+  assert.deepEqual(unbound.divergences, []);
+  assert.equal(unbound.measures.length, 0);
 });
 
 test('a recording of several runs replays run by run from the initial configuration', () => {
@@ -230,7 +235,7 @@ test('the fit recovers the model coefficients from the fit runs only', () => {
 });
 
 test('the engine predicts the most heap held for one run from its recorded sizes', () => {
-  const m = withCoefficients({ base: 1300001, perInput: 18843, perOutput: 9344 });
+  const m = withCoefficients({ base: 1300000, perInput: 18843, perOutput: 9344 });
   const input = engineInput(m, 'one-call', []);
   assert.equal(predictRun(input, { 'engine-call-started': { inputBytes: 33294 }, 'engine-call-replied': { outputBytes: 77878 } }, 'heap', 'max-held'), truth(33294, 77878));
   assert.equal(predictRun(input, { 'engine-call-started': { inputBytes: 33294 }, 'engine-call-replied': { outputBytes: 77878 } }, 'heap', 'held'), 0);
@@ -250,6 +255,15 @@ test('a fidelity claim is judged on the hold-out runs through the Lean engine', 
   const fail = withRecording(recording({ bad: 3, badBy: 0.2 }), (ev) => evaluateFidelity(m, ev));
   assert.equal(fail.outcome, 'fail');
   assert.match(fail.counterexample.summary, /run-03/);
+  // A seeded defect in a fit run: the model, judged on the run it was fitted on, misses it by far more than the
+  // tolerance (a demand the model's form does not have), and the claim fails although every hold-out run agrees.
+  const misfitText = recording({ bad: 4, badBy: 20 });
+  const refit = withRecording(misfitText, (ev) => fitParameters(model, ev));
+  const mm = withCoefficients(Object.fromEntries(refit.values.map((/** @type {any} */ x) => [x.variable, x.value])));
+  const misfit = withRecording(misfitText, (ev) => evaluateFidelity(mm, ev));
+  assert.equal(misfit.outcome, 'fail', misfit.explanation);
+  assert.ok(misfit.fidelity.runs.every((/** @type {any} */ r) => r.agrees), 'every hold-out run agrees');
+  assert.match(misfit.counterexample.summary, /^Fit run fixture\/run-04:/);
   // A model with a wrong coefficient fails on the same recording that the fitted one passes.
   const wrong = withCoefficients({ base: 1300001, perInput: 9000, perOutput: 9344 });
   assert.equal(withRecording(recording(), (ev) => evaluateFidelity(wrong, ev)).outcome, 'fail');

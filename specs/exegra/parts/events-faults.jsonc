@@ -2128,6 +2128,42 @@
           "type": "string"
         }
       ]
+    },
+    {
+      "id": "engine-call-started",
+      "name": "Engine call started",
+      "description": "The Lean core received one engine.run request of inputBytes UTF-8 bytes (a row of an exegra measure recording).",
+      "payload": [
+        {
+          "name": "inputBytes",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "id": "engine-call-replied",
+      "name": "Engine call replied",
+      "description": "The Lean core wrote its reply of outputBytes UTF-8 bytes; steps is the trace's step count.",
+      "payload": [
+        {
+          "name": "outputBytes",
+          "type": "number"
+        },
+        {
+          "name": "steps",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "id": "engine-call-finished",
+      "name": "Engine call finished",
+      "description": "The call returned; the recording reads the probes here."
+    },
+    {
+      "id": "lean-heap-granted",
+      "name": "Lean heap granted",
+      "description": "The grant of a heap acquisition of the heap model (internal to it)."
     }
   ],
   // ---- Faults ----------------------------------------------------------------------------

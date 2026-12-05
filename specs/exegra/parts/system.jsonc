@@ -174,5 +174,61 @@
         "doc": "Where the component's code executes: the browser, Node.js (CLI, dev server, tools) or both."
       }
     ]
-  }
+  },
+  "resources": [
+    {
+      "id": "lean-core-heap",
+      "name": "Lean core heap",
+      "kind": "memory",
+      "capacity": 4294967295,
+      "discipline": "fifo",
+      "description": "Bytes of the Lean core's dlmalloc heap held by one engine call, the runtime's initialisation included.",
+      "source": {
+        "kind": "to-be-measured",
+        "ref": "fitted by exegra fit lean-core-heap-model-fits from specs/exegra/evidence/memory/lean-heap.jsonl"
+      }
+    },
+    {
+      "id": "lean-core-heap-input",
+      "name": "Lean core heap: request phase",
+      "kind": "memory",
+      "capacity": 4294967295,
+      "discipline": "fifo",
+      "description": "The part of lean-core-heap held for the runtime and the request.",
+      "source": {
+        "kind": "to-be-measured",
+        "ref": "fitted by exegra fit lean-core-heap-model-fits from specs/exegra/evidence/memory/lean-heap.jsonl"
+      }
+    },
+    {
+      "id": "lean-core-heap-reply",
+      "name": "Lean core heap: reply phase",
+      "kind": "memory",
+      "capacity": 4294967295,
+      "discipline": "fifo",
+      "description": "The part of lean-core-heap held for the reply.",
+      "source": {
+        "kind": "to-be-measured",
+        "ref": "fitted by exegra fit lean-core-heap-model-fits from specs/exegra/evidence/memory/lean-heap.jsonl"
+      }
+    }
+  ],
+  "probes": [
+    {
+      "id": "lean-heap-peak",
+      "name": "Lean heap peak",
+      "reads": "lean-heap-peak",
+      "component": "lean-call-boundary",
+      "models": {
+        "resource": "lean-core-heap",
+        "reading": "max-held"
+      },
+      "unit": "B",
+      "deterministic": true,
+      "comparison": {
+        "tolerance": "0.05"
+      },
+      "description": "mallinfo().usmblks of the Lean core after one engine.run call on a fresh instance: the allocator's footprint peak, deterministic for a fixed build and request. The tolerance 0.05 was fixed before the fit."
+    }
+  ]
 }

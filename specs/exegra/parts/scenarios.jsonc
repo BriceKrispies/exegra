@@ -1266,6 +1266,65 @@
         }
       ],
       "faultModel": "local-workstation"
+    },
+    {
+      "id": "lean-core-heap-sim",
+      "name": "Lean heap of one engine call",
+      "description": "One engine call as a recording shows it. The fidelity claim replaces the payloads with each hold-out run's recorded sizes.",
+      "behaviors": [
+        "lean-core-heap-flow"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "engine-call-started",
+          "payload": {
+            "inputBytes": 20000
+          }
+        },
+        {
+          "at": 1,
+          "event": "engine-call-replied",
+          "payload": {
+            "outputBytes": 60000,
+            "steps": 10
+          }
+        },
+        {
+          "at": 2,
+          "event": "engine-call-finished"
+        }
+      ]
+    },
+    {
+      "id": "lean-core-heap-phases-sim",
+      "name": "Lean heap of one engine call, by phase",
+      "description": "The same call run by the two phase members; exegra refine compares it with lean-core-heap-sim, quantity included.",
+      "behaviors": [
+        "lean-input-heap-flow",
+        "lean-reply-heap-flow"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "engine-call-started",
+          "payload": {
+            "inputBytes": 20000
+          }
+        },
+        {
+          "at": 1,
+          "event": "engine-call-replied",
+          "payload": {
+            "outputBytes": 60000,
+            "steps": 10
+          }
+        },
+        {
+          "at": 2,
+          "event": "engine-call-finished"
+        }
+      ]
     }
   ]
 }

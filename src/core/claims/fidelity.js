@@ -76,10 +76,10 @@ function solve(A, b) {
 
 /**
  * A recording's runs with what the claim reads of each: the values of the input fields, by event and field, and the
- * probe's reading (the last row of the run that carries it).
- * @param {TraceRow[]} rows @param {Record<string, string[]>} inputs @param {string} probe
+ * reading `reading` (a registry reading id; the last row of the run that carries it).
+ * @param {TraceRow[]} rows @param {Record<string, string[]>} inputs @param {string} reading
  */
-export function recordedRuns(rows, inputs, probe) {
+export function recordedRuns(rows, inputs, reading) {
   return splitRuns(rows).map(({ run, rows: rs }) => {
     /** @type {Record<string, Record<string, any>>} */
     const values = {};
@@ -93,8 +93,8 @@ export function recordedRuns(rows, inputs, probe) {
         else missing.push(`${event}.${f}`);
       }
     }
-    const withReading = rs.filter((r) => r.measures && typeof r.measures[probe] === 'number');
-    const measured = withReading.length ? /** @type {number} */ (withReading[withReading.length - 1].measures?.[probe]) : null;
+    const withReading = rs.filter((r) => r.measures && typeof r.measures[reading] === 'number');
+    const measured = withReading.length ? /** @type {number} */ (withReading[withReading.length - 1].measures?.[reading]) : null;
     return { run, values, measured, missing };
   });
 }
@@ -145,7 +145,10 @@ export function fitParameters(model, ev) {
   if (!loaded.ok) return { ok: false, explanation: loaded.explanation };
   const params = Array.isArray(ev.parameters) ? ev.parameters : [];
   if (!params.length) return { ok: false, explanation: 'The claim lists no parameters to fit.' };
-  const runs = recordedRuns(loaded.rows, ev.inputs ?? {}, ev.probe);
+  const probe = model.entities.get(ev.probe);
+  const reads = probe?.kind === 'probe' ? /** @type {any} */ (probe.data).reads : undefined;
+  if (typeof reads !== 'string') return { ok: false, explanation: `"${ev.probe}" is not a probe of the specification.` };
+  const runs = recordedRuns(loaded.rows, ev.inputs ?? {}, reads);
   const split = splitFit(runs.map((r) => r.run), ev);
   if (!split.ok) return { ok: false, explanation: split.explanation };
   const fitRuns = runs.filter((r) => split.fit.includes(r.run) && typeof r.measured === 'number' && r.measured > 0);
@@ -236,7 +239,8 @@ export function evaluateFidelity(model, ev) {
   if (!recordedBuild) return undecided(`The recording ${file} does not name the build it measured.`);
   if (!currentBuild) return undecided('The build of the measured code cannot be read here, so the recording cannot be tied to it.');
   if (recordedBuild !== currentBuild) return undecided(`The recording ${file} measured build ${recordedBuild.slice(0, 12)}, but the current build is ${currentBuild.slice(0, 12)}: measure again (exegra measure) and record the new digest.`);
-  const runs = recordedRuns(loaded.rows, ev.inputs ?? {}, ev.probe);
+  // The recording keys readings by the registry's reading id; the probe binds that reading to the model.
+  const runs = recordedRuns(loaded.rows, ev.inputs ?? {}, pd.reads);
   const split = splitFit(runs.map((r) => r.run), ev);
   if (!split.ok) return undecided(split.explanation);
   const minHoldout = Number.isInteger(ev.minHoldout) && ev.minHoldout >= 1 ? ev.minHoldout : DEFAULT_MIN_HOLDOUT;
@@ -255,26 +259,43 @@ export function evaluateFidelity(model, ev) {
   }
   let baseInput;
   try { baseInput = engineInput(model, ev.scenario, []); } catch (e) { return undecided(`Scenario ${ev.scenario} could not be lowered: ${/** @type {Error} */ (e).message}`); }
-  const results = [];
-  for (const r of holdout) {
-    let predicted;
-    try { predicted = predictRun(baseInput, r.values, resource, reading); } catch (e) { return undecided(`The model could not be run for ${r.run}: ${/** @type {Error} */ (e).message}`); }
+  /** @param {typeof runs[number]} r @param {boolean} flagRange */
+  const judge = (r, flagRange) => {
+    const predicted = predictRun(baseInput, r.values, resource, reading);
     const measured = /** @type {number} */ (r.measured);
-    const extrapolated = Object.entries(r.values).some(([e, fs]) => Object.entries(fs).some(([f, v]) => { const g = ranges[`${e}.${f}`]; return typeof v === 'number' && (!g || v < g[0] || v > g[1]); }));
-    results.push({ run: r.run, predicted, measured, relativeError: relativeError(measured, predicted), agrees: agrees(cmp, measured, predicted), extrapolated, inputs: r.values });
+    const extrapolated = flagRange && Object.entries(r.values).some(([e, fs]) => Object.entries(fs).some(([f, v]) => { const g = ranges[`${e}.${f}`]; return typeof v === 'number' && (!g || v < g[0] || v > g[1]); }));
+    return { run: r.run, predicted, measured, relativeError: relativeError(measured, predicted), agrees: agrees(cmp, measured, predicted), extrapolated, inputs: r.values };
+  };
+  const results = [];
+  /** @type {ReturnType<typeof judge>[]} */
+  const residuals = [];
+  try {
+    for (const r of holdout) results.push(judge(r, true));
+    // The fit runs are judged too: a model that misses the runs it was fitted on has the wrong form, and a hold-out
+    // verdict alone would never show it (the fit absorbs such a run with a small weight).
+    for (const r of fitRuns) if (!r.missing.length && typeof r.measured === 'number') residuals.push(judge(r, false));
+  } catch (e) {
+    return undecided(`The model could not be run: ${/** @type {Error} */ (e).message}`);
   }
-  const worst = results.reduce((a, b) => (Number(b.relativeError ?? 0) > Number(a.relativeError ?? 0) ? b : a));
+  const worstOf = (/** @type {ReturnType<typeof judge>[]} */ xs) => xs.reduce((a, b) => (Number(b.relativeError ?? 0) > Number(a.relativeError ?? 0) ? b : a));
+  const worst = worstOf(results);
   const failing = results.filter((x) => !x.agrees);
+  const misfit = residuals.filter((x) => !x.agrees);
   const tol = cmp.exact ? 'exactly' : `within ${cmp.text}`;
-  const fidelity = { probe: probe.id, resource, reading, comparison: cmp.exact ? 'exact' : cmp.text, file: loaded.file, digest: loaded.digest, build: recordedBuild, fitRuns: split.fit.length, holdoutRuns: results.length, ranges, worst: { run: worst.run, relativeError: worst.relativeError }, extrapolated: results.filter((x) => x.extrapolated).map((x) => x.run), runs: results };
-  if (failing.length) {
-    const f = failing[0];
+  const fitWorst = residuals.length ? worstOf(residuals) : null;
+  const fidelity = { probe: probe.id, resource, reading, comparison: cmp.exact ? 'exact' : cmp.text, file: loaded.file, digest: loaded.digest, build: recordedBuild, fitRuns: split.fit.length, holdoutRuns: results.length, ranges, worst: { run: worst.run, relativeError: worst.relativeError }, fitWorst: fitWorst && { run: fitWorst.run, relativeError: fitWorst.relativeError }, extrapolated: results.filter((x) => x.extrapolated).map((x) => x.run), runs: results, fit: residuals };
+  if (failing.length || misfit.length) {
+    const f = failing[0] ?? misfit[0];
+    const which = failing.length ? 'Hold-out' : 'Fit';
+    const parts = [];
+    if (failing.length) parts.push(`${failing.length} of ${results.length} hold-out runs disagree`);
+    if (misfit.length) parts.push(`${misfit.length} of ${residuals.length} fit runs disagree with the model fitted on them`);
     return {
       ...base, outcome: 'fail', scope, fidelity,
-      explanation: `${failing.length} of ${results.length} hold-out runs disagree: for ${f.run} the model predicts ${f.predicted} and ${probe.id} read ${f.measured} (relative error ${f.relativeError}), not ${tol}.`,
-      counterexample: { summary: `Hold-out run ${f.run}: predicted ${f.predicted}, measured ${f.measured}, relative error ${f.relativeError}.`, entities: [probe.id, ev.scenario] },
+      explanation: `${parts.join('; ')}: for ${f.run} the model predicts ${f.predicted} and ${probe.id} read ${f.measured} (relative error ${f.relativeError}), not ${tol}.`,
+      counterexample: { summary: `${which} run ${f.run}: predicted ${f.predicted}, measured ${f.measured}, relative error ${f.relativeError}.`, entities: [probe.id, ev.scenario] },
     };
   }
   const ex = fidelity.extrapolated.length ? ` ${fidelity.extrapolated.length} hold-out run${fidelity.extrapolated.length === 1 ? ' lies' : 's lie'} outside the range of the fit runs (extrapolated): ${fidelity.extrapolated.join(', ')}.` : '';
-  return { ...base, outcome: 'pass', scope, fidelity, explanation: `All ${results.length} hold-out runs agree ${tol}: the largest relative error is ${worst.relativeError} (${worst.run}), with the parameters fitted on ${split.fit.length} other runs.${ex}` };
+  return { ...base, outcome: 'pass', scope, fidelity, explanation: `All ${results.length} hold-out runs agree ${tol}: the largest relative error is ${worst.relativeError} (${worst.run}), with the parameters fitted on ${split.fit.length} other runs, all of which agree too (largest ${fitWorst?.relativeError ?? 'none'}).${ex}` };
 }
