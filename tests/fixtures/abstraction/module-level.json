@@ -38415,6 +38415,41 @@
    }
   },
   {
+   "key": "module:src/core/spec-ir.js->module:src/core/sha256.js:imports",
+   "from": "module:src/core/spec-ir.js",
+   "to": "module:src/core/sha256.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/spec-ir.js=>src/core/sha256.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/spec-ir.js=>src/core/sha256.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/spec-ir.js",
+     "to": "module:src/core/sha256.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
    "key": "module:src/core/spec-ir.js->module:src/core/spec-ir-catalogue.js:imports",
    "from": "module:src/core/spec-ir.js",
    "to": "module:src/core/spec-ir-catalogue.js",
@@ -57116,6 +57151,7 @@
     "extracted:imports:src/core/extraction.js=>src/core/sha256.js",
     "extracted:imports:src/core/identity.js=>src/core/sha256.js",
     "extracted:imports:src/core/recorded-trace.js=>src/core/sha256.js",
+    "extracted:imports:src/core/spec-ir.js=>src/core/sha256.js",
     "extracted:imports:src/ui/realisation-panel.js=>src/core/sha256.js",
     "extracted:imports:src/ui/toolbar.js=>src/core/sha256.js"
    ]
@@ -57128,6 +57164,7 @@
   },
   "module:src/core/spec-ir.js": {
    "out": [
+    "extracted:imports:src/core/spec-ir.js=>src/core/sha256.js",
     "extracted:imports:src/core/spec-ir.js=>src/core/spec-ir-catalogue.js"
    ],
    "in": []
@@ -70211,6 +70248,7 @@
       "extracted:imports:src/core/extraction.js=>src/core/sha256.js",
       "extracted:imports:src/core/identity.js=>src/core/sha256.js",
       "extracted:imports:src/core/recorded-trace.js=>src/core/sha256.js",
+      "extracted:imports:src/core/spec-ir.js=>src/core/sha256.js",
       "extracted:imports:src/ui/realisation-panel.js=>src/core/sha256.js",
       "extracted:imports:src/ui/toolbar.js=>src/core/sha256.js"
      ],
@@ -70248,6 +70286,7 @@
      "kind": "imports",
      "contract": null,
      "witnesses": [
+      "extracted:imports:src/core/spec-ir.js=>src/core/sha256.js",
       "extracted:imports:src/core/spec-ir.js=>src/core/spec-ir-catalogue.js"
      ],
      "events": [],

@@ -1,12 +1,18 @@
 # The Spec IR (design)
 
-Status: **proposed design, container version 1.1.0; the stored container's validator, the op
-catalogues, binding packs as data, the tier classifier and the spelling sidecar schema are built**
-(`src/core/spec-ir.js`, `src/core/spec-ir-catalogue.js`; sections 3, 9, 10 and 11). Version 1.1
-closes the gaps a first lift of real code found (EX-76): exact `means` for host primitives, tiers
-per outlined unit, an `unrepresented` tier, checked op catalogues and member references, packs as
-data, per-capability opaque ops, a spelling profile with defaults and rules, and the ops the lift
-needed. Everything else here (effects and handlers in Lean,
+Status: **proposed design, container version 1.2.0; the stored container's validator, the op
+catalogues, binding packs as data, the desugarer, the tier classifier and the spelling sidecar schema
+are built** (`src/core/spec-ir.js`, `src/core/spec-ir-catalogue.js`; sections 3, 6.3, 9, 10 and 11).
+Version 1.1 closed the gaps a first lift of real code found (EX-76): exact `means` for host
+primitives, tiers per outlined unit, an `unrepresented` tier, checked op catalogues and member
+references, packs as data, per-capability opaque ops, a spelling profile with defaults and rules.
+Version 1.2 closes the gaps found by lifting a whole codebase and a component library (EX-78):
+truthiness, record merge, optional chaining, writes into mutable aggregates, error values, `switch`,
+C-style `for`, recursive `let`, classes, generators, rest parameters, computed keys, module
+initialisation, explicit type arguments, index signatures, means written as terms, the component and
+style ops, and unraised code scored as a unit wherever it sits; with it comes spelling schema 1.1
+(EX-77: context rules, module rules, layout rules, a form catalogue, binding spelling tables, an
+explicit absent value, names counted apart). Everything else here (effects and handlers in Lean,
 the type additions, the capability library, the structure dialects, the plugins) is design, tracked
 under EX-68: effects and handlers EX-70, type additions EX-71, capability library EX-72, the
 TypeScript plugin EX-73, the UI, view and style layer EX-74, the SQL plugin EX-75.
@@ -55,6 +61,15 @@ declarations, a spelling layer). Where they disagreed:
 | 22 | Op names | Every dialect declares a catalogue (name, arity, region shape, attributes, result type, the version that added it); the validator refuses an op outside it | Without it a misspelt or invented op validates and counts as neutral |
 | 23 | Host primitives | Number parsing, URL parsing and serialisation, and a fixed subset of date strings are core or capability ops with exact meaning, so the bindings that spell them get `means` | Their behaviour is specified to the character by ECMA-262 and the WHATWG URL Standard; leaving them unbacked made ordinary code library-bound |
 | 24 | Lifter gaps | An `unrepresented` tier, separate from `foreign` | Foreign is a reviewed escape with a contract; a gap is a lifter defect to be closed, and must not be hidden as either |
+| 25 | Core, sugar or capability (1.2) | Every new op is one of three: a **core** op with its own meaning, a **sugar** op (marked `~`) defined by a desugaring into core, effect and `cap.st` ops, or a **capability** op behind an effect | Sugar keeps what was written, so the sidecar need not record it, without adding meaning: the semantic hash is taken over the desugared module, and two programs that differ only in sugar are the same program |
+| 26 | Host-language value semantics | Truthiness, optional chaining and record merge are core ops whose JavaScript-compatible definitions are stated per IR type (section 6.4) | They are the commonest constructs a lift meets. Each definition is total and type-directed, so a plugin for a language without them lowers them to `case` |
+| 27 | Mutation of shared objects | Writes into a mutable aggregate are `cap.st` sugar over `get`, a core update and `set` on a `ref` | A source object that is mutated has identity; holding it in a ref keeps aliasing visible, and the desugaring reuses the proved `st` model |
+| 28 | Classes | A `struct.class` declaration (fields, constructor, methods) and a `cap.obj` identity capability: an instance is a ref to a record with a class tag, methods are closures over `self`, dispatch is a case over the closed set of declared subclasses | No new semantics: records, closures, refs and tags already have meaning, and closed dispatch keeps the defunctionalisation argument (section 8.1) |
+| 29 | Generators | A region that yields, reified into a `stream` by `cap.stream.generate`; `yield` is an at-most-once operation | A generator is exactly a handler that resumes at most once; targets without generators lower it to an iterator object (section 8.2) |
+| 30 | Unraised code inside a declaration | A `gap.unraised` op, always its own unit of tier `unrepresented`, in any position | Otherwise a gap in argument position was scored with its enclosing unit and its lines had to be subtracted by hand |
+| 31 | Library meaning beyond one op | A `means` may be a **term** with argument holes; a `domain` is a standard domain or a namespaced plugin domain | Callbacks as regions, fixed or argument-taken attributes, dropped arguments, offsets and compositions are all one template; free-text domains could not be checked |
+| 32 | Spelling rule context | Rules match on the previous sibling, the position, the op's attributes and features the plugin declares; the sidecar may hold module rules; blank lines have rules | The rules that remove most facts read more than op and parent. Declaring features lets Exegra validate them without knowing what they mean |
+| 33 | Spelling density | Names are counted apart from the density figure | Names are mostly binder names no rule derives; counted in, they swamp every other kind of fact |
 
 ## 2. Layers
 
@@ -80,7 +95,7 @@ typed definition below is the normative shape; `src/core/spec-ir.js` checks it (
 type Uid = `u-${string}`;            // an Exegra uid: "u-" and 12 hex digits of SHA-256 of the birth site
 
 type Module = {
-  ir: string;                        // container version, semver ("1.1.0")
+  ir: string;                        // container version, semver ("1.2.0")
   uid: Uid;
   path: string;                      // logical module path; the plugin maps it to files
   dialects: Record<string, string>;  // every dialect the module uses, with its version (semver)
@@ -98,7 +113,8 @@ type Decl =
   | { kind: "const";   uid: Uid; ty: Ty; value: Op }
   | { kind: "struct";  uid: Uid; dialect: string; entity: string; body: Op[] }
   | { kind: "binding"; uid: Uid; pack: string; symbol: string; ty: Ty; row: Row; means?: Means }
-  | { kind: "foreign"; uid: Uid; ty: Ty; row: Row; contract: Contract; anchor: Anchor; because: ForeignReason };
+  | { kind: "foreign"; uid: Uid; ty: Ty; row: Row; contract: Contract; anchor: Anchor; because: ForeignReason }
+  | { kind: "init";    uid: Uid; row: Row; body: Region };          // 1.2: module initialisation, run once at load
 
 type Op = {
   op: `${string}.${string}`;         // dialect.name: core.fold, eff.perform, cap.persist.rel.load, struct.ui.el
@@ -109,7 +125,7 @@ type Op = {
   ty?: Ty;
 };
 type Region = { params: Param[]; body: Op[] };
-type Param  = { uid: Uid; ty: Ty };  // the binder's name is spelling
+type Param  = { uid: Uid; ty: Ty; rest?: true };  // the binder's name is spelling; rest (1.2): last only, a list
 type Row    = { effects: string[]; tail?: string };
 ```
 
@@ -124,7 +140,7 @@ a reference never depends on a name. Field access is an op (`core.get` with the 
 **Types in JSON.** A type (section 4) is an object with a kind `k`: an atom (`unit`, `bool`, `num`,
 `f64`, `str`, `bytes`, `instant`, `date`, `duration`, `zone`, `uuid`, `dyn`); `{k: "int", lo?, hi?}`;
 `{k: "dec", scale}`; `{k: "list" | "set" | "option", of}`; `{k: "map" | "omap", key, value}`;
-`{k: "result", ok, err}`; `{k: "record", fields: [{uid, ty, optional?}]}`;
+`{k: "result", ok, err}`; `{k: "record", fields: [{uid, ty, optional?}], index?: {key, value}}`;
 `{k: "sum", variants: [{uid, ty}]}`; `{k: "refine", of, pred}`; `{k: "named" | "abstract", ref, args?}`;
 `{k: "var", name}`; `{k: "fn", params, ret, row}`; `{k: "foreign", binding: "package.Type"}`.
 
@@ -141,6 +157,7 @@ count:
 | `capability` | `cap.time.now`, `cap.persist.rel.load`, `cap.ui.host.focus` | yes | neutral, except ops its catalogue marks opaque (raw SQL text, a raw style declaration, `host`) |
 | `structure` | `struct.http.route`, `struct.data.record`, `struct.ui.component`, `struct.style.rule` | yes | neutral |
 | `binding` | `lib.ts.pdf-render.text`, `lib.ts.object-store.put` | yes | library-bound |
+| `gap` | `gap.unraised` (1.2) | yes: source the lifter could not raise, printed verbatim | unrepresented, always its own unit (section 9.2) |
 | `low` | `low.imp.while`, `low.js.typeof`, `low.js.proxy` | **no**: the store rejects it | never counted |
 
 **The stored-form guard.** The validator rejects a module that contains a `low` op, an op of an
@@ -233,6 +250,17 @@ Container 1.1.0 adds the optional `unrepresented` list; every 1.0.0 module is a 
 apart from the catalogue and member checks, which 1.0.0 did not make. The standard dialects are at
 1.1.0 (catalogues written down, the additions of section 6.1) and `cap.url` starts at 1.0.0.
 
+Container 1.2.0 is additive: rest parameters (`rest` on the last parameter, whose type is a list),
+index signatures on record types (`index: {key, value}`, key `str`, `int` or `num`: keys beyond the
+declared fields map to `value`) and `init` declarations (module initialisation: top-level statements
+and conditionals run once when the module loads, in declaration order, with their own row). A module
+that declares an older container and uses one of them is refused (`spec-ir.version`); every 1.1.0
+module is a valid 1.2.0 module unchanged. `core`, `eff`, `cap.st`, `cap.fail`, `cap.async`,
+`cap.stream`, `cap.time`, `cap.ui.host`, `struct.http`, `struct.ui` and `struct.style` move to 1.2.0
+(section 6.3); `cap.obj`, `struct.class` and `gap` start at 1.0.0. Attributes added to an existing
+op carry their own version (`core.get` takes `opt` from core 1.2.0), so a module whose header
+declares core 1.1.0 may use `core.get` but not `core.get @opt`.
+
 ### 3.5 Op catalogues
 
 Every dialect that may be stored declares a catalogue: the standard ones in
@@ -240,7 +268,7 @@ Every dialect that may be stored declares a catalogue: the standard ones in
 signature line:
 
 ```
-name/ARITY [{REGIONS}] [@attr:kind[?]]... [@*] [: result] [!]
+name/ARITY [{REGIONS}] [@attr:kind[?]]... [@*] [: result] [!|~]
 
 fold/2 {2} : b                              two arguments, one region binding two parameters
 get/1 @field:field : a                      one argument; attribute field is a field uid
@@ -252,15 +280,22 @@ raw/0+ @* : dyn !                           any arguments, any attributes, opaqu
 - REGIONS is a comma list with one parameter count per region (`*` for any count); `{*}` alone
   means any number of regions. Without braces the op has no regions.
 - An attribute kind is `field`, `fields`, `variant`, `variants` (member uids, checked in 3.6),
-  `uid`, `str`, `num`, `int`, `bool`, `type` (an IR type), `any`, or an enumeration `a|b|c`. `?`
-  makes it optional; `@*` admits attributes the line does not name (structure declarations).
+  `uid`, `uids`, `str`, `num`, `int`, `ints` (argument positions), `bool`, `type` (an IR type),
+  `types`, `row` (an effect row), `parts` (a record-merge layout, section 6.4), `any`, or an
+  enumeration `a|b|c`. `?` makes it optional; `@*` admits attributes the line does not name
+  (structure declarations).
 - The result is written in the type notation of section 4; it documents the op and is what the
-  checker (EX-71) will use. `!` marks the op opaque (section 9.4).
+  checker (EX-71) will use. `!` marks the op opaque (section 9.4); `~` marks it sugar, defined by
+  its desugaring (section 6.3).
 
 The validator refuses an op whose name is not in the catalogue (`spec-ir.op-unknown`), whose
 argument count is outside the arity (`spec-ir.op-arity`), whose regions differ in number or in
 parameter count (`spec-ir.op-regions`), or whose attributes miss a required one, name one the line
-does not declare, or hold a value of the wrong kind (`spec-ir.op-attrs`). A structure declaration's
+does not declare, or hold a value of the wrong kind (`spec-ir.op-attrs`), and one whose arguments,
+regions and attributes disagree where a line cannot say so (`spec-ir.op-shape`: a merge layout
+against its arguments, a `switch`'s labels against its clauses, an event attribute naming both an
+event and a port, a style declaration with both a literal and an expression value, a spread
+position past the last argument). A structure declaration's
 `entity` must be an op of its dialect. A dialect registered without a catalogue accepts no ops.
 
 ### 3.6 Member references
@@ -318,9 +353,22 @@ dangles, so a rename by uid always reaches every use.
   uses when the code indexes by code unit. The IR never guesses which.
 - **Narrowing is elaboration, not core.** Tag tests, `== null`, `typeof` on `dyn`, key presence,
   discriminant equality, truthiness and `instanceof` on an error sum become `case`, option
-  elimination or a `dyn` view with the name rebound in the branch. Truthiness has a definition per
-  type (`str`: non-empty; `f64`: not zero and not NaN; `option τ`: present and truthy) and the source
-  spelling is kept as a form.
+  elimination or a `dyn` view with the name rebound in the branch. Where the test's value is used
+  as a value, or the lifter cannot narrow, `core.truthy` holds it; its definition per type is in
+  section 6.4 and the source spelling is kept as a form.
+- **Index signatures** (1.2). A record type may have `index: {key, value}`: the declared fields,
+  plus any other key of the key type mapped to `value` (an open record). Type-level computation
+  over keys (mapped and conditional types) is not IR: the IR holds the expanded type, the spelling
+  holds the written one.
+- **Map ordering.** A `map` iterates in the key type's order (numbers numerically, strings by
+  scalar value); an `omap` in insertion order, where putting an existing key keeps its position
+  and removing then putting moves it to the end, as a JavaScript `Map` does. A `set` iterates in
+  key order; a source set whose insertion order is observed is an `omap τ unit`. A `dyn` object's
+  own keys are in ECMA-262 order: array-index keys ascending, then the others in insertion order.
+- **`int` and `f64` are separate domains.** `list-len`, `length` and the other counting ops give
+  `int`. Code that uses a count as a host number goes through `f64-from-int`, which is exact for
+  magnitudes up to 2^53 − 1; a binding that returns a count as a host number means the count only
+  on the `safe-int` domain (section 9.3).
 
 ## 5. Terms, effects and handlers
 
@@ -344,7 +392,9 @@ H ::= { return x => e, op1(x...; k) => e, ... }    k is the continuation
 Surface sugar elaborates to these: `try ... catch` is a `fail` handler; `let mut`, assignment, `for`,
 `while` and `break` run under a local `st` handler, so a function whose mutation does not escape has
 no `st` in its own row; `while` adds `div` unless it iterates a finite collection. Loops are held as
-loops, not rewritten into folds the printer would have to undo.
+loops, not rewritten into folds the printer would have to undo. 1.2 adds the C-style `eff.for`,
+the fall-through `eff.switch`, the recursive `core.let-rec` and module `init` declarations
+(section 6.4).
 
 ### 5.2 Rows, purity, totality, divergence
 
@@ -549,6 +599,177 @@ decode (ASCII white space removed, padding optional, `none` on any other charact
   Number::toFixed.
 - A lint claim still keeps `f64` out of business functions (decision 10).
 
+### 6.3 Catalogue additions in 1.2
+
+Lifting a whole codebase, and then a component library, met constructs 1.1 had no op for. Each is
+added as a core op (its own meaning, stated in 6.4), a sugar op (`~`: stored as written, meaning by
+desugaring, `desugar` in `src/core/spec-ir.js`) or a capability op. The full lines are in the
+catalogue.
+
+| Family | Ops | Kind |
+|---|---|---|
+| value and region result | `core.id` (a region that only yields a value) | core |
+| truthiness | `core.truthy`; `core.truthy-and`, `core.truthy-or` (value-returning `&&` and `\|\|`) | core; sugar |
+| one-armed conditional | `core.when` (an `if` with no `else`; `ite` with an empty `else` stays `ite`) | sugar |
+| records | `core.record-merge @parts` (object literal with spread members and computed keys) | core |
+| optional chaining | `@opt: head \| link` on `core.get`, `dyn-get`, `list-get`, `map-get`, `call`, `eff.apply` and `cap.obj.invoke` | core attribute |
+| calls | `@spread` (spread arguments) on `core.call`, `eff.apply` and `core.list`; `@targs` (explicit type arguments) on `core.call`, `eff.apply` and `cap.obj.new`; `@async` on `core.call` and `eff.apply` (the callee suspends, where its row is not visible) | core attributes |
+| closures | `@row` on `eff.clo` and `eff.fix` (the closure's own row, without restating its parameters) | effect attribute |
+| recursion | `core.let-rec` | core |
+| strings | `core.to-lower-unicode`, `core.to-upper-unicode`; `@order: scalar \| code-unit` on `lt`, `le`, `gt`, `ge` and `sort-by` | core |
+| collections | `core.list-distinct`, `core.omap-empty`, `core.map-entries` | core |
+| dynamic values | `core.dyn-is @kind`, `core.dyn-keys` | core |
+| assumptions | `core.assume @to` (an unchecked downcast, counted: section 9.5) | core |
+| loops | `eff.for` (C-style), `eff.switch` (fall-through) | effect |
+| mutable aggregates | `cap.st.set-field`, `set-key`, `delete-key`, `push`, `set-add`; `cap.st.same` (reference identity) | sugar; capability |
+| error values | `cap.fail.error`, `is-error`, `message`, `name`, `cause` | capability |
+| structured concurrency over a list | `cap.async.par-each`, `race-each` | capability |
+| timers | `cap.time.after`, `every`, `cancel-timer` | capability |
+| generators | `cap.stream.generate`, `yield`, `yield-all`, `each` (section 8.2) | capability |
+| objects | `cap.obj` (new): `new`, `is`, `same`, `get`, `set`, `invoke`, `super` (section 8.1) | capability |
+| classes | `struct.class` (new): `class`, `field`, `ctor`, `method` (section 8.1) | structure |
+| route modules | `struct.http.module` (a group of routes sharing a prefix and middleware) | structure |
+| components | `struct.ui.state`, `memo`, `message`, `effect`, `set`, `update`, `on`, `attr`, `class`, `style`, `fragment` (section 8.3) | structure |
+| styles | `struct.style.decl` (one typed declaration) | structure |
+| component host | `cap.ui.host.schedule-render`, `instance-id`, `prevent-default`, `stop-propagation`, `target-value`, `target-checked` | capability |
+| unraised code | `gap.unraised @construct @lines` (section 9.2) | gap |
+
+Not added: a bare block (`{ ... }` in a statement list) is spelling, because scope is already the
+extent of a `let`'s region; increment operators are `cap.st.set` of `core.add`.
+
+### 6.4 Semantics of the 1.2 ops
+
+**Truthiness.** `core.truthy(v)` is ECMA-262 ToBoolean on the value's representation, stated per IR
+type so it never depends on a target:
+
+| Type | `truthy` is true when |
+|---|---|
+| `bool` | the value is `true` |
+| `int`, `num`, `dec` | the value is not zero |
+| `f64` | the value is not `+0`, `-0` or NaN |
+| `str` | the string is not empty |
+| `unit` | never (it prints as `undefined`) |
+| `option τ` | the value is present and `truthy` of the content is true |
+| the three-way `absent \| null \| present τ` | the value is `present` and its content is truthy |
+| `dyn` | ToBoolean of the JSON value (`null`, `false`, `0`, `""` and NaN are false); a host value is true |
+| records, sums, lists, sets, maps, `bytes`, `instant`, functions, abstract and foreign types | always (they are objects in the host) |
+
+A sum is always truthy. A lifter whose representation of a sum has a falsy member (an empty
+string literal, the literal `0`) lifts a truthiness test on it as a `case`, not as `truthy`.
+
+`core.truthy-and(a, b)` is `let x = a in ite(truthy(x), b, x)` and `core.truthy-or(a, b)` is
+`let x = a in ite(truthy(x), x, b)`: `a` is evaluated once and `b` only when needed, and the
+result is the value of whichever was taken, not a boolean. The result type is the join of the two
+argument types. `??` is `option-or` on an option, and on the three-way sum it takes the default for
+both `absent` and `null`.
+
+**Optional chaining.** `opt: "head"` on an access makes it test its receiver: when the receiver is
+absent (`none`, or `absent` or `null` of the three-way sum), the access yields `none` and the rest of
+the **chain** is skipped. Each later access of the same chain carries `opt: "link"`: it runs only
+when the chain has not short-circuited, and does not test its own receiver. `a?.b.c` is
+`get(get(a, b, opt: head), c, opt: link)` and means `case a of none => none | some(x) => some(x.b.c)`;
+`(a?.b).c` ends the chain at the parentheses, so its outer access carries no `opt` and reading
+`.c` of an absent value is a type error the checker reports. The result is a single `option`: when
+the accessed member is itself optional, the two absences are one, as JavaScript has one
+`undefined`. On `core.call`, `eff.apply` and `cap.obj.invoke`, `opt: "head"` tests the callee (or
+the receiver of a method); when it is absent the arguments are not evaluated.
+
+**Record merge.** `core.record-merge(args...) @parts` is an object literal. `parts` lists, in source
+order, a field uid (one argument: that field's value), `"..."` (one argument: a spread source) or
+`"[]"` (two arguments: a computed key, then its value). The result is built left to right from an
+empty record: a spread copies every **present** field of its source (an absent optional field
+copies nothing; a present field holding the explicit `absent` value of a three-way sum overwrites,
+as `{...{a: undefined}}` does), and a later field or spread overwrites an earlier one. Spreading an
+absent option contributes nothing. Field order in the result is first-insertion order; an
+overwrite keeps the position. With no computed key the result is a record whose type the checker
+computes; with one, the result is a `dyn` object, or a `map str τ` when every value has type `τ`
+(its key order is ECMA-262 order). With the types known the checker elaborates it into `record`,
+`get` and `option-or`; it stays stored as written.
+
+**Writes into mutable aggregates** (sugar). A mutated source object is a `ref` (decision 27). With
+`r` evaluated once:
+
+| Op | Desugars to |
+|---|---|
+| `cap.st.set-field(r, v) @field f` | `set(r, with(get(r), v) @field f)` |
+| `cap.st.set-key(r, k, v)` | `set(r, map-put(get(r), k, v))`, on a `map`, `omap` or `dyn` object |
+| `cap.st.delete-key(r, k)` | `set(r, map-remove(get(r), k))` |
+| `cap.st.push(r, x...)` | `set(r, list-concat(get(r), list(x...)))`; the new length, where used, is `list-len` |
+| `cap.st.set-add(r, x)` | `set(r, set-add(get(r), x))` |
+
+`cap.st.same(r1, r2)` is reference identity (`===` on objects): true only for the same `new`.
+
+**Error values.** An error is a value of the abstract type `error` owned by `cap.fail`, with a name,
+a message and an optional cause. `error(message, cause?)` makes one (`new Error(message, {cause})`);
+`is-error(v)` is true when a caught `dyn` value is an error of any class (`v instanceof Error`);
+`message`, `name` and `cause` read it. A declared error class is a `struct.class` that extends
+`error`, and `cap.obj.is @class` tests for it and its subclasses. `raise` throws any value, so a
+caught value is `dyn` until narrowed.
+
+**`eff.for(init) {test} {body} {step}`.** The loop value starts as `init`. Each iteration evaluates
+`test` with the current value bound by its region; when false, the loop ends. Otherwise it runs
+`body` with the value bound, then `step` with the value bound, whose result is the next value.
+`eff.continue` in `body` goes to `step`; `eff.break` ends the loop. Each iteration binds a fresh
+value, as `let` in a JavaScript `for` head does, so a closure made in one iteration keeps that
+iteration's value. Several loop variables are a record; a body that assigns the loop variable holds
+it in a `ref` instead. Like `while`, it adds `div` unless the checker shows it terminates.
+
+**`eff.switch(s, l1, ..., ln) {c1} ... @default`.** One region per clause: the `n` labels' clauses
+plus, when `default` is set, the default clause at that position. `s` is evaluated, then the labels
+in order, each compared with `s` by strict equality (`core.eq` on IR types; on `f64`, `f64-eq`, so
+NaN matches nothing and `-0` matches `+0`), stopping at the first match. Labels after a match are
+not evaluated. Without a match, control goes to the default clause if there is one, and otherwise
+the switch ends. From the starting clause the clauses run in order (fall-through) until
+`eff.break`, which ends the switch, or the last clause. A switch whose every clause exits and whose
+labels are variant tags lifts to `core.case` with the switch as a form.
+
+**`core.let-rec(v) {x => body}`.** The region's binder is in scope in `v` as well as in `body`. It
+is well-formed only when every occurrence of `x` in `v` is under an `eff.clo`, so evaluating `v`
+never reads `x` (a record of closures that call each other). Calling through `x` may recurse, so
+the closures' rows carry `div` unless the checker shows the recursion decreases.
+
+**`core.list-distinct(xs)`** keeps the first occurrence of each element, in order, comparing by
+SameValueZero (on `f64`, NaN equals NaN and `-0` equals `+0`): `[...new Set(xs)]`.
+
+**Unicode case mapping.** `to-lower-unicode` and `to-upper-unicode` are the Unicode default case
+conversions with the full mappings of SpecialCasing (so `ß` uppercases to `SS`) and the
+Final_Sigma context, independent of locale, as ECMA-262 specifies `toLowerCase` and `toUpperCase`.
+The Unicode version is pinned in the conformance suite. `to-lower-ascii` and `i18n.lower-locale`
+are unchanged.
+
+**String order.** `order: "code-unit"` on a comparison or `sort-by` compares strings by UTF-16 code
+units, as JavaScript's `<` and default sort do; the default, `scalar`, compares by scalar values.
+They differ only when a supplementary character meets one in U+E000 to U+FFFF.
+
+**`core.dyn-is(v) @kind @type?`** tests a `dyn` value's representation: `null`, `bool`, `number`,
+`string`, `array`, `object`, or `host` with `type` naming the abstract type (`instanceof Date` on a
+dynamic value). `core.dyn-keys(v)` lists a `dyn` object's own enumerable string keys in ECMA-262
+order (`Object.keys`), and is the empty list for anything else.
+
+**`core.assume(v) @to τ`** asserts, without checking, that `v` has type `τ`. If it does not, the
+value flows on unchanged, as an erased cast does in the target, but no claim about the unit holds.
+It is meaning, not spelling, and is counted (section 9.5). Widening that the checker can verify
+stays `eff.widen`.
+
+**Calls.** `spread: [i...]` marks arguments that are lists spread into the argument list (or into a
+list literal for `core.list`). `targs` instantiates the callee's type scheme explicitly, in the
+order of its type variables; it changes inference, not evaluation. `async: true` states that the
+call suspends: it must agree with the callee's row where the checker can see it, and stands in for
+it where it cannot (a callback received as a parameter of unannotated type).
+
+**Concurrency over a list.** `par-each(xs) {x => e}` runs the region once per element, concurrently,
+and yields the results in the order of `xs` (`Promise.all(xs.map(...))`); the first failure fails
+the whole and cancels the rest. `race-each` yields the first to finish and cancels the rest.
+
+**Timers.** `cap.time.after(d) {body}` runs the region once, not before `d` has passed, and returns
+a `timer`; `every(d) {body}` runs it repeatedly; `cancel-timer(t)` stops one that has not run. The
+region's own row joins the caller's row. The model is the clock oracle.
+
+**Module initialisation.** An `init` declaration's body runs once when the module is first loaded,
+after the declarations before it are initialised and before the ones after it. Its row is the
+effect of loading the module, so a module with an `init` that performs effects is not pure to
+import.
+
 ## 7. The proof story
 
 | Statement | Status |
@@ -580,10 +801,11 @@ from the declaration (idiomatic output) or from its elaboration (a fallback wher
 |---|---|---|---|
 | `struct.data` | `record` (fields, key, references, constraints as `pred<R>`, defaults, generated columns, indexes with predicates, policies, triggers), `revision`, `migration` (a schema hash pair, DDL derived from the pair, data steps as functions with row `<cap.persist.rel>`) | `persist.schema` values; a trigger is `fn(old: option row<R>, new: option row<R>) -> option row<R> with <cap.persist.rel, fail>` | constraints hold after every commit (model); policy predicates are what the tenant theorems quantify over |
 | `struct.query` | named queries in the extended query algebra: joins along references, outer joins, `exists`, `in`, `distinct`, grouping, windows, recursive queries over a declared well-founded relation, set operations, offset, locks, JSON and array operators, upsert, and database-side scalar functions (below) | `persist.rel.query<τ>` values | `evalQ_sound` re-proved per construct |
-| `struct.http` | `contract` (input and output schemas, errors), `route` (method, path, contract, admission, handler), `middleware` (a function from handler to handler) | a handler `fn(input, principal) -> output with ε` registered under `http.serve` | admission precedes the handler |
+| `struct.http` | `contract` (input and output schemas, errors), `route` (method, path, contract, admission, handler), `middleware` (a function from handler to handler), `module` (1.2: a group of routes sharing a prefix and middleware) | a handler `fn(input, principal) -> output with ε` registered under `http.serve` | admission precedes the handler |
 | `struct.event` | event types, payload constructors, topics, outbox entries, subscriptions | `messaging` values and functions | outbox law: published at least once after commit |
 | `struct.ui` | `component<P, S, M>`: props, state, messages, `init`, `update: (S, M) -> (S, unit with UiE)`, `view: (P, S) -> node<M>`, `subscriptions: (P, S) -> list sub`; `component-hook` (a component whose view is its result); the screens and forms of Exegra's UI kernel elaborate to components | pure functions plus a `ui.host` program per message | view pure, update total |
 | `struct.style` | `sheet`: tokens, themes, rules (selector, declarations), at-rules (media, container, layer, keyframes); a declaration it cannot type is held as a raw node (an opaque op) | data | every token resolves in every theme; every class used by a component exists |
+| `struct.class` | `class` (1.2): fields, constructor, methods, superclass | records of closures over a `cap.obj` instance (section 8.1) | dispatch is closed over the declared classes |
 | `struct.config` | env and secret schemas | `config` reads | read once, typed |
 | `struct.mach` | Exegra's state machines (the behaviour calculus) | unchanged | refinement claims |
 | `struct.i18n` | message catalogues | `i18n` values | complete per locale |
@@ -647,6 +869,77 @@ factory that returns an object literal over a dependency record lifts to a recor
 the dependency record is a set of capabilities with platform fallbacks (`options.fetch ?? fetch`),
 the lift recognises handler installation and the closures' rows name the capabilities instead.
 
+### 8.1 Classes
+
+A class is not a new kind of value. It is a `struct.class.class` declaration whose region holds its
+members, and it elaborates to records, closures and refs:
+
+- `field @field` declares an instance field with an optional initialiser argument (`@static` for a
+  class field, `@private` for a `#name`); `ctor` is the constructor, a region whose first parameter
+  is `self`; `method` is a method, getter or setter (`@kind`), a region whose first parameter is
+  `self`. A member is referred to by its uid, never by name.
+- `extends` names the superclass by uid, or `error` for the built-in error class.
+- An **instance** is a `ref` to a record of its fields plus a class tag. `cap.obj.new @class` runs
+  the field initialisers and then the constructor (whose `cap.obj.super` call runs the superclass's
+  constructor); `cap.obj.get` and `set @member` read and write a field through the ref, so aliasing
+  is the ref's; `cap.obj.same` is reference identity.
+- `cap.obj.invoke @member` calls a method with **dispatch**: a case on the receiver's class tag over
+  the closed set of classes the program declares that override the member, falling back to the
+  nearest superclass's. The set is closed because subclasses outside the program are foreign
+  types, so dispatch is a first-order case and the defunctionalisation argument of section 7 covers
+  it. `cap.obj.is @class` (`instanceof`) is true for the class and every declared subclass.
+- `cap.obj` is modelled by this elaboration over `cap.st`, so code that uses classes is neutral and
+  modelled. A class whose behaviour depends on prototype surgery or property interception is
+  outlined as `foreign` (`meta-object-protocol`).
+
+The lending library's `Loan` class (fields `book` and `due`, a constructor, a method `renew`) is one
+`struct.class` declaration; `new Loan(b, d).renew()` is `cap.obj.invoke(cap.obj.new(b, d) @class
+Loan) @member renew`.
+
+### 8.2 Generators
+
+A generator is a function whose body is `cap.stream.generate { ... }`: the region runs lazily, and
+each `cap.stream.yield(v)` hands `v` to the consumer and suspends until the next value is pulled.
+`yield` resumes at most once, so the handler `generate` installs is in the at-most-once class
+(section 5.3). `yield-all(s)` yields every element of another stream (`yield*`). The region's final
+value is the stream's completion value. A consumer pulls with `stream.pull`, folds with
+`stream.fold`, or loops with `cap.stream.each(s) {x => body}` (`for...of`, or `for await...of` when
+the row has `cap.async`): leaving the loop early by `break`, `return` or a failure closes the
+stream, which runs the generator's pending `bracket` releases (its `finally` blocks). Async
+generators carry `cap.async` in the region's row. Targets with generators print them as such;
+others lower to an iterator object with a state machine.
+
+### 8.3 Components, styles and the component host (1.2)
+
+A component's body is a scope of binders in source order, each a `struct.ui` op whose last region
+binds its result over the rest of the component:
+
+| Op | Meaning |
+|---|---|
+| `state(init) {x => rest}` | a state slot; `x` is the render's snapshot of its value |
+| `memo(keys) {compute} {x => rest}` | a keyed slot: `compute` reruns only when a key changes (compared by identity), so its value keeps its identity while the keys do |
+| `message {payload => update} {m => rest}` | a message: its payload binders and its update program, then the constructor bound as `m` |
+| `effect(keys?) {setup} @phase` | a keyed subscription run after commit (`passive`, or `layout` before paint); `setup` may return a release closure, run before the next setup and on unmount; effects keep their order |
+| `set(x, v)` | writes slot `x`; the write is seen by the next render |
+| `update(x) {cur => v}` | a functional write: `cur` is the slot's **latest** value, including writes queued earlier in the same handler, where the snapshot `x` would be stale |
+| `on {payload => update} @event \| @port` | a DOM event attribute, or the wiring of a child's output port to an update program; exactly one of the two |
+| `attr(v) @name`, `class @classes`, `style(decl...)` | a plain attribute; a class set of class uids; an inline style of `struct.style.decl`s or one style-map expression |
+| `fragment {children}` | a list of nodes with no element |
+
+View children are region bodies (`el`, `use`, `when`, `each` and `fragment` hold them in a region),
+so each child element is a statement unit and a vendor subtree taints only itself.
+
+`struct.style.decl @property` is one typed declaration: a literal `value` that parses under the
+property's value grammar, or one expression argument whose possible values all parse. Anything
+else is `struct.style.raw` (opaque).
+
+What a host must provide to run components is named, so a target that lacks it refuses with the
+capability: `schedule-render` (a state write schedules a re-render; `set` and `update` perform it),
+`instance-id` (distinct per mounted instance, stable for its life: `useId`), `prevent-default` and
+`stop-propagation` (synchronously, inside the event's handler), `target-value` and
+`target-checked` (the control an input event came from). Timers are `cap.time.after` (section
+6.4), so a debounced value is neutral.
+
 ## 9. Coverage tiers
 
 ### 9.1 Definitions
@@ -659,7 +952,7 @@ signature alone (`classifyUnits` and `classifyDecl` in `src/core/spec-ir.js`):
 | **neutral** | uses only core, effect, capability and structure ops and binding ops whose entry has an `exact` `means`; no opaque op; no `foreign b.T` type in its signature; no `lib.*` effect in its row that its ops do not account for | regenerate, rename, type-check, simulate, lower through any plugin set whose tables provide its capabilities, and carry claims. Sub-share **modelled**: every capability it uses (through a `means`, the meant op's) has a Lean model (otherwise it leans on an `oracle` or `assumed` contract) |
 | **library-bound** | meaningful IR (its control flow, data and types are IR) that also uses at least one binding op without an `exact` `means`, carries a `foreign b.T` in its signature, has an unexplained `lib.*` effect in its row, or uses an opaque op (raw SQL text, a raw style declaration, a capability's `host` escape) | regenerate, rename and type-check; lower only through the plugin that owns the binding; claims through the library are at most supported. Sub-share **thin wrapper**: more than half of its ops are binding or opaque ops |
 | **foreign** | a `foreign` item: target text held by an anchor, with a type, a row, a contract and a reason | type its uses and check its contract by tests; nothing else |
-| **unrepresented** | source the lifter could not represent at all, listed in the module's `unrepresented` (section 11.3) | nothing: it is a lifter defect, counted so it cannot hide |
+| **unrepresented** | source the lifter could not represent at all: a gap in the module's `unrepresented` list, or a `gap.unraised` op inside a declaration (section 11.3) | nothing: it is a lifter defect, counted so it cannot hide |
 
 Calling a `foreign` item or a library-bound function is an ordinary `core.call` by uid, so it does
 not change the caller's local tier. Two **transitive** measures sit beside the local tier, from the
@@ -679,7 +972,10 @@ the smallest unit that holds it rather than a whole factory. A unit is:
 - a **member**: an argument of `core.record`, such as each method of an object a factory returns;
 
 and, for a closure, statement or member, only when its op has a recorded uid **and** a line count
-from the spelling layer. Outlining is therefore the lifter's choice: it records a uid and a span for
+from the spelling layer. A `gap.unraised` op (1.2) is always a unit, wherever it sits (a statement,
+an argument, a member) and whether or not its uid is recorded: its uid is then the derived one, its
+lines come from its `lines` attribute, and its tier is `unrepresented`. Raised sub-terms inside a
+gap (a callback the lifter did raise) may still be outlined units of their own. Outlining is therefore the lifter's choice: it records a uid and a span for
 the sub-terms it wants scored apart (typically every closure and member, and the statements of long
 bodies), and nothing else changes. Without sub-unit line counts the census is exactly the
 whole-declaration census.
@@ -695,6 +991,11 @@ modelled signal for capability labels.
 unit **owns** its lines minus the lines of its direct child units; the census adds owned lines, so
 every line is counted once and the tiers sum to the total. A unit's span normally contains its
 children's spans; if a lifter reports a child larger than its parent, the parent owns zero lines.
+A line that holds code of both a unit and its child (a call whose line opens a callback,
+`after(() => {`, and the line that closes it, `}, 300)`) belongs to the **outer** unit: the
+spelling layer reports such a child's span as `{lines, shared}`, the child owns `lines − shared`
+less its own children, and the parent subtracts only `lines − shared`. Otherwise a call made only of
+the lines it shares with its callback would be credited nothing.
 
 The shop's `make-order-service` returns a record of three closures: `quote` (40 lines, neutral),
 `ship` (30 lines, calls an unbacked carrier library) and `cancel` (20 lines, neutral), inside a
@@ -724,6 +1025,7 @@ type Means = {
   domain?: string;                      // required for "domain": the refinement the argument must satisfy
   args?: number[];                      // per argument of the meant op, the binding argument it takes
   chain?: boolean;                      // the entry heads a call chain matched as a whole
+  term?: Op;                            // 1.2: an op template whose head is op, with holes {arg: n}
   spec?: string;                        // the standard or document that defines the agreement
 };
 ```
@@ -765,6 +1067,8 @@ The ECMAScript and web pack, as a TypeScript plugin would ship it (shortened):
 - An entry with a **domain** `means` agrees with the library only on the named domain. Where the
   lifter can show the argument is in it, it stores the meant op, with `attrs.domain` naming the
   evidence in the spelling layer; elsewhere it stores the `lib` op, which is library-bound.
+- A pack entry admits any attribute, so the core attributes of 1.2 (`opt`, `spread`, `targs`,
+  `async`) apply to a binding call too: `doc?.render()` is the entry's op with `opt: "head"`.
 - `chain` marks an idiom over a call chain: the lifter matches the whole chain
   (`db.update(t).set(...).where(...)`) and stores one op whose arguments come from the links; the
   chain shape is a form. The arity check against the meant op is skipped for a chain.
@@ -772,6 +1076,38 @@ The ECMAScript and web pack, as a TypeScript plugin would ship it (shortened):
   file, and every use is library-bound.
 - The validator refuses a `means` whose op is not in a non-binding catalogue, a `domain` means
   without a domain, an exact means with one, and argument counts the meant op cannot take.
+
+**Means as terms** (1.2). A binding often means more than one op applied to its arguments in order.
+`term` is an op template whose head op is `op` and whose holes `{arg: n}` stand for binding
+argument `n`. A hole may sit in an argument, in an attribute value (the attribute is taken from a
+literal argument) or in a region slot (the argument is a callback literal whose parameters and body
+become the region). An argument no hole names is dropped from the meaning (its spelling keeps it);
+a literal in the template fixes an argument or attribute. So:
+
+| Binding | Term |
+|---|---|
+| `xs.map(f)` | `{op: core.map, args: [{arg: 0}], regions: [{arg: 1}]}` (callback as region) |
+| `setTimeout(f, ms)` | `{op: cap.time.after, args: [{arg: 1}], regions: [{arg: 0}]}` |
+| `d.getUTCMonth()` (0-based) | `{op: core.sub, args: [{op: cap.time.utc-month, args: [{arg: 0}]}, {lit: 1}]}` |
+| `Promise.all(xs.map(f))` as a chain | `{op: cap.async.par-each, args: [{arg: 0}], regions: [{arg: 1}]}` |
+
+The validator checks every op of a term against its catalogue (arity and region count, holes
+counted as arguments), refuses an opaque op in a term, and refuses a hole past the binding's
+arity. The classifier counts a use as the term's ops: the use is neutral, and modelled when every
+capability the term uses is.
+
+**Domains** are named. A `domain` means names a standard domain or one namespaced by its plugin
+(`ts:short-array`):
+
+| Domain | The argument satisfies | Backs |
+|---|---|---|
+| `iso-instant-text` | it is in one of the forms `cap.time.parse-iso` accepts | `Date.parse`, `new Date(string)` |
+| `no-index-keys` | the object has no array-index keys, so ECMA-262 own-key order is insertion order | `Object.keys`, `values` and `entries` as `omap` reads |
+| `safe-int` | it is an integer of magnitude at most 2^53 − 1, so `f64` and `int` arithmetic agree | a count returned as a host number |
+
+The lifter shows a domain from a refinement on the argument's type, from a producer whose result
+is in it (a record type has no index keys; a count is a `safe-int` while lists are shorter than
+2^53), or from a guard in the same unit.
 
 **Versioning.** A pack's semver follows the container rules: adding an entry or a `means` is a minor
 version (it can only turn uses neutral); changing or removing a `means`, or an entry's signature, is
@@ -801,7 +1137,9 @@ Three censuses, each with a different job:
    dialect that holds it. It measures the lifter's reach and finds host-only constructs. A
    precondition, never a headline.
 2. **Store census** (`census` in `src/core/spec-ir.js`): over the stored IR, owned lines per tier
-   and unit (9.2), with the modelled and thin-wrapper sub-shares, plus the `unrepresented` gaps.
+   and unit (9.2), with the modelled and thin-wrapper sub-shares and the **assumed** share (the
+   owned lines of units that use `core.assume`, whose claims rest on an unchecked type), plus the
+   `unrepresented` gaps, top-level and inside declarations.
    `granularity: "decl"` gives the whole-declaration census for comparison. **The headline coverage
    number is the neutral share**, always shown beside library-bound, foreign and unrepresented.
 3. **Portability census**: the transitive measures of 9.1.
@@ -902,13 +1240,87 @@ The fold here is not inside a closure, so the profile gives `reduce`, and the au
 loop is one deviation. A sidecar that also recorded `"fold": "reduce"` for another fold would be
 refused as redundant.
 
-**Density.** `spellingFacts` counts names, deviations, layout facts and residue; facts per thousand
-lines are reported per area. A profile whose sidecars keep growing has become a second program: the
-remedy is a better default or rule, not a larger sidecar.
+**Density.** `spellingFacts` counts deviations, layout facts, residue and (1.1) module rules and
+binding overrides, one each; that total, per thousand lines, is the density reported per area.
+Names are counted and reported apart, never in the density: they are mostly binder names no rule
+derives, and would swamp every other kind of fact. A profile whose sidecars keep growing has become
+a second program: the remedy is a better default or rule, not a larger sidecar.
 
 Names are spelling too. Exegra's spelling rules ([model-and-format.md, Identity and
 spelling](model-and-format.md#identity-and-spelling)) derive each element's spelling per target;
 the sidecar records only the overrides.
+
+### 10.3 Spelling schema 1.1
+
+Measuring a profile against real code showed which facts a richer schema removes. Schema 1.1
+(`profile: "1.1.0"`, `spelling: "1.1.0"`) adds the following; a document that declares 1.0.0 and
+uses any of them is refused, and every 1.0.0 profile and sidecar stays valid.
+
+```ts
+type Profile11 = Profile & {
+  features?: Record<string, { values?: Json[] }>;                  // context features the plugin computes per site
+  forms?: Record<Form, { on?: string[]; values?: Json[]; symbols?: string[] }>;   // the forms the printer reads
+  layoutRules?: Array<{ when: When; kind: "blank"; edge?: "before" | "after"; count: number }>;
+  bindings?: Bindings;                                              // library spelling tables
+};
+type When = { op?; dialect?; kind?; parent?; role?; in?;            // 1.0
+              prev?: string;                                        // previous statement's op, or previous declaration's kind
+              position?: "first" | "middle" | "last" | "only";
+              attrs?: Record<string, Json>;                         // the op's own attributes
+              f?: Record<string, Json> };                           // declared features
+type Bindings = {
+  ops?: Record<OpId, string>;                                       // meant op -> the pack entry that spells it by default
+  entries?: Record<string, { shape?: "call" | "method" | "new" | "property" | "chain" | "tagged";
+                             name?: string; ns?: string; receiver?: string; optionalReceiver?: boolean; typeArgs?: boolean }>;
+  types?: Record<string, string>;                                   // IR, abstract or library type -> target name
+};
+type Sidecar11 = Sidecar & {
+  rules?: Profile["rules"];                                         // module-scope rules, consulted before the profile's
+  layoutRules?: Profile11["layoutRules"];
+  bindings?: Bindings;                                              // this module's overrides
+  // deviations may be {at, path?, form, absent: true}; names may be keyed by a derived uid or by "uid:json/path"
+};
+```
+
+- **Context the plugin declares.** A rule's `when` may test the previous sibling (`prev`: the op of
+  the statement before, or the kind of the declaration before), the `position` in its body, the
+  op's own `attrs` (an async callee, a schema kind, a type-test tag) and `f`, features the plugin
+  computes and declares in `features` (a closure's slot, export status, how the enclosing
+  function's written return type spells absence, the callee name's case). Exegra checks that each
+  feature is declared and each value is one of its values, without knowing what it means; the
+  plugin supplies the features of a site when a sidecar is checked. Specificity counts every key,
+  and every entry of `attrs` and `f`, so ordered backoff from specific to general is "most keys
+  wins".
+- **Symbolic values.** A value may be `{sym: name}`, a symbol the form declares in `forms`, whose
+  concrete meaning depends on the site (`typed: {sym: "all"}` annotates every parameter, whatever
+  their number). One default then covers sites of different arity.
+- **Module rules.** A sidecar's `rules` and `layoutRules` apply to its module only and win over the
+  profile's; each counts as one fact. A module that departs from the profile in a regular way
+  pays one fact, not one per site.
+- **Layout rules.** Blank lines are resolved by rules like forms (`resolveLayout`): between
+  declarations on the kinds either side (no blank between consecutive imports or one-line type
+  aliases), in bodies on the statement classes either side. A `blank` layout fact whose count the
+  rules already give is redundant.
+- **"Expanded" means regeneration.** `layout.expanded: "regenerate"` (1.0's `"formatter"` is the same
+  policy) stores an `expanded` or `collapsed` fact exactly where regenerating without it and running
+  the pinned formatter changes the output, not where a literal is long: formatters break call
+  chains and hug last arguments depending on the input's layout. The validator takes the check as a
+  callback (`regenerates`) and refuses a fact it shows to be implied.
+- **Typed library-spelling tables.** `bindings.ops` names, per meant op, the pack entry that spells
+  it by default (`core.map` is `Array.prototype.map`); `bindings.entries` gives each entry's call
+  shape, receiver, namespace, optional receiver and type arguments; `bindings.types` names each
+  abstract or library type in the target. With a registry, each entry must exist and mean its op.
+  A sidecar overrides any of them for its module, one fact per entry.
+- **An explicit absent value.** `{form, absent: true}` records that a site has no form where the
+  profile gives one, distinct from a form whose value is `null`.
+- **A form catalogue.** When a profile declares `forms`, a form outside it (a key no printer reads)
+  is refused (`spelling.form-unknown`), a value outside its `values` or `symbols` too
+  (`spelling.form-value`), and a deviation at a site outside its `on` list (op names, `dialect.*`
+  or `decl:<kind>`) is refused as unprinted (`spelling.unprinted`): a form on a node the printer
+  never prints changes nothing.
+- **Name keys.** `names` may be keyed by a derived uid (a binder or op whose uid was never recorded,
+  section 3.3) or by `uid:json/path` for a binder with no uid of its own (a parameter of a function
+  type); with the module, each key must resolve (`spelling.anchor`).
 
 ## 11. Foreign items and the low stage
 
@@ -964,6 +1376,11 @@ raiser handles yet) records a **gap** in the module's `unrepresented` list: a ui
 source text, the construct's name and its line count. A gap is not a declaration: it has no type,
 row or contract, nothing may call it, and lowering prints its anchored text verbatim, as it prints
 residue. It counts in the `unrepresented` tier.
+
+Inside a declaration (1.2), a gap is the op `gap.unraised @construct @lines`: it stands where the
+unraised expression or statement stood, its anchored text is in the sidecar, and its arguments and
+regions hold the sub-terms the lifter did raise (the callbacks inside an unraised element). It is
+always its own unit (section 9.2), so its lines never count toward the code around it.
 
 The difference from `foreign` is who decided. A foreign item is a reviewed decision that this code
 stays target text, with a reason from the closed list and a contract tests check; it can stay
@@ -1112,7 +1529,8 @@ By dependency, not by size:
 1. Container, dialect registry, validator, tier classifier, spelling sidecar format; the core's JSON
    encoding adapts as the `core` dialect (EX-69: the validator and classifier are built; EX-76:
    catalogues, member checks, packs as data, unit tiers, the unrepresented tier and the sidecar
-   schema).
+   schema; EX-78: the 1.2 catalogue, the desugarer, gap units, shared lines, means terms and named
+   domains; EX-77: spelling schema 1.1).
 2. Lean: `Itree`, `perform` / `handle`, rows in signatures, resumption classes, `eval_pure_agrees`;
    `fail` and `fault` as effects (EX-70).
 3. Lean and checker: schemes, closures with the defunctionalisation proof, `dyn` with ordered
@@ -1152,12 +1570,21 @@ By dependency, not by size:
    argument is in the domain. Which evidence counts (a refinement on the argument's type, a
    producer such as `to-iso`, a guard in the same unit) is lifter policy today; whether it should be
    a checked judgement of the checker is open.
-9. **Spelling density.** The profile and sidecar split is designed to hold profile, defaults, local
-   rules and deviations; how far defaults and rules bring facts per thousand lines down is being
-   measured. New fact kinds go under `ext` first.
+9. **Spelling density.** Schema 1.1 adds the rule contexts, module rules and tables that measured
+   profiles needed. What remains after them is mostly the hand-written code disagreeing with itself
+   and text the IR does not derive (written type annotations, casts, comments); whether to print
+   annotations from IR types where they match, which would turn that text into a presence fact, is
+   open. New fact kinds go under `ext` first.
 10. **Unit granularity in the headline.** Unit scoring is the default census. Whether statements of
    long bodies should be outlined by default, or only closures and members, changes the number and
    is to be fixed per plugin before a ratchet is set.
 11. **Uid recording under insertion.** Section 3.3 records shifted siblings only when something
    outside the declaration refers to them. Whether that keeps diffs quiet enough under heavy editing
    is to be measured once a lifter writes real modules.
+12. **Sugar and the hash.** Decision 25 takes the semantic hash over the desugared module. The hash
+   is not built yet; when it is, whether the type-directed core ops (`truthy`, `record-merge`) are
+   hashed before or after the checker elaborates them must be fixed, or a re-check could change a
+   hash.
+13. **Closed dispatch.** Section 8.1 closes method dispatch over the declared classes. A program
+   that subclasses a library class across a binding boundary has open dispatch; it is library-bound
+   today, and whether that is too coarse is open.

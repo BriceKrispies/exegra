@@ -515,7 +515,7 @@
     {
       "id": "spec-ir-unit-tiers",
       "kind": "invariant",
-      "statement": "Tiers are computed per outlined unit: a closure, a statement or a record member with a recorded uid and a line count is scored on the ops it holds apart from the enclosing declaration, each op counting toward its innermost unit; a signature foreign type stays with the declaration and a lib row label taints it only when no op of the declaration accounts for it; each unit owns its lines minus its child units' lines, so owned lines per tier sum to the total, and without sub-unit line counts the census equals the whole-declaration census.",
+      "statement": "Tiers are computed per outlined unit: a closure, a statement or a record member with a recorded uid and a line count is scored on the ops it holds apart from the enclosing declaration, each op counting toward its innermost unit; a signature foreign type stays with the declaration and a lib row label taints it only when no op of the declaration accounts for it; each unit owns its lines minus its child units' lines, where lines a child shares with its parent stay with the parent, so owned lines per tier sum to the total, and without sub-unit line counts the census equals the whole-declaration census.",
       "subjects": [
         "spec-ir"
       ],
@@ -523,7 +523,7 @@
         "tests-exercise-shipped-modules",
         "recorded-results-reflect-current-code"
       ],
-      "rationale": "docs/spec-ir.md, Outlined units (EX-76).",
+      "rationale": "docs/spec-ir.md, Outlined units (EX-76; shared lines EX-78).",
       "evaluate": {
         "method": "external-evidence"
       }
@@ -572,6 +572,134 @@
         "recorded-results-reflect-current-code"
       ],
       "rationale": "docs/spec-ir.md, Structure (EX-76).",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "spec-ir-1-2-catalogue",
+      "kind": "invariant",
+      "statement": "The 1.2 catalogue holds truthiness, record merge with spread and computed keys, optional chaining as a head or link attribute, spread and type arguments at calls, code-unit string order, recursive let, C-style for, fall-through switch, error values, Unicode case mapping, list-distinct, dynamic type tests and keys, and unchecked assumptions; a merge layout that disagrees with its arguments, a switch whose clauses disagree with its labels, or a spread position past the arguments is refused as spec-ir.op-shape, and an op or an attribute added in 1.2 is refused under a header that declares an older dialect version.",
+      "subjects": [
+        "spec-ir"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "rationale": "docs/spec-ir.md, Catalogue additions in 1.2 and their semantics (EX-78).",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "spec-ir-container-1-2",
+      "kind": "invariant",
+      "statement": "Container 1.2.0 accepts rest parameters (only the last parameter, of list type), index signatures on record types and module initialisation declarations, refuses each of them in a module that declares an older container, and still accepts every 1.0.0 and 1.1.0 module that was valid before.",
+      "subjects": [
+        "spec-ir"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "rationale": "docs/spec-ir.md, Versioning (EX-78).",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "spec-ir-sugar-desugars",
+      "kind": "invariant",
+      "statement": "Desugaring replaces every sugar op by its definition in core, effect and cap.st ops: the result validates, holds no sugar op, keeps recorded uids on the replacements, derives the uids of the binders it introduces from the site so that desugaring is deterministic, leaves its input unchanged, and gives each declaration the same tier and modelled signal as before.",
+      "subjects": [
+        "spec-ir"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "rationale": "docs/spec-ir.md, decision 25 and section 6.4 (EX-78).",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "spec-ir-classes-and-generators",
+      "kind": "invariant",
+      "statement": "A class is a struct.class declaration of fields, a constructor and methods whose superclass is a class uid or error, used through the cap.obj identity capability (new, is, same, get, set, invoke, super), and a generator is a cap.stream.generate region that yields, consumed by cap.stream.each; code using either validates and is neutral and modelled.",
+      "subjects": [
+        "spec-ir"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "rationale": "docs/spec-ir.md, Classes and Generators (EX-78).",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "spec-ir-ui-layer",
+      "kind": "invariant",
+      "statement": "A component's state slots, keyed memos, messages, effects, snapshot and functional state writes, event and port attributes, class sets, typed style declarations and fragments, with the host capabilities a component needs (re-render scheduling, per-instance ids, event control, the input's value) and timers, validate and are neutral and modelled; an event attribute naming both an event and a port, or a style declaration with both a literal and an expression value, is refused as spec-ir.op-shape.",
+      "subjects": [
+        "spec-ir"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "rationale": "docs/spec-ir.md, Components, styles and the component host (EX-78).",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "spec-ir-gap-units",
+      "kind": "invariant",
+      "statement": "A gap.unraised op is its own unit of tier unrepresented wherever it sits, with or without a recorded uid (then its uid is the derived one) and in the whole-declaration census too; a child unit's lines shared with its parent are owned by the parent; and the census reports the owned lines of units that use core.assume as the assumed share.",
+      "subjects": [
+        "spec-ir"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "rationale": "docs/spec-ir.md, Outlined units and Measurement (EX-78).",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "spec-ir-means-terms",
+      "kind": "invariant",
+      "statement": "A binding's means may be a term: an op template headed by the means op whose holes take binding arguments in argument, attribute or region positions; the pack is refused when the head differs, a hole names no argument, a term op's arity or regions do not match its catalogue, or a term op is opaque; an exact term use is neutral and modelled when every capability it uses is; and a domain is a standard domain or namespaced by its plugin.",
+      "subjects": [
+        "spec-ir"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "rationale": "docs/spec-ir.md, Binding packs as data (EX-78).",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "spec-ir-spelling-1-1",
+      "kind": "invariant",
+      "statement": "Spelling schema 1.1 matches rules on the previous sibling, the position, the op's attributes and plugin-declared features (validated against their declared values), consults module rules before the profile's, resolves blank lines by layout rules, accepts symbolic and explicitly absent values, refuses forms outside the profile's form catalogue, values outside a form's values or symbols and deviations at sites the printer does not read, refuses an expanded fact that regeneration shows to be implied, checks binding spelling tables against the registered packs, accepts names keyed by derived uids and uid paths that resolve, counts names apart from the density total, refuses 1.1 features in a document that declares schema 1.0.0, and keeps every 1.0.0 profile valid.",
+      "subjects": [
+        "spec-ir"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "rationale": "docs/spec-ir.md, Spelling schema 1.1 (EX-77).",
       "evaluate": {
         "method": "external-evidence"
       }
