@@ -26,6 +26,7 @@ import { SIM_COMMANDS } from './sim-commands.js';
 import { MODEL_COMMANDS } from './model-commands.js';
 import { READ_COMMANDS } from './read-commands.js';
 import { COMPOSITION_COMMANDS } from './composition-commands.js';
+import { MEASURE_COMMANDS } from './measure-commands.js';
 
 /** @typedef {import('../src/core/types.js').Model} Model */
 /** @typedef {import('../src/core/types.js').Entity} Entity */
@@ -282,6 +283,7 @@ export const COMMANDS = {
 
 Object.assign(COMMANDS, READ_COMMANDS);
 Object.assign(COMMANDS, COMPOSITION_COMMANDS);
+Object.assign(COMMANDS, MEASURE_COMMANDS);
 
 // ---------------------------------------------------------------------------
 // Entry point

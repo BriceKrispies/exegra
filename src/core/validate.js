@@ -45,6 +45,7 @@ import { testRefProblem, describeTestRefProblem } from './evidence-ref.js';
 import { LOGICAL, hierarchyOf, moduleDeclarations, cutMap, cutHierarchyId, isFacet } from './query.js';
 import { portConnectionProblems, checkRealisations } from './abstraction.js';
 import { checkComposition } from './composition.js';
+import { checkProbes } from './probes.js';
 import { checkIdentity } from './identity.js';
 import { checkHandFiles } from './hand-code.js';
 import { checkUnlifted } from './unlifted.js';
@@ -909,6 +910,7 @@ export function validateModel(model, opts = {}) {
   out.push(...checkResidency(model));
   out.push(...checkPools(model));
   out.push(...checkComposition(model));
+  out.push(...checkProbes(model));
   out.push(...checkIdentity(model));
   out.push(...checkHandFiles(model));
   out.push(...checkUnlifted(model));

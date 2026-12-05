@@ -133,6 +133,15 @@ function engineInputText(model, scenarioId, faults) {
 }
 
 /**
+ * The engine input of a scenario as the JSON text the engine receives, or the lowering's refusal (exegra measure
+ * sends exactly this text to a fresh instance of the Lean core: docs/fidelity.md, "Recording").
+ * @param {Model} model @param {string} scenarioId @param {string[]} [faults]
+ */
+export function scenarioInputText(model, scenarioId, faults) {
+  return engineInputText(model, scenarioId, faults);
+}
+
+/**
  * The engine input of one scenario run, derived in Lean (Exegra.Lower.engineInput). `faults`, when
  * given, replaces the scenario's own fault list. Throws, with the lowering's message, for a scenario,
  * behavior, event, fault, workload or quota pool that does not exist and for a malformed unit, rate or

@@ -76,7 +76,7 @@ const RUNTIME_SOURCES = [
   'uv/system', 'uv/signal', 'openssl',
 ];
 
-const EXPORTS = ['_exegra_init', '_exegra_request', '_exegra_reply_ptr', '_exegra_reply_len', '_exegra_pointer_size', '_malloc', '_free'];
+const EXPORTS = ['_exegra_init', '_exegra_request', '_exegra_reply_ptr', '_exegra_reply_len', '_exegra_pointer_size', '_exegra_heap_peak', '_exegra_heap_in_use', '_malloc', '_free'];
 
 const isWin = process.platform === 'win32';
 
