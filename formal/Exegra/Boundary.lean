@@ -1,6 +1,7 @@
 import Exegra.Json
 import Exegra.Trace
 import Exegra.Impl.Semantics
+import Exegra.Quantity
 
 /-!
 Boundary traces, hiding and the boundary refinement check (WG-5729; docs/composition.md).
@@ -439,6 +440,41 @@ def machineMismatch (ids : List String) (a c : Value) : Option String :=
   let mc := (field? c "final").bind (field? · "machines")
   ids.find? (fun id => !veq ((ma.bind (field? · id)).getD .undef) ((mc.bind (field? · id)).getD .undef))
 
+/-! ### Quantities at corresponding steps (docs/fidelity.md, "5. Quantity refinement") -/
+
+/-- A declared quantity of an abstraction: its resource, the members' resources, the relation. -/
+structure QuantityDecl where
+  resource : String
+  members : List String
+  relation : Quantity.Relation
+
+def relationName : Quantity.Relation → String
+  | .equals => "equals"
+  | .bounds => "bounds"
+
+/-- `[{resource, members, relation}]` to quantity declarations; an unknown relation or a missing
+resource is an error (the shell validates them first, `behavior.abstraction-quantity`). -/
+def quantityDecls (v : Option Value) : Except String (List QuantityDecl) :=
+  (items v).mapM fun q => do
+    let resource ← match field? q "resource" with
+      | some (.str r) => pure r
+      | _ => throw "engine.refineBoundary: a quantity needs \"resource\""
+    let relation ← match field? q "relation" with
+      | some (.str "equals") => pure Quantity.Relation.equals
+      | some (.str "bounds") => pure Quantity.Relation.bounds
+      | _ => throw s!"engine.refineBoundary: the quantity of \"{resource}\" needs \"relation\" equals or bounds"
+    pure { resource, members := strList (field? q "members"), relation }
+
+/-- The units a configuration holds of a resource: the sum of the units of its `held` entries (0 when
+the configuration has no such resource). -/
+def heldUnits (cfg : Option Value) (res : String) : Nat :=
+  let r := (cfg.bind (field? · "resources")).bind (field? · res)
+  (items (r.bind (field? · "held"))).foldl (fun acc h => acc + (num? (field? h "units")).floor.toNat) 0
+
+/-- The configuration after step `i` of a trace's steps (as an array). -/
+def configAt (steps : Array Value) (i : Nat) : Option Value :=
+  steps[i]?.bind (field? · "config")
+
 open Encode in
 /-- `{abstract, concrete, hidden, timeScale, environment}`: run both engine inputs, project both traces
 by hiding `hidden`, and compare. `environment` lists the machines both runs share (outside the region
@@ -448,7 +484,14 @@ reason, abstract, concrete, ...}`. `independent` (optional) lists pairs of bound
 simultaneous steps may appear in either order: when the traces differ as sequences, they are compared up to
 the commutation of such steps (`commMatch`, sound by `commMatch_sound`), and a certificate says which
 comparison gave it (`sequence` or `commutation`); the correspondence then pairs each concrete step with the
-abstract step it was matched to. -/
+abstract step it was matched to. `quantities` (optional) lists `{resource, members, relation}`: when the
+boundary comparison certifies, the units the abstract run holds of `resource` and the sum of the units the
+concrete run holds of `members` are read at the initial configurations (point 0) and after each pair of the
+correspondence (point `k + 1` for pair `k`) and compared with `Quantity.qcheck` (exact by
+`Quantity.qcheck_none_iff`): the first failing point is a counterexample with reason `quantity` (`resource`,
+`members`, `relation`, `abstractValue`, `memberSum`, `at` the point, `abstractIndex` and `concreteIndex` the
+steps of the pair, null at point 0); otherwise the certificate lists `quantities: [{resource, members,
+relation, points, maxAbstract, maxMemberSum}]`. -/
 def refineValue (args : Value) : Except String String := do
   let ai ← match field? args "abstract" with
     | some v => pure v
@@ -461,6 +504,7 @@ def refineValue (args : Value) : Except String String := do
     | some (.num x) => x
     | _ => 1
   let env := strList (field? args "environment")
+  let qs ← quantityDecls (field? args "quantities")
   let at_ ← (runTrace ai).mapError (fun e => s!"the abstract run failed: {e}")
   let ct ← (runTrace ci).mapError (fun e => s!"the concrete run failed: {e}")
   let ao := observations at_
@@ -494,12 +538,44 @@ def refineValue (args : Value) : Except String String := do
     else match machineMismatch env at_ ct with
       | some m => cex ab.length "environment" [("machine", s m)]
       | none =>
+        -- Quantities: the readings at the initial configurations and after each corresponding pair.
+        let asteps := (items (field? at_ "steps")).toArray
+        let csteps := (items (field? ct "steps")).toArray
+        let pairs := ab'.zip cb
+        let points : List (Option Value × Option Value) :=
+          (field? at_ "initial", field? ct "initial") ::
+            pairs.map (fun (x, y) => (configAt asteps x.index, configAt csteps y.index))
+        let readings := qs.map fun q =>
+          (q, points.map (fun p => heldUnits p.1 q.resource),
+              points.map (fun p => q.members.map (heldUnits p.2 ·)))
+        let failed := readings.findSome? fun (q, as, ms) =>
+          (Quantity.qcheck q.relation as ms 0).map (fun k => (q, as, ms, k))
+        match failed with
+        | some (q, as, ms, k) =>
+          let pair := if k = 0 then none else pairs[k - 1]?
+          Json.write (o ([("verdict", s "counterexample"), ("at", nat k), ("reason", s "quantity"),
+            ("resource", s q.resource), ("members", a (q.members.map s)),
+            ("relation", s (relationName q.relation)),
+            ("abstractValue", nat (as.getD k 0)), ("memberSum", nat ((ms.getD k []).sum)),
+            ("memberValues", a ((ms.getD k []).map nat)),
+            ("abstractIndex", match pair with | some (x, _) => nat x.index | none => .null),
+            ("concreteIndex", match pair with | some (_, y) => nat y.index | none => .null),
+            ("abstractStep", match pair with | some (x, _) => obsJson x | none => .null),
+            ("concreteStep", match pair with | some (_, y) => obsJson y | none => .null),
+            ("agreedPrefix", a ((ab'.take (k - 1)).map obsJson)), ("comparison", s comparison)]
+            ++ common))
+        | none =>
         Json.write (o ([("verdict", s "certificate"), ("comparison", s comparison),
           ("correspondence", a ((ab'.zip cb).map (fun (x, y) =>
             o [("abstractIndex", nat x.index), ("concreteIndex", nat y.index), ("event", s x.event),
                ("time", .num x.time)]))),
           ("stutters", a stutters),
           ("abstractHidden", a ((ao.filter (fun x => H.contains x.event)).map (fun x => nat x.index)))]
+          ++ (if qs.isEmpty then [] else [("quantities", a (readings.map fun (q, as, ms) =>
+                o [("resource", s q.resource), ("members", a (q.members.map s)),
+                   ("relation", s (relationName q.relation)), ("points", nat as.length),
+                   ("maxAbstract", nat (as.foldl max 0)),
+                   ("maxMemberSum", nat ((ms.map List.sum).foldl max 0))]))])
           ++ common))
   match zipCheck (stepMatch scale) ab cb 0 with
   | some k =>
