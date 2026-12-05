@@ -1250,6 +1250,7 @@ theorem winners_rename_fwd {act : List (Nat × Fault)} {c0 : Cfg} {e : Entry} {w
     (hl : c0.machines.length = R.sig.machines) (h : winners R act c0 e = .ok ws) :
     ∃ ws', winners (R.renameFull π) (renameAct π act) (c0.renameFull π) (e.rename π) = .ok ws' ∧
       (ws'.map (Winner.back π)).Perm ws := by
+  rw [winners_eq] at h; rw [winners_eq]
   obtain ⟨ws2, h2, hp⟩ := winnersOf_perm (addressedLive_rename π act e hl).symm h
   have hr := winnersOf_rename π e hl (act := act) ((addressed R.sig.machines (e.rename π)).filter (fun m => liveAt (permList π c0.machines) m.val && reachAt (renameAct π act) (permList π c0.machines) (e.rename π) m.val))
   rw [h2] at hr
@@ -1260,6 +1261,7 @@ theorem winners_rename_bwd {act : List (Nat × Fault)} {c0 : Cfg} {e : Entry}
     {ws' : List (Winner (R.renameFull π))} (hl : c0.machines.length = R.sig.machines)
     (h : winners (R.renameFull π) (renameAct π act) (c0.renameFull π) (e.rename π) = .ok ws') :
     ∃ ws, winners R act c0 e = .ok ws ∧ (ws'.map (Winner.back π)).Perm ws := by
+  rw [winners_eq] at h; rw [winners_eq]
   have hr := winnersOf_rename π e hl (act := act) ((addressed R.sig.machines (e.rename π)).filter (fun m => liveAt (permList π c0.machines) m.val && reachAt (renameAct π act) (permList π c0.machines) (e.rename π) m.val))
   have h' : winnersOf (R.renameFull π) (renameAct π act) (c0.renameFull π) (e.rename π)
       ((addressed R.sig.machines (e.rename π)).filter (fun m => liveAt (permList π c0.machines) m.val && reachAt (renameAct π act) (permList π c0.machines) (e.rename π) m.val)) = .ok ws' := h
@@ -1271,6 +1273,7 @@ theorem winners_rename_err {act : List (Nat × Fault)} {c0 : Cfg} {e : Entry}
     (hl : c0.machines.length = R.sig.machines) :
     (∃ err, winners (R.renameFull π) (renameAct π act) (c0.renameFull π) (e.rename π) = .error err) ↔
       ∃ err, winners R act c0 e = .error err := by
+  rw [winners_eq, winners_eq]
   have hr := winnersOf_rename π e hl (act := act) ((addressed R.sig.machines (e.rename π)).filter (fun m => liveAt (permList π c0.machines) m.val && reachAt (renameAct π act) (permList π c0.machines) (e.rename π) m.val))
   constructor
   · rintro ⟨err, h⟩

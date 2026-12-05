@@ -272,7 +272,7 @@ def holesAt (R : Sys) (mask : List Bool) (c : Cfg) (e : Entry) (rv : List Nat) :
         | some _ => []
         | none => match winners R act (c1.popEP act R.sig.machines e e1) e1 with
           | .error _ => []
-          | .ok ws => match phase2 R (c1.popEP act R.sig.machines e e1) e1 ws c1.machines with
+          | .ok ws => match phase2Fast R (c1.popEP act R.sig.machines e e1) e1 ws c1.machines with
             | .error _ => []
             | .ok (ms, bs) => holesOf (settleOut R ((c1.popEP act R.sig.machines e e1).commit R.sig.machines ms bs).time ((c1.popEP act R.sig.machines e e1).commit R.sig.machines ms bs).machines
                 (inMachineOrder R.sig.machines bs) ((c1.popEP act R.sig.machines e e1).commit R.sig.machines ms bs).world).2
@@ -302,6 +302,7 @@ theorem Step.holes {sys : Sys} {mask : List Bool} {c : Cfg} {l : Label} {t : Sta
     DrawsFit (l.wdraws.drop (sys.nR c l.entry))
       (Exec.holes sys mask c l.entry l.draws (l.wdraws.take (sys.nR c l.entry))) := by
   unfold Exec.holes holesAt
+  simp only [phase2Fast_eq]
   cases h with
   | drop _ _ hk hro hw0 hdr =>
     refine ⟨routeOf_fit.1.1 _ _ hro, ?_⟩

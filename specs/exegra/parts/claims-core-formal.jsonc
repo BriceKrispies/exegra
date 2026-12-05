@@ -236,7 +236,7 @@
         "trusted-js-glue",
         "trusted-wasm-engine"
       ],
-      "rationale": "The refinement theorem Exegra.Impl.runAnyValue_eq of formal/Exegra/Impl/Refinement.lean (WG-4793), built from one lemma per function of a run (stepC_compile, evalFast_eq, write'_eq, ...). The implementation parses expressions once and evaluates arithmetic on unboxed floats; the theorem carries every theorem about Exegra.runInput over to it.",
+      "rationale": "The refinement theorem Exegra.Impl.runAnyValue_eq of formal/Exegra/Impl/Refinement.lean (WG-4793), built from one lemma per function of a run (stepC_compile, evalFast_eq, write'_eq, ...). The implementation parses expressions once and evaluates arithmetic on unboxed floats, and a run whose output is metrics only folds its measured outputs as it goes instead of keeping every step (Exegra.Impl.runInputWithS, equal to the definition by runInputWithS_eq); the theorem carries every theorem about Exegra.runInput over to it.",
       "evaluate": {
         "method": "lean-theorem",
         "theorem": "Exegra.Impl.runAnyValue_eq",
@@ -1101,8 +1101,8 @@
     {
       "id": "lean-core-heap-model-fits",
       "kind": "measured",
-      "statement": "For every hold-out run of the recording of the Lean core's engine calls (every run of the Strata specification and every fault variant, none of which existed when the model and the split were fixed) and for every fit run, the heap model lean-core-heap-flow, run by the Lean engine with that run's request size and the shape of its reply (JSON values and string bytes), predicts the allocator's peak (probe lean-heap-peak) within 5% of the reading.",
-      "rationale": "docs/fidelity-worked-example.md, round 2. Pre-registered: the model form (base, request bytes, reply values, reply string bytes), the tolerance 0.05 and the split (fit on exegra and its fixtures as declared; hold out every run whose id contains ../strata/ or --) are committed before the hold-out runs are measured, which the history shows. Round 1 chose this form from the round-1 hold-out runs, so those are fit runs now. The model reads the reply, so it explains the heap of a call from the trace the call produces, which any implementation of the semantics produces too; it does not forecast before running, which the trace length makes impossible in general. Supported, never verified: it holds of the build the recording names, on those inputs.",
+      "statement": "For every hold-out run of the recording of the Lean core's engine calls (every run of the Strata specification and every fault variant) and for every fit run, the heap model lean-core-heap-flow, run by the Lean engine with that run's request size, the shape of its reply (JSON values and string bytes) and the steps its reply does not list, predicts the allocator's peak (probe lean-heap-peak) within 5% of the reading.",
+      "rationale": "docs/fidelity-worked-example.md, round 3. Pre-registered, as in round 2: the model form (base, request bytes, reply values, reply string bytes, and now the steps a reply does not list), the tolerance 0.05 and the split (fit on exegra and its fixtures as declared, now with tests/fixtures/heap-calibration, whose runs are metrics only; hold out every run whose id contains ../strata/ or --) are committed before the hold-out runs are measured on the round-3 engine, which the history shows. Round 2 measured the hold-out on the engine before streaming, so the ordinary Strata runs are a re-measurement, not unseen; five Strata performance runs (perf-burst-8, perf-burst-64, perf-rate-2500, 5000 and 10000) were measured while diagnosing round 3, and the cost per hidden step was chosen knowing them. The model reads the reply and the step count, so it explains the heap of a call from what the call produces; it does not forecast before running, which the trace length makes impossible in general. Supported, never verified: it holds of the build the recording names, on those inputs.",
       "subjects": [
         "lean-call-boundary",
         "fidelity-checker"
@@ -1114,7 +1114,7 @@
         "scenario": "lean-core-heap-sim",
         "measurement": {
           "file": "evidence/memory/lean-heap.jsonl",
-          "digest": "sha256:11a0cf9da3289cec30a1eef3f28b731a312f0359c76899c790f3fa0ca1f83813"
+          "digest": "sha256:pending"
         },
         "inputs": {
           "engine-call-started": [
@@ -1122,7 +1122,8 @@
           ],
           "engine-call-replied": [
             "values",
-            "stringBytes"
+            "stringBytes",
+            "hiddenSteps"
           ]
         },
         "parameters": [
@@ -1171,6 +1172,18 @@
               {
                 "behavior": "lean-reply-heap-flow",
                 "variable": "perStringByte"
+              }
+            ]
+          },
+          {
+            "behavior": "lean-core-heap-flow",
+            "variable": "perHiddenStep",
+            "feature": "hiddenSteps",
+            "scale": 1000,
+            "also": [
+              {
+                "behavior": "lean-reply-heap-flow",
+                "variable": "perHiddenStep"
               }
             ]
           }
@@ -1230,6 +1243,68 @@
       "guaranteeClass": "fidelity",
       "evaluate": {
         "method": "external-evidence"
+      }
+    },
+    {
+      "id": "metrics-run-memory-independent-of-state-size",
+      "kind": "invariant",
+      "statement": "A run whose output is metrics only does not keep a configuration per step: the Lean core's heap for it grows with the number of steps and requests by a bounded amount each, not with the size of the configuration, so the same number of steps with ten times as many waiting requests peaks within a small constant of the smaller run.",
+      "rationale": "Found by the heap model of the Lean core (docs/fidelity-worked-example.md, round 2): metrics-mode runs of Strata peaked at 238 MB (500 clients) and 877 MB (1,000 clients) for replies of about 13 KB, because the run kept every step's record with its resource state (each queue of waiting requests) until the end, and the calculus path kept whole configurations. The implementation (Exegra.Impl.runInputV2) now folds the measured outputs as the run goes (Exegra.V2.Stream) and keeps only the latest configuration; the definition (Exegra.runAnyValue) still keeps every step, and engine-run-refines-definition proves the two return the same text on every input.",
+      "subjects": [
+        "formal-semantics",
+        "simulation-engine",
+        "lean-call-boundary"
+      ],
+      "guaranteeClass": "fidelity",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "streamed-metrics-equal-trace-metrics",
+      "kind": "invariant",
+      "statement": "The measured outputs folded step by step as a run goes (Exegra.V2.Stream) are exactly the measured outputs computed from the whole trace (Exegra.V2.Encode.metrics), for every input, initial configuration and list of steps.",
+      "rationale": "The definition of the measured outputs is a function of the whole trace (docs/simulation.md, Measured outputs). A run in metrics mode does not keep the trace; this theorem is what lets it fold instead. Request lifecycles are folds already; resource signals are integrated segment by segment from the latest configuration; transition firings and resource records are kept as names and records, not configurations.",
+      "subjects": [
+        "formal-semantics",
+        "simulation-engine"
+      ],
+      "evaluate": {
+        "method": "lean-theorem",
+        "theorem": "Exegra.V2.Stream.metrics_fold",
+        "about": [
+          "Exegra.V2.Stream.metricsOf",
+          "Exegra.V2.Encode.metrics"
+        ]
+      }
+    },
+    {
+      "id": "simultaneous-firings-bounded-stack",
+      "kind": "invariant",
+      "statement": "A step whose entry many instances receive at once (an event delivered to thousands of instances) runs to completion on both paths of the engine: the Lean core's stack does not grow with the number of instances or of pending entries, so a step firing 3000 instances completes on a tenth of Node's default stack.",
+      "rationale": "Found by measuring Strata's perf-rate-10000 (docs/fidelity-worked-example.md, round 2), which trapped with Maximum call stack size exceeded, and by the test written for it (tests/core/metrics-stream.test.js), which found the rest: six evaluations recursed once per instance or per pending entry without a tail call. The legacy interpreter's fireAll (now an accumulator, fireAll_eq_rec), copyMachines and copyPending; the calculus's winnersOf (the scheduler runs winnersGo, winnersGo_eq and winners_eq), phase2 (the scheduler runs phase2Fast, phase2Fast_eq and deliverAt_eq) and finList (now List.finRange, with finList_succ giving the recursion's equation; it was also quadratic). The definitions the theorems are about are unchanged except finList, so every theorem about a run still holds. The test runs in a child process with a tenth of the stack, so that any evaluation recursing once per instance traps at a few hundred instances; on the round-2 engine it traps on both paths.",
+      "subjects": [
+        "formal-semantics",
+        "simulation-engine"
+      ],
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "fire-all-equals-recursive",
+      "kind": "invariant",
+      "statement": "Firing the winners of a step with an accumulator (Exegra.V2.fireAll) returns exactly what firing them by structural recursion (Exegra.V2.fireAllRec) returns, for every list of winners.",
+      "subjects": [
+        "formal-semantics"
+      ],
+      "evaluate": {
+        "method": "lean-theorem",
+        "theorem": "Exegra.V2.fireAll_eq_rec",
+        "about": [
+          "Exegra.V2.fireAll",
+          "Exegra.V2.fireAllRec"
+        ]
       }
     }
   ]

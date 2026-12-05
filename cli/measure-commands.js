@@ -14,7 +14,7 @@ import { CliError, usage, INLINE_OPTIONS, listValue, requireModel, requireEntity
 export const MEASURE_COMMANDS = {
   measure: {
     usage: 'measure [--scenarios a,b] [--variants] [--repeat N] [--probes a,b] [--out <file.jsonl>] [--append]',
-    summary: 'Run the engine call of each scenario of the project alone on a fresh instance of the Lean core, --repeat times (default 3), and record what it received and replied and what the probes read (docs/fidelity.md, "Recording"): rows engine-call-started {inputBytes}, engine-call-replied {outputBytes, steps, values, stringBytes} and engine-call-finished with measures, one run per scenario, named <project>/<scenario>; --variants measures instead the fault variants of each scenario that declares faults: with none of them (<scenario>--none) and, when it declares several, with each alone (<scenario>--<fault>), as the conformance goldens do; the scenarios as declared are what a run without it measures. A reading the registry marks deterministic must repeat exactly, or the run is not recorded (skipped, reason nondeterministic). --out writes the rows as JSON Lines with a header (the tool, the Lean build, the Node version, the date), --append adds the runs to an existing file without a second header. Prints the runs, what was skipped and the digest of the file.',
+    summary: 'Run the engine call of each scenario of the project alone on a fresh instance of the Lean core, --repeat times (default 3), and record what it received and replied and what the probes read (docs/fidelity.md, "Recording"): rows engine-call-started {inputBytes}, engine-call-replied {outputBytes, steps, hiddenSteps, values, stringBytes} and engine-call-finished with measures, one run per scenario, named <project>/<scenario>; --variants measures instead the fault variants of each scenario that declares faults: with none of them (<scenario>--none) and, when it declares several, with each alone (<scenario>--<fault>), as the conformance goldens do; the scenarios as declared are what a run without it measures. A reading the registry marks deterministic must repeat exactly, or the run is not recorded (skipped, reason nondeterministic). --out writes the rows as JSON Lines with a header (the tool, the Lean build, the Node version, the date), --append adds the runs to an existing file without a second header. Prints the runs, what was skipped and the digest of the file.',
     options: { scenarios: { type: 'string' }, variants: { type: 'boolean' }, repeat: { type: 'string' }, probes: { type: 'string' }, out: { type: 'string' }, append: { type: 'boolean' }, ...INLINE_OPTIONS },
     run: async (ctx) => {
       const { project } = await loadProject(ctx);
@@ -57,7 +57,7 @@ export const MEASURE_COMMANDS = {
       }
       const runsOut = [];
       for (let i = 0; i < m.rows.length; i += 3) {
-        runsOut.push({ run: m.rows[i].run, inputBytes: m.rows[i].payload.inputBytes, outputBytes: m.rows[i + 1].payload.outputBytes, steps: m.rows[i + 1].payload.steps, measures: m.rows[i + 2].measures });
+        runsOut.push({ run: m.rows[i].run, inputBytes: m.rows[i].payload.inputBytes, outputBytes: m.rows[i + 1].payload.outputBytes, steps: m.rows[i + 1].payload.steps, hiddenSteps: m.rows[i + 1].payload.hiddenSteps, measures: m.rows[i + 2].measures });
       }
       return { result: { runs: runsOut, skipped: m.skipped, repeat, build: leanBuild(), written }, semanticHash: project.semanticHash };
     },

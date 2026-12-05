@@ -14,7 +14,7 @@ its status.
 | 5. Compositionality | none | none |
 | 6. Refinement | none | `lean-core-heap-phases-refine` (verified), `quantity-bounds-compose` (not-evaluated), `quantity-check-exact` (not-evaluated), `quantity-equals-compose` (not-evaluated), `quantity-equals-implies-bounds` (not-evaluated), `quantity-sum-order-free` (not-evaluated) |
 | 7. Implementation conformance | none | none |
-| 8. Simulation fidelity | none | `draw-memory-independent-of-support` (inconclusive), `fidelity-fit-on-fit-runs` (not-evaluated), `fidelity-judged-on-holdout` (not-evaluated), `lean-core-heap-model-fits` (violated), `measure-records-fresh-engine-calls` (not-evaluated), `quantity-refinement-checked` (inconclusive), `replay-reports-measure-divergence` (not-evaluated) |
+| 8. Simulation fidelity | none | `draw-memory-independent-of-support` (inconclusive), `fidelity-fit-on-fit-runs` (not-evaluated), `fidelity-judged-on-holdout` (not-evaluated), `lean-core-heap-model-fits` (inconclusive), `measure-records-fresh-engine-calls` (not-evaluated), `metrics-run-memory-independent-of-state-size` (inconclusive), `quantity-refinement-checked` (inconclusive), `replay-reports-measure-divergence` (not-evaluated) |
 | Change impact | none | `admit-refuses-theorem-weakening` (not-evaluated), `admit-takes-change-sets` (not-evaluated), `change-impact-remarks-dependents` (not-evaluated), `impact-changed-claim-remarked` (not-evaluated), `impact-direct-dependency-remarked` (not-evaluated), `impact-proof-only-not-weakened` (not-evaluated), `impact-statement-change-weakens` (not-evaluated), `verify-reruns-only-impacted-evidence` (not-evaluated) |
 
 ## Counts
@@ -25,9 +25,9 @@ its status.
 | Relationships | 393 |
 | Behaviors | 45 |
 | Scenarios | 39 |
-| Claims | 657 |
+| Claims | 661 |
 | Claims shown established | 0 |
-| Claims inconclusive | 56 |
-| Claims not-evaluated | 532 |
+| Claims inconclusive | 59 |
+| Claims not-evaluated | 534 |
 | Claims verified | 23 |
-| Claims violated | 46 |
+| Claims violated | 45 |

@@ -430,7 +430,7 @@ def stepRecWith (I : Info) (sys : Core.Behav.Sys) (mask : List Bool) (c : Core.B
         -- whose sends' outcomes phase 2 records in effect order
         let calcR : Option (List Core.Behav.MState × Core.Behav.Emitted) :=
           match Core.Behav.winners R act c0 e1 with
-          | .ok cws => (Core.Behav.phase2 R c0 e1 cws c1.machines).toOption
+          | .ok cws => (Core.Behav.phase2Fast R c0 e1 cws c1.machines).toOption
           | .error _ => none
         let (wacts, lw0) : List Core.Behav.Act × Core.Behav.World := match calcR with
           | some (cms, cbs) =>

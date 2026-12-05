@@ -13,7 +13,8 @@
     "vars": {
      "base": 1349648,
      "inputHeld": 1981449,
-     "outputHeld": 1041792,
+     "outputHeld": 2708292,
+     "perHiddenStep": 500000,
      "perInput": 18977,
      "perStringByte": 2530,
      "perValue": 115885
@@ -59,6 +60,7 @@
      "base": 1349648,
      "inputHeld": 0,
      "outputHeld": 0,
+     "perHiddenStep": 500000,
      "perInput": 18977,
      "perStringByte": 2530,
      "perValue": 115885
@@ -83,6 +85,7 @@
    {
     "event": "engine-call-replied",
     "payload": {
+     "hiddenSteps": 3333,
      "outputBytes": 77877,
      "steps": 10,
      "stringBytes": 55555,
@@ -151,6 +154,7 @@
        "base": 1349648,
        "inputHeld": 1981449,
        "outputHeld": 0,
+       "perHiddenStep": 500000,
        "perInput": 18977,
        "perStringByte": 2530,
        "perValue": 115885
@@ -184,6 +188,7 @@
      {
       "event": "engine-call-replied",
       "payload": {
+       "hiddenSteps": 3333,
        "outputBytes": 77877,
        "steps": 10,
        "stringBytes": 55555,
@@ -314,6 +319,7 @@
        "base": 1349648,
        "inputHeld": 1981449,
        "outputHeld": 0,
+       "perHiddenStep": 500000,
        "perInput": 18977,
        "perStringByte": 2530,
        "perValue": 115885
@@ -325,6 +331,7 @@
      {
       "event": "engine-call-replied",
       "payload": {
+       "hiddenSteps": 3333,
        "outputBytes": 77877,
        "steps": 10,
        "stringBytes": 55555,
@@ -434,7 +441,8 @@
       "vars": {
        "base": 1349648,
        "inputHeld": 1981449,
-       "outputHeld": 1041792,
+       "outputHeld": 2708292,
+       "perHiddenStep": 500000,
        "perInput": 18977,
        "perStringByte": 2530,
        "perValue": 115885
@@ -489,7 +497,7 @@
        {
         "class": "default",
         "instance": "lean-core-heap-flow",
-        "units": 1041792
+        "units": 2708292
        }
       ],
       "waiting": []
@@ -515,6 +523,7 @@
    "event": {
     "id": "engine-call-replied",
     "payload": {
+     "hiddenSteps": 3333,
      "outputBytes": 77877,
      "steps": 10,
      "stringBytes": 55555,
@@ -537,7 +546,7 @@
      "instance": 0,
      "sets": [
       {
-       "after": 1041792,
+       "after": 2708292,
        "before": 0,
        "variable": "outputHeld"
       }
@@ -589,7 +598,8 @@
       "vars": {
        "base": 1349648,
        "inputHeld": 1981449,
-       "outputHeld": 1041792,
+       "outputHeld": 2708292,
+       "perHiddenStep": 500000,
        "perInput": 18977,
        "perStringByte": 2530,
        "perValue": 115885
@@ -622,7 +632,7 @@
        {
         "class": "default",
         "instance": "lean-core-heap-flow",
-        "units": 1041792
+        "units": 2708292
        }
       ],
       "waiting": []
@@ -699,7 +709,8 @@
       "vars": {
        "base": 1349648,
        "inputHeld": 1981449,
-       "outputHeld": 1041792,
+       "outputHeld": 2708292,
+       "perHiddenStep": 500000,
        "perInput": 18977,
        "perStringByte": 2530,
        "perValue": 115885
@@ -774,7 +785,7 @@
      "class": "default",
      "request": null,
      "resource": "lean-core-heap",
-     "units": 1041792
+     "units": 2708292
     }
    ],
    "responsible": [

@@ -218,7 +218,7 @@
    "kind": "component",
    "implicit": false,
    "knowledge": "transparent",
-   "elements": 24
+   "elements": 25
   },
   {
    "id": "generation-readiness",
@@ -470,7 +470,7 @@
    "kind": "component",
    "implicit": false,
    "knowledge": "transparent",
-   "elements": 12
+   "elements": 13
   },
   {
    "id": "self-model-replay",
@@ -9437,6 +9437,41 @@
     "query": {
      "from": "formal-semantics",
      "to": "proof-export",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "formal-semantics->resource-model:imports",
+   "from": "formal-semantics",
+   "to": "resource-model",
+   "kind": "imports",
+   "class": "static",
+   "lifted": true,
+   "witnesses": [
+    "extracted:imports:formal/Exegra/V2/StreamRun.lean=>formal/Exegra/V2/Stream.lean"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:formal/Exegra/V2/StreamRun.lean=>formal/Exegra/V2/Stream.lean"
+    ],
+    "reads": [],
+    "query": {
+     "from": "formal-semantics",
+     "to": "resource-model",
      "kind": "imports"
     }
    }
@@ -20395,6 +20430,7 @@
    "extracted:imports:formal/Exegra/Impl/Refinement.lean=>formal/Exegra/Impl/Semantics.lean",
    "extracted:imports:formal/Exegra/Impl/Semantics.lean=>formal/Exegra/Format2B.lean",
    "extracted:imports:formal/Exegra/Impl/Semantics.lean=>formal/Exegra/Impl/Json.lean",
+   "extracted:imports:formal/Exegra/Impl/Semantics.lean=>formal/Exegra/V2/StreamRun.lean",
    "extracted:imports:formal/Exegra/Input.lean=>formal/Exegra/Json.lean",
    "extracted:imports:formal/Exegra/Json.lean=>formal/Exegra/Value.lean",
    "extracted:imports:formal/Exegra/Multiscale.lean=>formal/Exegra/Json.lean",
@@ -20404,6 +20440,7 @@
    "extracted:imports:formal/Exegra/V2/B/Settle.lean=>formal/Exegra/V2/B/Info.lean",
    "extracted:imports:formal/Exegra/V2/B/Step.lean=>formal/Exegra/V2/B/Settle.lean",
    "extracted:imports:formal/Exegra/V2/Dispatch.lean=>formal/Exegra/V2/B/Run.lean",
+   "extracted:imports:formal/Exegra/V2/StreamRun.lean=>formal/Exegra/V2/Dispatch.lean",
    "extracted:imports:formal/Exegra/Value.lean=>formal/Exegra/Number.lean"
   ],
   "generation-readiness": [
@@ -20622,7 +20659,8 @@
    "extracted:imports:formal/Exegra/V2/Input.lean=>formal/Exegra/Resource.lean",
    "extracted:imports:formal/Exegra/V2/Interp.lean=>formal/Exegra/V2/Effects.lean",
    "extracted:imports:formal/Exegra/V2/Metrics.lean=>formal/Exegra/V2/Refuse.lean",
-   "extracted:imports:formal/Exegra/V2/Refuse.lean=>formal/Exegra/V2/Interp.lean"
+   "extracted:imports:formal/Exegra/V2/Refuse.lean=>formal/Exegra/V2/Interp.lean",
+   "extracted:imports:formal/Exegra/V2/Stream.lean=>formal/Exegra/V2/Encode.lean"
   ],
   "self-model-replay": [],
   "semantic-abstraction": [
@@ -21624,7 +21662,8 @@
   "formal-semantics": {
    "out": [
     "extracted:imports:formal/Exegra/BoundaryExplore.lean=>formal/Exegra/ProveB.lean",
-    "extracted:imports:formal/Exegra/V2/B/Info.lean=>formal/Exegra/Elab.lean"
+    "extracted:imports:formal/Exegra/V2/B/Info.lean=>formal/Exegra/Elab.lean",
+    "extracted:imports:formal/Exegra/V2/StreamRun.lean=>formal/Exegra/V2/Stream.lean"
    ],
    "in": [
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Boundary.lean",
@@ -22457,6 +22496,7 @@
     "extracted:imports:formal/Exegra/Core/Behav/Syntax.lean=>formal/Exegra/Resource.lean",
     "extracted:imports:formal/Exegra/Core/BehavExec.lean=>formal/Exegra/Random.lean",
     "extracted:imports:formal/Exegra/Elab.lean=>formal/Exegra/Format2.lean",
+    "extracted:imports:formal/Exegra/V2/StreamRun.lean=>formal/Exegra/V2/Stream.lean",
     "extracted:imports:formal/Main.lean=>formal/Exegra/Format2.lean",
     "load-aspect-depends-on-resource-model",
     "simulation-contract-calls-resource-model",
@@ -25377,7 +25417,8 @@
      "contract": null,
      "witnesses": [
       "extracted:imports:formal/Exegra/BoundaryExplore.lean=>formal/Exegra/ProveB.lean",
-      "extracted:imports:formal/Exegra/V2/B/Info.lean=>formal/Exegra/Elab.lean"
+      "extracted:imports:formal/Exegra/V2/B/Info.lean=>formal/Exegra/Elab.lean",
+      "extracted:imports:formal/Exegra/V2/StreamRun.lean=>formal/Exegra/V2/Stream.lean"
      ],
      "events": [],
      "ports": [],
@@ -27550,6 +27591,7 @@
       "extracted:imports:formal/Exegra/Core/Behav/Syntax.lean=>formal/Exegra/Resource.lean",
       "extracted:imports:formal/Exegra/Core/BehavExec.lean=>formal/Exegra/Random.lean",
       "extracted:imports:formal/Exegra/Elab.lean=>formal/Exegra/Format2.lean",
+      "extracted:imports:formal/Exegra/V2/StreamRun.lean=>formal/Exegra/V2/Stream.lean",
       "extracted:imports:formal/Main.lean=>formal/Exegra/Format2.lean"
      ],
      "events": [],

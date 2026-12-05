@@ -54,12 +54,16 @@ def initPairs (I : Info) (sys : Core.Behav.Sys) (mask : List Bool) : List (CEntr
     else (q, n)) (q, n)
   (q, n)
 
-structure RunB where
+/-- A run of the calculus scheduler with its bookkeeping, keeping its steps in `kept` (as `RunS`: the
+definition keeps every record, newest first; a run whose output is metrics only folds them). -/
+structure RunB (σ : Type) where
   state : Core.Behav.State
   book : Book
   metas : List PMeta
   seq : Nat
-  stepsRev : List Step2
+  kept : σ
+  /-- The number of steps taken. -/
+  count : Nat := 0
   outcome : Outcome2
   /-- Format 2's id (sequence number) of each calculus request. -/
   rs : List (Nat × Nat) := []
@@ -80,8 +84,8 @@ def headOf (I : Info) (c : Core.Behav.Cfg) (metas : List PMeta) : Entry :=
   | _, _ => default
 
 /-- The record of a failed step. -/
-def failRec (I : Info) (sys : Core.Behav.Sys) (mask : List Bool) (c : Core.Behav.Cfg) (r : RunB) : Step2 :=
-  let taken := r.stepsRev.length
+def failRec (I : Info) (sys : Core.Behav.Sys) (mask : List Bool) (c : Core.Behav.Cfg) (r : RunB σ) : Step2 :=
+  let taken := r.count
   let (kind, msg, h) := match stepRec I sys mask c r.metas r.seq taken r.book none r.rs r.created r.rcs r.lq with
     | .fail k msg h => (k, msg, h)
     | .ok _ => (.deliver, "internal: the calculus step failed where its record did not", none)
@@ -91,10 +95,10 @@ def failRec (I : Info) (sys : Core.Behav.Sys) (mask : List Bool) (c : Core.Behav
 
 /-- The record of a committed step and the run's bookkeeping after it, or the record of an internal
 error when the recorded step does not arrive at the configuration `Exec.step` committed. -/
-def commitRec (I : Info) (sys : Core.Behav.Sys) (mask : List Bool) (c : Core.Behav.Cfg) (r : RunB)
+def commitRec (I : Info) (sys : Core.Behav.Sys) (mask : List Bool) (c : Core.Behav.Cfg) (r : RunB σ)
     (s' : Core.Behav.State) :
     Except Step2 (Step2 × Book × List PMeta × Nat × List (Nat × Nat) × List Nat × List (String × Nat) × LQIds) :=
-  let taken := r.stepsRev.length
+  let taken := r.count
   let head := headOf I c r.metas
   let internal (msg : String) : Step2 :=
     { blankB I taken head .deliver (toConf I c r.metas r.book r.rs r.created r.rcs r.lq) with error := some msg }
@@ -109,32 +113,33 @@ def commitRec (I : Info) (sys : Core.Behav.Sys) (mask : List Bool) (c : Core.Beh
               o.rcs, o.lq)
   | _, _ => .error (internal "internal: the calculus step committed where its record failed")
 
-/-- One step of the run: `Exec.step` decides the next state; `stepRec` records it. -/
-def advanceB (I : Info) (sys : Core.Behav.Sys) (bound : Nat) (r : RunB) : RunB :=
+/-- One step of the run: `Exec.step` decides the next state; `stepRec` records it, and the record is
+given to `push`. -/
+def advanceB (push : σ → Step2 → σ) (I : Info) (sys : Core.Behav.Sys) (bound : Nat) (r : RunB σ) : RunB σ :=
   match r.state with
   | .err _ _ => { r with outcome := .error }
   | .run mask c =>
     match Core.Behav.Exec.step sys r.state r.book with
     | .idle => { r with outcome := .quiescent }
     | .stopped => { r with outcome := .stopped }
-    | .failed _ => { r with stepsRev := failRec I sys mask c r :: r.stepsRev, outcome := .error }
+    | .failed _ => { r with kept := push r.kept (failRec I sys mask c r), count := r.count + 1, outcome := .error }
     | .committed _ s' _ =>
       match commitRec I sys mask c r s' with
       | .ok (rec_, book, metas, seq, rs, created, rcs, lq) =>
-        { state := s', book, metas, seq, rs, created, rcs, lq, stepsRev := rec_ :: r.stepsRev,
+        { state := s', book, metas, seq, rs, created, rcs, lq, kept := push r.kept rec_, count := r.count + 1,
           outcome := if s'.cfg.pending.isEmpty then .quiescent
-            else if r.stepsRev.length + 1 ≥ bound then .stepLimit else .running }
-      | .error rec_ => { r with stepsRev := rec_ :: r.stepsRev, outcome := .error }
+            else if r.count + 1 ≥ bound then .stepLimit else .running }
+      | .error rec_ => { r with kept := push r.kept rec_, count := r.count + 1, outcome := .error }
 
-def loopB (I : Info) (sys : Core.Behav.Sys) (bound : Nat) : Nat → RunB → RunB
+def loopB (push : σ → Step2 → σ) (I : Info) (sys : Core.Behav.Sys) (bound : Nat) : Nat → RunB σ → RunB σ
   | 0, r => r
-  | fuel + 1, r => if r.outcome = .running then loopB I sys bound fuel (advanceB I sys bound r) else r
+  | fuel + 1, r => if r.outcome = .running then loopB push I sys bound fuel (advanceB push I sys bound r) else r
 
-/-- One advance either adds no step and stops, or adds one step, and runs on only below the bound. -/
-theorem advanceB_len (I : Info) (sys : Core.Behav.Sys) (bound : Nat) (r : RunB) :
-    ((advanceB I sys bound r).stepsRev.length = r.stepsRev.length ∧ (advanceB I sys bound r).outcome ≠ .running) ∨
-    ((advanceB I sys bound r).stepsRev.length = r.stepsRev.length + 1 ∧
-      ((advanceB I sys bound r).outcome = .running → r.stepsRev.length + 1 < bound)) := by
+/-- One advance either takes no step and stops, or takes one step, and runs on only below the bound. -/
+theorem advanceB_len (push : σ → Step2 → σ) (I : Info) (sys : Core.Behav.Sys) (bound : Nat) (r : RunB σ) :
+    ((advanceB push I sys bound r).count = r.count ∧ (advanceB push I sys bound r).outcome ≠ .running) ∨
+    ((advanceB push I sys bound r).count = r.count + 1 ∧
+      ((advanceB push I sys bound r).outcome = .running → r.count + 1 < bound)) := by
   unfold advanceB
   split
   · left; simp
@@ -144,7 +149,7 @@ theorem advanceB_len (I : Info) (sys : Core.Behav.Sys) (bound : Nat) (r : RunB) 
     · right; simp
     · split
       · right
-        simp only [List.length_cons, true_and]
+        simp only [true_and]
         intro h
         split at h
         · cases h
@@ -156,10 +161,10 @@ theorem advanceB_len (I : Info) (sys : Core.Behav.Sys) (bound : Nat) (r : RunB) 
 /-- **The run stops within the bound**: from a run whose steps are below the bound while it runs,
 `loopB` with `fuel` advances ends with an outcome other than `running` and at most `bound` steps,
 when `fuel` advances suffice to reach the bound. -/
-theorem loopB_stops (I : Info) (sys : Core.Behav.Sys) (bound : Nat) : (fuel : Nat) → (r : RunB) →
-    r.stepsRev.length ≤ bound → (r.outcome = .running → r.stepsRev.length < bound) →
-    (r.outcome = .running → bound ≤ r.stepsRev.length + fuel) →
-    (loopB I sys bound fuel r).outcome ≠ .running ∧ (loopB I sys bound fuel r).stepsRev.length ≤ bound
+theorem loopB_stops (push : σ → Step2 → σ) (I : Info) (sys : Core.Behav.Sys) (bound : Nat) : (fuel : Nat) → (r : RunB σ) →
+    r.count ≤ bound → (r.outcome = .running → r.count < bound) →
+    (r.outcome = .running → bound ≤ r.count + fuel) →
+    (loopB push I sys bound fuel r).outcome ≠ .running ∧ (loopB push I sys bound fuel r).count ≤ bound
   | 0, r, hl, hrun, hfuel => by
     simp only [loopB]
     refine ⟨fun h => ?_, hl⟩
@@ -169,18 +174,81 @@ theorem loopB_stops (I : Info) (sys : Core.Behav.Sys) (bound : Nat) : (fuel : Na
     split
     · rename_i hr
       have hlt := hrun hr
-      apply loopB_stops I sys bound fuel
-      · rcases advanceB_len I sys bound r with ⟨h1, _⟩ | ⟨h1, _⟩ <;> omega
+      apply loopB_stops push I sys bound fuel
+      · rcases advanceB_len push I sys bound r with ⟨h1, _⟩ | ⟨h1, _⟩ <;> omega
       · intro h'
-        rcases advanceB_len I sys bound r with ⟨_, h2⟩ | ⟨_, h2⟩
+        rcases advanceB_len push I sys bound r with ⟨_, h2⟩ | ⟨_, h2⟩
         · exact absurd h' h2
         · have := h2 h'; omega
       · intro h'
-        rcases advanceB_len I sys bound r with ⟨_, h2⟩ | ⟨h1, _⟩
+        rcases advanceB_len push I sys bound r with ⟨_, h2⟩ | ⟨h1, _⟩
         · exact absurd h' h2
         · have := hfuel hr; omega
     · rename_i hr
       exact ⟨hr, hl⟩
+
+/-- The run with its kept steps mapped by `f`. -/
+def RunB.mapKept (f : σ → τ) (r : RunB σ) : RunB τ :=
+  { state := r.state, book := r.book, metas := r.metas, seq := r.seq, kept := f r.kept, count := r.count,
+    outcome := r.outcome, rs := r.rs, created := r.created, rcs := r.rcs, lq := r.lq }
+
+theorem failRec_mapKept (f : σ → τ) (I : Info) (sys : Core.Behav.Sys) (mask : List Bool) (c : Core.Behav.Cfg)
+    (r : RunB σ) : failRec I sys mask c (r.mapKept f) = failRec I sys mask c r := rfl
+
+theorem commitRec_mapKept (f : σ → τ) (I : Info) (sys : Core.Behav.Sys) (mask : List Bool) (c : Core.Behav.Cfg)
+    (r : RunB σ) (s' : Core.Behav.State) : commitRec I sys mask c (r.mapKept f) s' = commitRec I sys mask c r s' := rfl
+
+/-- What a run keeps does not change how it runs (as `advance_mapKept`). -/
+theorem advanceB_mapKept {σ τ : Type} (push₁ : σ → Step2 → σ) (push₂ : τ → Step2 → τ) (f : σ → τ)
+    (hf : ∀ k st, f (push₁ k st) = push₂ (f k) st) (I : Info) (sys : Core.Behav.Sys) (bound : Nat) (r : RunB σ) :
+    advanceB push₂ I sys bound (r.mapKept f) = (advanceB push₁ I sys bound r).mapKept f := by
+  unfold advanceB
+  rw [show (r.mapKept f).state = r.state from rfl, show (r.mapKept f).book = r.book from rfl]
+  split
+  · rfl
+  · split
+    · rfl
+    · rfl
+    · rw [failRec_mapKept]; simp only [RunB.mapKept, hf]
+    · rw [commitRec_mapKept]
+      split
+      · simp only [RunB.mapKept, hf]; rfl
+      · simp only [RunB.mapKept, hf]
+
+theorem loopB_mapKept {σ τ : Type} (push₁ : σ → Step2 → σ) (push₂ : τ → Step2 → τ) (f : σ → τ)
+    (hf : ∀ k st, f (push₁ k st) = push₂ (f k) st) (I : Info) (sys : Core.Behav.Sys) (bound : Nat) :
+    ∀ (fuel : Nat) (r : RunB σ),
+      loopB push₂ I sys bound fuel (r.mapKept f) = (loopB push₁ I sys bound fuel r).mapKept f
+  | 0, r => rfl
+  | fuel + 1, r => by
+    simp only [loopB]
+    rw [show (r.mapKept f).outcome = r.outcome from rfl]
+    split
+    · rw [advanceB_mapKept push₁ push₂ f hf, loopB_mapKept push₁ push₂ f hf I sys bound fuel]
+    · rfl
+
+/-- The definition's run keeps one record per step taken. -/
+theorem advanceB_kept_len (I : Info) (sys : Core.Behav.Sys) (bound : Nat) (r : RunB (List Step2))
+    (h : r.kept.length = r.count) :
+    (advanceB (fun ks st => st :: ks) I sys bound r).kept.length = (advanceB (fun ks st => st :: ks) I sys bound r).count := by
+  unfold advanceB
+  split
+  · exact h
+  · split
+    · exact h
+    · exact h
+    · simp [h]
+    · split <;> simp [h]
+
+theorem loopB_kept_len (I : Info) (sys : Core.Behav.Sys) (bound : Nat) :
+    ∀ (fuel : Nat) (r : RunB (List Step2)), r.kept.length = r.count →
+      (loopB (fun ks st => st :: ks) I sys bound fuel r).kept.length = (loopB (fun ks st => st :: ks) I sys bound fuel r).count
+  | 0, r, h => h
+  | fuel + 1, r, h => by
+    simp only [loopB]
+    split
+    · exact loopB_kept_len I sys bound fuel _ (advanceB_kept_len I sys bound r h)
+    · exact h
 
 /-- The stream names of the draw slots (format 2's `after:{behavior}:{transition}:{effect}`). -/
 def slotNames (I : Info) (sys : Core.Behav.Sys) : List String :=

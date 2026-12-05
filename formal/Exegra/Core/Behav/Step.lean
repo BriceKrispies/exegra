@@ -175,6 +175,50 @@ def phase2 (sys : Sys) (c : Cfg) (e : Entry) :
         | .error err => .error err
         | .ok (ms', outs) => .ok (ms', (w.mach.val, out) :: outs)
 
+/-- `phase2` with the blocks so far, newest first: a tail call per winner, so a step whose entry
+thousands of instances win does not grow the stack (claim `simultaneous-firings-bounded-stack`). -/
+def phase2Go (sys : Sys) (c : Cfg) (e : Entry) :
+    List (Winner sys) → List MState → Emitted → Except Err (List MState × Emitted)
+  | [], ms, acc => .ok (ms, acc.reverse)
+  | w :: ws, ms, acc =>
+    match ms[w.mach.val]? with
+    | none => .error .shape
+    | some own =>
+      match fireOne sys c e w own with
+      | .error err => .error err
+      | .ok (st, out) => phase2Go sys c e ws (ms.set w.mach.val st) ((w.mach.val, out) :: acc)
+
+theorem phase2Go_eq (sys : Sys) (c : Cfg) (e : Entry) :
+    ∀ (ws : List (Winner sys)) (ms : List MState) (acc : Emitted),
+      phase2Go sys c e ws ms acc = (phase2 sys c e ws ms).map fun r => (r.1, acc.reverse ++ r.2)
+  | [], ms, acc => by simp [phase2Go, phase2, Except.map]
+  | w :: ws, ms, acc => by
+    simp only [phase2Go, phase2]
+    cases ms[w.mach.val]? with
+    | none => rfl
+    | some own =>
+      simp only
+      cases fireOne sys c e w own with
+      | error err => rfl
+      | ok p =>
+        obtain ⟨st, out⟩ := p
+        simp only
+        rw [phase2Go_eq sys c e ws]
+        cases phase2 sys c e ws (ms.set w.mach.val st) with
+        | error err => rfl
+        | ok r => simp [Except.map]
+
+/-- Phase 2 as the scheduler runs it (`phase2Go`); equal to `phase2` by `phase2Fast_eq`. -/
+def phase2Fast (sys : Sys) (c : Cfg) (e : Entry) (ws : List (Winner sys)) (ms : List MState) :
+    Except Err (List MState × Emitted) :=
+  phase2Go sys c e ws ms []
+
+theorem phase2Fast_eq (sys : Sys) : phase2Fast sys = phase2 sys := by
+  funext c e ws ms
+  unfold phase2Fast
+  rw [phase2Go_eq]
+  cases phase2 sys c e ws ms <;> simp [Except.map]
+
 /-- For contrast, the calculus's model of today's rule (format 1 and format 2): each winner reads
 other machines from the configuration being written, `ms`, as earlier winners left it. It is not
 linked to `Exegra.V2` by any theorem. -/
@@ -192,11 +236,16 @@ def phase2Next (sys : Sys) (c : Cfg) (e : Entry) :
         | .error err => .error err
         | .ok (ms', outs) => .ok (ms', (w.mach.val, out) :: outs)
 
-/-- The list `[0, …, n - 1]` of `Fin n`, by structural recursion (so that kernel evaluation unfolds
-it). -/
-def finList : (n : Nat) → List (Fin n)
-  | 0 => []
-  | n + 1 => ⟨0, Nat.succ_pos n⟩ :: (finList n).map Fin.succ
+/-- The list `[0, …, n - 1]` of `Fin n`: `List.finRange`, a loop, so that it is built in linear time
+and constant stack for thousands of instances (claim `simultaneous-firings-bounded-stack`; the
+structural recursion it replaced was deep and quadratic). Kernel evaluation still unfolds it, and
+`finList_zero` and `finList_succ` give the equations of that recursion. -/
+def finList (n : Nat) : List (Fin n) := List.finRange n
+
+theorem finList_zero : finList 0 = [] := rfl
+
+theorem finList_succ (n : Nat) : finList (n + 1) = ⟨0, Nat.succ_pos n⟩ :: (finList n).map Fin.succ := by
+  unfold finList; rw [List.finRange_succ]; rfl
 
 /-- The first transition of machine `m`, among the candidate indices `is`, that leaves `own`'s
 control state on the delivered event, is a candidate (not `faultOnly`, or enabled by an active
@@ -261,12 +310,45 @@ deferred). -/
 def reachAt (act : List (Nat × Fault)) (ms : List MState) (e : Entry) (m : Nat) : Bool :=
   (ms[m]?.map fun x => x.up && e.inc.all (· == x.inc)).getD true && !pausedAt act m e.time
 
+/-- `winnersOf` with the winners so far, newest first: a tail call per machine, so an entry
+delivered to thousands of instances does not grow the stack (claim
+`simultaneous-firings-bounded-stack`). Equal to `winnersOf` by `winnersGo_eq`. -/
+def winnersGo (sys : Sys) (act : List (Nat × Fault)) (c : Cfg) (e : Entry) :
+    List (Fin sys.sig.machines) → List (Winner sys) → Except Err (List (Winner sys))
+  | [], acc => .ok acc.reverse
+  | m :: ms, acc => match choose sys act c e m with
+    | .error err => .error err
+    | .ok w => winnersGo sys act c e ms (match w with | some w => w :: acc | none => acc)
+
+theorem winnersGo_eq (sys : Sys) (act : List (Nat × Fault)) (c : Cfg) (e : Entry) :
+    ∀ (ms : List (Fin sys.sig.machines)) (acc : List (Winner sys)),
+      winnersGo sys act c e ms acc = (winnersOf sys act c e ms).map (acc.reverse ++ ·)
+  | [], acc => by simp [winnersGo, winnersOf, Except.map]
+  | m :: ms, acc => by
+    simp only [winnersGo, winnersOf]
+    cases choose sys act c e m with
+    | error err => rfl
+    | ok w =>
+      simp only
+      rw [winnersGo_eq sys act c e ms]
+      cases winnersOf sys act c e ms with
+      | error err => rfl
+      | ok ws => cases w <;> simp [Except.map]
+
 /-- The winners of a step, in machine-index order: of the addressed machines that are live and
 that the entry reaches. -/
 def winners (sys : Sys) (act : List (Nat × Fault)) (c : Cfg) (e : Entry) :
     Except Err (List (Winner sys)) :=
-  winnersOf sys act c e ((addressed sys.sig.machines e).filter
-    (fun m => liveAt c.machines m.val && reachAt act c.machines e m.val))
+  winnersGo sys act c e ((addressed sys.sig.machines e).filter
+    (fun m => liveAt c.machines m.val && reachAt act c.machines e m.val)) []
+
+/-- The winners of an entry are `winnersOf` its addressed, live, reachable machines. -/
+theorem winners_eq (sys : Sys) (act : List (Nat × Fault)) (c : Cfg) (e : Entry) :
+    winners sys act c e = winnersOf sys act c e ((addressed sys.sig.machines e).filter
+      (fun m => liveAt c.machines m.val && reachAt act c.machines e m.val)) := by
+  unfold winners
+  rw [winnersGo_eq]
+  cases winnersOf sys act c e _ <;> simp [Except.map]
 
 /-- The first acting pause fault on machine `m` at time `t`, with its index. -/
 def pauseOf (act : List (Nat × Fault)) (m t : Nat) : Option (Nat × Fault) :=

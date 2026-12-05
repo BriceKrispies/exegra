@@ -10,7 +10,7 @@ namespace Exegra.Core.Behav
 
 theorem mem_finList : (n : Nat) → (m : Fin n) → m ∈ finList n
   | n + 1, m => by
-    simp only [finList, List.mem_cons, List.mem_map]
+    simp only [finList_succ, List.mem_cons, List.mem_map]
     cases m using Fin.cases with
     | zero => exact Or.inl rfl
     | succ j => exact Or.inr ⟨j, mem_finList n j, rfl⟩
@@ -738,6 +738,7 @@ theorem deliver_ne_sort {sys : Sys} (hwf : sys.WF) {mask : List Bool} {c : Cfg} 
   · have hte : ((c1.popP (sys.active mask) sys.sig.machines k e1).time : Int) ≤ maxSafe := by
       have : (c1.popP (sys.active mask) sys.sig.machines k e1).time = e.time := by rw [he1]; rfl
       rw [this]; exact maxSafe_of_lt hel
+    rw [winners_eq] at hw
     exact winnersOf_ne_sort (c := c1.popP (sys.active mask) sys.sig.machines k e1) (WF.transWT hwf) (hfr.shaped hs) hte _ hw
   · have hte : ((c1.popP (sys.active mask) sys.sig.machines k e1).time : Int) ≤ maxSafe := by
       have : (c1.popP (sys.active mask) sys.sig.machines k e1).time = e.time := by rw [he1]; rfl

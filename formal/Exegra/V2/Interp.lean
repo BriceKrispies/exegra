@@ -350,19 +350,21 @@ def responsibleOf (i : Input) (event : String) (fired : List Fired2) (faults : L
     | none => acc) (if event == "" then [] else [event])
   faults.foldl (fun acc f => add acc f.fault) acc
 
-def copyMachines : List (String × Machine) → Nat → List (String × Machine) × Nat
-  | [], n => ([], n)
-  | (id, m) :: ms, n =>
+/-- The copies of the machines' variables, numbering their objects from `n`, with the copies so far
+newest first in `acc`: a tail call per machine, so the stack does not grow with the instance count
+(claim `simultaneous-firings-bounded-stack`). -/
+def copyMachines : List (String × Machine) → Nat → (acc : List (String × Machine) := []) → List (String × Machine) × Nat
+  | [], n, acc => (acc.reverse, n)
+  | (id, m) :: ms, n, acc =>
     let (vars, n1) := Value.copyFields m.vars n
-    let (rest, n2) := copyMachines ms n1
-    ((id, { m with vars }) :: rest, n2)
+    copyMachines ms n1 ((id, { m with vars }) :: acc)
 
-def copyPending : List Entry → Nat → List Entry × Nat
-  | [], n => ([], n)
-  | p :: ps, n =>
+/-- The copies of the pending entries' payloads (as `copyMachines`: a tail call per entry). -/
+def copyPending : List Entry → Nat → (acc : List Entry := []) → List Entry × Nat
+  | [], n, acc => (acc.reverse, n)
+  | p :: ps, n, acc =>
     let (payload, n1) := p.payload.copy n
-    let (rest, n2) := copyPending ps n1
-    ({ p with payload } :: rest, n2)
+    copyPending ps n1 ({ p with payload } :: acc)
 
 /-- The deep copy of a configuration (machines, then pending payloads), as in format 1. -/
 def Conf.copy (c : Conf) (n : Nat) : Conf × Nat :=
@@ -790,36 +792,55 @@ def Outcome2.name : Outcome2 → String
   | .running => "running" | .quiescent => "quiescent" | .stepLimit => "step-limit"
   | .error => "error" | .stopped => "stopped"
 
-structure Run where
+/-- A run, keeping its steps in `kept`: the definition keeps every step record (`List Step2`, newest
+first); the implementation of a run whose output is metrics only folds them into its measured
+outputs instead (`Exegra.V2.Stream`). -/
+structure RunS (σ : Type) where
   config : Config
-  stepsRev : List Step2
+  kept : σ
   outcome : Outcome2
-  /-- `stepsRev.length`, kept so that a step does not walk the list. -/
+  /-- The number of steps taken, kept so that a step does not walk the list. -/
   count : Nat := 0
 
-/-- A step record as kept for a run in metrics mode: its configuration holds only the time and the
-resources, all the measured outputs read of it (`signalPoints`), so a long run does not keep every
-configuration of every machine. -/
-def keepRec (env : Env) (rec : Step2) : Step2 :=
-  if env.input.scenario.output == "metrics" then
-    { rec with config := { rec.config with machines := [], insts := [], pending := [], lqueues := [], workloads := [] } }
-  else rec
+/-- The run with its kept steps mapped by `f`. -/
+def RunS.mapKept (f : σ → τ) (r : RunS σ) : RunS τ :=
+  { config := r.config, kept := f r.kept, outcome := r.outcome, count := r.count }
 
-def advance (env : Env) (bound : Nat) (r : Run) : Run :=
+/-- One step of the run, its record given to `push`. -/
+def advance (push : σ → Step2 → σ) (env : Env) (bound : Nat) (r : RunS σ) : RunS σ :=
   match step env r.config with
   | .idle => { r with outcome := .quiescent }
   | .stopped => { r with outcome := .stopped }
   | .committed rec next =>
-    { config := next, stepsRev := keepRec env rec :: r.stepsRev, count := r.count + 1,
+    { config := next, kept := push r.kept rec, count := r.count + 1,
       outcome :=
         if next.conf.pending.isEmpty then .quiescent
         else if r.count + 1 ≥ bound then .stepLimit
         else .running }
-  | .failed rec => { r with stepsRev := keepRec env rec :: r.stepsRev, count := r.count + 1, outcome := .error }
+  | .failed rec => { r with kept := push r.kept rec, count := r.count + 1, outcome := .error }
 
-def loop (env : Env) (bound : Nat) : Nat → Run → Run
+def loop (push : σ → Step2 → σ) (env : Env) (bound : Nat) : Nat → RunS σ → RunS σ
   | 0, r => r
-  | fuel + 1, r => if r.outcome = .running then loop env bound fuel (advance env bound r) else r
+  | fuel + 1, r => if r.outcome = .running then loop push env bound fuel (advance push env bound r) else r
+
+/-- What a run keeps does not change how it runs: mapping the kept steps by a map `f` that turns
+`push₁` into `push₂` before the run is mapping them after it. -/
+theorem advance_mapKept {σ τ : Type} (push₁ : σ → Step2 → σ) (push₂ : τ → Step2 → τ) (f : σ → τ)
+    (hf : ∀ k st, f (push₁ k st) = push₂ (f k) st) (env : Env) (bound : Nat) (r : RunS σ) :
+    advance push₂ env bound (r.mapKept f) = (advance push₁ env bound r).mapKept f := by
+  unfold advance RunS.mapKept
+  split <;> simp_all
+
+theorem loop_mapKept {σ τ : Type} (push₁ : σ → Step2 → σ) (push₂ : τ → Step2 → τ) (f : σ → τ)
+    (hf : ∀ k st, f (push₁ k st) = push₂ (f k) st) (env : Env) (bound : Nat) :
+    ∀ (fuel : Nat) (r : RunS σ), loop push₂ env bound fuel (r.mapKept f) = (loop push₁ env bound fuel r).mapKept f
+  | 0, r => rfl
+  | fuel + 1, r => by
+    simp only [loop]
+    rw [show (r.mapKept f).outcome = r.outcome from rfl]
+    split
+    · rw [advance_mapKept push₁ push₂ f hf, loop_mapKept push₁ push₂ f hf env bound fuel]
+    · rfl
 
 /-- The initial configuration: instances, machines, resources, the scenario's steps then the
 injected faults. -/
@@ -878,15 +899,38 @@ structure Trace2 where
   outcome : Outcome2
   final : Conf
 
-def traceOf (i : Input) : Trace2 :=
+/-- What a run starts from: the environment, the initial configuration, its draws and the first
+configuration of the run. -/
+structure Prep where
+  env : Env
+  initial : Conf
+  initialDraws : List Draw
+  c0 : Config
+  bound : Nat
+
+def runPrep (i : Input) : Prep :=
   let env := envOf i
   let (initial, seq, initialDraws) := initialConf i env.faults
   let (conf, nid) := initial.copy 1
-  let c0 : Config := { conf, seq, nid, attempts := [], delayedBy := [], taken := 0 }
-  let bound := i.scenario.stepLimit
-  let r := loop env bound bound
-    { config := c0, stepsRev := [], outcome := if conf.pending.isEmpty then .quiescent else .running }
-  { input := i, initialDraws, faults := env.faultIds, initial, steps := r.stepsRev.reverse, outcome := r.outcome,
-    final := r.config.conf }
+  { env, initial, initialDraws, c0 := { conf, seq, nid, attempts := [], delayedBy := [], taken := 0 },
+    bound := i.scenario.stepLimit }
+
+/-- The run from `p`, its steps given to `push` from `k0`. -/
+def runFrom (p : Prep) (push : σ → Step2 → σ) (k0 : σ) : RunS σ :=
+  loop push p.env p.bound p.bound
+    { config := p.c0, kept := k0, outcome := if p.c0.conf.pending.isEmpty then .quiescent else .running }
+
+theorem runFrom_mapKept {σ τ : Type} (p : Prep) (push₁ : σ → Step2 → σ) (push₂ : τ → Step2 → τ) (f : σ → τ)
+    (hf : ∀ k st, f (push₁ k st) = push₂ (f k) st) (k0 : σ) :
+    runFrom p push₂ (f k0) = (runFrom p push₁ k0).mapKept f := by
+  unfold runFrom
+  rw [← loop_mapKept push₁ push₂ f hf]
+  rfl
+
+def traceOf (i : Input) : Trace2 :=
+  let p := runPrep i
+  let r := runFrom p (fun ks st => st :: ks) []
+  { input := i, initialDraws := p.initialDraws, faults := p.env.faultIds, initial := p.initial,
+    steps := r.kept.reverse, outcome := r.outcome, final := r.config.conf }
 
 end Exegra.V2

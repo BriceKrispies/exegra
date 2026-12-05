@@ -1467,6 +1467,20 @@
    "elements": 1
   },
   {
+   "id": "module:formal/Exegra/V2/Stream.lean",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:formal/Exegra/V2/StreamRun.lean",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
    "id": "module:formal/Exegra/Value.lean",
    "kind": "module",
    "implicit": false,
@@ -22947,6 +22961,41 @@
    }
   },
   {
+   "key": "module:formal/Exegra/Impl/Semantics.lean->module:formal/Exegra/V2/StreamRun.lean:imports",
+   "from": "module:formal/Exegra/Impl/Semantics.lean",
+   "to": "module:formal/Exegra/V2/StreamRun.lean",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:formal/Exegra/Impl/Semantics.lean=>formal/Exegra/V2/StreamRun.lean"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:formal/Exegra/Impl/Semantics.lean=>formal/Exegra/V2/StreamRun.lean"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:formal/Exegra/Impl/Semantics.lean",
+     "to": "module:formal/Exegra/V2/StreamRun.lean",
+     "kind": "imports"
+    }
+   }
+  },
+  {
    "key": "module:formal/Exegra/Input.lean->module:formal/Exegra/Json.lean:imports",
    "from": "module:formal/Exegra/Input.lean",
    "to": "module:formal/Exegra/Json.lean",
@@ -24832,6 +24881,111 @@
     "query": {
      "from": "module:formal/Exegra/V2/Refuse.lean",
      "to": "module:formal/Exegra/V2/Interp.lean",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:formal/Exegra/V2/Stream.lean->module:formal/Exegra/V2/Encode.lean:imports",
+   "from": "module:formal/Exegra/V2/Stream.lean",
+   "to": "module:formal/Exegra/V2/Encode.lean",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:formal/Exegra/V2/Stream.lean=>formal/Exegra/V2/Encode.lean"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:formal/Exegra/V2/Stream.lean=>formal/Exegra/V2/Encode.lean"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:formal/Exegra/V2/Stream.lean",
+     "to": "module:formal/Exegra/V2/Encode.lean",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:formal/Exegra/V2/StreamRun.lean->module:formal/Exegra/V2/Dispatch.lean:imports",
+   "from": "module:formal/Exegra/V2/StreamRun.lean",
+   "to": "module:formal/Exegra/V2/Dispatch.lean",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:formal/Exegra/V2/StreamRun.lean=>formal/Exegra/V2/Dispatch.lean"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:formal/Exegra/V2/StreamRun.lean=>formal/Exegra/V2/Dispatch.lean"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:formal/Exegra/V2/StreamRun.lean",
+     "to": "module:formal/Exegra/V2/Dispatch.lean",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:formal/Exegra/V2/StreamRun.lean->module:formal/Exegra/V2/Stream.lean:imports",
+   "from": "module:formal/Exegra/V2/StreamRun.lean",
+   "to": "module:formal/Exegra/V2/Stream.lean",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:formal/Exegra/V2/StreamRun.lean=>formal/Exegra/V2/Stream.lean"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:formal/Exegra/V2/StreamRun.lean=>formal/Exegra/V2/Stream.lean"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:formal/Exegra/V2/StreamRun.lean",
+     "to": "module:formal/Exegra/V2/Stream.lean",
      "kind": "imports"
     }
    }
@@ -53563,6 +53717,8 @@
   "module:formal/Exegra/V2/Interp.lean": [],
   "module:formal/Exegra/V2/Metrics.lean": [],
   "module:formal/Exegra/V2/Refuse.lean": [],
+  "module:formal/Exegra/V2/Stream.lean": [],
+  "module:formal/Exegra/V2/StreamRun.lean": [],
   "module:formal/Exegra/Value.lean": [],
   "module:formal/Exegra/Verdict.lean": [],
   "module:formal/Exegra/Workload.lean": [],
@@ -55782,7 +55938,8 @@
   "module:formal/Exegra/Impl/Semantics.lean": {
    "out": [
     "extracted:imports:formal/Exegra/Impl/Semantics.lean=>formal/Exegra/Format2B.lean",
-    "extracted:imports:formal/Exegra/Impl/Semantics.lean=>formal/Exegra/Impl/Json.lean"
+    "extracted:imports:formal/Exegra/Impl/Semantics.lean=>formal/Exegra/Impl/Json.lean",
+    "extracted:imports:formal/Exegra/Impl/Semantics.lean=>formal/Exegra/V2/StreamRun.lean"
    ],
    "in": [
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Impl/Semantics.lean",
@@ -56138,7 +56295,8 @@
     "extracted:imports:formal/Exegra/V2/Dispatch.lean=>formal/Exegra/V2/B/Run.lean"
    ],
    "in": [
-    "extracted:imports:formal/Exegra/Format2B.lean=>formal/Exegra/V2/Dispatch.lean"
+    "extracted:imports:formal/Exegra/Format2B.lean=>formal/Exegra/V2/Dispatch.lean",
+    "extracted:imports:formal/Exegra/V2/StreamRun.lean=>formal/Exegra/V2/Dispatch.lean"
    ]
   },
   "module:formal/Exegra/V2/Effects.lean": {
@@ -56155,7 +56313,8 @@
     "extracted:imports:formal/Exegra/V2/Encode.lean=>formal/Exegra/V2/Metrics.lean"
    ],
    "in": [
-    "extracted:imports:formal/Exegra/Format2.lean=>formal/Exegra/V2/Encode.lean"
+    "extracted:imports:formal/Exegra/Format2.lean=>formal/Exegra/V2/Encode.lean",
+    "extracted:imports:formal/Exegra/V2/Stream.lean=>formal/Exegra/V2/Encode.lean"
    ]
   },
   "module:formal/Exegra/V2/Input.lean": {
@@ -56198,6 +56357,23 @@
    "in": [
     "extracted:imports:formal/Exegra/Format2.lean=>formal/Exegra/V2/Refuse.lean",
     "extracted:imports:formal/Exegra/V2/Metrics.lean=>formal/Exegra/V2/Refuse.lean"
+   ]
+  },
+  "module:formal/Exegra/V2/Stream.lean": {
+   "out": [
+    "extracted:imports:formal/Exegra/V2/Stream.lean=>formal/Exegra/V2/Encode.lean"
+   ],
+   "in": [
+    "extracted:imports:formal/Exegra/V2/StreamRun.lean=>formal/Exegra/V2/Stream.lean"
+   ]
+  },
+  "module:formal/Exegra/V2/StreamRun.lean": {
+   "out": [
+    "extracted:imports:formal/Exegra/V2/StreamRun.lean=>formal/Exegra/V2/Dispatch.lean",
+    "extracted:imports:formal/Exegra/V2/StreamRun.lean=>formal/Exegra/V2/Stream.lean"
+   ],
+   "in": [
+    "extracted:imports:formal/Exegra/Impl/Semantics.lean=>formal/Exegra/V2/StreamRun.lean"
    ]
   },
   "module:formal/Exegra/Value.lean": {
@@ -65485,7 +65661,8 @@
      "contract": null,
      "witnesses": [
       "extracted:imports:formal/Exegra/Impl/Semantics.lean=>formal/Exegra/Format2B.lean",
-      "extracted:imports:formal/Exegra/Impl/Semantics.lean=>formal/Exegra/Impl/Json.lean"
+      "extracted:imports:formal/Exegra/Impl/Semantics.lean=>formal/Exegra/Impl/Json.lean",
+      "extracted:imports:formal/Exegra/Impl/Semantics.lean=>formal/Exegra/V2/StreamRun.lean"
      ],
      "events": [],
      "ports": [],
@@ -66599,7 +66776,8 @@
      "kind": "imports",
      "contract": null,
      "witnesses": [
-      "extracted:imports:formal/Exegra/Format2B.lean=>formal/Exegra/V2/Dispatch.lean"
+      "extracted:imports:formal/Exegra/Format2B.lean=>formal/Exegra/V2/Dispatch.lean",
+      "extracted:imports:formal/Exegra/V2/StreamRun.lean=>formal/Exegra/V2/Dispatch.lean"
      ],
      "events": [],
      "ports": [],
@@ -66660,7 +66838,8 @@
      "kind": "imports",
      "contract": null,
      "witnesses": [
-      "extracted:imports:formal/Exegra/Format2.lean=>formal/Exegra/V2/Encode.lean"
+      "extracted:imports:formal/Exegra/Format2.lean=>formal/Exegra/V2/Encode.lean",
+      "extracted:imports:formal/Exegra/V2/Stream.lean=>formal/Exegra/V2/Encode.lean"
      ],
      "events": [],
      "ports": [],
@@ -66803,6 +66982,67 @@
      "contract": null,
      "witnesses": [
       "extracted:imports:formal/Exegra/V2/Refuse.lean=>formal/Exegra/V2/Interp.lean"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "module:formal/Exegra/V2/Stream.lean": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:formal/Exegra/V2/StreamRun.lean=>formal/Exegra/V2/Stream.lean"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:formal/Exegra/V2/Stream.lean=>formal/Exegra/V2/Encode.lean"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "module:formal/Exegra/V2/StreamRun.lean": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:formal/Exegra/Impl/Semantics.lean=>formal/Exegra/V2/StreamRun.lean"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:formal/Exegra/V2/StreamRun.lean=>formal/Exegra/V2/Dispatch.lean",
+      "extracted:imports:formal/Exegra/V2/StreamRun.lean=>formal/Exegra/V2/Stream.lean"
      ],
      "events": [],
      "ports": [],

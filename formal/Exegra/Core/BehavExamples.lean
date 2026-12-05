@@ -516,7 +516,7 @@ theorem ctr_scan (L : Int) (c : Cfg) (e : Entry) (n : Nat) (hm : c.machines = [{
 theorem ctr_winners (L : Int) (c : Cfg) (e : Entry) (n : Nat) (hm : c.machines = [{ ctrl := 0, vars := [.int n] }]) (he : e.event = 0)
     (ht : e.target = none) (hr : e.routes = none) (hi : e.inc = none) :
     winners (ctrSys L) [] c e = .ok (if (n : Int) < L then [⟨⟨0, Nat.zero_lt_one⟩, ⟨0, Nat.zero_lt_one⟩⟩] else []) := by
-  unfold winners addressed liveAt reachAt pausedAt
+  rw [winners_eq]; unfold addressed liveAt reachAt pausedAt
   simp only [ht, hr, hi, List.any_nil, Bool.not_false, Bool.and_true]
   have hf : finList (ctrSys L).sig.machines = [⟨0, Nat.zero_lt_one⟩] := rfl
   rw [hf]

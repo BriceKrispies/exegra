@@ -455,7 +455,7 @@
   {
    "path": "cli/measure-commands.js",
    "language": "js",
-   "digest": "sha256:1c742e7f1897e3e739ef490a426860469281cefdd2c5c3162394782e7222e597",
+   "digest": "sha256:a0ded1bc8d5efe72a8c61067e5b1685c515d415a15c7ac989111a82ca22372ac",
    "imports": [
     {
      "spec": "node:fs",
@@ -2287,7 +2287,7 @@
   {
    "path": "formal/Exegra/Core/Behav/Facts.lean",
    "language": "lean",
-   "digest": "sha256:153b01b7ca01ed7bda3c813a906dd8ab6b42975d912d0fae84ce7035695c2b6f",
+   "digest": "sha256:63640b2d0def4c0ca45d3013a366365442761f21c225235f15387d01646db9cf",
    "imports": [
     {
      "spec": "Exegra.Core.Behav.Rel",
@@ -2313,7 +2313,7 @@
   {
    "path": "formal/Exegra/Core/Behav/OrderIndep.lean",
    "language": "lean",
-   "digest": "sha256:d4aa31e3c4b390d87cd30fd3d8b20f1a53f3f0eb223bc843d329e85e295979ce",
+   "digest": "sha256:fae05cad059a95eb88c111536aacb690121a717637b44f49063f28c2dd40c63f",
    "imports": [
     {
      "spec": "Exegra.Core.Behav.Facts",
@@ -2326,7 +2326,7 @@
   {
    "path": "formal/Exegra/Core/Behav/PendingPerm.lean",
    "language": "lean",
-   "digest": "sha256:72691c8d29ded4e9119f7257b654e8c3367fccd12446e648abbcf18a050541dd",
+   "digest": "sha256:fb20e866bbd19d22f5eb97bb07b5cfef7092155819bc8f39de01957bc83898b6",
    "imports": [
     {
      "spec": "Exegra.Core.Behav.Facts",
@@ -2352,7 +2352,7 @@
   {
    "path": "formal/Exegra/Core/Behav/Routes.lean",
    "language": "lean",
-   "digest": "sha256:620c85756722e767a4947f61e4b72254547b51a61c8a181525aa94bbd9c6da44",
+   "digest": "sha256:864b698e02fa48acb29326efe3b2a3a6eede17bb5e789c037db8bb54f81ec8eb",
    "imports": [
     {
      "spec": "Exegra.Core.Behav.Links",
@@ -2378,7 +2378,7 @@
   {
    "path": "formal/Exegra/Core/Behav/SettleFacts.lean",
    "language": "lean",
-   "digest": "sha256:b8f9b6e82ef21d2e84953afba98bc45b76a8c68c979da46f351e5d308f569678",
+   "digest": "sha256:fb1bd3f53b4217766ae33e768398c4c87d1423893db0dd38e71c2c2d0ddacf70",
    "imports": [
     {
      "spec": "Exegra.Core.Behav.OrderIndep",
@@ -2391,7 +2391,7 @@
   {
    "path": "formal/Exegra/Core/Behav/Shape.lean",
    "language": "lean",
-   "digest": "sha256:8b2d5248306aeec61b40e66b0cdcee9c8d75e2f34340761bf9c89571ac26d116",
+   "digest": "sha256:6558ca31fef9d78b24b7de4a9884b55cdc6d6efc1c946d52dad2551fde63c158",
    "imports": [
     {
      "spec": "Exegra.Core.Behav.SettleFacts",
@@ -2417,7 +2417,7 @@
   {
    "path": "formal/Exegra/Core/Behav/Step.lean",
    "language": "lean",
-   "digest": "sha256:59ea0bb1a08e23f7aebb031bf48612b25033e3a1061a3594e2e2f27181117e53",
+   "digest": "sha256:554af7e190e546a65f346b437858878d0e2d9d69d3e932fbe5b46fe501adac73",
    "imports": [
     {
      "spec": "Exegra.Core.Behav.System",
@@ -2481,7 +2481,7 @@
   {
    "path": "formal/Exegra/Core/Behav/WF.lean",
    "language": "lean",
-   "digest": "sha256:9393e73d794700ae9242a135b732636ffff82069c31066b4860a13cf1ce1a55f",
+   "digest": "sha256:c90194ed1940026eae5450807050d2a805e5e176c28cdf6b5fd5817cc1b0c53b",
    "imports": [
     {
      "spec": "Exegra.Core.Behav.SortSound",
@@ -2519,7 +2519,7 @@
   {
    "path": "formal/Exegra/Core/BehavExamples.lean",
    "language": "lean",
-   "digest": "sha256:8f018da92fd9497efcb0420f276640e310d5a59faa19019e652e99e98fe1145c",
+   "digest": "sha256:c822570cc554d89c022f2ae332b8e3f1cc7681af898481f5d30cf9c23539fdd6",
    "imports": [
     {
      "spec": "Exegra.Core.BehavExecSound",
@@ -2532,7 +2532,7 @@
   {
    "path": "formal/Exegra/Core/BehavExec.lean",
    "language": "lean",
-   "digest": "sha256:df096bf31b769e289da9d184f53f109d6c3102c03a337a48c24158927d0fb10c",
+   "digest": "sha256:99fe6542d09b015df037e3ccff1e8888f8de0f2098731a90f4be027644d26128",
    "imports": [
     {
      "spec": "Exegra.Core.Behav.Facts",
@@ -2557,7 +2557,7 @@
   {
    "path": "formal/Exegra/Core/BehavExecSound.lean",
    "language": "lean",
-   "digest": "sha256:d07cfc197318d1044bd5c3839342c45b81ce202498dc4072161b5ddbced6ccc8",
+   "digest": "sha256:05f11b72ade75daf303a971616b6fbe3dc41a67b40621e0d43c0da5fe4c1414c",
    "imports": [
     {
      "spec": "Exegra.Core.BehavExec",
@@ -2601,7 +2601,7 @@
   {
    "path": "formal/Exegra/Core/BehavRename.lean",
    "language": "lean",
-   "digest": "sha256:96506e6135bffabc12f2f14a4ff3e5b7d44b611597ed30d4082c3471cbc90f0c",
+   "digest": "sha256:4f620627a2d1f8c27dbd01111dd488a1e630cd3e0248b79d9351722c2d076c17",
    "imports": [
     {
      "spec": "Exegra.Core.Behav",
@@ -3206,7 +3206,7 @@
   {
    "path": "formal/Exegra/Impl/Refinement.lean",
    "language": "lean",
-   "digest": "sha256:d9badfe74a184a0614ef498c7d9ac6918dacd3f1fc06a5872652735bfa5d3360",
+   "digest": "sha256:10e95c38bfbb7b58c458cdc84c95a539b71be5287e711dfc3de1655be2c8e74a",
    "imports": [
     {
      "spec": "Exegra.Impl.Semantics",
@@ -3219,12 +3219,18 @@
   {
    "path": "formal/Exegra/Impl/Semantics.lean",
    "language": "lean",
-   "digest": "sha256:a9416d23929731a141e515b6fb86411eebb04db2e58d7e776e1e84c467953d61",
+   "digest": "sha256:cb25cb70add894a98219a40d73405e0fe2d5ee8b69ca65b3b136afde1abe32c6",
    "imports": [
     {
      "spec": "Exegra.Format2B",
      "how": "import",
      "resolved": "formal/Exegra/Format2B.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.V2.StreamRun",
+     "how": "import",
+     "resolved": "formal/Exegra/V2/StreamRun.lean",
      "external": false
     },
     {
@@ -3709,7 +3715,7 @@
   {
    "path": "formal/Exegra/V2/B/Run.lean",
    "language": "lean",
-   "digest": "sha256:91075812a45bf458b31b9e9ef37d2c39b6cde81c6cf2ec83f64abfb7a76a01f4",
+   "digest": "sha256:d3372887e6edef2341d041b81d8f7ec8a9260ca5a25225035e7bf5729fd2cdab",
    "imports": [
     {
      "spec": "Exegra.V2.B.Step",
@@ -3735,7 +3741,7 @@
   {
    "path": "formal/Exegra/V2/B/Step.lean",
    "language": "lean",
-   "digest": "sha256:0a2ca48350616862e030285a60e077cfe2206b96d199134e84b03f6673f71936",
+   "digest": "sha256:0a78670471c08c2c2b65abcf05f1b68b65050cb09d26d98eac33fd18b7e499b6",
    "imports": [
     {
      "spec": "Exegra.V2.B.Settle",
@@ -3774,7 +3780,7 @@
   {
    "path": "formal/Exegra/V2/Dispatch.lean",
    "language": "lean",
-   "digest": "sha256:754fb78b13cda03be6aef18eb8f98096832af5c13a704de24ffd8aa0f014fce1",
+   "digest": "sha256:d9abe139c65dc57f63c5ae9e326207da471fcc60d53d9ea2dd5b718521c9a24d",
    "imports": [
     {
      "spec": "Exegra.V2.B.Run",
@@ -3787,7 +3793,7 @@
   {
    "path": "formal/Exegra/V2/Effects.lean",
    "language": "lean",
-   "digest": "sha256:ee1a6daf869d5bc123d2855bb37bfc28e3a75a79a57ba6b5a07a6a73e1e985e0",
+   "digest": "sha256:16b85720e708702d487840cec4a62a09fb79ef2d01440a791ae5b6c7ea1e4215",
    "imports": [
     {
      "spec": "Exegra.V2.Conf",
@@ -3800,7 +3806,7 @@
   {
    "path": "formal/Exegra/V2/Encode.lean",
    "language": "lean",
-   "digest": "sha256:4ee56d5df27b5cdd4c2c36d461a4084291d7083eeb29289e727539846b28e6fa",
+   "digest": "sha256:b2f2fa73bff23e2446938b8a5d516a1382fa757a04ebe2d64e1c4c162ba56ca2",
    "imports": [
     {
      "spec": "Exegra.V2.Metrics",
@@ -3856,7 +3862,7 @@
   {
    "path": "formal/Exegra/V2/Interp.lean",
    "language": "lean",
-   "digest": "sha256:fbae0e83ab34ccdb0eb006bc0a331fdae8c986be30249660c33ccdcb7f56ffbd",
+   "digest": "sha256:2f05e43826357d73d11cc9c3331674f1673e2fed6a43c695398200c1e992cdc7",
    "imports": [
     {
      "spec": "Exegra.V2.Effects",
@@ -3869,7 +3875,7 @@
   {
    "path": "formal/Exegra/V2/Metrics.lean",
    "language": "lean",
-   "digest": "sha256:0c370995bff3c077ad76edf9a5f56180641a565cb741748a3522f53b9b3b2710",
+   "digest": "sha256:2ad61913d66dfa7527d0f2a7c3e376392fd666ead3b2ef6324bae744e851963f",
    "imports": [
     {
      "spec": "Exegra.V2.Refuse",
@@ -3888,6 +3894,38 @@
      "spec": "Exegra.V2.Interp",
      "how": "import",
      "resolved": "formal/Exegra/V2/Interp.lean",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "formal/Exegra/V2/Stream.lean",
+   "language": "lean",
+   "digest": "sha256:2dc41d1142a7d06b93e5cfd07f027a1d4e34bede3292095bf76647badd41abee",
+   "imports": [
+    {
+     "spec": "Exegra.V2.Encode",
+     "how": "import",
+     "resolved": "formal/Exegra/V2/Encode.lean",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "formal/Exegra/V2/StreamRun.lean",
+   "language": "lean",
+   "digest": "sha256:f7fe43fd69335ce80ac821c6e4b2247ba3e1e9f5db24a69c33f3ac19a1771efb",
+   "imports": [
+    {
+     "spec": "Exegra.V2.Dispatch",
+     "how": "import",
+     "resolved": "formal/Exegra/V2/Dispatch.lean",
+     "external": false
+    },
+    {
+     "spec": "Exegra.V2.Stream",
+     "how": "import",
+     "resolved": "formal/Exegra/V2/Stream.lean",
      "external": false
     }
    ]
@@ -9258,7 +9296,7 @@
   {
    "path": "tools/measure.js",
    "language": "js",
-   "digest": "sha256:14d0db13f77eef25e22bdcae5f45f5196e78a70a9b8a71ad2d73d729e8f62bf9",
+   "digest": "sha256:408470ea835dbabc4c9586646fbdb7ccda20ce7601dccdad7984a5003f09c104",
    "imports": [
     {
      "spec": "../src/core/lean.js",
@@ -13662,6 +13700,18 @@
    "ref": "tests/core/metrics-mode.test.js#a metrics run measures what the same run with a full trace measures",
    "file": "tests/core/metrics-mode.test.js",
    "line": 41
+  },
+  {
+   "claim": "metrics-run-memory-independent-of-state-size",
+   "ref": "tests/core/metrics-stream.test.js#the heap of a metrics-only run on",
+   "file": "tests/core/metrics-stream.test.js",
+   "line": 78
+  },
+  {
+   "claim": "simultaneous-firings-bounded-stack",
+   "ref": "tests/core/metrics-stream.test.js#a step that fires a transition in 3000 instances at once runs to completion on a tenth of the stack, on both paths",
+   "file": "tests/core/metrics-stream.test.js",
+   "line": 117
   },
   {
    "claim": "model-derivation-matches-javascript",

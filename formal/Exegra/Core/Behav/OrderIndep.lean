@@ -216,7 +216,7 @@ theorem phase2_perm_emitted {sys : Sys} {c : Cfg} {e : Entry}
 theorem finList_nodup : (n : Nat) → (finList n).Nodup
   | 0 => List.nodup_nil
   | n + 1 => by
-    simp only [finList]
+    rw [finList_succ]
     refine List.nodup_cons.mpr ⟨?_, ?_⟩
     · simp only [List.mem_map, not_exists, not_and]
       intro x _ h; exact absurd h (Fin.succ_ne_zero x)
@@ -256,8 +256,9 @@ theorem winnersOf_sublist {sys : Sys} {act : List (Nat × Fault)} {c : Cfg} {e :
 /-- **The winners of a step are on distinct machines**, so `phase2_perm` and `phase2_perm_emitted`
 apply to the winners every step computes. -/
 theorem winners_nodup {sys : Sys} {act : List (Nat × Fault)} {c : Cfg} {e : Entry}
-    {ws : List (Winner sys)} (h : winners sys act c e = .ok ws) : (ws.map (·.mach)).Nodup :=
-  ((winnersOf_sublist _ ws h).trans (List.filter_sublist.trans List.filter_sublist)).nodup (finList_nodup _)
+    {ws : List (Winner sys)} (h : winners sys act c e = .ok ws) : (ws.map (·.mach)).Nodup := by
+  rw [winners_eq] at h
+  exact ((winnersOf_sublist _ ws h).trans (List.filter_sublist.trans List.filter_sublist)).nodup (finList_nodup _)
 
 /-! ### The whole delivery does not depend on the order of the winners -/
 
@@ -430,7 +431,7 @@ theorem deliver_perm (sys : Sys) (σ : Cfg → Entry → List (Winner sys) → L
     (hσ : ∀ c e ws, (σ c e ws).Perm ws) (mask : List Bool) (c : Cfg) (k : Nat) (wds : List Nat) :
     (deliverWith sys (fun c e ws ms => phase2 sys c e (σ c e ws) ms) mask c k wds).map (outcome mask c) =
       (deliverAt sys mask c k wds).map (outcome mask c) := by
-  unfold deliverAt deliverWith
+  rw [deliverAt_eq]; unfold deliverWith
   cases c.pending[k]? with
   | none => rfl
   | some e =>
@@ -506,6 +507,7 @@ theorem winners_target {sys : Sys} {act : List (Nat × Fault)} {c : Cfg} {e : En
     {ws : List (Winner sys)} (h : winners sys act c e = .ok ws) (ht : e.target = some i) :
     ∀ w ∈ ws, w.mach.val = i := by
   intro w hw
+  rw [winners_eq] at h
   have := winnersOf_mach _ h w hw
   simp only [addressed, List.mem_filter, ht, Option.all_some, Bool.and_eq_true, beq_iff_eq] at this
   exact this.1.2.1.symm

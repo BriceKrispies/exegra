@@ -31,13 +31,17 @@ def signalsAt (d : ResourceDecl) (c : Conf) : Nat × Nat × Nat :=
   | some s => (Res.sumUnits (fun _ => true) s.holds, s.waiting.length, s.capacity)
   | none => (0, 0, 0)
 
-/-- Add the segment `[a, b)` with the configuration's values, clipped to `[w, h)`. -/
-def addSegment (d : ResourceDecl) (w h a b : Nat) (c : Conf) (acc : ResSignals) : ResSignals :=
+/-- Add the segment `[a, b)` with the signals `(held, waiting, capacity)`, clipped to `[w, h)`. -/
+def addSeg (w h a b : Nat) (sg : Nat × Nat × Nat) (acc : ResSignals) : ResSignals :=
   let len := min b h - max a w
   if len = 0 then acc else
-  let (held, waiting, cap) := signalsAt d c
+  let (held, waiting, cap) := sg
   { busy := acc.busy + held * len, capTime := acc.capTime + cap * len, maxHeld := max acc.maxHeld held,
     queueInt := acc.queueInt + waiting * len, maxWaiting := max acc.maxWaiting waiting }
+
+/-- Add the segment `[a, b)` with the configuration's values, clipped to `[w, h)`. -/
+def addSegment (d : ResourceDecl) (w h a b : Nat) (c : Conf) (acc : ResSignals) : ResSignals :=
+  addSeg w h a b (signalsAt d c) acc
 
 /-- Integrate a resource's signals over `[w, h)` from the points `(time, configuration)`. -/
 def integrate (d : ResourceDecl) (w h : Nat) : List (Nat × Conf) → ResSignals → ResSignals

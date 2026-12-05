@@ -2152,6 +2152,11 @@
           "initial": 2530
         },
         {
+          "name": "perHiddenStep",
+          "type": "number",
+          "initial": 500000
+        },
+        {
           "name": "held",
           "type": "number",
           "initial": 0
@@ -2176,7 +2181,7 @@
           "effects": [
             {
               "set": "held",
-              "to": "1 + (event.values * perValue - (event.values * perValue) % 1000) / 1000 + (event.stringBytes * perStringByte - (event.stringBytes * perStringByte) % 1000) / 1000"
+              "to": "1 + (event.values * perValue - (event.values * perValue) % 1000) / 1000 + (event.stringBytes * perStringByte - (event.stringBytes * perStringByte) % 1000) / 1000 + (event.hiddenSteps * perHiddenStep - (event.hiddenSteps * perHiddenStep) % 1000) / 1000"
             },
             {
               "acquire": "lean-core-heap-reply",
@@ -2214,7 +2219,7 @@
       "name": "Lean heap of one engine call",
       "subject": "lean-call-boundary",
       "initial": "lch-idle",
-      "description": "The heap of one engine.run call (round 2, docs/fidelity-worked-example.md): base + perInput/1000 per request byte from the start, then 1 + perValue/1000 per JSON value of the reply + perStringByte/1000 per byte of its strings and keys from the reply, all released at the end. The Lean core holds the trace it builds as one object per value, so the reply's shape, not its byte count, is what costs memory. Its most held is what the probe lean-heap-peak reads. It abstracts the two phases and declares that it holds exactly what they hold together; it names the members' grant event as its own without consuming it (a known limit of quantity refinement, docs/fidelity.md).",
+      "description": "The heap of one engine.run call (round 3, docs/fidelity-worked-example.md): base + perInput/1000 per request byte from the start, then 1 + perValue/1000 per JSON value of the reply + perStringByte/1000 per byte of its strings and keys + perHiddenStep/1000 per step the reply does not list, from the reply, all released at the end. The Lean core holds the trace it builds as one object per value, so the reply's shape, not its byte count, is what costs memory; a run whose output is metrics only folds each step and keeps a bounded record of it (Exegra.V2.Stream). Its most held is what the probe lean-heap-peak reads. It abstracts the two phases and declares that it holds exactly what they hold together; it names the members' grant event as its own without consuming it (a known limit of quantity refinement, docs/fidelity.md).",
       "abstracts": {
         "members": [
           "lean-input-heap-flow",
@@ -2251,6 +2256,11 @@
           "name": "perStringByte",
           "type": "number",
           "initial": 2530
+        },
+        {
+          "name": "perHiddenStep",
+          "type": "number",
+          "initial": 500000
         },
         {
           "name": "inputHeld",
@@ -2305,7 +2315,7 @@
           "effects": [
             {
               "set": "outputHeld",
-              "to": "1 + (event.values * perValue - (event.values * perValue) % 1000) / 1000 + (event.stringBytes * perStringByte - (event.stringBytes * perStringByte) % 1000) / 1000"
+              "to": "1 + (event.values * perValue - (event.values * perValue) % 1000) / 1000 + (event.stringBytes * perStringByte - (event.stringBytes * perStringByte) % 1000) / 1000 + (event.hiddenSteps * perHiddenStep - (event.hiddenSteps * perHiddenStep) % 1000) / 1000"
             },
             {
               "acquire": "lean-core-heap",

@@ -115,7 +115,7 @@ theorem winnersOf_congr {sys : Sys} {act : List (Nat × Fault)} {c1 c2 : Cfg} (e
 theorem winners_congr {sys : Sys} {act : List (Nat × Fault)} {c1 c2 : Cfg} (e : Entry)
     (h1 : c1.machines = c2.machines) (h2 : c1.time = c2.time) (h3 : c1.world = c2.world) :
     winners sys act c1 e = winners sys act c2 e := by
-  simp only [winners, winnersOf_congr e h1 h2 h3, h1]
+  simp only [winners_eq, winnersOf_congr e h1 h2 h3, h1]
 
 theorem Cfg.Approx.symm {c c' : Cfg} (h : c.Approx c') : c'.Approx c :=
   ⟨h.1.symm, h.2.1.symm, ⟨h.2.2.1.1.symm, h.2.2.1.2.1.symm, h.2.2.1.2.2.1.symm, h.2.2.1.2.2.2.symm⟩,

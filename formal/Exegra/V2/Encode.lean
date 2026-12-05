@@ -168,27 +168,34 @@ def classValue (qs : List (String × Nat × Nat)) (acc : ClassAcc) (lo hi : Nat)
      ("responseTime", samplesValue (ms.map (·.sample)) qs),
      ("legitimate", o [("measured", n leg.length), ("refused", n (cnt leg "refused"))])]
 
+/-- What the measured outputs read of a step's firings: its time and the `(behavior, transition)` of
+each firing. -/
+def firings (st : Step2) : Nat × List (String × String) :=
+  (st.time, st.fired.map fun f => (f.base.behavior, f.base.transition))
+
+/-- Firings of each transition (`<behavior>.<transition>`) in `[lo, hi)`, from the firings of the steps. -/
+def transitionsOf (i : Input) (fs : List (Nat × List (String × String))) (lo hi : Nat) : Value :=
+  let fired := (fs.filter fun p => decide (lo ≤ p.1) && decide (p.1 < hi)).flatMap (·.2)
+  o (i.behaviors.flatMap fun b => b.transitions.map fun tr =>
+    (s!"{b.id}.{tr.id}", n (fired.filter fun f => f.1 == b.id && f.2 == tr.id).length))
+
 /-- Firings of each transition (`<behavior>.<transition>`) in `[lo, hi)`. -/
 def transitionsValue (i : Input) (steps : List Step2) (lo hi : Nat) : Value :=
-  let fired := (steps.filter fun st => decide (lo ≤ st.time) && decide (st.time < hi)).flatMap (·.fired)
-  o (i.behaviors.flatMap fun b => b.transitions.map fun tr =>
-    (s!"{b.id}.{tr.id}", n (fired.filter fun f => f.base.behavior == b.id && f.base.transition == tr.id).length))
+  transitionsOf i (steps.map firings) lo hi
 
-/-- The requests, transitions and resources measured in `[w, h)`. -/
-def windowMetrics (t : Trace2) (w h : Nat) : List (String × Value) :=
-  let i := t.input
+/-- The requests, transitions and resources measured in `[w, h)`, from what the measured outputs read
+of the run: each request class's lifecycle, the steps' firings, their resource records, and each
+resource's signals integrated over the window. -/
+def windowMetricsWith (i : Input) (accs : List (ReqClassIn × ClassAcc)) (fs : List (Nat × List (String × String)))
+    (recs : List ResRecord) (sgs : List (ResourceDecl × ResSignals)) (w h : Nat) : List (String × Value) :=
   let qs := i.metrics.getD [("0.5", 1, 2), ("0.9", 9, 10), ("0.99", 99, 100)]
-  let pts := signalPoints t.initial t.steps
-  let recs := t.steps.flatMap (·.resources)
-  let accs := i.requests.map fun c => (c, lifecycle i c t.steps)
   [("requests", o (accs.map fun (c, acc) =>
      (c.id, match classValue qs acc w h with
        | .obj k fs => .obj k (fs ++ [("unkeyed", n acc.unkeyed), ("duplicate", n acc.duplicate),
                                      ("lateEnds", n acc.lateEnds), ("window", n (h - w))])
        | v => v))),
-   ("transitions", transitionsValue i t.steps w h),
-   ("resources", o (i.resources.map fun d =>
-     let sg := integrate d w h pts {}
+   ("transitions", transitionsOf i fs w h),
+   ("resources", o (sgs.map fun (d, sg) =>
      let ws := waitSamples d.id w h recs
      let fin := ws.filterMap id
      (d.id, o [
@@ -199,37 +206,61 @@ def windowMetrics (t : Trace2) (w h : Nat) : List (String × Value) :=
                           ("max", match fin.max? with | some m => n m | none => .null),
                           ("quantiles", o (qs.map fun (key, a, b) => (key, quantileValue (nearestRank ws a b))))])])))]
 
-def metrics (t : Trace2) : Value :=
-  let i := t.input
+/-- The measured outputs from what they read of the run (`windowMetricsWith`), with the signals of
+each resource over the main window (`sgs`) and over each extra window (`wins`, in `metrics.windows`
+order). -/
+def metricsWith (i : Input) (accs : List (ReqClassIn × ClassAcc)) (fs : List (Nat × List (String × String)))
+    (recs : List ResRecord) (sgs : List (ResourceDecl × ResSignals))
+    (wins : List ((Nat × Nat) × List (ResourceDecl × ResSignals))) : Value :=
   let w := i.scenario.warmup.getD 0
   let h := i.scenario.horizon.getD 0
   let qs := i.metrics.getD [("0.5", 1, 2), ("0.9", 9, 10), ("0.99", 99, 100)]
-  let accs := i.requests.map fun c => (c, lifecycle i c t.steps)
-  o ([("window", o [("from", n w), ("until", n h)])] ++ windowMetrics t w h ++
+  o ([("window", o [("from", n w), ("until", n h)])] ++ windowMetricsWith i accs fs recs sgs w h ++
      (match i.series with
      | some b =>
        [("series", o [("bucket", n b), ("buckets", a ((List.range ((h - w) / b)).map fun k =>
           let lo := w + k * b
           o [("from", n lo), ("until", n (lo + b)),
              ("requests", o (accs.map fun (c, acc) => (c.id, classValue qs acc lo (lo + b)))),
-             ("transitions", transitionsValue i t.steps lo (lo + b))]))])]
+             ("transitions", transitionsOf i fs lo (lo + b))]))])]
      | none => []) ++
      (if i.windows.isEmpty then [] else
-       [("windows", a (i.windows.map fun (lo, hi) =>
-          o ([("from", n lo), ("until", n hi)] ++ windowMetrics t lo hi)))]))
+       [("windows", a (wins.map fun ((lo, hi), sgs) =>
+          o ([("from", n lo), ("until", n hi)] ++ windowMetricsWith i accs fs recs sgs lo hi)))]))
+
+/-- Each resource's signals integrated over `[w, h)` from the run's configurations. -/
+def signalsOver (t : Trace2) (w h : Nat) : List (ResourceDecl × ResSignals) :=
+  t.input.resources.map fun d => (d, integrate d w h (signalPoints t.initial t.steps) {})
+
+/-- **The measured outputs of a run**, a function of its trace (`docs/simulation.md`, "Measured
+outputs"). A run whose output is metrics only computes them without keeping the trace
+(`Exegra.V2.Stream`, equal by `Stream.metrics_fold`). -/
+def metrics (t : Trace2) : Value :=
+  let i := t.input
+  metricsWith i (i.requests.map fun c => (c, lifecycle i c t.steps)) (t.steps.map firings)
+    (t.steps.flatMap (·.resources))
+    (signalsOver t (i.scenario.warmup.getD 0) (i.scenario.horizon.getD 0))
+    (i.windows.map fun (lo, hi) => ((lo, hi), signalsOver t lo hi))
+
+/-- A trace from its parts: `body` is the initial configuration and the steps, or nothing when the
+output is metrics only; `measured` gives the measured outputs, asked only when the input measures. -/
+def traceParts (i : Input) (initialDraws : List Draw) (faults : List String) (body : List (String × Value))
+    (taken : Nat) (outcome : Outcome2) (final : Conf) (measured : Unit → Value) : Value :=
+  let truncated := outcome == .stepLimit || outcome == .error
+  o ([("version", n 2), ("timeUnit", s i.unit),
+      ("seed", match i.scenario.seed with | some x => s (toString x.toNat) | none => .null),
+      ("scenarioId", s i.scenario.id), ("faults", strings faults),
+      ("initialDraws", a (initialDraws.map draw))] ++ body ++
+     [("stepsTaken", n taken), ("outcome", s outcome.name),
+      ("truncated", .bool truncated), ("final", configuration i final)] ++
+     (if i.measures then [("metrics", measured ())] else []))
 
 def trace (t : Trace2) : Value :=
   let i := t.input
-  let truncated := t.outcome == .stepLimit || t.outcome == .error
-  o ([("version", n 2), ("timeUnit", s i.unit),
-      ("seed", match i.scenario.seed with | some x => s (toString x.toNat) | none => .null),
-      ("scenarioId", s i.scenario.id), ("faults", strings t.faults),
-      ("initialDraws", a (t.initialDraws.map draw))] ++
-     (if i.scenario.output == "metrics" then [] else
-       [("initial", configuration i t.initial), ("steps", a (t.steps.map (step i)))]) ++
-     [("stepsTaken", n t.steps.length), ("outcome", s t.outcome.name),
-      ("truncated", .bool truncated), ("final", configuration i t.final)] ++
-     (if i.measures then [("metrics", metrics t)] else []))
+  traceParts i t.initialDraws t.faults
+    (if i.scenario.output == "metrics" then [] else
+      [("initial", configuration i t.initial), ("steps", a (t.steps.map (step i)))])
+    t.steps.length t.outcome t.final (fun _ => metrics t)
 
 end Encode
 

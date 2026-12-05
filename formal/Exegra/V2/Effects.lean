@@ -416,13 +416,55 @@ def fireOne (env : Env) (start : Conf) (head : Entry) (w : Winner) (s : FireStat
                     target := w.t.target, guard := w.t.guard, sets, emitted },
           inst := w.inst }, { s with next })
 
-def fireAll (env : Env) (start : Conf) (head : Entry) :
+/-- Fire the winners of a step in order, by structural recursion: the definition `fireAll` is proved
+equal to (`fireAll_eq_rec`). -/
+def fireAllRec (env : Env) (start : Conf) (head : Entry) :
     List Winner → FireState → Except String (List Fired2 × FireState)
   | [], s => .ok ([], s)
   | w :: ws, s => do
     let (f, s) ← fireOne env start head w s
-    let (fs, s) ← fireAll env start head ws s
+    let (fs, s) ← fireAllRec env start head ws s
     pure (f :: fs, s)
+
+/-- `fireAll` with the firings so far, newest first: a tail call per winner, so a step that fires
+thousands of instances does not grow the stack (claim `simultaneous-firings-bounded-stack`). -/
+def fireAllGo (env : Env) (start : Conf) (head : Entry) :
+    List Winner → FireState → List Fired2 → Except String (List Fired2 × FireState)
+  | [], s, acc => .ok (acc.reverse, s)
+  | w :: ws, s, acc =>
+    match fireOne env start head w s with
+    | .error e => .error e
+    | .ok (f, s) => fireAllGo env start head ws s (f :: acc)
+
+def fireAll (env : Env) (start : Conf) (head : Entry) (ws : List Winner) (s : FireState) :
+    Except String (List Fired2 × FireState) :=
+  fireAllGo env start head ws s []
+
+theorem fireAllGo_eq (env : Env) (start : Conf) (head : Entry) :
+    ∀ (ws : List Winner) (s : FireState) (acc : List Fired2),
+      fireAllGo env start head ws s acc =
+        (fireAllRec env start head ws s).map fun (fs, s) => (acc.reverse ++ fs, s)
+  | [], s, acc => by simp [fireAllGo, fireAllRec, Except.map]
+  | w :: ws, s, acc => by
+    simp only [fireAllGo, fireAllRec]
+    cases fireOne env start head w s with
+    | error e => rfl
+    | ok p =>
+      obtain ⟨f, s'⟩ := p
+      simp only [bind, Except.bind, pure, Except.pure]
+      rw [fireAllGo_eq env start head ws s' (f :: acc)]
+      cases fireAllRec env start head ws s' with
+      | error e => rfl
+      | ok q => simp [Except.map]
+
+/-- **Firing with an accumulator is firing by recursion** (claim `fire-all-equals-recursive`). -/
+theorem fireAll_eq_rec (env : Env) (start : Conf) (head : Entry) (ws : List Winner) (s : FireState) :
+    fireAll env start head ws s = fireAllRec env start head ws s := by
+  unfold fireAll
+  rw [fireAllGo_eq]
+  cases fireAllRec env start head ws s with
+  | error e => rfl
+  | ok q => simp [Except.map]
 
 /-! ## Resource faults
 

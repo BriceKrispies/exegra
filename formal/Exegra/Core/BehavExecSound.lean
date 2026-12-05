@@ -68,7 +68,7 @@ theorem deliverAt_head_some {sys : Sys} {mask : List Bool} {c : Cfg} {e : Entry}
     · exact (List.pairwise_cons.mp hs').1 x hx
   have hk : c.pending.idxOf? e = some 0 := by rw [hp]; simp [List.idxOf?_cons]
   have nil_of : ∀ {ws : List Nat}, DrawsFit ws [] → ws = [] := fun h => List.length_eq_zero_iff.mp h.1
-  unfold deliverAt deliverWith
+  rw [deliverAt_eq]; unfold deliverWith
   rw [hp]
   simp only [List.getElem?_cons_zero]
   rw [← hp, hmin, hstop]
@@ -101,7 +101,7 @@ theorem deliverAt_head_some {sys : Sys} {mask : List Bool} {c : Cfg} {e : Entry}
           cases hwin : winners sys (sys.active mask) (c1.popEP (sys.active mask) sys.sig.machines e e1) e1 with
           | error err => rw [hwin] at hw; simp only [] at hw ⊢; rw [if_pos (nil_of hw)]; simp
           | ok ws =>
-            rw [hwin] at hw; simp only [] at hw ⊢
+            rw [hwin] at hw; simp only [phase2Fast_eq] at hw ⊢
             cases hph : phase2 sys (c1.popEP (sys.active mask) sys.sig.machines e e1) e1 ws c1.machines with
             | error err => rw [hph] at hw; simp only [] at hw ⊢; rw [if_pos (nil_of hw)]; simp
             | ok r =>

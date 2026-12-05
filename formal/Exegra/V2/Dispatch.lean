@@ -10,30 +10,54 @@ namespace Exegra.V2
 
 open Exegra.V2.B
 
-/-- **The trace of an elaborated input**: the fold of `Exec.step` from the format-2 initial state
-(every scenario fault active), up to the scenario's step limit, encoded as a format-2 trace. -/
-def traceOfB (i : Input) (sys : Core.Behav.Sys) : Trace2 :=
+/-- What a run of the calculus scheduler starts from. -/
+structure PrepB where
+  I : Info
+  initial : Conf
+  r0 : RunB Unit
+  bound : Nat
+
+def prepareB (i : Input) (sys : Core.Behav.Sys) : PrepB :=
   let I := mkInfo i
   let mask := List.replicate sys.faults.length true
   let (pairs, seq) := initPairs I sys mask
   let s0 := initialB sys
   let b0 := bookOf I sys
   let metas := pairs.map (·.2)
-  let initial := toConf I s0.cfg metas b0
-  let bound := i.scenario.stepLimit
-  let r := loopB I sys bound bound
-    { state := s0, book := b0, metas, seq, stepsRev := [],
-      outcome := if s0.cfg.pending.isEmpty then .quiescent else .running }
-  { input := i, initialDraws := [], faults := (envOf i).faultIds, initial,
-    steps := r.stepsRev.reverse, outcome := r.outcome,
-    final := toConf I r.state.cfg r.metas r.book r.rs r.created r.rcs r.lq }
+  { I, initial := toConf I s0.cfg metas b0, bound := i.scenario.stepLimit,
+    r0 := { state := s0, book := b0, metas, seq, kept := (),
+            outcome := if s0.cfg.pending.isEmpty then .quiescent else .running } }
+
+/-- The run of the calculus scheduler from `p`, its steps given to `push` from `k0`. -/
+def runFromB (sys : Core.Behav.Sys) (p : PrepB) (push : σ → Step2 → σ) (k0 : σ) : RunB σ :=
+  loopB push p.I sys p.bound p.bound (p.r0.mapKept fun _ => k0)
+
+theorem runFromB_mapKept {σ τ : Type} (sys : Core.Behav.Sys) (p : PrepB) (push₁ : σ → Step2 → σ)
+    (push₂ : τ → Step2 → τ) (f : σ → τ) (hf : ∀ k st, f (push₁ k st) = push₂ (f k) st) (k0 : σ) :
+    runFromB sys p push₂ (f k0) = (runFromB sys p push₁ k0).mapKept f := by
+  unfold runFromB
+  rw [← loopB_mapKept push₁ push₂ f hf]
+  rfl
+
+/-- The final configuration of a run of the calculus scheduler, as format 2 encodes it. -/
+def finalB (I : Info) (r : RunB σ) : Conf := toConf I r.state.cfg r.metas r.book r.rs r.created r.rcs r.lq
+
+/-- **The trace of an elaborated input**: the fold of `Exec.step` from the format-2 initial state
+(every scenario fault active), up to the scenario's step limit, encoded as a format-2 trace. -/
+def traceOfB (i : Input) (sys : Core.Behav.Sys) : Trace2 :=
+  let p := prepareB i sys
+  let r := runFromB sys p (fun ks st => st :: ks) []
+  { input := i, initialDraws := [], faults := (envOf i).faultIds, initial := p.initial,
+    steps := r.kept.reverse, outcome := r.outcome, final := finalB p.I r }
 
 /-- The run of `traceOfB` stops within the step limit. -/
 theorem traceOfB_stops {i : Input} {sys : Core.Behav.Sys} (h1 : 1 ≤ i.scenario.stepLimit) :
     (traceOfB i sys).outcome ≠ .running ∧ (traceOfB i sys).steps.length ≤ i.scenario.stepLimit := by
-  unfold traceOfB
+  unfold traceOfB runFromB
   simp only [List.length_reverse]
-  exact loopB_stops _ sys _ _ _ (by simp) (fun _ => by simp; omega) (fun _ => by simp)
+  rw [loopB_kept_len _ sys _ _ _ (by simp [RunB.mapKept, prepareB])]
+  exact loopB_stops _ _ sys _ _ _ (by simp [RunB.mapKept, prepareB]) (fun _ => by simp [RunB.mapKept, prepareB]; omega)
+    (fun _ => by simp [RunB.mapKept, prepareB])
 
 /-- The legacy trace of an input outside the calculus, marked as such. -/
 def legacyTrace (t : Value) : Value :=

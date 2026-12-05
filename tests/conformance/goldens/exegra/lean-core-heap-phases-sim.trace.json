@@ -20,7 +20,8 @@
    "lean-reply-heap-flow": {
     "state": "lrh-idle",
     "vars": {
-     "held": 564741,
+     "held": 1814741,
+     "perHiddenStep": 500000,
      "perStringByte": 2530,
      "perValue": 115885
     }
@@ -72,6 +73,7 @@
     "state": "lrh-idle",
     "vars": {
      "held": 0,
+     "perHiddenStep": 500000,
      "perStringByte": 2530,
      "perValue": 115885
     }
@@ -95,6 +97,7 @@
    {
     "event": "engine-call-replied",
     "payload": {
+     "hiddenSteps": 2500,
      "outputBytes": 60000,
      "steps": 10,
      "stringBytes": 40000,
@@ -170,6 +173,7 @@
       "state": "lrh-idle",
       "vars": {
        "held": 0,
+       "perHiddenStep": 500000,
        "perStringByte": 2530,
        "perValue": 115885
       }
@@ -202,6 +206,7 @@
      {
       "event": "engine-call-replied",
       "payload": {
+       "hiddenSteps": 2500,
        "outputBytes": 60000,
        "steps": 10,
        "stringBytes": 40000,
@@ -346,6 +351,7 @@
       "state": "lrh-idle",
       "vars": {
        "held": 0,
+       "perHiddenStep": 500000,
        "perStringByte": 2530,
        "perValue": 115885
       }
@@ -356,6 +362,7 @@
      {
       "event": "engine-call-replied",
       "payload": {
+       "hiddenSteps": 2500,
        "outputBytes": 60000,
        "steps": 10,
        "stringBytes": 40000,
@@ -479,7 +486,8 @@
      "lean-reply-heap-flow": {
       "state": "lrh-replied",
       "vars": {
-       "held": 564741,
+       "held": 1814741,
+       "perHiddenStep": 500000,
        "perStringByte": 2530,
        "perValue": 115885
       }
@@ -544,7 +552,7 @@
        {
         "class": "default",
         "instance": "lean-reply-heap-flow",
-        "units": 564741
+        "units": 1814741
        }
       ],
       "waiting": []
@@ -560,6 +568,7 @@
    "event": {
     "id": "engine-call-replied",
     "payload": {
+     "hiddenSteps": 2500,
      "outputBytes": 60000,
      "steps": 10,
      "stringBytes": 40000,
@@ -582,7 +591,7 @@
      "instance": 0,
      "sets": [
       {
-       "after": 564741,
+       "after": 1814741,
        "before": 0,
        "variable": "held"
       }
@@ -648,7 +657,8 @@
      "lean-reply-heap-flow": {
       "state": "lrh-replied",
       "vars": {
-       "held": 564741,
+       "held": 1814741,
+       "perHiddenStep": 500000,
        "perStringByte": 2530,
        "perValue": 115885
       }
@@ -691,7 +701,7 @@
        {
         "class": "default",
         "instance": "lean-reply-heap-flow",
-        "units": 564741
+        "units": 1814741
        }
       ],
       "waiting": []
@@ -772,7 +782,8 @@
      "lean-reply-heap-flow": {
       "state": "lrh-idle",
       "vars": {
-       "held": 564741,
+       "held": 1814741,
+       "perHiddenStep": 500000,
        "perStringByte": 2530,
        "perValue": 115885
       }
@@ -856,7 +867,7 @@
      "class": "default",
      "request": null,
      "resource": "lean-core-heap-reply",
-     "units": 564741
+     "units": 1814741
     }
    ],
    "responsible": [

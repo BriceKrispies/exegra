@@ -593,7 +593,7 @@ theorem deliver_ok_form {sys : Sys} {mask : List Bool} {c c' : Cfg} {k : Nat} {w
              ((c1.popP (sys.active mask) sys.sig.machines k e1).commit sys.sig.machines ms bs).world).2 wr = .ok c2 ∧
          (c' = c2 ∨ ∃ i b cp, later e1 i b = .ok cp ∧ c' = c2.enq cp)) ∨
        fill { c.popW e with world := (worldStep sys (c.popW e) e).1 } (worldStep sys (c.popW e) e).2 wds = .ok c') := by
-  unfold deliverAt deliverWith at h
+  rw [deliverAt_eq] at h; unfold deliverWith at h
   split at h
   · cases h
   · rename_i e he
@@ -730,7 +730,7 @@ theorem deliver_error_form {sys : Sys} {mask : List Bool} {c : Cfg} {k : Nat} {w
       (err.IsWorld ∨ err.IsRoute ∨ ∃ c1 e1, c.Frame c1 ∧ e1 = { e with routes := e1.routes } ∧
        ((∃ act, winners sys act (c1.popP (sys.active mask) sys.sig.machines k e1) e1 = .error err) ∨
         ∃ ws, phase2 sys (c1.popP (sys.active mask) sys.sig.machines k e1) e1 ws c1.machines = .error err)) := by
-  unfold deliverAt deliverWith at h
+  rw [deliverAt_eq] at h; unfold deliverWith at h
   split at h
   · cases h
   · rename_i e he

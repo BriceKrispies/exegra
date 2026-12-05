@@ -43,7 +43,7 @@ theorem init_of_no_faults {sys : Sys} (hf : sys.faults = []) {s : State} (h : (S
 /-- Only an index into the pending list labels a step. -/
 theorem deliver_none_of_length_le (sys : Sys) (m : List Bool) (c : Cfg) {k : Nat}
     (h : c.pending.length ≤ k) (wds : List Nat) : deliverAt sys m c k wds = none := by
-  simp only [deliverAt, deliverWith, List.getElem?_eq_none h]
+  simp only [deliverAt_eq, deliverWith, List.getElem?_eq_none h]
 
 /-- A configuration with nothing pending has no successor. -/
 theorem deadlocked_of_pending_nil (sys : Sys) (m : List Bool) (c : Cfg) (h : c.pending = []) :
@@ -475,7 +475,7 @@ theorem deliver_eq_step {sys : Sys} {mask : List Bool} {c : Cfg} {l : Label} {t 
       · cases h
       · rename_i k hk
         obtain ⟨hget, _⟩ := idxOf?_facts hk
-        unfold deliverAt deliverWith at h
+        rw [deliverAt_eq] at h; unfold deliverWith at h
         rw [hget] at h
         simp only [] at h
         split at h
@@ -598,7 +598,7 @@ theorem deliver_eq_step {sys : Sys} {mask : List Bool} {c : Cfg} {l : Label} {t 
     unfold deliver
     rw [if_pos hd]
     simp only [hk]
-    unfold deliverAt deliverWith
+    rw [deliverAt_eq]; unfold deliverWith
     rw [hget]
     simp only [resolve_active, resolve_stopAt, hc, if_true]
     cases h with

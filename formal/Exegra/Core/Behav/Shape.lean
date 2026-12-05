@@ -827,8 +827,8 @@ theorem winnersOf_ne_shape {sys : Sys} {act : List (Nat × Fault)} {c : Cfg} {e 
       · intro h; cases h
 
 theorem winners_ne_shape {sys : Sys} {act : List (Nat × Fault)} {c : Cfg} {e : Entry}
-    (hsnap : sys.sig.Shaped c.machines) : winners sys act c e ≠ .error .shape :=
-  winnersOf_ne_shape hsnap _
+    (hsnap : sys.sig.Shaped c.machines) : winners sys act c e ≠ .error .shape := by
+  rw [winners_eq]; exact winnersOf_ne_shape hsnap _
 
 /-- **No step from a shaped configuration fails with `shape`.** -/
 theorem deliver_ne_shape {sys : Sys} {mask : List Bool} {c : Cfg} (hs : c.Shaped sys) (k : Nat)

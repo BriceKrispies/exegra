@@ -1,0 +1,40 @@
+// Calibration runs for the heap model of the Lean core (docs/fidelity-worked-example.md, round 3): scenarios whose
+// output is metrics only, of growing length, with and without a queue, so that the model's cost per step a reply does
+// not show (perHiddenStep) is fitted on exegra's own runs. exegra measure records them with the other fixtures.
+{
+  "exegra": "0.1",
+  "system": { "id": "heap-calibration", "name": "Heap calibration" },
+  "components": [{ "id": "server", "name": "Server", "category": "computational" }],
+  "events": [
+    { "id": "request", "name": "Request", "payload": [{ "name": "request", "type": "string" }] },
+    { "id": "served", "name": "Served", "payload": [{ "name": "request", "type": "string" }] }
+  ],
+  "resources": [
+    { "id": "cpu", "kind": "cpu", "capacity": 2, "discipline": "fifo", "source": { "kind": "assumed" } },
+    { "id": "disk", "kind": "io", "capacity": 1, "discipline": "fifo", "source": { "kind": "assumed" } }
+  ],
+  "behaviors": [
+    { "id": "fast-server", "name": "Fast server", "subject": "server", "initial": "up", "states": [{ "id": "up", "name": "Up" }],
+      "transitions": [
+        { "id": "serve", "from": "up", "to": "up", "on": "request",
+          "effects": [{ "use": "cpu", "demand": { "constant": "2 ms" }, "then": "served", "payload": { "request": "event.request" } }] }
+      ] },
+    { "id": "slow-server", "name": "Slow server", "subject": "server", "initial": "slow-up", "states": [{ "id": "slow-up", "name": "Up" }],
+      "transitions": [
+        { "id": "slow-serve", "from": "slow-up", "to": "slow-up", "on": "request",
+          "effects": [{ "use": "disk", "demand": { "constant": "20 ms" }, "then": "served", "payload": { "request": "event.request" } }] }
+      ] }
+  ],
+  "workloads": [{ "id": "steady", "kind": "open", "event": "request", "process": "constant", "rate": "100/s", "source": { "kind": "assumed" } }],
+  "requestClasses": [{ "id": "service", "start": { "event": "request" }, "key": "request", "ends": [{ "event": "served", "outcome": "ok" }] }],
+  "scenarios": [
+    { "id": "steady-1s", "name": "No queue, 1 s", "behaviors": ["fast-server"], "workloads": ["steady"], "steps": [], "seed": "1", "timeUnit": "us", "horizon": "1 s", "output": "metrics", "maxSteps": 1000000 },
+    { "id": "steady-4s", "name": "No queue, 4 s", "behaviors": ["fast-server"], "workloads": ["steady"], "steps": [], "seed": "1", "timeUnit": "us", "horizon": "4 s", "output": "metrics", "maxSteps": 1000000 },
+    { "id": "steady-16s", "name": "No queue, 16 s", "behaviors": ["fast-server"], "workloads": ["steady"], "steps": [], "seed": "1", "timeUnit": "us", "horizon": "16 s", "output": "metrics", "maxSteps": 1000000 },
+    { "id": "steady-64s", "name": "No queue, 64 s", "behaviors": ["fast-server"], "workloads": ["steady"], "steps": [], "seed": "1", "timeUnit": "us", "horizon": "64 s", "output": "metrics", "maxSteps": 1000000 },
+    { "id": "queue-1s", "name": "Growing queue, 1 s", "behaviors": ["slow-server"], "workloads": ["steady"], "steps": [], "seed": "1", "timeUnit": "us", "horizon": "1 s", "output": "metrics", "maxSteps": 1000000 },
+    { "id": "queue-4s", "name": "Growing queue, 4 s", "behaviors": ["slow-server"], "workloads": ["steady"], "steps": [], "seed": "1", "timeUnit": "us", "horizon": "4 s", "output": "metrics", "maxSteps": 1000000 },
+    { "id": "queue-16s", "name": "Growing queue, 16 s", "behaviors": ["slow-server"], "workloads": ["steady"], "steps": [], "seed": "1", "timeUnit": "us", "horizon": "16 s", "output": "metrics", "maxSteps": 1000000 },
+    { "id": "both-8s", "name": "Both servers, 8 s", "behaviors": ["fast-server", "slow-server"], "workloads": ["steady"], "steps": [], "seed": "1", "timeUnit": "us", "horizon": "8 s", "output": "metrics", "maxSteps": 1000000 }
+  ]
+}

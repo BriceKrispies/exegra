@@ -14,6 +14,7 @@
      "base": 1349648,
      "inputHeld": 1729188,
      "outputHeld": 564741,
+     "perHiddenStep": 500000,
      "perInput": 18977,
      "perStringByte": 2530,
      "perValue": 115885
@@ -59,6 +60,7 @@
      "base": 1349648,
      "inputHeld": 0,
      "outputHeld": 0,
+     "perHiddenStep": 500000,
      "perInput": 18977,
      "perStringByte": 2530,
      "perValue": 115885
@@ -83,6 +85,7 @@
    {
     "event": "engine-call-replied",
     "payload": {
+     "hiddenSteps": 0,
      "outputBytes": 60000,
      "steps": 10,
      "stringBytes": 40000,
@@ -151,6 +154,7 @@
        "base": 1349648,
        "inputHeld": 1729188,
        "outputHeld": 0,
+       "perHiddenStep": 500000,
        "perInput": 18977,
        "perStringByte": 2530,
        "perValue": 115885
@@ -184,6 +188,7 @@
      {
       "event": "engine-call-replied",
       "payload": {
+       "hiddenSteps": 0,
        "outputBytes": 60000,
        "steps": 10,
        "stringBytes": 40000,
@@ -314,6 +319,7 @@
        "base": 1349648,
        "inputHeld": 1729188,
        "outputHeld": 0,
+       "perHiddenStep": 500000,
        "perInput": 18977,
        "perStringByte": 2530,
        "perValue": 115885
@@ -325,6 +331,7 @@
      {
       "event": "engine-call-replied",
       "payload": {
+       "hiddenSteps": 0,
        "outputBytes": 60000,
        "steps": 10,
        "stringBytes": 40000,
@@ -435,6 +442,7 @@
        "base": 1349648,
        "inputHeld": 1729188,
        "outputHeld": 564741,
+       "perHiddenStep": 500000,
        "perInput": 18977,
        "perStringByte": 2530,
        "perValue": 115885
@@ -515,6 +523,7 @@
    "event": {
     "id": "engine-call-replied",
     "payload": {
+     "hiddenSteps": 0,
      "outputBytes": 60000,
      "steps": 10,
      "stringBytes": 40000,
@@ -590,6 +599,7 @@
        "base": 1349648,
        "inputHeld": 1729188,
        "outputHeld": 564741,
+       "perHiddenStep": 500000,
        "perInput": 18977,
        "perStringByte": 2530,
        "perValue": 115885
@@ -700,6 +710,7 @@
        "base": 1349648,
        "inputHeld": 1729188,
        "outputHeld": 564741,
+       "perHiddenStep": 500000,
        "perInput": 18977,
        "perStringByte": 2530,
        "perValue": 115885

@@ -113,7 +113,7 @@
    "kind": "subsystem",
    "implicit": false,
    "knowledge": "transparent",
-   "elements": 328
+   "elements": 330
   },
   {
    "id": "sqlite-engine",
@@ -4213,6 +4213,7 @@
    "extracted:imports:formal/Exegra/Impl/Refinement.lean=>formal/Exegra/Impl/Semantics.lean",
    "extracted:imports:formal/Exegra/Impl/Semantics.lean=>formal/Exegra/Format2B.lean",
    "extracted:imports:formal/Exegra/Impl/Semantics.lean=>formal/Exegra/Impl/Json.lean",
+   "extracted:imports:formal/Exegra/Impl/Semantics.lean=>formal/Exegra/V2/StreamRun.lean",
    "extracted:imports:formal/Exegra/Input.lean=>formal/Exegra/Json.lean",
    "extracted:imports:formal/Exegra/Integrity.lean=>formal/Exegra/Json.lean",
    "extracted:imports:formal/Exegra/Json.lean=>formal/Exegra/Value.lean",
@@ -4267,6 +4268,9 @@
    "extracted:imports:formal/Exegra/V2/Interp.lean=>formal/Exegra/V2/Effects.lean",
    "extracted:imports:formal/Exegra/V2/Metrics.lean=>formal/Exegra/V2/Refuse.lean",
    "extracted:imports:formal/Exegra/V2/Refuse.lean=>formal/Exegra/V2/Interp.lean",
+   "extracted:imports:formal/Exegra/V2/Stream.lean=>formal/Exegra/V2/Encode.lean",
+   "extracted:imports:formal/Exegra/V2/StreamRun.lean=>formal/Exegra/V2/Dispatch.lean",
+   "extracted:imports:formal/Exegra/V2/StreamRun.lean=>formal/Exegra/V2/Stream.lean",
    "extracted:imports:formal/Exegra/Value.lean=>formal/Exegra/Number.lean",
    "extracted:imports:formal/Exegra/Verdict.lean=>formal/Exegra/Json.lean",
    "extracted:imports:formal/Main.lean=>formal/Exegra/Api.lean",

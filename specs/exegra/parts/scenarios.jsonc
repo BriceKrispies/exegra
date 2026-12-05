@@ -1289,7 +1289,8 @@
             "outputBytes": 60000,
             "steps": 10,
             "values": 4000,
-            "stringBytes": 40000
+            "stringBytes": 40000,
+            "hiddenSteps": 0
           }
         },
         {
@@ -1321,7 +1322,8 @@
             "outputBytes": 60000,
             "steps": 10,
             "values": 4000,
-            "stringBytes": 40000
+            "stringBytes": 40000,
+            "hiddenSteps": 2500
           }
         },
         {
@@ -1352,7 +1354,8 @@
             "outputBytes": 77877,
             "steps": 10,
             "values": 7777,
-            "stringBytes": 55555
+            "stringBytes": 55555,
+            "hiddenSteps": 3333
           }
         },
         {

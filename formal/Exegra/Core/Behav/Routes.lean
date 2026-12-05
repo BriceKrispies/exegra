@@ -196,7 +196,12 @@ label (`k` is not the index of an entry of minimal time, or the entry is after `
 the time advanced to the entry's; the winners fire under snapshot reads (`phase2`). -/
 def deliverAt (sys : Sys) (mask : List Bool) (c : Cfg) (k : Nat) (wds : List Nat) :
     Option (Except Err Cfg) :=
-  deliverWith sys (phase2 sys) mask c k wds
+  deliverWith sys (phase2Fast sys) mask c k wds
+
+/-- The delivery is `deliverWith` the phase 2 of snapshot reads (`phase2Fast_eq`). -/
+theorem deliverAt_eq (sys : Sys) (mask : List Bool) (c : Cfg) (k : Nat) (wds : List Nat) :
+    deliverAt sys mask c k wds = deliverWith sys (phase2 sys) mask c k wds := by
+  unfold deliverAt; rw [phase2Fast_eq]
 
 /-- For contrast, the same delivery under the next-configuration reads of `phase2Next`. -/
 def deliverNext (sys : Sys) (mask : List Bool) (c : Cfg) (k : Nat) (wds : List Nat) :

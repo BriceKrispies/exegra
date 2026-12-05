@@ -1,4 +1,5 @@
 import Exegra.Format2B
+import Exegra.V2.StreamRun
 import Exegra.Impl.Json
 
 /-!
@@ -9,8 +10,10 @@ dispatches an input the elaborator accepts to the calculus scheduler (`traceOfB`
 outside the fragment to the legacy interpreter, and `Exegra.runAnyValue` refuses any other input.
 
 This file is the **implementation** the application runs (`Exegra.Impl.runAnyValue`, registered
-as `engine.run`). It differs from the definition in exactly one way: the trace is written as JSON
-by the fast writer `JsonOut.write'` (`Exegra/Impl/Json.lean`) instead of `Json.write`.
+as `engine.run`). It differs from the definition in two ways: the trace is written as JSON by the
+fast writer `JsonOut.write'` (`Exegra/Impl/Json.lean`) instead of `Json.write`, and a run whose output
+is metrics only folds its measured outputs as it goes instead of keeping every step
+(`Exegra/V2/StreamRun.lean`).
 `Exegra/Impl/Refinement.lean` proves that the two agree on every input (`Impl.runAnyValue_eq`,
 `Impl.runAny_eq`). Format 1, and with it the compiled format-1 engine this file used to hold, is
 gone (WG-5681).
@@ -18,10 +21,10 @@ gone (WG-5681).
 
 namespace Exegra.Impl
 
-/-- `V2.runInput`, writing the trace with the fast writer: the definition's dispatch
-(`V2.runInputWith`: the calculus scheduler for elaborated inputs, the legacy `V2.traceOf` for
-inputs outside the fragment). -/
-def runInputV2 (i : V2.Input) : Except String String := V2.runInputWith JsonOut.write' i
+/-- `V2.runInput`, writing the trace with the fast writer, and folding the measured outputs of a run
+whose output is metrics only instead of keeping its steps (`V2.runInputWithS`, equal to the
+definition's dispatch `V2.runInputWith` by `V2.runInputWithS_eq`). -/
+def runInputV2 (i : V2.Input) : Except String String := V2.runInputWithS JsonOut.write' i
 
 /-- `Exegra.runAnyValue` with the fast writer: a version-2 input runs `runInputV2`; any other
 input is refused as the definition refuses it. -/
