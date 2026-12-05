@@ -12,6 +12,7 @@
     "fixture tests/fixtures/resources/computed-units.json": "docs/fidelity.md, \"Computed resource units\": the Rust oracle is frozen and does not read units {expr} (the calculus path and the legacy interpreter agree on this input)",
     "fixture tests/fixtures/resources/computed-units-never.json": "docs/fidelity.md, \"Computed resource units\": the Rust oracle is frozen and does not read units {expr} (the calculus path and the legacy interpreter agree on this input)",
     "golden exegra/lean-core-heap-sim": "docs/fidelity.md: the heap model acquires computed units ({expr}), which the frozen Rust engine refuses (units must be an integer)",
-    "golden exegra/lean-core-heap-phases-sim": "docs/fidelity.md: the phase members acquire computed units ({expr}), which the frozen Rust engine refuses (units must be an integer)"
+    "golden exegra/lean-core-heap-phases-sim": "docs/fidelity.md: the phase members acquire computed units ({expr}), which the frozen Rust engine refuses (units must be an integer)",
+    "golden exegra/lean-core-heap-rounding-sim": "docs/fidelity.md: the heap model acquires computed units ({expr}), which the frozen Rust engine refuses (units must be an integer)"
   }
 }

@@ -239,6 +239,20 @@ export function evaluateFidelity(model, ev) {
   if (!recordedBuild) return undecided(`The recording ${file} does not name the build it measured.`);
   if (!currentBuild) return undecided('The build of the measured code cannot be read here, so the recording cannot be tied to it.');
   if (recordedBuild !== currentBuild) return undecided(`The recording ${file} measured build ${recordedBuild.slice(0, 12)}, but the current build is ${currentBuild.slice(0, 12)}: measure again (exegra measure) and record the new digest.`);
+  // Provenance of the coefficients: the variables the claim lists must be exactly what the fit of its fit runs gives,
+  // or a hold-out verdict would judge coefficients chosen with the hold-out runs in view (hand-tuned or stale).
+  if (Array.isArray(ev.parameters) && ev.parameters.length) {
+    const fitted = fitParameters(model, ev);
+    if (!fitted.ok) return undecided(`The claim's parameters cannot be fitted: ${fitted.explanation}`);
+    for (const v of fitted.values ?? []) {
+      for (const t of [v, ...(v.also ?? [])]) {
+        const b = model.entities.get(t.behavior);
+        const vars = b?.kind === 'behavior' ? /** @type {any} */ (b.data).variables ?? [] : [];
+        const now = vars.find((/** @type {any} */ x) => x && x.name === t.variable)?.initial;
+        if (now !== v.value) return undecided(`${t.behavior}.${t.variable} is ${now === undefined ? 'missing' : now}, but the fit of the ${fitted.fitRuns?.length ?? 0} fit runs gives ${v.value}: the coefficients are not the fit, so the hold-out runs would not be held out. Run exegra fit on this claim and apply its operations.`);
+      }
+    }
+  }
   // The recording keys readings by the registry's reading id; the probe binds that reading to the model.
   const runs = recordedRuns(loaded.rows, ev.inputs ?? {}, pd.reads);
   const split = splitFit(runs.map((r) => r.run), ev);
@@ -297,5 +311,5 @@ export function evaluateFidelity(model, ev) {
     };
   }
   const ex = fidelity.extrapolated.length ? ` ${fidelity.extrapolated.length} hold-out run${fidelity.extrapolated.length === 1 ? ' lies' : 's lie'} outside the range of the fit runs (extrapolated): ${fidelity.extrapolated.join(', ')}.` : '';
-  return { ...base, outcome: 'pass', scope, fidelity, explanation: `All ${results.length} hold-out runs agree ${tol}: the largest relative error is ${worst.relativeError} (${worst.run}), with the parameters fitted on ${split.fit.length} other runs, all of which agree too (largest ${fitWorst?.relativeError ?? 'none'}).${ex}` };
+  return { ...base, outcome: 'pass', scope, fidelity, explanation: `All ${results.length} hold-out runs agree ${tol}: the largest relative error is ${worst.relativeError} (${worst.run}), ${Array.isArray(ev.parameters) && ev.parameters.length ? `with the parameters fitted on ${split.fit.length} other runs (checked equal to the fit), all of which agree too (largest ${fitWorst?.relativeError ?? 'none'})` : `with coefficients the claim does not fit; the ${split.fit.length} other runs agree too (largest ${fitWorst?.relativeError ?? 'none'})`}.${ex}` };
 }

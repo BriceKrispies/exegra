@@ -264,9 +264,16 @@ test('a fidelity claim is judged on the hold-out runs through the Lean engine', 
   assert.equal(misfit.outcome, 'fail', misfit.explanation);
   assert.ok(misfit.fidelity.runs.every((/** @type {any} */ r) => r.agrees), 'every hold-out run agrees');
   assert.match(misfit.counterexample.summary, /^Fit run fixture\/run-04:/);
-  // A model with a wrong coefficient fails on the same recording that the fitted one passes.
+  // Coefficients that are not the fit of the fit runs (hand-tuned, or stale after a new recording) are refused as
+  // inconclusive: a hold-out verdict on them would not be a hold-out verdict. Off by one is enough.
   const wrong = withCoefficients({ base: 1300001, perInput: 9000, perOutput: 9344 });
-  assert.equal(withRecording(recording(), (ev) => evaluateFidelity(wrong, ev)).outcome, 'fail');
+  const notFit = withRecording(recording(), (ev) => evaluateFidelity(wrong, ev));
+  assert.equal(notFit.outcome, 'undecided');
+  assert.match(notFit.explanation, /heap-flow\.base is 1300001, but the fit of the 12 fit runs gives/);
+  const offByOne = withCoefficients(Object.fromEntries(fitted.values.map((/** @type {any} */ x) => [x.variable, x.variable === 'base' ? x.value + 1 : x.value])));
+  assert.equal(withRecording(recording(), (ev) => evaluateFidelity(offByOne, ev)).outcome, 'undecided');
+  // Without parameters the claim judges the coefficients as they are, and a wrong one fails on the hold-out runs.
+  assert.equal(withRecording(recording(), (ev) => evaluateFidelity(wrong, { ...ev, parameters: [] })).outcome, 'fail');
   // Undecided: another build, a changed recording, too few hold-out runs.
   assert.equal(withRecording(recording(), (ev) => evaluateFidelity(m, ev), 'other-build').outcome, 'undecided');
   const changed = withRecording(recording(), (ev) => evaluateFidelity(m, { ...ev, measurement: { ...ev.measurement, digest: 'sha256:00' } }));

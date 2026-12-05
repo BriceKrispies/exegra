@@ -4629,7 +4629,7 @@
   {
    "path": "src/core/claims/fidelity.js",
    "language": "js",
-   "digest": "sha256:8ec200c541e58c2a51c9102df62680c8a24e3b70084c30fb3dc6bcedcf641ddd",
+   "digest": "sha256:7cc3d968e31ed29b65bbdeca75257b73e37d113b869d5a0febc9ecdf15e3504e",
    "imports": [
     {
      "spec": "../recorded-trace.js",
@@ -11397,7 +11397,7 @@
   },
   {
    "claim": "computed-resource-units",
-   "ref": "tests/core/computed-units.test.js#computed units: acquire and release evaluate their expression, on the calculus and the legacy interpreter alike",
+   "ref": "tests/core/computed-units.test.js#computed units: acquire and release evaluate their expression on the calculus and the legacy interpreter alike",
    "file": "tests/core/computed-units.test.js",
    "line": 67
   },
