@@ -7049,7 +7049,7 @@
   {
    "path": "src/core/replay.js",
    "language": "js",
-   "digest": "sha256:f2e388f689d5b0df4acb27b1d2d648997052de34e4297599f15dff2ec776148d",
+   "digest": "sha256:54938b1064089b62d67b390e0969596a67b3fee6393fe930a3037f048e07e0a6",
    "imports": [
     {
      "spec": "./engine.js",
@@ -14457,6 +14457,18 @@
    "ref": "tests/core/relational-storage.test.js#a contract with alternative admissions requires the capabilities of each",
    "file": "tests/core/relational-storage.test.js",
    "line": 125
+  },
+  {
+   "claim": "replay-checks-time",
+   "ref": "tests/core/replay-named-timers.test.js#a computed timer delay is evaluated on the recorded event, not the simulated stand-in",
+   "file": "tests/core/replay-named-timers.test.js",
+   "line": 48
+  },
+  {
+   "claim": "replay-checks-time",
+   "ref": "tests/core/replay-named-timers.test.js#a timer set again replaces its pending beat, and a cancel drops it",
+   "file": "tests/core/replay-named-timers.test.js",
+   "line": 58
   },
   {
    "claim": "replay-checks-time",

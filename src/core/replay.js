@@ -53,7 +53,7 @@ export const DEFAULT_BOUND = 200;
 /**
  * @typedef {{seq:number, id:string, payload?:Record<string, any>, inferred?:boolean, states?:Record<string, string>, untimed?:boolean}} RecordedEvent
  * @typedef {{kind:'unknown-event'|'unpredicted'|'not-allowed'|'payload'|'missing'|'error'|'state'|'time', stepIndex:number, seq:number, event:string, explanation:string, behavior?:string, transition?:string, field?:string, direction?:'early'|'late', expected?:{earliest:number, latest:number}, recorded?:number}} Divergence
- * @typedef {{seq:number, time:number, earliest:number, latest:number, event:string, payload:Record<string, any>, source:{kind:'transition', transition:string, behavior:string}, stepIndex:number, bindings:Record<string, string[]>, literals:string[]}} Prediction
+ * @typedef {{seq:number, time:number, earliest:number, latest:number, event:string, payload:Record<string, any>, source:{kind:'transition', transition:string, behavior:string}, stepIndex:number, bindings:Record<string, string[]>, literals:string[], timer?:string}} Prediction
  * @typedef {{tolerance:number, scale:number}} Timing
  */
 
@@ -117,6 +117,29 @@ export function createReplay(model, opts = {}) {
     const e = model.entities.get(id);
     const c = typeof e?.data?.correlation === 'string' ? e.data.correlation : null;
     return c ? [c, 'requestId'] : ['requestId'];
+  };
+
+  /**
+   * The delay of a timer an implementation-level machine computes at run time ({expr, simulate}): the engine input
+   * carries only the simulated stand-in, but a replay has the recorded event the transition fires on, so it evaluates
+   * the expression on it, as the implementation does. Null when the effect is not such a timer or the expression
+   * does not give a non-negative number.
+   * @param {string} bid @param {string} tid @param {any} fx @param {(e: string) => any} val
+   * @returns {[number, number] | null}
+   */
+  const specTransition = (/** @type {string} */ bid, /** @type {string} */ tid) => {
+    const ts = model.entities.get(bid)?.data?.transitions;
+    const spec = Array.isArray(ts) ? ts.find((/** @type {any} */ x) => x && x.id === tid) : null;
+    return spec && Array.isArray(spec.effects) ? spec : null;
+  };
+  const runtimeDelay = (bid, tid, fx, val) => {
+    const spec = specTransition(bid, tid);
+    if (!spec) return null;
+    const timers = spec.effects.filter((/** @type {any} */ e) => e && e.emit === fx.emit && e.after && typeof e.after === 'object' && typeof e.after.expr === 'string' && 'simulate' in e.after);
+    if (timers.length !== 1) return null;
+    let v;
+    try { v = val(timers[0].after.expr); } catch { return null; }
+    return typeof v === 'number' && Number.isFinite(v) && v >= 0 ? [v, v] : null;
   };
 
   /** @type {Record<string, {state:string, vars:Record<string, any>}>} */
@@ -329,14 +352,27 @@ export function createReplay(model, opts = {}) {
               const ref = typeof v === 'string' ? varRef(v, b.id) : null;
               if (ref) bindings[k] = ref;
             }
-            const [lo, hi] = delayWindow(fx.after);
-            const pr = { seq: predictionSeq++, time: time + delayOf(fx.after), earliest: time + lo, latest: time + hi, event: fx.emit, payload: out, source: { kind: /** @type {'transition'} */ ('transition'), transition: t.id, behavior: b.id }, stepIndex: index, bindings, literals };
+            const computed = runtimeDelay(b.id, t.id, fx, (/** @type {string} */ e) => val(e));
+            const [lo, hi] = computed ?? delayWindow(fx.after);
+            const pr = { seq: predictionSeq++, time: time + (computed ? computed[0] : delayOf(fx.after)), earliest: time + lo, latest: time + hi, event: fx.emit, payload: out, source: { kind: /** @type {'transition'} */ ('transition'), transition: t.id, behavior: b.id }, stepIndex: index, bindings, literals };
             born.push(pr);
             emitted.push({ event: fx.emit, time: pr.time, seq: pr.seq, payload: copy(out) });
           }
         }
         next[b.id].state = t.to;
         fired.push({ behavior: b.id, transition: t.id, from: t.from, to: t.to, guard: t.guard, sets, emitted });
+      }
+      // Named timers: a timer set again replaces the one of that name its machine had pending, and a cancel drops
+      // it, as in the engine and the generated machines; the engine input does not name timers, so they are read off
+      // the transitions' declared effects.
+      for (const { b, t } of winners) {
+        const spec = specTransition(b.id, t.id);
+        if (!spec) continue;
+        const named = spec.effects.filter((/** @type {any} */ e) => e && typeof e.emit === 'string');
+        const mine = born.filter((p) => p.source.transition === t.id && p.source.behavior === b.id);
+        const stopped = new Set(spec.effects.filter((/** @type {any} */ e) => e && (typeof e.cancel === 'string' || (typeof e.timer === 'string' && typeof e.emit === 'string'))).map((/** @type {any} */ e) => e.cancel ?? e.timer));
+        if (stopped.size) pending = pending.filter((p) => !(p.source.behavior === b.id && p.timer !== undefined && stopped.has(p.timer)));
+        if (named.length === mine.length) mine.forEach((p, i) => { if (typeof named[i].timer === 'string') p.timer = named[i].timer; });
       }
       machines = next;
       pending.push(...born);
