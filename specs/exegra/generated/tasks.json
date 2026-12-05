@@ -4,14 +4,14 @@
   "summary": {
     "byType": {
       "gap": 849,
-      "inconclusive-claim": 59,
+      "inconclusive-claim": 58,
       "not-implemented": 9,
       "traceability": 0,
       "undeclared-realisation": 14,
-      "unevaluated-claim": 538,
+      "unevaluated-claim": 537,
       "unknown": 226,
       "validation": 0,
-      "violated-claim": 46
+      "violated-claim": 48
     },
     "total": 1741
   },
@@ -317,6 +317,21 @@
       "type": "violated-claim"
     },
     {
+      "detail": "Evidence \"extracted:evidence:simulation-contract-pinned:079e50c2d2db\" (recorded result: fail) contradicts the claim. Contradicting evidence: extracted:evidence:simulation-contract-pinned:079e50c2d2db.",
+      "entities": [
+        "simulation-contract-pinned",
+        "extracted:evidence:simulation-contract-pinned:079e50c2d2db"
+      ],
+      "id": "claim:simulation-contract-pinned:violated",
+      "severity": "high",
+      "source": {
+        "column": 5,
+        "line": 22297
+      },
+      "title": "Claim \"simulation-contract-pinned\" is violated",
+      "type": "violated-claim"
+    },
+    {
       "detail": "Evidence \"extracted:evidence:engine-matches-formal-semantics:6ff0f0c8d969\" (recorded result: fail) contradicts the claim. Contradicting evidence: extracted:evidence:engine-matches-formal-semantics:6ff0f0c8d969.",
       "entities": [
         "engine-matches-formal-semantics",
@@ -332,19 +347,33 @@
       "type": "violated-claim"
     },
     {
-      "detail": "2 of 852 judged hold-out runs disagree; 1 of 85 judged fit runs disagree with the model fitted on them: for ../strata/specifications/twr-writer-pauses the model predicts 3633648 and lean-heap-peak read 3381344 (relative error 0.074616), not within 0.05. 12 hold-out runs lie outside the range of the fit runs and are not judged (1 would agree): ../strata/specifications/perf-burst-8, ../strata/specifications/perf-burst-16, ../strata/specifications/perf-burst-32, ../strata/specifications/perf-burst-64, ../strata/specifications/perf-burst-128, ../strata/specifications/perf-burst-256, ../strata/specifications/perf-sustained-16, ../strata/specifications/perf-sustained-32, ../strata/specifications/perf-sustained-64, ../strata/specifications/perf-rate-2500, ../strata/specifications/perf-rate-5000, ../strata/specifications/perf-rate-10000. A constant fitted on the fit runs (1677540) agrees on 0 of the 852 judged hold-out runs. Not pre-registered. Hold-out run ../strata/specifications/twr-writer-pauses: predicted 3633648, measured 3381344, relative error 0.074616.",
+      "detail": "Evidence \"extracted:evidence:lowering-in-lean-reproduces-recorded-inputs:79c9a7dbb338\" (recorded result: fail) contradicts the claim. Contradicting evidence: extracted:evidence:lowering-in-lean-reproduces-recorded-inputs:79c9a7dbb338.",
       "entities": [
-        "lean-core-heap-model-fits",
-        "lean-heap-peak",
-        "lean-core-heap-sim"
+        "lowering-in-lean-reproduces-recorded-inputs",
+        "extracted:evidence:lowering-in-lean-reproduces-recorded-inputs:79c9a7dbb338"
       ],
-      "id": "claim:lean-core-heap-model-fits:violated",
+      "id": "claim:lowering-in-lean-reproduces-recorded-inputs:violated",
       "severity": "high",
       "source": {
         "column": 5,
-        "line": 24318
+        "line": 22646
       },
-      "title": "Claim \"lean-core-heap-model-fits\" is violated",
+      "title": "Claim \"lowering-in-lean-reproduces-recorded-inputs\" is violated",
+      "type": "violated-claim"
+    },
+    {
+      "detail": "Evidence \"extracted:evidence:simultaneous-firings-bounded-stack:a06f82b8d6b9\" (recorded result: fail) contradicts the claim. Contradicting evidence: extracted:evidence:simultaneous-firings-bounded-stack:a06f82b8d6b9.",
+      "entities": [
+        "simultaneous-firings-bounded-stack",
+        "extracted:evidence:simultaneous-firings-bounded-stack:a06f82b8d6b9"
+      ],
+      "id": "claim:simultaneous-firings-bounded-stack:violated",
+      "severity": "high",
+      "source": {
+        "column": 5,
+        "line": 24498
+      },
+      "title": "Claim \"simultaneous-firings-bounded-stack\" is violated",
       "type": "violated-claim"
     },
     {
@@ -1818,39 +1847,21 @@
       "type": "inconclusive-claim"
     },
     {
-      "detail": "Only test evidence (\"extracted:evidence:metrics-run-memory-independent-of-state-size:ef7cea7bb4c4\" and \"extracted:evidence:metrics-run-memory-independent-of-state-size:5f006af87f8a\") is attached and no result of running it is recorded, so Exegra cannot tell whether the test passes.",
+      "detail": "The recording evidence/memory/lean-heap.jsonl measured build e800b96bf20f, but the current build is 6328bebe5cad: measure again (exegra measure) and record the new digest.",
       "entities": [
-        "metrics-run-memory-independent-of-state-size",
-        "formal-semantics",
-        "simulation-engine",
+        "lean-core-heap-model-fits",
         "lean-call-boundary",
-        "extracted:evidence:metrics-run-memory-independent-of-state-size:ef7cea7bb4c4",
-        "extracted:evidence:metrics-run-memory-independent-of-state-size:5f006af87f8a"
+        "fidelity-checker",
+        "lean-heap-peak",
+        "lean-core-heap-sim"
       ],
-      "id": "claim:metrics-run-memory-independent-of-state-size:inconclusive",
+      "id": "claim:lean-core-heap-model-fits:inconclusive",
       "severity": "medium",
       "source": {
         "column": 5,
-        "line": 24465
+        "line": 24318
       },
-      "title": "Claim \"metrics-run-memory-independent-of-state-size\" is inconclusive",
-      "type": "inconclusive-claim"
-    },
-    {
-      "detail": "Only test evidence (\"extracted:evidence:simultaneous-firings-bounded-stack:a06f82b8d6b9\") is attached and no result of running it is recorded, so Exegra cannot tell whether the test passes.",
-      "entities": [
-        "simultaneous-firings-bounded-stack",
-        "formal-semantics",
-        "simulation-engine",
-        "extracted:evidence:simultaneous-firings-bounded-stack:a06f82b8d6b9"
-      ],
-      "id": "claim:simultaneous-firings-bounded-stack:inconclusive",
-      "severity": "medium",
-      "source": {
-        "column": 5,
-        "line": 24498
-      },
-      "title": "Claim \"simultaneous-firings-bounded-stack\" is inconclusive",
+      "title": "Claim \"lean-core-heap-model-fits\" is inconclusive",
       "type": "inconclusive-claim"
     },
     {
@@ -2879,7 +2890,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Model.Model.semanticHash_presentation\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Model.Model.semanticHash_presentation\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "semantic-hash-ignores-presentation",
         "model-hash",
@@ -2895,7 +2906,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Hash.semanticHash_key_order\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Hash.semanticHash_key_order\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "semantic-hash-ignores-key-order",
         "model-hash"
@@ -2910,7 +2921,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Hash.semanticHash'_eq\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Hash.semanticHash'_eq\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "semantic-hash-runs-definition",
         "model-hash"
@@ -3096,7 +3107,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Integrity.least_eq_table\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Integrity.least_eq_table\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "integrity-relations-least-model",
         "integrity-rules",
@@ -3112,7 +3123,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Integrity.holds_of_eval\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Integrity.holds_of_eval\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "integrity-relations-holds-by-reflection",
         "integrity-rules",
@@ -3644,7 +3655,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Model.derive_refs_resolve\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Model.derive_refs_resolve\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "model-references-resolve",
         "model-derivation"
@@ -3659,7 +3670,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Api.call_model_derive_total\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Api.call_model_derive_total\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "model-derivation-total",
         "model-derivation",
@@ -4162,7 +4173,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Comp.compose_comm\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Comp.compose_comm\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "comp-compose-comm",
         "lts-composition"
@@ -4177,7 +4188,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Comp.compose_assoc\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Comp.compose_assoc\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "comp-compose-assoc",
         "lts-composition"
@@ -4192,7 +4203,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Comp.traces_compose\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Comp.traces_compose\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "comp-traces-compose",
         "lts-composition"
@@ -4207,7 +4218,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Comp.ag_compose\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Comp.ag_compose\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "contract-ag-compose",
         "lts-composition"
@@ -4222,7 +4233,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Comp.ag_circular_unsound\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Comp.ag_circular_unsound\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "contract-ag-circular-unsound",
         "lts-composition"
@@ -4237,7 +4248,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.discharge_sound\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.discharge_sound\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "contract-discharge-sound",
         "lts-composition"
@@ -4252,7 +4263,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.LTS.refines_traces\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.LTS.refines_traces\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "refine-traces",
         "lts-composition"
@@ -4267,7 +4278,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.LTS.refines_safety\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.LTS.refines_safety\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "refine-safety",
         "lts-composition"
@@ -4282,7 +4293,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.LTS.refines_liveness\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.LTS.refines_liveness\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "refine-liveness",
         "lts-composition"
@@ -4504,7 +4515,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Fn.eval_typed\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Fn.eval_typed\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "fn-core-type-safe",
         "fn-core"
@@ -4519,7 +4530,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Fn.eval_deterministic\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Fn.eval_deterministic\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "fn-core-deterministic",
         "fn-core"
@@ -4534,7 +4545,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Fn.Prog.calls_total\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Fn.Prog.calls_total\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "fn-core-total",
         "fn-core"
@@ -4549,7 +4560,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Fn.arith_is_behav\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Fn.arith_is_behav\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "fn-core-arith-is-behav",
         "fn-core",
@@ -4565,7 +4576,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Fn.roundTo_exact\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Fn.roundTo_exact\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "fn-core-round-exact",
         "fn-core"
@@ -4580,7 +4591,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Fn.roundTo_mono\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Fn.roundTo_mono\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "fn-core-round-monotone",
         "fn-core"
@@ -4595,7 +4606,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Fn.roundDiv_scale\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Fn.roundDiv_scale\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "fn-core-round-fraction",
         "fn-core"
@@ -4610,7 +4621,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Fn.rescale_spec\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Fn.rescale_spec\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "fn-core-rescale-rounds",
         "fn-core"
@@ -4625,7 +4636,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Fn.Val.cmp_eq_iff\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Fn.Val.cmp_eq_iff\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "fn-core-order-agrees-with-equality",
         "fn-core"
@@ -4640,7 +4651,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Fn.Val.cmp_swap\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Fn.Val.cmp_swap\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "fn-core-order-antisymmetric",
         "fn-core"
@@ -4722,7 +4733,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Req.request_refusal_inert\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Req.request_refusal_inert\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "req-refusal-inert",
         "req-step"
@@ -4737,7 +4748,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Req.request_atomic\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Req.request_atomic\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "req-commit-atomic",
         "req-step",
@@ -4753,7 +4764,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Req.request_rules_preserved\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Req.request_rules_preserved\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "req-rules-preserved",
         "req-step",
@@ -4769,7 +4780,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Req.request_row_access\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Req.request_row_access\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "req-row-access",
         "req-step"
@@ -4784,7 +4795,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Req.request_tenant_isolation\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Req.request_tenant_isolation\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "req-tenant-isolation",
         "req-step",
@@ -4866,7 +4877,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Fn.eval_map_map\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Fn.eval_map_map\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "fn-core-map-fusion",
         "fn-core"
@@ -4881,7 +4892,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Fn.mapM_fusion_needs_total\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Fn.mapM_fusion_needs_total\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "fn-core-map-fusion-needs-total",
         "fn-core"
@@ -4896,7 +4907,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Fn.fromJ_toJ_str\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Fn.fromJ_toJ_str\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "fn-core-json-roundtrip-str",
         "fn-core"
@@ -4911,7 +4922,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Fn.fromJ_toJ_bool\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Fn.fromJ_toJ_bool\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "fn-core-json-roundtrip-bool",
         "fn-core"
@@ -4926,7 +4937,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Fn.fromJ_toJ_num\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Fn.fromJ_toJ_num\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "fn-core-json-roundtrip-num",
         "fn-core"
@@ -4941,7 +4952,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Fn.fromJ_toJ_int\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Fn.fromJ_toJ_int\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "fn-core-json-roundtrip-int",
         "fn-core"
@@ -4956,7 +4967,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Fn.jsonOf_jsonView\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Fn.jsonOf_jsonView\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "fn-core-json-view-inverse",
         "fn-core"
@@ -4971,7 +4982,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Fn.parseZ_showZ\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Fn.parseZ_showZ\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "fn-core-parse-show-int",
         "fn-core"
@@ -4986,7 +4997,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Fn.trimWS_idem\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Fn.trimWS_idem\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "fn-core-trim-idempotent",
         "fn-core"
@@ -5001,7 +5012,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Fn.asciiLower_idem\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Fn.asciiLower_idem\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "fn-core-lower-idempotent",
         "fn-core"
@@ -5016,7 +5027,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Fn.asciiUpper_idem\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Fn.asciiUpper_idem\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "fn-core-upper-idempotent",
         "fn-core"
@@ -5031,7 +5042,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Req.evalQ_sound\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Req.evalQ_sound\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "req-query-sound",
         "req-step"
@@ -5046,7 +5057,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Req.request_query_reads\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Req.request_query_reads\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "req-query-reads",
         "req-step"
@@ -5061,7 +5072,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Req.request_tenant_reads\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Req.request_tenant_reads\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "req-tenant-reads",
         "req-step"
@@ -5607,7 +5618,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Verdict.Status.le_antisymm\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Verdict.Status.le_antisymm\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "verdict-status-partial-order",
         "claim-verdict"
@@ -5622,7 +5633,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Verdict.status_conj\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Verdict.status_conj\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "verdict-conjunction-meet",
         "claim-verdict"
@@ -5637,7 +5648,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Verdict.contradict_lowers\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Verdict.contradict_lowers\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "verdict-contradiction-lowers",
         "claim-verdict"
@@ -5652,7 +5663,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Verdict.stale_never_raises\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Verdict.stale_never_raises\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "verdict-staleness-never-raises",
         "claim-verdict"
@@ -5667,7 +5678,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Verdict.refuted_assumption_undecided\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Verdict.refuted_assumption_undecided\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "verdict-refuted-assumption-undecided",
         "claim-verdict"
@@ -5682,7 +5693,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Verdict.established_iff\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Verdict.established_iff\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "verdict-established-iff",
         "claim-verdict"
@@ -5697,7 +5708,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Verdict.strength_le_kind\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Verdict.strength_le_kind\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "verdict-strength-bounded-by-kind",
         "claim-verdict"
@@ -5712,7 +5723,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Verdict.regression_iff\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Verdict.regression_iff\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "verdict-regression-iff",
         "claim-verdict"
@@ -5727,7 +5738,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Impact.changed_claim_impacted\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Impact.changed_claim_impacted\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "impact-changed-claim-remarked",
         "claim-verdict",
@@ -5743,7 +5754,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Impact.direct_dependency_impacted\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Impact.direct_dependency_impacted\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "impact-direct-dependency-remarked",
         "claim-verdict",
@@ -5759,7 +5770,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Impact.proof_only_not_weakened\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Impact.proof_only_not_weakened\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "impact-proof-only-not-weakened",
         "claim-verdict"
@@ -5774,7 +5785,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Impact.statement_change_weakens\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Impact.statement_change_weakens\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "impact-statement-change-weakens",
         "claim-verdict"
@@ -5969,7 +5980,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Verdict.mutationLabel_never_raises\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Verdict.mutationLabel_never_raises\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "mutation-label-never-raises",
         "claim-verdict"
@@ -5984,7 +5995,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Verdict.mutationLabel_stale\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Verdict.mutationLabel_stale\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "mutation-stale-record-ignored",
         "claim-verdict"
@@ -5999,7 +6010,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Verdict.mutationLabel_weak\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Verdict.mutationLabel_weak\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "mutation-all-survived-weak",
         "claim-verdict"
@@ -6300,23 +6311,6 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded result of \"extracted:evidence:simulation-contract-pinned:079e50c2d2db\" was recorded on another tree than the current one (the stamp differs or is missing), so it establishes nothing now; run exegra verify to record it again.",
-      "entities": [
-        "simulation-contract-pinned",
-        "simulation-contract",
-        "simulation-engine",
-        "extracted:evidence:simulation-contract-pinned:079e50c2d2db"
-      ],
-      "id": "claim:simulation-contract-pinned:not-evaluated",
-      "severity": "low",
-      "source": {
-        "column": 5,
-        "line": 22297
-      },
-      "title": "Claim \"simulation-contract-pinned\" is not evaluated",
-      "type": "unevaluated-claim"
-    },
-    {
       "detail": "Stale: the recorded result of \"extracted:evidence:simulation-runs-off-main-thread:f1ad29a00d31\" was recorded on another tree than the current one (the stamp differs or is missing), so it establishes nothing now; run exegra verify to record it again.",
       "entities": [
         "simulation-runs-off-main-thread",
@@ -6573,25 +6567,6 @@
         "line": 22628
       },
       "title": "Claim \"pooled-quotas-executable\" is not evaluated",
-      "type": "unevaluated-claim"
-    },
-    {
-      "detail": "Stale: the recorded results of \"extracted:evidence:lowering-in-lean-reproduces-recorded-inputs:79c9a7dbb338\", \"extracted:evidence:lowering-in-lean-reproduces-recorded-inputs:30274e6f1fb0\" and \"extracted:evidence:lowering-in-lean-reproduces-recorded-inputs:f26a85011320\" were recorded on another tree than the current one (the stamp differs or is missing), so they establish nothing now; run exegra verify to record them again.",
-      "entities": [
-        "lowering-in-lean-reproduces-recorded-inputs",
-        "simulation-contract",
-        "workload-model",
-        "extracted:evidence:lowering-in-lean-reproduces-recorded-inputs:79c9a7dbb338",
-        "extracted:evidence:lowering-in-lean-reproduces-recorded-inputs:30274e6f1fb0",
-        "extracted:evidence:lowering-in-lean-reproduces-recorded-inputs:f26a85011320"
-      ],
-      "id": "claim:lowering-in-lean-reproduces-recorded-inputs:not-evaluated",
-      "severity": "low",
-      "source": {
-        "column": 5,
-        "line": 22646
-      },
-      "title": "Claim \"lowering-in-lean-reproduces-recorded-inputs\" is not evaluated",
       "type": "unevaluated-claim"
     },
     {
@@ -7106,7 +7081,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.V2.runB_terminates\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.V2.runB_terminates\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "engine-run-terminates-proved",
         "formal-semantics",
@@ -7122,7 +7097,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Api.runAny_eq_parse_call\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Api.runAny_eq_parse_call\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "lean-engine-is-exegra-lean",
         "lean-call-boundary",
@@ -7138,7 +7113,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Api.registry_names_nodup\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Api.registry_names_nodup\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "lean-registry-names-unique",
         "lean-call-boundary"
@@ -7169,7 +7144,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.LTS.safe_of_inductive\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.LTS.safe_of_inductive\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "lts-safe-of-inductive",
         "lts-foundation"
@@ -7184,7 +7159,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Examples.bounded_not_unbounded\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Examples.bounded_not_unbounded\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "lts-bounded-is-not-unbounded",
         "lts-foundation"
@@ -7199,7 +7174,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.LTS.invariant_of_no_init\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.LTS.invariant_of_no_init\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "lts-vacuous-without-initial-state",
         "lts-foundation"
@@ -7214,7 +7189,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.LTS.invariant_of_search\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.LTS.invariant_of_search\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "lts-search-holds-is-invariant",
         "lts-foundation"
@@ -7229,7 +7204,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Examples.counter_le\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Examples.counter_le\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "lts-counter-bounded-for-every-limit",
         "lts-foundation"
@@ -7261,7 +7236,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Impl.runAnyValue_eq\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Impl.runAnyValue_eq\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "engine-run-refines-definition",
         "formal-semantics",
@@ -7278,7 +7253,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Api.call_engine_run_spec\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Api.call_engine_run_spec\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "engine-call-computes-definition",
         "lean-call-boundary",
@@ -7294,7 +7269,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Impl.JsonOut.write'_eq\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Impl.JsonOut.write'_eq\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "fast-json-writer-is-json-write",
         "formal-semantics"
@@ -7309,7 +7284,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Api.call_hash_semantic\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Api.call_hash_semantic\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "semantic-hash-call-computes-definition",
         "lean-call-boundary",
@@ -7325,7 +7300,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.LTS.kInduction_sound\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.LTS.kInduction_sound\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "lts-k-induction-sound",
         "lts-foundation"
@@ -7340,7 +7315,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Examples.kSys_not_inductive\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Examples.kSys_not_inductive\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "lts-k-induction-example-not-inductive",
         "lts-foundation"
@@ -7355,7 +7330,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Examples.kSys_kInductive\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Examples.kSys_kInductive\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "lts-k-induction-example-2-inductive",
         "lts-foundation"
@@ -7370,7 +7345,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Examples.kSys_invariant\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Examples.kSys_invariant\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "lts-k-induction-example-invariant",
         "lts-foundation"
@@ -7385,7 +7360,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.LTS.Run.strongFair_weakFair\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.LTS.Run.strongFair_weakFair\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "lts-strong-fairness-implies-weak",
         "lts-foundation"
@@ -7400,7 +7375,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.LTS.lasso_refutes\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.LTS.lasso_refutes\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "lts-lasso-refutes",
         "lts-foundation"
@@ -7415,7 +7390,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.LTS.lasso_refutes_GF\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.LTS.lasso_refutes_GF\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "lts-lasso-refutes-gf",
         "lts-foundation"
@@ -7430,7 +7405,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.LTS.response_of_ranking\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.LTS.response_of_ranking\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "lts-response-of-ranking",
         "lts-foundation"
@@ -7445,7 +7420,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.LTS.ranking_without_helpful_unsound\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.LTS.ranking_without_helpful_unsound\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "lts-ranking-without-helpful-unsound",
         "lts-foundation"
@@ -7460,7 +7435,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.LTS.blinker_not_FG_on\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.LTS.blinker_not_FG_on\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "lts-blinker-not-fg-on",
         "lts-foundation"
@@ -7475,7 +7450,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.LTS.blinker_GF_on\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.LTS.blinker_GF_on\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "lts-blinker-gf-on",
         "lts-foundation"
@@ -7507,7 +7482,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Boundary.onto_hide_disjoint\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Boundary.onto_hide_disjoint\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "hiding-keeps-boundary-traces",
         "formal-semantics",
@@ -7523,7 +7498,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Boundary.hide_hide\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Boundary.hide_hide\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "hiding-composes",
         "formal-semantics",
@@ -7539,7 +7514,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Boundary.Agrees.trans\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Boundary.Agrees.trans\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "boundary-refinement-preorder",
         "formal-semantics",
@@ -7555,7 +7530,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Boundary.Agrees.hide_more\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Boundary.Agrees.hide_more\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "boundary-refinement-preserved-by-hiding",
         "formal-semantics",
@@ -7571,7 +7546,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Boundary.zipCheck_none_iff\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Boundary.zipCheck_none_iff\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "boundary-comparison-exact",
         "formal-semantics",
@@ -7587,7 +7562,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Boundary.commMatch_sound\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Boundary.commMatch_sound\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "boundary-comparison-up-to-commutation",
         "formal-semantics",
@@ -7603,7 +7578,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Boundary.commMatch_of_rel2\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Boundary.commMatch_of_rel2\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "boundary-commutation-keeps-sequence-verdicts",
         "formal-semantics",
@@ -7619,7 +7594,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Boundary.explore_holds\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Boundary.explore_holds\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "refinement-exploration-sound",
         "formal-semantics",
@@ -7635,7 +7610,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Boundary.exploreB_holds\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Boundary.exploreB_holds\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "refinement-exploration-covers-calculus",
         "formal-semantics",
@@ -7651,7 +7626,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Multiscale.p1_alpha_unique\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Multiscale.p1_alpha_unique\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "structure-p1-alpha-unique",
         "formal-semantics",
@@ -7667,7 +7642,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Multiscale.p1_alpha_total\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Multiscale.p1_alpha_total\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "structure-p1-alpha-total",
         "formal-semantics",
@@ -7683,7 +7658,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Multiscale.p2_cut_compose\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Multiscale.p2_cut_compose\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "structure-p2-cut-compose",
         "formal-semantics",
@@ -7699,7 +7674,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Multiscale.p3_lift_functorial\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Multiscale.p3_lift_functorial\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "structure-p3-lift-functorial",
         "formal-semantics",
@@ -7715,7 +7690,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Multiscale.p3_summary_hom\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Multiscale.p3_summary_hom\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "structure-p3-summary-hom",
         "formal-semantics",
@@ -7731,7 +7706,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Multiscale.p3_coarsen_union\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Multiscale.p3_coarsen_union\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "structure-p3-coarsen-union",
         "formal-semantics",
@@ -7747,7 +7722,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Multiscale.p4_absence_class\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Multiscale.p4_absence_class\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "structure-p4-absence-transfer",
         "formal-semantics",
@@ -7763,7 +7738,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Multiscale.p5_boundary_determines_interface\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Multiscale.p5_boundary_determines_interface\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "structure-p5-boundary-interface",
         "formal-semantics",
@@ -7779,7 +7754,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Multiscale.p5_boundary_compose\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Multiscale.p5_boundary_compose\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "structure-p5-boundary-compose",
         "formal-semantics",
@@ -7795,7 +7770,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Multiscale.p6_reach_up\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Multiscale.p6_reach_up\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "structure-p6-reach-up",
         "formal-semantics",
@@ -7811,7 +7786,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Multiscale.p6_acyclic_down\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Multiscale.p6_acyclic_down\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "structure-p6-acyclic-down",
         "formal-semantics",
@@ -7827,7 +7802,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Multiscale.p6_spurious_path\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Multiscale.p6_spurious_path\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "structure-p6-spurious-path",
         "formal-semantics",
@@ -7843,7 +7818,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Multiscale.p7_recover\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Multiscale.p7_recover\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "structure-p7-recover",
         "formal-semantics",
@@ -7859,7 +7834,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Multiscale.p13_incremental_list\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Multiscale.p13_incremental_list\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "structure-p13-incremental",
         "formal-semantics",
@@ -7875,7 +7850,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Multiscale.p13_incremental_fibre_list\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Multiscale.p13_incremental_fibre_list\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "structure-p13-incremental-fibre",
         "formal-semantics",
@@ -7907,7 +7882,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Quantity.qcheck_none_iff\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Quantity.qcheck_none_iff\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "quantity-check-exact",
         "formal-semantics",
@@ -7923,7 +7898,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Quantity.bounds_trans\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Quantity.bounds_trans\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "quantity-bounds-compose",
         "formal-semantics",
@@ -7939,7 +7914,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Quantity.equals_trans\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Quantity.equals_trans\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "quantity-equals-compose",
         "formal-semantics",
@@ -7955,7 +7930,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Quantity.equals_bounds\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Quantity.equals_bounds\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "quantity-equals-implies-bounds",
         "formal-semantics",
@@ -7971,7 +7946,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Quantity.related_perm\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Quantity.related_perm\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "quantity-sum-order-free",
         "formal-semantics",
@@ -8022,7 +7997,26 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Lean has not checked \"Exegra.V2.Stream.metrics_fold\": run \"exegra verify\" (or \"exegra claims\" where Lean is installed) to record the check.",
+      "detail": "Stale: the recorded result of \"extracted:evidence:metrics-run-memory-independent-of-state-size:ef7cea7bb4c4\" was recorded on another tree than the current one (the stamp differs or is missing), so it establishes nothing now; run exegra verify to record it again.",
+      "entities": [
+        "metrics-run-memory-independent-of-state-size",
+        "formal-semantics",
+        "simulation-engine",
+        "lean-call-boundary",
+        "extracted:evidence:metrics-run-memory-independent-of-state-size:ef7cea7bb4c4",
+        "extracted:evidence:metrics-run-memory-independent-of-state-size:5f006af87f8a"
+      ],
+      "id": "claim:metrics-run-memory-independent-of-state-size:not-evaluated",
+      "severity": "low",
+      "source": {
+        "column": 5,
+        "line": 24465
+      },
+      "title": "Claim \"metrics-run-memory-independent-of-state-size\" is not evaluated",
+      "type": "unevaluated-claim"
+    },
+    {
+      "detail": "Stale: the recorded Lean check of \"Exegra.V2.Stream.metrics_fold\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "streamed-metrics-equal-trace-metrics",
         "formal-semantics",
@@ -8038,7 +8032,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Lean has not checked \"Exegra.V2.fireAll_eq_rec\": run \"exegra verify\" (or \"exegra claims\" where Lean is installed) to record the check.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.V2.fireAll_eq_rec\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "fire-all-equals-recursive",
         "formal-semantics"
@@ -8168,7 +8162,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.phase2_perm\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.phase2_perm\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "behav-phase2-order-independent",
         "lts-foundation"
@@ -8183,7 +8177,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.Examples.f4_ab_safe\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.Examples.f4_ab_safe\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "behav-f4-ab-safe",
         "lts-foundation"
@@ -8198,7 +8192,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.Examples.f4_ba_safe\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.Examples.f4_ba_safe\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "behav-f4-ba-safe",
         "lts-foundation"
@@ -8213,7 +8207,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.Examples.f4_next_reads_differ\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.Examples.f4_next_reads_differ\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "behav-f4-next-reads-differ",
         "lts-foundation"
@@ -8228,7 +8222,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.Examples.divZero_counterexample\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.Examples.divZero_counterexample\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "behav-failed-step-is-counterexample",
         "lts-foundation"
@@ -8243,7 +8237,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.deliver_perm\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.deliver_perm\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "behav-delivery-order-independent",
         "lts-foundation"
@@ -8258,7 +8252,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.winners_nodup\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.winners_nodup\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "behav-winners-distinct",
         "lts-foundation"
@@ -8273,7 +8267,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.shaped_invariant\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.shaped_invariant\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "behav-shape-invariant",
         "lts-foundation"
@@ -8288,7 +8282,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.shape_unreachable\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.shape_unreachable\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "behav-shape-error-unreachable",
         "lts-foundation"
@@ -8303,7 +8297,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.Expr.eval_fits\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.Expr.eval_fits\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "behav-static-sort-sound",
         "lts-foundation"
@@ -8318,7 +8312,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.Examples.u8_overflow\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.Examples.u8_overflow\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "behav-integer-overflow-at-node",
         "lts-foundation"
@@ -8333,7 +8327,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.Examples.mod_truncates\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.Examples.mod_truncates\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "behav-remainder-truncates",
         "lts-foundation"
@@ -8348,7 +8342,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.mask_const\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.mask_const\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "behav-mask-constant",
         "lts-foundation"
@@ -8363,7 +8357,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.time_invariant\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.time_invariant\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "behav-time-invariant",
         "lts-foundation"
@@ -8378,7 +8372,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.sorted_invariant\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.sorted_invariant\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "behav-sorted-invariant",
         "lts-foundation"
@@ -8393,7 +8387,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.sort_unreachable\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.sort_unreachable\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "behav-wf-no-sort-error",
         "lts-foundation"
@@ -8408,7 +8402,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.Exec.step_sound\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.Exec.step_sound\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "behav-exec-step-sound",
         "lts-foundation"
@@ -8423,7 +8417,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.Exec.step_failed\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.Exec.step_failed\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "behav-exec-step-failed",
         "lts-foundation"
@@ -8438,7 +8432,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.Exec.idle_deadlocked\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.Exec.idle_deadlocked\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "behav-exec-idle-deadlocked",
         "lts-foundation"
@@ -8453,7 +8447,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.Exec.stopped_deadlocked\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.Exec.stopped_deadlocked\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "behav-exec-stopped-deadlocked",
         "lts-foundation"
@@ -8468,7 +8462,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.run_reach\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.run_reach\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "behav-run-states-reachable",
         "lts-foundation"
@@ -8483,7 +8477,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.successors_complete\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.successors_complete\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "behav-successors-complete",
         "lts-foundation"
@@ -8498,7 +8492,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.successors_sound\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.successors_sound\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "behav-successors-sound",
         "lts-foundation"
@@ -8513,7 +8507,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.Exec.holds_invariant\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.Exec.holds_invariant\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "behav-search-holds-invariant",
         "lts-foundation"
@@ -8528,7 +8522,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.Exec.cex_refutes\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.Exec.cex_refutes\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "behav-search-cex-refutes",
         "lts-foundation"
@@ -8543,7 +8537,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.Examples.timer_then_cancel\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.Examples.timer_then_cancel\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "behav-timer-cancel",
         "lts-foundation"
@@ -8558,7 +8552,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.Examples.drop_second_delivery\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.Examples.drop_second_delivery\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "behav-drop-occurrence",
         "lts-foundation"
@@ -8573,7 +8567,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.Examples.f4_exec_same_machines\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.Examples.f4_exec_same_machines\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "behav-f4-exec-same-machines",
         "lts-foundation"
@@ -8588,7 +8582,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.deliver_iff_step\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.deliver_iff_step\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "behav-deliver-iff-step",
         "lts-foundation"
@@ -8603,7 +8597,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.pending_perm_bisim\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.pending_perm_bisim\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "behav-pending-perm-bisim",
         "lts-foundation"
@@ -8618,7 +8612,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.target_only\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.target_only\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "behav-target-only",
         "lts-foundation"
@@ -8633,7 +8627,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.phase2_eq_par\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.phase2_eq_par\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "behav-phase2-eq-par",
         "lts-foundation"
@@ -8648,7 +8642,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.sample_mem_support\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.sample_mem_support\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "behav-sample-mem-support",
         "lts-foundation"
@@ -8663,7 +8657,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.successorsUpTo_eq\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.successorsUpTo_eq\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "behav-successors-up-to-eq",
         "lts-foundation"
@@ -8678,7 +8672,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.Examples.ctr_le\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.Examples.ctr_le\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "behav-ctr-le",
         "lts-foundation"
@@ -8693,7 +8687,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.Examples.choice_safe\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.Examples.choice_safe\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "behav-choice-safe",
         "lts-foundation"
@@ -8708,7 +8702,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.Examples.choice_unsafe\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.Examples.choice_unsafe\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "behav-choice-unsafe",
         "lts-foundation"
@@ -8723,7 +8717,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.phase2_perm_emitted\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.phase2_perm_emitted\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "behav-phase2-perm-emitted",
         "lts-foundation"
@@ -8738,7 +8732,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.Exec.covers\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.Exec.covers\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "behav-exec-covers",
         "lts-foundation"
@@ -8753,7 +8747,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.Exec.sound\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.Exec.sound\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "behav-exec-sound",
         "lts-foundation"
@@ -8768,7 +8762,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.invariant_rename\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.invariant_rename\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "behav-invariant-rename",
         "lts-foundation"
@@ -8783,7 +8777,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.V2.Elab.elab_wf\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.V2.Elab.elab_wf\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "behav-elab-wf",
         "lts-foundation"
@@ -8798,7 +8792,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.V2.runB_reach\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.V2.runB_reach\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "behav-runb-reach",
         "lts-foundation"
@@ -8813,7 +8807,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.explore_holds_invariant\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.explore_holds_invariant\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "behav-explore-holds-invariant",
         "lts-foundation"
@@ -8828,7 +8822,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.explore_cex_real\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.explore_cex_real\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "behav-explore-cex-real",
         "lts-foundation"
@@ -8843,7 +8837,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.monitor_sound\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.monitor_sound\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "behav-monitor-sound",
         "lts-foundation"
@@ -8858,7 +8852,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.Examples.agg_last_safe\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.Examples.agg_last_safe\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "behav-agg-reads-snapshot",
         "lts-foundation"
@@ -8873,7 +8867,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.Examples.reply_reaches_requester\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.Examples.reply_reaches_requester\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "behav-reply-reaches-requester",
         "lts-foundation"
@@ -8888,7 +8882,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.V2.Elab.elab_check\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.V2.Elab.elab_check\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "behav-elab-check",
         "lts-foundation"
@@ -8903,7 +8897,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.V2.ProveB.tcheckB_holds\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.V2.ProveB.tcheckB_holds\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "behav-tcheck-holds",
         "lts-foundation"
@@ -8918,7 +8912,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.V2.ProveB.tcheckB_cex\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.V2.ProveB.tcheckB_cex\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "behav-tcheck-cex",
         "lts-foundation"
@@ -8933,7 +8927,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.V2.ProveB.verdictOf_holds\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.V2.ProveB.verdictOf_holds\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "behav-verdict-holds",
         "lts-foundation"
@@ -8948,7 +8942,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Gen.search_eq_searchL\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Gen.search_eq_searchL\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "search-list-equals-hashset",
         "lts-foundation"
@@ -8963,7 +8957,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.Exec.cex_refutesL\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.Exec.cex_refutesL\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "behav-cex-refutes-kernel",
         "lts-foundation"
@@ -8978,7 +8972,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.checkLasso_sound\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.checkLasso_sound\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "calculus-check-lasso-sound",
         "exhaustive-explorer"
@@ -8993,7 +8987,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.lassoSearch_sound\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.lassoSearch_sound\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "calculus-lasso-search-sound",
         "exhaustive-explorer"
@@ -9008,7 +9002,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.checkRanking_sound\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.checkRanking_sound\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "calculus-check-ranking-sound",
         "exhaustive-explorer"
@@ -9023,7 +9017,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.rankProves_sound\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.rankProves_sound\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "calculus-rank-proves-sound",
         "exhaustive-explorer"
@@ -9038,7 +9032,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.run_quiescent_deadlocked\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.run_quiescent_deadlocked\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "calculus-quiescent-run-deadlocked",
         "exhaustive-explorer"
@@ -9053,7 +9047,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.V2.ProveLive.invariant_of_certificate\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.V2.ProveLive.invariant_of_certificate\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "prove-certificate-invariant",
         "proof-export"
@@ -9068,7 +9062,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.V2.ProveLive.liveVerdictOf_proved\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.V2.ProveLive.liveVerdictOf_proved\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "prove-liveness-proved-meaning",
         "proof-export"
@@ -9083,7 +9077,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.V2.ProveLive.liveVerdictOf_violated_GF\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.V2.ProveLive.liveVerdictOf_violated_GF\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "prove-liveness-violated-gf-meaning",
         "proof-export"
@@ -9098,7 +9092,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.V2.ProveLive.liveVerdictOf_violated_FG\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.V2.ProveLive.liveVerdictOf_violated_FG\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "prove-liveness-violated-fg-meaning",
         "proof-export"
@@ -9113,7 +9107,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.invariant_of_kernel_certificate\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.invariant_of_kernel_certificate\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "prove-kernel-certificate-invariant",
         "proof-export"
@@ -9210,7 +9204,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.grant_within_limits\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.grant_within_limits\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "behav-grant-within-limits",
         "lts-foundation"
@@ -9225,7 +9219,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.heldOk_invariant\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Core.Behav.heldOk_invariant\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "behav-held-ok-invariant",
         "lts-foundation"
@@ -10582,7 +10576,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Revision.replay_deterministic\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Revision.replay_deterministic\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "revision-replay-deterministic",
         "model-revisions"
@@ -10597,7 +10591,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Revision.replay_append\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Revision.replay_append\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "revision-replay-composes",
         "model-revisions"
@@ -10612,7 +10606,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Revision.rename_inverse\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Revision.rename_inverse\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "revision-rename-round-trips",
         "model-revisions"
@@ -10627,7 +10621,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Revision.change_inverse\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Revision.change_inverse\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "revision-change-round-trips",
         "model-revisions"
@@ -10642,7 +10636,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Revision.add_inverse\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Revision.add_inverse\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "revision-add-round-trips",
         "model-revisions"
@@ -10657,7 +10651,7 @@
       "type": "unevaluated-claim"
     },
     {
-      "detail": "Stale: the recorded Lean check of \"Exegra.Revision.remove_inverse\" ran on formal/ sources with hash 3c02b605e9d1, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
+      "detail": "Stale: the recorded Lean check of \"Exegra.Revision.remove_inverse\" ran on formal/ sources with hash 19846161f2eb, not on the current ones (bbd4ef4ca8a5); run \"exegra verify\" where Lean is installed to check it again.",
       "entities": [
         "revision-remove-round-trips",
         "model-revisions"
