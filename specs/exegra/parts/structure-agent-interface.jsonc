@@ -93,7 +93,8 @@
           "cli/mutate.js",
           "cli/read-commands.js",
           "cli/locations.js",
-          "cli/composition-commands.js"
+          "cli/composition-commands.js",
+          "cli/measure-commands.js"
         ],
         "notes": "cli/commands.js is the command registry and dispatcher; the commands live in cli/*-commands.js, with shared helpers in cli/context.js and the recorded facts claims are evaluated with in cli/recorded.js. The `verify` command's pipeline (runVerify) lives in cli/verify.js and its regression gating in cli/verify-baseline.js; the traceability check it uses is in tools/traceability.js, claimed by verification-pipeline.",
         "language": "js"

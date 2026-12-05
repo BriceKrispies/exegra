@@ -102,6 +102,7 @@ export function present(ctx, p, v) {
   if (p.r?.stage) result.stage = p.r.stage;
   if (p.r?.notModelled) result.notModelled = p.r.notModelled;
   if (p.r?.dataCases) result.dataCases = p.r.dataCases;
+  if (p.r?.fidelity) result.fidelity = p.r.fidelity;
   const subjects = claimSubjects(model, claim, CLAIM_METHODS[claim.data.evaluate?.method]?.params);
   result.involved = unique([...subjects, ...(p.r?.selected ?? []), ...(result.counterexample?.entities ?? []), ...(result.counterexample?.path ?? [])]);
 

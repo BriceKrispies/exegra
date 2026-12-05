@@ -26,6 +26,14 @@ export function describe(ctx, p, v) {
   const badCx = () => ({ summary: `Contradicting evidence: ${bad.map((e) => e.id).join(', ')}.`, entities: bad.map((e) => e.id) });
   const r = p.r;
   if (p.family === 'none') return { evaluator: r.evaluator, scope: r.scope, explanation: r.explanation };
+  if (p.family === 'fidelity') {
+    const out = { evaluator: r.evaluator, scope: r.scope, explanation: r.explanation, counterexample: r.counterexample };
+    if (label === 'violated' && r.outcome !== 'fail' && bad.length) {
+      out.explanation += contradicted('this result');
+      out.counterexample = badCx();
+    }
+    return out;
+  }
   if (p.family === 'model') {
     const out = { evaluator: r.evaluator, scope: r.scope, explanation: r.explanation, counterexample: r.counterexample };
     // The reason Lean gave a qualified trace check (EX-22) picks its wording.

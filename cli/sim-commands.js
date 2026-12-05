@@ -8,7 +8,7 @@ import { checkTrace } from '../src/core/claims.js';
 import { requestLog } from '../src/core/contract-trace.js';
 import { runEngine } from '../src/core/engine.js';
 import { parseRecordedTrace, mapTraceRows, traceDigest } from '../src/core/recorded-trace.js';
-import { replayRecordedTrace } from '../src/core/replay.js';
+import { replayRecordedTrace, replayRuns } from '../src/core/replay.js';
 import { replayClaimViolations, replayTimingOpts } from '../src/core/claims/replays.js';
 import { proveScenario, ProveError } from '../tools/prove.js';
 import { stableStringify } from '../src/core/stable-json.js';
@@ -154,9 +154,27 @@ export const SIM_COMMANDS = {
       const num = (/** @type {string} */ flag) => (ctx.values[flag] === undefined ? undefined : Number(ctx.values[flag]));
       const timingOpts = replayTimingOpts({ tolerance: num('tolerance'), timeScale: num('time-scale'), untimed: ctx.values.untimed === true });
       if (!timingOpts.ok) throw usage('invalid-argument', timingOpts.explanation);
+      // A recording of several runs (exegra measure) is replayed run by run.
+      if (mapped.rows.some((row) => typeof row.run === 'string')) {
+        const rr = replayRuns(model, target, mapped.rows, { bound, open: ctx.values.open === true, ...timingOpts.opts });
+        const at = (/** @type {any} */ d) => ({ run: d.run, index: d.stepIndex, event: d.event, kind: d.kind, explanation: d.explanation, ...(d.kind === 'measure' ? { probe: d.probe, predicted: d.predicted, measured: d.measured, tolerance: d.tolerance } : {}) });
+        return {
+          result: {
+            trace: { file: ctx.values.trace, digest: traceDigest(text), rows: parsed.rows.length, replayed: mapped.rows.length, skipped: mapped.skipped, header: parsed.header ?? null },
+            ...target,
+            verdict: rr.first ? 'diverges' : 'replays',
+            runs: rr.runs,
+            first: rr.first ? at(rr.first) : null,
+            divergences: rr.divergences.map(at),
+            measures: rr.measures,
+            timing: rr.timing,
+          },
+          semanticHash: project.semanticHash,
+        };
+      }
       const r = replayRecordedTrace(model, target, mapped.rows, { bound, open: ctx.values.open === true, ...timingOpts.opts });
       const violations = replayClaimViolations(model, r.trace);
-      const where = (/** @type {any} */ d) => ({ index: d.stepIndex, event: d.event, time: mapped.rows[d.stepIndex]?.time ?? null, kind: d.kind, explanation: d.explanation, ...(d.behavior ? { behavior: d.behavior } : {}), ...(d.transition ? { transition: d.transition } : {}), ...(d.kind === 'time' ? { direction: d.direction, expected: d.expected, recorded: d.recorded } : {}) });
+      const where = (/** @type {any} */ d) => ({ index: d.stepIndex, event: d.event, time: mapped.rows[d.stepIndex]?.time ?? null, kind: d.kind, explanation: d.explanation, ...(d.behavior ? { behavior: d.behavior } : {}), ...(d.transition ? { transition: d.transition } : {}), ...(d.kind === 'time' ? { direction: d.direction, expected: d.expected, recorded: d.recorded } : {}), ...(d.kind === 'measure' ? { probe: d.probe, predicted: d.predicted, measured: d.measured, tolerance: d.tolerance } : {}) });
       return {
         result: {
           trace: { file: ctx.values.trace, digest: traceDigest(text), rows: parsed.rows.length, replayed: mapped.rows.length, skipped: mapped.skipped },
@@ -166,6 +184,7 @@ export const SIM_COMMANDS = {
           divergences: r.divergences.map(where),
           pending: r.pending,
           timing: r.timing,
+          ...(r.measures.length ? { measures: r.measures } : {}),
           claims: violations.map((v) => ({ ...v, time: v.index === null ? null : mapped.rows[v.index]?.time ?? null })),
         },
         semanticHash: project.semanticHash,

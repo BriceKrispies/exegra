@@ -29,6 +29,7 @@
  *   freshness?: 'fresh'|'stale'|'unverifiable', diagnostics?: ClaimDiagnostic[], stage?: string,
  *   notModelled?: {index: number, kind: string, why: string}[],
  *   dataCases?: ReturnType<typeof import('../data-cases.js').evaluateDataCases>['dataCases'],
+ *   fidelity?: any,
  *   verdict?: import('../verdict.js').Status & {established: boolean}
  *   mutation?: {mutants: number, killed: number, reason: string, survivors?: string[]},
  *   footprint?: import('../footprints.js').Footprint, level?: {hierarchy: string, cut: string}, basis?: {counts: Record<string, number>, basis: string, text: string}
@@ -90,7 +91,7 @@
  * @typedef {{role: 'check'|'evidence'|'pending'|'derived'|'external'|'theorem'|'assumption'|'metric', id: string}} FactRole
  *   which source a fact sent to Lean came from (evidence id, assumption id, or the claim id)
  * @typedef {{
- *   entity: Entity, method: string|null, ev: any, family: 'none'|'model'|'metric'|'evidence'|'lean',
+ *   entity: Entity, method: string|null, ev: any, family: 'none'|'model'|'metric'|'evidence'|'lean'|'fidelity',
  *   r: any, evidence: (EvidenceItem & {raw?: string, stamp?: string|null})[], claim: import('../verdict.js').VerdictClaim,
  *   facts: import('../verdict.js').Fact[], roles: FactRole[], outside?: any, theorem?: string, about?: string[],
  *   assumptionFacts: AssumptionFact[], metricParts?: {id: string, role: string, index: number}[]
