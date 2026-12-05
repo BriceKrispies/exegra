@@ -302,6 +302,13 @@
       "from": "agent-cli",
       "to": "recorded-traces",
       "description": "Registers the reader of recorded trace files and parses the recording exegra replay is given."
+    },
+    {
+      "id": "agent-cli-invokes-ts-plugin",
+      "kind": "invokes",
+      "from": "agent-cli",
+      "to": "ts-plugin",
+      "description": "exegra ts lift|lower|census|swap|mine|version."
     }
   ]
 }

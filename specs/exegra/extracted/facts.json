@@ -424,7 +424,7 @@
   {
    "path": "cli/exegra.js",
    "language": "js",
-   "digest": "sha256:0261c0366b6b50150677a883bc58873ebc35e8d58e64d478641bfb4157c592f9",
+   "digest": "sha256:42e56194b6606041190d2702e527a2c300e5886c3bdb8b4692995afc39c01b07",
    "imports": [
     {
      "spec": "./commands.js",
@@ -7722,6 +7722,1004 @@
    "language": "js",
    "digest": "sha256:c9d3be640c9f5bbad54c39462e7d78e48f52906b536722c399b10a5fc43db458",
    "imports": []
+  },
+  {
+   "path": "src/plugins/typescript/bindings.js",
+   "language": "js",
+   "digest": "sha256:e1782c0165d9ae2cb191b9a5cf89df2ee627227e7b6290432d43003ad7a5aef4",
+   "imports": [
+    {
+     "spec": "node:fs",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "node:path",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "node:url",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "typescript5",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    }
+   ]
+  },
+  {
+   "path": "src/plugins/typescript/biome.default.json",
+   "language": "json",
+   "digest": "sha256:21e40fc6b0dcce762bbd9d53cce690f5c9010ab13168d107868b3e9fa9b56ee6",
+   "imports": []
+  },
+  {
+   "path": "src/plugins/typescript/catalogue.js",
+   "language": "js",
+   "digest": "sha256:598a12a5c347d1ea10e3fe7b113d971769db71104bf9ee6f54a184011038196c",
+   "imports": [
+    {
+     "spec": "../../core/spec-ir.js",
+     "how": "static",
+     "resolved": "src/core/spec-ir.js",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "src/plugins/typescript/census.js",
+   "language": "js",
+   "digest": "sha256:90d58d268ec49ffe1002605cb009462801875dcd248ceb680c74502340a905c8",
+   "imports": [
+    {
+     "spec": "node:path",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "typescript5",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "./config.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/config.js",
+     "external": false
+    },
+    {
+     "spec": "./lines.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/lines.js",
+     "external": false
+    },
+    {
+     "spec": "./driver.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/driver.js",
+     "external": false
+    },
+    {
+     "spec": "./project.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/project.js",
+     "external": false
+    },
+    {
+     "spec": "./format.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/format.js",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "src/plugins/typescript/cli.js",
+   "language": "js",
+   "digest": "sha256:ddd2cef69a7fdc7f6f1d1f2b34f6772db0ba487cdedcabbb594522e2f9e5e2ee",
+   "imports": [
+    {
+     "spec": "node:fs",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "node:path",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "./index.js",
+     "how": "dynamic",
+     "resolved": "src/plugins/typescript/index.js",
+     "external": false
+    },
+    {
+     "spec": "./census.js",
+     "how": "dynamic",
+     "resolved": "src/plugins/typescript/census.js",
+     "external": false
+    },
+    {
+     "spec": "./swap.js",
+     "how": "dynamic",
+     "resolved": "src/plugins/typescript/swap.js",
+     "external": false
+    },
+    {
+     "spec": "./mine-files.js",
+     "how": "dynamic",
+     "resolved": "src/plugins/typescript/mine-files.js",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "src/plugins/typescript/config.js",
+   "language": "js",
+   "digest": "sha256:90b9dc7098dbfaa8fe50f40f55c88c8aacc37738e7e1a4d86b505bc1b0dfdc63",
+   "imports": []
+  },
+  {
+   "path": "src/plugins/typescript/convert.js",
+   "language": "js",
+   "digest": "sha256:a48af03d73e576c7055a473375aa1a803b301eb85dd2ff435d8c05286804f3a2",
+   "imports": [
+    {
+     "spec": "./lift/lifter.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/lift/lifter.js",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "src/plugins/typescript/driver.js",
+   "language": "js",
+   "digest": "sha256:1ace9d1a6b279aa06451b54065d507bd5e8c60b8db8f99d076830db50c81f94c",
+   "imports": [
+    {
+     "spec": "typescript5",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "./pipeline.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/pipeline.js",
+     "external": false
+    },
+    {
+     "spec": "./lift/ui.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/lift/ui.js",
+     "external": false
+    },
+    {
+     "spec": "./lower/ui.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/lower/ui.js",
+     "external": false
+    },
+    {
+     "spec": "./format.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/format.js",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "src/plugins/typescript/format.js",
+   "language": "js",
+   "digest": "sha256:f3d655fe81208dfe42d3214f87c23e06267ea5d983e2870fe05574ee1352766d",
+   "imports": [
+    {
+     "spec": "node:child_process",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "node:crypto",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "node:fs",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "node:module",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "node:os",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "node:path",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    }
+   ]
+  },
+  {
+   "path": "src/plugins/typescript/index.js",
+   "language": "js",
+   "digest": "sha256:b56374ad09a8777629dfd3d8ed1c626a0d86d6b6f0f636bd4c0b93be232c3adc",
+   "imports": [
+    {
+     "spec": "node:child_process",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "node:fs",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "node:path",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "node:url",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "typescript5",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "./bindings.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/bindings.js",
+     "external": false
+    },
+    {
+     "spec": "./catalogue.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/catalogue.js",
+     "external": false
+    },
+    {
+     "spec": "./config.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/config.js",
+     "external": false
+    },
+    {
+     "spec": "./convert.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/convert.js",
+     "external": false
+    },
+    {
+     "spec": "./driver.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/driver.js",
+     "external": false
+    },
+    {
+     "spec": "./format.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/format.js",
+     "external": false
+    },
+    {
+     "spec": "./lift/css.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/lift/css.js",
+     "external": false
+    },
+    {
+     "spec": "./lines.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/lines.js",
+     "external": false
+    },
+    {
+     "spec": "./lower/lowerer.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/lower/lowerer.js",
+     "external": false
+    },
+    {
+     "spec": "./lower/ui.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/lower/ui.js",
+     "external": false
+    },
+    {
+     "spec": "./packs.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/packs.js",
+     "external": false
+    },
+    {
+     "spec": "./pipeline.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/pipeline.js",
+     "external": false
+    },
+    {
+     "spec": "./profile-dir.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/profile-dir.js",
+     "external": false
+    },
+    {
+     "spec": "./project.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/project.js",
+     "external": false
+    },
+    {
+     "spec": "./spelling/settle.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/spelling/settle.js",
+     "external": false
+    },
+    {
+     "spec": "./spelling/sidecar.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/spelling/sidecar.js",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "src/plugins/typescript/lift/css.js",
+   "language": "js",
+   "digest": "sha256:d72ed8ca87dc6bdf7e7680d8c792f59be2a7c8ba85691f5a9a44c4d1fa083167",
+   "imports": [
+    {
+     "spec": "node:fs",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "node:path",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "../config.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/config.js",
+     "external": false
+    },
+    {
+     "spec": "./lifter.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/lift/lifter.js",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "src/plugins/typescript/lift/lifter.js",
+   "language": "js",
+   "digest": "sha256:ee1708d6d10c77bb5b7f3f0bdb06b31eb9bba102a9c85354775a7a1f96d3cd21",
+   "imports": [
+    {
+     "spec": "node:crypto",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "node:path",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "typescript5",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "../config.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/config.js",
+     "external": false
+    },
+    {
+     "spec": "../bindings.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/bindings.js",
+     "external": false
+    },
+    {
+     "spec": "../catalogue.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/catalogue.js",
+     "external": false
+    },
+    {
+     "spec": "../packs.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/packs.js",
+     "external": false
+    },
+    {
+     "spec": "../origin.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/origin.js",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "src/plugins/typescript/lift/module.js",
+   "language": "js",
+   "digest": "sha256:af0d42e2a98d54e15afa4d1d8ac2109cd3706b790c809681dd0b29668853a4d1",
+   "imports": [
+    {
+     "spec": "node:path",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "typescript5",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "../lines.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/lines.js",
+     "external": false
+    },
+    {
+     "spec": "../config.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/config.js",
+     "external": false
+    },
+    {
+     "spec": "./lifter.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/lift/lifter.js",
+     "external": false
+    },
+    {
+     "spec": "../origin.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/origin.js",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "src/plugins/typescript/lift/ui.js",
+   "language": "js",
+   "digest": "sha256:ec303a2b7d9e338e1d515f396f1b5fa0c51a2b2446c25b0f50157aa3ba478fbd",
+   "imports": [
+    {
+     "spec": "typescript5",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "./lifter.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/lift/lifter.js",
+     "external": false
+    },
+    {
+     "spec": "../packs.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/packs.js",
+     "external": false
+    },
+    {
+     "spec": "./module.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/lift/module.js",
+     "external": false
+    },
+    {
+     "spec": "../origin.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/origin.js",
+     "external": false
+    },
+    {
+     "spec": "./css.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/lift/css.js",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "src/plugins/typescript/lines.js",
+   "language": "js",
+   "digest": "sha256:43b1e8ec40cacad53126dfda9a330fdfd93916e008f65551ffa554860aaec72d",
+   "imports": [
+    {
+     "spec": "typescript5",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    }
+   ]
+  },
+  {
+   "path": "src/plugins/typescript/lower/lowerer.js",
+   "language": "js",
+   "digest": "sha256:0aa56ed10eca988ced533286346c4dc835b5e4a26663978589951e3974849905",
+   "imports": [
+    {
+     "spec": "typescript5",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    }
+   ]
+  },
+  {
+   "path": "src/plugins/typescript/lower/ui.js",
+   "language": "js",
+   "digest": "sha256:bb314c7a83e3a6aa8952f1dc9b2ee1dfc0fc23e1948f1153ddffe37a7e4bc103",
+   "imports": [
+    {
+     "spec": "typescript5",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "./lowerer.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/lower/lowerer.js",
+     "external": false
+    },
+    {
+     "spec": "../lift/ui.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/lift/ui.js",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "src/plugins/typescript/mine-files.js",
+   "language": "js",
+   "digest": "sha256:5ef7d3fd81fece1b35a20ab0ac3150ef353cc78a07bb00cfaa167299f1b0558b",
+   "imports": [
+    {
+     "spec": "node:path",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "typescript5",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "./bindings.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/bindings.js",
+     "external": false
+    },
+    {
+     "spec": "./config.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/config.js",
+     "external": false
+    },
+    {
+     "spec": "./lift/ui.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/lift/ui.js",
+     "external": false
+    },
+    {
+     "spec": "./lift/module.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/lift/module.js",
+     "external": false
+    },
+    {
+     "spec": "./packs.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/packs.js",
+     "external": false
+    },
+    {
+     "spec": "./profile-dir.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/profile-dir.js",
+     "external": false
+    },
+    {
+     "spec": "./project.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/project.js",
+     "external": false
+    },
+    {
+     "spec": "./spelling/mine.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/spelling/mine.js",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "src/plugins/typescript/origin.js",
+   "language": "js",
+   "digest": "sha256:1b6233c9156ff744b51b971ffc66382875609615a781cab39fa8c6ecdbd86ad0",
+   "imports": [
+    {
+     "spec": "node:path",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "./config.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/config.js",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "src/plugins/typescript/packs.js",
+   "language": "js",
+   "digest": "sha256:b37c92db6b2bd1bd13a8c30fb8ce097b064d9a1164e7caa34071812f6eaebe17",
+   "imports": [
+    {
+     "spec": "node:crypto",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "./bindings.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/bindings.js",
+     "external": false
+    },
+    {
+     "spec": "./catalogue.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/catalogue.js",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "src/plugins/typescript/packs/10-es.json",
+   "language": "json",
+   "digest": "sha256:016be2c8339deee41e58f02b9a14ac0573998d39b780816f1678be553fda1a41",
+   "imports": []
+  },
+  {
+   "path": "src/plugins/typescript/packs/11-web.json",
+   "language": "json",
+   "digest": "sha256:46aee5da7ba21ebf0b677233c2f88b09db861f0a7667507b2633c658308db64b",
+   "imports": []
+  },
+  {
+   "path": "src/plugins/typescript/packs/12-node.json",
+   "language": "json",
+   "digest": "sha256:cf6e8f464e10bc79d6f760f00f2993daab56ced63919870911fc98910dd0f72b",
+   "imports": []
+  },
+  {
+   "path": "src/plugins/typescript/packs/13-bun.json",
+   "language": "json",
+   "digest": "sha256:69cef14b9b21598ce3ad381e3d377f441f985d0ccc382769f2b59f23083ab646",
+   "imports": []
+  },
+  {
+   "path": "src/plugins/typescript/packs/20-drizzle-orm.json",
+   "language": "json",
+   "digest": "sha256:bad89a4247bc033f24db70f37b03d761ce83feace523317ee56bf2b0c8738467",
+   "imports": []
+  },
+  {
+   "path": "src/plugins/typescript/packs/21-postgres.json",
+   "language": "json",
+   "digest": "sha256:d85ffb7b3ebd218bd52b73c5e6bbe1c2b36ddbbc0e01d0623efad80a08cb81ad",
+   "imports": []
+  },
+  {
+   "path": "src/plugins/typescript/packs/22-elysia.json",
+   "language": "json",
+   "digest": "sha256:d59b76e556988940760f0c9f0195aaa3cc76c78d3d5bf679b6367711b8353b99",
+   "imports": []
+  },
+  {
+   "path": "src/plugins/typescript/packs/23-zod.json",
+   "language": "json",
+   "digest": "sha256:9977e9c1160316f8d5bd19b58d8294b09fdc35982f4e4aa1adff2aa5126cd0ac",
+   "imports": []
+  },
+  {
+   "path": "src/plugins/typescript/packs/24-otel.json",
+   "language": "json",
+   "digest": "sha256:96ba5260cbd6b1e1aba7cfdbb987677c01c9ddab8efbe041695d40a9abe69c9d",
+   "imports": []
+  },
+  {
+   "path": "src/plugins/typescript/packs/25-react.json",
+   "language": "json",
+   "digest": "sha256:cbc416218e010723109ad9ca1dd34402df83b715076f28877c7c60bd7e18c2ee",
+   "imports": []
+  },
+  {
+   "path": "src/plugins/typescript/pipeline.js",
+   "language": "js",
+   "digest": "sha256:f145062d24e8be0468bef94d2cb2832dcaebd2fb88d8734110e29bbbe13f8597",
+   "imports": [
+    {
+     "spec": "node:crypto",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "./lower/lowerer.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/lower/lowerer.js",
+     "external": false
+    },
+    {
+     "spec": "./lift/module.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/lift/module.js",
+     "external": false
+    },
+    {
+     "spec": "./bindings.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/bindings.js",
+     "external": false
+    },
+    {
+     "spec": "./catalogue.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/catalogue.js",
+     "external": false
+    },
+    {
+     "spec": "./convert.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/convert.js",
+     "external": false
+    },
+    {
+     "spec": "./packs.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/packs.js",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "src/plugins/typescript/profile-dir.js",
+   "language": "js",
+   "digest": "sha256:e01fa6b7254a9f8f8d3215aa7826c5eb231f5cd80d1fe5c6c77390774f58f313",
+   "imports": [
+    {
+     "spec": "node:fs",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "node:path",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "node:url",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    }
+   ]
+  },
+  {
+   "path": "src/plugins/typescript/project.js",
+   "language": "js",
+   "digest": "sha256:6354f02b4ff6b46309f65584c4cd8f76cf5da466f89f943bf5e119ee776d2aec",
+   "imports": [
+    {
+     "spec": "node:fs",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "node:path",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "typescript5",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "./config.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/config.js",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "src/plugins/typescript/spelling/mine.js",
+   "language": "js",
+   "digest": "sha256:214cd27e88c7d47d5f3b0ee60e923f8499011fd995c7184daf8bf75d2c4b7046",
+   "imports": [
+    {
+     "spec": "./profile.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/spelling/profile.js",
+     "external": false
+    },
+    {
+     "spec": "./sidecar.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/spelling/sidecar.js",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "src/plugins/typescript/spelling/profile.js",
+   "language": "js",
+   "digest": "sha256:717038972e1bd6fe595f76c08a0387ab2bae7994fc5e28e09884405b0e23d378",
+   "imports": [
+    {
+     "spec": "../lift/lifter.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/lift/lifter.js",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "src/plugins/typescript/spelling/settle.js",
+   "language": "js",
+   "digest": "sha256:9ea96fc76132b146d1e446a0975f698b7e2c914fc7f1796e56a5feef44c1525e",
+   "imports": [
+    {
+     "spec": "typescript5",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "../lines.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/lines.js",
+     "external": false
+    },
+    {
+     "spec": "./sidecar.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/spelling/sidecar.js",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "src/plugins/typescript/spelling/sidecar.js",
+   "language": "js",
+   "digest": "sha256:f3d195cb9b4aa75ce869a312189594de96f331b2c73a98208593dd3d4a9b37ad",
+   "imports": [
+    {
+     "spec": "./profile.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/spelling/profile.js",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "src/plugins/typescript/swap.js",
+   "language": "js",
+   "digest": "sha256:f94ba314568b4271bf16cc8d3a8631731a30b9a1f1b7bff063a39b49c7c9bf44",
+   "imports": [
+    {
+     "spec": "node:child_process",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "node:fs",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "node:os",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "node:path",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "./config.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/config.js",
+     "external": false
+    },
+    {
+     "spec": "./driver.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/driver.js",
+     "external": false
+    },
+    {
+     "spec": "./format.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/format.js",
+     "external": false
+    },
+    {
+     "spec": "./project.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/project.js",
+     "external": false
+    }
+   ]
   },
   {
    "path": "src/render/camera-rig.js",
@@ -15425,6 +16423,48 @@
    "line": 117
   },
   {
+   "claim": "ts-plugin-round-trip",
+   "ref": "tests/core/ts-plugin.test.js#the sample project lifts and lowers back byte for byte from the IR and sidecars alone",
+   "file": "tests/core/ts-plugin.test.js",
+   "line": 42
+  },
+  {
+   "claim": "ts-plugin-round-trip",
+   "ref": "tests/core/ts-plugin.test.js#the sample covers the constructs the plugin raises",
+   "file": "tests/core/ts-plugin.test.js",
+   "line": 51
+  },
+  {
+   "claim": "ts-plugin-round-trip",
+   "ref": "tests/core/ts-plugin.test.js#every lifted module validates against the catalogue and the packs of its run",
+   "file": "tests/core/ts-plugin.test.js",
+   "line": 60
+  },
+  {
+   "claim": "ts-plugin-round-trip",
+   "ref": "tests/core/ts-plugin.test.js#the census counts every code line of every file once, per tier",
+   "file": "tests/core/ts-plugin.test.js",
+   "line": 71
+  },
+  {
+   "claim": "ts-plugin-inputs-not-baked",
+   "ref": "tests/core/ts-plugin.test.js#default packs are generic data; a project pack adds and replaces entries",
+   "file": "tests/core/ts-plugin.test.js",
+   "line": 95
+  },
+  {
+   "claim": "ts-plugin-inputs-not-baked",
+   "ref": "tests/core/ts-plugin.test.js#project settings come from the profile directory",
+   "file": "tests/core/ts-plugin.test.js",
+   "line": 120
+  },
+  {
+   "claim": "ts-plugin-inputs-not-baked",
+   "ref": "tests/core/ts-plugin.test.js#a mined profile compresses sidecars to deviations and still round-trips",
+   "file": "tests/core/ts-plugin.test.js",
+   "line": 134
+  },
+  {
    "claim": "product-installation-checks-composition",
    "ref": "tests/core/two-product-ledger.test.js#each product alone keeps its one-hold claim on every execution of its own scenario",
    "file": "tests/core/two-product-ledger.test.js",
@@ -16227,6 +17267,18 @@
    "ref": "tests/proofs/theorem-weakening.test.js#a weakened theorem is refused",
    "file": "tests/proofs/theorem-weakening.test.js",
    "line": 74
+  },
+  {
+   "claim": "ts-plugin-round-trip",
+   "ref": "tests/proofs/ts-plugin.test.js#lifting is deterministic",
+   "file": "tests/proofs/ts-plugin.test.js",
+   "line": 19
+  },
+  {
+   "claim": "ts-plugin-round-trip",
+   "ref": "tests/proofs/ts-plugin.test.js#exegra ts lower reproduces the sources from a lifted spec directory",
+   "file": "tests/proofs/ts-plugin.test.js",
+   "line": 32
   }
  ]
 }

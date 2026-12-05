@@ -1,0 +1,12 @@
+{
+  "pack": "lib.ts.postgres",
+  "origins": [
+    "postgres"
+  ],
+  "entries": {
+    "postgres|Sql": {
+      "op": "sql-template",
+      "means": "cap.persist.rel.raw-fragment"
+    }
+  }
+}

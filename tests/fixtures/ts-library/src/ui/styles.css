@@ -1,0 +1,12 @@
+.loan-list {
+  margin: 0;
+}
+.loan {
+  padding: 4px;
+}
+.late {
+  color: #a00;
+}
+.empty {
+  color: #666;
+}

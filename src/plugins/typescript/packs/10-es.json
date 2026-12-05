@@ -1,0 +1,474 @@
+{
+  "pack": "lib.ts.es",
+  "package": {
+    "name": "ecmascript",
+    "range": ">=2024"
+  },
+  "host": true,
+  "origins": [],
+  "aliases": {
+    "__type.parse": "URL.new"
+  },
+  "entries": {
+    "ArrayConstructor.isArray": {
+      "op": "array-is-array",
+      "means": "core.dyn-is",
+      "fixed": {
+        "kind": "array"
+      }
+    },
+    "Array.filter": {
+      "op": "array-filter",
+      "means": "core.filter",
+      "args": [
+        0
+      ],
+      "region": 1
+    },
+    "Array.map": {
+      "op": "array-map",
+      "means": "core.map",
+      "args": [
+        0
+      ],
+      "region": 1
+    },
+    "Array.flatMap": {
+      "op": "array-flat-map",
+      "means": "core.flat-map",
+      "args": [
+        0
+      ],
+      "region": 1
+    },
+    "Array.some": {
+      "op": "array-some",
+      "means": "core.any",
+      "args": [
+        0
+      ],
+      "region": 1
+    },
+    "Array.every": {
+      "op": "array-every",
+      "means": "core.all",
+      "args": [
+        0
+      ],
+      "region": 1
+    },
+    "Array.find": {
+      "op": "array-find",
+      "means": "core.find",
+      "args": [
+        0
+      ],
+      "region": 1
+    },
+    "Array.forEach": {
+      "op": "array-for-each",
+      "means": "eff.for-each",
+      "args": [
+        0
+      ],
+      "region": 1
+    },
+    "Array.reduce": {
+      "op": "array-reduce",
+      "means": "core.fold",
+      "args": [
+        0,
+        2
+      ],
+      "region": 1
+    },
+    "Array.length": {
+      "op": "array-length",
+      "means": "core.list-len"
+    },
+    "Array.push": {
+      "op": "array-push",
+      "means": "cap.st.push"
+    },
+    "Array.includes": {
+      "op": "array-includes",
+      "means": "core.list-contains"
+    },
+    "Array.join": {
+      "op": "array-join",
+      "means": "core.join"
+    },
+    "Array.concat": {
+      "op": "array-concat",
+      "means": "core.list-concat"
+    },
+    "ReadonlyArray.filter": {
+      "op": "array-filter",
+      "means": "core.filter",
+      "args": [
+        0
+      ],
+      "region": 1
+    },
+    "ReadonlyArray.find": {
+      "op": "array-find",
+      "means": "core.find",
+      "args": [
+        0
+      ],
+      "region": 1
+    },
+    "ReadonlyArray.map": {
+      "op": "array-map",
+      "means": "core.map",
+      "args": [
+        0
+      ],
+      "region": 1
+    },
+    "ReadonlyArray.flatMap": {
+      "op": "array-flat-map",
+      "means": "core.flat-map",
+      "args": [
+        0
+      ],
+      "region": 1
+    },
+    "ReadonlyArray.some": {
+      "op": "array-some",
+      "means": "core.any",
+      "args": [
+        0
+      ],
+      "region": 1
+    },
+    "ReadonlyArray.every": {
+      "op": "array-every",
+      "means": "core.all",
+      "args": [
+        0
+      ],
+      "region": 1
+    },
+    "ReadonlyArray.forEach": {
+      "op": "array-for-each",
+      "means": "eff.for-each",
+      "args": [
+        0
+      ],
+      "region": 1
+    },
+    "ReadonlyArray.reduce": {
+      "op": "array-reduce",
+      "means": "core.fold",
+      "args": [
+        0,
+        2
+      ],
+      "region": 1
+    },
+    "ReadonlyArray.length": {
+      "op": "array-length",
+      "means": "core.list-len"
+    },
+    "ReadonlyArray.includes": {
+      "op": "array-includes",
+      "means": "core.list-contains"
+    },
+    "ReadonlyArray.join": {
+      "op": "array-join",
+      "means": "core.join"
+    },
+    "Set.new": {
+      "op": "set-new",
+      "means": "core.set"
+    },
+    "Set.add": {
+      "op": "set-add",
+      "means": "cap.st.set-add"
+    },
+    "Set.has": {
+      "op": "set-has",
+      "means": "core.set-has"
+    },
+    "ReadonlySet.has": {
+      "op": "set-has",
+      "means": "core.set-has"
+    },
+    "Set.size": {
+      "op": "set-size",
+      "means": "core.set-size"
+    },
+    "ReadonlySet.size": {
+      "op": "set-size",
+      "means": "core.set-size"
+    },
+    "Map.new": {
+      "op": "map-new",
+      "means": "core.omap-empty"
+    },
+    "Map.get": {
+      "op": "map-get",
+      "means": "core.map-get"
+    },
+    "ReadonlyMap.get": {
+      "op": "map-get",
+      "means": "core.map-get"
+    },
+    "Map.has": {
+      "op": "map-has",
+      "means": "core.map-has"
+    },
+    "ReadonlyMap.has": {
+      "op": "map-has",
+      "means": "core.map-has"
+    },
+    "Map.size": {
+      "op": "map-size",
+      "means": "core.map-size"
+    },
+    "Map.set": {
+      "op": "map-set",
+      "means": "cap.st.set-key"
+    },
+    "NumberConstructor.isFinite": {
+      "op": "number-is-finite",
+      "means": "core.f64-is-finite"
+    },
+    "NumberConstructor.isInteger": {
+      "op": "number-is-integer",
+      "means": "core.f64-is-integer"
+    },
+    "NumberConstructor.isNaN": {
+      "op": "number-is-nan",
+      "means": "core.f64-is-nan"
+    },
+    "NumberConstructor.isSafeInteger": {
+      "op": "number-is-safe-integer",
+      "means": "core.f64-is-safe-integer"
+    },
+    "Number.call": {
+      "op": "number-coerce",
+      "means": "core.f64-parse",
+      "fidelity": "domain",
+      "domain": "ts:string-argument",
+      "guard": {
+        "string-arg": 0
+      },
+      "why": "ECMA-262 StringToNumber, exact on a string argument; other argument types convert differently"
+    },
+    "Number.toFixed": {
+      "op": "number-to-fixed",
+      "means": "core.f64-to-fixed",
+      "attrs": {
+        "digits": 1
+      }
+    },
+    "Math.ceil": {
+      "op": "math-ceil",
+      "means": "core.f64-ceil"
+    },
+    "Math.floor": {
+      "op": "math-floor",
+      "means": "core.f64-floor"
+    },
+    "Math.round": {
+      "op": "math-round",
+      "means": "core.f64-round"
+    },
+    "Math.trunc": {
+      "op": "math-trunc",
+      "means": "core.f64-trunc"
+    },
+    "Math.abs": {
+      "op": "math-abs",
+      "means": "core.f64-abs"
+    },
+    "Math.sqrt": {
+      "op": "math-sqrt",
+      "means": "core.f64-sqrt"
+    },
+    "Math.pow": {
+      "op": "math-pow",
+      "means": "core.f64-pow"
+    },
+    "Math.max": {
+      "op": "math-max",
+      "means": "core.f64-max"
+    },
+    "Math.min": {
+      "op": "math-min",
+      "means": "core.f64-min"
+    },
+    "String.includes": {
+      "op": "string-includes",
+      "means": "core.contains"
+    },
+    "String.trim": {
+      "op": "string-trim",
+      "means": "core.trim",
+      "why": "JavaScript trims Unicode White_Space and line terminators; core.trim is defined the same way"
+    },
+    "String.length": {
+      "op": "string-length",
+      "means": "core.length16"
+    },
+    "String.slice": {
+      "op": "string-slice",
+      "means": "core.slice16"
+    },
+    "String.charCodeAt": {
+      "op": "string-char-code-at",
+      "means": "core.code-unit-at"
+    },
+    "String.toLowerCase": {
+      "op": "string-to-lower-case",
+      "means": "core.to-lower-unicode"
+    },
+    "String.toUpperCase": {
+      "op": "string-to-upper-case",
+      "means": "core.to-upper-unicode"
+    },
+    "String.startsWith": {
+      "op": "string-starts-with",
+      "means": "core.starts-with"
+    },
+    "String.endsWith": {
+      "op": "string-ends-with",
+      "means": "core.ends-with"
+    },
+    "String.replace": {
+      "op": "string-replace",
+      "means": "core.regex-replace",
+      "fidelity": "domain",
+      "domain": "ts:regex-pattern",
+      "guard": {
+        "regex-arg": 1
+      }
+    },
+    "String.split": {
+      "op": "string-split",
+      "means": "core.split",
+      "fidelity": "domain",
+      "domain": "ts:string-separator",
+      "guard": {
+        "string-arg": 1
+      }
+    },
+    "RegExp.test": {
+      "op": "regexp-test",
+      "means": "core.regex-match",
+      "args": [
+        1,
+        0
+      ]
+    },
+    "Uint8Array.byteLength": {
+      "op": "bytes-length",
+      "means": "core.bytes-length"
+    },
+    "Date.now": {
+      "op": "date-new-now",
+      "means": "cap.time.now"
+    },
+    "Date.from-number": {
+      "op": "date-new-epoch",
+      "means": "cap.time.from-epoch-ms"
+    },
+    "Date.from-string": {
+      "op": "date-new-string",
+      "means": "cap.time.parse-iso",
+      "fidelity": "domain",
+      "domain": "iso-instant-text",
+      "why": "ISO forms only (section 6.2); the fallback is implementation-defined"
+    },
+    "Date.from-date": {
+      "op": "date-new-copy",
+      "means": "eff.widen"
+    },
+    "Date.getTime": {
+      "op": "date-get-time",
+      "means": "cap.time.to-epoch-ms"
+    },
+    "Date.toISOString": {
+      "op": "date-to-iso-string",
+      "means": "cap.time.to-iso"
+    },
+    "Date.getUTCFullYear": {
+      "op": "date-utc-year",
+      "means": "cap.time.utc-year"
+    },
+    "Date.getUTCMonth": {
+      "op": "date-utc-month",
+      "why": "months count from 0; cap.time.utc-month counts from 1"
+    },
+    "Date.getUTCDate": {
+      "op": "date-utc-day",
+      "means": "cap.time.utc-day"
+    },
+    "Date.getUTCHours": {
+      "op": "date-utc-hour",
+      "means": "cap.time.utc-hour"
+    },
+    "Date.getUTCMinutes": {
+      "op": "date-utc-minute",
+      "means": "cap.time.utc-minute"
+    },
+    "Date.getUTCSeconds": {
+      "op": "date-utc-second",
+      "means": "cap.time.utc-second"
+    },
+    "DateConstructor.UTC": {
+      "op": "date-utc",
+      "why": "months count from 0 and the result is epoch milliseconds"
+    },
+    "DateConstructor.parse": {
+      "op": "date-parse",
+      "means": "cap.time.parse-iso",
+      "fidelity": "domain",
+      "domain": "iso-instant-text"
+    },
+    "Error.new": {
+      "op": "error-new",
+      "means": "cap.fail.error",
+      "args": [
+        0
+      ]
+    },
+    "ErrorConstructor.new": {
+      "op": "error-new",
+      "means": "cap.fail.error",
+      "args": [
+        0
+      ]
+    },
+    "Error.message": {
+      "op": "error-message",
+      "means": "cap.fail.message"
+    },
+    "JSON.parse": {
+      "op": "json-parse",
+      "means": "cap.json.parse-text"
+    },
+    "JSON.stringify": {
+      "op": "json-stringify",
+      "means": "cap.json.print-text"
+    },
+    "ObjectConstructor.keys": {
+      "op": "object-keys",
+      "means": "core.dyn-keys"
+    },
+    "PromiseConstructor.race": {
+      "op": "promise-race",
+      "why": "cap.async.race takes regions, not a list of deferreds"
+    },
+    "Promise.catch": {
+      "op": "promise-catch",
+      "why": "a handler attached to a deferred, not a scoped catch"
+    },
+    "Promise.new": {
+      "op": "promise-new",
+      "why": "cap.async.deferred takes no executor"
+    }
+  }
+}

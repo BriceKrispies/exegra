@@ -1,0 +1,12 @@
+{
+  "pack": "lib.ts.zod",
+  "origins": [
+    "zod"
+  ],
+  "entries": {
+    "zod|z": {
+      "op": "zod",
+      "means": "cap.json.schema"
+    }
+  }
+}

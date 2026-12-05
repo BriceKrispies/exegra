@@ -1,0 +1,135 @@
+{
+  "pack": "lib.ts.otel",
+  "origins": [
+    "@opentelemetry/"
+  ],
+  "aliases": {
+    "@opentelemetry/api|SpanStatusCode.OK": "@opentelemetry/api|SpanStatusCode",
+    "@opentelemetry/api|SpanStatusCode.ERROR": "@opentelemetry/api|SpanStatusCode",
+    "@opentelemetry/api-logs|SeverityNumber.INFO": "@opentelemetry/api-logs|SeverityNumber",
+    "@opentelemetry/api-logs|SeverityNumber.WARN": "@opentelemetry/api-logs|SeverityNumber"
+  },
+  "entries": {
+    "@opentelemetry/api|TraceAPI.getTracer": {
+      "op": "get-tracer",
+      "means": "cap.observe.scope",
+      "attrs": {
+        "name": 0,
+        "version": 1
+      },
+      "args": []
+    },
+    "@opentelemetry/api|Tracer.startSpan": {
+      "op": "start-span",
+      "means": "cap.observe.span-open",
+      "attrs": {
+        "name": 1
+      },
+      "args": [
+        0,
+        2
+      ]
+    },
+    "@opentelemetry/api|Tracer.startActiveSpan": {
+      "op": "start-active-span"
+    },
+    "@opentelemetry/api|Span.end": {
+      "op": "span-end",
+      "means": "cap.observe.span-close"
+    },
+    "@opentelemetry/api|Span.setAttributes": {
+      "op": "span-set-attributes",
+      "means": "cap.observe.span-attrs"
+    },
+    "@opentelemetry/api|Span.setAttribute": {
+      "op": "span-set-attribute",
+      "means": "cap.observe.attr",
+      "args": [
+        1,
+        2
+      ],
+      "drop": [
+        0
+      ]
+    },
+    "@opentelemetry/api|Span.setStatus": {
+      "op": "span-set-status"
+    },
+    "@opentelemetry/api|Span.recordException": {
+      "op": "span-record-exception"
+    },
+    "@opentelemetry/api|SpanStatusCode": {
+      "op": "span-status-code"
+    },
+    "@opentelemetry/api|MetricsAPI.getMeter": {
+      "op": "get-meter",
+      "means": "cap.observe.scope",
+      "attrs": {
+        "name": 0,
+        "version": 1
+      },
+      "args": []
+    },
+    "@opentelemetry/api|Meter.createCounter": {
+      "op": "create-counter",
+      "means": "cap.observe.counter",
+      "attrs": {
+        "name": 1
+      },
+      "args": [
+        0,
+        2
+      ]
+    },
+    "@opentelemetry/api|Meter.createUpDownCounter": {
+      "op": "create-up-down-counter",
+      "means": "cap.observe.up-down-counter",
+      "attrs": {
+        "name": 1
+      },
+      "args": [
+        0,
+        2
+      ]
+    },
+    "@opentelemetry/api|Meter.createHistogram": {
+      "op": "create-histogram",
+      "means": "cap.observe.histogram",
+      "attrs": {
+        "name": 1
+      },
+      "args": [
+        0,
+        2
+      ]
+    },
+    "@opentelemetry/api|Counter.add": {
+      "op": "counter-add",
+      "means": "cap.observe.count"
+    },
+    "@opentelemetry/api|UpDownCounter.add": {
+      "op": "up-down-counter-add",
+      "means": "cap.observe.count"
+    },
+    "@opentelemetry/api|Histogram.record": {
+      "op": "histogram-record",
+      "means": "cap.observe.measure"
+    },
+    "@opentelemetry/api-logs|LogsAPI.getLogger": {
+      "op": "get-logger",
+      "means": "cap.observe.scope",
+      "attrs": {
+        "name": 0,
+        "version": 1
+      },
+      "args": []
+    },
+    "@opentelemetry/api-logs|Logger.emit": {
+      "op": "logger-emit",
+      "means": "cap.observe.log"
+    },
+    "@opentelemetry/api-logs|SeverityNumber": {
+      "op": "severity-number"
+    }
+  }
+}

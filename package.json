@@ -35,8 +35,11 @@
     "exegra": "cli/exegra.js"
   },
   "dependencies": {
+    "@biomejs/biome": "2.4.16",
+    "biome1": "npm:@biomejs/biome@1.9.4",
     "jsonc-parser": "^3.3.1",
-    "three": "^0.187.0"
+    "three": "^0.187.0",
+    "typescript5": "npm:typescript@5.9.3"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",
