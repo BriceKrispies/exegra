@@ -424,12 +424,43 @@
   {
    "path": "cli/exegra.js",
    "language": "js",
-   "digest": "sha256:42e56194b6606041190d2702e527a2c300e5886c3bdb8b4692995afc39c01b07",
+   "digest": "sha256:94914acc6cfe852309611bdfc9f6a4c9c2019520ef54d8f29ca53b76473f4f38",
    "imports": [
     {
      "spec": "./commands.js",
      "how": "static",
      "resolved": "cli/commands.js",
+     "external": false
+    },
+    {
+     "spec": "./ir.js",
+     "how": "dynamic",
+     "resolved": "cli/ir.js",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "cli/ir.js",
+   "language": "js",
+   "digest": "sha256:32f9c1be6b43a5fea6a4595786199d6c41042e3a86dcc570bd7f0e49ca3db01c",
+   "imports": [
+    {
+     "spec": "node:fs",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "node:path",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "../src/core/ir-compact.js",
+     "how": "static",
+     "resolved": "src/core/ir-compact.js",
      "external": false
     }
    ]
@@ -6127,6 +6158,25 @@
    ]
   },
   {
+   "path": "src/core/ir-compact.js",
+   "language": "js",
+   "digest": "sha256:892376992537d912996f01073254a00ac776cafa34d2a684e0dde91f91e16da8",
+   "imports": [
+    {
+     "spec": "./sha256.js",
+     "how": "static",
+     "resolved": "src/core/sha256.js",
+     "external": false
+    },
+    {
+     "spec": "./spec-ir.js",
+     "how": "static",
+     "resolved": "src/core/spec-ir.js",
+     "external": false
+    }
+   ]
+  },
+  {
    "path": "src/core/journey.js",
    "language": "js",
    "digest": "sha256:98f17f2b51b1de4ff2509c5022a4ac79d67d9983734959f80a104be2ed9267f1",
@@ -6371,7 +6421,7 @@
     {
      "spec": "../engine/lean/exegra-lean.mjs",
      "how": "dynamic",
-     "resolved": "src/engine/lean/exegra-lean.mjs",
+     "resolved": null,
      "external": false
     }
    ]
@@ -6999,13 +7049,19 @@
   {
    "path": "src/core/relational-snapshot.js",
    "language": "js",
-   "digest": "sha256:dc6eed46a5259f0da02a931a43e676d270cf6448820045f68a8c5593e68862d5",
+   "digest": "sha256:27ba1074f40df28ee9e660a4b8fc0d02964b154cde7d3e4dbd7910294ff380f9",
    "imports": [
     {
      "spec": "node:crypto",
      "how": "static",
      "resolved": null,
      "external": true
+    },
+    {
+     "spec": "./ir-compact.js",
+     "how": "static",
+     "resolved": "src/core/ir-compact.js",
+     "external": false
     }
    ]
   },
@@ -7217,7 +7273,7 @@
   {
    "path": "src/core/spec-ir.js",
    "language": "js",
-   "digest": "sha256:c03c73140596b8c6c1036ae6fa1f13ff2f7b6fa92009ec93cac255af1c6aff00",
+   "digest": "sha256:6680a6ba2c27220adc976a2116f995feba75c3a6e8086608aff3c5304ef248e7",
    "imports": [
     {
      "spec": "./spec-ir-catalogue.js",
@@ -7795,7 +7851,7 @@
   {
    "path": "src/plugins/typescript/census.js",
    "language": "js",
-   "digest": "sha256:90d58d268ec49ffe1002605cb009462801875dcd248ceb680c74502340a905c8",
+   "digest": "sha256:c545677e28bf923768804c70fd83ed4df9fcdb9fa1b01d6ac587c295b4e033c2",
    "imports": [
     {
      "spec": "node:path",
@@ -7838,13 +7894,19 @@
      "how": "static",
      "resolved": "src/plugins/typescript/format.js",
      "external": false
+    },
+    {
+     "spec": "../../core/ir-compact.js",
+     "how": "static",
+     "resolved": "src/core/ir-compact.js",
+     "external": false
     }
    ]
   },
   {
    "path": "src/plugins/typescript/cli.js",
    "language": "js",
-   "digest": "sha256:9ac48305de78e7c0a5c2a67a8d91d964463d29409ead3ac8f94322e3a7740a47",
+   "digest": "sha256:6cd166f712e7d6af225737a6aa2fd205251b56841b82cf3db5603c229f69c4fd",
    "imports": [
     {
      "spec": "node:fs",
@@ -7893,7 +7955,7 @@
   {
    "path": "src/plugins/typescript/config.js",
    "language": "js",
-   "digest": "sha256:58018ca022a47aeef9f0f7a50f50d00c42d451b47c061ce37300aec700b2bf5c",
+   "digest": "sha256:0d16fc0a6c38aa026022996e926d40f3eafc68db461f4a06f3c81d8dae217e3c",
    "imports": []
   },
   {
@@ -7998,7 +8060,7 @@
   {
    "path": "src/plugins/typescript/index.js",
    "language": "js",
-   "digest": "sha256:976145f4144507dedf2c594cec8929132c90af764d64aa8233698ada669953f1",
+   "digest": "sha256:4dd882a7e9b79b60760613a952eb4d5f460dafb2f9d1058f3a9cfe1197eabac3",
    "imports": [
     {
      "spec": "node:child_process",
@@ -8046,6 +8108,12 @@
      "spec": "./catalogue.js",
      "how": "static",
      "resolved": "src/plugins/typescript/catalogue.js",
+     "external": false
+    },
+    {
+     "spec": "../../core/ir-compact.js",
+     "how": "static",
+     "resolved": "src/core/ir-compact.js",
      "external": false
     },
     {
@@ -8586,7 +8654,7 @@
   {
    "path": "src/plugins/typescript/profile-dir.js",
    "language": "js",
-   "digest": "sha256:86e25ffd1b346dad77f8dfc55bb7d87ccb526831657bc42dbe3259d17b716423",
+   "digest": "sha256:48ee8c75a8fd4a26ffd0c1de2db9d252fe38db3e713c92ded462021ed80e2cbc",
    "imports": [
     {
      "spec": "node:fs",
@@ -8611,7 +8679,7 @@
   {
    "path": "src/plugins/typescript/project.js",
    "language": "js",
-   "digest": "sha256:6354f02b4ff6b46309f65584c4cd8f76cf5da466f89f943bf5e119ee776d2aec",
+   "digest": "sha256:8124b842acce5f99e36804e26224c3654f24ae17a90ff05f2946756d369d9fd0",
    "imports": [
     {
      "spec": "node:fs",
@@ -8642,7 +8710,7 @@
   {
    "path": "src/plugins/typescript/snapshot.js",
    "language": "js",
-   "digest": "sha256:fc0417ca22b95c4b670f363721e3544f3556150e63b57b49e0946040db8caef0",
+   "digest": "sha256:12457ea410ec8a05eff295cfe3c4684e6646e74d6eec53acfbe9108e49accaa1",
    "imports": [
     {
      "spec": "node:child_process",
@@ -8661,6 +8729,12 @@
      "how": "static",
      "resolved": null,
      "external": true
+    },
+    {
+     "spec": "../../core/ir-compact.js",
+     "how": "static",
+     "resolved": "src/core/ir-compact.js",
+     "external": false
     },
     {
      "spec": "../../core/relational-snapshot.js",
@@ -8794,6 +8868,246 @@
      "external": false
     }
    ]
+  },
+  {
+   "path": "src/plugins/typescript/target.js",
+   "language": "js",
+   "digest": "sha256:023e36a0f727a079a5ca04f24676061589fe841058d128d4cbb561ebdef72f88",
+   "imports": [
+    {
+     "spec": "node:crypto",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "node:fs",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "node:path",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "node:url",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "typescript5",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "./catalogue.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/catalogue.js",
+     "external": false
+    },
+    {
+     "spec": "./bindings.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/bindings.js",
+     "external": false
+    },
+    {
+     "spec": "./packs.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/packs.js",
+     "external": false
+    },
+    {
+     "spec": "./index.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/index.js",
+     "external": false
+    },
+    {
+     "spec": "./swap.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/swap.js",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "src/project/cli.js",
+   "language": "js",
+   "digest": "sha256:5c1108e7c2db64a308ab250f471d8c3368a48c024035f1ab9bed2250c390ff88",
+   "imports": [
+    {
+     "spec": "node:fs",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "node:path",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "./regen.js",
+     "how": "dynamic",
+     "resolved": "src/project/regen.js",
+     "external": false
+    },
+    {
+     "spec": "./conform.js",
+     "how": "dynamic",
+     "resolved": "src/project/conform.js",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "src/project/config.js",
+   "language": "js",
+   "digest": "sha256:f35bc23388050a0ddcbb4e5706f7f997f65a79204a9625de3674abe68f91c861",
+   "imports": [
+    {
+     "spec": "node:crypto",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "node:fs",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "node:path",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    }
+   ]
+  },
+  {
+   "path": "src/project/conform.js",
+   "language": "js",
+   "digest": "sha256:578ca9abd422ba83be6af4541fa1e2556e26eeaa9703f976f0f18f5235e788c3",
+   "imports": [
+    {
+     "spec": "node:fs",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "node:path",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "./config.js",
+     "how": "static",
+     "resolved": "src/project/config.js",
+     "external": false
+    },
+    {
+     "spec": "./manifest.js",
+     "how": "static",
+     "resolved": "src/project/manifest.js",
+     "external": false
+    },
+    {
+     "spec": "./markers.js",
+     "how": "static",
+     "resolved": "src/project/markers.js",
+     "external": false
+    },
+    {
+     "spec": "./targets.js",
+     "how": "static",
+     "resolved": "src/project/targets.js",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "src/project/manifest.js",
+   "language": "js",
+   "digest": "sha256:303f0e3a24c0a4e0f8451455969c23eb59bc8228744c0ef653d7f8d283b0154d",
+   "imports": [
+    {
+     "spec": "node:fs",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "node:path",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    }
+   ]
+  },
+  {
+   "path": "src/project/markers.js",
+   "language": "js",
+   "digest": "sha256:00340ffc8123a561fa4a356ecfe5b3941e93e24325831cc221fb371d2ec38061",
+   "imports": []
+  },
+  {
+   "path": "src/project/regen.js",
+   "language": "js",
+   "digest": "sha256:405750f5048e282ec16e41df6ec73e2216b2c78f747c928846f72db35f7f9d42",
+   "imports": [
+    {
+     "spec": "node:fs",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "node:path",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "./config.js",
+     "how": "static",
+     "resolved": "src/project/config.js",
+     "external": false
+    },
+    {
+     "spec": "./manifest.js",
+     "how": "static",
+     "resolved": "src/project/manifest.js",
+     "external": false
+    },
+    {
+     "spec": "./markers.js",
+     "how": "static",
+     "resolved": "src/project/markers.js",
+     "external": false
+    },
+    {
+     "spec": "./targets.js",
+     "how": "static",
+     "resolved": "src/project/targets.js",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "src/project/targets.js",
+   "language": "js",
+   "digest": "sha256:7b7ed6fbd7c47870bffac0a6060c3d14e52836bddbb040103157975913688552",
+   "imports": []
   },
   {
    "path": "src/render/camera-rig.js",
@@ -15015,6 +15329,36 @@
    "line": 88
   },
   {
+   "claim": "project-drivers-generic",
+   "ref": "tests/core/project-drivers.test.js#globs match posix paths relative to the root",
+   "file": "tests/core/project-drivers.test.js",
+   "line": 18
+  },
+  {
+   "claim": "project-drivers-generic",
+   "ref": "tests/core/project-drivers.test.js#the config gives the generated, hand and derived sets and each file area",
+   "file": "tests/core/project-drivers.test.js",
+   "line": 27
+  },
+  {
+   "claim": "project-drivers-generic",
+   "ref": "tests/core/project-drivers.test.js#a config with an unknown key or a missing plugin is refused",
+   "file": "tests/core/project-drivers.test.js",
+   "line": 37
+  },
+  {
+   "claim": "project-drivers-generic",
+   "ref": "tests/core/project-drivers.test.js#the manifest round-trips rows and the context",
+   "file": "tests/core/project-drivers.test.js",
+   "line": 46
+  },
+  {
+   "claim": "project-drivers-generic",
+   "ref": "tests/core/project-drivers.test.js#marker drift tells edited, moved, removed and added regions apart",
+   "file": "tests/core/project-drivers.test.js",
+   "line": 60
+  },
+  {
    "claim": "navigation-filters-report-removals",
    "ref": "tests/core/projections.test.js#hidden removes components with their descendants and a connection through them becomes a labelled path summary",
    "file": "tests/core/projections.test.js",
@@ -16536,55 +16880,61 @@
    "claim": "ts-plugin-round-trip",
    "ref": "tests/core/ts-plugin.test.js#the sample project lifts and lowers back byte for byte from the IR and sidecars alone",
    "file": "tests/core/ts-plugin.test.js",
-   "line": 42
+   "line": 44
   },
   {
    "claim": "ts-plugin-round-trip",
    "ref": "tests/core/ts-plugin.test.js#the sample covers the constructs the plugin raises",
    "file": "tests/core/ts-plugin.test.js",
-   "line": 51
+   "line": 53
   },
   {
    "claim": "ts-plugin-round-trip",
    "ref": "tests/core/ts-plugin.test.js#every lifted module validates against the catalogue and the packs of its run",
    "file": "tests/core/ts-plugin.test.js",
-   "line": 60
+   "line": 62
   },
   {
    "claim": "ts-plugin-round-trip",
    "ref": "tests/core/ts-plugin.test.js#the census counts every code line of every file once, per tier",
    "file": "tests/core/ts-plugin.test.js",
-   "line": 71
+   "line": 73
+  },
+  {
+   "claim": "ts-plugin-round-trip",
+   "ref": "tests/core/ts-plugin.test.js#modules are stored compact by default, canonical on request, and lower the same either way",
+   "file": "tests/core/ts-plugin.test.js",
+   "line": 99
   },
   {
    "claim": "ts-plugin-inputs-not-baked",
    "ref": "tests/core/ts-plugin.test.js#default packs are generic data; a project pack adds and replaces entries",
    "file": "tests/core/ts-plugin.test.js",
-   "line": 97
+   "line": 126
   },
   {
    "claim": "ts-plugin-inputs-not-baked",
    "ref": "tests/core/ts-plugin.test.js#a complete pack set as Exegra pack documents replaces the defaults and preloads generated names",
    "file": "tests/core/ts-plugin.test.js",
-   "line": 122
+   "line": 151
   },
   {
    "claim": "ts-plugin-inputs-not-baked",
    "ref": "tests/core/ts-plugin.test.js#a machine-local settings file adds program roots, the formatter directory and lib naming",
    "file": "tests/core/ts-plugin.test.js",
-   "line": 141
+   "line": 170
   },
   {
    "claim": "ts-plugin-inputs-not-baked",
    "ref": "tests/core/ts-plugin.test.js#project settings come from the profile directory",
    "file": "tests/core/ts-plugin.test.js",
-   "line": 178
+   "line": 207
   },
   {
    "claim": "ts-plugin-inputs-not-baked",
    "ref": "tests/core/ts-plugin.test.js#a mined profile compresses sidecars to deviations and still round-trips",
    "file": "tests/core/ts-plugin.test.js",
-   "line": 192
+   "line": 221
   },
   {
    "claim": "product-installation-checks-composition",
@@ -17371,6 +17721,36 @@
    "ref": "tests/proofs/pooled-quotas-explore.test.js#exploration finds a counterexample when the over-share window is four days instead of three",
    "file": "tests/proofs/pooled-quotas-explore.test.js",
    "line": 66
+  },
+  {
+   "claim": "project-drivers-generic",
+   "ref": "tests/proofs/project-drivers.test.js#a first regen lifts every generated file and holds the foreign file by hash",
+   "file": "tests/proofs/project-drivers.test.js",
+   "line": 38
+  },
+  {
+   "claim": "project-drivers-generic",
+   "ref": "tests/proofs/project-drivers.test.js#conform passes round trip, spec, validation, census, unlifted and the differential tests",
+   "file": "tests/proofs/project-drivers.test.js",
+   "line": 52
+  },
+  {
+   "claim": "project-drivers-generic",
+   "ref": "tests/proofs/project-drivers.test.js#a hand edit to a generated file is taken back into the spec; its importers are lifted again, the rest are not",
+   "file": "tests/proofs/project-drivers.test.js",
+   "line": 67
+  },
+  {
+   "claim": "project-drivers-generic",
+   "ref": "tests/proofs/project-drivers.test.js#a spec edit is lowered to source; an edit on both sides is a conflict",
+   "file": "tests/proofs/project-drivers.test.js",
+   "line": 82
+  },
+  {
+   "claim": "project-drivers-generic",
+   "ref": "tests/proofs/project-drivers.test.js#a checkout holding only the spec gets its sources back byte for byte",
+   "file": "tests/proofs/project-drivers.test.js",
+   "line": 98
   },
   {
    "claim": "declared-abstractions-refined-over-interleavings",

@@ -82,7 +82,7 @@ packages/web/src/vendor/analytics.ts	hand	<sha256/32>	-	-
   with `--strict`, fails.
 - `markers` is the count and byte size of the file's unlifted regions (below).
 - `context` hashes what decides lift output besides the file itself: the plugin's code, the profile, the
-  packs and the generated file set. When it changes, every generated file is lifted again.
+  packs, the stored encoding and the generated file set. When it changes, every generated file is lifted again.
 
 ## `exegra regen`
 
