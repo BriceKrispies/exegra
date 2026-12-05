@@ -30,7 +30,7 @@ export function optOf(n) {
     return n.flags & ts.NodeFlags.OptionalChain ? { opt: "link" } : undefined;
 }
 export const uidOf = (birth) => `u-${createHash("sha256").update(birth).digest("hex").slice(0, 12)}`;
-// A symbol-keyed member's escaped name (`__@iterator@425`) ends in the checker's process-global symbol id;
+// A symbol-keyed member's escaped name (`__@iterator@<n>`) ends in the checker's process-global symbol id;
 // without it the name, and the uid born from it, does not depend on what was checked before.
 export const stableName = (name) => name.replace(/^(__@.+)@\d+$/, "$1");
 const TS_LIB = path.dirname(createRequire(import.meta.url).resolve("typescript5/lib/lib.d.ts"));
