@@ -179,5 +179,8 @@ hooks rewritten); project knowledge became profile settings or packs.
   an entry's op can depend on which files were lifted before; naming by symbol alone would fix it.
 - `Date.now()` is a host symbol without an entry (`DateConstructor.now`); a means to
   `cap.time.now` belongs in the ECMAScript pack.
+- `programFor` reads a tsconfig without its file name, so type roots (and the packages `types` names) resolve
+  from the working directory, and a lift depends on where it runs; passing the config file name would fix it,
+  and change uids of members declared in type packages.
 - The stored module's `path` drops the file extension; keeping it would let `lower` work without
   the sidecar file name.

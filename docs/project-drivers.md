@@ -167,3 +167,6 @@ and the session:
 | `censusDocument(rows)` | the census document over rows keyed by file |
 
 The drivers call nothing else, so another language's plugin plugs in by implementing these.
+
+For `ts`, lifts read type roots from the working directory (see the candidate improvements on the plugin
+page), so run the drivers from the directory the spec was first lifted in.

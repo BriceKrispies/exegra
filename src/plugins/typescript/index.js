@@ -147,7 +147,11 @@ export const sidecarOf = (doc) => doc?.ext?.["ts:sidecar"] ?? doc;
 function freshChecker(base) {
   const host = ts.createCompilerHost(base.getCompilerOptions());
   const parse = host.getSourceFile;
-  host.getSourceFile = (name, ...rest) => base.getSourceFile(name) ?? parse(name, ...rest);
+  // a redirect (one package installed at two paths) may not be handed back to a program; it is parsed again
+  host.getSourceFile = (name, ...rest) => {
+    const sf = base.getSourceFile(name);
+    return sf && !sf.redirectInfo ? sf : parse(name, ...rest);
+  };
   return ts.createProgram({ rootNames: base.getRootFileNames(), options: base.getCompilerOptions(), host, oldProgram: base });
 }
 
