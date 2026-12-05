@@ -1,0 +1,28 @@
+{
+  "pack": "lib.ts.drizzle-orm",
+  "origins": [
+    "drizzle-orm"
+  ],
+  "entries": {
+    "drizzle-orm|sql": {
+      "op": "sql-template",
+      "means": "cap.persist.rel.raw-fragment"
+    },
+    "drizzle-orm|join": {
+      "op": "sql-join",
+      "means": "cap.persist.rel.raw-join"
+    },
+    "drizzle-orm|SQLTag.join": {
+      "op": "sql-join",
+      "means": "cap.persist.rel.raw-join"
+    },
+    "drizzle-orm|SQLTag.raw": {
+      "op": "sql-raw",
+      "means": "cap.persist.rel.raw"
+    },
+    "drizzle-orm|PgRole.name": {
+      "op": "role-name",
+      "why": "a database role object; no capability owns roles yet"
+    }
+  }
+}

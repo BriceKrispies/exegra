@@ -1,0 +1,293 @@
+{
+  "pack": "lib.ts.web",
+  "package": {
+    "name": "web-platform",
+    "range": "*"
+  },
+  "host": true,
+  "origins": [
+    "undici-types"
+  ],
+  "aliases": {
+    "__type.timeout": "AbortSignal.timeout",
+    "__type.any": "AbortSignal.any"
+  },
+  "entries": {
+    "fetch": {
+      "op": "fetch",
+      "means": "cap.http.client.fetch"
+    },
+    "Response.status": {
+      "op": "response-status",
+      "means": "cap.http.client.status"
+    },
+    "Response.ok": {
+      "op": "response-ok",
+      "means": "cap.http.client.ok"
+    },
+    "Response.redirected": {
+      "op": "response-redirected",
+      "means": "cap.http.client.redirected"
+    },
+    "BunResponseOverride.headers": {
+      "op": "response-headers",
+      "means": "cap.http.client.headers"
+    },
+    "Headers.get": {
+      "op": "headers-get",
+      "means": "cap.http.client.header"
+    },
+    "BodyMixin.body": {
+      "op": "response-body",
+      "means": "cap.http.client.body-stream"
+    },
+    "BodyMixin.text": {
+      "op": "response-text",
+      "means": "cap.http.client.read-text"
+    },
+    "BodyMixin.json": {
+      "op": "response-json",
+      "means": "cap.http.client.read-json"
+    },
+    "Request.url": {
+      "op": "request-url"
+    },
+    "ReadableStream.getReader": {
+      "op": "stream-get-reader",
+      "means": "cap.stream.reader"
+    },
+    "ReadableStream.cancel": {
+      "op": "stream-cancel",
+      "means": "cap.stream.cancel"
+    },
+    "ReadableStreamGenericReader.cancel": {
+      "op": "reader-cancel",
+      "means": "cap.stream.cancel"
+    },
+    "ReadableStreamDefaultReader.read": {
+      "op": "reader-read",
+      "means": "cap.stream.pull"
+    },
+    "TextDecoder.new": {
+      "op": "text-decoder-new"
+    },
+    "TextDecoder.decode": {
+      "op": "text-decoder-decode",
+      "means": "core.utf8-decode-lossy",
+      "args": [
+        1
+      ],
+      "drop": [
+        0
+      ],
+      "why": "a default decoder replaces invalid sequences (WHATWG Encoding)"
+    },
+    "TextEncoder.new": {
+      "op": "text-encoder-new"
+    },
+    "TextEncoder.encode": {
+      "op": "text-encoder-encode",
+      "means": "core.utf8-encode",
+      "args": [
+        1
+      ],
+      "drop": [
+        0
+      ]
+    },
+    "URL.new": {
+      "op": "url-parse",
+      "means": "cap.url.parse"
+    },
+    "URL.hash": {
+      "op": "url-hash",
+      "means": "cap.url.hash"
+    },
+    "URL.host": {
+      "op": "url-host",
+      "means": "cap.url.host"
+    },
+    "URL.hostname": {
+      "op": "url-hostname",
+      "means": "cap.url.hostname"
+    },
+    "URL.href": {
+      "op": "url-href",
+      "means": "cap.url.serialize"
+    },
+    "URL.origin": {
+      "op": "url-origin",
+      "means": "cap.url.origin"
+    },
+    "URL.password": {
+      "op": "url-password",
+      "means": "cap.url.password"
+    },
+    "URL.pathname": {
+      "op": "url-pathname",
+      "means": "cap.url.pathname"
+    },
+    "URL.port": {
+      "op": "url-port",
+      "means": "cap.url.port"
+    },
+    "URL.protocol": {
+      "op": "url-protocol",
+      "means": "cap.url.protocol"
+    },
+    "URL.search": {
+      "op": "url-search",
+      "means": "cap.url.search"
+    },
+    "URL.searchParams": {
+      "op": "url-search-params",
+      "means": "cap.url.search-params"
+    },
+    "URL.username": {
+      "op": "url-username",
+      "means": "cap.url.username"
+    },
+    "URL.toString": {
+      "op": "url-to-string",
+      "means": "cap.url.serialize"
+    },
+    "URLSearchParams.new": {
+      "op": "url-search-params-new",
+      "means": "cap.url.form-parse",
+      "fidelity": "domain",
+      "domain": "ts:string-argument",
+      "guard": {
+        "string-arg": 0
+      }
+    },
+    "URLSearchParams.get": {
+      "op": "url-search-params-get",
+      "means": "cap.url.params-get"
+    },
+    "URLSearchParams.getAll": {
+      "op": "url-search-params-get-all",
+      "means": "cap.url.params-get-all"
+    },
+    "URLSearchParams.has": {
+      "op": "url-search-params-has",
+      "means": "cap.url.params-has"
+    },
+    "URLSearchParams.set": {
+      "op": "url-search-params-set",
+      "means": "cap.url.params-set"
+    },
+    "URLSearchParams.append": {
+      "op": "url-search-params-append",
+      "means": "cap.url.params-append"
+    },
+    "URLSearchParams.delete": {
+      "op": "url-search-params-delete",
+      "means": "cap.url.params-delete"
+    },
+    "URLSearchParams.toString": {
+      "op": "url-search-params-to-string",
+      "means": "cap.url.form-serialize"
+    },
+    "AbortSignal.aborted": {
+      "op": "signal-aborted",
+      "means": "cap.async.aborted"
+    },
+    "AbortSignal.timeout": {
+      "op": "signal-timeout",
+      "means": "cap.async.timeout-signal"
+    },
+    "AbortSignal.any": {
+      "op": "signal-any",
+      "means": "cap.async.any-signal"
+    },
+    "AbortSignal.reason": {
+      "op": "signal-reason",
+      "means": "cap.async.abort-reason"
+    },
+    "AbortSignal.throwIfAborted": {
+      "op": "signal-throw-if-aborted",
+      "means": "cap.async.throw-if-aborted"
+    },
+    "AbortController.new": {
+      "op": "abort-controller-new",
+      "means": "cap.async.abort-controller"
+    },
+    "AbortController.signal": {
+      "op": "abort-controller-signal",
+      "means": "cap.async.signal-of"
+    },
+    "AbortController.abort": {
+      "op": "abort-controller-abort",
+      "means": "cap.async.abort"
+    },
+    "BunEventTarget.addEventListener": {
+      "op": "signal-on-abort",
+      "why": "cap.async.on-abort takes the handler as a region"
+    },
+    "BunEventTarget.removeEventListener": {
+      "op": "signal-off-abort"
+    },
+    "DOMException.new": {
+      "op": "abort-error"
+    },
+    "Console.error": {
+      "op": "console-error",
+      "means": "cap.observe.log",
+      "fixed": {
+        "level": "error"
+      }
+    },
+    "Console.warn": {
+      "op": "console-warn",
+      "means": "cap.observe.log",
+      "fixed": {
+        "level": "warn"
+      }
+    },
+    "Console.info": {
+      "op": "console-info",
+      "means": "cap.observe.log",
+      "fixed": {
+        "level": "info"
+      }
+    },
+    "Console.log": {
+      "op": "console-log",
+      "means": "cap.observe.log",
+      "fixed": {
+        "level": "info"
+      }
+    },
+    "Console.debug": {
+      "op": "console-debug",
+      "means": "cap.observe.log",
+      "fixed": {
+        "level": "debug"
+      }
+    },
+    "setTimeout": {
+      "op": "set-timeout",
+      "means": "cap.time.after",
+      "region": 0,
+      "args": [
+        1
+      ]
+    },
+    "setInterval": {
+      "op": "set-interval",
+      "means": "cap.time.every",
+      "region": 0,
+      "args": [
+        1
+      ]
+    },
+    "clearTimeout": {
+      "op": "clear-timeout",
+      "means": "cap.time.cancel-timer"
+    },
+    "clearInterval": {
+      "op": "clear-interval",
+      "means": "cap.time.cancel-timer"
+    }
+  }
+}

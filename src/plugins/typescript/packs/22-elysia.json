@@ -1,0 +1,44 @@
+{
+  "pack": "lib.ts.elysia",
+  "origins": [
+    "elysia",
+    "@sinclair/typebox"
+  ],
+  "aliases": {
+    "elysia|default.new": "elysia|Elysia.new"
+  },
+  "entries": {
+    "elysia|Elysia.new": {
+      "op": "elysia-new",
+      "means": "struct.http.module"
+    },
+    "elysia|Elysia.get": {
+      "op": "elysia-get",
+      "means": "struct.http.route"
+    },
+    "elysia|Elysia.post": {
+      "op": "elysia-post",
+      "means": "struct.http.route"
+    },
+    "elysia|Elysia.put": {
+      "op": "elysia-put",
+      "means": "struct.http.route"
+    },
+    "elysia|Elysia.patch": {
+      "op": "elysia-patch",
+      "means": "struct.http.route"
+    },
+    "elysia|Elysia.delete": {
+      "op": "elysia-delete",
+      "means": "struct.http.route"
+    },
+    "elysia|Elysia.use": {
+      "op": "elysia-use",
+      "means": "struct.http.middleware"
+    },
+    "elysia|t": {
+      "op": "typebox",
+      "means": "cap.json.schema"
+    }
+  }
+}

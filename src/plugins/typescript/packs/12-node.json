@@ -1,0 +1,63 @@
+{
+  "pack": "lib.ts.node",
+  "package": {
+    "name": "@types/node",
+    "range": "*"
+  },
+  "host": true,
+  "origins": [
+    "@types/node"
+  ],
+  "entries": {
+    "BufferConstructor.from": {
+      "op": "buffer-from",
+      "means": "core.utf8-encode",
+      "fidelity": "domain",
+      "domain": "ts:one-string-argument",
+      "guard": {
+        "only-string-arg": 0
+      }
+    },
+    "BufferConstructor.concat": {
+      "op": "buffer-concat"
+    },
+    "Buffer.toString": {
+      "op": "buffer-to-string",
+      "means": "core.base64-encode",
+      "fidelity": "domain",
+      "domain": "ts:base64-encoding",
+      "guard": {
+        "literal-arg": [
+          1,
+          "base64"
+        ]
+      },
+      "args": [
+        0
+      ],
+      "drop": [
+        1
+      ]
+    },
+    "Process.env": {
+      "op": "process-env"
+    },
+    "createHash": {
+      "op": "create-hash"
+    },
+    "Hash.update": {
+      "op": "hash-update"
+    },
+    "Hash.digest": {
+      "op": "hash-digest"
+    },
+    "randomUUID": {
+      "op": "random-uuid",
+      "means": "cap.random.uuid-v4"
+    },
+    "Crypto.randomUUID": {
+      "op": "random-uuid",
+      "means": "cap.random.uuid-v4"
+    }
+  }
+}

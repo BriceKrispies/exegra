@@ -1,0 +1,157 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { validateProfile, validateModule } from '../../src/core/spec-ir.js';
+import { canonicalJson, codeLines, liftFiles, lowerSpec, specModules } from '../../src/plugins/typescript/index.js';
+import { HOST, PACKAGES, packOf } from '../../src/plugins/typescript/bindings.js';
+import { readProfileDir } from '../../src/plugins/typescript/profile-dir.js';
+import { mineFiles } from '../../src/plugins/typescript/mine-files.js';
+import { outcomesOf } from '../../src/plugins/typescript/swap.js';
+
+// The TypeScript plugin (docs/plugins/typescript.md) on an invented lending library: tests/fixtures/ts-library.
+
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const LIB = path.join(ROOT, 'tests', 'fixtures', 'ts-library');
+const PROFILE = path.join(LIB, 'profile');
+const FILES = fs.readFileSync(path.join(LIB, 'files.txt'), 'utf8').split(/\r?\n/).filter(Boolean);
+const tmp = (name) => fs.mkdtempSync(path.join(os.tmpdir(), `exegra-ts-${name}-`));
+
+/** Lift the sample into a fresh spec directory. */
+function lift(opts = {}) {
+  const out = tmp('spec');
+  const r = liftFiles({ root: LIB, files: FILES, profileDir: PROFILE, out, ...opts });
+  return { out, r };
+}
+const read = (dir, rel) => fs.readFileSync(path.join(dir, rel), 'utf8');
+const opsOf = (m) => {
+  const ops = new Set();
+  const walk = (x) => {
+    if (Array.isArray(x)) x.forEach(walk);
+    else if (x && typeof x === 'object') { if (typeof x.op === 'string') ops.add(x.op); Object.values(x).forEach(walk); }
+  };
+  walk(m.decls);
+  return ops;
+};
+
+const base = lift();
+const stored = Object.fromEntries(FILES.map((f) => [f, JSON.parse(read(base.out, `${f}.ir.json`))]));
+
+// @evidence ts-plugin-round-trip
+test('the sample project lifts and lowers back byte for byte from the IR and sidecars alone', () => {
+  assert.deepEqual(specModules(base.out), [...FILES].sort());
+  assert.deepEqual(base.r.files.filter((f) => !f.lossless), [], 'every module raises losslessly');
+  const low = tmp('low');
+  lowerSpec({ spec: base.out, profileDir: PROFILE, out: low });
+  for (const f of FILES) assert.equal(read(low, f), read(LIB, f), `${f} round-trips`);
+});
+
+// @evidence ts-plugin-round-trip
+test('the sample covers the constructs the plugin raises', () => {
+  const all = new Set(Object.values(stored).flatMap((m) => [...opsOf(m)]));
+  for (const op of ['struct.class.class', 'struct.class.ctor', 'struct.class.method', 'cap.obj.new', 'cap.obj.super', 'cap.stream.generate', 'cap.stream.yield',
+    'struct.ui.component', 'struct.ui.state', 'struct.ui.effect', 'struct.ui.memo', 'struct.ui.each', 'struct.ui.class', 'cap.http.client.fetch', 'cap.url.parse',
+    'cap.time.after', 'cap.time.to-epoch-ms', 'lib.ts.mini-sql.select-where', 'lib.ts.mini-sql.eq']) assert.ok(all.has(op), `${op} is lifted somewhere`);
+  assert.ok(opsOf(stored['src/model.ts']).has('gap.unraised'), 'unraised source is a gap op, kept as text');
+});
+
+// @evidence ts-plugin-round-trip
+test('every lifted module validates against the catalogue and the packs of its run', () => {
+  for (const f of base.r.files) {
+    assert.equal(stored[f.file].ir, '1.2.0');
+    assert.equal(f.findings, 0, `${f.file} validates`);
+    assert.equal(f.strictFindings, 0, `${f.file} validates against 1.2 as published`);
+  }
+  // modules that use no generated library entry validate against the standard registry alone
+  assert.deepEqual(validateModule(stored['src/model.ts']), []);
+});
+
+// @evidence ts-plugin-round-trip
+test('the census counts every code line of every file once, per tier', () => {
+  const census = JSON.parse(read(base.out, 'census.json'));
+  let total = 0;
+  for (const f of FILES) {
+    const c = census.files[f];
+    const lines = codeLines(f, read(LIB, f));
+    assert.equal(c.total, lines, `${f}: census total is its code lines`);
+    assert.equal(Object.values(c.lines).reduce((a, b) => a + b, 0), c.total);
+    total += lines;
+  }
+  assert.equal(census.total, total);
+  assert.equal(census.ir, '1.2.0');
+  assert.ok(census.lines['library-bound'] > 0 && census.lines.neutral > census.lines['library-bound']);
+  assert.equal(census.files['src/store.ts'].lines.neutral < census.files['src/store.ts'].total, true, 'unbacked query-builder calls are library-bound');
+});
+
+test('output is canonical JSON: sorted keys, two-space indent, LF and a trailing newline', () => {
+  const text = read(base.out, 'src/model.ts.ir.json');
+  assert.equal(text, canonicalJson(JSON.parse(text)));
+  assert.ok(text.endsWith('}\n') && !text.includes('\r'));
+  assert.equal(canonicalJson({ b: 1, a: { d: [{ z: 1, y: 2 }], c: null } }), '{\n  "a": {\n    "c": null,\n    "d": [\n      {\n        "y": 2,\n        "z": 1\n      }\n    ]\n  },\n  "b": 1\n}\n');
+});
+
+// @evidence ts-plugin-inputs-not-baked
+test('default packs are generic data; a project pack adds and replaces entries', () => {
+  liftFiles({ root: LIB, files: ['src/clock.ts'], profileDir: PROFILE, out: tmp('p0') });
+  assert.equal(HOST['Math.floor'].means, 'core.f64-floor');
+  assert.equal(packOf('@opentelemetry/api'), 'lib.ts.otel');
+  assert.equal(packOf('some-lib'), 'lib.ts.some-lib');
+  assert.equal(PACKAGES['mini-sql|eq'], undefined, 'no default pack knows the sample library');
+
+  const packs = tmp('packs');
+  fs.writeFileSync(path.join(packs, 'project.json'), JSON.stringify({
+    pack: 'lib.ts.es', host: true, origins: [], entries: { 'Math.floor': { op: 'math-floor' } },
+  }));
+  fs.writeFileSync(path.join(packs, 'sql.json'), JSON.stringify({ pack: 'lib.ts.sql', origins: ['mini-sql'], entries: { 'mini-sql|eq': { op: 'equals' } } }));
+  const out = tmp('p1');
+  liftFiles({ root: LIB, files: ['src/clock.ts', 'src/store.ts'], profileDir: PROFILE, packsDir: packs, out });
+  const clock = opsOf(JSON.parse(read(out, 'src/clock.ts.ir.json')));
+  assert.ok(clock.has('lib.ts.es.math-floor') && !clock.has('core.f64-floor'), 'the project pack replaced the entry and dropped its means');
+  const store = opsOf(JSON.parse(read(out, 'src/store.ts.ir.json')));
+  assert.ok(store.has('lib.ts.sql.equals') && store.has('lib.ts.sql.select-where'), 'the project pack names the library\'s pack and its entries');
+  const low = tmp('p1low');
+  lowerSpec({ spec: out, profileDir: PROFILE, packsDir: packs, out: low });
+  assert.equal(read(low, 'src/clock.ts'), read(LIB, 'src/clock.ts'));
+  assert.equal(read(low, 'src/store.ts'), read(LIB, 'src/store.ts'));
+});
+
+// @evidence ts-plugin-inputs-not-baked
+test('project settings come from the profile directory', () => {
+  const profile = readProfileDir(PROFILE);
+  assert.deepEqual(validateProfile(profile.documents[0]), [], 'the sample profile is a valid schema 1.1 profile');
+  assert.deepEqual(profile.project.sheets, [{ files: '^src/ui/', sheet: 'src/ui/styles.css' }]);
+  assert.ok(opsOf(stored['src/ui/LoanList.tsx']).has('struct.ui.class'), 'class names resolve against the configured sheet');
+  const out = tmp('nosheet');
+  liftFiles({ root: LIB, files: ['src/ui/Counter.tsx'], out });
+  assert.ok(!opsOf(JSON.parse(read(out, 'src/ui/Counter.tsx.ir.json'))).has('struct.ui.class'), 'without the profile no sheet is known');
+  const low = tmp('nosheetlow');
+  lowerSpec({ spec: out, out: low });
+  assert.equal(read(low, 'src/ui/Counter.tsx'), read(LIB, 'src/ui/Counter.tsx'));
+});
+
+// @evidence ts-plugin-inputs-not-baked
+test('a mined profile compresses sidecars to deviations and still round-trips', () => {
+  const doc = mineFiles({ root: LIB, files: FILES, id: 'lending-library', project: { sheets: [{ files: '^src/ui/', sheet: 'src/ui/styles.css' }] } });
+  assert.deepEqual(validateProfile(doc), []);
+  assert.ok(doc.ext['ts:compressor'].rules.length > 0);
+  const dir = tmp('mined');
+  fs.writeFileSync(path.join(dir, 'profile.json'), JSON.stringify({ ...doc, ext: { ...doc.ext, 'ts:project': { ...doc.ext['ts:project'], sidecar: 'sparse' } } }));
+  const files = ['src/model.ts', 'src/shelf.ts'];
+  const out = tmp('sparse');
+  liftFiles({ root: LIB, files, profileDir: dir, out });
+  for (const f of files) {
+    const sc = JSON.parse(read(out, `${f}.spelling.json`));
+    assert.ok(sc.module && !sc.entrySpelling, `${f} has a sparse sidecar`);
+    assert.ok(read(out, `${f}.spelling.json`).length < read(base.out, `${f}.spelling.json`).length);
+  }
+  const low = tmp('sparselow');
+  lowerSpec({ spec: out, profileDir: dir, out: low });
+  for (const f of files) assert.equal(read(low, f), read(LIB, f), `${f} round-trips from its sparse sidecar`);
+});
+
+test('the test-swap hook reads per-test outcomes from bun and TAP output', () => {
+  assert.deepEqual(outcomesOf('(pass) a > b [1.00ms]\n(fail) c\n'), ['fail c', 'pass a > b']);
+  assert.deepEqual(outcomesOf('ok 1 - first\nnot ok 2 - second\nok 3 - third # SKIP\n'), ['fail second', 'pass first', 'skip third']);
+});

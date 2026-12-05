@@ -1,0 +1,13 @@
+{
+  "pack": "lib.ts.bun",
+  "package": {
+    "name": "bun-types",
+    "range": "*"
+  },
+  "host": true,
+  "origins": [
+    "bun-types",
+    "@types/bun"
+  ],
+  "entries": {}
+}

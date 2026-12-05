@@ -1,0 +1,104 @@
+// `exegra ts <command>`: the TypeScript plugin's command line (the compiler contract in docs/plugins/typescript.md).
+//   ts lift   --root <dir> --files <list> [--profile <dir>] [--packs <dir>] --out <spec-dir>
+//   ts lower  --spec <spec-dir> [--profile <dir>] [--packs <dir>] --out <dir>
+//   ts census --root <dir> --files <list> [--profile <dir>] [--packs <dir>] [--out <file.json>]
+//   ts swap   --root <dir> --files <list> [--profile <dir>] [--packs <dir>] [--cwd <dir>] -- <test command...>
+//   ts mine   --root <dir> --files <list> [--packs <dir>] --out <profile.json>
+//   ts version
+// Each command prints one JSON line on stdout; progress goes to stderr. Exit 0 ok, 1 failed, 2 usage.
+import fs from "node:fs";
+import path from "node:path";
+
+const USAGE = "exegra ts lift|lower|census|swap|mine|version [options]; see docs/plugins/typescript.md";
+
+function parse(args) {
+  const opts = {};
+  const rest = [];
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i];
+    if (a === "--") {
+      rest.push(...args.slice(i + 1));
+      break;
+    }
+    if (a.startsWith("--")) {
+      const next = args[i + 1];
+      if (next === undefined || next.startsWith("--")) opts[a.slice(2)] = true;
+      else (opts[a.slice(2)] = next), i++;
+    } else rest.push(a);
+  }
+  return { opts, rest };
+}
+
+const abs = (p) => (p ? path.resolve(p) : undefined);
+const readList = (file) =>
+  fs
+    .readFileSync(file, "utf8")
+    .split(/\r?\n/)
+    .map((l) => l.trim().replaceAll("\\", "/"))
+    .filter(Boolean);
+
+function need(opts, ...keys) {
+  const missing = keys.filter((k) => !opts[k]);
+  if (missing.length) throw Object.assign(new Error(`missing --${missing.join(", --")}`), { usage: true });
+}
+
+/** Run one `ts` command; returns the exit code. */
+export async function runTs(args, { out = (s) => process.stdout.write(s), log = (s) => process.stderr.write(`${s}\n`) } = {}) {
+  const [cmd, ...more] = args;
+  const { opts, rest } = parse(more);
+  const print = (v) => out(`${JSON.stringify(v)}\n`);
+  try {
+    const ts = await import("./index.js");
+    switch (cmd) {
+      case "version":
+        print(ts.version());
+        return 0;
+      case "lift": {
+        need(opts, "root", "files", "out");
+        const r = ts.liftFiles({ root: abs(opts.root), files: readList(opts.files), profileDir: abs(opts.profile), packsDir: abs(opts.packs), out: abs(opts.out), log });
+        print({ ok: true, command: "lift", files: r.files.length, census: r.census, notLossless: r.files.filter((f) => !f.lossless).map((f) => f.file) });
+        return 0;
+      }
+      case "lower": {
+        need(opts, "spec", "out");
+        const r = ts.lowerSpec({ spec: abs(opts.spec), profileDir: abs(opts.profile), packsDir: abs(opts.packs), out: abs(opts.out), log });
+        print({ ok: true, command: "lower", files: r.files.length });
+        return 0;
+      }
+      case "census": {
+        need(opts, "root", "files");
+        const { runCensus, summarise } = await import("./census.js");
+        const profile = ts.startRun({ root: abs(opts.root), profileDir: abs(opts.profile), packsDir: abs(opts.packs) });
+        const rows = runCensus(readList(opts.files), { formatters: profile.formatters, log });
+        if (opts.out) fs.writeFileSync(abs(opts.out), ts.canonicalJson(rows));
+        log(summarise(rows));
+        const lines = rows.reduce((n, r) => n + r.lines, 0);
+        print({ ok: true, command: "census", files: rows.length, lines, exactFiles: rows.filter((r) => r.exact).length, exactLines: rows.reduce((n, r) => n + r.exactLines, 0) });
+        return 0;
+      }
+      case "swap": {
+        need(opts, "root", "files");
+        if (!rest.length) throw Object.assign(new Error("give the test command after --"), { usage: true });
+        const { swapTest } = await import("./swap.js");
+        const profile = ts.startRun({ root: abs(opts.root), profileDir: abs(opts.profile), packsDir: abs(opts.packs) });
+        const r = swapTest(readList(opts.files), { cwd: abs(opts.cwd) ?? abs(opts.root), command: rest, formatters: profile.formatters });
+        print({ ok: r.changed.length === 0, command: "swap", ...r });
+        return r.changed.length ? 1 : 0;
+      }
+      case "mine": {
+        need(opts, "root", "files", "out");
+        const { mineFiles } = await import("./mine-files.js");
+        const doc = mineFiles({ root: abs(opts.root), files: readList(opts.files), packsDir: abs(opts.packs), id: opts.id ?? "project" });
+        fs.writeFileSync(abs(opts.out), ts.canonicalJson(doc));
+        print({ ok: true, command: "mine", rules: doc.ext["ts:compressor"].rules.length });
+        return 0;
+      }
+      default:
+        throw Object.assign(new Error(cmd ? `unknown ts command ${cmd}` : "give a ts command"), { usage: true });
+    }
+  } catch (e) {
+    print({ ok: false, command: cmd ?? null, error: e.message, ...(e.usage ? { usage: USAGE } : {}) });
+    if (!e.usage) log(String(e.stack));
+    return e.usage ? 2 : 1;
+  }
+}

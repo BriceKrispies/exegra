@@ -23,6 +23,17 @@ const noCommandEnvelope = (message) => ({
   diagnostics: [],
 });
 
+if (first === 'ts') {
+  // The TypeScript plugin keeps its own output contract (docs/plugins/typescript.md), so it is not an envelope.
+  // Imported through a variable: the plugin is not part of the checked core (jsconfig.json).
+  const entry = '../src/plugins/typescript/cli.js';
+  const { runTs } = await import(entry);
+  process.exitCode = await runTs(argv.slice(1));
+} else {
+  await runEnvelope();
+}
+
+async function runEnvelope() {
 /** @type {Record<string, any>} */
 let envelope;
 if (first === undefined) {
@@ -39,3 +50,4 @@ if (first === undefined) {
 
 process.stdout.write(`${JSON.stringify(envelope, null, pretty ? 2 : 0)}\n`);
 process.exitCode = exitCodeOf(/** @type {any} */ (envelope));
+}

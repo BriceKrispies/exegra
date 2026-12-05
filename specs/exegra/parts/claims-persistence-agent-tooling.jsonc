@@ -1249,6 +1249,38 @@
       "evaluate": {
         "method": "external-evidence"
       }
+    },
+    {
+      "id": "ts-plugin-round-trip",
+      "kind": "invariant",
+      "statement": "Lifting the plugin's sample project (plain functions, effects, classes, generators, destructuring, JSX components with hooks, a query-builder library) and lowering the stored modules from the IR and sidecars alone reproduces every source file byte for byte, every lifted module passes the container validator with the loaded packs, and the census totals equal the code lines of the files.",
+      "subjects": [
+        "ts-plugin"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "rationale": "docs/plugins/typescript.md (EX-73).",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "ts-plugin-inputs-not-baked",
+      "kind": "invariant",
+      "statement": "The plugin's profile and project-specific binding packs are read from the directories given on the command line: the plugin ships only generic default packs, a project pack adds or replaces entries, and project settings (internal packages, stylesheets, formatter) come from the profile directory.",
+      "subjects": [
+        "ts-plugin"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "rationale": "docs/plugins/typescript.md, Inputs (EX-73).",
+      "evaluate": {
+        "method": "external-evidence"
+      }
     }
   ]
 }

@@ -1,0 +1,21 @@
+{
+  "pack": "lib.ts.react",
+  "origins": [
+    "@types/react",
+    "@types/react-dom"
+  ],
+  "entries": {
+    "@types/react|useId": {
+      "op": "use-id",
+      "means": "cap.ui.host.instance-id"
+    },
+    "@types/react|BaseSyntheticEvent.preventDefault": {
+      "op": "prevent-default",
+      "means": "cap.ui.host.prevent-default"
+    },
+    "@types/react|BaseSyntheticEvent.stopPropagation": {
+      "op": "stop-propagation",
+      "means": "cap.ui.host.stop-propagation"
+    }
+  }
+}

@@ -24,3 +24,6 @@ src/engine/lean/
 *.sqlite-wal
 *.sqlite-shm
 .cache-model/
+
+# The TypeScript plugin's sample project vendors minimal type stubs as packages.
+!tests/fixtures/ts-library/node_modules/
