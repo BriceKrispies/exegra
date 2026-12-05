@@ -3,20 +3,11 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { measureRuns, measureHeader } from '../tools/measure.js';
+import { measureRuns, measureHeader, leanBuild } from '../tools/measure.js';
 import { traceDigest } from '../src/core/recorded-trace.js';
 import { PROBE_READINGS } from '../src/core/probes.js';
-import { CliError, usage, INLINE_OPTIONS, listValue, requireModel, loadProject, positiveInt, REPO_ROOT } from './context.js';
-
-/** The key of the Lean core's build, which a recording names so that a reading is tied to the code it measured. */
-function leanBuild() {
-  try {
-    const info = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'src/engine/lean/build-info.json'), 'utf8'));
-    return typeof info.linkKey === 'string' ? info.linkKey : typeof info.key === 'string' ? info.key : null;
-  } catch {
-    return null;
-  }
-}
+import { fitParameters } from '../src/core/claims/fidelity.js';
+import { CliError, usage, INLINE_OPTIONS, listValue, requireModel, requireEntity, positional, loadProject, positiveInt, REPO_ROOT } from './context.js';
 
 /** @type {Record<string, import('./context.js').CommandDef>} */
 export const MEASURE_COMMANDS = {
@@ -32,11 +23,12 @@ export const MEASURE_COMMANDS = {
       for (const s of wanted) if (!all.includes(s)) throw new CliError('entity.unknown', `Scenario "${s}" does not exist.`);
       const probes = ctx.values.probes ? listValue(ctx.values.probes) : Object.keys(PROBE_READINGS);
       for (const p of probes) if (!PROBE_READINGS[p]) throw usage('invalid-argument', `"${p}" is not a reading of the probe registry (${Object.keys(PROBE_READINGS).join(', ')}).`);
-      const repeat = ctx.values.repeat === undefined ? 3 : positiveInt(ctx.values.repeat, 'repeat');
+      const repeat = Number(positiveInt(ctx.values.repeat, "repeat", 3));
       // An inline specification (--spec) is named by its directory relative to the repository.
       const prefix = typeof ctx.values.spec === 'string' ? path.relative(REPO_ROOT, path.dirname(path.resolve(process.cwd(), ctx.values.spec))).split(path.sep).join('/') : ctx.projectName;
       const runs = wanted.map((s) => ({ id: `${prefix}/${s}`, scenario: s }));
       const m = measureRuns(model, runs, { repeat, probes });
+      /** @type {{file: string, digest: string}|null} */
       let written = null;
       if (typeof ctx.values.out === 'string') {
         const file = path.resolve(process.cwd(), ctx.values.out);
@@ -51,6 +43,34 @@ export const MEASURE_COMMANDS = {
         runsOut.push({ run: m.rows[i].run, inputBytes: m.rows[i].payload.inputBytes, outputBytes: m.rows[i + 1].payload.outputBytes, steps: m.rows[i + 1].payload.steps, measures: m.rows[i + 2].measures });
       }
       return { result: { runs: runsOut, skipped: m.skipped, repeat, build: leanBuild(), written }, semanticHash: project.semanticHash };
+    },
+  },
+  fit: {
+    usage: 'fit <claimId> [--out <ops.json>]',
+    summary: 'Fit the parameters of a fidelity claim on its fit runs (docs/fidelity.md, "4. Fit and hold-out"): exact weighted least squares over the recorded runs the claim does not hold out, minimising the squared relative error, each parameter (a behaviour variable) set to its coefficient times its scale, rounded. Never reads a hold-out run. Prints the coefficients and the operations that set the variables; --out writes the operations for exegra apply --file. Changes nothing itself.',
+    options: { out: { type: 'string' }, ...INLINE_OPTIONS },
+    run: async (ctx) => {
+      const { project } = await loadProject(ctx);
+      const model = requireModel(project);
+      const claim = requireEntity(model, positional(ctx, 0, 'claimId'), 'claim');
+      const ev = /** @type {any} */ (claim.data).evaluate;
+      if (ev?.method !== 'fidelity') throw new CliError('fit.method', `Claim "${claim.id}" is not a fidelity claim.`);
+      const f = fitParameters(model, ev);
+      if (!f.ok) throw new CliError('fit.failed', /** @type {string} */ (f.explanation));
+      /** @type {Map<string, any[]>} */
+      const vars = new Map();
+      for (const v of f.values ?? []) {
+        const b = model.entities.get(v.behavior);
+        if (b?.kind !== 'behavior') throw new CliError('entity.unknown', `Behavior "${v.behavior}" does not exist.`);
+        const list = vars.get(v.behavior) ?? JSON.parse(JSON.stringify(/** @type {any} */ (b.data).variables ?? []));
+        const x = list.find((/** @type {any} */ y) => y && y.name === v.variable);
+        if (!x) throw new CliError('entity.unknown', `Behavior "${v.behavior}" has no variable "${v.variable}".`);
+        x.initial = v.value;
+        vars.set(v.behavior, list);
+      }
+      const ops = [...vars].map(([id, value]) => ({ type: 'SetProperty', id, property: 'variables', value }));
+      if (typeof ctx.values.out === 'string') fs.writeFileSync(path.resolve(process.cwd(), ctx.values.out), JSON.stringify(ops, null, 2) + '\n');
+      return { result: { claim: claim.id, file: f.file, digest: f.digest, fitRuns: f.fitRuns, holdoutRuns: f.holdoutRuns, parameters: f.values, ops }, semanticHash: project.semanticHash };
     },
   },
 };

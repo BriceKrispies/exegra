@@ -1013,6 +1013,59 @@
       "unknowns": [
         "A contract whose load or commit is a hand-written contract cannot be run: stand-ins are not built (EX-54); what-if comparison is EX-55."
       ]
+    },
+    {
+      "id": "fidelity-checker",
+      "name": "Fidelity checker",
+      "parent": "semantic-core",
+      "category": "logical",
+      "runsIn": "both",
+      "purpose": "Relates modelled quantities to readings of the running system (docs/fidelity.md): the registry of probe readings and the validation of probe entities, and the fidelity claim method, which fits a model's coefficients on recorded fit runs and judges the model on hold-out runs through the Lean engine.",
+      "responsibilities": [
+        "Keep the registry of readings a probe can take (lean-heap-peak, lean-heap-in-use, lean-linear-memory, js-heap-used, process-rss), each with its unit and whether it is deterministic for a fixed build and input",
+        "Validate probes: the reading is in the registry, the modelled resource and its reading (held or max-held) exist, the component is a component, a nondeterministic reading is not declared deterministic, the comparison is exact or an exact-decimal tolerance",
+        "Decide whether a reading agrees with a prediction in integer arithmetic: equal, or |m - p| <= tolerance * m",
+        "Split a recording into fit runs and hold-out runs that never overlap, and fit a claim's parameters on the fit runs by weighted least squares in exact rational arithmetic (weights 1/m^2), each rounded to its scale",
+        "Evaluate a fidelity claim: refuse a missing or changed recording or one of another build, run the claim's scenario in the Lean engine once per hold-out run with its recorded input values, read the modelled quantity from the trace, compare it with the reading, and report every run with its relative error, the largest error, the input ranges of the fit runs and the hold-out runs outside them"
+      ],
+      "unknowns": [
+        "The fit reads the model as linear in its features; a model whose computed units are not linear in its parameters is still judged on its hold-out runs, but the fit cannot set its parameters.",
+        "In the application there is no recording reader and no build provider, so a fidelity claim is inconclusive there."
+      ],
+      "implementation": {
+        "status": "manual",
+        "modules": [
+          "src/core/probes.js",
+          "src/core/claims/fidelity.js"
+        ],
+        "language": "js"
+      },
+      "tags": [
+        "verdict-kernel"
+      ]
+    },
+    {
+      "id": "measurement-recorder",
+      "name": "Measurement recorder",
+      "parent": "semantic-core",
+      "category": "logical",
+      "runsIn": "node",
+      "purpose": "Records what the running Lean core reads, writes and holds for the engine call of each scenario (exegra measure; docs/fidelity.md, Recording), as rows of the recorded-trace format with probe readings, tied to the build it measured.",
+      "responsibilities": [
+        "Derive each scenario's engine input, then drop the Lean core's instance and run that one engine call on a fresh instance, so the readings cover one call and the runtime's initialisation",
+        "Repeat each run and refuse a run whose deterministic readings differ between repeats",
+        "Write the rows engine-call-started {inputBytes}, engine-call-replied {outputBytes, steps} and engine-call-finished with the probe readings, under a run id, after a header naming the tool, the Lean build, the Node version and the date"
+      ],
+      "unknowns": [
+        "Only the Lean core is measured, one call at a time: the shell around it, the browser application and concurrent calls are not."
+      ],
+      "implementation": {
+        "status": "manual",
+        "modules": [
+          "tools/measure.js"
+        ],
+        "language": "js"
+      }
     }
   ],
   "relationships": [

@@ -18,6 +18,7 @@ import { present } from './present.js';
 import { mutationVerdicts, withMutation } from './mutation.js';
 import { evaluateRefines } from './refines.js';
 import { evaluateReplaysClaim } from './replays.js';
+import { evaluateFidelity, FIDELITY } from './fidelity.js';
 import { evaluateStructural } from './structural.js';
 import { evaluateTraceClaim } from './trace.js';
 import { STRUCTURAL, TRACE, EVIDENCE, METRIC, REFINEMENT, COMPOSITION, LEAN, JOURNEY, REPLAY } from './types.js';
@@ -113,7 +114,7 @@ export function prepare(ctx, claim) {
   /** @param {import('../verdict.js').Fact} f @param {FactRole} role */
   const add = (f, role) => { facts.push(f); roles.push(role); };
 
-  /** @type {'none'|'model'|'metric'|'evidence'|'lean'} */
+  /** @type {'none'|'model'|'metric'|'evidence'|'lean'|'fidelity'} */
   let family = 'none';
   /** @type {any} */
   let r;
@@ -147,6 +148,14 @@ export function prepare(ctx, claim) {
   } else if (desc.family === 'lean') {
     family = 'lean';
     r = { evaluator: LEAN, scope: '', explanation: '', selected: [] };
+  } else if (desc.family === 'fidelity') {
+    // The model against recorded runs of the real system (docs/fidelity.md): a fact about the implementation.
+    family = 'fidelity';
+    try {
+      r = evaluateFidelity(model, ev);
+    } catch (e) {
+      r = { outcome: 'undecided', evaluator: FIDELITY, scope: 'The fidelity claim could not be completed.', explanation: `The evaluator failed: ${/** @type {Error} */ (e).message}`, selected: [] };
+    }
   } else {
     family = 'model';
     try {
@@ -186,6 +195,10 @@ export function prepare(ctx, claim) {
       const rec = recorded?.theorems && Object.hasOwn(recorded.theorems, theorem) ? recorded.theorems[theorem] : undefined;
       if (rec) add({ ...theoremFact(claim.id, rec, about ?? [], stampsOf(rec.formalHash, leanStamp(stamps, ev))), subject: 'model' }, { role: 'theorem', id: claim.id });
     }
+  } else if (family === 'fidelity') {
+    // A measurement that could not decide (a changed recording, another build, too few hold-out runs) is a fact that
+    // ran and could not decide: the claim reads inconclusive, never not-evaluated.
+    if (r.outcome === 'pass' || r.outcome === 'fail' || r.outcome === 'undecided') add({ ...testFact(claim.id, 'pass', modelStamps), outcome: r.outcome }, { role: 'check', id: claim.id });
   } else if (family === 'metric') {
     if (r.failed) {
       add(checkFact(claim.id, 'statistical', 'undecided', hash), { role: 'metric', id: claim.id });

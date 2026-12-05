@@ -1,0 +1,79 @@
+{
+  // A heap model of one engine call, for the fidelity tests (docs/fidelity.md): heap-flow acquires heap for the
+  // request it received and for the reply it wrote, with units computed from their sizes, and releases both when the
+  // call finishes; lit-flow does the same with literal units. The probe heap-peak binds the most heap held to the
+  // Lean core's allocator peak. The coefficients of heap-flow are what exegra fit sets.
+  "exegra": "0.1",
+  "system": { "id": "fidelity-fixture", "name": "Fidelity fixture" },
+  "components": [
+    { "id": "core", "name": "Core", "category": "computational" }
+  ],
+  "events": [
+    { "id": "engine-call-started", "name": "Engine call started", "payload": [{ "name": "inputBytes", "type": "number" }] },
+    { "id": "engine-call-replied", "name": "Engine call replied", "payload": [{ "name": "outputBytes", "type": "number" }, { "name": "steps", "type": "number" }] },
+    { "id": "engine-call-finished", "name": "Engine call finished" },
+    { "id": "heap-granted", "name": "Heap granted" }
+  ],
+  "resources": [
+    { "id": "heap", "kind": "memory", "capacity": 4294967295, "discipline": "fifo",
+      "source": { "kind": "to-be-measured", "ref": "fitted by exegra fit from tests/fixtures/fidelity/heap.jsonl" } }
+  ],
+  "probes": [
+    { "id": "heap-peak", "name": "Heap peak", "reads": "lean-heap-peak", "component": "core",
+      "models": { "resource": "heap", "reading": "max-held" }, "unit": "B", "deterministic": true,
+      "comparison": { "tolerance": "0.05" } }
+  ],
+  "behaviors": [
+    {
+      "id": "heap-flow", "name": "Heap of one call", "subject": "core", "initial": "idle",
+      "states": [{ "id": "idle", "name": "Idle" }, { "id": "running", "name": "Running" }, { "id": "replied", "name": "Replied" }],
+      "variables": [
+        { "name": "base", "type": "number", "initial": 1300000 },
+        { "name": "perInput", "type": "number", "initial": 19000 },
+        { "name": "perOutput", "type": "number", "initial": 9000 },
+        { "name": "inputHeld", "type": "number", "initial": 0 },
+        { "name": "outputHeld", "type": "number", "initial": 0 }
+      ],
+      "transitions": [
+        { "id": "heap-start", "from": "idle", "to": "running", "on": "engine-call-started",
+          "effects": [
+            { "set": "inputHeld", "to": "base + (event.inputBytes * perInput - (event.inputBytes * perInput) % 1000) / 1000" },
+            { "acquire": "heap", "units": { "expr": "inputHeld" }, "then": "heap-granted" }
+          ] },
+        { "id": "heap-reply", "from": "running", "to": "replied", "on": "engine-call-replied",
+          "effects": [
+            { "set": "outputHeld", "to": "1 + (event.outputBytes * perOutput - (event.outputBytes * perOutput) % 1000) / 1000" },
+            { "acquire": "heap", "units": { "expr": "outputHeld" }, "then": "heap-granted" }
+          ] },
+        { "id": "heap-finish", "from": "replied", "to": "idle", "on": "engine-call-finished",
+          "effects": [
+            { "release": "heap", "units": { "expr": "inputHeld" } },
+            { "release": "heap", "units": { "expr": "outputHeld" } }
+          ] }
+      ]
+    },
+    {
+      "id": "lit-flow", "name": "Literal heap of one call", "subject": "core", "initial": "lit-idle",
+      "states": [{ "id": "lit-idle", "name": "Idle" }, { "id": "lit-running", "name": "Running" }],
+      "transitions": [
+        { "id": "lit-start", "from": "lit-idle", "to": "lit-running", "on": "engine-call-started",
+          "effects": [{ "acquire": "heap", "units": 5, "then": "heap-granted" }] },
+        { "id": "lit-finish", "from": "lit-running", "to": "lit-idle", "on": "engine-call-finished",
+          "effects": [{ "release": "heap", "units": 5 }] }
+      ]
+    }
+  ],
+  "scenarios": [
+    { "id": "one-call", "name": "One engine call", "behaviors": ["heap-flow"],
+      "steps": [
+        { "at": 0, "event": "engine-call-started", "payload": { "inputBytes": 1000 } },
+        { "at": 1, "event": "engine-call-replied", "payload": { "outputBytes": 1000, "steps": 1 } },
+        { "at": 2, "event": "engine-call-finished" }
+      ] },
+    { "id": "one-literal-call", "name": "One literal call", "behaviors": ["lit-flow"],
+      "steps": [
+        { "at": 0, "event": "engine-call-started", "payload": { "inputBytes": 1000 } },
+        { "at": 2, "event": "engine-call-finished" }
+      ] }
+  ]
+}

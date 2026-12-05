@@ -16,6 +16,8 @@ import { entityLabel } from '../src/core/query.js';
 import { applyConcordance } from '../src/core/concordance.js';
 import { runScenario } from '../src/core/engine.js';
 import { setTraceReader } from '../src/core/recorded-trace.js';
+import { setBuildProvider } from '../src/core/claims/fidelity.js';
+import { leanBuild } from '../tools/measure.js';
 import { resolveCargo } from '../tools/cargo-outcomes.js';
 
 /** @typedef {import('../src/core/types.js').Model} Model */
@@ -228,6 +230,8 @@ export async function loadProject(ctx) {
   setLocator(data.spec.locate);
   // Recorded trace files a specification names are relative to the specification file's directory.
   setTraceReader(fileReader(path.dirname(inline ? inline.spec : ws.specFile(ctx.projectName))));
+  // A fidelity claim ties a recording to the build of the Lean core it measured (docs/fidelity.md).
+  setBuildProvider(leanBuild);
   const project = new Project({
     name: ctx.projectName,
     specText: data.spec.text,

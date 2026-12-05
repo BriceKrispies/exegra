@@ -1,0 +1,249 @@
+// Fidelity (docs/fidelity.md): probes and their validation, recordings with runs and readings, the measure
+// divergence of a replay, exact fitting on fit runs, and fidelity claims judged on hold-out runs through the Lean
+// engine. The recordings here are synthetic (generated from a known model with a stated perturbation) so that the
+// tests check the method; the recordings of the real Lean core are evidence of the self-specification's claims.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { analyzeSpec } from '../../src/core/analyze.js';
+import { parseRecordedTrace, splitRuns, setTraceReader, traceDigest } from '../../src/core/recorded-trace.js';
+import { checkProbes, agrees, probeComparison, PROBE_READINGS } from '../../src/core/probes.js';
+import { replayRecordedTrace, replayRuns } from '../../src/core/replay.js';
+import { fitParameters, evaluateFidelity, setBuildProvider, splitFit, predictRun } from '../../src/core/claims/fidelity.js';
+import { engineInput } from '../../src/core/engine.js';
+import { evaluateClaim } from '../../src/core/claims.js';
+import { measureRuns, measureHeader } from '../../tools/measure.js';
+
+const SPEC = fs.readFileSync(new URL('../fixtures/fidelity/spec.jsonc', import.meta.url), 'utf8');
+const { model } = analyzeSpec(SPEC);
+assert.ok(model);
+
+/** The model of heap-flow as numbers: base + floor(in·perIn/1000) + 1 + floor(out·perOut/1000). */
+const truth = (/** @type {number} */ inB, /** @type {number} */ outB) => 1300000 + Math.floor((inB * 18843) / 1000) + 1 + Math.floor((outB * 9344) / 1000);
+
+/**
+ * A synthetic recording of `n` runs in the format exegra measure writes: sizes spread over a range, the reading the
+ * true model gives perturbed by a deterministic ±`noise` (a fraction), and run `bad` (if any) off by `badBy`.
+ * @param {{n?: number, noise?: number, bad?: number, badBy?: number, build?: string}} [o]
+ */
+function recording(o = {}) {
+  const n = o.n ?? 24;
+  const lines = [JSON.stringify({ header: { tool: 'exegra-measure', version: 1, build: o.build ?? 'test-build', date: '2026-12-05', repeat: 3 } })];
+  for (let i = 0; i < n; i++) {
+    const inB = 5000 + ((i * 7919) % 60000);
+    const outB = 3000 + ((i * 104729) % 130000);
+    const sign = i % 2 ? 1 : -1;
+    const wobble = 1 + sign * (o.noise ?? 0.01) * ((i % 5) / 4);
+    let m = Math.round(truth(inB, outB) * wobble);
+    if (i === o.bad) m = Math.round(m * (1 + (o.badBy ?? 0.2)));
+    const run = `fixture/run-${String(i).padStart(2, '0')}`;
+    lines.push(JSON.stringify({ run, time: 0, event: 'engine-call-started', payload: { inputBytes: inB } }));
+    lines.push(JSON.stringify({ run, time: 1, event: 'engine-call-replied', payload: { outputBytes: outB, steps: 1 } }));
+    lines.push(JSON.stringify({ run, time: 2, event: 'engine-call-finished', measures: { 'heap-peak': m } }));
+  }
+  return lines.join('\n') + '\n';
+}
+
+/** A fidelity claim's evaluation over a recording text, with the reader and build registered. */
+function withRecording(/** @type {string} */ text, /** @type {(ev: any) => any} */ fn, build = 'test-build') {
+  setTraceReader((f) => (f === 'heap.jsonl' ? text : null));
+  setBuildProvider(() => build);
+  try {
+    return fn({
+      method: 'fidelity', probe: 'heap-peak', scenario: 'one-call',
+      measurement: { file: 'heap.jsonl', digest: traceDigest(text) },
+      inputs: { 'engine-call-started': ['inputBytes'], 'engine-call-replied': ['outputBytes'] },
+      parameters: [
+        { behavior: 'heap-flow', variable: 'base', feature: '1', scale: 1 },
+        { behavior: 'heap-flow', variable: 'perInput', feature: 'inputBytes', scale: 1000 },
+        { behavior: 'heap-flow', variable: 'perOutput', feature: 'outputBytes', scale: 1000 },
+      ],
+    });
+  } finally {
+    setTraceReader(null);
+    setBuildProvider(null);
+  }
+}
+
+/** The fixture model with heap-flow's coefficients replaced. */
+function withCoefficients(/** @type {Record<string, number>} */ vals) {
+  const spec = JSON.parse(SPEC.replace(/^\s*\/\/.*$/gm, ''));
+  const b = spec.behaviors.find((/** @type {any} */ x) => x.id === 'heap-flow');
+  for (const v of b.variables) if (v.name in vals) v.initial = vals[v.name];
+  const m = analyzeSpec(JSON.stringify(spec)).model;
+  assert.ok(m);
+  return m;
+}
+
+test('a recording carries a header, runs and probe readings, and splits into runs', () => {
+  const p = parseRecordedTrace(recording({ n: 3 }));
+  assert.deepEqual(p.problems, []);
+  assert.equal(p.header?.tool, 'exegra-measure');
+  assert.equal(p.rows.length, 9);
+  assert.equal(typeof p.rows[2].measures?.['heap-peak'], 'number');
+  const runs = splitRuns(p.rows);
+  assert.deepEqual(runs.map((r) => r.run), ['fixture/run-00', 'fixture/run-01', 'fixture/run-02']);
+  assert.deepEqual(runs[1].rows.map((r) => r.index), [0, 1, 2]);
+  assert.match(parseRecordedTrace('{"event":"x","measures":{"p":"a"}}').problems[0], /measures is not an object of numbers/);
+  assert.match(parseRecordedTrace('{"header":{}}\n{"header":{}}').problems[0], /second header/);
+});
+
+// @evidence probes-validated
+test('probes are validated against the registry and the model', () => {
+  assert.deepEqual(checkProbes(model), []);
+  const bad = analyzeSpec(SPEC.replace('"reads": "lean-heap-peak"', '"reads": "no-such-reading"')
+    .replace('"resource": "heap", "reading": "max-held"', '"resource": "nope", "reading": "peak"')
+    .replace('"comparison": { "tolerance": "0.05" }', '"comparison": { "tolerance": "five percent" }')).model;
+  assert.ok(bad);
+  const codes = checkProbes(bad).map((d) => d.code).sort();
+  assert.deepEqual(codes, ['probe.comparison', 'probe.reading-unknown', 'probe.reads-unknown', 'probe.resource-unknown']);
+  const nondet = analyzeSpec(SPEC.replace('"reads": "lean-heap-peak"', '"reads": "js-heap-used"')).model;
+  assert.ok(nondet);
+  assert.deepEqual(checkProbes(nondet).map((d) => d.code), ['probe.deterministic']);
+  assert.equal(PROBE_READINGS['lean-heap-peak'].deterministic, true);
+  assert.equal(PROBE_READINGS['process-rss'].deterministic, false);
+});
+
+// exegra measure runs each engine call alone on a fresh instance of the Lean core, repeats it, and records the sizes it
+// read and wrote and the probe readings; the deterministic readings repeat exactly.
+// @evidence measure-records-fresh-engine-calls
+test('measuring runs each engine call on a fresh Lean instance and records repeatable readings', () => {
+  const m = measureRuns(model, [{ id: 'fixture/one-literal-call', scenario: 'one-literal-call' }], { repeat: 2 });
+  assert.deepEqual(m.skipped, []);
+  assert.deepEqual(m.rows.map((r) => r.event), ['engine-call-started', 'engine-call-replied', 'engine-call-finished']);
+  assert.ok(m.rows[0].payload.inputBytes > 0);
+  assert.ok(m.rows[1].payload.outputBytes > 0);
+  assert.equal(m.rows[1].payload.steps, 3); // the two input steps and the heap-granted delivery
+  const peak = m.rows[2].measures['lean-heap-peak'];
+  assert.ok(peak > 0);
+  // Fresh instances: both repeats read the same peak, and measuring again reads it again.
+  assert.equal(new Set(m.repeats['fixture/one-literal-call']['lean-heap-peak']).size, 1);
+  assert.equal(measureRuns(model, [{ id: 'x', scenario: 'one-literal-call' }], { repeat: 1 }).rows[2].measures['lean-heap-peak'], peak);
+  // A scenario the lowering refuses is skipped with the reason, not recorded.
+  const skipped = measureRuns(model, [{ id: 'x', scenario: 'no-such-scenario' }], { repeat: 1 });
+  assert.equal(skipped.rows.length, 0);
+  assert.equal(skipped.skipped[0].reason, 'not-lowered');
+  assert.equal(measureHeader({ build: 'b', date: 'd', repeat: 2, projects: ['p'], node: 'v' }).header.tool, 'exegra-measure');
+});
+
+test('a comparison is exact or a relative tolerance, decided in integer arithmetic', () => {
+  const tol = /** @type {any} */ (probeComparison({ tolerance: '0.05' }));
+  assert.equal(agrees(tol, 1000, 950), true);
+  assert.equal(agrees(tol, 1000, 949), false);
+  assert.equal(agrees(tol, 1000, 1050), true);
+  assert.equal(agrees(tol, 1000, 1051), false);
+  assert.equal(agrees({ exact: true }, 7, 7), true);
+  assert.equal(agrees({ exact: true }, 7, 8), false);
+  assert.equal(probeComparison({ tolerance: '1e-3' }), null);
+  assert.equal(probeComparison('roughly'), null);
+});
+
+// A recorded reading outside the probe's comparison is the divergence measure, at the row that carries it; a reading
+// within it is listed as agreeing; an undeclared probe is a divergence too.
+// @evidence replay-reports-measure-divergence
+test('a replay compares recorded probe readings with the model and reports the measure divergence', () => {
+  const rows = (/** @type {number} */ m, probe = 'heap-peak') => parseRecordedTrace([
+    '{"time":0,"event":"engine-call-started","payload":{"inputBytes":1}}',
+    `{"time":2,"event":"engine-call-finished","measures":{"${probe}":${m}}}`,
+  ].join('\n')).rows;
+  // lit-flow holds 5 units; the probe compares max-held within 5%.
+  const ok = replayRecordedTrace(model, { behaviors: ['lit-flow'] }, rows(5), { untimed: true });
+  assert.deepEqual(ok.divergences, []);
+  assert.equal(ok.measures.length, 1);
+  assert.deepEqual({ predicted: ok.measures[0].predicted, measured: ok.measures[0].measured, agrees: ok.measures[0].agrees }, { predicted: 5, measured: 5, agrees: true });
+  const off = replayRecordedTrace(model, { behaviors: ['lit-flow'] }, rows(9), { untimed: true });
+  assert.equal(off.divergences.length, 1);
+  assert.equal(off.divergences[0].kind, 'measure');
+  assert.equal(off.divergences[0].stepIndex, 1);
+  assert.equal(off.divergences[0].predicted, 5);
+  assert.match(off.divergences[0].explanation, /outside the tolerance 0\.05/);
+  const unknown = replayRecordedTrace(model, { behaviors: ['lit-flow'] }, rows(5, 'no-probe'), { untimed: true });
+  assert.equal(unknown.divergences[0].kind, 'measure');
+  assert.equal(unknown.divergences[0].reason, 'unknown-probe');
+});
+
+test('a recording of several runs replays run by run from the initial configuration', () => {
+  const text = recording({ n: 4, noise: 0 });
+  const rows = parseRecordedTrace(text).rows;
+  const r = replayRuns(model, { behaviors: ['heap-flow'] }, rows, { untimed: true });
+  assert.equal(r.runs.length, 4);
+  // heap-flow's held units are computed from each run's own sizes, so each run is compared on its own.
+  assert.equal(r.measures.length, 4);
+  for (const m of r.measures) assert.equal(m.agrees, true, `${m.run}: ${m.predicted} vs ${m.measured}`);
+  assert.deepEqual(r.divergences, []);
+});
+
+test('fit and hold-out runs are disjoint, and explicit lists are checked', () => {
+  const ids = ['a', 'b', 'c', 'd', 'e'];
+  const s = /** @type {any} */ (splitFit(ids, {}));
+  assert.deepEqual(s.fit, ['a', 'c', 'e']);
+  assert.deepEqual(s.holdout, ['b', 'd']);
+  const over = /** @type {any} */ (splitFit(ids, { fit: ['a', 'b'], holdout: ['b'] }));
+  assert.equal(over.ok, false);
+  assert.match(over.explanation, /never be fitted on/);
+});
+
+// exegra fit recovers the coefficients of a known model from synthetic fit runs, in exact arithmetic, without reading
+// a hold-out run.
+// @evidence fidelity-fit-on-fit-runs
+test('the fit recovers the model coefficients from the fit runs only', () => {
+  const f = withRecording(recording({ noise: 0 }), (ev) => fitParameters(model, ev));
+  assert.equal(f.ok, true);
+  const v = Object.fromEntries(f.values.map((/** @type {any} */ x) => [x.variable, x.value]));
+  // Floors in the true model make it not exactly linear: the coefficients come back within a fraction of a unit.
+  assert.ok(Math.abs(v.base - 1300001) < 40, `base ${v.base}`);
+  assert.ok(Math.abs(v.perInput - 18843) <= 2, `perInput ${v.perInput}`);
+  assert.ok(Math.abs(v.perOutput - 9344) <= 2, `perOutput ${v.perOutput}`);
+  assert.equal(f.fitRuns.length, 12);
+  assert.ok(f.fitRuns.every((/** @type {string} */ r) => !f.holdoutRuns.includes(r)));
+  // A hold-out run's reading has no effect on the fit.
+  const g = withRecording(recording({ noise: 0, bad: 1, badBy: 5 }), (ev) => fitParameters(model, ev));
+  assert.deepEqual(g.values, f.values);
+});
+
+test('the engine predicts the most heap held for one run from its recorded sizes', () => {
+  const m = withCoefficients({ base: 1300001, perInput: 18843, perOutput: 9344 });
+  const input = engineInput(m, 'one-call', []);
+  assert.equal(predictRun(input, { 'engine-call-started': { inputBytes: 33294 }, 'engine-call-replied': { outputBytes: 77878 } }, 'heap', 'max-held'), truth(33294, 77878));
+  assert.equal(predictRun(input, { 'engine-call-started': { inputBytes: 33294 }, 'engine-call-replied': { outputBytes: 77878 } }, 'heap', 'held'), 0);
+});
+
+// A fidelity claim is supported when every hold-out run agrees within the probe's tolerance, violated with the first
+// that does not, and undecided for a recording of another build, a changed recording or too few hold-out runs.
+// @evidence fidelity-judged-on-holdout
+test('a fidelity claim is judged on the hold-out runs through the Lean engine', () => {
+  const fitted = withRecording(recording(), (ev) => fitParameters(model, ev));
+  const m = withCoefficients(Object.fromEntries(fitted.values.map((/** @type {any} */ x) => [x.variable, x.value])));
+  const pass = withRecording(recording(), (ev) => evaluateFidelity(m, ev));
+  assert.equal(pass.outcome, 'pass', pass.explanation);
+  assert.equal(pass.fidelity.holdoutRuns, 12);
+  assert.ok(Number(pass.fidelity.worst.relativeError) < 0.05);
+  // A seeded defect: one hold-out run 20% above the model.
+  const fail = withRecording(recording({ bad: 3, badBy: 0.2 }), (ev) => evaluateFidelity(m, ev));
+  assert.equal(fail.outcome, 'fail');
+  assert.match(fail.counterexample.summary, /run-03/);
+  // A model with a wrong coefficient fails on the same recording that the fitted one passes.
+  const wrong = withCoefficients({ base: 1300001, perInput: 9000, perOutput: 9344 });
+  assert.equal(withRecording(recording(), (ev) => evaluateFidelity(wrong, ev)).outcome, 'fail');
+  // Undecided: another build, a changed recording, too few hold-out runs.
+  assert.equal(withRecording(recording(), (ev) => evaluateFidelity(m, ev), 'other-build').outcome, 'undecided');
+  const changed = withRecording(recording(), (ev) => evaluateFidelity(m, { ...ev, measurement: { ...ev.measurement, digest: 'sha256:00' } }));
+  assert.equal(changed.outcome, 'undecided');
+  assert.equal(withRecording(recording({ n: 10 }), (ev) => evaluateFidelity(m, ev)).outcome, 'undecided');
+});
+
+test('a fidelity claim evaluates to supported, violated or inconclusive', () => {
+  const fitted = withRecording(recording(), (ev) => fitParameters(model, ev));
+  const vals = Object.fromEntries(fitted.values.map((/** @type {any} */ x) => [x.variable, x.value]));
+  const status = (/** @type {string} */ text, /** @type {Record<string, number>} */ coeffs) => withRecording(text, (ev) => {
+    const spec = JSON.parse(SPEC.replace(/^\s*\/\/.*$/gm, ''));
+    for (const v of spec.behaviors.find((/** @type {any} */ x) => x.id === 'heap-flow').variables) if (v.name in coeffs) v.initial = coeffs[v.name];
+    spec.claims = [{ id: 'heap-model-fits', kind: 'measured', statement: 'The heap model predicts the heap peak within 5%.', evaluate: ev }];
+    const m = analyzeSpec(JSON.stringify(spec)).model;
+    assert.ok(m);
+    return evaluateClaim(m, 'heap-model-fits');
+  });
+  assert.equal(status(recording(), vals).status, 'supported');
+  assert.equal(status(recording({ bad: 5 }), vals).status, 'violated');
+  assert.equal(status(recording({ n: 10 }), vals).status, 'inconclusive');
+});

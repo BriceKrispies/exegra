@@ -29,7 +29,14 @@
 //   state           the recording states the state a behavior is in after the event (an outside trace's `states`),
 //                   and the model is in another;
 //   time            with timing on (a recorded trace, src/core/recorded-trace.js), a matched output was recorded
-//                   earlier or later than the delay of the effect that emitted it allows, beyond the tolerance.
+//                   earlier or later than the delay of the effect that emitted it allows, beyond the tolerance;
+//   measure         a row carries a probe reading (`measures`, docs/fidelity.md) and the model's reading of the resource
+//                   the probe models (units held after the row, or the most held so far) is outside the probe's
+//                   comparison; or the row names a probe the specification does not declare.
+// Resources: the replay keeps the units each behavior holds per resource. `acquire` adds the effect's units (a literal,
+// or a computed {expr} evaluated on the recorded event), `release` removes them, and `use` counts towards the most held
+// at that moment but is not held across rows (its service time is not replayed). Every request is assumed granted at
+// once: a replay drives no contention, and it does not predict the `then` or `refused` events of resource effects.
 // Calibration: a variable declared `environment: true`, whose initial value stands for the environment at
 // the start of the stream (a hash of a file on disk, a stored preference), and that no transition has
 // written yet takes the recorded value the first time a prediction that reads it is compared. That is
@@ -41,6 +48,8 @@
 
 import { engineInput } from './engine.js';
 import { evaluate, parseExpr } from './expr.js';
+import { probeComparison, agrees, relativeError } from './probes.js';
+import { splitRuns } from './recorded-trace.js';
 
 /** @typedef {import('./types.js').Model} Model */
 /** @typedef {import('./engine.js').InputBehavior} InputBehavior */
@@ -51,8 +60,8 @@ export const REPLAY_SCENARIO = 'live-session';
 export const DEFAULT_BOUND = 200;
 
 /**
- * @typedef {{seq:number, id:string, payload?:Record<string, any>, inferred?:boolean, states?:Record<string, string>, untimed?:boolean}} RecordedEvent
- * @typedef {{kind:'unknown-event'|'unpredicted'|'not-allowed'|'payload'|'missing'|'error'|'state'|'time', stepIndex:number, seq:number, event:string, explanation:string, behavior?:string, transition?:string, field?:string, direction?:'early'|'late', expected?:{earliest:number, latest:number}, recorded?:number}} Divergence
+ * @typedef {{seq:number, id:string, payload?:Record<string, any>, inferred?:boolean, states?:Record<string, string>, untimed?:boolean, measures?:Record<string, number>}} RecordedEvent
+ * @typedef {{kind:'unknown-event'|'unpredicted'|'not-allowed'|'payload'|'missing'|'error'|'state'|'time'|'measure', stepIndex:number, seq:number, event:string, explanation:string, behavior?:string, transition?:string, field?:string, direction?:'early'|'late', reason?:string, probe?:string, predicted?:number, measured?:number, tolerance?:string, expected?:{earliest:number, latest:number}, recorded?:number}} Divergence
  * @typedef {{seq:number, time:number, earliest:number, latest:number, event:string, payload:Record<string, any>, source:{kind:'transition', transition:string, behavior:string}, stepIndex:number, bindings:Record<string, string[]>, literals:string[], timer?:string}} Prediction
  * @typedef {{tolerance:number, scale:number}} Timing
  */
@@ -161,6 +170,13 @@ export function createReplay(model, opts = {}) {
 
   /** @type {Prediction[]} */
   let pending = [];
+  /** Units held per resource, per behavior and in total, and the most held in total so far. */
+  /** @type {Record<string, Record<string, number>>} */
+  let holds = {};
+  /** @type {Record<string, number>} */
+  const maxHeld = {};
+  /** Every comparison of a recorded probe reading with the model's. @type {any[]} */
+  const measures = [];
   /** @type {any[]} */
   const steps = [];
   /** @type {Divergence[]} */
@@ -200,6 +216,43 @@ export function createReplay(model, opts = {}) {
 
   /** @param {Divergence} d */
   const diverge = (d) => { divergences.push(d); return d; };
+
+  /**
+   * The units of a resource effect: 1 when absent, a literal integer, or a computed {expr} evaluated on the recorded
+   * event; anything but a whole number in [1, 2^32) fails the step, with the engine's message.
+   * @param {any} fx @param {string} r @param {(v: any) => any} val
+   */
+  function unitsOf(fx, r, val) {
+    const spec = fx.units;
+    const v = spec === undefined ? 1 : spec && typeof spec === 'object' && typeof spec.expr === 'string' ? val(spec.expr) : spec;
+    if (!(typeof v === 'number' && Number.isInteger(v) && v >= 1 && v < 2 ** 32)) throw new Error(`Effect units of "${r}" evaluated to ${JSON.stringify(v)}, not a whole number in [1, 2^32).`);
+    return v;
+  }
+
+  /**
+   * Compare the probe readings a row carries with the model's reading of the resource each probe models, after the
+   * row's effects: `held` (units held now, by every behavior) or `max-held` (the most held at any point so far).
+   * @param {number} index @param {RecordedEvent} ev @param {Divergence[]} here
+   */
+  function compareMeasures(index, ev, here) {
+    for (const [probeId, measured] of Object.entries(ev.measures ?? {})) {
+      const probe = model.entities.get(probeId);
+      if (probe?.kind !== 'probe') {
+        here.push(diverge({ kind: 'measure', reason: 'unknown-probe', probe: probeId, stepIndex: index, seq: ev.seq, event: ev.id, explanation: `The recording reads probe "${probeId}", which the specification does not declare.` }));
+        continue;
+      }
+      const d = /** @type {any} */ (probe.data);
+      const r = d.models?.resource;
+      const reading = d.models?.reading;
+      const cmp = probeComparison(d.comparison ?? 'exact');
+      if (!cmp || typeof r !== 'string') continue; // a malformed probe is a validation error, not a divergence
+      const predicted = reading === 'max-held' ? maxHeld[r] ?? 0 : Object.values(holds[r] ?? {}).reduce((a, n) => a + n, 0);
+      const ok = agrees(cmp, measured, predicted);
+      const tol = cmp.exact ? 'exact' : cmp.text;
+      measures.push({ stepIndex: index, seq: ev.seq, event: ev.id, probe: probeId, resource: r, reading, predicted, measured, relativeError: relativeError(measured, predicted), comparison: tol, agrees: ok });
+      if (!ok) here.push(diverge({ kind: 'measure', probe: probeId, predicted, measured, tolerance: tol, stepIndex: index, seq: ev.seq, event: ev.id, explanation: `Probe ${probeId} read ${measured} after ${ev.id}, but the model's ${reading} of ${r} is ${predicted}${cmp.exact ? '' : `, outside the tolerance ${tol}`} (relative error ${relativeError(measured, predicted) ?? 'undefined'}).` }));
+    }
+  }
 
   /**
    * The best pending prediction for a recorded event: same event, matching correlation when both carry it, oldest first.
@@ -324,6 +377,9 @@ export function createReplay(model, opts = {}) {
 
       // Phase 2: effects on the next configuration, behaviors in scenario order.
       const next = copy(before);
+      const nextHolds = copy(holds);
+      const total = (/** @type {string} */ r) => Object.values(nextHolds[r] ?? {}).reduce((a, n) => a + n, 0);
+      const bump = (/** @type {string} */ r, /** @type {number} */ extra) => { maxHeld[r] = Math.max(maxHeld[r] ?? 0, total(r) + extra); };
       /** @type {any[]} */
       const fired = [];
       /** @type {Prediction[]} */
@@ -333,7 +389,18 @@ export function createReplay(model, opts = {}) {
         const emitted = [];
         for (const fx of t.effects) {
           const val = (/** @type {any} */ v) => (typeof v === 'string' ? evaluate(v, resolver(next, b.id, payload), typesOf(b)) : copy(v));
-          if (typeof fx.set === 'string') {
+          if (typeof fx.acquire === 'string' || typeof fx.use === 'string' || typeof fx.release === 'string') {
+            const r = fx.acquire ?? fx.use ?? fx.release;
+            const u = unitsOf(fx, r, val);
+            nextHolds[r] ??= {};
+            const mine = nextHolds[r][b.id] ?? 0;
+            if (typeof fx.acquire === 'string') { nextHolds[r][b.id] = mine + u; bump(r, 0); }
+            else if (typeof fx.use === 'string') bump(r, u);
+            else {
+              if (u > mine) throw new Error(`Transition "${t.id}" releases ${u} units of "${r}", but ${b.id} holds ${mine}.`);
+              nextHolds[r][b.id] = mine - u;
+            }
+          } else if (typeof fx.set === 'string') {
             const beforeVal = next[b.id].vars[fx.set];
             const after = val(fx.to);
             next[b.id].vars[fx.set] = after;
@@ -375,7 +442,9 @@ export function createReplay(model, opts = {}) {
         if (named.length === mine.length) mine.forEach((p, i) => { if (typeof named[i].timer === 'string') p.timer = named[i].timer; });
       }
       machines = next;
+      holds = nextHolds;
       pending.push(...born);
+      compareMeasures(index, ev, here);
 
       // An event some behavior consumes, recorded where no behavior accepts it, is refused by the model, whether a
       // behavior emitted it or it came from outside (WG-5685).
@@ -439,6 +508,7 @@ export function createReplay(model, opts = {}) {
     initial,
     steps,
     divergences,
+    measures,
     consume,
     /** The predictions still waiting for their event. */
     get pending() { return pending.map((p) => ({ event: p.event, payload: copy(p.payload), source: { ...p.source }, stepIndex: p.stepIndex })); },
@@ -466,7 +536,7 @@ export function replayStream(model, events, opts = {}) {
   const r = createReplay(model, opts);
   for (const ev of events) r.consume(ev);
   if (opts.closed) r.finish();
-  return { trace: r.trace(), divergences: r.divergences.slice(), pending: r.pending };
+  return { trace: r.trace(), divergences: r.divergences.slice(), pending: r.pending, measures: r.measures.slice() };
 }
 
 /**
@@ -490,7 +560,7 @@ export function replayChecks(model, divergences, stepCount) {
  * (`tolerance` recorded units either side, default 0; `timeScale` recorded units per model tick, default 1) unless
  * `untimed`, or some row carries no time of its own (`timing.checked` false, with the reason).
  * @param {Model} model @param {{scenario?: string, behaviors?: string[]}} target
- * @param {{index: number, time: number, event: string, payload: Record<string, any>, states?: Record<string, string>, untimed?: boolean}[]} rows
+ * @param {{index: number, time: number, event: string, payload: Record<string, any>, states?: Record<string, string>, untimed?: boolean, measures?: Record<string, number>}[]} rows
  * @param {{bound?: number, open?: boolean, tolerance?: number, timeScale?: number, untimed?: boolean}} [opts]
  */
 export function replayRecordedTrace(model, target, rows, opts = {}) {
@@ -502,7 +572,7 @@ export function replayRecordedTrace(model, target, rows, opts = {}) {
     entities.set(scenarioId, /** @type {any} */ ({ id: scenarioId, kind: 'scenario', owner: null, data: { name: scenarioId, behaviors: target.behaviors ?? [] } }));
     m = { ...model, entities };
   }
-  const events = rows.map((r) => ({ seq: r.time, id: r.event, payload: r.payload, ...(r.states ? { states: r.states } : {}) }));
+  const events = rows.map((r) => ({ seq: r.time, id: r.event, payload: r.payload, ...(r.states ? { states: r.states } : {}), ...(r.measures ? { measures: r.measures } : {}) }));
   const tolerance = opts.tolerance ?? 0;
   const scale = opts.timeScale ?? 1;
   const untimedRow = rows.find((r) => r.untimed);
@@ -513,4 +583,25 @@ export function replayRecordedTrace(model, target, rows, opts = {}) {
   let first = null;
   for (const d of out.divergences) if (!first || d.stepIndex < first.stepIndex) first = d;
   return { ...out, first, events: events.length, timing: timing ? { checked: true, tolerance, timeScale: scale } : { checked: false, reason } };
+}
+
+/**
+ * Replay a recording of several runs (rows naming a `run`, as exegra measure writes them): each run is replayed on its
+ * own from the initial configuration, in the order the runs first appear. The divergences and measure comparisons of
+ * all runs are returned with the run they belong to; `first` is the first divergence of the first run that has one.
+ * @param {Model} model @param {{scenario?: string, behaviors?: string[]}} target @param {import('./recorded-trace.js').TraceRow[]} rows
+ * @param {{bound?: number, open?: boolean, tolerance?: number, timeScale?: number, untimed?: boolean}} [opts]
+ */
+export function replayRuns(model, target, rows, opts = {}) {
+  const runs = splitRuns(rows).map(({ run, rows: rs }) => ({ run, ...replayRecordedTrace(model, target, rs, opts) }));
+  const first = runs.find((r) => r.first);
+  return {
+    runs: runs.map((r) => ({ run: r.run, events: r.events, divergences: r.divergences.length, measures: r.measures.length })),
+    divergences: runs.flatMap((r) => r.divergences.map((d) => ({ run: r.run, ...d }))),
+    measures: runs.flatMap((r) => r.measures.map((m) => ({ run: r.run, ...m }))),
+    first: first ? { run: first.run, ...first.first } : null,
+    trace: runs.length === 1 ? runs[0].trace : null,
+    timing: runs[0]?.timing ?? null,
+    events: rows.length,
+  };
 }

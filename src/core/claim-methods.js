@@ -62,7 +62,7 @@ export function conformanceStage(method) {
  * entity of those kinds; all: everything); needsLean: the status rests on a recorded Lean theorem check;
  * theorem: it may name a Lean theorem that is checked for it; basis: the result reports the provenance of the
  * relationships it reads (extraction.js claimBasis).
- * @typedef {'structural'|'data-model'|'trace'|'journey'|'replay'|'data-cases'|'refinement'|'composition'|'metric'|'liveness'|'lean'|'conformance'|'evidence'} MethodFamily
+ * @typedef {'structural'|'data-model'|'trace'|'journey'|'replay'|'data-cases'|'refinement'|'composition'|'metric'|'liveness'|'lean'|'conformance'|'evidence'|'fidelity'} MethodFamily
  * @typedef {{family: MethodFamily, factKind: 'modelCheck'|'traceCheck'|'statistical'|'leanTheorem'|'test'|null,
  *   footprint: 'graph'|'all'|string[], needsLean: boolean, theorem: boolean, basis: boolean}} MethodEvaluation
  */
@@ -254,6 +254,22 @@ export const CLAIM_METHODS = {
       entities: { type: 'any', doc: '[{kind, from}]: the list or map at the dotted path `from` of the value becomes the entities of `kind`. A list item is identified by its string `id` field, a map entry by its key.' },
       cases: { type: 'any', required: true, doc: '[{name?, fixture, with?, expect}] or [{name?, type, value, expect}]: expect is a list of {relation, tuples} and {rule, holds}.' },
       negatives: { type: 'any', doc: '[{case, with?, value?, expect?, note?}]: a case (by index or name) with overrides of its value or other expectations, which must be detected as a mismatch. Verified needs at least one.' },
+    },
+  },
+  fidelity: {
+    kinds: ['measured', 'requirement'],
+    evaluation: evaluation('fidelity', 'test'),
+    doc: 'The model against recorded runs of the real system (docs/fidelity.md): a recording of exegra measure, named by its sha-256 digest, holds runs with the sizes the model reads and a probe\'s readings. The runs are split into fit runs (exegra fit sets the model\'s parameters from them) and hold-out runs, never both. For each hold-out run the Lean engine runs `scenario` with its input steps given the run\'s recorded values (`inputs`), and the probe\'s modelled reading (units of its resource held at the end, or the most held) is compared with the probe\'s recorded reading under the probe\'s comparison. Supported, as evidence about the measured build on the measured inputs, when every hold-out run agrees; violated with the first run that does not; inconclusive for a missing or changed recording, a recording of another build, too few hold-out runs (minHoldout, default 8) or a run that cannot be modelled. Hold-out runs outside the range of the fit runs are flagged extrapolated.',
+    params: {
+      probe: { type: 'ids:probe', required: true, doc: 'The probe whose readings are compared.' },
+      scenario: { type: 'ids:scenario', required: true, doc: 'The scenario that runs the model for one recorded run.' },
+      measurement: { type: 'any', required: true, doc: '{file, digest}: the recording, relative to the specification file\'s directory, and "sha256:<hex>" of its text (exegra measure prints it).' },
+      inputs: { type: 'any', required: true, doc: 'event id -> [payload field]: the recorded values given to the scenario\'s input steps of that event.' },
+      parameters: { type: 'any', doc: '[{behavior, variable, feature, scale}]: what exegra fit sets: the model is read as linear in feature ("1" or an input field), variable / scale its coefficient.' },
+      split: { type: 'any', doc: '{every, holdout}: every every-th run from offset holdout is held out (default every 2nd from offset 1).' },
+      fit: { type: 'any', doc: 'The run ids to fit on, instead of split.' },
+      holdout: { type: 'any', doc: 'The run ids to hold out, instead of split.' },
+      minHoldout: { type: 'any', doc: 'The fewest hold-out runs that can decide the claim. Default 8.' },
     },
   },
   replays: {

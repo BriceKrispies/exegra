@@ -20,8 +20,24 @@
 import { initLean, resetLean, leanReadings, callText } from '../src/core/lean.js';
 import { scenarioInputText } from '../src/core/engine.js';
 import { PROBE_READINGS } from '../src/core/probes.js';
+import fs from 'node:fs';
 
 export const MEASURE_TOOL = 'exegra-measure';
+
+/**
+ * The build of the Lean core now: the link key of src/engine/lean/build-info.json (it changes with any source,
+ * flag or toolchain change of the core), or null when it is not built. A recording names it, and a fidelity claim
+ * compares it with the current one.
+ * @returns {string|null}
+ */
+export function leanBuild() {
+  try {
+    const info = JSON.parse(fs.readFileSync(new URL('../src/engine/lean/build-info.json', import.meta.url), 'utf8'));
+    return typeof info.linkKey === 'string' ? info.linkKey : typeof info.key === 'string' ? info.key : null;
+  } catch {
+    return null;
+  }
+}
 export const MEASURE_VERSION = 1;
 
 const utf8 = new TextEncoder();

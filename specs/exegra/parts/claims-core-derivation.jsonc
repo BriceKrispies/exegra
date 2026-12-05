@@ -2074,6 +2074,77 @@
       "evaluate": {
         "method": "external-evidence"
       }
+    },
+    {
+      "id": "probes-validated",
+      "kind": "invariant",
+      "statement": "Every probe reads a reading of the registry, models a declared resource with the reading held or max-held, is taken at a component, declares deterministic only a reading the registry marks deterministic, and compares exactly or within an exact-decimal tolerance; any other probe is a validation error naming the rule (probe.reads-unknown, probe.resource-unknown, probe.reading-unknown, probe.component-unknown, probe.deterministic, probe.comparison).",
+      "rationale": "docs/fidelity.md, Probes. A probe whose binding is wrong would compare a reading with the wrong quantity, so a fidelity result would be about nothing; the rules refuse it at design time.",
+      "subjects": [
+        "fidelity-checker",
+        "validator"
+      ],
+      "guaranteeClass": "well-formedness",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "measure-records-fresh-engine-calls",
+      "kind": "invariant",
+      "statement": "exegra measure derives each scenario's engine input, then runs that one engine call on a fresh instance of the Lean core, repeated, and records the bytes of the request and the reply, the trace's step count and the probe readings; a deterministic reading repeats exactly or the run is not recorded, and a scenario the lowering refuses is skipped with the reason.",
+      "rationale": "docs/fidelity.md, Recording. Without a fresh instance the allocator's peak would include earlier calls, and the reading would not be a reading of the run it is recorded under.",
+      "subjects": [
+        "measurement-recorder",
+        "lean-call-boundary"
+      ],
+      "guaranteeClass": "fidelity",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "replay-reports-measure-divergence",
+      "kind": "invariant",
+      "statement": "Replaying a recording that carries probe readings compares each reading, after the row's effects, with the model's reading of the resource the probe models (units held by every replayed behaviour, or the most held so far, with acquire and release units literal or computed from the recorded event): a reading outside the probe's comparison, or of a probe the specification does not declare, is the divergence measure at that row; a recording of several runs replays run by run.",
+      "rationale": "docs/fidelity.md, 3. The measure divergence. A replay assumes every request granted at once (it drives no contention) and does not predict the then and refused events of resource effects; both are stated in the module and the result.",
+      "subjects": [
+        "self-model-replay",
+        "recorded-traces",
+        "fidelity-checker"
+      ],
+      "guaranteeClass": "fidelity",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "fidelity-fit-on-fit-runs",
+      "kind": "invariant",
+      "statement": "exegra fit sets a fidelity claim's parameters by weighted least squares over the fit runs only, in exact rational arithmetic minimising the squared relative error, each coefficient rounded to its scale; a hold-out run's reading never changes the fit, and a run listed both to fit on and to hold out is refused.",
+      "rationale": "docs/fidelity.md, 4. Fit and hold-out. Fitting on a hold-out run would let the model be judged on data it was tuned to, which would make agreement meaningless.",
+      "subjects": [
+        "fidelity-checker",
+        "agent-cli"
+      ],
+      "guaranteeClass": "fidelity",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "fidelity-judged-on-holdout",
+      "kind": "invariant",
+      "statement": "A fidelity claim is supported only when, for every hold-out run, the Lean engine running the claim's scenario with that run's recorded input values predicts a reading within the probe's comparison of the recorded one; one disagreeing hold-out run violates it and is its counterexample; a missing or changed recording, a recording of another build of the measured code, or fewer hold-out runs than the claim needs leave it inconclusive.",
+      "rationale": "docs/fidelity.md, What a result means. Supported, never verified or proved: the result is about the measured build on the measured inputs. The tests use synthetic recordings generated from a known model, so they check the method; the recordings of the real Lean core are evidence for lean-core-heap-model-fits.",
+      "subjects": [
+        "fidelity-checker",
+        "simulation-engine"
+      ],
+      "guaranteeClass": "fidelity",
+      "evaluate": {
+        "method": "external-evidence"
+      }
     }
   ]
 }
