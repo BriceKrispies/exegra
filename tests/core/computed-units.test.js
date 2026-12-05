@@ -65,7 +65,7 @@ function withoutAside(trace) {
 // The units are computed when the effect runs: 30 and 60 units held, 90 at most, released by computed counts;
 // the calculus and the legacy interpreter give the same trace.
 // @evidence computed-resource-units
-test('computed units: acquire and release evaluate their expression, on the calculus and the legacy interpreter alike', () => {
+test('computed units: acquire and release evaluate their expression on the calculus and the legacy interpreter alike', () => {
   const trace = run(input());
   assert.equal(trace.outcome, 'quiescent');
   assert.equal(trace.semantics, undefined, 'the input runs in the behaviour calculus');

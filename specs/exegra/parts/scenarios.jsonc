@@ -1325,6 +1325,35 @@
           "event": "engine-call-finished"
         }
       ]
+    },
+    {
+      "id": "lean-core-heap-rounding-sim",
+      "name": "Lean heap of one engine call, sizes that round",
+      "description": "One call whose sizes make every floor in the heap model drop a remainder (33293 x 17312 and 77877 x 9577 are not multiples of 1000), so a phase that rounds differently from the abstraction shows at the reply. lean-core-heap-sim alone has sizes whose products are whole thousands, where the floors are inert.",
+      "behaviors": [
+        "lean-core-heap-flow"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "engine-call-started",
+          "payload": {
+            "inputBytes": 33293
+          }
+        },
+        {
+          "at": 1,
+          "event": "engine-call-replied",
+          "payload": {
+            "outputBytes": 77877,
+            "steps": 10
+          }
+        },
+        {
+          "at": 2,
+          "event": "engine-call-finished"
+        }
+      ]
     }
   ]
 }

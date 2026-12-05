@@ -1102,7 +1102,7 @@
       "id": "lean-core-heap-model-fits",
       "kind": "measured",
       "statement": "For every hold-out run of the recording of the Lean core's engine calls, the heap model lean-core-heap-flow, run by the Lean engine with that run's request and reply sizes, predicts the allocator's peak (probe lean-heap-peak) within 5% of the reading.",
-      "rationale": "docs/fidelity.md. The recording is exegra measure over every scenario of exegra, its fixtures and the benchmark spec, each call alone on a fresh instance; the coefficients are fitted by exegra fit on the fit runs only (every second run); the tolerance was fixed before the fit. Supported, never verified: it holds of the build the recording names, on those inputs, and a change of the Lean core makes it inconclusive until re-measured.",
+      "rationale": "docs/fidelity.md and docs/fidelity-worked-example.md. The recording is exegra measure over every scenario of exegra and of the fixture specs that have scenarios (76 runs; the benchmark spec has none; no faults are injected), each call alone on a fresh instance; the coefficients are fitted by exegra fit on every second run, and the evaluation refuses coefficients that are not that fit. The tolerance 0.05 was set when the claim was written, before the first fit; nothing in the history can prove that order. Supported, never verified: it holds of the build the recording names, on those inputs. The model reads the reply size, known only after the call, so it describes rather than forecasts; most readings are dominated by the runtime initialisation footprint (about 1.38 MB), so the worked example also reports the error on the excess above it.",
       "subjects": [
         "lean-call-boundary",
         "fidelity-checker"
@@ -1173,7 +1173,7 @@
       "id": "lean-core-heap-phases-refine",
       "kind": "temporal",
       "statement": "The heap model of one engine call is refined by its two phases: run with the request-phase and reply-phase members instead of lean-core-heap-flow, the call shows the same boundary trace, and at the start and after every corresponding step the bytes lean-core-heap-flow holds equal the bytes the two phases hold together.",
-      "rationale": "docs/fidelity.md, 5. Quantity refinement. The phases carry the abstraction's fitted coefficients (the fit's also targets), so the coarse model the fidelity claim judges and the finer one agree by refinement, not by being fitted twice.",
+      "rationale": "docs/fidelity.md, 5. Quantity refinement. The phases carry the abstraction's fitted coefficients (the fit's also targets), so the coarse model the fidelity claim judges and the finer one agree by refinement, not by being fitted twice. Checked on two runs, one with sizes where every floor drops a remainder (an adversarial review found a reply phase rounding up instead of down passed on lean-core-heap-sim alone); a check of these runs, not of every input, and refine --explore does not read quantities.",
       "subjects": [
         "lean-call-boundary",
         "refinement-checker"
@@ -1183,7 +1183,8 @@
         "method": "refines-composition",
         "behavior": "lean-core-heap-flow",
         "scenarios": [
-          "lean-core-heap-sim"
+          "lean-core-heap-sim",
+          "lean-core-heap-rounding-sim"
         ]
       }
     },

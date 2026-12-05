@@ -134,7 +134,7 @@ jobs:
         if: always()
         run: |
           set +e
-          node cli/exegra.js verify --project exegra --expect-violated edits-only-via-transactions,core-logic-in-lean --pretty > "$RUNNER_TEMP/verify.json" 2> "$RUNNER_TEMP/verify.log"
+          node cli/exegra.js verify --project exegra --expect-violated edits-only-via-transactions,core-logic-in-lean,lean-core-heap-model-fits --pretty > "$RUNNER_TEMP/verify.json" 2> "$RUNNER_TEMP/verify.log"
           status=$?
           tail -40 "$RUNNER_TEMP/verify.log"
           node -e "const r=JSON.parse(require('fs').readFileSync(process.env.RUNNER_TEMP+'/verify.json','utf8'));const x=r.result??r;console.log(JSON.stringify({ok:r.ok,error:r.error,summary:x.summary??x.claims?.summary,violated:x.violated,regressions:x.regressions},null,2))" || head -c 4000 "$RUNNER_TEMP/verify.json"

@@ -7,28 +7,27 @@ its status.
 
 | Class | Established | Not established |
 |---|---|---|
-| 1. Well-formedness | none | none |
-| 2. Consistency | none | none |
+| 1. Well-formedness | none | `probes-validated` (inconclusive) |
+| 2. Consistency | none | `computed-resource-units` (inconclusive) |
 | 3. Safety | none | none |
 | 4. Liveness | none | none |
 | 5. Compositionality | none | none |
-| 6. Refinement | none | none |
+| 6. Refinement | none | `lean-core-heap-phases-refine` (verified), `quantity-bounds-compose` (not-evaluated), `quantity-check-exact` (not-evaluated), `quantity-equals-compose` (not-evaluated), `quantity-equals-implies-bounds` (not-evaluated), `quantity-sum-order-free` (not-evaluated) |
 | 7. Implementation conformance | none | none |
-| 8. Simulation fidelity | none | none |
-| Change impact | none | `admit-refuses-theorem-weakening` (supported), `admit-takes-change-sets` (supported), `change-impact-remarks-dependents` (supported), `impact-changed-claim-remarked` (proved), `impact-direct-dependency-remarked` (proved), `impact-proof-only-not-weakened` (proved), `impact-statement-change-weakens` (proved), `verify-reruns-only-impacted-evidence` (supported) |
+| 8. Simulation fidelity | none | `fidelity-fit-on-fit-runs` (inconclusive), `fidelity-judged-on-holdout` (inconclusive), `lean-core-heap-model-fits` (violated), `measure-records-fresh-engine-calls` (inconclusive), `quantity-refinement-checked` (inconclusive), `replay-reports-measure-divergence` (inconclusive) |
+| Change impact | none | `admit-refuses-theorem-weakening` (not-evaluated), `admit-takes-change-sets` (not-evaluated), `change-impact-remarks-dependents` (not-evaluated), `impact-changed-claim-remarked` (not-evaluated), `impact-direct-dependency-remarked` (not-evaluated), `impact-proof-only-not-weakened` (not-evaluated), `impact-statement-change-weakens` (not-evaluated), `verify-reruns-only-impacted-evidence` (not-evaluated) |
 
 ## Counts
 
 | What | Count |
 |---|---|
-| Components | 116 |
-| Relationships | 354 |
-| Behaviors | 42 |
-| Scenarios | 36 |
-| Claims | 501 |
-| Claims shown established | 24 |
-| Claims inconclusive | 20 |
-| Claims not-evaluated | 42 |
-| Claims proved | 142 |
-| Claims supported | 238 |
-| Claims verified | 59 |
+| Components | 132 |
+| Relationships | 393 |
+| Behaviors | 45 |
+| Scenarios | 39 |
+| Claims | 656 |
+| Claims shown established | 0 |
+| Claims inconclusive | 161 |
+| Claims not-evaluated | 470 |
+| Claims verified | 23 |
+| Claims violated | 2 |

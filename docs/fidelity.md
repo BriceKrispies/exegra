@@ -23,16 +23,29 @@ The five parts, in dependency order:
 ## What a result means
 
 A proof is about the model. A fidelity result is about the model against recorded runs of a real system: it says the
-model's prediction lay within the stated tolerance of what was measured, on the hold-out runs, for the build and the
-inputs that were measured. It never reads *verified* or *proved*. A fidelity claim whose hold-out runs all lie in
-tolerance is **supported** (the evidence is the measurement file, pinned by digest); one with a hold-out run outside
-tolerance is **violated**, with that run as its counterexample; a missing file, a digest mismatch, a fit run reused
-as a hold-out run, or too few hold-out runs make it **inconclusive**.
+model's prediction lay within the stated tolerance of what was measured, on the hold-out runs and the fit runs, for
+the build and the inputs that were measured. It never reads *verified* or *proved*. A fidelity claim all of whose
+runs lie in tolerance is **supported** (the evidence is the measurement file, pinned by digest); one with a run
+outside tolerance is **violated**, with that run as its counterexample; a missing file, a digest mismatch, a
+recording of another build, a run listed both to fit and to hold out, too few hold-out runs, or coefficients that are
+not exactly what the fit of the fit runs gives (hand-tuned or stale) make it **inconclusive**.
 
-What it does not give: a prediction for inputs outside the measured range (the result states the range of each
-predictor over the fit and hold-out runs, and a prediction outside it is flagged `extrapolated`); a statement about
-another build of the measured code (the measurement file records the build it measured, and a different build makes
-the claim inconclusive); anything about readings that are not deterministic beyond the spread the repeats showed.
+What it does not give:
+
+- A prediction for inputs outside the measured range: the result states the range of each input over the fit runs,
+  and a hold-out run outside it is flagged `extrapolated` (the flag does not change the verdict).
+- A prediction before the run, when an input is known only after it: the self-specification's heap model reads the
+  reply's size (`outputBytes`), so it describes a call after the fact rather than forecasting it.
+- A statement about another build of the measured code. The build is the link key in
+  `src/engine/lean/build-info.json`, a build output that git ignores, so a fresh checkout reads the claim as
+  inconclusive until the core is built. The key hashes object names and sizes, not their bytes, so a change to the
+  runtime that keeps every object's size would keep the key. The recording is not re-measured on evaluation.
+- Anything about readings that are not deterministic beyond the spread the repeats showed, about functions or
+  instances that were not measured (only one `engine.run` per fresh instance is), or about the process's memory
+  outside the Lean core's allocator.
+- Confidence that a small relative error is about the call: when a fixed part of the reading (the Lean runtime's
+  initialisation footprint, about 1.38 MB) dominates, a relative tolerance on the total says little about the part
+  that varies. The worked example (docs/fidelity-worked-example.md) reports both.
 
 ## 1. Computed resource units
 
@@ -68,7 +81,7 @@ A `probe` (section `probes`) binds a modelled quantity to a reading of the runni
   "models": { "resource": "lean-core-heap", "reading": "max-held" },
   "unit": "B",
   "deterministic": true,                           // repeats of one input must give the same reading
-  "comparison": { "tolerance": "0.1" } }           // or "exact"
+  "comparison": { "tolerance": "0.05" } }          // or "exact"
 ```
 
 | Field | Meaning |
