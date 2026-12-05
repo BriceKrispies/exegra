@@ -6997,6 +6997,19 @@
    ]
   },
   {
+   "path": "src/core/relational-snapshot.js",
+   "language": "js",
+   "digest": "sha256:dc6eed46a5259f0da02a931a43e676d270cf6448820045f68a8c5593e68862d5",
+   "imports": [
+    {
+     "spec": "node:crypto",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    }
+   ]
+  },
+  {
    "path": "src/core/relational-storage.js",
    "language": "js",
    "digest": "sha256:741167c41248b8f76a0f8155452b8e6db08fa7b6ed3658b6f73b70f2ec49f712",
@@ -7198,7 +7211,7 @@
   {
    "path": "src/core/spec-ir-catalogue.js",
    "language": "js",
-   "digest": "sha256:e3efb3ae897d78292b8a8dfbfab8f6036fb3bdb8fd104d73039387fd8f68b01b",
+   "digest": "sha256:20f9f58e02095dea7223ece1c282810476cf9fa544fcc7162f845717e79a2c3f",
    "imports": []
   },
   {
@@ -7726,7 +7739,7 @@
   {
    "path": "src/plugins/typescript/bindings.js",
    "language": "js",
-   "digest": "sha256:e1782c0165d9ae2cb191b9a5cf89df2ee627227e7b6290432d43003ad7a5aef4",
+   "digest": "sha256:36b6c42b935d241d67f2751c2d72030b369633a41bafa8d7e286ae3fd10d7a16",
    "imports": [
     {
      "spec": "node:fs",
@@ -7763,12 +7776,18 @@
   {
    "path": "src/plugins/typescript/catalogue.js",
    "language": "js",
-   "digest": "sha256:598a12a5c347d1ea10e3fe7b113d971769db71104bf9ee6f54a184011038196c",
+   "digest": "sha256:09d9ca1f5aa2288a7acbcbd626eb54c4239d4d19b059be4a86227ade3684c7a9",
    "imports": [
     {
      "spec": "../../core/spec-ir.js",
      "how": "static",
      "resolved": "src/core/spec-ir.js",
+     "external": false
+    },
+    {
+     "spec": "./bindings.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/bindings.js",
      "external": false
     }
    ]
@@ -7825,7 +7844,7 @@
   {
    "path": "src/plugins/typescript/cli.js",
    "language": "js",
-   "digest": "sha256:ddd2cef69a7fdc7f6f1d1f2b34f6772db0ba487cdedcabbb594522e2f9e5e2ee",
+   "digest": "sha256:9ac48305de78e7c0a5c2a67a8d91d964463d29409ead3ac8f94322e3a7740a47",
    "imports": [
     {
      "spec": "node:fs",
@@ -7862,13 +7881,19 @@
      "how": "dynamic",
      "resolved": "src/plugins/typescript/mine-files.js",
      "external": false
+    },
+    {
+     "spec": "./snapshot.js",
+     "how": "dynamic",
+     "resolved": "src/plugins/typescript/snapshot.js",
+     "external": false
     }
    ]
   },
   {
    "path": "src/plugins/typescript/config.js",
    "language": "js",
-   "digest": "sha256:90b9dc7098dbfaa8fe50f40f55c88c8aacc37738e7e1a4d86b505bc1b0dfdc63",
+   "digest": "sha256:58018ca022a47aeef9f0f7a50f50d00c42d451b47c061ce37300aec700b2bf5c",
    "imports": []
   },
   {
@@ -7924,7 +7949,7 @@
   {
    "path": "src/plugins/typescript/format.js",
    "language": "js",
-   "digest": "sha256:f3d655fe81208dfe42d3214f87c23e06267ea5d983e2870fe05574ee1352766d",
+   "digest": "sha256:0fe2bfad6fae99b67e77124b8ddb5b46aa32360981b682650711afc2c79f411b",
    "imports": [
     {
      "spec": "node:child_process",
@@ -7961,13 +7986,19 @@
      "how": "static",
      "resolved": null,
      "external": true
+    },
+    {
+     "spec": "./config.js",
+     "how": "static",
+     "resolved": "src/plugins/typescript/config.js",
+     "external": false
     }
    ]
   },
   {
    "path": "src/plugins/typescript/index.js",
    "language": "js",
-   "digest": "sha256:b56374ad09a8777629dfd3d8ed1c626a0d86d6b6f0f636bd4c0b93be232c3adc",
+   "digest": "sha256:976145f4144507dedf2c594cec8929132c90af764d64aa8233698ada669953f1",
    "imports": [
     {
      "spec": "node:child_process",
@@ -7977,6 +8008,12 @@
     },
     {
      "spec": "node:fs",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "node:os",
      "how": "static",
      "resolved": null,
      "external": true
@@ -8131,10 +8168,16 @@
   {
    "path": "src/plugins/typescript/lift/lifter.js",
    "language": "js",
-   "digest": "sha256:ee1708d6d10c77bb5b7f3f0bdb06b31eb9bba102a9c85354775a7a1f96d3cd21",
+   "digest": "sha256:6cccfcba9c4c7785cb976218608668a91986a17d4bed0943b15504673c62a5da",
    "imports": [
     {
      "spec": "node:crypto",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "node:module",
      "how": "static",
      "resolved": null,
      "external": true
@@ -8229,7 +8272,7 @@
   {
    "path": "src/plugins/typescript/lift/ui.js",
    "language": "js",
-   "digest": "sha256:ec303a2b7d9e338e1d515f396f1b5fa0c51a2b2446c25b0f50157aa3ba478fbd",
+   "digest": "sha256:4499e2f2f09c5e554785a34bbab496b4c35467c6e274e2923e23a55075f76399",
    "imports": [
     {
      "spec": "typescript5",
@@ -8285,7 +8328,7 @@
   {
    "path": "src/plugins/typescript/lower/lowerer.js",
    "language": "js",
-   "digest": "sha256:0aa56ed10eca988ced533286346c4dc835b5e4a26663978589951e3974849905",
+   "digest": "sha256:976c281d0b269dbdbb64fe757b092cf75d9bb7c852ad60f09f563d493d76c59b",
    "imports": [
     {
      "spec": "typescript5",
@@ -8409,7 +8452,7 @@
   {
    "path": "src/plugins/typescript/packs.js",
    "language": "js",
-   "digest": "sha256:b37c92db6b2bd1bd13a8c30fb8ce097b064d9a1164e7caa34071812f6eaebe17",
+   "digest": "sha256:b9c3f7b5d13cada89491830378bb14e0c48ffc375e6b689d2a8fbb27fe0c4372",
    "imports": [
     {
      "spec": "node:crypto",
@@ -8458,7 +8501,7 @@
   {
    "path": "src/plugins/typescript/packs/20-drizzle-orm.json",
    "language": "json",
-   "digest": "sha256:bad89a4247bc033f24db70f37b03d761ce83feace523317ee56bf2b0c8738467",
+   "digest": "sha256:adf3d5849e4f200dea3604e5084a1d2c41b54468b64e3974026e3d48546a876c",
    "imports": []
   },
   {
@@ -8470,7 +8513,7 @@
   {
    "path": "src/plugins/typescript/packs/22-elysia.json",
    "language": "json",
-   "digest": "sha256:d59b76e556988940760f0c9f0195aaa3cc76c78d3d5bf679b6367711b8353b99",
+   "digest": "sha256:55c623b7ebac64dfc46b42ba14c89789a920eee06ab9a62ce8813a1b61db6b06",
    "imports": []
   },
   {
@@ -8543,7 +8586,7 @@
   {
    "path": "src/plugins/typescript/profile-dir.js",
    "language": "js",
-   "digest": "sha256:e01fa6b7254a9f8f8d3215aa7826c5eb231f5cd80d1fe5c6c77390774f58f313",
+   "digest": "sha256:86e25ffd1b346dad77f8dfc55bb7d87ccb526831657bc42dbe3259d17b716423",
    "imports": [
     {
      "spec": "node:fs",
@@ -8592,6 +8635,37 @@
      "spec": "./config.js",
      "how": "static",
      "resolved": "src/plugins/typescript/config.js",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "src/plugins/typescript/snapshot.js",
+   "language": "js",
+   "digest": "sha256:fc0417ca22b95c4b670f363721e3544f3556150e63b57b49e0946040db8caef0",
+   "imports": [
+    {
+     "spec": "node:child_process",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "node:fs",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "node:path",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "../../core/relational-snapshot.js",
+     "how": "static",
+     "resolved": "src/core/relational-snapshot.js",
      "external": false
     }
    ]
@@ -16423,6 +16497,42 @@
    "line": 117
   },
   {
+   "claim": "ts-bindings-neutral-lift",
+   "ref": "tests/core/ts-bindings.test.js#the shop lifts to struct.data, struct.query and struct.http and lowers back byte for byte",
+   "file": "tests/core/ts-bindings.test.js",
+   "line": 37
+  },
+  {
+   "claim": "ts-bindings-neutral-lift",
+   "ref": "tests/core/ts-bindings.test.js#binding means move schema, query and route lines from library-bound to neutral",
+   "file": "tests/core/ts-bindings.test.js",
+   "line": 54
+  },
+  {
+   "claim": "ts-bindings-schema-snapshot",
+   "ref": "tests/core/ts-bindings.test.js#the schema snapshot derived from the IR holds tables, columns, keys, references, indexes, checks and enums",
+   "file": "tests/core/ts-bindings.test.js",
+   "line": 68
+  },
+  {
+   "claim": "ts-bindings-schema-snapshot",
+   "ref": "tests/core/ts-bindings.test.js#routes and query shapes are derived from the IR",
+   "file": "tests/core/ts-bindings.test.js",
+   "line": 99
+  },
+  {
+   "claim": "ts-bindings-migration-intent",
+   "ref": "tests/core/ts-bindings.test.js#a snapshot is taken at a revision of the spec, and two revisions diff to neutral migration steps",
+   "file": "tests/core/ts-bindings.test.js",
+   "line": 119
+  },
+  {
+   "claim": "ts-bindings-schema-snapshot",
+   "ref": "tests/core/ts-bindings.test.js#a schema built without a namespace or extras still snapshots",
+   "file": "tests/core/ts-bindings.test.js",
+   "line": 163
+  },
+  {
    "claim": "ts-plugin-round-trip",
    "ref": "tests/core/ts-plugin.test.js#the sample project lifts and lowers back byte for byte from the IR and sidecars alone",
    "file": "tests/core/ts-plugin.test.js",
@@ -16450,19 +16560,31 @@
    "claim": "ts-plugin-inputs-not-baked",
    "ref": "tests/core/ts-plugin.test.js#default packs are generic data; a project pack adds and replaces entries",
    "file": "tests/core/ts-plugin.test.js",
-   "line": 95
+   "line": 97
+  },
+  {
+   "claim": "ts-plugin-inputs-not-baked",
+   "ref": "tests/core/ts-plugin.test.js#a complete pack set as Exegra pack documents replaces the defaults and preloads generated names",
+   "file": "tests/core/ts-plugin.test.js",
+   "line": 122
+  },
+  {
+   "claim": "ts-plugin-inputs-not-baked",
+   "ref": "tests/core/ts-plugin.test.js#a machine-local settings file adds program roots, the formatter directory and lib naming",
+   "file": "tests/core/ts-plugin.test.js",
+   "line": 141
   },
   {
    "claim": "ts-plugin-inputs-not-baked",
    "ref": "tests/core/ts-plugin.test.js#project settings come from the profile directory",
    "file": "tests/core/ts-plugin.test.js",
-   "line": 120
+   "line": 178
   },
   {
    "claim": "ts-plugin-inputs-not-baked",
    "ref": "tests/core/ts-plugin.test.js#a mined profile compresses sidecars to deviations and still round-trips",
    "file": "tests/core/ts-plugin.test.js",
-   "line": 134
+   "line": 192
   },
   {
    "claim": "product-installation-checks-composition",

@@ -150,11 +150,17 @@ export const STANDARD_DIALECTS = [
       'eq/2 : pred', 'raw/0+ @* : dyn !'],
     // Session context read by row-level security policies, scoped to the transaction or the session.
     '1.1.0': ['set-context/2 @scope:tx|session : unit'],
-  }),
+    // A transaction whose region receives the handle its statements run on.
+    '1.2.0': ['transaction/1 {1} @isolation:read-committed|repeatable-read|serializable? : a'],
+  }, '1.2.0', '1.1.0'),
   cap('persist.schema', 'lean', { '1.0.0': ['record/0+ @* : record', 'constraint/0+ @* : constraint', 'index/0+ @* : index', 'policy/0+ @* : policy', 'trigger/0+ @* : trigger', 'migration/0+ @* : migration'] }),
   cap('persist.blob', 'lean', { '1.0.0': ['put/2-3 : unit', 'get/1 : option bytes', 'delete/1 : unit', 'presign/1-2 : str'] }),
   cap('messaging', 'lean', { '1.0.0': ['publish/2 : unit', 'send/2 : unit', 'receive/1 : option envelope', 'ack/1 : unit', 'defer/2 : unit'] }),
-  cap('http.serve', 'lean', { '1.0.0': ['respond/1 @status:int? : response', 'request-header/2 : option str'] }),
+  cap('http.serve', 'lean', {
+    '1.0.0': ['respond/1 @status:int? : response', 'request-header/2 : option str'],
+    // A handler's view of its request and response: one part of the request context, and the response status.
+    '1.2.0': ['request-part/1 @part:body|params|query|headers|cookie|path|request|store : dyn', 'set-status/2 : unit'],
+  }, '1.2.0', '1.1.0'),
   cap('http.client', 'oracle', {
     '1.0.0': ['fetch/1-2 : response', 'read-text/1-2 @max:int? : str', 'discard/1 : unit'],
     '1.1.0': ['status/1 : int', 'ok/1 : bool', 'redirected/1 : bool', 'url/1 : str', 'headers/1 : headers', 'header/2 : option str',
@@ -200,8 +206,9 @@ export const STANDARD_DIALECTS = [
     `new/0+ @class:uid @targs:types? : obj`, 'is/1 @class:uid : bool', 'same/2 : bool', 'get/1 @member:uid : a', 'set/2 @member:uid : unit',
     `invoke/1+ @member:uid ${OPT} @async:bool? : a`, 'super/1+ @member:uid : a',
   ] }, '1.0.0'),
-  struct('data', ['record', 'field', 'key', 'reference', 'constraint', 'index', 'policy', 'trigger', 'revision', 'migration']),
-  { name: 'struct.query', version: '1.1.0', cls: 'structure', ops: {
+  // 1.2: enumerated value types and the namespaces records live in (section 8.4).
+  struct('data', ['record', 'field', 'key', 'reference', 'constraint', 'index', 'policy', 'trigger', 'revision', 'migration'], { '1.2.0': ['enum/0+ @* : enum', 'namespace/0+ @* : namespace'] }),
+  { name: 'struct.query', version: '1.2.0', cls: 'structure', ops: {
     '1.0.0': ['query/0+ {*} @* : query', 'scan/0 @record:uid : query', 'join/2 {*} @* : query', 'outer-join/2 {*} @* : query',
       'where/1 {*} @* : query', 'project/1+ @* : query', 'group/1+ @* : query', 'window/1+ @* : query', 'order/1+ @* : query',
       'limit/1-2 : query', 'offset/2 : query', 'distinct/1 : query', 'exists/1 : bool', 'in/2 : bool', 'union/2 @all:bool? : query',
@@ -218,6 +225,11 @@ export const STANDARD_DIALECTS = [
       'ts-add/2 : instant', 'ts-sub/2 : instant', 'ts-diff/2 : duration',
       'date-trunc/1 @unit:microsecond|millisecond|second|minute|hour|day|week|month|quarter|year @zone:str? : instant',
       'extract/1 @part:epoch|year|month|day|hour|minute|second|dow|doy : num', 'context/1 : option str'],
+    // Builder-chain forms (section 8.4): each takes the query or expression it extends as its first argument.
+    '1.2.0': ['select/1-2 @distinct:bool? : query', 'from/2 : query', 'filter/2 : query', 'join-on/3 @kind:inner|left|right|full : query',
+      'values/2 : query', 'set/2 : query', 'on-conflict/1-2 @action:nothing|update : query', 'run/1+ : query',
+      'cmp/2 @op:eq|ne|lt|le|gt|ge : bool', 'and/0+ : bool', 'or/0+ : bool', 'not/1 : bool', 'is-null/1 @negated:bool? : bool',
+      'array-overlaps/2 : bool', 'sort/1 @dir:asc|desc? @nulls:first|last? : a'],
   } },
   struct('http', ['contract', 'route', 'middleware'], { '1.2.0': ['module/0+ {*} @* : module'] }),
   struct('event', ['event', 'payload', 'topic', 'outbox', 'subscription']),

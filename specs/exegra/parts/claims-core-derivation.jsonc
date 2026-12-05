@@ -2074,6 +2074,39 @@
       "evaluate": {
         "method": "external-evidence"
       }
+    },
+    {
+      "id": "ts-bindings-schema-snapshot",
+      "kind": "invariant",
+      "statement": "From the stored modules alone (and the names their sidecars spell), the derived schema snapshot holds every namespace, enum (values followed across modules), table, column (storage type and parameters, not-null, defaults, key, array, enum, references with their name and actions), table key, foreign key, index (sorted parts, predicates), check and unique constraint the source declares, with nothing unresolved; the route table holds each route's method, full path under module and group prefixes, scoped guard hooks and schemas, and query shapes name the tables each chain reads and writes.",
+      "subjects": [
+        "relational-derivation"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "rationale": "docs/spec-ir.md section 8.4 (EX-85).",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "ts-bindings-migration-intent",
+      "kind": "invariant",
+      "statement": "A schema snapshot is read from a spec directory at any git revision, and the diff of two snapshots is a valid struct.data.migration op between their content hashes whose steps are the neutral changes in dependency order (an enum value added, a column added, a column changed with each property's before and after, an index added, a check dropped); a snapshot diffed with itself has no steps.",
+      "subjects": [
+        "relational-derivation",
+        "ts-plugin"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "rationale": "docs/spec-ir.md section 8.4 (EX-85).",
+      "evaluate": {
+        "method": "external-evidence"
+      }
     }
   ]
 }

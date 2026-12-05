@@ -4,12 +4,14 @@
 //   ts census --root <dir> --files <list> [--profile <dir>] [--packs <dir>] [--out <file.json>] [--max-ir-bytes <n>]
 //   ts swap   --root <dir> --files <list> [--profile <dir>] [--packs <dir>] [--cwd <dir>] -- <test command...>
 //   ts mine   --root <dir> --files <list> [--packs <dir>] --out <profile.json>
+//   ts snapshot --spec <spec-dir> [--rev <rev>] [--out <file.json>]
+//   ts migrate  --spec <spec-dir> --from <rev> [--to <rev>] [--out <file.json>]
 //   ts version
 // Each command prints one JSON line on stdout; progress goes to stderr. Exit 0 ok, 1 failed, 2 usage.
 import fs from "node:fs";
 import path from "node:path";
 
-const USAGE = "exegra ts lift|lower|census|swap|mine|version [options]; see docs/plugins/typescript.md";
+const USAGE = "exegra ts lift|lower|census|swap|mine|snapshot|migrate|version [options]; see docs/plugins/typescript.md";
 
 function parse(args) {
   const opts = {};
@@ -113,6 +115,22 @@ export async function runTs(args, { out = (s) => process.stdout.write(s), log = 
         const doc = mineFiles({ root: abs(opts.root), files: readList(opts.files), packsDir: abs(opts.packs), id: opts.id ?? "project" });
         fs.writeFileSync(abs(opts.out), ts.canonicalJson(doc));
         print({ ok: true, command: "mine", rules: doc.ext["ts:compressor"].rules.length });
+        return 0;
+      }
+      case "snapshot": {
+        need(opts, "spec");
+        const { snapshotSpec } = await import("./snapshot.js");
+        const snap = snapshotSpec(abs(opts.spec), typeof opts.rev === "string" ? opts.rev : undefined);
+        if (opts.out) fs.writeFileSync(abs(opts.out), ts.canonicalJson(snap));
+        print({ ok: true, command: "snapshot", tables: Object.keys(snap.schema.tables).length, enums: Object.keys(snap.schema.enums).length, routes: snap.routes.items.length, queries: snap.queries.items.length, unresolved: snap.schema.unresolved.length });
+        return 0;
+      }
+      case "migrate": {
+        need(opts, "spec", "from");
+        const { migrateSpec } = await import("./snapshot.js");
+        const m = migrateSpec(abs(opts.spec), opts.from, typeof opts.to === "string" ? opts.to : undefined);
+        if (opts.out) fs.writeFileSync(abs(opts.out), ts.canonicalJson(m));
+        print({ ok: true, command: "migrate", from: m.attrs.from, to: m.attrs.to, steps: m.attrs.steps.length });
         return 0;
       }
       default:

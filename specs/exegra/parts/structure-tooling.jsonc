@@ -422,11 +422,13 @@
       "purpose": "Lifts TypeScript and TSX source files to stored Spec IR 1.2 modules with spelling sidecars, through the TypeScript checker and a low imperative stage that never leaves the plugin, and lowers stored modules back to source byte for byte through the pinned formatter; scores the census of a set of files and runs a project's tests with lowered files swapped in. A project's spelling profile and binding packs are inputs, never part of the plugin.",
       "responsibilities": [
         "Lift each listed source file to a stored module (container 1.2.0, official catalogue only) and a spelling sidecar, with JSX components and hooks raised to struct.ui, classes to struct.class and cap.obj, generators to cap.stream, unraised source to gap.unraised, and library calls to binding-pack ops or the ops their means name",
+        "Lift table and query builders (drizzle-style) and routers (Elysia-style) through binding means to struct.data, struct.query, struct.http, cap.persist.rel and cap.http.serve ops, their library types to abstract capability types, and lower them back through the entries' spellings",
         "Lower a stored module and its sidecar to the original text, byte for byte after the pinned formatter (biome, at the version and settings the profile names)",
         "Read binding packs as data: default packs for the ECMAScript, web and runtime built-ins and public libraries, and a project's packs, which add to or replace them",
         "Read a project's profile directory (spelling schema 1.1 documents with the compressor's tables and project settings under ext) and, when the profile asks for it, compress sidecars to the sites that deviate, settled against the formatter",
         "Write canonical JSON (sorted keys, two-space indent, LF, trailing newline) and a census of tier lines per file",
-        "Run the census of a file list (per file and per statement: round-trips or not, and why) and the test-swap check (per-test outcomes with lowered files swapped in, compared both ways)"
+        "Run the census of a file list (per file and per statement: round-trips or not, and why) and the test-swap check (per-test outcomes with lowered files swapped in, compared both ways)",
+        "Read a spec directory it wrote, at a git revision or in the working tree, and print its schema snapshot, route table and query shapes, or the migration intent between two revisions"
       ],
       "implementation": {
         "status": "manual",
@@ -450,6 +452,7 @@
           "src/plugins/typescript/profile-dir.js",
           "src/plugins/typescript/mine-files.js",
           "src/plugins/typescript/target.js",
+          "src/plugins/typescript/snapshot.js",
           "src/plugins/typescript/lift/lifter.js",
           "src/plugins/typescript/lift/module.js",
           "src/plugins/typescript/lift/ui.js",
@@ -472,12 +475,13 @@
           "src/plugins/typescript/packs/24-otel.json",
           "src/plugins/typescript/packs/25-react.json"
         ],
-        "notes": "Ported from an earlier private translator (EX-73); docs/plugins/typescript.md is the plan and the command contract. Run as `exegra ts lift|lower|census|swap|mine|version`."
+        "notes": "Ported from an earlier private translator (EX-73); docs/plugins/typescript.md is the plan and the command contract. Run as `exegra ts lift|lower|census|swap|mine|snapshot|migrate|version`. Schema, query and route means: EX-85."
       },
       "unknowns": [
         "The low stage is still the lifter's private op form raised by convert.js, not the low.* dialects of docs/spec-ir.md section 11; effect rows and types wait on EX-70 and EX-71.",
         "Sparse sidecars use the compressor's own tables under ext, not schema 1.1 deviations and symbolic values; a full sidecar is written unless the profile asks for sparse (EX-73).",
-        "No differential runs under the Lean model yet: the conform hook is the test-swap check only (EX-73)."
+        "No differential runs under the Lean model yet: the conform hook is the test-swap check only (EX-73).",
+        "Raw SQL template fragments stay the opaque cap.persist.rel.raw-fragment op, so the units holding them stay library-bound (EX-75); a row type written as a type query on a table (typeof t.$inferSelect) stays a foreign type (EX-71)."
       ]
     },
     {
@@ -753,6 +757,13 @@
       "from": "ts-plugin",
       "to": "spec-ir",
       "description": "Validates lifted modules and scores units with the container's validator, registry and classifier."
+    },
+    {
+      "id": "ts-plugin-imports-relational-derivation",
+      "kind": "imports",
+      "from": "ts-plugin",
+      "to": "relational-derivation",
+      "description": "Derives the schema snapshot, route table, query shapes and migration intent of a spec directory it wrote."
     }
   ]
 }

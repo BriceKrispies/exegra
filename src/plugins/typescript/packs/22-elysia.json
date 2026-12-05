@@ -14,27 +14,242 @@
     },
     "elysia|Elysia.get": {
       "op": "elysia-get",
-      "means": "struct.http.route"
+      "means": "struct.http.route",
+      "fixed": {
+        "method": "GET"
+      }
     },
     "elysia|Elysia.post": {
       "op": "elysia-post",
-      "means": "struct.http.route"
+      "means": "struct.http.route",
+      "fixed": {
+        "method": "POST"
+      }
     },
     "elysia|Elysia.put": {
       "op": "elysia-put",
-      "means": "struct.http.route"
+      "means": "struct.http.route",
+      "fixed": {
+        "method": "PUT"
+      }
     },
     "elysia|Elysia.patch": {
       "op": "elysia-patch",
-      "means": "struct.http.route"
+      "means": "struct.http.route",
+      "fixed": {
+        "method": "PATCH"
+      }
     },
     "elysia|Elysia.delete": {
       "op": "elysia-delete",
+      "means": "struct.http.route",
+      "fixed": {
+        "method": "DELETE"
+      }
+    },
+    "elysia|Elysia.head": {
+      "op": "elysia-head",
+      "means": "struct.http.route",
+      "fixed": {
+        "method": "HEAD"
+      }
+    },
+    "elysia|Elysia.options": {
+      "op": "elysia-options",
+      "means": "struct.http.route",
+      "fixed": {
+        "method": "OPTIONS"
+      }
+    },
+    "elysia|Elysia.all": {
+      "op": "elysia-all",
+      "means": "struct.http.route",
+      "fixed": {
+        "method": "ALL"
+      }
+    },
+    "elysia|Elysia.route": {
+      "op": "elysia-route",
       "means": "struct.http.route"
+    },
+    "elysia|Elysia.group": {
+      "op": "elysia-group",
+      "means": "struct.http.module",
+      "fixed": {
+        "group": true
+      }
     },
     "elysia|Elysia.use": {
       "op": "elysia-use",
       "means": "struct.http.middleware"
+    },
+    "elysia|Elysia.guard": {
+      "op": "elysia-guard",
+      "means": "struct.http.middleware",
+      "fixed": {
+        "kind": "guard"
+      }
+    },
+    "elysia|Elysia.derive": {
+      "op": "elysia-derive",
+      "means": "struct.http.middleware",
+      "fixed": {
+        "kind": "derive"
+      }
+    },
+    "elysia|Elysia.resolve": {
+      "op": "elysia-resolve",
+      "means": "struct.http.middleware",
+      "fixed": {
+        "kind": "resolve"
+      }
+    },
+    "elysia|Elysia.decorate": {
+      "op": "elysia-decorate",
+      "means": "struct.http.middleware",
+      "fixed": {
+        "kind": "decorate"
+      }
+    },
+    "elysia|Elysia.state": {
+      "op": "elysia-state",
+      "means": "struct.http.middleware",
+      "fixed": {
+        "kind": "state"
+      }
+    },
+    "elysia|Elysia.macro": {
+      "op": "elysia-macro",
+      "means": "struct.http.middleware",
+      "fixed": {
+        "kind": "macro"
+      }
+    },
+    "elysia|Elysia.as": {
+      "op": "elysia-as",
+      "means": "struct.http.middleware",
+      "fixed": {
+        "kind": "scope"
+      }
+    },
+    "elysia|Elysia.mount": {
+      "op": "elysia-mount",
+      "means": "struct.http.middleware",
+      "fixed": {
+        "kind": "mount"
+      }
+    },
+    "elysia|Elysia.onRequest": {
+      "op": "elysia-on-request",
+      "means": "struct.http.middleware",
+      "fixed": {
+        "kind": "on-request"
+      }
+    },
+    "elysia|Elysia.onParse": {
+      "op": "elysia-on-parse",
+      "means": "struct.http.middleware",
+      "fixed": {
+        "kind": "on-parse"
+      }
+    },
+    "elysia|Elysia.onTransform": {
+      "op": "elysia-on-transform",
+      "means": "struct.http.middleware",
+      "fixed": {
+        "kind": "on-transform"
+      }
+    },
+    "elysia|Elysia.onBeforeHandle": {
+      "op": "elysia-on-before-handle",
+      "means": "struct.http.middleware",
+      "fixed": {
+        "kind": "before-handle"
+      }
+    },
+    "elysia|Elysia.onAfterHandle": {
+      "op": "elysia-on-after-handle",
+      "means": "struct.http.middleware",
+      "fixed": {
+        "kind": "after-handle"
+      }
+    },
+    "elysia|Elysia.mapResponse": {
+      "op": "elysia-map-response",
+      "means": "struct.http.middleware",
+      "fixed": {
+        "kind": "map-response"
+      }
+    },
+    "elysia|Elysia.onError": {
+      "op": "elysia-on-error",
+      "means": "struct.http.middleware",
+      "fixed": {
+        "kind": "on-error"
+      }
+    },
+    "elysia|Elysia.onAfterResponse": {
+      "op": "elysia-on-after-response",
+      "means": "struct.http.middleware",
+      "fixed": {
+        "kind": "after-response"
+      }
+    },
+    "elysia|body": {
+      "op": "ctx-body",
+      "means": "cap.http.serve.request-part",
+      "fixed": {
+        "part": "body"
+      }
+    },
+    "elysia|params": {
+      "op": "ctx-params",
+      "means": "cap.http.serve.request-part",
+      "fixed": {
+        "part": "params"
+      }
+    },
+    "elysia|query": {
+      "op": "ctx-query",
+      "means": "cap.http.serve.request-part",
+      "fixed": {
+        "part": "query"
+      }
+    },
+    "elysia|headers": {
+      "op": "ctx-headers",
+      "means": "cap.http.serve.request-part",
+      "fixed": {
+        "part": "headers"
+      }
+    },
+    "elysia|cookie": {
+      "op": "ctx-cookie",
+      "means": "cap.http.serve.request-part",
+      "fixed": {
+        "part": "cookie"
+      }
+    },
+    "elysia|path": {
+      "op": "ctx-path",
+      "means": "cap.http.serve.request-part",
+      "fixed": {
+        "part": "path"
+      }
+    },
+    "elysia|request": {
+      "op": "ctx-request",
+      "means": "cap.http.serve.request-part",
+      "fixed": {
+        "part": "request"
+      }
+    },
+    "elysia|store": {
+      "op": "ctx-store",
+      "means": "cap.http.serve.request-part",
+      "fixed": {
+        "part": "store"
+      }
     },
     "elysia|t": {
       "op": "typebox",

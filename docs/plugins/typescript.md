@@ -20,6 +20,8 @@ under `--out`.
 | `exegra ts census --root <dir> --files <list> [--profile] [--packs] [--out <rows.json>] [--max-ir-bytes <n>]` | Lifts, lowers and compares every file; per file and per top-level statement, whether it round-trips and the reason when it does not, and the compact IR's bytes (`irBytes`, `irBytesPerLine`). The summary (tiers, gaps, library use by pack and op, UI raising, stored IR size) goes to stderr. Exit 1 if a module's IR is over the threshold. |
 | `exegra ts swap --root <dir> --files <list> [--profile] [--packs] [--cwd <dir>] -- <test command>` | The test-swap hook: writes the unformatted lowered text of every byte-exact file over its source, runs the test command, compares per-test outcomes with an unswapped run in both directions, and restores the sources. `-- --vitest` runs a vitest suite with its JSON reporter. |
 | `exegra ts mine --root <dir> --files <list> [--packs] --out <profile.json>` | Mines a profile document (the compressor's rules and binding tables) from the files. |
+| `exegra ts snapshot --spec <spec-dir> [--rev <rev>] [--out <file.json>]` | Derives from a spec directory the plugin wrote (at a git revision, or the working tree) its schema snapshot, route table and query shapes (spec-ir.md 8.4). |
+| `exegra ts migrate --spec <spec-dir> --from <rev> [--to <rev>] [--out <file.json>]` | The migration intent between the schema snapshots of two revisions (`--to` absent: the working tree), as a `struct.data.migration` op. |
 
 All JSON the plugin writes is canonical (keys sorted at every level, two-space indent, LF line
 endings and a trailing newline), except stored modules, which are in the compact encoding unless
@@ -116,6 +118,36 @@ The default packs are generic: ECMAScript (`10-es`), the web platform (`11-web`,
 and Date means), Node and Bun runtime types, and public libraries (drizzle-orm, postgres, elysia,
 zod, OpenTelemetry, React).
 
+## Schema, query and route means
+
+The default packs lift a drizzle-style table and query builder and an Elysia-style router to neutral
+IR (spec-ir.md 8.4), so one lift serves both the round trip and a model of the schema and the routes:
+
+- `20-drizzle-orm`: table, namespace and enum builders to `struct.data.record`, `namespace` and
+  `enum` (the table or enum name taken as an attribute when it is a literal); column builders to
+  `struct.data.field @type @column`; column modifiers to `struct.data.constraint @kind`,
+  `struct.data.key` and `struct.data.reference`; table entries to `struct.data.index` (with `@step`
+  for `on`, `where`, `using`), checks, keys, foreign keys and policies; query builder calls to
+  `struct.query` chain ops, comparison and boolean helpers to `struct.query.cmp`, `and`, `or`,
+  `is-null`, `in`, `like`, orderings to `struct.query.sort`; a transaction to
+  `cap.persist.rel.transaction`. The `sql` template stays the opaque raw fragment.
+- `22-elysia`: the router to `struct.http.module`, route methods to `struct.http.route @method`,
+  `group` to a `struct.http.module @group`, guards and lifecycle hooks to
+  `struct.http.middleware @kind`, request-context reads to `cap.http.serve.request-part @part`;
+  `t.*` schemas to `cap.json.schema` as before.
+
+The library's types (tables, columns, builders, the database handle) lift as abstract
+`persist.rel.*` types, like the router's `http.serve.*`, so a declaration typed by them is not
+foreign. An entry's `attrs` index may be a list of candidates, the first literal winning, so one entry
+serves a static call (`pgTable.withRLS("t", ...)`) and a receiver call (`schema.table.withRLS("t", ...)`).
+A call whose arguments fall outside its means (a non-literal table name, a spread) stays the
+pack's library op. A project whose packs directory is a complete set (a plugin document) takes these
+entries by listing them in its own packs.
+
+`exegra ts snapshot` and `exegra ts migrate` read the result back: `snapshot.js` gathers the stored
+modules of a spec directory, from the working tree or from `git show` at a revision, and the names
+their sidecars spell, and calls the IR-generic derivations.
+
 ## Layout
 
 | Module | What it holds |
@@ -132,6 +164,7 @@ zod, OpenTelemetry, React).
 | `format.js` | The pinned formatter (biome 2.4.16 and 1.9.4), cached |
 | `spelling/profile.js`, `sidecar.js`, `settle.js`, `mine.js` | Profile rules and features, sparse sidecars (compress and expand), the formatter fixpoint, mining |
 | `census.js`, `swap.js`, `mine-files.js` | The census, the test-swap hook, `ts mine` |
+| `snapshot.js` | A spec directory, at a revision or in the working tree, to its schema snapshot, route table, query shapes and migration intent |
 | `profile-dir.js` | Reading a profile directory |
 | `target.js` | The plugin behind the project drivers' target interface ([project-drivers.md](../project-drivers.md)) |
 
@@ -158,7 +191,8 @@ hooks rewritten); project knowledge became profile settings or packs.
 | Code-line counting rule | generic, ported | `lines.js`; the repository's bucket and area classification left behind |
 | Fixed trial file lists and their programs | project data, left behind | |
 | Earlier IR generations (pre-1.1 lift, 1.1 trial packs, first prototype) | obsolete | not ported |
-| The model compiler: schema, operation and surface importers and generators, the incremental regeneration frame over that model, its manifest, residue store and edit suite | project-specific: built around one repository's data model and generators | left behind; the generic part of the regeneration frame (incremental per-file regeneration, the generation-gap manifest, unlifted markers) is `exegra regen` ([project-drivers.md](../project-drivers.md)) |
+| The model compiler: schema, operation and surface importers and generators | replaced (EX-85): the table builder, query builder and router lift through binding means to neutral IR, and the schema, routes, query shapes and migration intent are derived from the store; what remains of it is one repository's own conventions over literal records | the default packs' means, `lift/lifter.js` (library types as abstract capability types), `core/relational-snapshot.js`, `snapshot.js` |
+| The incremental regeneration frame over that model, its manifest, residue store and edit suite | the frame's generic pieces: incremental per-file regeneration, the generation-gap manifest, unlifted markers | `exegra regen` ([project-drivers.md](../project-drivers.md)) |
 | The conformance runner (API, schema, wire and trace checks between two trees) and its probes and boundary recorder | project-specific: bound to one repository's servers, database bootstrap and test preloads | left behind; the generic checks (round trip, spec, validation, census, unlifted markers, differential tests through the test swap) are `exegra conform` with a project config ([project-drivers.md](../project-drivers.md)) |
 | Reports, scorecards and result documents | project evidence | left behind |
 

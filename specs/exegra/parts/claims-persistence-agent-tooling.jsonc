@@ -1297,6 +1297,22 @@
       "evaluate": {
         "method": "external-evidence"
       }
+    },
+    {
+      "id": "ts-bindings-neutral-lift",
+      "kind": "invariant",
+      "statement": "Lifting the shop sample (tables, enums and a namespace through a drizzle-style table builder, reads and writes through its query builder, a transaction, and an Elysia-style router with groups, a guard, typed schemas and the request context) leaves no schema, query or route call as a library op: each lifts through a binding means to struct.data, struct.query, struct.http, cap.persist.rel or cap.http.serve ops valid against the published catalogue, the files lower back byte for byte, and compared with the same lift without the means most library-bound lines become neutral, with only units holding raw SQL fragments left library-bound.",
+      "subjects": [
+        "ts-plugin"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "rationale": "docs/plugins/typescript.md, section on schema, query and route means (EX-85).",
+      "evaluate": {
+        "method": "external-evidence"
+      }
     }
   ]
 }
