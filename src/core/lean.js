@@ -9,6 +9,8 @@
 //   call(fn, args)          -> {ok: true, value} | {ok: false, error}      (args and value as JS values)
 //   callText(fn, argsText)  -> {ok: true, text}  | {ok: false, error}      (JSON text in and out)
 //   leanFunctions()         -> [{name, doc}]                               (the registry)
+//   resetLean()             drop the instance: the next call starts a fresh one (docs/fidelity.md, "Recording")
+//   leanReadings()          -> {heapPeak, heapInUse, linearMemory} | null  (bytes; null when not loaded)
 //
 // Errors are values: an unknown function, malformed arguments and a refusal by the function come
 // back as {ok: false, error}. A trap inside the module (which the Lean code should never cause, for
@@ -22,6 +24,7 @@
 
 /** The emscripten module, as far as this binding uses it. @typedef {{_exegra_init: () => number, _exegra_pointer_size: () => number,
  *  _exegra_request: (p: any, n: any) => void, _exegra_reply_ptr: () => any, _exegra_reply_len: () => any,
+ *  _exegra_heap_peak?: () => any, _exegra_heap_in_use?: () => any,
  *  _malloc: (n: any) => any, _free: (p: any) => void, HEAPU8: Uint8Array}} LeanModule */
 /** @typedef {(arg: Record<string, any>) => Promise<unknown>} Factory */
 /** @typedef {{ok: true, value: any} | {ok: false, error: string}} CallResult */
@@ -108,6 +111,29 @@ export function initLean() {
     throw e;
   });
   return loading;
+}
+
+/**
+ * Drop the current instance, so the next call instantiates the module afresh (its memory starts again from the
+ * runtime's initialisation). The module bytes stay loaded. Used by `exegra measure` to read the heap of one call.
+ */
+export function resetLean() {
+  instance = null;
+  stderr = [];
+}
+
+/**
+ * The readings of the Lean core's memory, in bytes, or null when no instance is loaded: `heapPeak`, the most the
+ * allocator has obtained from the system since the instance started (probe lean-heap-peak); `heapInUse`, what it has
+ * handed out now (lean-heap-in-use); `linearMemory`, the size of the WebAssembly memory (lean-linear-memory). A build
+ * without the heap exports gives null for the first two.
+ * @returns {{heapPeak: number|null, heapInUse: number|null, linearMemory: number}|null}
+ */
+export function leanReadings() {
+  if (!instance) return null;
+  const { m } = instance;
+  const num = (/** @type {(() => any)|undefined} */ f) => (typeof f === 'function' ? Number(f()) : null);
+  return { heapPeak: num(m._exegra_heap_peak), heapInUse: num(m._exegra_heap_in_use), linearMemory: m.HEAPU8.buffer.byteLength };
 }
 
 /** Whether the Lean core is loaded and calls can be made. */

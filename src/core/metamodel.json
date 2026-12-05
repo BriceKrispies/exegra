@@ -54,6 +54,7 @@
     "links": { "entity": "link" },
     "workloads": { "entity": "workload" },
     "requestClasses": { "entity": "requestClass" },
+    "probes": { "entity": "probe" },
     "scenarios": { "entity": "scenario" },
     "assumptions": { "entity": "assumption" },
     "claims": { "entity": "claim" },
@@ -425,7 +426,7 @@
         "id": { "type": "id", "required": true },
         "name": { "type": "string", "label": "Name" },
         "description": { "type": "text", "label": "Description" },
-        "kind": { "type": "enum", "values": ["cpu", "io", "pool", "connection", "threads"], "label": "Kind" },
+        "kind": { "type": "enum", "values": ["cpu", "io", "pool", "connection", "threads", "memory"], "label": "Kind", "doc": "memory: units are bytes (or another stated size), acquired and released as a store grows and shrinks; with computed units a demand can follow the size of what a request carries (docs/fidelity.md)." },
         "capacity": { "type": "number", "required": true, "label": "Capacity (units)" },
         "discipline": { "type": "enum", "values": ["fifo", "priority"], "label": "Discipline" },
         "queueBound": { "type": "number", "label": "Queue bound" },
@@ -487,6 +488,21 @@
         "behavior": { "type": "ref", "ref": ["behavior"], "label": "Client behavior (population)" },
         "count": { "type": "number", "label": "Client instances (population)" },
         "source": { "type": "map", "label": "Source", "doc": "Where the number comes from: {kind: requirement | measurement | assumed | to-be-measured, ref?, date?}." }
+      }
+    },
+    "probe": {
+      "label": "Probe",
+      "doc": "Binds a modelled quantity, a reading of a resource, to a reading taken from the running system (docs/fidelity.md, Probes). exegra measure records the reading next to the events of a run; a replay compares it with the model's prediction (divergence measure), and a fidelity claim judges the model against hold-out runs.",
+      "properties": {
+        "id": { "type": "id", "required": true },
+        "name": { "type": "string", "label": "Name" },
+        "description": { "type": "text", "label": "Description" },
+        "reads": { "type": "string", "required": true, "label": "Reads", "doc": "A reading of the probe registry (src/core/probes.js): lean-heap-peak, lean-heap-in-use, lean-linear-memory, js-heap-used, process-rss." },
+        "component": { "type": "ref", "ref": ["component"], "label": "Component", "doc": "Where the reading is taken." },
+        "models": { "type": "map", "required": true, "label": "Models", "doc": "{resource, reading}: the modelled quantity, a resource and its reading held (units held after the step) or max-held (the most units held at any point of the run so far)." },
+        "unit": { "type": "string", "label": "Unit", "doc": "The unit of the reading and of the resource's units, such as B." },
+        "deterministic": { "type": "boolean", "label": "Deterministic", "doc": "Repeats of one input on one build must give the same reading; exegra measure checks it. A reading the registry marks nondeterministic may not be declared deterministic." },
+        "comparison": { "type": "any", "label": "Comparison", "doc": "exact, or {tolerance: <exact decimal>}: a reading m agrees with a prediction p when |m - p| <= tolerance * m." }
       }
     },
     "requestClass": {

@@ -16,9 +16,9 @@ import { sha256Hex } from './sha256.js';
 import { durationIn } from './time-units.js';
 
 /**
- * @typedef {{index:number, time:number, event:string, payload:Record<string, any>, states?:Record<string, string>, untimed?:boolean}} TraceRow
+ * @typedef {{index:number, time:number, event:string, payload:Record<string, any>, states?:Record<string, string>, untimed?:boolean, run?:string, measures?:Record<string, number>}} TraceRow
  * @typedef {{file:string, digest?:string}} TraceRef
- * @typedef {{ok:true, file:string, digest:string, rows:TraceRow[]} | {ok:false, file:string, reason:'no-reader'|'missing'|'unreadable'|'unstamped'|'changed'|'malformed', digest?:string, explanation:string}} LoadedTrace
+ * @typedef {{ok:true, file:string, digest:string, rows:TraceRow[], header?:Record<string, any>} | {ok:false, file:string, reason:'no-reader'|'missing'|'unreadable'|'unstamped'|'changed'|'malformed', digest?:string, explanation:string}} LoadedTrace
  */
 
 /** @type {((file: string) => string|null)|null} */
@@ -41,8 +41,11 @@ const isObj = (/** @type {unknown} */ v) => !!v && typeof v === 'object' && !Arr
  * has `event` (or `id`), a time `time` (or `t`, or `seq`; its position when none), an optional `payload` object and
  * an optional `states` object (behaviour id -> the state it is in after the event). A row ordered only by `seq` or
  * its position is marked `untimed`: its number orders it but is not a time, so a replay does not check its timing.
+ * A row may name the recorded `run` it belongs to (a file of exegra measure holds many) and carry `measures`, probe
+ * id -> a reading taken after the event (docs/fidelity.md, "Recording"). A row `{header: {...}}` describes the
+ * recording (tool, build, date) and is returned as `header`, not as a row.
  * @param {string} text
- * @returns {{rows: TraceRow[], problems: string[]}}
+ * @returns {{rows: TraceRow[], problems: string[], header?: Record<string, any>}}
  */
 export function parseRecordedTrace(text) {
   /** @type {string[]} */
@@ -63,21 +66,32 @@ export function parseRecordedTrace(text) {
   }
   /** @type {TraceRow[]} */
   const rows = [];
+  /** @type {Record<string, any>|undefined} */
+  let header;
   for (const { value: r, where } of items) {
     if (!isObj(r)) { problems.push(`${where} is not an object`); continue; }
+    if (isObj(r.header) && r.event === undefined && r.id === undefined) {
+      if (header) problems.push(`${where} is a second header`);
+      else header = r.header;
+      continue;
+    }
     const event = typeof r.event === 'string' ? r.event : typeof r.id === 'string' ? r.id : null;
     if (!event) { problems.push(`${where} names no event`); continue; }
     const t = r.time ?? r.t ?? r.seq ?? rows.length;
     if (typeof t !== 'number' || !Number.isFinite(t) || t < 0) { problems.push(`${where} has no time that is a number of at least 0`); continue; }
     if (r.payload !== undefined && !isObj(r.payload)) { problems.push(`${where}: payload is not an object`); continue; }
     if (r.states !== undefined && !(isObj(r.states) && Object.values(r.states).every((s) => typeof s === 'string'))) { problems.push(`${where}: states is not an object of state names`); continue; }
+    if (r.measures !== undefined && !(isObj(r.measures) && Object.values(r.measures).every((v) => typeof v === 'number' && Number.isFinite(v)))) { problems.push(`${where}: measures is not an object of numbers`); continue; }
+    if (r.run !== undefined && typeof r.run !== 'string') { problems.push(`${where}: run is not a string`); continue; }
     /** @type {TraceRow} */
     const row = { index: rows.length, time: t, event, payload: r.payload ?? {} };
     if (r.states) row.states = r.states;
+    if (r.measures) row.measures = r.measures;
+    if (typeof r.run === 'string') row.run = r.run;
     if (r.time === undefined && r.t === undefined) row.untimed = true;
     rows.push(row);
   }
-  return { rows, problems };
+  return header ? { rows, problems, header } : { rows, problems };
 }
 
 /**
@@ -96,9 +110,9 @@ export function loadRecordedTrace(ref) {
   const digest = traceDigest(text);
   if (typeof ref.digest !== 'string') return { ok: false, file, reason: 'unstamped', digest, explanation: `The recorded trace ${file} is named without its digest; state "digest": "${digest}" if this is the recording meant.` };
   if (ref.digest !== digest) return { ok: false, file, reason: 'changed', digest, explanation: `The recorded trace ${file} has changed: its digest is ${digest}, but the specification names ${ref.digest}.` };
-  const { rows, problems } = parseRecordedTrace(text);
+  const { rows, problems, header } = parseRecordedTrace(text);
   if (problems.length) return { ok: false, file, reason: 'malformed', digest, explanation: `The recorded trace ${file} is malformed: ${problems.slice(0, 5).join('; ')}${problems.length > 5 ? `; ${problems.length - 5} more` : ''}.` };
-  return { ok: true, file, digest, rows };
+  return header ? { ok: true, file, digest, rows, header } : { ok: true, file, digest, rows };
 }
 
 /**
@@ -242,4 +256,21 @@ export function lowerTraceWorkloads(model, scenarioId) {
   const entities = new Map(model.entities);
   entities.set(scenarioId, { ...sc, data: sdata });
   return { ...model, entities };
+}
+
+/**
+ * The rows of a recording grouped by `run`, in the order each run first appears, each run's rows re-indexed from 0.
+ * Rows without a run form one run named "" (a file of one recording).
+ * @param {TraceRow[]} rows
+ * @returns {{run: string, rows: TraceRow[]}[]}
+ */
+export function splitRuns(rows) {
+  /** @type {Map<string, TraceRow[]>} */
+  const by = new Map();
+  for (const r of rows) {
+    const k = r.run ?? '';
+    if (!by.has(k)) by.set(k, []);
+    /** @type {TraceRow[]} */ (by.get(k)).push(r);
+  }
+  return [...by].map(([run, rs]) => ({ run, rows: rs.map((r, i) => ({ ...r, index: i })) }));
 }

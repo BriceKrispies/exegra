@@ -1,0 +1,166 @@
+# Fidelity: modelled quantities against the running system
+
+How a specification states a physical quantity of the system it describes (memory first), how that quantity is bound
+to a reading of the running system, how recorded readings are compared with what the model predicts, how model
+parameters are fitted on some runs and judged on others, and how a quantity refines across levels of abstraction.
+Exegra is the first subject: its self-specification models the heap of its own Lean core, and the worked example
+measures the real core running the simulations of Exegra's specifications.
+
+The five parts, in dependency order:
+
+1. **Computed resource units**: a `use`, `acquire` or `release` effect may compute its units from an expression, so
+   a demand can depend on the size of what a request carries (bytes of an input, entries of a trace).
+2. **Probes**: a `probe` entity binds a modelled quantity (a reading of a resource) to a reading taken from the
+   running system, and `exegra measure` records such readings next to the events of a run.
+3. **The `measure` divergence**: replaying a recorded run (`exegra replay`) compares each recorded reading with the
+   model's prediction at that point of the run.
+4. **Fit and hold-out**: `exegra fit` sets a model's to-be-measured coefficients from some recorded runs; the claim
+   method `fidelity` judges the model on other runs, through the Lean engine, within a stated tolerance.
+5. **Quantity refinement**: a declared abstraction may map one of its resources to resources of its members; the
+   refinement check compares their readings at every corresponding boundary step, and the laws that make such checks
+   compose level by level are proved in Lean (`formal/Exegra/Quantity.lean`).
+
+## What a result means
+
+A proof is about the model. A fidelity result is about the model against recorded runs of a real system: it says the
+model's prediction lay within the stated tolerance of what was measured, on the hold-out runs, for the build and the
+inputs that were measured. It never reads *verified* or *proved*. A fidelity claim whose hold-out runs all lie in
+tolerance is **supported** (the evidence is the measurement file, pinned by digest); one with a hold-out run outside
+tolerance is **violated**, with that run as its counterexample; a missing file, a digest mismatch, a fit run reused
+as a hold-out run, or too few hold-out runs make it **inconclusive**.
+
+What it does not give: a prediction for inputs outside the measured range (the result states the range of each
+predictor over the fit and hold-out runs, and a prediction outside it is flagged `extrapolated`); a statement about
+another build of the measured code (the measurement file records the build it measured, and a different build makes
+the claim inconclusive); anything about readings that are not deterministic beyond the spread the repeats showed.
+
+## 1. Computed resource units
+
+`units` of a `use`, `acquire` or `release` effect is either a literal integer (as before) or `{expr: "<expression>"}`,
+an expression of the business expression language over the effect's scope (`event.<field>`, the machine's
+variables, `time`), evaluated when the effect runs:
+
+```jsonc
+{ "acquire": "lean-core-heap", "units": { "expr": "heapBase + event.inputBytes * inputNum / inputDen" },
+  "then": "engine-heap-granted" }
+```
+
+- The value must be a whole number in `[1, 2^32)`; any other value fails the step with
+  `Effect units of "<resource>" evaluated to <v>, not a whole number in [1, 2^32).` (`/` on integers is the
+  expression language's division; write coefficients as a numerator and a denominator to keep them exact.)
+- The static check that units can be granted (`Class "<c>" of "<r>" can never grant <n> units.`) applies to literal
+  units only. A computed request larger than the class can ever grant is refused at run time like any other request
+  that exceeds the class (`refused`, reason `never`).
+- Computed units are in the behaviour calculus (`Core.Behav.Effect.request` and `.release` carry an optional units
+  expression, evaluated by `unitsOfE` in the step, as `sizeOfE` evaluates a message size) and in the legacy
+  interpreter, so a scenario that uses them is simulated, explored and refined on the same semantics as every other.
+- The Rust oracle is frozen and does not read computed units; the goldens it no longer matches are listed in
+  `tests/conformance/expected-differences.json`.
+
+## 2. Probes
+
+A `probe` (section `probes`) binds a modelled quantity to a reading of the running system:
+
+```jsonc
+{ "id": "lean-heap-peak", "name": "Lean core heap peak",
+  "reads": "lean-heap-peak",                      // a reading of the probe registry (src/core/probes.js)
+  "component": "lean-call-boundary",              // where the reading is taken
+  "models": { "resource": "lean-core-heap", "reading": "max-held" },
+  "unit": "B",
+  "deterministic": true,                           // repeats of one input must give the same reading
+  "comparison": { "tolerance": "0.1" } }           // or "exact"
+```
+
+| Field | Meaning |
+|---|---|
+| `reads` | A reading of the registry in `src/core/probes.js`: `lean-heap-peak` (the most bytes the Lean core's allocator has held from the system since the instance started, read from dlmalloc's `max_footprint` through `exegra_heap_peak` in `formal/wasm/glue.c`), `lean-heap-in-use` (bytes the allocator has handed out now), `lean-linear-memory` (the WebAssembly memory's size; it grows by emscripten's geometric steps and never shrinks), `js-heap-used` (V8 `heapUsed`), `process-rss` (resident set). Each states whether it is deterministic for a fixed build and input. |
+| `models` | The modelled quantity: a resource and a reading of it, `held` (units held after the step) or `max-held` (the most units held at any point of the run so far). |
+| `deterministic` | Declared by the specification and checked by `exegra measure`: a deterministic probe whose repeats differ is reported (`measure.nondeterministic`) and the run is not recorded. A probe the registry marks nondeterministic may not be declared deterministic (validation error `probe.deterministic`). |
+| `comparison` | `exact`, or a relative `tolerance` (an exact decimal): a reading `m` agrees with a prediction `p` when `|m − p| ≤ tol · m`. |
+
+Validation (`src/core/probes.js`, called by `validateModel`): `probe.reads-unknown`, `probe.resource-unknown`,
+`probe.reading-unknown`, `probe.component-unknown`, `probe.deterministic`, `probe.comparison`.
+
+**Recording.** `exegra measure --project <p> [--scenarios a,b] [--repeat N] --out <file.jsonl>` runs, for each
+scenario of the project that the Lean engine can run, the engine call alone on a fresh instance of the Lean core
+(`resetLean` in `src/core/lean.js`: the engine input is derived first, then the instance is dropped, so the reading
+covers exactly one `engine.run` call and the runtime's initialisation), and writes rows of the recorded-trace format
+(`src/core/recorded-trace.js`) with a `measures` member:
+
+```jsonl
+{"run":"exegra/visual-edit-flow","time":0,"event":"engine-call-started","payload":{"inputBytes":48211}}
+{"run":"exegra/visual-edit-flow","time":1,"event":"engine-call-replied","payload":{"outputBytes":391022}}
+{"run":"exegra/visual-edit-flow","time":2,"event":"engine-call-finished","measures":{"lean-heap-peak":8716288}}
+```
+
+The file starts with a header row `{"header": {...}}`: the tool and its version, the build of the Lean core
+(`src/engine/lean/build-info.json`'s key), the Node version, the date, and each probe's repeats. A recorded run is
+evidence: a fidelity claim names the file and its digest.
+
+## 3. The `measure` divergence
+
+`replayRecordedTrace` keeps, while it replays, the units each behaviour holds per resource (acquire and use add the
+evaluated units, release removes them; requests are assumed granted at once, since a replay drives no contention,
+and that assumption is stated in the result). After a row with `measures`, each measured probe whose `models`
+resource is held by a replayed behaviour is compared with the replay's reading (`held` or `max-held`). A reading
+outside the probe's comparison is the divergence `measure` (`probe`, `predicted`, `measured`, `tolerance`). A row
+naming an unknown probe is `measure` too, with reason `unknown-probe`. A replay's result lists every comparison
+(`measures`: row, probe, predicted, measured, agrees).
+
+## 4. Fit and hold-out
+
+The coefficients of a computed demand are behaviour variables (integers: a coefficient is a numerator and a
+denominator). `exegra fit --project <p> --calibration <claim>` reads the claim's measurement file, takes its `fit`
+runs, and sets the variables the claim lists in `parameters` by exact least squares over the rationals (normal
+equations solved with `BigInt` fractions), each rounded to the stated denominator. It prints the operations that set
+them (`--apply` applies them through a transaction). Fitting never reads a hold-out run.
+
+The claim method `fidelity`:
+
+```jsonc
+"evaluate": { "method": "fidelity",
+  "probe": "lean-heap-peak",
+  "scenario": "lean-core-memory-sim",        // the scenario that runs the model for one recorded run
+  "inputs": { "engine-call-started": ["inputBytes"], "engine-call-replied": ["outputBytes"] },
+  "measurement": "evidence/memory/lean-heap.jsonl", "digest": "sha256:<hex>",
+  "parameters": [ { "behavior": "lean-core-memory-flow", "variable": "heapBase" }, ... ],
+  "fit": { "every": 2, "offset": 0 },        // or a list of run ids
+  "holdout": { "every": 2, "offset": 1 },
+  "minHoldout": 8 }
+```
+
+For each hold-out run the scenario's payloads for the listed events are replaced by the run's recorded values, the
+Lean engine runs the scenario, and the probe's modelled reading is taken from its measured outputs (`max-held` is
+the utilisation metric's `maxHeld` of the resource, `held` the units held at the end of the run). The run agrees when
+the reading lies within the probe's comparison of the measured value. The result lists every hold-out run with
+predicted, measured and relative error, the largest error, the range of each predictor over fit and hold-out runs,
+and the build the file measured.
+
+## 5. Quantity refinement
+
+A declared abstraction may relate its resources to its members' resources:
+
+```jsonc
+"abstracts": { "members": ["lean-input-memory-flow", "lean-trace-memory-flow"],
+               "quantities": [{ "resource": "lean-core-heap", "members": ["lean-heap-input", "lean-heap-trace"],
+                                "relation": "bounds" }] }
+```
+
+`relation` is `equals` (the abstract reading equals the sum of the members' readings) or `bounds` (it is at least
+that sum). The refinement check (`engine.refineBoundary`) then compares, at every pair of corresponding boundary steps
+of the certificate (and at the initial configurations), the units the abstract run holds of `resource` with the sum
+of the units the members' run holds of the listed resources. A pair that breaks the relation is a counterexample
+with reason `quantity` (`resource`, `abstractValue`, `memberSum`, `relation`).
+
+Proved in `formal/Exegra/Quantity.lean`, each pinned to the standard axioms:
+
+| Theorem | Statement |
+|---|---|
+| `qcheck_none_iff` | The comparison is exact: no mismatch exactly when every corresponding pair is related. |
+| `bounds_trans` | Level by level composes: if `A` bounds the sum of `M₁ … Mₙ` and each `Mᵢ` bounds the sum of its own members, `A` bounds the sum of all the finest members. |
+| `equals_trans` | The same for `equals`. |
+| `equals_bounds` | `equals` implies `bounds`. |
+| `sum_perm` | The sum of the members' readings does not depend on the order the members are listed in. |
+
+So refining a memory model further only needs each new level checked against its parent: the relation to every level
+above follows.
