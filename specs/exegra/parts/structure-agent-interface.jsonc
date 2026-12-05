@@ -309,6 +309,13 @@
       "from": "agent-cli",
       "to": "ts-plugin",
       "description": "exegra ts lift|lower|census|swap|mine|version."
+    },
+    {
+      "id": "agent-cli-invokes-project-drivers",
+      "kind": "invokes",
+      "from": "agent-cli",
+      "to": "project-drivers",
+      "description": "exegra regen and exegra conform with --project <config>."
     }
   ]
 }

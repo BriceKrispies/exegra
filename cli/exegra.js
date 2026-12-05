@@ -33,6 +33,11 @@ if (first === 'ts') {
   // Stored-IR encoding commands (docs/ir-compact.md); one JSON line, like `ts`.
   const { runIr } = await import('./ir.js');
   process.exitCode = await runIr(argv.slice(1));
+} else if (first === 'regen' || first === 'conform') {
+  // The project drivers print one JSON line, like the plugin commands (docs/project-drivers.md).
+  const entry = '../src/project/cli.js';
+  const { runProject } = await import(entry);
+  process.exitCode = await runProject(first, argv.slice(1));
 } else {
   await runEnvelope();
 }

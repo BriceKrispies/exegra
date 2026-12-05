@@ -133,6 +133,7 @@ zod, OpenTelemetry, React).
 | `spelling/profile.js`, `sidecar.js`, `settle.js`, `mine.js` | Profile rules and features, sparse sidecars (compress and expand), the formatter fixpoint, mining |
 | `census.js`, `swap.js`, `mine-files.js` | The census, the test-swap hook, `ts mine` |
 | `profile-dir.js` | Reading a profile directory |
+| `target.js` | The plugin behind the project drivers' target interface ([project-drivers.md](../project-drivers.md)) |
 
 ## Inventory of the source translator
 
@@ -157,8 +158,8 @@ hooks rewritten); project knowledge became profile settings or packs.
 | Code-line counting rule | generic, ported | `lines.js`; the repository's bucket and area classification left behind |
 | Fixed trial file lists and their programs | project data, left behind | |
 | Earlier IR generations (pre-1.1 lift, 1.1 trial packs, first prototype) | obsolete | not ported |
-| The model compiler: schema, operation and surface importers and generators, the incremental regeneration frame over that model, its manifest, residue store and edit suite | project-specific: built around one repository's data model and generators | left behind; the regeneration frame's generic pieces (cached queries, token lens, anchored residue) are a candidate for a later port |
-| The conformance runner (API, schema, wire and trace checks between two trees) and its probes and boundary recorder | project-specific: bound to one repository's servers, database bootstrap and test preloads | left behind; the plugin's conform hook is the test swap |
+| The model compiler: schema, operation and surface importers and generators, the incremental regeneration frame over that model, its manifest, residue store and edit suite | project-specific: built around one repository's data model and generators | left behind; the generic part of the regeneration frame (incremental per-file regeneration, the generation-gap manifest, unlifted markers) is `exegra regen` ([project-drivers.md](../project-drivers.md)) |
+| The conformance runner (API, schema, wire and trace checks between two trees) and its probes and boundary recorder | project-specific: bound to one repository's servers, database bootstrap and test preloads | left behind; the generic checks (round trip, spec, validation, census, unlifted markers, differential tests through the test swap) are `exegra conform` with a project config ([project-drivers.md](../project-drivers.md)) |
 | Reports, scorecards and result documents | project evidence | left behind |
 
 ## Open
@@ -179,5 +180,8 @@ hooks rewritten); project knowledge became profile settings or packs.
   an entry's op can depend on which files were lifted before; naming by symbol alone would fix it.
 - `Date.now()` is a host symbol without an entry (`DateConstructor.now`); a means to
   `cap.time.now` belongs in the ECMAScript pack.
+- `programFor` reads a tsconfig without its file name, so type roots (and the packages `types` names) resolve
+  from the working directory, and a lift depends on where it runs; passing the config file name would fix it,
+  and change uids of members declared in type packages.
 - The stored module's `path` drops the file extension; keeping it would let `lower` work without
   the sidecar file name.

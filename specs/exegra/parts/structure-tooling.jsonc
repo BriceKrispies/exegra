@@ -449,6 +449,7 @@
           "src/plugins/typescript/swap.js",
           "src/plugins/typescript/profile-dir.js",
           "src/plugins/typescript/mine-files.js",
+          "src/plugins/typescript/target.js",
           "src/plugins/typescript/lift/lifter.js",
           "src/plugins/typescript/lift/module.js",
           "src/plugins/typescript/lift/ui.js",
@@ -477,6 +478,38 @@
         "The low stage is still the lifter's private op form raised by convert.js, not the low.* dialects of docs/spec-ir.md section 11; effect rows and types wait on EX-70 and EX-71.",
         "Sparse sidecars use the compressor's own tables under ext, not schema 1.1 deviations and symbolic values; a full sidecar is written unless the profile asks for sparse (EX-73).",
         "No differential runs under the Lean model yet: the conform hook is the test-swap check only (EX-73)."
+      ]
+    },
+    {
+      "id": "project-drivers",
+      "name": "Project drivers (regen and conform)",
+      "parent": "tooling",
+      "category": "logical",
+      "runsIn": "node",
+      "purpose": "Keeps a project's sources and its stored Spec IR in step one file at a time (exegra regen) and checks that they agree (exegra conform), reading everything project-specific from one JSON project config and reaching the language only through a target plugin's interface.",
+      "responsibilities": [
+        "Read and check a project config: root, spec, profile, packs, areas or a file list, hand-written foreign files, derived files, differential test commands",
+        "Keep the generation-gap manifest: one producer per tracked path, the source and spec hashes of each generated file, the hash alone of each hand or derived file",
+        "Regenerate incrementally: lift files whose source changed (and the files that import them), lower files whose spec changed or whose source is missing, report conflicts, failures, hand drift and unlifted-marker drift",
+        "Run the conformance checks (round trip, stored spec, validation, census, unlifted markers, differential tests) and write a machine-readable report"
+      ],
+      "implementation": {
+        "status": "manual",
+        "language": "js",
+        "modules": [
+          "src/project/cli.js",
+          "src/project/config.js",
+          "src/project/manifest.js",
+          "src/project/markers.js",
+          "src/project/regen.js",
+          "src/project/conform.js",
+          "src/project/targets.js"
+        ],
+        "notes": "docs/project-drivers.md is the config schema and the command contract (EX-83, EX-84)."
+      },
+      "unknowns": [
+        "Which files a lift reads is the plugin's call: the TypeScript plugin follows imports, so a change that reaches another file only through global declarations is caught by conform, not by regen.",
+        "A change to the generated file set changes the context, so every generated file is lifted again; TypeScript program roots make that necessary for identical uids."
       ]
     }
   ],
@@ -706,6 +739,13 @@
       "from": "screenshot-tool",
       "to": "agent-cli",
       "description": "tools/walk-shots.mjs compares every step of the navigation walk with exegra derive and exegra evaluate --cut for the same cut."
+    },
+    {
+      "id": "project-drivers-invokes-ts-plugin",
+      "kind": "invokes",
+      "from": "project-drivers",
+      "to": "ts-plugin",
+      "description": "Lifts, lowers, validates and reads markers through the plugin's target interface (target.js), never its lifter or lowerer."
     },
     {
       "id": "ts-plugin-imports-spec-ir",

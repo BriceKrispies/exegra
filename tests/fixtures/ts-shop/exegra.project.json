@@ -1,0 +1,18 @@
+{
+  "exegraProject": "1.0.0",
+  "plugin": "ts",
+  "root": ".",
+  "spec": "spec",
+  "profile": "profile",
+  "state": ".exegra",
+  "areas": [
+    { "name": "core", "include": ["packages/core/src/**/*.ts"] },
+    { "name": "cart", "include": ["packages/cart/src/**/*.ts"] },
+    { "name": "web", "include": ["packages/web/src/**/*.ts"] }
+  ],
+  "foreign": ["packages/web/src/vendor/**"],
+  "derived": [{ "files": "**/package-lock.json", "tool": "npm-install" }],
+  "differential": [
+    { "name": "core tests", "cwd": "packages/core", "command": ["node", "--test", "--test-reporter=tap", "test/pricing.test.ts"], "areas": ["core"] }
+  ]
+}

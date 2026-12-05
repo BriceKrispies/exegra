@@ -1,0 +1,15 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "lib": ["ESNext", "DOM"],
+    "types": [],
+    "skipLibCheck": true,
+    "noEmit": true,
+    "paths": { "@shop/core/*": ["../core/src/*"], "@shop/cart": ["../cart/src/index.ts"] }
+  },
+  "include": ["src"]
+}
