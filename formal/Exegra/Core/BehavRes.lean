@@ -82,6 +82,8 @@ theorem enqueuesOf_holds {now ri : Nat} {d : Res.ResourceDecl} :
   | (m, c, n, kind, info) :: rest, s, k, acts => by
     simp only [enqueuesOf]
     split
+    · exact enqueuesOf_holds rest _ _ _
+    split
     · split
       · exact ⟨rfl, rfl⟩
       · exact enqueuesOf_holds rest _ _ _

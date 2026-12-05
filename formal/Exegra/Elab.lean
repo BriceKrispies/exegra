@@ -485,6 +485,13 @@ def elabPayload (cx : Ctx) (pl : List (String × Value)) (what : String) :
     E (List (Nat × Core.Behav.Expr S me)) :=
   pl.mapM fun (k, v) => do pure (strId k, ← elabValue me cx Core.Behav.Ty.num v s!"{what}.payload.{k}")
 
+/-- The units of a request or release: a literal, or a computed count (its expression, `units`
+then unused). -/
+def unitsOfIn (cx : Ctx) (u : UnitsIn) (what : String) : E (Nat × Option (Core.Behav.Expr S me)) :=
+  match u with
+  | .lit n => .ok (n, none)
+  | .expr src => do pure (1, some (← elabSrc me cx Core.Behav.Ty.num src s!"the units of {what}"))
+
 /-- The delay of an `emit` or `timer`: a fixed delay, or a sampled one (its draw site). -/
 def afterOf (d : Dist) : Nat × Option Core.Behav.Dist :=
   match d with
@@ -536,8 +543,11 @@ def elabEffect (cx : Ctx) (what : String) (ti ei : Nat) : Effect → E (Core.Beh
       match classIndex (cx.input.resources.getD ri default) cls with
       | none => .error (.illTyped s!"{what} names no class of {res}")
       | some ci => do
+        -- computed units (docs/fidelity.md): elaborated before the payload, evaluated when the
+        -- effect runs
+        let (n, ux) ← unitsOfIn me cx units what
         let pl' ← elabPayload me cx pl what
-        pure (.request ri ci units kind (evIdx cx.input thenEv) (refused.map (evIdx cx.input)) (distOf demand)
+        pure (.request ri ci n ux kind (evIdx cx.input thenEv) (refused.map (evIdx cx.input)) (distOf demand)
           (ti, ei) pl', none)
   | .release res cls units =>
     match cx.input.resources.findIdx? (·.id == res) with
@@ -545,7 +555,9 @@ def elabEffect (cx : Ctx) (what : String) (ti ei : Nat) : Effect → E (Core.Beh
     | some ri =>
       match classIndex (cx.input.resources.getD ri default) cls with
       | none => .error (.illTyped s!"{what} names no class of {res}")
-      | some ci => .ok (.release ri ci units, none)
+      | some ci => do
+        let (n, ux) ← unitsOfIn me cx units what
+        pure (.release ri ci n ux, none)
   | .send ev size pl reply via fan =>
     -- a send over a link (WG-5683): the message's size is an expression (checked to be an integer
     -- in [0, 2^40) when it is evaluated), none (0), or a draw (`size:{site}`, at a draw site)

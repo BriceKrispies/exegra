@@ -38,6 +38,21 @@ def sizeOfE {S : Sig} {me : Fin S.machines} (cx : Ctx) (ev : Nat) (checked : Boo
     | .error err => .error err
     | .ok v => sizeOfVal checked ev v
 
+/-- Computed units from the value `v`: a whole number in `[1, 2^32)` (format 2's `unitsVal`). -/
+def unitsOfVal (res : Nat) (v : Val) : Except Err Nat :=
+  match v with
+  | .int n => if 1 ≤ n ∧ n < 4294967296 then .ok n.toNat else .error (.units res v)
+  | _ => .error (.units res v)
+
+/-- The units of a request or release of resource `res`: the literal `units` without a units
+expression, else the expression's value (`docs/fidelity.md`, "Computed resource units"). -/
+def unitsOfE {S : Sig} {me : Fin S.machines} (cx : Ctx) (res units : Nat) :
+    Option (Expr S me) → Except Err Nat
+  | none => .ok units
+  | some x => match x.eval cx with
+    | .error err => .error err
+    | .ok v => unitsOfVal res v
+
 /-- The target of a send: for a reply, the sender of the delivered entry (format 2: "Effect replies
 to …, which has no requester." when it has none). -/
 def replyTo (reply : Bool) (e : Entry) : Except Err (Option Nat) :=
@@ -104,18 +119,23 @@ def runEffects {S : Sig} {me : Fin S.machines} (c : Cfg) (e : Entry) :
         | .ok (st, outs, tn) =>
           .ok (st, { time := c.time + after, event := ev, payload := vs, target := some to,
                      sender := some me.val, inc := e.senderInc, senderInc := some own.inc } :: outs, tn)
-  | .request res cls units kind thenEv refused demand site pl :: rest, own =>
-    match evalPayload (ctxOf c e own) pl with
+  | .request res cls units ux kind thenEv refused demand site pl :: rest, own =>
+    -- the units (computed ones evaluated) before the payload, as format 2 orders them
+    match unitsOfE (ctxOf c e own) res units ux with
     | .error err => .error err
-    | .ok vs => match runEffects c e rest own with
+    | .ok n => match evalPayload (ctxOf c e own) pl with
       | .error err => .error err
-      | .ok (st, outs, tn) =>
-        .ok (st, opEntry c me.val (.req res cls units kind
-          { thenEv, refused, payload := vs, demand, site }) :: outs, tn)
-  | .release res cls units :: rest, own =>
-    match runEffects c e rest own with
+      | .ok vs => match runEffects c e rest own with
+        | .error err => .error err
+        | .ok (st, outs, tn) =>
+          .ok (st, opEntry c me.val (.req res cls n kind
+            { thenEv, refused, payload := vs, demand, site }) :: outs, tn)
+  | .release res cls units ux :: rest, own =>
+    match unitsOfE (ctxOf c e own) res units ux with
     | .error err => .error err
-    | .ok (st, outs, tn) => .ok (st, opEntry c me.val (.release res cls units) :: outs, tn)
+    | .ok n => match runEffects c e rest own with
+      | .error err => .error err
+      | .ok (st, outs, tn) => .ok (st, opEntry c me.val (.release res cls n) :: outs, tn)
   | .send ev l fan rep size chk pl :: rest, own =>
     match sizeOfE (ctxOf c e own) ev chk size with
     | .error err => .error err

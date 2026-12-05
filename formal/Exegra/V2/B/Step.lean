@@ -107,6 +107,13 @@ def sizeText (I : Info) (ev : Nat) (v : Core.Behav.Val) : String :=
     | w => w.typeName
   s!"Size of emit \"{I.event ev}\" must be an integer in [0, 2^40), got {got}."
 
+/-- Format 2's message for computed units that are not a whole number in `[1, 2^32)` (`unitsVal`). -/
+def unitsText (I : Info) (ri : Nat) (v : Core.Behav.Val) : String :=
+  let got := match toValue v with
+    | .num x => Json.write (.num x)
+    | w => w.typeName
+  s!"Effect units of \"{(I.input.resources.getD ri default).id}\" evaluated to {got}, not a whole number in [1, 2^32)."
+
 /-- The effects of one winner, recorded: the calculus's `runEffects`, repeated with the records
 format 2 keeps. `.error (j, err)`: effect `j` fails with `err`.
 
@@ -179,11 +186,17 @@ def effRec (I : Info) (sys : Core.Behav.Sys) {S : Core.Behav.Sig} {me : Fin S.ma
         next { st with outs := st.outs.filter (fun p => p.1.timer != some n) ++ [(ent, mt)], seq := st.seq + 1,
                        emits := st.emits ++ [er] }
     | .cancel n, _ => next { st with outs := st.outs.filter (fun p => p.1.timer != some n) }
-    | .request ri ci units kind thenEv refused demand site pl, _ =>
+    | .request ri ci units ux kind thenEv refused demand site pl, _ =>
+      match Core.Behav.unitsOfE cx ri units ux with
+      | .error err => .error (j, err)
+      | .ok n =>
       match Core.Behav.evalPayload cx pl with
       | .error err => .error (j, err)
-      | .ok vs => next { st with ops := st.ops ++ [(m, .req ri ci units kind { thenEv, refused, payload := vs, demand, site })] }
-    | .release ri ci units, _ => next { st with ops := st.ops ++ [(m, .release ri ci units)] }
+      | .ok vs => next { st with ops := st.ops ++ [(m, .req ri ci n kind { thenEv, refused, payload := vs, demand, site })] }
+    | .release ri ci units ux, _ =>
+      match Core.Behav.unitsOfE cx ri units ux with
+      | .error err => .error (j, err)
+      | .ok n => next { st with ops := st.ops ++ [(m, .release ri ci n)] }
     | .send ev l fan rp sz chk pl, _ =>
       -- a send over a link (Format2.lean:1513-1549): its size (a draw at a draw site), its
       -- payload, its target, then one message per receiver
@@ -437,6 +450,7 @@ def stepRecWith (I : Info) (sys : Core.Behav.Sys) (mask : List Bool) (c : Core.B
                 match effRec I sys (me := ⟨m, h⟩) b c0 e mt0 bh t ti fin 0 tr.effects t.effects
                     { own, seq, book := bk, plan := pln, sends := sds } with
                 | .error (_, .delay n v) => .error (delayText I n v)
+                | .error (_, .units ri v) => .error (unitsText I ri v)
                 | .error (_, .delayBound n) => .error s!"Delay of timer \"{I.timerName n}\" is 2^53 base units or more."
                 | .error (j, err) =>
                   let view := toConf I { c1 with machines := c1.machines.set m own } metas b rs created rcs lq

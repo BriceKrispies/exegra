@@ -119,6 +119,11 @@ def actsRec (I : Info) (sys : Core.Behav.Sys) (now : Nat) : List Core.Behav.Act 
     | .note (.completed ri r waited served) =>
       let rr : ResRecord := { rec_ ri r st.rs "completed" with waited := some waited, served := some served }
       actsRec I sys now as { st with recs := st.recs ++ [rr] }
+    | .note (.never ri r) =>
+      -- refused when made (format 2's `settleOne`): numbered as an enqueued request is
+      let rs := (r.id, st.seq) :: st.rs
+      let rr : ResRecord := { rec_ ri r rs "refused" with waited := some 0, reason := some "never" }
+      actsRec I sys now as { st with rs, seq := st.seq + 1, recs := st.recs ++ [rr] }
     | .note (.timedOut ri r waited) =>
       let rr : ResRecord := { rec_ ri r st.rs "timed-out" with waited := some waited, reason := some "timeout" }
       actsRec I sys now as { st with recs := st.recs ++ [rr] }
@@ -235,13 +240,22 @@ def msgOf (I : Info) (view : Conf) (mk : String) (inst payload : Value) (time : 
   | some m => m
   | none => fallback
 
+/-- The expression of computed units, if any. -/
+def unitsSrcs : UnitsIn → List String
+  | .expr src => [src]
+  | .lit _ => []
+
 /-- The expression sources of a format-2 effect, in evaluation order. -/
 def effSrcs : Effect → List String
   | .set _ (some (.str src)) => [src]
+  | .request _ _ _ u _ _ _ pl => unitsSrcs u ++ pl.filterMap fun (_, v) => match v with
+    | .str src => some src
+    | _ => none
+  | .release _ _ u => unitsSrcs u
   | .timer _ (.expr src _) _ pl => src :: pl.filterMap fun (_, v) => match v with
     | .str src => some src
     | _ => none
-  | .emit _ _ pl _ | .timer _ _ _ pl | .request _ _ _ _ _ _ _ pl => pl.filterMap fun (_, v) => match v with
+  | .emit _ _ pl _ | .timer _ _ _ pl => pl.filterMap fun (_, v) => match v with
     | .str src => some src
     | _ => none
   | .send _ size pl _ _ _ => (match size with | .expr src => [src] | _ => []) ++ pl.filterMap fun (_, v) =>
