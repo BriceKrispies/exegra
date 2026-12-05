@@ -1,0 +1,778 @@
+{
+ "faults": [],
+ "final": {
+  "activeFaults": [],
+  "down": [],
+  "incarnations": {
+   "lean-core-heap-flow": 0
+  },
+  "links": {},
+  "machines": {
+   "lean-core-heap-flow": {
+    "state": "lch-idle",
+    "vars": {
+     "base": 1358518,
+     "inputHeld": 1704758,
+     "outputHeld": 574621,
+     "perInput": 17312,
+     "perOutput": 9577
+    }
+   }
+  },
+  "meters": {},
+  "pending": [],
+  "resources": {
+   "lean-core-heap": {
+    "capacity": 4294967295,
+    "held": [],
+    "waiting": []
+   },
+   "lean-core-heap-input": {
+    "capacity": 4294967295,
+    "held": [],
+    "waiting": []
+   },
+   "lean-core-heap-reply": {
+    "capacity": 4294967295,
+    "held": [],
+    "waiting": []
+   }
+  },
+  "routeCounters": {},
+  "streams": {},
+  "time": 2,
+  "timers": {},
+  "workloads": {}
+ },
+ "initial": {
+  "activeFaults": [],
+  "down": [],
+  "incarnations": {
+   "lean-core-heap-flow": 0
+  },
+  "links": {},
+  "machines": {
+   "lean-core-heap-flow": {
+    "state": "lch-idle",
+    "vars": {
+     "base": 1358518,
+     "inputHeld": 0,
+     "outputHeld": 0,
+     "perInput": 17312,
+     "perOutput": 9577
+    }
+   }
+  },
+  "meters": {},
+  "pending": [
+   {
+    "event": "engine-call-started",
+    "payload": {
+     "inputBytes": 20000
+    },
+    "scheduledAt": 0,
+    "seq": 0,
+    "source": {
+     "kind": "scenario",
+     "step": 0
+    },
+    "time": 0
+   },
+   {
+    "event": "engine-call-replied",
+    "payload": {
+     "outputBytes": 60000,
+     "steps": 10
+    },
+    "scheduledAt": 1,
+    "seq": 1,
+    "source": {
+     "kind": "scenario",
+     "step": 1
+    },
+    "time": 1
+   },
+   {
+    "event": "engine-call-finished",
+    "payload": {},
+    "scheduledAt": 2,
+    "seq": 2,
+    "source": {
+     "kind": "scenario",
+     "step": 2
+    },
+    "time": 2
+   }
+  ],
+  "resources": {
+   "lean-core-heap": {
+    "capacity": 4294967295,
+    "held": [],
+    "waiting": []
+   },
+   "lean-core-heap-input": {
+    "capacity": 4294967295,
+    "held": [],
+    "waiting": []
+   },
+   "lean-core-heap-reply": {
+    "capacity": 4294967295,
+    "held": [],
+    "waiting": []
+   }
+  },
+  "routeCounters": {},
+  "streams": {},
+  "time": 0,
+  "timers": {},
+  "workloads": {}
+ },
+ "initialDraws": [],
+ "outcome": "quiescent",
+ "scenarioId": "lean-core-heap-sim",
+ "seed": null,
+ "steps": [
+  {
+   "config": {
+    "activeFaults": [],
+    "down": [],
+    "incarnations": {
+     "lean-core-heap-flow": 0
+    },
+    "links": {},
+    "machines": {
+     "lean-core-heap-flow": {
+      "state": "lch-running",
+      "vars": {
+       "base": 1358518,
+       "inputHeld": 1704758,
+       "outputHeld": 0,
+       "perInput": 17312,
+       "perOutput": 9577
+      }
+     }
+    },
+    "meters": {},
+    "pending": [
+     {
+      "event": "lean-heap-granted",
+      "payload": {
+       "class": "default",
+       "resource": "lean-core-heap",
+       "waited": 0
+      },
+      "scheduledAt": 0,
+      "seq": 4,
+      "source": {
+       "kind": "resource",
+       "outcome": "granted",
+       "request": 3,
+       "resource": "lean-core-heap"
+      },
+      "target": {
+       "behavior": "lean-core-heap-flow",
+       "incarnation": 0,
+       "instance": 0
+      },
+      "time": 0
+     },
+     {
+      "event": "engine-call-replied",
+      "payload": {
+       "outputBytes": 60000,
+       "steps": 10
+      },
+      "scheduledAt": 1,
+      "seq": 1,
+      "source": {
+       "kind": "scenario",
+       "step": 1
+      },
+      "time": 1
+     },
+     {
+      "event": "engine-call-finished",
+      "payload": {},
+      "scheduledAt": 2,
+      "seq": 2,
+      "source": {
+       "kind": "scenario",
+       "step": 2
+      },
+      "time": 2
+     }
+    ],
+    "resources": {
+     "lean-core-heap": {
+      "capacity": 4294967295,
+      "held": [
+       {
+        "class": "default",
+        "instance": "lean-core-heap-flow",
+        "units": 1704758
+       }
+      ],
+      "waiting": []
+     },
+     "lean-core-heap-input": {
+      "capacity": 4294967295,
+      "held": [],
+      "waiting": []
+     },
+     "lean-core-heap-reply": {
+      "capacity": 4294967295,
+      "held": [],
+      "waiting": []
+     }
+    },
+    "routeCounters": {},
+    "streams": {},
+    "time": 0,
+    "timers": {},
+    "workloads": {}
+   },
+   "draws": [],
+   "event": {
+    "id": "engine-call-started",
+    "payload": {
+     "inputBytes": 20000
+    },
+    "scheduledAt": 0,
+    "seq": 0,
+    "source": {
+     "kind": "scenario",
+     "step": 0
+    }
+   },
+   "faults": [],
+   "fired": [
+    {
+     "behavior": "lean-core-heap-flow",
+     "emitted": [],
+     "from": "lch-idle",
+     "guard": null,
+     "instance": 0,
+     "sets": [
+      {
+       "after": 1704758,
+       "before": 0,
+       "variable": "inputHeld"
+      }
+     ],
+     "to": "lch-running",
+     "transition": "lch-start"
+    }
+   ],
+   "ignored": [],
+   "index": 0,
+   "kind": "deliver",
+   "links": [],
+   "resources": [
+    {
+     "action": "enqueued",
+     "at": 0,
+     "class": "default",
+     "request": 3,
+     "resource": "lean-core-heap"
+    },
+    {
+     "action": "granted",
+     "at": 0,
+     "class": "default",
+     "request": 3,
+     "resource": "lean-core-heap",
+     "waited": 0
+    }
+   ],
+   "responsible": [
+    "engine-call-started",
+    "lch-start",
+    "lean-core-heap-flow",
+    "lean-call-boundary"
+   ],
+   "time": 0
+  },
+  {
+   "config": {
+    "activeFaults": [],
+    "down": [],
+    "incarnations": {
+     "lean-core-heap-flow": 0
+    },
+    "links": {},
+    "machines": {
+     "lean-core-heap-flow": {
+      "state": "lch-running",
+      "vars": {
+       "base": 1358518,
+       "inputHeld": 1704758,
+       "outputHeld": 0,
+       "perInput": 17312,
+       "perOutput": 9577
+      }
+     }
+    },
+    "meters": {},
+    "pending": [
+     {
+      "event": "engine-call-replied",
+      "payload": {
+       "outputBytes": 60000,
+       "steps": 10
+      },
+      "scheduledAt": 1,
+      "seq": 1,
+      "source": {
+       "kind": "scenario",
+       "step": 1
+      },
+      "time": 1
+     },
+     {
+      "event": "engine-call-finished",
+      "payload": {},
+      "scheduledAt": 2,
+      "seq": 2,
+      "source": {
+       "kind": "scenario",
+       "step": 2
+      },
+      "time": 2
+     }
+    ],
+    "resources": {
+     "lean-core-heap": {
+      "capacity": 4294967295,
+      "held": [
+       {
+        "class": "default",
+        "instance": "lean-core-heap-flow",
+        "units": 1704758
+       }
+      ],
+      "waiting": []
+     },
+     "lean-core-heap-input": {
+      "capacity": 4294967295,
+      "held": [],
+      "waiting": []
+     },
+     "lean-core-heap-reply": {
+      "capacity": 4294967295,
+      "held": [],
+      "waiting": []
+     }
+    },
+    "routeCounters": {},
+    "streams": {},
+    "time": 0,
+    "timers": {},
+    "workloads": {}
+   },
+   "draws": [],
+   "event": {
+    "id": "lean-heap-granted",
+    "payload": {
+     "class": "default",
+     "resource": "lean-core-heap",
+     "waited": 0
+    },
+    "scheduledAt": 0,
+    "seq": 4,
+    "source": {
+     "kind": "resource",
+     "outcome": "granted",
+     "request": 3,
+     "resource": "lean-core-heap"
+    },
+    "target": {
+     "behavior": "lean-core-heap-flow",
+     "incarnation": 0,
+     "instance": 0
+    }
+   },
+   "faults": [],
+   "fired": [],
+   "ignored": [
+    {
+     "behavior": "lean-core-heap-flow",
+     "considered": [],
+     "instance": 0,
+     "reason": "no-transition"
+    }
+   ],
+   "index": 1,
+   "kind": "deliver",
+   "links": [],
+   "resources": [],
+   "responsible": [
+    "lean-heap-granted"
+   ],
+   "time": 0
+  },
+  {
+   "config": {
+    "activeFaults": [],
+    "down": [],
+    "incarnations": {
+     "lean-core-heap-flow": 0
+    },
+    "links": {},
+    "machines": {
+     "lean-core-heap-flow": {
+      "state": "lch-replied",
+      "vars": {
+       "base": 1358518,
+       "inputHeld": 1704758,
+       "outputHeld": 574621,
+       "perInput": 17312,
+       "perOutput": 9577
+      }
+     }
+    },
+    "meters": {},
+    "pending": [
+     {
+      "event": "lean-heap-granted",
+      "payload": {
+       "class": "default",
+       "resource": "lean-core-heap",
+       "waited": 0
+      },
+      "scheduledAt": 1,
+      "seq": 6,
+      "source": {
+       "kind": "resource",
+       "outcome": "granted",
+       "request": 5,
+       "resource": "lean-core-heap"
+      },
+      "target": {
+       "behavior": "lean-core-heap-flow",
+       "incarnation": 0,
+       "instance": 0
+      },
+      "time": 1
+     },
+     {
+      "event": "engine-call-finished",
+      "payload": {},
+      "scheduledAt": 2,
+      "seq": 2,
+      "source": {
+       "kind": "scenario",
+       "step": 2
+      },
+      "time": 2
+     }
+    ],
+    "resources": {
+     "lean-core-heap": {
+      "capacity": 4294967295,
+      "held": [
+       {
+        "class": "default",
+        "instance": "lean-core-heap-flow",
+        "units": 1704758
+       },
+       {
+        "class": "default",
+        "instance": "lean-core-heap-flow",
+        "units": 574621
+       }
+      ],
+      "waiting": []
+     },
+     "lean-core-heap-input": {
+      "capacity": 4294967295,
+      "held": [],
+      "waiting": []
+     },
+     "lean-core-heap-reply": {
+      "capacity": 4294967295,
+      "held": [],
+      "waiting": []
+     }
+    },
+    "routeCounters": {},
+    "streams": {},
+    "time": 1,
+    "timers": {},
+    "workloads": {}
+   },
+   "draws": [],
+   "event": {
+    "id": "engine-call-replied",
+    "payload": {
+     "outputBytes": 60000,
+     "steps": 10
+    },
+    "scheduledAt": 1,
+    "seq": 1,
+    "source": {
+     "kind": "scenario",
+     "step": 1
+    }
+   },
+   "faults": [],
+   "fired": [
+    {
+     "behavior": "lean-core-heap-flow",
+     "emitted": [],
+     "from": "lch-running",
+     "guard": null,
+     "instance": 0,
+     "sets": [
+      {
+       "after": 574621,
+       "before": 0,
+       "variable": "outputHeld"
+      }
+     ],
+     "to": "lch-replied",
+     "transition": "lch-reply"
+    }
+   ],
+   "ignored": [],
+   "index": 2,
+   "kind": "deliver",
+   "links": [],
+   "resources": [
+    {
+     "action": "enqueued",
+     "at": 1,
+     "class": "default",
+     "request": 5,
+     "resource": "lean-core-heap"
+    },
+    {
+     "action": "granted",
+     "at": 1,
+     "class": "default",
+     "request": 5,
+     "resource": "lean-core-heap",
+     "waited": 0
+    }
+   ],
+   "responsible": [
+    "engine-call-replied",
+    "lch-reply",
+    "lean-core-heap-flow",
+    "lean-call-boundary"
+   ],
+   "time": 1
+  },
+  {
+   "config": {
+    "activeFaults": [],
+    "down": [],
+    "incarnations": {
+     "lean-core-heap-flow": 0
+    },
+    "links": {},
+    "machines": {
+     "lean-core-heap-flow": {
+      "state": "lch-replied",
+      "vars": {
+       "base": 1358518,
+       "inputHeld": 1704758,
+       "outputHeld": 574621,
+       "perInput": 17312,
+       "perOutput": 9577
+      }
+     }
+    },
+    "meters": {},
+    "pending": [
+     {
+      "event": "engine-call-finished",
+      "payload": {},
+      "scheduledAt": 2,
+      "seq": 2,
+      "source": {
+       "kind": "scenario",
+       "step": 2
+      },
+      "time": 2
+     }
+    ],
+    "resources": {
+     "lean-core-heap": {
+      "capacity": 4294967295,
+      "held": [
+       {
+        "class": "default",
+        "instance": "lean-core-heap-flow",
+        "units": 1704758
+       },
+       {
+        "class": "default",
+        "instance": "lean-core-heap-flow",
+        "units": 574621
+       }
+      ],
+      "waiting": []
+     },
+     "lean-core-heap-input": {
+      "capacity": 4294967295,
+      "held": [],
+      "waiting": []
+     },
+     "lean-core-heap-reply": {
+      "capacity": 4294967295,
+      "held": [],
+      "waiting": []
+     }
+    },
+    "routeCounters": {},
+    "streams": {},
+    "time": 1,
+    "timers": {},
+    "workloads": {}
+   },
+   "draws": [],
+   "event": {
+    "id": "lean-heap-granted",
+    "payload": {
+     "class": "default",
+     "resource": "lean-core-heap",
+     "waited": 0
+    },
+    "scheduledAt": 1,
+    "seq": 6,
+    "source": {
+     "kind": "resource",
+     "outcome": "granted",
+     "request": 5,
+     "resource": "lean-core-heap"
+    },
+    "target": {
+     "behavior": "lean-core-heap-flow",
+     "incarnation": 0,
+     "instance": 0
+    }
+   },
+   "faults": [],
+   "fired": [],
+   "ignored": [
+    {
+     "behavior": "lean-core-heap-flow",
+     "considered": [],
+     "instance": 0,
+     "reason": "no-transition"
+    }
+   ],
+   "index": 3,
+   "kind": "deliver",
+   "links": [],
+   "resources": [],
+   "responsible": [
+    "lean-heap-granted"
+   ],
+   "time": 1
+  },
+  {
+   "config": {
+    "activeFaults": [],
+    "down": [],
+    "incarnations": {
+     "lean-core-heap-flow": 0
+    },
+    "links": {},
+    "machines": {
+     "lean-core-heap-flow": {
+      "state": "lch-idle",
+      "vars": {
+       "base": 1358518,
+       "inputHeld": 1704758,
+       "outputHeld": 574621,
+       "perInput": 17312,
+       "perOutput": 9577
+      }
+     }
+    },
+    "meters": {},
+    "pending": [],
+    "resources": {
+     "lean-core-heap": {
+      "capacity": 4294967295,
+      "held": [],
+      "waiting": []
+     },
+     "lean-core-heap-input": {
+      "capacity": 4294967295,
+      "held": [],
+      "waiting": []
+     },
+     "lean-core-heap-reply": {
+      "capacity": 4294967295,
+      "held": [],
+      "waiting": []
+     }
+    },
+    "routeCounters": {},
+    "streams": {},
+    "time": 2,
+    "timers": {},
+    "workloads": {}
+   },
+   "draws": [],
+   "event": {
+    "id": "engine-call-finished",
+    "payload": {},
+    "scheduledAt": 2,
+    "seq": 2,
+    "source": {
+     "kind": "scenario",
+     "step": 2
+    }
+   },
+   "faults": [],
+   "fired": [
+    {
+     "behavior": "lean-core-heap-flow",
+     "emitted": [],
+     "from": "lch-replied",
+     "guard": null,
+     "instance": 0,
+     "sets": [],
+     "to": "lch-idle",
+     "transition": "lch-finish"
+    }
+   ],
+   "ignored": [],
+   "index": 4,
+   "kind": "deliver",
+   "links": [],
+   "resources": [
+    {
+     "action": "released",
+     "at": 2,
+     "class": "default",
+     "request": null,
+     "resource": "lean-core-heap",
+     "units": 1704758
+    },
+    {
+     "action": "released",
+     "at": 2,
+     "class": "default",
+     "request": null,
+     "resource": "lean-core-heap",
+     "units": 574621
+    }
+   ],
+   "responsible": [
+    "engine-call-finished",
+    "lch-finish",
+    "lean-core-heap-flow",
+    "lean-call-boundary"
+   ],
+   "time": 2
+  }
+ ],
+ "stepsTaken": 5,
+ "timeUnit": "us",
+ "truncated": false,
+ "version": 2
+}

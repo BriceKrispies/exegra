@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { CLAIM_METHODS, methodEvaluation, methodNeedsLean, methodsOf } from '../../src/core/claim-methods.js';
 import { STRUCTURAL_EVALUATORS } from '../../src/core/claims/structural.js';
 
-const FAMILIES = ['structural', 'data-model', 'trace', 'journey', 'replay', 'data-cases', 'refinement', 'composition', 'metric', 'liveness', 'lean', 'conformance', 'evidence'];
+const FAMILIES = ['structural', 'data-model', 'trace', 'journey', 'replay', 'data-cases', 'refinement', 'composition', 'metric', 'liveness', 'lean', 'conformance', 'evidence', 'fidelity'];
 const MODEL_FAMILIES = ['structural', 'data-model', 'trace', 'journey', 'replay', 'data-cases', 'refinement', 'composition'];
 
 // @evidence claim-methods-described

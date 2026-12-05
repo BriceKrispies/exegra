@@ -45,6 +45,8 @@ const STORES = [
   { file: 'src/app/main.js', needle: 'sessionStorage.setItem(cameraKey()', locators: ['exegra.camera.'], store: 'camera-memory' },
   { file: 'src/ui/toolbar.js', needle: 'URL.createObjectURL', locators: ['.exegra.json'], store: 'project-bundle' },
   { file: 'cli/sim-commands.js', needle: 'stableStringify(trace', locators: ['trace --out'], store: 'cli-outputs' },
+  { file: 'cli/measure-commands.js', needle: 'fs.writeFileSync(file, before', locators: ['exegra measure --out'], store: 'measurement-recordings' },
+  { file: 'cli/measure-commands.js', needle: 'JSON.stringify(ops, null, 2)', locators: ['fit --out'], store: 'cli-outputs' },
   { file: 'cli/model-commands.js', needle: 'writeFileSync(dest, text)', locators: ['markdown --out'], store: 'markdown-export' },
   { file: 'cli/model-commands.js', needle: 'writeFileSync(target, `${JSON.stringify(ops', locators: ['cover --write'], store: 'cli-outputs' },
   { file: 'tools/differential.js', fn: 'saveMismatches', locators: ['test-results/differential/'], store: 'differential-artifacts' },

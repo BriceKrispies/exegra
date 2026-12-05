@@ -3292,6 +3292,18 @@
   },
   {
    "id": "two-session-write"
+  },
+  {
+   "id": "engine-call-started"
+  },
+  {
+   "id": "engine-call-replied"
+  },
+  {
+   "id": "engine-call-finished"
+  },
+  {
+   "id": "lean-heap-granted"
   }
  ],
  "faults": [],
