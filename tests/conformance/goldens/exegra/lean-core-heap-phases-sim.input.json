@@ -58,11 +58,11 @@
    ],
    "variables": [
     {
-     "initial": 1358518,
+     "initial": 1349648,
      "name": "base"
     },
     {
-     "initial": 17312,
+     "initial": 18977,
      "name": "perInput"
     },
     {
@@ -84,7 +84,7 @@
      "effects": [
       {
        "set": "held",
-       "to": "1 + (event.outputBytes * perOutput - (event.outputBytes * perOutput) % 1000) / 1000"
+       "to": "1 + (event.values * perValue - (event.values * perValue) % 1000) / 1000 + (event.stringBytes * perStringByte - (event.stringBytes * perStringByte) % 1000) / 1000"
       },
       {
        "acquire": "lean-core-heap-reply",
@@ -129,8 +129,12 @@
    ],
    "variables": [
     {
-     "initial": 9577,
-     "name": "perOutput"
+     "initial": 115885,
+     "name": "perValue"
+    },
+    {
+     "initial": 2530,
+     "name": "perStringByte"
     },
     {
      "initial": 0,
@@ -690,7 +694,9 @@
     "event": "engine-call-replied",
     "payload": {
      "outputBytes": 60000,
-     "steps": 10
+     "steps": 10,
+     "stringBytes": 40000,
+     "values": 4000
     }
    },
    {

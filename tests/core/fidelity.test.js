@@ -16,7 +16,7 @@ import { replayRecordedTrace, replayRuns } from '../../src/core/replay.js';
 import { fitParameters, evaluateFidelity, setBuildProvider, splitFit, predictRun } from '../../src/core/claims/fidelity.js';
 import { engineInput } from '../../src/core/engine.js';
 import { evaluateClaim } from '../../src/core/claims.js';
-import { measureRuns, measureHeader } from '../../tools/measure.js';
+import { measureRuns, measureHeader, jsonShape } from '../../tools/measure.js';
 
 const SPEC = fs.readFileSync(new URL('../fixtures/fidelity/spec.jsonc', import.meta.url), 'utf8');
 const { model } = analyzeSpec(SPEC);
@@ -118,6 +118,9 @@ test('measuring runs each engine call on a fresh Lean instance and records repea
   assert.ok(m.rows[0].payload.inputBytes > 0);
   assert.ok(m.rows[1].payload.outputBytes > 0);
   assert.equal(m.rows[1].payload.steps, 3); // the two input steps and the heap-granted delivery
+  // The reply's shape: its JSON values and the bytes of its strings and keys.
+  assert.ok(m.rows[1].payload.values > 0 && m.rows[1].payload.stringBytes > 0);
+  assert.deepEqual(jsonShape({ a: 'bc', d: [1, null] }), { values: 5, stringBytes: 4 });
   const peak = m.rows[2].measures['lean-heap-peak'];
   assert.ok(peak > 0);
   // Fresh instances: both repeats read the same peak, and measuring again reads it again.
@@ -214,6 +217,10 @@ test('fit and hold-out runs are disjoint, and explicit lists are checked', () =>
   const over = /** @type {any} */ (splitFit(ids, { fit: ['a', 'b'], holdout: ['b'] }));
   assert.equal(over.ok, false);
   assert.match(over.explanation, /never be fitted on/);
+  // A matching rule holds out every run whose id contains one of its strings, in whatever order they were recorded.
+  const byRule = splitFit(['a/x', 'b/y', 'a/x--none', 'c/z'], { split: { holdoutMatching: ['b/', '--'] } });
+  assert.deepEqual(byRule, { ok: true, fit: ['a/x', 'c/z'], holdout: ['b/y', 'a/x--none'] });
+  assert.equal(splitFit(['a'], { split: { holdoutMatching: [] } }).ok, false);
 });
 
 // exegra fit recovers the coefficients of a known model from synthetic fit runs, in exact arithmetic, without reading

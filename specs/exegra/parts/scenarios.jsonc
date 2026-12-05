@@ -1287,7 +1287,9 @@
           "event": "engine-call-replied",
           "payload": {
             "outputBytes": 60000,
-            "steps": 10
+            "steps": 10,
+            "values": 4000,
+            "stringBytes": 40000
           }
         },
         {
@@ -1317,7 +1319,9 @@
           "event": "engine-call-replied",
           "payload": {
             "outputBytes": 60000,
-            "steps": 10
+            "steps": 10,
+            "values": 4000,
+            "stringBytes": 40000
           }
         },
         {
@@ -1346,7 +1350,9 @@
           "event": "engine-call-replied",
           "payload": {
             "outputBytes": 77877,
-            "steps": 10
+            "steps": 10,
+            "values": 7777,
+            "stringBytes": 55555
           }
         },
         {

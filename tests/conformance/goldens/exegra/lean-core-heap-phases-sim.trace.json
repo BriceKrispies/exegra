@@ -12,16 +12,17 @@
    "lean-input-heap-flow": {
     "state": "lih-idle",
     "vars": {
-     "base": 1358518,
-     "held": 1704758,
-     "perInput": 17312
+     "base": 1349648,
+     "held": 1729188,
+     "perInput": 18977
     }
    },
    "lean-reply-heap-flow": {
     "state": "lrh-idle",
     "vars": {
-     "held": 574621,
-     "perOutput": 9577
+     "held": 564741,
+     "perStringByte": 2530,
+     "perValue": 115885
     }
    }
   },
@@ -62,16 +63,17 @@
    "lean-input-heap-flow": {
     "state": "lih-idle",
     "vars": {
-     "base": 1358518,
+     "base": 1349648,
      "held": 0,
-     "perInput": 17312
+     "perInput": 18977
     }
    },
    "lean-reply-heap-flow": {
     "state": "lrh-idle",
     "vars": {
      "held": 0,
-     "perOutput": 9577
+     "perStringByte": 2530,
+     "perValue": 115885
     }
    }
   },
@@ -94,7 +96,9 @@
     "event": "engine-call-replied",
     "payload": {
      "outputBytes": 60000,
-     "steps": 10
+     "steps": 10,
+     "stringBytes": 40000,
+     "values": 4000
     },
     "scheduledAt": 1,
     "seq": 1,
@@ -157,16 +161,17 @@
      "lean-input-heap-flow": {
       "state": "lih-running",
       "vars": {
-       "base": 1358518,
-       "held": 1704758,
-       "perInput": 17312
+       "base": 1349648,
+       "held": 1729188,
+       "perInput": 18977
       }
      },
      "lean-reply-heap-flow": {
       "state": "lrh-idle",
       "vars": {
        "held": 0,
-       "perOutput": 9577
+       "perStringByte": 2530,
+       "perValue": 115885
       }
      }
     },
@@ -198,7 +203,9 @@
       "event": "engine-call-replied",
       "payload": {
        "outputBytes": 60000,
-       "steps": 10
+       "steps": 10,
+       "stringBytes": 40000,
+       "values": 4000
       },
       "scheduledAt": 1,
       "seq": 1,
@@ -232,7 +239,7 @@
        {
         "class": "default",
         "instance": "lean-input-heap-flow",
-        "units": 1704758
+        "units": 1729188
        }
       ],
       "waiting": []
@@ -272,7 +279,7 @@
      "instance": 0,
      "sets": [
       {
-       "after": 1704758,
+       "after": 1729188,
        "before": 0,
        "variable": "held"
       }
@@ -330,16 +337,17 @@
      "lean-input-heap-flow": {
       "state": "lih-running",
       "vars": {
-       "base": 1358518,
-       "held": 1704758,
-       "perInput": 17312
+       "base": 1349648,
+       "held": 1729188,
+       "perInput": 18977
       }
      },
      "lean-reply-heap-flow": {
       "state": "lrh-idle",
       "vars": {
        "held": 0,
-       "perOutput": 9577
+       "perStringByte": 2530,
+       "perValue": 115885
       }
      }
     },
@@ -349,7 +357,9 @@
       "event": "engine-call-replied",
       "payload": {
        "outputBytes": 60000,
-       "steps": 10
+       "steps": 10,
+       "stringBytes": 40000,
+       "values": 4000
       },
       "scheduledAt": 1,
       "seq": 1,
@@ -383,7 +393,7 @@
        {
         "class": "default",
         "instance": "lean-input-heap-flow",
-        "units": 1704758
+        "units": 1729188
        }
       ],
       "waiting": []
@@ -461,16 +471,17 @@
      "lean-input-heap-flow": {
       "state": "lih-running",
       "vars": {
-       "base": 1358518,
-       "held": 1704758,
-       "perInput": 17312
+       "base": 1349648,
+       "held": 1729188,
+       "perInput": 18977
       }
      },
      "lean-reply-heap-flow": {
       "state": "lrh-replied",
       "vars": {
-       "held": 574621,
-       "perOutput": 9577
+       "held": 564741,
+       "perStringByte": 2530,
+       "perValue": 115885
       }
      }
     },
@@ -522,7 +533,7 @@
        {
         "class": "default",
         "instance": "lean-input-heap-flow",
-        "units": 1704758
+        "units": 1729188
        }
       ],
       "waiting": []
@@ -533,7 +544,7 @@
        {
         "class": "default",
         "instance": "lean-reply-heap-flow",
-        "units": 574621
+        "units": 564741
        }
       ],
       "waiting": []
@@ -550,7 +561,9 @@
     "id": "engine-call-replied",
     "payload": {
      "outputBytes": 60000,
-     "steps": 10
+     "steps": 10,
+     "stringBytes": 40000,
+     "values": 4000
     },
     "scheduledAt": 1,
     "seq": 1,
@@ -569,7 +582,7 @@
      "instance": 0,
      "sets": [
       {
-       "after": 574621,
+       "after": 564741,
        "before": 0,
        "variable": "held"
       }
@@ -627,16 +640,17 @@
      "lean-input-heap-flow": {
       "state": "lih-running",
       "vars": {
-       "base": 1358518,
-       "held": 1704758,
-       "perInput": 17312
+       "base": 1349648,
+       "held": 1729188,
+       "perInput": 18977
       }
      },
      "lean-reply-heap-flow": {
       "state": "lrh-replied",
       "vars": {
-       "held": 574621,
-       "perOutput": 9577
+       "held": 564741,
+       "perStringByte": 2530,
+       "perValue": 115885
       }
      }
     },
@@ -666,7 +680,7 @@
        {
         "class": "default",
         "instance": "lean-input-heap-flow",
-        "units": 1704758
+        "units": 1729188
        }
       ],
       "waiting": []
@@ -677,7 +691,7 @@
        {
         "class": "default",
         "instance": "lean-reply-heap-flow",
-        "units": 574621
+        "units": 564741
        }
       ],
       "waiting": []
@@ -750,16 +764,17 @@
      "lean-input-heap-flow": {
       "state": "lih-idle",
       "vars": {
-       "base": 1358518,
-       "held": 1704758,
-       "perInput": 17312
+       "base": 1349648,
+       "held": 1729188,
+       "perInput": 18977
       }
      },
      "lean-reply-heap-flow": {
       "state": "lrh-idle",
       "vars": {
-       "held": 574621,
-       "perOutput": 9577
+       "held": 564741,
+       "perStringByte": 2530,
+       "perValue": 115885
       }
      }
     },
@@ -833,7 +848,7 @@
      "class": "default",
      "request": null,
      "resource": "lean-core-heap-input",
-     "units": 1704758
+     "units": 1729188
     },
     {
      "action": "released",
@@ -841,7 +856,7 @@
      "class": "default",
      "request": null,
      "resource": "lean-core-heap-reply",
-     "units": 574621
+     "units": 564741
     }
    ],
    "responsible": [

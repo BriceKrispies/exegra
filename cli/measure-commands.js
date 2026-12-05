@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { measureRuns, measureHeader, leanBuild } from '../tools/measure.js';
+import { variantsOf } from '../tools/record-goldens.js';
 import { traceDigest } from '../src/core/recorded-trace.js';
 import { PROBE_READINGS } from '../src/core/probes.js';
 import { fitParameters } from '../src/core/claims/fidelity.js';
@@ -12,9 +13,9 @@ import { CliError, usage, INLINE_OPTIONS, listValue, requireModel, requireEntity
 /** @type {Record<string, import('./context.js').CommandDef>} */
 export const MEASURE_COMMANDS = {
   measure: {
-    usage: 'measure [--scenarios a,b] [--repeat N] [--probes a,b] [--out <file.jsonl>] [--append]',
-    summary: 'Run the engine call of each scenario of the project alone on a fresh instance of the Lean core, --repeat times (default 3), and record what it received and replied and what the probes read (docs/fidelity.md, "Recording"): rows engine-call-started {inputBytes}, engine-call-replied {outputBytes, steps} and engine-call-finished with measures, one run per scenario, named <project>/<scenario>. A reading the registry marks deterministic must repeat exactly, or the run is not recorded (skipped, reason nondeterministic). --out writes the rows as JSON Lines with a header (the tool, the Lean build, the Node version, the date), --append adds the runs to an existing file without a second header. Prints the runs, what was skipped and the digest of the file.',
-    options: { scenarios: { type: 'string' }, repeat: { type: 'string' }, probes: { type: 'string' }, out: { type: 'string' }, append: { type: 'boolean' }, ...INLINE_OPTIONS },
+    usage: 'measure [--scenarios a,b] [--variants] [--repeat N] [--probes a,b] [--out <file.jsonl>] [--append]',
+    summary: 'Run the engine call of each scenario of the project alone on a fresh instance of the Lean core, --repeat times (default 3), and record what it received and replied and what the probes read (docs/fidelity.md, "Recording"): rows engine-call-started {inputBytes}, engine-call-replied {outputBytes, steps, values, stringBytes} and engine-call-finished with measures, one run per scenario, named <project>/<scenario>; --variants measures instead the fault variants of each scenario that declares faults: with none of them (<scenario>--none) and, when it declares several, with each alone (<scenario>--<fault>), as the conformance goldens do; the scenarios as declared are what a run without it measures. A reading the registry marks deterministic must repeat exactly, or the run is not recorded (skipped, reason nondeterministic). --out writes the rows as JSON Lines with a header (the tool, the Lean build, the Node version, the date), --append adds the runs to an existing file without a second header. Prints the runs, what was skipped and the digest of the file.',
+    options: { scenarios: { type: 'string' }, variants: { type: 'boolean' }, repeat: { type: 'string' }, probes: { type: 'string' }, out: { type: 'string' }, append: { type: 'boolean' }, ...INLINE_OPTIONS },
     run: async (ctx) => {
       const { project } = await loadProject(ctx);
       const model = requireModel(project);
@@ -26,7 +27,8 @@ export const MEASURE_COMMANDS = {
       const repeat = Number(positiveInt(ctx.values.repeat, "repeat", 3));
       // An inline specification (--spec) is named by its directory relative to the repository.
       const prefix = typeof ctx.values.spec === 'string' ? path.relative(REPO_ROOT, path.dirname(path.resolve(process.cwd(), ctx.values.spec))).split(path.sep).join('/') : ctx.projectName;
-      const runs = wanted.map((s) => ({ id: `${prefix}/${s}`, scenario: s }));
+      const runs = wanted.flatMap((s) => (ctx.values.variants === true ? variantsOf(model, s).filter((v) => v.name !== s) : [{ name: s, scenarioId: s, faults: undefined }])
+        .map((v) => ({ id: `${prefix}/${v.name}`, scenario: v.scenarioId, faults: v.faults })));
       const m = measureRuns(model, runs, { repeat, probes });
       /** @type {{file: string, digest: string}|null} */
       let written = null;
@@ -49,7 +51,8 @@ export const MEASURE_COMMANDS = {
         } else {
           lines.unshift(JSON.stringify(measureHeader({ build: leanBuild(), date: new Date().toISOString().slice(0, 10), repeat, projects: [prefix], node: process.version })));
         }
-        fs.writeFileSync(file, before + lines.join('\n') + '\n');
+        // A run of no scenarios appends nothing (not a blank line).
+        fs.writeFileSync(file, before + (lines.length ? lines.join('\n') + '\n' : ''));
         written = { file: ctx.values.out, digest: traceDigest(fs.readFileSync(file, 'utf8')) };
       }
       const runsOut = [];

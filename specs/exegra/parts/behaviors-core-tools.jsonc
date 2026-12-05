@@ -2069,12 +2069,12 @@
         {
           "name": "base",
           "type": "number",
-          "initial": 1358518
+          "initial": 1349648
         },
         {
           "name": "perInput",
           "type": "number",
-          "initial": 17312
+          "initial": 18977
         },
         {
           "name": "held",
@@ -2142,9 +2142,14 @@
       "description": "Holds the demand of the reply from the reply to the end of the call.",
       "variables": [
         {
-          "name": "perOutput",
+          "name": "perValue",
           "type": "number",
-          "initial": 9577
+          "initial": 115885
+        },
+        {
+          "name": "perStringByte",
+          "type": "number",
+          "initial": 2530
         },
         {
           "name": "held",
@@ -2171,7 +2176,7 @@
           "effects": [
             {
               "set": "held",
-              "to": "1 + (event.outputBytes * perOutput - (event.outputBytes * perOutput) % 1000) / 1000"
+              "to": "1 + (event.values * perValue - (event.values * perValue) % 1000) / 1000 + (event.stringBytes * perStringByte - (event.stringBytes * perStringByte) % 1000) / 1000"
             },
             {
               "acquire": "lean-core-heap-reply",
@@ -2209,7 +2214,7 @@
       "name": "Lean heap of one engine call",
       "subject": "lean-call-boundary",
       "initial": "lch-idle",
-      "description": "The heap of one engine.run call: base + perInput/1000 per request byte from the start, + 1 + perOutput/1000 per reply byte from the reply, all released at the end. Its most held is what the probe lean-heap-peak reads. It abstracts the two phases and declares that it holds exactly what they hold together. It names the members' grant event as its own without consuming it (a known limit of quantity refinement, docs/fidelity.md).",
+      "description": "The heap of one engine.run call (round 2, docs/fidelity-worked-example.md): base + perInput/1000 per request byte from the start, then 1 + perValue/1000 per JSON value of the reply + perStringByte/1000 per byte of its strings and keys from the reply, all released at the end. The Lean core holds the trace it builds as one object per value, so the reply's shape, not its byte count, is what costs memory. Its most held is what the probe lean-heap-peak reads. It abstracts the two phases and declares that it holds exactly what they hold together; it names the members' grant event as its own without consuming it (a known limit of quantity refinement, docs/fidelity.md).",
       "abstracts": {
         "members": [
           "lean-input-heap-flow",
@@ -2230,17 +2235,22 @@
         {
           "name": "base",
           "type": "number",
-          "initial": 1358518
+          "initial": 1349648
         },
         {
           "name": "perInput",
           "type": "number",
-          "initial": 17312
+          "initial": 18977
         },
         {
-          "name": "perOutput",
+          "name": "perValue",
           "type": "number",
-          "initial": 9577
+          "initial": 115885
+        },
+        {
+          "name": "perStringByte",
+          "type": "number",
+          "initial": 2530
         },
         {
           "name": "inputHeld",
@@ -2295,7 +2305,7 @@
           "effects": [
             {
               "set": "outputHeld",
-              "to": "1 + (event.outputBytes * perOutput - (event.outputBytes * perOutput) % 1000) / 1000"
+              "to": "1 + (event.values * perValue - (event.values * perValue) % 1000) / 1000 + (event.stringBytes * perStringByte - (event.stringBytes * perStringByte) % 1000) / 1000"
             },
             {
               "acquire": "lean-core-heap",

@@ -116,6 +116,14 @@ export function splitFit(runIds, ev) {
     return { ok: true, fit, holdout };
   }
   const split = ev.split && typeof ev.split === 'object' ? ev.split : {};
+  // A rule fixed before the hold-out runs exist: every run whose id contains one of the strings is held out, every
+  // other run is fitted on. Runs recorded later (another system, fault variants) are then held out by construction.
+  if (Array.isArray(split.holdoutMatching)) {
+    const keys = split.holdoutMatching.filter((/** @type {any} */ x) => typeof x === 'string' && x.length);
+    if (!keys.length) return { ok: false, explanation: 'split.holdoutMatching lists no strings.' };
+    const held = (/** @type {string} */ id) => keys.some((/** @type {string} */ k) => id.includes(k));
+    return { ok: true, fit: runIds.filter((id) => !held(id)), holdout: runIds.filter(held) };
+  }
   const every = Number.isInteger(split.every) && split.every >= 2 ? split.every : 2;
   const off = Number.isInteger(split.holdout) && split.holdout >= 0 && split.holdout < every ? split.holdout : 1;
   return { ok: true, fit: runIds.filter((_, i) => i % every !== off), holdout: runIds.filter((_, i) => i % every === off) };

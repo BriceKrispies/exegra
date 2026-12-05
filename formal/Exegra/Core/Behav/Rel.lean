@@ -21,7 +21,8 @@ def DrawsOk (sys : Sys) (ds : List Nat) : Prop :=
   ds.length = sys.dists.length ∧ ∀ p ∈ ds.zip sys.dists, p.1 ∈ p.2.support
 
 instance (sys : Sys) (ds : List Nat) : Decidable (DrawsOk sys ds) :=
-  inferInstanceAs (Decidable (_ ∧ _))
+  decidable_of_iff (ds.length = sys.dists.length ∧ ∀ p ∈ ds.zip sys.dists, p.2.supportMem p.1 = true)
+    (by simp only [DrawsOk, Dist.supportMem_iff])
 
 /-- The entry `e` may be delivered from `c`: it is pending, of minimal time, and not after
 `stopAt`. -/

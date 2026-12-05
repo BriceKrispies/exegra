@@ -2143,7 +2143,7 @@
     {
       "id": "engine-call-replied",
       "name": "Engine call replied",
-      "description": "The Lean core wrote its reply of outputBytes UTF-8 bytes; steps is the trace's step count.",
+      "description": "The Lean core wrote its reply of outputBytes UTF-8 bytes; steps is the trace's step count, values the number of JSON values in the reply and stringBytes the UTF-8 bytes of its strings and keys (the core holds the trace as one object per value).",
       "payload": [
         {
           "name": "outputBytes",
@@ -2151,6 +2151,14 @@
         },
         {
           "name": "steps",
+          "type": "number"
+        },
+        {
+          "name": "values",
+          "type": "number"
+        },
+        {
+          "name": "stringBytes",
           "type": "number"
         }
       ]

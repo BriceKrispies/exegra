@@ -250,6 +250,72 @@ def Dist.support : Dist → List Nat
     | [] => []
     | x :: xs => List.range' (xs.foldl min x) (xs.foldl max x + 1 - xs.foldl min x)
 
+/-- The first value of a distribution's support (`0` when it has none), computed without building
+the support: a draw that is not made takes it, every step, and the support of `uniform 0 1000000` is a
+million values (docs/fidelity-worked-example.md: that list was 40 MB of a single run's heap).
+`Dist.first_eq` proves it is `d.support.headD 0`. -/
+def Dist.first : Dist → Nat
+  | .fixed v => v
+  | .choice vs => vs.headD 0
+  | .uniform lo hi => if lo ≤ hi then lo else 0
+  | .table pts =>
+    match pts.map Prod.snd with
+    | [] => 0
+    | x :: xs => if xs.foldl min x ≤ xs.foldl max x then xs.foldl min x else 0
+
+theorem Dist.first_eq (d : Dist) : d.first = d.support.headD 0 := by
+  cases d with
+  | fixed v => rfl
+  | choice vs => rfl
+  | uniform lo hi =>
+    simp only [Dist.first, Dist.support]
+    split
+    · rename_i h
+      obtain ⟨n, hn⟩ : ∃ n, hi + 1 - lo = n + 1 := ⟨hi - lo, by omega⟩
+      rw [hn, List.range'_succ]; rfl
+    · rename_i h
+      have : hi + 1 - lo = 0 := by omega
+      rw [this]; rfl
+  | table pts =>
+    simp only [Dist.first, Dist.support]
+    split
+    · rfl
+    · rename_i x xs _
+      split
+      · rename_i h
+        obtain ⟨n, hn⟩ : ∃ n, xs.foldl max x + 1 - xs.foldl min x = n + 1 :=
+          ⟨xs.foldl max x - xs.foldl min x, by omega⟩
+        rw [hn, List.range'_succ]; rfl
+      · rename_i h
+        have : xs.foldl max x + 1 - xs.foldl min x = 0 := by omega
+        rw [this]; rfl
+
+/-- Whether `v` is in a distribution's support, decided without building it (`Dist.supportMem_iff`):
+a step checks every draw this way, and `List` membership built the whole support first. -/
+def Dist.supportMem (d : Dist) (v : Nat) : Bool :=
+  match d with
+  | .fixed w => v == w
+  | .choice vs => vs.contains v
+  | .uniform lo hi => decide (lo ≤ v ∧ v ≤ hi)
+  | .table pts =>
+    match pts.map Prod.snd with
+    | [] => false
+    | x :: xs => decide (xs.foldl min x ≤ v ∧ v ≤ xs.foldl max x)
+
+theorem Dist.supportMem_iff (d : Dist) (v : Nat) : d.supportMem v = true ↔ v ∈ d.support := by
+  cases d with
+  | fixed w => simp [Dist.supportMem, Dist.support]
+  | choice vs => simp [Dist.supportMem, Dist.support]
+  | uniform lo hi =>
+    simp only [Dist.supportMem, Dist.support, decide_eq_true_eq, List.mem_range'_1]
+    omega
+  | table pts =>
+    simp only [Dist.supportMem, Dist.support]
+    split
+    · simp
+    · simp only [decide_eq_true_eq, List.mem_range'_1]
+      omega
+
 /-- A well-formed distribution has a value to draw. -/
 def Dist.wf : Dist → Bool
   | .fixed _ => true

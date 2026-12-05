@@ -455,7 +455,7 @@
   {
    "path": "cli/measure-commands.js",
    "language": "js",
-   "digest": "sha256:7dde07362d32533982d1e968d046b2182165396f35c8aaafe5668e285c402342",
+   "digest": "sha256:1c742e7f1897e3e739ef490a426860469281cefdd2c5c3162394782e7222e597",
    "imports": [
     {
      "spec": "node:fs",
@@ -473,6 +473,12 @@
      "spec": "../tools/measure.js",
      "how": "static",
      "resolved": "tools/measure.js",
+     "external": false
+    },
+    {
+     "spec": "../tools/record-goldens.js",
+     "how": "static",
+     "resolved": "tools/record-goldens.js",
      "external": false
     },
     {
@@ -2333,7 +2339,7 @@
   {
    "path": "formal/Exegra/Core/Behav/Rel.lean",
    "language": "lean",
-   "digest": "sha256:ae5ad1fdf9d869e0de7c2df2118d5fc731dce55e7dd7da2e5185b14c5b739652",
+   "digest": "sha256:53369d9d7fe9ad573c6a7602f11e68127889ea2a91b94cd1aab163c13a76c47b",
    "imports": [
     {
      "spec": "Exegra.Core.Behav.Routes",
@@ -2359,7 +2365,7 @@
   {
    "path": "formal/Exegra/Core/Behav/Settle.lean",
    "language": "lean",
-   "digest": "sha256:59f525364fef29e68b39c5154180ddf05ec580f235b4d8441849ec90af893885",
+   "digest": "sha256:778957fa589286b5ecb682cfb8e2b588c37a01d8cfcef7f7d9ad489ef17a863d",
    "imports": [
     {
      "spec": "Exegra.Core.Behav.Step",
@@ -2424,7 +2430,7 @@
   {
    "path": "formal/Exegra/Core/Behav/Syntax.lean",
    "language": "lean",
-   "digest": "sha256:7aa4306a1c6df53cd0e153c2b9a67398ac802da55729644d3097746146f83ab8",
+   "digest": "sha256:ce8fc8d21eccd7039a313d9039061e755fa191659aa5aefe21d0c9c123b200ab",
    "imports": [
     {
      "spec": "Exegra.Core.LTS",
@@ -2526,7 +2532,7 @@
   {
    "path": "formal/Exegra/Core/BehavExec.lean",
    "language": "lean",
-   "digest": "sha256:e6e00e07a00ae77122299966e5cd30c597966f4a2f8e6db297a02dffef3a82a6",
+   "digest": "sha256:df096bf31b769e289da9d184f53f109d6c3102c03a337a48c24158927d0fb10c",
    "imports": [
     {
      "spec": "Exegra.Core.Behav.Facts",
@@ -4333,7 +4339,7 @@
   {
    "path": "src/core/claim-methods.js",
    "language": "js",
-   "digest": "sha256:7f1cf23442ebd53f8bb26ea251feb2995258d18c4a32bd54d7d71d6f1639ad04",
+   "digest": "sha256:c0f14208f1b80983a63ca0556ce797258e4986d40d9a6bbba908e7e9bdafba09",
    "imports": []
   },
   {
@@ -4629,7 +4635,7 @@
   {
    "path": "src/core/claims/fidelity.js",
    "language": "js",
-   "digest": "sha256:7cc3d968e31ed29b65bbdeca75257b73e37d113b869d5a0febc9ecdf15e3504e",
+   "digest": "sha256:2652a1a0b3376508108e282b17348bb335cb57ec02be7fd84b3112c1bbdb72fa",
    "imports": [
     {
      "spec": "../recorded-trace.js",
@@ -9252,7 +9258,7 @@
   {
    "path": "tools/measure.js",
    "language": "js",
-   "digest": "sha256:a7719ce65e51212704a673f893630be9de5efea7d4f708df1fd47605e1de9adc",
+   "digest": "sha256:14d0db13f77eef25e22bdcae5f45f5196e78a70a9b8a71ad2d73d729e8f62bf9",
    "imports": [
     {
      "spec": "../src/core/lean.js",
@@ -12086,6 +12092,12 @@
    "line": 29
   },
   {
+   "claim": "draw-memory-independent-of-support",
+   "ref": "tests/core/draw-memory.test.js#the heap of a run with a uniform draw is the same for ten values and for a million",
+   "file": "tests/core/draw-memory.test.js",
+   "line": 26
+  },
+  {
    "claim": "edit-history-checks-observers",
    "ref": "tests/core/edit-history.test.js",
    "file": "tests/core/edit-history.test.js",
@@ -12287,25 +12299,25 @@
    "claim": "measure-records-fresh-engine-calls",
    "ref": "tests/core/fidelity.test.js#appending to a recording keeps one build and one repeat count under its header",
    "file": "tests/core/fidelity.test.js",
-   "line": 133
+   "line": 136
   },
   {
    "claim": "replay-reports-measure-divergence",
    "ref": "tests/core/fidelity.test.js#a replay compares recorded probe readings with the model and reports the measure divergence",
    "file": "tests/core/fidelity.test.js",
-   "line": 171
+   "line": 174
   },
   {
    "claim": "fidelity-fit-on-fit-runs",
    "ref": "tests/core/fidelity.test.js#the fit recovers the model coefficients from the fit runs only",
    "file": "tests/core/fidelity.test.js",
-   "line": 221
+   "line": 228
   },
   {
    "claim": "fidelity-judged-on-holdout",
    "ref": "tests/core/fidelity.test.js#a fidelity claim is judged on the hold-out runs through the Lean engine",
    "file": "tests/core/fidelity.test.js",
-   "line": 246
+   "line": 253
   },
   {
    "claim": "sim-flow-matches-trace",

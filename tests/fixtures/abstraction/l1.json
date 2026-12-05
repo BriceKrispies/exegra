@@ -700,6 +700,7 @@
     "extracted:imports:cli/change-commands.js=>cli/test-batch.js",
     "extracted:imports:cli/context.js=>tools/cargo-outcomes.js",
     "extracted:imports:cli/context.js=>tools/realisation-roots.js",
+    "extracted:imports:cli/measure-commands.js=>tools/record-goldens.js",
     "extracted:imports:cli/model-commands.js=>tools/extract.js",
     "extracted:imports:cli/model-commands.js=>tools/import-markdown.js",
     "extracted:imports:cli/model-commands.js=>tools/traceability.js",
@@ -716,15 +717,15 @@
     "extracted:imports:cli/verify.js=>tools/tree-stamp.js"
    ],
    "summary": {
-    "count": 17,
+    "count": 18,
     "kinds": {
-     "imports": 17
+     "imports": 18
     },
     "contracts": [],
     "carries": [],
     "delivery": [],
     "provenance": {
-     "extracted": 17
+     "extracted": 18
     },
     "ports": []
    },
@@ -733,6 +734,7 @@
      "extracted:imports:cli/change-commands.js=>cli/test-batch.js",
      "extracted:imports:cli/context.js=>tools/cargo-outcomes.js",
      "extracted:imports:cli/context.js=>tools/realisation-roots.js",
+     "extracted:imports:cli/measure-commands.js=>tools/record-goldens.js",
      "extracted:imports:cli/model-commands.js=>tools/extract.js",
      "extracted:imports:cli/model-commands.js=>tools/import-markdown.js",
      "extracted:imports:cli/model-commands.js=>tools/traceability.js",
@@ -4931,6 +4933,7 @@
     "extracted:imports:cli/measure-commands.js=>src/core/probes.js",
     "extracted:imports:cli/measure-commands.js=>src/core/recorded-trace.js",
     "extracted:imports:cli/measure-commands.js=>tools/measure.js",
+    "extracted:imports:cli/measure-commands.js=>tools/record-goldens.js",
     "extracted:imports:cli/model-commands.js=>src/core/abstraction.js",
     "extracted:imports:cli/model-commands.js=>src/core/claims.js",
     "extracted:imports:cli/model-commands.js=>src/core/coherence.js",
@@ -5694,6 +5697,7 @@
     "extracted:imports:cli/change-commands.js=>cli/test-batch.js",
     "extracted:imports:cli/context.js=>tools/cargo-outcomes.js",
     "extracted:imports:cli/context.js=>tools/realisation-roots.js",
+    "extracted:imports:cli/measure-commands.js=>tools/record-goldens.js",
     "extracted:imports:cli/model-commands.js=>tools/extract.js",
     "extracted:imports:cli/model-commands.js=>tools/import-markdown.js",
     "extracted:imports:cli/model-commands.js=>tools/traceability.js",
@@ -5875,6 +5879,7 @@
       "extracted:imports:cli/measure-commands.js=>src/core/probes.js",
       "extracted:imports:cli/measure-commands.js=>src/core/recorded-trace.js",
       "extracted:imports:cli/measure-commands.js=>tools/measure.js",
+      "extracted:imports:cli/measure-commands.js=>tools/record-goldens.js",
       "extracted:imports:cli/model-commands.js=>src/core/abstraction.js",
       "extracted:imports:cli/model-commands.js=>src/core/claims.js",
       "extracted:imports:cli/model-commands.js=>src/core/coherence.js",
@@ -7463,6 +7468,7 @@
       "extracted:imports:cli/change-commands.js=>cli/test-batch.js",
       "extracted:imports:cli/context.js=>tools/cargo-outcomes.js",
       "extracted:imports:cli/context.js=>tools/realisation-roots.js",
+      "extracted:imports:cli/measure-commands.js=>tools/record-goldens.js",
       "extracted:imports:cli/model-commands.js=>tools/extract.js",
       "extracted:imports:cli/model-commands.js=>tools/import-markdown.js",
       "extracted:imports:cli/model-commands.js=>tools/traceability.js",

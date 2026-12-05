@@ -184,8 +184,8 @@ def Exec.drawSlot (fired : List (Nat × Nat)) (seed : Option UInt64) (name : Str
   match seed with
   | some sd =>
     if (s.1, s.2.1) ∈ fired then (s.2.2.2.sample sd name (b.count name), b.bump name)
-    else (s.2.2.2.support.headD 0, b)
-  | none => (s.2.2.2.support.headD 0, b)
+    else (s.2.2.2.first, b)
+  | none => (s.2.2.2.first, b)
 
 /-- The draws of the slots `ss`, from slot number `k`, and the book after them. -/
 def Exec.drawSlots (fired : List (Nat × Nat)) (b0 : Book) : Nat → List (Nat × Nat × Nat × Dist) → Book →
@@ -219,7 +219,8 @@ theorem Dist.support_ne_nil {d : Dist} (hd : d.wf = true) : d.support ≠ [] := 
       have h2 := (le_foldl_max xs x).1
       omega
 
-theorem Dist.headD_mem {d : Dist} (hd : d.wf = true) : d.support.headD 0 ∈ d.support := by
+theorem Dist.headD_mem {d : Dist} (hd : d.wf = true) : d.first ∈ d.support := by
+  rw [Dist.first_eq]
   have := Dist.support_ne_nil hd
   cases h : d.support with
   | nil => exact absurd h this
@@ -409,7 +410,7 @@ def Exec.drawW (h : (Nat × Nat × Nat) × Dist) (b : Book) : Nat × Book :=
     if d.wf then
       match b.seed with
       | some sd => (d.sample sd (b.siteName h.1) (b.count (b.siteName h.1)), b.bump (b.siteName h.1))
-      | none => (d.support.headD 0, b)
+      | none => (d.first, b)
     else (0, b)
 
 /-- The world draws of a draw program, and the book after them. -/
@@ -425,7 +426,7 @@ theorem Exec.drawW_mem (h : (Nat × Nat × Nat) × Dist) (b : Book) : (Exec.draw
   have key : ∀ d : Dist, (∀ v, d ≠ .fixed v) →
       (if d.wf then (match b.seed with
         | some sd => (d.sample sd (b.siteName site) (b.count (b.siteName site)), b.bump (b.siteName site))
-        | none => (d.support.headD 0, b)) else (0, b)).1 ∈ d.drawSupport := by
+        | none => (d.first, b)) else (0, b)).1 ∈ d.drawSupport := by
     intro d _
     split
     · rename_i hwf

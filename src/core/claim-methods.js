@@ -266,7 +266,7 @@ export const CLAIM_METHODS = {
       measurement: { type: 'any', required: true, doc: '{file, digest}: the recording, relative to the specification file\'s directory, and "sha256:<hex>" of its text (exegra measure prints it).' },
       inputs: { type: 'any', required: true, doc: 'event id -> [payload field]: the recorded values given to the scenario\'s input steps of that event.' },
       parameters: { type: 'any', doc: '[{behavior, variable, feature, scale}]: what exegra fit sets: the model is read as linear in feature ("1" or an input field), variable / scale its coefficient.' },
-      split: { type: 'any', doc: '{every, holdout}: every every-th run from offset holdout is held out (default every 2nd from offset 1).' },
+      split: { type: 'any', doc: '{every, holdout}: every every-th run from offset holdout is held out (default every 2nd from offset 1); or {holdoutMatching: [strings]}: a run whose id contains one of them is held out, every other run is fitted on (a rule fixed before the hold-out runs are recorded).' },
       fit: { type: 'any', doc: 'The run ids to fit on, instead of split.' },
       holdout: { type: 'any', doc: 'The run ids to hold out, instead of split.' },
       minHoldout: { type: 'any', doc: 'The fewest hold-out runs that can decide the claim. Default 8.' },

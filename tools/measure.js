@@ -12,7 +12,10 @@
 //
 // Rows of one run, in order (times are row numbers within the run: the recording has no meaningful clock):
 //   engine-call-started  {inputBytes}            the UTF-8 bytes of the request the core received
-//   engine-call-replied  {outputBytes, steps}    the UTF-8 bytes of its reply and the trace's step count
+//   engine-call-replied  {outputBytes, steps, values, stringBytes}
+//                                                the UTF-8 bytes of its reply, the trace's step count, the number of
+//                                                JSON values in the reply and the UTF-8 bytes of its strings and keys
+//                                                (the Lean core holds the trace as one object per value)
 //   engine-call-finished measures: {<probe>: <reading>}
 //
 // Impure: it runs the Lean core and reads the process's memory. The command is in cli/measure-commands.js.
@@ -43,6 +46,25 @@ export const MEASURE_VERSION = 1;
 const utf8 = new TextEncoder();
 
 /**
+ * The shape of a JSON value: how many values it holds (itself included) and the UTF-8 bytes of its strings and
+ * object keys. Read from the reply after the call, so it does not touch the measured heap.
+ * @param {any} v @returns {{values: number, stringBytes: number}}
+ */
+export function jsonShape(v) {
+  let values = 0;
+  let stringBytes = 0;
+  const stack = [v];
+  while (stack.length) {
+    const x = stack.pop();
+    values++;
+    if (Array.isArray(x)) stack.push(...x);
+    else if (x && typeof x === 'object') for (const [k, y] of Object.entries(x)) { stringBytes += utf8.encode(k).length; stack.push(y); }
+    else if (typeof x === 'string') stringBytes += utf8.encode(x).length;
+  }
+  return { values, stringBytes };
+}
+
+/**
  * The readings of the registry after one call, by reading id (null for one this build cannot take).
  * @param {{heapUsed: number, rss: number}} mem
  * @returns {Record<string, number|null>}
@@ -63,7 +85,7 @@ function readingsNow(mem) {
  * @param {string} inputText
  * @param {number} repeat
  * @param {() => {heapUsed: number, rss: number}} memoryUsage
- * @returns {{ok: true, inputBytes: number, outputBytes: number, steps: number|null, outcome: string|null, readings: Record<string, number|null>, repeats: Record<string, (number|null)[]>}
+ * @returns {{ok: true, inputBytes: number, outputBytes: number, steps: number|null, outcome: string|null, values: number, stringBytes: number, readings: Record<string, number|null>, repeats: Record<string, (number|null)[]>}
  *   | {ok: false, reason: 'refused'|'nondeterministic', explanation: string, repeats?: Record<string, (number|null)[]>}}
  */
 export function measureInput(inputText, repeat, memoryUsage) {
@@ -75,6 +97,7 @@ export function measureInput(inputText, repeat, memoryUsage) {
   let steps = null;
   /** @type {string|null} */
   let outcome = null;
+  let shape = { values: 0, stringBytes: 0 };
   for (let i = 0; i < repeat; i++) {
     resetLean();
     initLean();
@@ -86,6 +109,7 @@ export function measureInput(inputText, repeat, memoryUsage) {
     if (i === 0) {
       try {
         const t = JSON.parse(r.text);
+        shape = jsonShape(t);
         steps = Array.isArray(t.steps) ? t.steps.length : typeof t.stepsTaken === 'number' ? t.stepsTaken : null;
         outcome = typeof t.outcome === 'string' ? t.outcome : null;
       } catch { /* a reply that is not JSON has no step count */ }
@@ -102,7 +126,7 @@ export function measureInput(inputText, repeat, memoryUsage) {
     const xs = vs.filter((v) => typeof v === 'number').sort((a, b) => a - b);
     readings[k] = xs.length ? xs[Math.floor((xs.length - 1) / 2)] : null;
   }
-  return { ok: true, inputBytes: utf8.encode(request).length, outputBytes, steps, outcome, readings, repeats };
+  return { ok: true, inputBytes: utf8.encode(request).length, outputBytes, steps, outcome, values: shape.values, stringBytes: shape.stringBytes, readings, repeats };
 }
 
 /**
@@ -132,7 +156,7 @@ export function measureRuns(model, runs, opts = {}) {
     const measures = {};
     for (const p of probes) { const v = m.readings[p]; if (typeof v === 'number') measures[p] = v; }
     rows.push({ run: run.id, time: 0, event: 'engine-call-started', payload: { inputBytes: m.inputBytes } });
-    rows.push({ run: run.id, time: 1, event: 'engine-call-replied', payload: { outputBytes: m.outputBytes, steps: m.steps ?? 0 } });
+    rows.push({ run: run.id, time: 1, event: 'engine-call-replied', payload: { outputBytes: m.outputBytes, steps: m.steps ?? 0, values: m.values, stringBytes: m.stringBytes } });
     rows.push({ run: run.id, time: 2, event: 'engine-call-finished', measures });
     repeatsByRun[run.id] = Object.fromEntries(probes.map((p) => [p, m.repeats[p]]));
   }

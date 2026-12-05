@@ -12517,6 +12517,41 @@
    }
   },
   {
+   "key": "module:cli/measure-commands.js->module:tools/record-goldens.js:imports",
+   "from": "module:cli/measure-commands.js",
+   "to": "module:tools/record-goldens.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:cli/measure-commands.js=>tools/record-goldens.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:cli/measure-commands.js=>tools/record-goldens.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:cli/measure-commands.js",
+     "to": "module:tools/record-goldens.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
    "key": "module:cli/model-commands.js->module:cli/context.js:imports",
    "from": "module:cli/model-commands.js",
    "to": "module:cli/context.js",
@@ -54727,7 +54762,8 @@
     "extracted:imports:cli/measure-commands.js=>src/core/claims/fidelity.js",
     "extracted:imports:cli/measure-commands.js=>src/core/probes.js",
     "extracted:imports:cli/measure-commands.js=>src/core/recorded-trace.js",
-    "extracted:imports:cli/measure-commands.js=>tools/measure.js"
+    "extracted:imports:cli/measure-commands.js=>tools/measure.js",
+    "extracted:imports:cli/measure-commands.js=>tools/record-goldens.js"
    ],
    "in": []
   },
@@ -58914,7 +58950,9 @@
     "extracted:imports:tools/record-goldens.js=>tools/conformance.js",
     "extracted:imports:tools/record-goldens.js=>tools/spec-manifest.js"
    ],
-   "in": []
+   "in": [
+    "extracted:imports:cli/measure-commands.js=>tools/record-goldens.js"
+   ]
   },
   "module:tools/run-unit-tests.js": {
    "out": [],
@@ -62675,7 +62713,8 @@
       "extracted:imports:cli/measure-commands.js=>src/core/claims/fidelity.js",
       "extracted:imports:cli/measure-commands.js=>src/core/probes.js",
       "extracted:imports:cli/measure-commands.js=>src/core/recorded-trace.js",
-      "extracted:imports:cli/measure-commands.js=>tools/measure.js"
+      "extracted:imports:cli/measure-commands.js=>tools/measure.js",
+      "extracted:imports:cli/measure-commands.js=>tools/record-goldens.js"
      ],
      "events": [],
      "ports": [],
@@ -73402,6 +73441,18 @@
   "module:tools/record-goldens.js": {
    "authority": "derived",
    "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:cli/measure-commands.js=>tools/record-goldens.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    },
     {
      "direction": "out",
      "kind": "imports",

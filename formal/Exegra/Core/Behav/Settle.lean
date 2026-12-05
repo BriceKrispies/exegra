@@ -96,8 +96,57 @@ def Dist.drawSupport (d : Dist) : List Nat :=
 def DrawsFit (ds : List Nat) (hs : List ((Nat × Nat × Nat) × Dist)) : Prop :=
   ds.length = hs.length ∧ ∀ p ∈ ds.zip hs, p.1 ∈ p.2.2.drawSupport
 
+/-- Whether `v` is a value a world draw of `d` may take, decided without building the support:
+`v ∈ d.drawSupport` decided by list membership built a million-element list for `uniform 0 1000000`
+on every settle (docs/fidelity-worked-example.md: 40 MB of one run's heap). `Dist.drawMem_iff`
+proves the two agree. -/
+def Dist.drawMem (d : Dist) (v : Nat) : Bool :=
+  match d with
+  | .fixed w => v == w
+  | .choice vs => if vs.isEmpty then v == 0 else vs.contains v
+  | .uniform lo hi => if lo ≤ hi then decide (lo ≤ v ∧ v ≤ hi) else v == 0
+  | .table pts =>
+    match pts.map Prod.snd with
+    | [] => v == 0
+    | x :: xs =>
+      if xs.foldl min x ≤ xs.foldl max x then decide (xs.foldl min x ≤ v ∧ v ≤ xs.foldl max x)
+      else v == 0
+
+private theorem range'_mem_or_zero (a b v : Nat) :
+    (if a ≤ b then decide (a ≤ v ∧ v ≤ b) else v == 0) = true ↔
+      v ∈ (match List.range' a (b + 1 - a) with | [] => [0] | s => s) := by
+  split
+  · rename_i h
+    obtain ⟨n, hn⟩ : ∃ n, b + 1 - a = n + 1 := ⟨b - a, by omega⟩
+    rw [hn, List.range'_succ]
+    simp only [decide_eq_true_eq, List.mem_cons, List.mem_range'_1]
+    omega
+  · rename_i h
+    have : b + 1 - a = 0 := by omega
+    rw [this]
+    simp
+
+theorem Dist.drawMem_iff (d : Dist) (v : Nat) : d.drawMem v = true ↔ v ∈ d.drawSupport := by
+  cases d with
+  | fixed w => simp [Dist.drawMem, Dist.drawSupport, Dist.support]
+  | choice vs =>
+    cases vs with
+    | nil => simp [Dist.drawMem, Dist.drawSupport, Dist.support]
+    | cons x xs => simp [Dist.drawMem, Dist.drawSupport, Dist.support]
+  | uniform lo hi =>
+    simp only [Dist.drawMem, Dist.drawSupport, Dist.support]
+    exact range'_mem_or_zero lo hi v
+  | table pts =>
+    simp only [Dist.drawMem, Dist.drawSupport, Dist.support]
+    split
+    · rename_i h; simp [h]
+    · rename_i x xs h
+      simp only [h]
+      exact range'_mem_or_zero _ _ v
+
 instance (ds : List Nat) (hs : List ((Nat × Nat × Nat) × Dist)) : Decidable (DrawsFit ds hs) :=
-  inferInstanceAs (Decidable (_ ∧ _))
+  decidable_of_iff (ds.length = hs.length ∧ ∀ p ∈ ds.zip hs, p.2.2.drawMem p.1 = true)
+    (by simp only [DrawsFit, Dist.drawMem_iff])
 
 /-- The identifier of a payload field name (`Exegra.V2.Elab.strId`). -/
 def nameId (s : String) : Nat := s.foldl (fun acc c => acc * 1114113 + c.toNat + 1) 0

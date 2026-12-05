@@ -1101,8 +1101,8 @@
     {
       "id": "lean-core-heap-model-fits",
       "kind": "measured",
-      "statement": "For every hold-out run of the recording of the Lean core's engine calls, the heap model lean-core-heap-flow, run by the Lean engine with that run's request and reply sizes, predicts the allocator's peak (probe lean-heap-peak) within 5% of the reading.",
-      "rationale": "docs/fidelity.md and docs/fidelity-worked-example.md. The recording is exegra measure over every scenario of exegra and of the fixture specs that have scenarios (76 runs; the benchmark spec has none; no faults are injected), each call alone on a fresh instance; the coefficients are fitted by exegra fit on every second run, and the evaluation refuses coefficients that are not that fit. The tolerance 0.05 was set when the claim was written, before the first fit; nothing in the history can prove that order. Supported, never verified: it holds of the build the recording names, on those inputs. The model reads the reply size, known only after the call, so it describes rather than forecasts; most readings are dominated by the runtime initialisation footprint (about 1.38 MB), so the worked example also reports the error on the excess above it.",
+      "statement": "For every hold-out run of the recording of the Lean core's engine calls (every run of the Strata specification and every fault variant, none of which existed when the model and the split were fixed) and for every fit run, the heap model lean-core-heap-flow, run by the Lean engine with that run's request size and the shape of its reply (JSON values and string bytes), predicts the allocator's peak (probe lean-heap-peak) within 5% of the reading.",
+      "rationale": "docs/fidelity-worked-example.md, round 2. Pre-registered: the model form (base, request bytes, reply values, reply string bytes), the tolerance 0.05 and the split (fit on exegra and its fixtures as declared; hold out every run whose id contains ../strata/ or --) are committed before the hold-out runs are measured, which the history shows. Round 1 chose this form from the round-1 hold-out runs, so those are fit runs now. The model reads the reply, so it explains the heap of a call from the trace the call produces, which any implementation of the semantics produces too; it does not forecast before running, which the trace length makes impossible in general. Supported, never verified: it holds of the build the recording names, on those inputs.",
       "subjects": [
         "lean-call-boundary",
         "fidelity-checker"
@@ -1114,14 +1114,15 @@
         "scenario": "lean-core-heap-sim",
         "measurement": {
           "file": "evidence/memory/lean-heap.jsonl",
-          "digest": "sha256:90b10cbe01073bc0935a4d081b2aa7c0621c4851b8637f5676732e0a8d82855d"
+          "digest": "sha256:c9d9c5de24f7e2a66e34e7008b333aa451b51754816eb6d35a5b8c7e82c46cc1"
         },
         "inputs": {
           "engine-call-started": [
             "inputBytes"
           ],
           "engine-call-replied": [
-            "outputBytes"
+            "values",
+            "stringBytes"
           ]
         },
         "parameters": [
@@ -1151,20 +1152,34 @@
           },
           {
             "behavior": "lean-core-heap-flow",
-            "variable": "perOutput",
-            "feature": "outputBytes",
+            "variable": "perValue",
+            "feature": "values",
             "scale": 1000,
             "also": [
               {
                 "behavior": "lean-reply-heap-flow",
-                "variable": "perOutput"
+                "variable": "perValue"
+              }
+            ]
+          },
+          {
+            "behavior": "lean-core-heap-flow",
+            "variable": "perStringByte",
+            "feature": "stringBytes",
+            "scale": 1000,
+            "also": [
+              {
+                "behavior": "lean-reply-heap-flow",
+                "variable": "perStringByte"
               }
             ]
           }
         ],
         "split": {
-          "every": 2,
-          "holdout": 1
+          "holdoutMatching": [
+            "../strata/",
+            "--"
+          ]
         },
         "minHoldout": 8
       }
@@ -1199,6 +1214,20 @@
         "validator"
       ],
       "guaranteeClass": "consistency",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "draw-memory-independent-of-support",
+      "kind": "invariant",
+      "statement": "The Lean core's heap for a run does not grow with the number of values a draw can take: a run that draws from a uniform or table distribution over a million values peaks exactly where the same run over ten values does.",
+      "rationale": "Found by the heap model of the Lean core (docs/fidelity-worked-example.md, round 2): deciding whether a draw is allowed built the whole support as a list (DrawsOk and DrawsFit decided by List membership), so one delay over a million values peaked at 41 MB. Membership is now decided from the range (Dist.supportMem, Dist.drawMem, proved equal to list membership by supportMem_iff and drawMem_iff), and a draw not made takes Dist.first (first_eq). The exploration still enumerates supports, capped.",
+      "subjects": [
+        "formal-semantics",
+        "simulation-engine"
+      ],
+      "guaranteeClass": "fidelity",
       "evaluate": {
         "method": "external-evidence"
       }

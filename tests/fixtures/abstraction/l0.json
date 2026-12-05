@@ -966,6 +966,7 @@
    "extracted:imports:cli/measure-commands.js=>src/core/probes.js",
    "extracted:imports:cli/measure-commands.js=>src/core/recorded-trace.js",
    "extracted:imports:cli/measure-commands.js=>tools/measure.js",
+   "extracted:imports:cli/measure-commands.js=>tools/record-goldens.js",
    "extracted:imports:cli/model-commands.js=>cli/context.js",
    "extracted:imports:cli/model-commands.js=>cli/recorded.js",
    "extracted:imports:cli/model-commands.js=>src/core/abstraction.js",
