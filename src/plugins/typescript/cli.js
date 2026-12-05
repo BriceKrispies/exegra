@@ -1,7 +1,7 @@
 // `exegra ts <command>`: the TypeScript plugin's command line (the compiler contract in docs/plugins/typescript.md).
-//   ts lift   --root <dir> --files <list> [--profile <dir>] [--packs <dir>] --out <spec-dir>
+//   ts lift   --root <dir> --files <list> [--profile <dir>] [--packs <dir>] --out <spec-dir> [--encoding compact|canonical] [--max-ir-bytes <n>]
 //   ts lower  --spec <spec-dir> [--profile <dir>] [--packs <dir>] --out <dir>
-//   ts census --root <dir> --files <list> [--profile <dir>] [--packs <dir>] [--out <file.json>]
+//   ts census --root <dir> --files <list> [--profile <dir>] [--packs <dir>] [--out <file.json>] [--max-ir-bytes <n>]
 //   ts swap   --root <dir> --files <list> [--profile <dir>] [--packs <dir>] [--cwd <dir>] -- <test command...>
 //   ts mine   --root <dir> --files <list> [--packs <dir>] --out <profile.json>
 //   ts version
@@ -37,6 +37,14 @@ const readList = (file) =>
     .map((l) => l.trim().replaceAll("\\", "/"))
     .filter(Boolean);
 
+/** The size guard's threshold: --max-ir-bytes, 0 to turn it off. */
+function maxBytes(opts, dflt) {
+  if (opts["max-ir-bytes"] === undefined) return dflt;
+  const n = Number(opts["max-ir-bytes"]);
+  if (!Number.isInteger(n) || n < 0) throw Object.assign(new Error("--max-ir-bytes is a whole number of bytes"), { usage: true });
+  return n;
+}
+
 function need(opts, ...keys) {
   const missing = keys.filter((k) => !opts[k]);
   if (missing.length) throw Object.assign(new Error(`missing --${missing.join(", --")}`), { usage: true });
@@ -55,14 +63,19 @@ export async function runTs(args, { out = (s) => process.stdout.write(s), log = 
         return 0;
       case "lift": {
         need(opts, "root", "files", "out");
-        const r = ts.liftCommand({ root: abs(opts.root), files: readList(opts.files), profileDir: abs(opts.profile), packsDir: abs(opts.packs), out: abs(opts.out), log });
-        print({ ok: !r.failed.length, command: "lift", files: r.files.length, failed: r.failed, totals: r.census.totals, notLossless: r.files.filter((f) => !f.lossless).map((f) => f.file) });
-        return r.failed.length ? 1 : 0;
+        const encoding = opts.encoding ?? "compact";
+        ts.checkEncoding(encoding);
+        const max = maxBytes(opts, ts.MAX_IR_BYTES);
+        const r = ts.liftCommand({ root: abs(opts.root), files: readList(opts.files), profileDir: abs(opts.profile), packsDir: abs(opts.packs), out: abs(opts.out), encoding, log });
+        const ir = { encoding, ...ts.irSizeReport(r.files, max) };
+        const ok = !r.failed.length && !ir.oversized.length;
+        print({ ok, command: "lift", files: r.files.length, failed: r.failed, totals: r.census.totals, ir, notLossless: r.files.filter((f) => !f.lossless).map((f) => f.file) });
+        return ok ? 0 : 1;
       }
       case "lift-part": {
         // one tsconfig group of `ts lift`, in its own process; writes its census rows to --part
         need(opts, "root", "files", "out", "part");
-        const r = ts.liftFiles({ root: abs(opts.root), files: readList(opts.files), profileDir: abs(opts.profile), packsDir: abs(opts.packs), out: abs(opts.out), log });
+        const r = ts.liftFiles({ root: abs(opts.root), files: readList(opts.files), profileDir: abs(opts.profile), packsDir: abs(opts.packs), out: abs(opts.out), encoding: opts.encoding ?? "compact", log });
         fs.writeFileSync(abs(opts.part), JSON.stringify({ rows: r.rows, files: r.files, failed: r.failed }));
         return 0;
       }
@@ -76,12 +89,14 @@ export async function runTs(args, { out = (s) => process.stdout.write(s), log = 
         need(opts, "root", "files");
         const { runCensus, summarise } = await import("./census.js");
         const profile = ts.startRun({ root: abs(opts.root), profileDir: abs(opts.profile), packsDir: abs(opts.packs) });
+        const max = maxBytes(opts, ts.MAX_IR_BYTES);
         const rows = runCensus(readList(opts.files), { formatters: profile.formatters, log });
         if (opts.out) fs.writeFileSync(abs(opts.out), ts.canonicalJson(rows));
-        log(summarise(rows));
+        log(summarise(rows, max));
         const lines = rows.reduce((n, r) => n + r.lines, 0);
-        print({ ok: true, command: "census", files: rows.length, lines, exactFiles: rows.filter((r) => r.exact).length, exactLines: rows.reduce((n, r) => n + r.exactLines, 0) });
-        return 0;
+        const ir = ts.irSizeReport(rows.filter((r) => r.irBytes !== undefined), max);
+        print({ ok: !ir.oversized.length, command: "census", files: rows.length, lines, exactFiles: rows.filter((r) => r.exact).length, exactLines: rows.reduce((n, r) => n + r.exactLines, 0), ir });
+        return ir.oversized.length ? 1 : 0;
       }
       case "swap": {
         need(opts, "root", "files");

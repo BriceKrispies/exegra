@@ -14,15 +14,16 @@ under `--out`.
 
 | Command | What it does |
 |---|---|
-| `exegra ts lift --root <dir> --files <list> [--profile <dir>] [--packs <dir>] --out <spec-dir>` | Lifts the files listed in `<list>` (paths relative to `--root`, one per line). Writes `<path>.ir.json` and `<path>.spelling.json` per file, mirroring the source paths, and `census.json`. Each tsconfig group is lifted in its own process. Exit 1 if any file fails to lift. |
-| `exegra ts lower --spec <spec-dir> [--profile <dir>] [--packs <dir>] --out <dir>` | Writes one source file per stored module at its original relative path, byte-exact. |
+| `exegra ts lift --root <dir> --files <list> [--profile <dir>] [--packs <dir>] --out <spec-dir> [--encoding compact\|canonical] [--max-ir-bytes <n>]` | Lifts the files listed in `<list>` (paths relative to `--root`, one per line). Writes `<path>.ir.json` (compact by default, [ir-compact.md](../ir-compact.md)) and `<path>.spelling.json` per file, mirroring the source paths, and `census.json`. Each tsconfig group is lifted in its own process. The result's `ir` reports stored bytes per code line and the modules over `--max-ir-bytes` (default 2,000,000; 0 turns it off). Exit 1 if any file fails to lift or is over the threshold. |
+| `exegra ts lower --spec <spec-dir> [--profile <dir>] [--packs <dir>] --out <dir>` | Writes one source file per stored module at its original relative path, byte-exact. Reads either IR encoding. |
 | `exegra ts version` | `{"implementation": "exegra-ts", "commit", "ir", "typescript"}`. |
-| `exegra ts census --root <dir> --files <list> [--profile] [--packs] [--out <rows.json>]` | Lifts, lowers and compares every file; per file and per top-level statement, whether it round-trips and the reason when it does not. The summary (tiers, gaps, library use by pack and op, UI raising) goes to stderr. |
+| `exegra ts census --root <dir> --files <list> [--profile] [--packs] [--out <rows.json>] [--max-ir-bytes <n>]` | Lifts, lowers and compares every file; per file and per top-level statement, whether it round-trips and the reason when it does not, and the compact IR's bytes (`irBytes`, `irBytesPerLine`). The summary (tiers, gaps, library use by pack and op, UI raising, stored IR size) goes to stderr. Exit 1 if a module's IR is over the threshold. |
 | `exegra ts swap --root <dir> --files <list> [--profile] [--packs] [--cwd <dir>] -- <test command>` | The test-swap hook: writes the unformatted lowered text of every byte-exact file over its source, runs the test command, compares per-test outcomes with an unswapped run in both directions, and restores the sources. `-- --vitest` runs a vitest suite with its JSON reporter. |
 | `exegra ts mine --root <dir> --files <list> [--packs] --out <profile.json>` | Mines a profile document (the compressor's rules and binding tables) from the files. |
 
-All JSON the plugin writes is canonical: keys sorted at every level, two-space indent, LF line
-endings and a trailing newline.
+All JSON the plugin writes is canonical (keys sorted at every level, two-space indent, LF line
+endings and a trailing newline), except stored modules, which are in the compact encoding unless
+`--encoding canonical` is given. That encoding is canonical too: one text per module.
 
 A `.spelling.json` is a spelling schema 1.1 sidecar, `{spelling, module, profile, ext}`, naming the
 profile as `<id>@<version>` and carrying the plugin's own sidecar (full, or sparse when the profile

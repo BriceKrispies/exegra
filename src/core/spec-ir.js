@@ -220,7 +220,7 @@ export function registerPack(registry, pack) {
 }
 
 /** The ops a declaration holds, each with its position and role path. @param {any} d @returns {Array<[any, 'statement'|'arg', string]>} */
-function declRoots(d) {
+export function declRoots(d) {
   /** @param {any} r @param {string} pre @returns {Array<[any, 'statement', string]>} */
   const body = (r, pre) => (isObj(r) && Array.isArray(r.body) ? r.body.map((/** @type {any} */ o, /** @type {number} */ i) => [o, 'statement', `${pre}body/${i}`]) : []);
   switch (d.kind) {

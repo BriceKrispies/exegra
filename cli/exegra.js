@@ -29,6 +29,10 @@ if (first === 'ts') {
   const entry = '../src/plugins/typescript/cli.js';
   const { runTs } = await import(entry);
   process.exitCode = await runTs(argv.slice(1));
+} else if (first === 'ir') {
+  // Stored-IR encoding commands (docs/ir-compact.md); one JSON line, like `ts`.
+  const { runIr } = await import('./ir.js');
+  process.exitCode = await runIr(argv.slice(1));
 } else {
   await runEnvelope();
 }
