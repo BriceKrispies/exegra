@@ -59,6 +59,9 @@ export function exegraPlacement() {
     contracts: P('contracts'),
     events: P('events-faults'),
     faults: P('events-faults'),
+    // The runtime the behaviours run on (docs/fidelity.md): resources and the probes that bind them to readings.
+    resources: P('events-faults'),
+    probes: P('events-faults'),
     behaviors: { by: 'subject', via: chain, values: behaviours, default: P('behaviors-app') },
     scenarios: P('scenarios'),
     assumptions: P('assumptions'),
@@ -93,7 +96,7 @@ const DESCRIPTIONS = {
   'structure-core-verdicts': 'Components and relationships of the semantic core: claim verdicts, claim methods and conformance.',
   'structure-core-engines': 'Components and relationships of the semantic core: simulation, the formal core and generation.',
   contracts: 'Contracts.',
-  'events-faults': 'Events and faults.',
+  'events-faults': 'Events, faults, resources and probes.',
   scenarios: 'Scenarios.',
   assumptions: 'Assumptions.',
   'claims-core-generation': 'Claims of the generation-readiness subsystem.',

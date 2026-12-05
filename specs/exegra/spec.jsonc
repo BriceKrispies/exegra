@@ -350,6 +350,8 @@
     "integrityRules": "parts/views-and-rest.jsonc",
     "hierarchies": "parts/views-and-rest.jsonc",
     "facets": "parts/views-and-rest.jsonc",
-    "cuts": "parts/views-and-rest.jsonc"
+    "cuts": "parts/views-and-rest.jsonc",
+    "resources": "parts/events-faults.jsonc",
+    "probes": "parts/events-faults.jsonc"
   }
 }

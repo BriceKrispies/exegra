@@ -8,7 +8,7 @@
    "kind": "subsystem",
    "implicit": false,
    "knowledge": "transparent",
-   "elements": 20
+   "elements": 21
   },
   {
    "id": "ai-coding-agent",
@@ -179,6 +179,13 @@
    "elements": 2
   },
   {
+   "id": "fidelity-checker",
+   "kind": "component",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 3
+  },
+  {
    "id": "filesystem",
    "kind": "component",
    "implicit": false,
@@ -211,7 +218,7 @@
    "kind": "component",
    "implicit": false,
    "knowledge": "transparent",
-   "elements": 23
+   "elements": 24
   },
   {
    "id": "generation-readiness",
@@ -317,6 +324,13 @@
    "implicit": false,
    "knowledge": "opaque",
    "elements": 1
+  },
+  {
+   "id": "measurement-recorder",
+   "kind": "component",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 2
   },
   {
    "id": "metamodel",
@@ -1039,6 +1053,45 @@
    }
   },
   {
+   "key": "agent-interface->fidelity-checker:imports",
+   "from": "agent-interface",
+   "to": "fidelity-checker",
+   "kind": "imports",
+   "class": "static",
+   "lifted": true,
+   "witnesses": [
+    "extracted:imports:cli/context.js=>src/core/claims/fidelity.js",
+    "extracted:imports:cli/measure-commands.js=>src/core/claims/fidelity.js",
+    "extracted:imports:cli/measure-commands.js=>src/core/probes.js"
+   ],
+   "summary": {
+    "count": 3,
+    "kinds": {
+     "imports": 3
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 3
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:cli/context.js=>src/core/claims/fidelity.js",
+     "extracted:imports:cli/measure-commands.js=>src/core/claims/fidelity.js",
+     "extracted:imports:cli/measure-commands.js=>src/core/probes.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "agent-interface",
+     "to": "fidelity-checker",
+     "kind": "imports"
+    }
+   }
+  },
+  {
    "key": "agent-interface->filesystem:invokes",
    "from": "agent-interface",
    "to": "filesystem",
@@ -1510,6 +1563,43 @@
    }
   },
   {
+   "key": "agent-interface->measurement-recorder:imports",
+   "from": "agent-interface",
+   "to": "measurement-recorder",
+   "kind": "imports",
+   "class": "static",
+   "lifted": true,
+   "witnesses": [
+    "extracted:imports:cli/context.js=>tools/measure.js",
+    "extracted:imports:cli/measure-commands.js=>tools/measure.js"
+   ],
+   "summary": {
+    "count": 2,
+    "kinds": {
+     "imports": 2
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 2
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:cli/context.js=>tools/measure.js",
+     "extracted:imports:cli/measure-commands.js=>tools/measure.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "agent-interface",
+     "to": "measurement-recorder",
+     "kind": "imports"
+    }
+   }
+  },
+  {
    "key": "agent-interface->model-revisions:imports",
    "from": "agent-interface",
    "to": "model-revisions",
@@ -1931,24 +2021,26 @@
    "lifted": true,
    "witnesses": [
     "extracted:imports:cli/context.js=>src/core/recorded-trace.js",
+    "extracted:imports:cli/measure-commands.js=>src/core/recorded-trace.js",
     "extracted:imports:cli/sim-commands.js=>src/core/recorded-trace.js"
    ],
    "summary": {
-    "count": 2,
+    "count": 3,
     "kinds": {
-     "imports": 2
+     "imports": 3
     },
     "contracts": [],
     "carries": [],
     "delivery": [],
     "provenance": {
-     "extracted": 2
+     "extracted": 3
     },
     "ports": []
    },
    "footprint": {
     "witnesses": [
      "extracted:imports:cli/context.js=>src/core/recorded-trace.js",
+     "extracted:imports:cli/measure-commands.js=>src/core/recorded-trace.js",
      "extracted:imports:cli/sim-commands.js=>src/core/recorded-trace.js"
     ],
     "reads": [],
@@ -5400,6 +5492,41 @@
    }
   },
   {
+   "key": "claim-evaluator->fidelity-checker:imports",
+   "from": "claim-evaluator",
+   "to": "fidelity-checker",
+   "kind": "imports",
+   "class": "static",
+   "lifted": true,
+   "witnesses": [
+    "extracted:imports:src/core/claims/prepare.js=>src/core/claims/fidelity.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/claims/prepare.js=>src/core/claims/fidelity.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "claim-evaluator",
+     "to": "fidelity-checker",
+     "kind": "imports"
+    }
+   }
+  },
+  {
    "key": "claim-evaluator->hash-binding:imports",
    "from": "claim-evaluator",
    "to": "hash-binding",
@@ -8226,6 +8353,76 @@
    }
   },
   {
+   "key": "fidelity-checker->recorded-traces:imports",
+   "from": "fidelity-checker",
+   "to": "recorded-traces",
+   "kind": "imports",
+   "class": "static",
+   "lifted": true,
+   "witnesses": [
+    "extracted:imports:src/core/claims/fidelity.js=>src/core/recorded-trace.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/claims/fidelity.js=>src/core/recorded-trace.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "fidelity-checker",
+     "to": "recorded-traces",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "fidelity-checker->simulation-engine:imports",
+   "from": "fidelity-checker",
+   "to": "simulation-engine",
+   "kind": "imports",
+   "class": "static",
+   "lifted": true,
+   "witnesses": [
+    "extracted:imports:src/core/claims/fidelity.js=>src/core/engine.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/claims/fidelity.js=>src/core/engine.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "fidelity-checker",
+     "to": "simulation-engine",
+     "kind": "imports"
+    }
+   }
+  },
+  {
    "key": "fn-core->formal-semantics:imports",
    "from": "fn-core",
    "to": "formal-semantics",
@@ -8640,20 +8837,21 @@
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Json.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Multiscale.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Number.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Quantity.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Trace.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Value.lean",
     "extracted:imports:formal/Main.lean=>formal/Exegra/Impl/Semantics.lean"
    ],
    "summary": {
-    "count": 13,
+    "count": 14,
     "kinds": {
-     "imports": 13
+     "imports": 14
     },
     "contracts": [],
     "carries": [],
     "delivery": [],
     "provenance": {
-     "extracted": 13
+     "extracted": 14
     },
     "ports": []
    },
@@ -8669,6 +8867,7 @@
      "extracted:imports:formal/Exegra.lean=>formal/Exegra/Json.lean",
      "extracted:imports:formal/Exegra.lean=>formal/Exegra/Multiscale.lean",
      "extracted:imports:formal/Exegra.lean=>formal/Exegra/Number.lean",
+     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Quantity.lean",
      "extracted:imports:formal/Exegra.lean=>formal/Exegra/Trace.lean",
      "extracted:imports:formal/Exegra.lean=>formal/Exegra/Value.lean",
      "extracted:imports:formal/Main.lean=>formal/Exegra/Impl/Semantics.lean"
@@ -11132,6 +11331,111 @@
      "from": "markdown-specification-source",
      "to": "tooling",
      "kind": "data-flow"
+    }
+   }
+  },
+  {
+   "key": "measurement-recorder->fidelity-checker:imports",
+   "from": "measurement-recorder",
+   "to": "fidelity-checker",
+   "kind": "imports",
+   "class": "static",
+   "lifted": true,
+   "witnesses": [
+    "extracted:imports:tools/measure.js=>src/core/probes.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:tools/measure.js=>src/core/probes.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "measurement-recorder",
+     "to": "fidelity-checker",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "measurement-recorder->lean-call-boundary:imports",
+   "from": "measurement-recorder",
+   "to": "lean-call-boundary",
+   "kind": "imports",
+   "class": "static",
+   "lifted": true,
+   "witnesses": [
+    "extracted:imports:tools/measure.js=>src/core/lean.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:tools/measure.js=>src/core/lean.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "measurement-recorder",
+     "to": "lean-call-boundary",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "measurement-recorder->simulation-engine:imports",
+   "from": "measurement-recorder",
+   "to": "simulation-engine",
+   "kind": "imports",
+   "class": "static",
+   "lifted": true,
+   "witnesses": [
+    "extracted:imports:tools/measure.js=>src/core/engine.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:tools/measure.js=>src/core/engine.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "measurement-recorder",
+     "to": "simulation-engine",
+     "kind": "imports"
     }
    }
   },
@@ -13686,6 +13990,76 @@
      "from": "self-model-replay",
      "to": "expression-language",
      "kind": "invokes"
+    }
+   }
+  },
+  {
+   "key": "self-model-replay->fidelity-checker:imports",
+   "from": "self-model-replay",
+   "to": "fidelity-checker",
+   "kind": "imports",
+   "class": "static",
+   "lifted": true,
+   "witnesses": [
+    "extracted:imports:src/core/replay.js=>src/core/probes.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/replay.js=>src/core/probes.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "self-model-replay",
+     "to": "fidelity-checker",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "self-model-replay->recorded-traces:imports",
+   "from": "self-model-replay",
+   "to": "recorded-traces",
+   "kind": "imports",
+   "class": "static",
+   "lifted": true,
+   "witnesses": [
+    "extracted:imports:src/core/replay.js=>src/core/recorded-trace.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/replay.js=>src/core/recorded-trace.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "self-model-replay",
+     "to": "recorded-traces",
+     "kind": "imports"
     }
    }
   },
@@ -18259,6 +18633,41 @@
    }
   },
   {
+   "key": "validator->fidelity-checker:imports",
+   "from": "validator",
+   "to": "fidelity-checker",
+   "kind": "imports",
+   "class": "static",
+   "lifted": true,
+   "witnesses": [
+    "extracted:imports:src/core/validate.js=>src/core/probes.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/validate.js=>src/core/probes.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "validator",
+     "to": "fidelity-checker",
+     "kind": "imports"
+    }
+   }
+  },
+  {
    "key": "validator->generation-readiness:imports",
    "from": "validator",
    "to": "generation-readiness",
@@ -19736,6 +20145,7 @@
    "extracted:imports:cli/composition-commands.js=>cli/context.js",
    "extracted:imports:cli/context.js=>cli/locations.js",
    "extracted:imports:cli/exegra.js=>cli/commands.js",
+   "extracted:imports:cli/measure-commands.js=>cli/context.js",
    "extracted:imports:cli/model-commands.js=>cli/context.js",
    "extracted:imports:cli/model-commands.js=>cli/recorded.js",
    "extracted:imports:cli/read-commands.js=>cli/context.js",
@@ -19926,6 +20336,9 @@
   "expression-language": [],
   "external-test-runner": [],
   "fault-model": [],
+  "fidelity-checker": [
+   "extracted:imports:src/core/claims/fidelity.js=>src/core/probes.js"
+  ],
   "filesystem": [],
   "fn-core": [
    "extracted:imports:formal/Exegra/Api/Fn.lean=>formal/Exegra/Fn/Check.lean",
@@ -19970,6 +20383,7 @@
   "formal-semantics": [
    "extracted:imports:formal/Exegra/Boundary.lean=>formal/Exegra/Impl/Semantics.lean",
    "extracted:imports:formal/Exegra/Boundary.lean=>formal/Exegra/Json.lean",
+   "extracted:imports:formal/Exegra/Boundary.lean=>formal/Exegra/Quantity.lean",
    "extracted:imports:formal/Exegra/Boundary.lean=>formal/Exegra/Trace.lean",
    "extracted:imports:formal/Exegra/BoundaryExplore.lean=>formal/Exegra/Boundary.lean",
    "extracted:imports:formal/Exegra/Expr.lean=>formal/Exegra/Value.lean",
@@ -20117,6 +20531,7 @@
   ],
   "machine-coverage": [],
   "markdown-specification-source": [],
+  "measurement-recorder": [],
   "metamodel": [],
   "metric-claims": [
    "extracted:imports:src/core/metric-claims.js=>src/core/metric-stats.js"
@@ -20392,6 +20807,7 @@
     "extracted:imports:cli/composition-commands.js=>src/core/composition.js",
     "extracted:imports:cli/composition-commands.js=>src/core/engine.js",
     "extracted:imports:cli/context.js=>src/core/analyze.js",
+    "extracted:imports:cli/context.js=>src/core/claims/fidelity.js",
     "extracted:imports:cli/context.js=>src/core/concordance.js",
     "extracted:imports:cli/context.js=>src/core/engine.js",
     "extracted:imports:cli/context.js=>src/core/layers.js",
@@ -20400,8 +20816,13 @@
     "extracted:imports:cli/context.js=>src/core/query.js",
     "extracted:imports:cli/context.js=>src/core/recorded-trace.js",
     "extracted:imports:cli/context.js=>tools/cargo-outcomes.js",
+    "extracted:imports:cli/context.js=>tools/measure.js",
     "extracted:imports:cli/context.js=>tools/realisation-roots.js",
     "extracted:imports:cli/context.js=>tools/workspace.js",
+    "extracted:imports:cli/measure-commands.js=>src/core/claims/fidelity.js",
+    "extracted:imports:cli/measure-commands.js=>src/core/probes.js",
+    "extracted:imports:cli/measure-commands.js=>src/core/recorded-trace.js",
+    "extracted:imports:cli/measure-commands.js=>tools/measure.js",
     "extracted:imports:cli/model-commands.js=>src/core/abstraction.js",
     "extracted:imports:cli/model-commands.js=>src/core/claims.js",
     "extracted:imports:cli/model-commands.js=>src/core/coherence.js",
@@ -20711,6 +21132,7 @@
     "extracted:imports:src/core/claims/metric.js=>src/core/time-units.js",
     "extracted:imports:src/core/claims/mutation.js=>src/core/verdict.js",
     "extracted:imports:src/core/claims/prepare.js=>src/core/claim-methods.js",
+    "extracted:imports:src/core/claims/prepare.js=>src/core/claims/fidelity.js",
     "extracted:imports:src/core/claims/prepare.js=>src/core/data-cases.js",
     "extracted:imports:src/core/claims/prepare.js=>src/core/extraction.js",
     "extracted:imports:src/core/claims/prepare.js=>src/core/facts.js",
@@ -21050,6 +21472,21 @@
     "validator-calls-fault-model"
    ]
   },
+  "fidelity-checker": {
+   "out": [
+    "extracted:imports:src/core/claims/fidelity.js=>src/core/engine.js",
+    "extracted:imports:src/core/claims/fidelity.js=>src/core/recorded-trace.js"
+   ],
+   "in": [
+    "extracted:imports:cli/context.js=>src/core/claims/fidelity.js",
+    "extracted:imports:cli/measure-commands.js=>src/core/claims/fidelity.js",
+    "extracted:imports:cli/measure-commands.js=>src/core/probes.js",
+    "extracted:imports:src/core/claims/prepare.js=>src/core/claims/fidelity.js",
+    "extracted:imports:src/core/replay.js=>src/core/probes.js",
+    "extracted:imports:src/core/validate.js=>src/core/probes.js",
+    "extracted:imports:tools/measure.js=>src/core/probes.js"
+   ]
+  },
   "filesystem": {
    "out": [],
    "in": [
@@ -21154,6 +21591,7 @@
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/ProveKernel.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/ProveLive.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/ProveLiveSound.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Quantity.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Random.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Req.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Resource.lean",
@@ -21196,6 +21634,7 @@
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Json.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Multiscale.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Number.lean",
+    "extracted:imports:formal/Exegra.lean=>formal/Exegra/Quantity.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Trace.lean",
     "extracted:imports:formal/Exegra.lean=>formal/Exegra/Value.lean",
     "extracted:imports:formal/Exegra/Api/Basic.lean=>formal/Exegra/Json.lean",
@@ -21473,6 +21912,7 @@
     "extracted:imports:src/core/verdict.js=>src/core/lean.js",
     "extracted:imports:src/core/world-state.js=>src/core/lean.js",
     "extracted:imports:tools/claim-explorer-worker.js=>src/core/lean.js",
+    "extracted:imports:tools/measure.js=>src/core/lean.js",
     "fn-elaborator-calls-lean-call-boundary",
     "hash-binding-calls-lean-call-boundary",
     "parser-calls-lean-call-boundary",
@@ -21576,6 +22016,17 @@
    "in": [
     "markdown-importer-reads-markdown-specification-source",
     "register-importer-reads-markdown-specification-source"
+   ]
+  },
+  "measurement-recorder": {
+   "out": [
+    "extracted:imports:tools/measure.js=>src/core/engine.js",
+    "extracted:imports:tools/measure.js=>src/core/lean.js",
+    "extracted:imports:tools/measure.js=>src/core/probes.js"
+   ],
+   "in": [
+    "extracted:imports:cli/context.js=>tools/measure.js",
+    "extracted:imports:cli/measure-commands.js=>tools/measure.js"
    ]
   },
   "metamodel": {
@@ -21919,9 +22370,12 @@
     "agent-cli-calls-recorded-traces",
     "claim-evaluator-calls-recorded-traces",
     "extracted:imports:cli/context.js=>src/core/recorded-trace.js",
+    "extracted:imports:cli/measure-commands.js=>src/core/recorded-trace.js",
     "extracted:imports:cli/sim-commands.js=>src/core/recorded-trace.js",
+    "extracted:imports:src/core/claims/fidelity.js=>src/core/recorded-trace.js",
     "extracted:imports:src/core/claims/replays.js=>src/core/recorded-trace.js",
     "extracted:imports:src/core/engine.js=>src/core/recorded-trace.js",
+    "extracted:imports:src/core/replay.js=>src/core/recorded-trace.js",
     "simulation-engine-calls-recorded-traces"
    ]
   },
@@ -22011,6 +22465,8 @@
     "extracted:imports:src/core/edit-history.js=>src/core/engine.js",
     "extracted:imports:src/core/replay.js=>src/core/engine.js",
     "extracted:imports:src/core/replay.js=>src/core/expr.js",
+    "extracted:imports:src/core/replay.js=>src/core/probes.js",
+    "extracted:imports:src/core/replay.js=>src/core/recorded-trace.js",
     "self-model-replay-calls-expression-language",
     "self-model-replay-calls-simulation-contract",
     "self-model-replay-runs-edit-orders"
@@ -22144,6 +22600,7 @@
     "extracted:imports:src/app/session.js=>src/core/engine.js",
     "extracted:imports:src/core/claim-strength.js=>src/core/engine.js",
     "extracted:imports:src/core/claims/exploration.js=>src/core/engine.js",
+    "extracted:imports:src/core/claims/fidelity.js=>src/core/engine.js",
     "extracted:imports:src/core/claims/metric.js=>src/core/engine.js",
     "extracted:imports:src/core/claims/run-cache.js=>src/core/engine.js",
     "extracted:imports:src/core/composition.js=>src/core/engine.js",
@@ -22154,6 +22611,7 @@
     "extracted:imports:src/core/replay.js=>src/core/engine.js",
     "extracted:imports:tools/check-spec.js=>src/core/engine.js",
     "extracted:imports:tools/conformance.js=>src/core/engine.js",
+    "extracted:imports:tools/measure.js=>src/core/engine.js",
     "extracted:imports:tools/record-goldens.js=>src/core/engine.js",
     "machine-coverage-calls-simulation-engine",
     "metric-claims-calls-simulation-engine",
@@ -22443,6 +22901,7 @@
     "extracted:imports:src/core/validate.js=>src/core/metric-stats.js",
     "extracted:imports:src/core/validate.js=>src/core/operation-declaration.js",
     "extracted:imports:src/core/validate.js=>src/core/own.js",
+    "extracted:imports:src/core/validate.js=>src/core/probes.js",
     "extracted:imports:src/core/validate.js=>src/core/query.js",
     "extracted:imports:src/core/validate.js=>src/core/readiness.js",
     "extracted:imports:src/core/validate.js=>src/core/relational-storage.js",
@@ -22702,6 +23161,7 @@
       "extracted:imports:cli/composition-commands.js=>src/core/composition.js",
       "extracted:imports:cli/composition-commands.js=>src/core/engine.js",
       "extracted:imports:cli/context.js=>src/core/analyze.js",
+      "extracted:imports:cli/context.js=>src/core/claims/fidelity.js",
       "extracted:imports:cli/context.js=>src/core/concordance.js",
       "extracted:imports:cli/context.js=>src/core/engine.js",
       "extracted:imports:cli/context.js=>src/core/layers.js",
@@ -22710,8 +23170,13 @@
       "extracted:imports:cli/context.js=>src/core/query.js",
       "extracted:imports:cli/context.js=>src/core/recorded-trace.js",
       "extracted:imports:cli/context.js=>tools/cargo-outcomes.js",
+      "extracted:imports:cli/context.js=>tools/measure.js",
       "extracted:imports:cli/context.js=>tools/realisation-roots.js",
       "extracted:imports:cli/context.js=>tools/workspace.js",
+      "extracted:imports:cli/measure-commands.js=>src/core/claims/fidelity.js",
+      "extracted:imports:cli/measure-commands.js=>src/core/probes.js",
+      "extracted:imports:cli/measure-commands.js=>src/core/recorded-trace.js",
+      "extracted:imports:cli/measure-commands.js=>tools/measure.js",
       "extracted:imports:cli/model-commands.js=>src/core/abstraction.js",
       "extracted:imports:cli/model-commands.js=>src/core/claims.js",
       "extracted:imports:cli/model-commands.js=>src/core/coherence.js",
@@ -23528,6 +23993,7 @@
       "extracted:imports:src/core/claims/metric.js=>src/core/time-units.js",
       "extracted:imports:src/core/claims/mutation.js=>src/core/verdict.js",
       "extracted:imports:src/core/claims/prepare.js=>src/core/claim-methods.js",
+      "extracted:imports:src/core/claims/prepare.js=>src/core/claims/fidelity.js",
       "extracted:imports:src/core/claims/prepare.js=>src/core/data-cases.js",
       "extracted:imports:src/core/claims/prepare.js=>src/core/extraction.js",
       "extracted:imports:src/core/claims/prepare.js=>src/core/facts.js",
@@ -24546,6 +25012,43 @@
    ],
    "ports": []
   },
+  "fidelity-checker": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:cli/context.js=>src/core/claims/fidelity.js",
+      "extracted:imports:cli/measure-commands.js=>src/core/claims/fidelity.js",
+      "extracted:imports:cli/measure-commands.js=>src/core/probes.js",
+      "extracted:imports:src/core/claims/prepare.js=>src/core/claims/fidelity.js",
+      "extracted:imports:src/core/replay.js=>src/core/probes.js",
+      "extracted:imports:src/core/validate.js=>src/core/probes.js",
+      "extracted:imports:tools/measure.js=>src/core/probes.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/core/claims/fidelity.js=>src/core/engine.js",
+      "extracted:imports:src/core/claims/fidelity.js=>src/core/recorded-trace.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
   "filesystem": {
    "authority": "derived",
    "groups": [
@@ -24734,6 +25237,7 @@
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/ProveKernel.lean",
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/ProveLive.lean",
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/ProveLiveSound.lean",
+      "extracted:imports:formal/Exegra.lean=>formal/Exegra/Quantity.lean",
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/Random.lean",
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/Req.lean",
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/Resource.lean",
@@ -24809,6 +25313,7 @@
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/Json.lean",
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/Multiscale.lean",
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/Number.lean",
+      "extracted:imports:formal/Exegra.lean=>formal/Exegra/Quantity.lean",
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/Trace.lean",
       "extracted:imports:formal/Exegra.lean=>formal/Exegra/Value.lean",
       "extracted:imports:formal/Exegra/Api/Basic.lean=>formal/Exegra/Json.lean",
@@ -25431,7 +25936,8 @@
       "extracted:imports:src/core/request-sim.js=>src/core/lean.js",
       "extracted:imports:src/core/verdict.js=>src/core/lean.js",
       "extracted:imports:src/core/world-state.js=>src/core/lean.js",
-      "extracted:imports:tools/claim-explorer-worker.js=>src/core/lean.js"
+      "extracted:imports:tools/claim-explorer-worker.js=>src/core/lean.js",
+      "extracted:imports:tools/measure.js=>src/core/lean.js"
      ],
      "events": [],
      "ports": [],
@@ -25745,6 +26251,39 @@
      "events": [],
      "ports": [],
      "id": "out:data-flow:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "measurement-recorder": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:cli/context.js=>tools/measure.js",
+      "extracted:imports:cli/measure-commands.js=>tools/measure.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:tools/measure.js=>src/core/engine.js",
+      "extracted:imports:tools/measure.js=>src/core/lean.js",
+      "extracted:imports:tools/measure.js=>src/core/probes.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
      "matchedBy": []
     }
    ],
@@ -26732,9 +27271,12 @@
      "contract": null,
      "witnesses": [
       "extracted:imports:cli/context.js=>src/core/recorded-trace.js",
+      "extracted:imports:cli/measure-commands.js=>src/core/recorded-trace.js",
       "extracted:imports:cli/sim-commands.js=>src/core/recorded-trace.js",
+      "extracted:imports:src/core/claims/fidelity.js=>src/core/recorded-trace.js",
       "extracted:imports:src/core/claims/replays.js=>src/core/recorded-trace.js",
-      "extracted:imports:src/core/engine.js=>src/core/recorded-trace.js"
+      "extracted:imports:src/core/engine.js=>src/core/recorded-trace.js",
+      "extracted:imports:src/core/replay.js=>src/core/recorded-trace.js"
      ],
      "events": [],
      "ports": [],
@@ -27092,7 +27634,9 @@
      "witnesses": [
       "extracted:imports:src/core/edit-history.js=>src/core/engine.js",
       "extracted:imports:src/core/replay.js=>src/core/engine.js",
-      "extracted:imports:src/core/replay.js=>src/core/expr.js"
+      "extracted:imports:src/core/replay.js=>src/core/expr.js",
+      "extracted:imports:src/core/replay.js=>src/core/probes.js",
+      "extracted:imports:src/core/replay.js=>src/core/recorded-trace.js"
      ],
      "events": [],
      "ports": [],
@@ -27379,6 +27923,7 @@
       "extracted:imports:src/app/session.js=>src/core/engine.js",
       "extracted:imports:src/core/claim-strength.js=>src/core/engine.js",
       "extracted:imports:src/core/claims/exploration.js=>src/core/engine.js",
+      "extracted:imports:src/core/claims/fidelity.js=>src/core/engine.js",
       "extracted:imports:src/core/claims/metric.js=>src/core/engine.js",
       "extracted:imports:src/core/claims/run-cache.js=>src/core/engine.js",
       "extracted:imports:src/core/composition.js=>src/core/engine.js",
@@ -27389,6 +27934,7 @@
       "extracted:imports:src/core/replay.js=>src/core/engine.js",
       "extracted:imports:tools/check-spec.js=>src/core/engine.js",
       "extracted:imports:tools/conformance.js=>src/core/engine.js",
+      "extracted:imports:tools/measure.js=>src/core/engine.js",
       "extracted:imports:tools/record-goldens.js=>src/core/engine.js"
      ],
      "events": [],
@@ -28280,6 +28826,7 @@
       "extracted:imports:src/core/validate.js=>src/core/metric-stats.js",
       "extracted:imports:src/core/validate.js=>src/core/operation-declaration.js",
       "extracted:imports:src/core/validate.js=>src/core/own.js",
+      "extracted:imports:src/core/validate.js=>src/core/probes.js",
       "extracted:imports:src/core/validate.js=>src/core/query.js",
       "extracted:imports:src/core/validate.js=>src/core/readiness.js",
       "extracted:imports:src/core/validate.js=>src/core/relational-storage.js",

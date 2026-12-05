@@ -1083,8 +1083,8 @@
     {
       "id": "quantity-sum-order-free",
       "kind": "invariant",
-      "statement": "The sum of member readings does not depend on the order of the members.",
-      "rationale": "formal/Exegra/Quantity.lean. The order of members in a declaration or the scheduler's order of behaviours cannot change a quantity verdict.",
+      "statement": "Whether a quantity holds its relation to its members' readings does not depend on the order of the members.",
+      "rationale": "formal/Exegra/Quantity.lean, related_perm (built on sum_perm). The order of members in a declaration or the scheduler's order of behaviours cannot change a quantity verdict.",
       "subjects": [
         "formal-semantics",
         "refinement-checker"
@@ -1092,7 +1092,7 @@
       "guaranteeClass": "refinement",
       "evaluate": {
         "method": "lean-theorem",
-        "theorem": "Exegra.Quantity.sum_perm",
+        "theorem": "Exegra.Quantity.related_perm",
         "about": [
           "Exegra.Quantity.related"
         ]

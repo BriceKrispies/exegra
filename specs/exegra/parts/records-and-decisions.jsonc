@@ -1146,6 +1146,49 @@
       ],
       "retention": "tests/fixtures/fn-cases.json, whose expected outcomes tools/fn-cases.js --write fills from the Lean core, committed.",
       "description": "The shared case table the JavaScript evaluator of functions is held to (docs/business-language.md, section 7.3)."
+    },
+    {
+      "id": "measurement-recordings",
+      "name": "Measurement recordings",
+      "owner": "measurement-recorder",
+      "key": [
+        "run",
+        "time"
+      ],
+      "fields": [
+        {
+          "name": "header",
+          "type": "json",
+          "description": "The first row: {tool, version, build, node, date, repeat, projects}; build is the link key of the Lean core measured."
+        },
+        {
+          "name": "run",
+          "type": "text",
+          "description": "<project or spec directory>/<scenario>."
+        },
+        {
+          "name": "time",
+          "type": "number",
+          "description": "The row number within the run (0, 1, 2)."
+        },
+        {
+          "name": "event",
+          "type": "event-id",
+          "description": "engine-call-started, engine-call-replied or engine-call-finished."
+        },
+        {
+          "name": "payload",
+          "type": "json",
+          "description": "{inputBytes} or {outputBytes, steps}."
+        },
+        {
+          "name": "measures",
+          "type": "json",
+          "description": "Registry reading id to reading, on the finishing row."
+        }
+      ],
+      "retention": "Written by exegra measure --out (cli/measure-commands.js) where the caller says, replaced whole, or extended by --append only under a header naming the same build and repeat count; the self-specification keeps its recording at specs/exegra/evidence/memory/lean-heap.jsonl, pinned by digest in lean-core-heap-model-fits.",
+      "description": "What the running Lean core read, wrote and held for one engine call per scenario (docs/fidelity.md, Recording). Evidence for fidelity claims, tied to the build it measured: any change of the core makes a claim on it inconclusive until re-measured."
     }
   ],
   "copies": [
@@ -1413,7 +1456,7 @@
         "bound": "one invocation",
         "mechanism": "every command reads the files at its start and prints one envelope"
       },
-      "description": "The stdout envelope {ok, command, project, semanticHash?, result} or {ok: false, command, project, error {code, message}, diagnostics}, the stderr progress notes (\"verify: running <ref>\") and the result payloads: apply {revision, semanticHashBefore, semanticHashAfter, semanticChanged, affected, written, dryRun}, verify {validation, traceability, evidence, claims summary, violated, expectedViolated, unexpectedViolated}, simulate {scenarioId, faults, outcome, stepCount, final, checks, requestLog, steps}, trace (the full trace, or {written, stepCount}), generate {files {bytes, sha256}, written}, markdown {path, text} | {documents} | {out, written}, prove (proof-outputs), and the read-only listings of projects, validate, list, show, deps, contracts, claims, evaluate, gaps, traceability, plan-delete and ops. The trace file of trace --out (stable JSON) the documents of markdown --out and the ops.json of cover --write (the operations that state the missing machine coverage) are written where the caller says."
+      "description": "The stdout envelope {ok, command, project, semanticHash?, result} or {ok: false, command, project, error {code, message}, diagnostics}, the stderr progress notes (\"verify: running <ref>\") and the result payloads: apply {revision, semanticHashBefore, semanticHashAfter, semanticChanged, affected, written, dryRun}, verify {validation, traceability, evidence, claims summary, violated, expectedViolated, unexpectedViolated}, simulate {scenarioId, faults, outcome, stepCount, final, checks, requestLog, steps}, trace (the full trace, or {written, stepCount}), generate {files {bytes, sha256}, written}, markdown {path, text} | {documents} | {out, written}, prove (proof-outputs), and the read-only listings of projects, validate, list, show, deps, contracts, claims, evaluate, gaps, traceability, plan-delete and ops. The trace file of trace --out (stable JSON) the documents of markdown --out the ops.json of cover --write (the operations that state the missing machine coverage) and the ops.json of fit --out (the operations that set a fidelity claim's fitted variables) are written where the caller says."
     },
     {
       "id": "proof-outputs",
