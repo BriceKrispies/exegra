@@ -65,8 +65,10 @@ order. What the plugin reads beyond the schema sits under `ext`:
   its own configuration and whatever that references apply; `strip` removes that directory's prefix
   from the path), `programRoots` (a list, or a file of paths one per line, that programs are rooted
   at), `typescriptLib` (where TypeScript's lib files are named in uids, relative to `--root`;
-  without it they are named where the plugin's TypeScript is installed), and `sidecar` (`full`, the
-  default, or `sparse`).
+  without it they are named where the plugin's TypeScript is installed), `typeRootsFrom` (the
+  directory, relative to `--root`, that default type roots are found from, as `tsc` run there would;
+  without it each tsconfig's own directory, so a lift never depends on the working directory), and
+  `sidecar` (`full`, the default, or `sparse`).
 - `ext["ts:compressor"]`: the sparse-sidecar compressor's tables, as `ts mine` writes them
   (`rules`, `entrySpelling`, `defaultVia`, `dead`). A mined document on its own, without the
   schema keys, is read as these tables too.
@@ -214,8 +216,5 @@ hooks rewritten); project knowledge became profile settings or packs.
   an entry's op can depend on which files were lifted before; naming by symbol alone would fix it.
 - `Date.now()` is a host symbol without an entry (`DateConstructor.now`); a means to
   `cap.time.now` belongs in the ECMAScript pack.
-- `programFor` reads a tsconfig without its file name, so type roots (and the packages `types` names) resolve
-  from the working directory, and a lift depends on where it runs; passing the config file name would fix it,
-  and change uids of members declared in type packages.
 - The stored module's `path` drops the file extension; keeping it would let `lower` work without
   the sidecar file name.

@@ -170,5 +170,5 @@ and the session:
 
 The drivers call nothing else, so another language's plugin plugs in by implementing these.
 
-For `ts`, lifts read type roots from the working directory (see the candidate improvements on the plugin
-page), so run the drivers from the directory the spec was first lifted in.
+For `ts`, a lift does not depend on the working directory: default type roots are found from each tsconfig's
+directory, or from the profile's `typeRootsFrom` (plugin page) to reproduce a spec lifted elsewhere.

@@ -32,5 +32,10 @@ export function programFor(cfgPath, files) {
         const cfg = ts.readConfigFile(cfgPath, ts.sys.readFile);
         options = ts.parseJsonConfigFileContent(cfg.config, ts.sys, path.dirname(cfgPath)).options;
     }
-    return ts.createProgram(files.map((f) => path.join(project.root, f)), { ...options, noEmit: true, composite: false, incremental: false, declaration: false });
+    const all = { ...options, noEmit: true, composite: false, incremental: false, declaration: false };
+    // tsc finds default type roots from the directory it runs in; fix that directory so a lift does not depend on cwd
+    const from = project.typeRootsFrom != null ? path.resolve(project.root, project.typeRootsFrom) : cfgPath ? path.dirname(cfgPath) : project.root;
+    const host = ts.createCompilerHost(all);
+    host.getCurrentDirectory = () => from;
+    return ts.createProgram(files.map((f) => path.join(project.root, f)), all, host);
 }

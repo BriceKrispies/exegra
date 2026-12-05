@@ -59,6 +59,7 @@ function applyProject(set, proj, base, replace) {
   for (const k of ['internalPackages', 'sheets']) if (proj[k]) set.project[k] = replace ? [...proj[k]] : [...set.project[k], ...proj[k]];
   if (proj.sidecar) set.project.sidecar = proj.sidecar;
   if (proj.typescriptLib !== undefined) set.project.typescriptLib = proj.typescriptLib;
+  if (proj.typeRootsFrom !== undefined) set.project.typeRootsFrom = proj.typeRootsFrom;
   if (proj.programRoots) {
     const list = typeof proj.programRoots === 'string'
       ? fs.readFileSync(path.resolve(base, proj.programRoots), 'utf8').split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#'))

@@ -87,7 +87,7 @@ export function startRun({ root, profileDir, packsDir, programRoots }) {
   // a driver lifting a few files of a larger set roots programs at the whole set, so uids match a full lift
   if (programRoots) profile.project.programRoots = [...programRoots];
   loadPackDirs(packsDir ? [packsDir] : []);
-  configure({ root: root ?? process.cwd(), internalPackages: profile.project.internalPackages, sheets: profile.project.sheets, typescriptLib: profile.project.typescriptLib ?? null });
+  configure({ root: root ?? process.cwd(), internalPackages: profile.project.internalPackages, sheets: profile.project.sheets, typescriptLib: profile.project.typescriptLib ?? null, typeRootsFrom: profile.project.typeRootsFrom ?? null });
   resetGenerated();
   resetRegistries();
   resetSheets();
@@ -182,6 +182,8 @@ export const sidecarOf = (doc) => doc?.ext?.["ts:sidecar"] ?? doc;
  */
 function freshChecker(base) {
   const host = ts.createCompilerHost(base.getCompilerOptions());
+  const cwd = base.getCurrentDirectory();
+  host.getCurrentDirectory = () => cwd;
   const parse = host.getSourceFile;
   // a redirect (one package installed at two paths) may not be handed back to a program; it is parsed again
   host.getSourceFile = (name, ...rest) => {

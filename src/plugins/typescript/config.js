@@ -8,6 +8,8 @@ export const project = {
   sheets: /** @type {Array<{files: string, sheet: string}>} */ ([]),
   /** Where TypeScript's own lib files are named in uids, relative to `root`; null names them where they are installed. */
   typescriptLib: /** @type {string | null} */ (null),
+  /** The directory default type roots are found from, relative to `root`; null uses each tsconfig's own directory. */
+  typeRootsFrom: /** @type {string | null} */ (null),
 };
 
 /** @param {Partial<typeof project>} settings */
@@ -16,4 +18,5 @@ export function configure(settings) {
   if (settings.internalPackages !== undefined) project.internalPackages = settings.internalPackages;
   if (settings.sheets !== undefined) project.sheets = settings.sheets;
   if (settings.typescriptLib !== undefined) project.typescriptLib = settings.typescriptLib;
+  if (settings.typeRootsFrom !== undefined) project.typeRootsFrom = settings.typeRootsFrom;
 }

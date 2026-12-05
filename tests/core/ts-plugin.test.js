@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { spawnSync } from 'node:child_process';
 import { validateProfile, validateModule, validateSpelling } from '../../src/core/spec-ir.js';
 import { canonicalJson, codeLines, irSizeReport, liftFiles, lowerSpec, readStored, specModules } from '../../src/plugins/typescript/index.js';
 import { decodeIr, isCompactIr } from '../../src/core/ir-compact.js';
@@ -240,6 +241,33 @@ test('a mined profile compresses sidecars to deviations and still round-trips', 
 test('the test-swap hook reads per-test outcomes from bun and TAP output', () => {
   assert.deepEqual(outcomesOf('(pass) a > b [1.00ms]\n(fail) c\n'), ['fail c', 'pass a > b']);
   assert.deepEqual(outcomesOf('ok 1 - first\nnot ok 2 - second\nok 3 - third # SKIP\n'), ['fail second', 'pass first', 'skip third']);
+});
+
+test('a lift does not depend on the working directory; typeRootsFrom picks where default type roots are found', () => {
+  const proj = tmp('typeroots');
+  const put = (rel, text) => { fs.mkdirSync(path.dirname(path.join(proj, rel)), { recursive: true }); fs.writeFileSync(path.join(proj, rel), text); };
+  put('tsconfig.json', JSON.stringify({ compilerOptions: { strict: true, target: 'ESNext', module: 'ESNext', moduleResolution: 'bundler', skipLibCheck: true }, include: ['src'] }));
+  put('node_modules/@types/ledger/package.json', JSON.stringify({ name: '@types/ledger', types: 'index.d.ts' }));
+  put('node_modules/@types/ledger/index.d.ts', 'declare interface Ledger {\n  total: number;\n  add(n: number): void;\n}\n');
+  put('src/book.ts', 'export function credit(ledger: Ledger, n: number): number {\n  ledger.add(n);\n  return ledger.total;\n}\n');
+  put('files.txt', 'src/book.ts\n');
+  // the working directory is read once per process, so each lift is its own process
+  const liftFrom = (cwd, settings) => {
+    const out = tmp('typeroots-out');
+    const env = { ...process.env };
+    delete env.EXEGRA_TS_PROJECT;
+    if (settings) {
+      env.EXEGRA_TS_PROJECT = path.join(tmp('typeroots-settings'), 'settings.json');
+      fs.writeFileSync(env.EXEGRA_TS_PROJECT, JSON.stringify(settings));
+    }
+    const r = spawnSync(process.execPath, [path.join(ROOT, 'cli', 'exegra.js'), 'ts', 'lift', '--root', proj, '--files', path.join(proj, 'files.txt'), '--out', out, '--encoding', 'canonical'], { cwd, env, encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stderr);
+    return read(out, 'src/book.ts.ir.json');
+  };
+  const inside = liftFrom(proj);
+  assert.match(inside, /ledger-add/, 'the global type from @types/ledger is known');
+  assert.equal(liftFrom(os.tmpdir()), inside, 'the same module from any working directory');
+  assert.notEqual(liftFrom(os.tmpdir(), { typeRootsFrom: tmp('elsewhere') }), inside, 'type roots found from another directory miss @types/ledger');
 });
 
 test('a comment before an own-line template argument, and an async generator parameter default, lower back byte for byte', () => {
