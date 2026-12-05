@@ -28181,12 +28181,12 @@
         "subject": "lean-call-boundary",
         "variables": [
           {
-            "initial": 1349648,
+            "initial": 1349355,
             "name": "base",
             "type": "number"
           },
           {
-            "initial": 18977,
+            "initial": 18945,
             "name": "perInput",
             "type": "number"
           },
@@ -28312,17 +28312,17 @@
         "subject": "lean-call-boundary",
         "variables": [
           {
-            "initial": 115885,
+            "initial": 113945,
             "name": "perValue",
             "type": "number"
           },
           {
-            "initial": 2530,
+            "initial": 2804,
             "name": "perStringByte",
             "type": "number"
           },
           {
-            "initial": 500000,
+            "initial": 491843,
             "name": "perHiddenStep",
             "type": "number"
           },
@@ -28464,27 +28464,27 @@
         "subject": "lean-call-boundary",
         "variables": [
           {
-            "initial": 1349648,
+            "initial": 1349355,
             "name": "base",
             "type": "number"
           },
           {
-            "initial": 18977,
+            "initial": 18945,
             "name": "perInput",
             "type": "number"
           },
           {
-            "initial": 115885,
+            "initial": 113945,
             "name": "perValue",
             "type": "number"
           },
           {
-            "initial": 2530,
+            "initial": 2804,
             "name": "perStringByte",
             "type": "number"
           },
           {
-            "initial": 500000,
+            "initial": 491843,
             "name": "perHiddenStep",
             "type": "number"
           },
@@ -44088,7 +44088,7 @@
             ]
           },
           "measurement": {
-            "digest": "sha256:pending",
+            "digest": "sha256:21ed7b44c6dcf6e25abde49cf77ce9b5a0eb4d95e4ea5b474bc693e4895752af",
             "file": "evidence/memory/lean-heap.jsonl"
           },
           "method": "fidelity",
@@ -53320,7 +53320,7 @@
   ],
   "format": "exegra-manifest",
   "schemaVersion": "0.1",
-  "semanticHash": "13769cb2f58c11",
+  "semanticHash": "1a245e2d2d4011",
   "system": {
     "id": "exegra",
     "illustrative": false,

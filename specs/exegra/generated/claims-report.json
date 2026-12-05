@@ -17603,10 +17603,16 @@
     {
       "assumptions": [],
       "check": "test",
-      "counterexample": null,
+      "counterexample": {
+        "entities": [
+          "lean-heap-peak",
+          "lean-core-heap-sim"
+        ],
+        "summary": "Hold-out run ../strata/specifications/twr-writer-pauses: predicted 3633648, measured 3381344, relative error 0.074616."
+      },
       "evaluator": "exegra.fidelity/0.1",
       "evidence": [],
-      "explanation": "The recorded trace evidence/memory/lean-heap.jsonl has changed: its digest is sha256:11a0cf9da3289cec30a1eef3f28b731a312f0359c76899c790f3fa0ca1f83813, but the specification names sha256:pending.",
+      "explanation": "2 of 822 hold-out runs disagree; 1 of 85 fit runs disagree with the model fitted on them: for ../strata/specifications/twr-writer-pauses the model predicts 3633648 and lean-heap-peak read 3381344 (relative error 0.074616), not within 0.05.",
       "grounding": "self-contained",
       "id": "lean-core-heap-model-fits",
       "kind": "measured",
@@ -17617,8 +17623,8 @@
         "line": 24274
       },
       "statement": "For every hold-out run of the recording of the Lean core's engine calls (every run of the Strata specification and every fault variant) and for every fit run, the heap model lean-core-heap-flow, run by the Lean engine with that run's request size, the shape of its reply (JSON values and string bytes) and the steps its reply does not list, predicts the allocator's peak (probe lean-heap-peak) within 5% of the reading.",
-      "status": "inconclusive",
-      "statusLabel": "Inconclusive",
+      "status": "violated",
+      "statusLabel": "Violated",
       "strength": {
         "check": "Decided by comparing the model's predictions with the probe readings of the hold-out runs recorded in evidence/memory/lean-heap.jsonl: evidence about the measured build on those inputs, not a proof.",
         "free": [
@@ -33913,7 +33919,7 @@
     }
   ],
   "format": "exegra-claims-report",
-  "semanticHash": "13769cb2f58c11",
+  "semanticHash": "1a245e2d2d4011",
   "strength": {
     "check": {
       "data-model": 2,
@@ -33934,14 +33940,14 @@
   },
   "summary": {
     "asserted": 0,
-    "inconclusive": 57,
+    "inconclusive": 56,
     "model-holds": 0,
     "not-evaluated": 536,
     "proved": 0,
     "supported": 0,
     "total": 661,
     "verified": 23,
-    "violated": 45,
+    "violated": 46,
     "weak": 0
   },
   "version": 1

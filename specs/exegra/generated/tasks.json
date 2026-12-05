@@ -1,17 +1,17 @@
 {
   "format": "exegra-tasks",
-  "semanticHash": "13769cb2f58c11",
+  "semanticHash": "1a245e2d2d4011",
   "summary": {
     "byType": {
       "gap": 843,
-      "inconclusive-claim": 57,
+      "inconclusive-claim": 56,
       "not-implemented": 9,
       "traceability": 0,
       "undeclared-realisation": 14,
       "unevaluated-claim": 536,
       "unknown": 225,
       "validation": 0,
-      "violated-claim": 45
+      "violated-claim": 46
     },
     "total": 1729
   },
@@ -329,6 +329,22 @@
         "line": 22335
       },
       "title": "Claim \"engine-matches-formal-semantics\" is violated",
+      "type": "violated-claim"
+    },
+    {
+      "detail": "2 of 822 hold-out runs disagree; 1 of 85 fit runs disagree with the model fitted on them: for ../strata/specifications/twr-writer-pauses the model predicts 3633648 and lean-heap-peak read 3381344 (relative error 0.074616), not within 0.05. Hold-out run ../strata/specifications/twr-writer-pauses: predicted 3633648, measured 3381344, relative error 0.074616.",
+      "entities": [
+        "lean-core-heap-model-fits",
+        "lean-heap-peak",
+        "lean-core-heap-sim"
+      ],
+      "id": "claim:lean-core-heap-model-fits:violated",
+      "severity": "high",
+      "source": {
+        "column": 5,
+        "line": 24274
+      },
+      "title": "Claim \"lean-core-heap-model-fits\" is violated",
       "type": "violated-claim"
     },
     {
@@ -1750,24 +1766,6 @@
         "line": 22519
       },
       "title": "Claim \"conformance-never-hides-mismatch\" is inconclusive",
-      "type": "inconclusive-claim"
-    },
-    {
-      "detail": "The recorded trace evidence/memory/lean-heap.jsonl has changed: its digest is sha256:11a0cf9da3289cec30a1eef3f28b731a312f0359c76899c790f3fa0ca1f83813, but the specification names sha256:pending.",
-      "entities": [
-        "lean-core-heap-model-fits",
-        "lean-call-boundary",
-        "fidelity-checker",
-        "lean-heap-peak",
-        "lean-core-heap-sim"
-      ],
-      "id": "claim:lean-core-heap-model-fits:inconclusive",
-      "severity": "medium",
-      "source": {
-        "column": 5,
-        "line": 24274
-      },
-      "title": "Claim \"lean-core-heap-model-fits\" is inconclusive",
       "type": "inconclusive-claim"
     },
     {
