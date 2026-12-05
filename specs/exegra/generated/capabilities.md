@@ -7,15 +7,15 @@ its status.
 
 | Class | Established | Not established |
 |---|---|---|
-| 1. Well-formedness | none | `probes-validated` (supported) |
-| 2. Consistency | none | `computed-resource-units` (supported) |
+| 1. Well-formedness | none | `probes-validated` (not-evaluated) |
+| 2. Consistency | none | `computed-resource-units` (not-evaluated) |
 | 3. Safety | none | none |
 | 4. Liveness | none | none |
 | 5. Compositionality | none | none |
-| 6. Refinement | `quantity-bounds-compose`, `quantity-check-exact`, `quantity-equals-compose`, `quantity-equals-implies-bounds`, `quantity-sum-order-free` | `lean-core-heap-phases-refine` (verified) |
+| 6. Refinement | none | `lean-core-heap-phases-refine` (verified), `quantity-bounds-compose` (not-evaluated), `quantity-check-exact` (not-evaluated), `quantity-equals-compose` (not-evaluated), `quantity-equals-implies-bounds` (not-evaluated), `quantity-sum-order-free` (not-evaluated) |
 | 7. Implementation conformance | none | none |
-| 8. Simulation fidelity | none | `fidelity-fit-on-fit-runs` (supported), `fidelity-judged-on-holdout` (supported), `lean-core-heap-model-fits` (inconclusive), `measure-records-fresh-engine-calls` (supported), `quantity-refinement-checked` (violated), `replay-reports-measure-divergence` (supported) |
-| Change impact | none | `admit-refuses-theorem-weakening` (supported), `admit-takes-change-sets` (supported), `change-impact-remarks-dependents` (supported), `impact-changed-claim-remarked` (proved), `impact-direct-dependency-remarked` (proved), `impact-proof-only-not-weakened` (proved), `impact-statement-change-weakens` (proved), `verify-reruns-only-impacted-evidence` (supported) |
+| 8. Simulation fidelity | none | `draw-memory-independent-of-support` (inconclusive), `fidelity-fit-on-fit-runs` (not-evaluated), `fidelity-judged-on-holdout` (not-evaluated), `lean-core-heap-model-fits` (inconclusive), `measure-records-fresh-engine-calls` (not-evaluated), `quantity-refinement-checked` (violated), `replay-reports-measure-divergence` (not-evaluated) |
+| Change impact | none | `admit-refuses-theorem-weakening` (not-evaluated), `admit-takes-change-sets` (not-evaluated), `change-impact-remarks-dependents` (not-evaluated), `impact-changed-claim-remarked` (not-evaluated), `impact-direct-dependency-remarked` (not-evaluated), `impact-proof-only-not-weakened` (not-evaluated), `impact-statement-change-weakens` (not-evaluated), `verify-reruns-only-impacted-evidence` (not-evaluated) |
 
 ## Counts
 
@@ -25,11 +25,9 @@ its status.
 | Relationships | 393 |
 | Behaviors | 45 |
 | Scenarios | 39 |
-| Claims | 656 |
-| Claims shown established | 29 |
-| Claims inconclusive | 57 |
-| Claims not-evaluated | 45 |
-| Claims proved | 185 |
-| Claims supported | 300 |
+| Claims | 657 |
+| Claims shown established | 0 |
+| Claims inconclusive | 56 |
+| Claims not-evaluated | 532 |
 | Claims verified | 23 |
 | Claims violated | 46 |

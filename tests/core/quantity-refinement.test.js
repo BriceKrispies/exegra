@@ -41,7 +41,7 @@ const transition = (doc, id) => doc.behaviors.flatMap((/** @type {any} */ b) => 
 const quantityCodes = (doc) => checkComposition(/** @type {any} */ (analyze(doc).model)).filter((d) => d.code === 'behavior.abstraction-quantity').map((d) => d.message);
 
 // @evidence quantity-refinement-checked
-test('an abstraction whose heap equals the sum of its members\' heaps is certified at every corresponding step, and a member that acquires more is a quantity counterexample', () => {
+test('an abstraction whose heap equals the sum of the heaps of its members is certified at every corresponding step and a member that acquires more is a quantity counterexample', () => {
   const doc = fixtureDoc();
   const ok = checkAbstraction(modelOf(doc), 'heap-flow');
   assert.equal(ok.verdict, 'certificate');

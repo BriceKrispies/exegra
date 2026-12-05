@@ -14175,7 +14175,7 @@
   },
   {
    "claim": "quantity-refinement-checked",
-   "ref": "tests/core/quantity-refinement.test.js#an abstraction whose heap equals the sum of its members' heaps is certified at every corresponding step, and a member that acquires more is a quantity counterexample",
+   "ref": "tests/core/quantity-refinement.test.js#an abstraction whose heap equals the sum of the heaps of its members is certified at every corresponding step and a member that acquires more is a quantity counterexample",
    "file": "tests/core/quantity-refinement.test.js",
    "line": 43
   },
