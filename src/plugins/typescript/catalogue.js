@@ -4,11 +4,8 @@
 import * as exegra from "../../core/spec-ir.js";
 export { exegra };
 export const { standardRegistry, validateModule, classifyUnits, registerPack, addOpaqueOp, parseSig, SPEC_IR_VERSION, desugar } = exegra;
-/** Opaque ops added to capabilities (Exegra addOpaqueOp): SQL text the IR does not parse. */
-export const OPAQUE = [
-    ["cap.persist.rel", "raw-fragment/0+ @parts:any : dyn"],
-    ["cap.persist.rel", "raw-join/1-2 : dyn"],
-];
+import { OPAQUE } from "./bindings.js";
+export { OPAQUE };
 /** Ops and attributes the lift needs that 1.2 lacks, by dialect: the remaining Exegra gaps, each with its reason. */
 export const PROPOSED = {};
 /** Attributes 1.2 ops lack, added in the extended registry: [dialect, op, attribute, reason]. */

@@ -6,6 +6,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
+import { project } from "./config.js";
 
 const require = createRequire(import.meta.url);
 
@@ -39,7 +40,8 @@ export function format(file, text, specs = []) {
   const spec = formatterFor(file, specs);
   const rel = spec.strip && file.startsWith(spec.strip) ? file.slice(spec.strip.length) : file;
   const bin = biomeBinary(spec.version);
-  const config = spec.config ? readFileSync(spec.config, "utf8") : "{}";
+  if (spec.cwd) return formatIn(path.resolve(project.root, spec.cwd), bin, rel, text);
+  const config = spec.config ? readFileSync(path.resolve(project.root, spec.config), "utf8") : "{}";
   const key = createHash("sha256").update(`${bin.version}\0${config}\0${rel}\0${text}`).digest("hex");
   const hit = cache.get(key);
   if (hit !== undefined) return hit;
@@ -58,6 +60,42 @@ export function format(file, text, specs = []) {
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+  cache.set(key, out);
+  return out;
+}
+
+/**
+ * Format in the project's own directory, so its biome.json and whatever that references (plugins, nested
+ * configs) apply. Text goes through stdin; non-ASCII text goes through a short-lived sibling file instead,
+ * because biome's stdin path can mangle it on some platforms.
+ */
+function formatIn(cwd, bin, rel, text) {
+  const viaFile = /[^\x00-\x7f]/.test(text);
+  const key = createHash("sha256").update(`${bin.version}\0${cwd}\0${rel}\0${text}`).digest("hex");
+  const hit = cache.get(key);
+  if (hit !== undefined) return hit;
+  let out;
+  let err = "";
+  for (let i = 0; i < 4 && out === undefined; i++) {
+    if (viaFile) {
+      const tmp = path.join(cwd, path.dirname(rel), `.exegra-fmt-${key.slice(0, 12)}${path.extname(rel)}`);
+      writeFileSync(tmp, text);
+      try {
+        const r = spawnSync(process.execPath, [bin.node, "format", "--write", tmp], { cwd, encoding: "utf8" });
+        if (r.status === 0) out = readFileSync(tmp, "utf8");
+        else err = r.stderr + r.stdout;
+      } finally {
+        rmSync(tmp, { force: true });
+      }
+    } else {
+      const r = spawnSync(process.execPath, [bin.node, "format", `--stdin-file-path=${rel}`], { cwd, input: text, encoding: "utf8", maxBuffer: 1 << 28 });
+      if (r.status === 0) out = r.stdout;
+      else err = r.stderr;
+    }
+    // a failure with no message is the spawn, not the text: retry; a real one stops
+    if (out === undefined && err.trim()) break;
+  }
+  if (out === undefined) out = `/* biome failed: ${err.slice(0, 300)} */\n${text}`;
   cache.set(key, out);
   return out;
 }

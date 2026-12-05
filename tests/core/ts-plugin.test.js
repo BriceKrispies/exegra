@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { validateProfile, validateModule } from '../../src/core/spec-ir.js';
+import { validateProfile, validateModule, validateSpelling } from '../../src/core/spec-ir.js';
 import { canonicalJson, codeLines, liftFiles, lowerSpec, specModules } from '../../src/plugins/typescript/index.js';
 import { HOST, PACKAGES, packOf } from '../../src/plugins/typescript/bindings.js';
 import { readProfileDir } from '../../src/plugins/typescript/profile-dir.js';
@@ -70,18 +70,20 @@ test('every lifted module validates against the catalogue and the packs of its r
 
 // @evidence ts-plugin-round-trip
 test('the census counts every code line of every file once, per tier', () => {
-  const census = JSON.parse(read(base.out, 'census.json'));
+  const census = base.r.census;
   let total = 0;
   for (const f of FILES) {
     const c = census.files[f];
     const lines = codeLines(f, read(LIB, f));
-    assert.equal(c.total, lines, `${f}: census total is its code lines`);
+    assert.equal(c.total + c.imports.neutral + c.imports['library-bound'], lines, `${f}: units and imports cover its code lines`);
     assert.equal(Object.values(c.lines).reduce((a, b) => a + b, 0), c.total);
     total += lines;
   }
-  assert.equal(census.total, total);
+  assert.equal(census.totals.withImports, total);
+  assert.equal(census.totals.files, FILES.length);
+  assert.equal(census.census, 'exegra-spec-ir');
   assert.equal(census.ir, '1.2.0');
-  assert.ok(census.lines['library-bound'] > 0 && census.lines.neutral > census.lines['library-bound']);
+  assert.ok(census.totals.lines['library-bound'] > 0 && census.totals.lines.neutral > census.totals.lines['library-bound']);
   assert.equal(census.files['src/store.ts'].lines.neutral < census.files['src/store.ts'].total, true, 'unbacked query-builder calls are library-bound');
 });
 
@@ -118,6 +120,62 @@ test('default packs are generic data; a project pack adds and replaces entries',
 });
 
 // @evidence ts-plugin-inputs-not-baked
+test('a complete pack set as Exegra pack documents replaces the defaults and preloads generated names', () => {
+  const packs = tmp('docs');
+  fs.writeFileSync(path.join(packs, 'z-plugin.json'), JSON.stringify({ plugin: 'ts', aliases: {}, opaque: [] }));
+  fs.writeFileSync(path.join(packs, 'lib.ts.sql.json'), JSON.stringify({
+    pack: 'lib.ts.sql', version: '1.1.0', plugin: 'ts', package: { name: 'mini-sql', range: '*' }, entries: [],
+    ext: { 'ts:bindings': [{ symbol: 'mini-sql|eq', op: 'equals' }], 'ts:generated': [{ symbol: 'mini-sql|Select.where', op: 'filter-rows' }] },
+  }));
+  const out = tmp('docs-out');
+  liftFiles({ root: LIB, files: ['src/clock.ts', 'src/store.ts'], profileDir: PROFILE, packsDir: packs, out });
+  const store = opsOf(JSON.parse(read(out, 'src/store.ts.ir.json')));
+  assert.ok(store.has('lib.ts.sql.equals') && store.has('lib.ts.sql.filter-rows'), 'hand and preloaded entries name the ops');
+  assert.ok(!opsOf(JSON.parse(read(out, 'src/clock.ts.ir.json'))).has('core.f64-floor'), 'the default entries are not loaded');
+  assert.equal(HOST['Math.floor'], undefined);
+  const low = tmp('docs-low');
+  lowerSpec({ spec: out, profileDir: PROFILE, packsDir: packs, out: low });
+  for (const f of ['src/clock.ts', 'src/store.ts']) assert.equal(read(low, f), read(LIB, f));
+});
+
+// @evidence ts-plugin-inputs-not-baked
+test('a machine-local settings file adds program roots, the formatter directory and lib naming', () => {
+  const dir = tmp('settings');
+  const settings = path.join(dir, 'settings.json');
+  fs.writeFileSync(path.join(dir, 'roots.txt'), '# every source\nsrc/model.ts\nsrc/clock.ts\n');
+  fs.writeFileSync(settings, JSON.stringify({ programRoots: 'roots.txt', typescriptLib: 'vendor/ts-lib', formatters: [{ version: '2', cwd: LIB }], sheets: [] }));
+  fs.writeFileSync(path.join(LIB, 'biome.json'), fs.readFileSync(path.join(ROOT, 'src', 'plugins', 'typescript', 'biome.default.json')));
+  try {
+    const p = readProfileDir(PROFILE, settings);
+    assert.deepEqual(p.project.programRoots, ['src/model.ts', 'src/clock.ts']);
+    assert.deepEqual(p.project.sheets, [], 'the settings file replaces the profile\'s list');
+    assert.equal(p.formatters[0].cwd, path.resolve(LIB));
+    const prev = process.env.EXEGRA_TS_PROJECT;
+    process.env.EXEGRA_TS_PROJECT = settings;
+    try {
+      const out = tmp('settings-out');
+      liftFiles({ root: LIB, files: ['src/shelf.ts'], profileDir: PROFILE, out });
+      const low = tmp('settings-low');
+      lowerSpec({ spec: out, profileDir: PROFILE, out: low });
+      assert.equal(read(low, 'src/shelf.ts'), read(LIB, 'src/shelf.ts'), 'formats in the project directory');
+    } finally {
+      if (prev === undefined) delete process.env.EXEGRA_TS_PROJECT;
+      else process.env.EXEGRA_TS_PROJECT = prev;
+    }
+  } finally {
+    fs.rmSync(path.join(LIB, 'biome.json'));
+  }
+});
+
+test('sidecars are spelling schema 1.1 documents with the plugin sidecar under ext', () => {
+  const doc = readProfileDir(PROFILE).documents[0];
+  const sc = JSON.parse(read(base.out, 'src/model.ts.spelling.json'));
+  assert.equal(sc.profile, `${doc.id}@${doc.version}`);
+  assert.ok(sc.ext['ts:sidecar'].header);
+  assert.deepEqual(validateSpelling(sc, { module: stored['src/model.ts'], profile: doc }), []);
+});
+
+// @evidence ts-plugin-inputs-not-baked
 test('project settings come from the profile directory', () => {
   const profile = readProfileDir(PROFILE);
   assert.deepEqual(validateProfile(profile.documents[0]), [], 'the sample profile is a valid schema 1.1 profile');
@@ -142,7 +200,7 @@ test('a mined profile compresses sidecars to deviations and still round-trips', 
   const out = tmp('sparse');
   liftFiles({ root: LIB, files, profileDir: dir, out });
   for (const f of files) {
-    const sc = JSON.parse(read(out, `${f}.spelling.json`));
+    const sc = JSON.parse(read(out, `${f}.spelling.json`)).ext['ts:sidecar'];
     assert.ok(sc.module && !sc.entrySpelling, `${f} has a sparse sidecar`);
     assert.ok(read(out, `${f}.spelling.json`).length < read(base.out, `${f}.spelling.json`).length);
   }

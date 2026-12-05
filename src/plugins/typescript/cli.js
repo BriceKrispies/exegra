@@ -55,8 +55,15 @@ export async function runTs(args, { out = (s) => process.stdout.write(s), log = 
         return 0;
       case "lift": {
         need(opts, "root", "files", "out");
+        const r = ts.liftCommand({ root: abs(opts.root), files: readList(opts.files), profileDir: abs(opts.profile), packsDir: abs(opts.packs), out: abs(opts.out), log });
+        print({ ok: !r.failed.length, command: "lift", files: r.files.length, failed: r.failed, totals: r.census.totals, notLossless: r.files.filter((f) => !f.lossless).map((f) => f.file) });
+        return r.failed.length ? 1 : 0;
+      }
+      case "lift-part": {
+        // one tsconfig group of `ts lift`, in its own process; writes its census rows to --part
+        need(opts, "root", "files", "out", "part");
         const r = ts.liftFiles({ root: abs(opts.root), files: readList(opts.files), profileDir: abs(opts.profile), packsDir: abs(opts.packs), out: abs(opts.out), log });
-        print({ ok: true, command: "lift", files: r.files.length, census: r.census, notLossless: r.files.filter((f) => !f.lossless).map((f) => f.file) });
+        fs.writeFileSync(abs(opts.part), JSON.stringify({ rows: r.rows, files: r.files, failed: r.failed }));
         return 0;
       }
       case "lower": {

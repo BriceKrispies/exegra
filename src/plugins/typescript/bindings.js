@@ -19,6 +19,14 @@ export const ALIASES = {};
 export const HOST_ORIGINS = [];
 /** Pack -> the library its entries were written for, for packs that name one. */
 export const PACKAGE_OF = {};
+/** Generated entries a project's packs already name (`ext["ts:generated"]`): symbol -> {pack, op}. */
+export const PRELOADED = new Map();
+/** Opaque ops the lift may emit, [dialect, signature]; a plugin document replaces them. */
+export const OPAQUE = [
+    ["cap.persist.rel", "raw-fragment/0+ @parts:any : dyn"],
+    ["cap.persist.rel", "raw-join/1-2 : dyn"],
+];
+const DEFAULT_OPAQUE = OPAQUE.map((o) => [...o]);
 const ORIGIN_PACK = []; // [origin or prefix, pack]
 
 const GUARDS = {
@@ -28,8 +36,18 @@ const GUARDS = {
     "only-string-arg": (i) => (args, c) => args.length === 1 && GUARDS["string-arg"](i)(args, c),
 };
 
-/** A domain guard from its data form, e.g. `{"string-arg": 0}`. */
+/** A domain guard from its data form: `{"string-arg": 0}`, or `{kind, arg?, value?, count?, of?}`. */
 export function guardOf(spec) {
+    if (typeof spec.kind === "string") {
+        if (spec.kind === "arg-count") return (args) => args.length === spec.count;
+        if (spec.kind === "all") {
+            const fs_ = spec.of.map(guardOf);
+            return (args, c) => fs_.every((g) => g(args, c));
+        }
+        const make = GUARDS[spec.kind];
+        if (!make) throw new Error(`unknown binding guard ${JSON.stringify(spec)}`);
+        return make(spec.kind === "literal-arg" ? [spec.arg, spec.value] : spec.arg);
+    }
     const [kind, arg] = Object.entries(spec)[0] ?? [];
     const make = GUARDS[kind];
     if (!make) throw new Error(`unknown binding guard ${JSON.stringify(spec)}`);
@@ -46,12 +64,36 @@ export function packFiles(dirs) {
     return out;
 }
 
-/** Replace the loaded entries with those of the pack documents, in order. */
+const isPluginDoc = (d) => d && d.plugin === "ts" && typeof d.pack !== "string";
+const isRegistryPack = (d) => d && typeof d.pack === "string" && Array.isArray(d.entries);
+
+/**
+ * Replace the loaded entries with those of the pack documents, in order. Two forms are read: the plugin's
+ * source form (`entries` keyed by symbol), and Exegra binding pack documents whose `ext["ts:bindings"]` hold
+ * the entries (`[{symbol, op, ...}]`) and `ext["ts:generated"]` the generated entries already named. A plugin
+ * document (`{plugin: "ts", aliases, opaque}`) marks a complete set: the entries, aliases and opaque ops before
+ * it are dropped, and only the origin routing of earlier packs is kept. `loadPackDirs` applies a directory's plugin document first.
+ */
 export function loadPacks(docs) {
     for (const t of [HOST, PACKAGES, ALIASES, PACKAGE_OF]) for (const k of Object.keys(t)) delete t[k];
     HOST_ORIGINS.length = 0;
     ORIGIN_PACK.length = 0;
+    PRELOADED.clear();
+    OPAQUE.splice(0, OPAQUE.length, ...DEFAULT_OPAQUE.map((o) => [...o]));
     for (const doc of docs) {
+        if (isPluginDoc(doc)) {
+            for (const t of [HOST, PACKAGES, ALIASES]) for (const k of Object.keys(t)) delete t[k];
+            PRELOADED.clear();
+            Object.assign(ALIASES, doc.aliases ?? {});
+            OPAQUE.splice(0, OPAQUE.length, ...(doc.opaque ?? []));
+            continue;
+        }
+        if (isRegistryPack(doc)) {
+            for (const { symbol, guard, ...rest } of doc.ext?.["ts:bindings"] ?? [])
+                (symbol.includes("|") ? PACKAGES : HOST)[symbol] = { pack: doc.pack, ...rest, ...(guard ? { guard: guardOf(guard) } : {}) };
+            for (const { symbol, op } of doc.ext?.["ts:generated"] ?? []) PRELOADED.set(symbol, { pack: doc.pack, op });
+            continue;
+        }
         if (!doc || typeof doc.pack !== "string" || typeof doc.entries !== "object") continue;
         const table = doc.host ? HOST : PACKAGES;
         if (doc.host) HOST_ORIGINS.push(...(doc.origins ?? []));
@@ -67,7 +109,12 @@ export function loadPacks(docs) {
 
 /** Load the default packs, then the packs of `dirs`. */
 export function loadPackDirs(dirs = []) {
-    loadPacks(packFiles([DEFAULT_PACKS_DIR, ...dirs]).map((f) => JSON.parse(fs.readFileSync(f, "utf8"))));
+    // a directory's plugin document applies before its packs, whatever the file names
+    const docs = [DEFAULT_PACKS_DIR, ...dirs].flatMap((d) => {
+        const ds = packFiles([d]).map((f) => JSON.parse(fs.readFileSync(f, "utf8")));
+        return [...ds.filter(isPluginDoc), ...ds.filter((x) => !isPluginDoc(x))];
+    });
+    loadPacks(docs);
 }
 
 /** The pack a library origin's generated entries go to. */

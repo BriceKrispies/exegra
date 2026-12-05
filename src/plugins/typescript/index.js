@@ -1,13 +1,14 @@
 // The TypeScript target plugin (docs/spec-ir.md, section 12; docs/plugins/typescript.md): lift TypeScript and TSX
 // files to stored Spec IR modules with spelling sidecars, lower them back byte for byte through the pinned
 // formatter, and score the census. Profile and binding packs are inputs owned by the project.
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript5";
 import { loadPackDirs } from "./bindings.js";
-import { standardRegistry, SPEC_IR_VERSION, validateModule } from "./catalogue.js";
+import { exegra, standardRegistry, SPEC_IR_VERSION, validateModule } from "./catalogue.js";
 import { configure } from "./config.js";
 import { From11 } from "./convert.js";
 import { liftLower } from "./driver.js";
@@ -17,13 +18,15 @@ import { codeLineSet } from "./lines.js";
 import { Lowerer } from "./lower/lowerer.js";
 import { UiLowerer } from "./lower/ui.js";
 import { resetGenerated } from "./packs.js";
-import { lowerStored, resetRegistries, split } from "./pipeline.js";
+import { lowerStored, registries, resetRegistries, split } from "./pipeline.js";
 import { readProfileDir } from "./profile-dir.js";
-import { groups, programFor } from "./project.js";
+import { groups, programFor, tsconfigOf } from "./project.js";
 import { settle } from "./spelling/settle.js";
 import { compress, expand } from "./spelling/sidecar.js";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
+const CLI = path.join(HERE, "..", "..", "..", "cli", "exegra.js");
+const { census } = exegra;
 
 /** The plugin descriptor: what it targets and what it provides (docs/spec-ir.md, 12.1). */
 export const plugin = {
@@ -46,7 +49,7 @@ export function canonicalJson(value) {
 export function startRun({ root, profileDir, packsDir }) {
   const profile = readProfileDir(profileDir);
   loadPackDirs(packsDir ? [packsDir] : []);
-  configure({ root: root ?? process.cwd(), internalPackages: profile.project.internalPackages, sheets: profile.project.sheets });
+  configure({ root: root ?? process.cwd(), internalPackages: profile.project.internalPackages, sheets: profile.project.sheets, typescriptLib: profile.project.typescriptLib ?? null });
   resetGenerated();
   resetRegistries();
   resetSheets();
@@ -88,45 +91,137 @@ function sparseSidecar(file, original, r, profile) {
   return done.exact ? { ...done.sparse, ...extra } : full;
 }
 
-/** Census lines of one lifted file, in the shape of spec-ir.js census(): lines per tier, modelled, total. */
+const TIERS = ["neutral", "library-bound", "foreign", "unrepresented"];
+
+/**
+ * One file's census row: Exegra census() over the stored module with the lifter's line spans, plus the import
+ * lines the pipeline scores beside it (they are not units of the module).
+ */
 function fileCensus(r) {
-  const { neutral, foreign, unrepresented, modelled, total } = r.lines;
-  return { lines: { neutral, "library-bound": r.lines["library-bound"], foreign, unrepresented }, modelled, total };
+  const L = r.lifted;
+  const linesByUid = {};
+  for (const [u, n] of L.units) linesByUid[u] = L.shared[u] ? { lines: n, shared: L.shared[u] } : n;
+  for (const g of L.gapList) if (L.shared[g.uid]) linesByUid[g.uid] = { lines: g.lines, shared: L.shared[g.uid] };
+  for (const i of L.infos) linesByUid[i.uid] = i.lines;
+  const c = census([r.stored], registries().ext, linesByUid);
+  const imports = { neutral: r.lines.neutral - c.lines.neutral, "library-bound": r.lines["library-bound"] - c.lines["library-bound"] };
+  if (r.lines.foreign !== c.lines.foreign || r.lines.unrepresented !== c.lines.unrepresented || r.lines.modelled - c.modelled !== imports.neutral || imports.neutral < 0 || imports["library-bound"] < 0)
+    throw new Error(`census disagrees with the pipeline: ${JSON.stringify({ pipeline: r.lines, census: c.lines })}`);
+  return { lines: c.lines, modelled: c.modelled, thinWrapper: c.thinWrapper, assumed: c.assumed, total: c.total, imports };
+}
+
+/** Totals over census rows. */
+export function censusTotals(files) {
+  const rows = Object.values(files);
+  const sum = (f) => rows.reduce((n, r) => n + f(r), 0);
+  return {
+    files: rows.length,
+    lines: Object.fromEntries(TIERS.map((t) => [t, sum((r) => r.lines[t])])),
+    modelled: sum((r) => r.modelled),
+    thinWrapper: sum((r) => r.thinWrapper),
+    assumed: sum((r) => r.assumed),
+    total: sum((r) => r.total),
+    imports: { neutral: sum((r) => r.imports.neutral), "library-bound": sum((r) => r.imports["library-bound"]) },
+    withImports: sum((r) => r.total + r.imports.neutral + r.imports["library-bound"]),
+  };
+}
+
+/** The census document over rows keyed by file. */
+export function censusDocument(rows) {
+  const files = Object.fromEntries(Object.keys(rows).sort().map((k) => [k, rows[k]]));
+  return { census: "exegra-spec-ir", ir: SPEC_IR_VERSION, totals: censusTotals(files), files };
+}
+
+/** A schema 1.1 spelling sidecar carrying the plugin's own sidecar under `ext["ts:sidecar"]`. */
+export const spellingDocument = (stored, sidecar, profile) => ({ spelling: "1.1.0", module: stored.uid, profile: profile.id, ext: { "ts:sidecar": sidecar } });
+
+/** The plugin's sidecar inside a spelling document (or a bare sidecar). */
+export const sidecarOf = (doc) => doc?.ext?.["ts:sidecar"] ?? doc;
+
+/**
+ * A new program over the same roots and parsed sources. The checker numbers types as it meets them and union
+ * order follows those numbers, so a checker shared across files would make a file's IR depend on earlier files.
+ */
+function freshChecker(base) {
+  const host = ts.createCompilerHost(base.getCompilerOptions());
+  const parse = host.getSourceFile;
+  host.getSourceFile = (name, ...rest) => base.getSourceFile(name) ?? parse(name, ...rest);
+  return ts.createProgram({ rootNames: base.getRootFileNames(), options: base.getCompilerOptions(), host, oldProgram: base });
+}
+
+/** A group's program roots: its files and the profile's listed roots under the same tsconfig, sorted. */
+function rootsFor(cfg, files, profile) {
+  const extra = profile.project.programRoots.filter((f) => (tsconfigOf(f) ?? "") === cfg);
+  return [...new Set([...extra, ...files])].sort();
 }
 
 /**
- * Lift source files (paths relative to `root`) and write `<path>.ir.json`, `<path>.spelling.json` and census.json
- * under `out`. Returns a summary with per-file results.
+ * Lift source files (paths relative to `root`) and write `<path>.ir.json` and `<path>.spelling.json` under `out`.
+ * One program per tsconfig group; with `isolate`, each group is lifted in its own process, so checker symbol
+ * ids (which some member uids carry) do not depend on the other groups. Returns per-file results and the census.
  */
-export function liftFiles({ root, files, profileDir, packsDir, out, log = () => {} }) {
-  const profile = startRun({ root, profileDir, packsDir });
-  const programs = new Map();
-  for (const [cfg, fs_] of groups(files)) {
-    const p = { cfg, files: fs_, program: undefined };
-    for (const f of fs_) programs.set(f, p);
-  }
-  const census = { files: {}, lines: { neutral: 0, "library-bound": 0, foreign: 0, unrepresented: 0 }, modelled: 0, total: 0 };
+export function liftFiles({ root, files, profileDir, packsDir, out, log = () => {}, isolate = false }) {
+  const rows = {};
   const results = [];
+  const failed = [];
+  const profile = startRun({ root, profileDir, packsDir });
+  if (isolate) {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "exegra-ts-lift-"));
+    try {
+      let n = 0;
+      for (const [cfg, group] of groups(files)) {
+        const list = path.join(tmp, `files-${n}.txt`);
+        const part = path.join(tmp, `part-${n++}.json`);
+        fs.writeFileSync(list, `${group.join("\n")}\n`);
+        const args = [...process.execArgv, CLI, "ts", "lift-part", "--root", root, "--files", list, "--out", out, "--part", part];
+        if (profileDir) args.push("--profile", profileDir);
+        if (packsDir) args.push("--packs", packsDir);
+        const r = spawnSync(process.execPath, args, { stdio: ["ignore", "ignore", "inherit"] });
+        if (r.status !== 0 || !fs.existsSync(part)) throw new Error(`lift of ${group.length} file(s) under ${cfg || "default options"} exited ${r.status}`);
+        const p = JSON.parse(fs.readFileSync(part, "utf8"));
+        Object.assign(rows, p.rows);
+        results.push(...p.files);
+        failed.push(...p.failed);
+        log(`lifted ${group.length} file(s) under ${cfg ? path.relative(root, cfg).replaceAll("\\", "/") : "default options"}`);
+      }
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+    return { files: results, failed, rows, census: censusDocument(rows) };
+  }
+  const programs = new Map();
+  for (const [cfg, group] of groups(files)) {
+    const p = { cfg, roots: rootsFor(cfg, group, profile), program: undefined };
+    for (const f of group) programs.set(f, p);
+  }
   for (const file of files) {
     const g = programs.get(file);
-    g.program ??= programFor(g.cfg || null, g.files);
-    const sf = g.program.getSourceFile(path.join(root, file));
-    if (!sf) throw new Error(`${file} is not in the program`);
-    const lr = liftLower(g.program, file, sf, profile.formatters);
-    const r = lr.result;
-    const sidecar = profile.project.sidecar === "sparse" ? sparseSidecar(file, sf.text, r, profile) : r.sidecar;
-    write(out, `${file}.ir.json`, canonicalJson(r.stored));
-    write(out, `${file}.spelling.json`, canonicalJson(sidecar));
-    const c = fileCensus(r);
-    census.files[file] = c;
-    for (const k of Object.keys(census.lines)) census.lines[k] += c.lines[k];
-    census.modelled += c.modelled;
-    census.total += c.total;
-    results.push({ file, lossless: r.lossless, findings: r.findings.extended.length, strictFindings: r.findings.strict.length, tiers: c });
-    log(`${file}: ${c.total} lines`);
+    try {
+      g.program ??= programFor(g.cfg || null, g.roots);
+      const program = freshChecker(g.program);
+      const sf = program.getSourceFile(path.join(root, file));
+      if (!sf) throw new Error("not in the program");
+      const r = liftLower(program, file, sf, profile.formatters).result;
+      const sidecar = profile.project.sidecar === "sparse" ? sparseSidecar(file, sf.text, r, profile) : r.sidecar;
+      const stored = JSON.parse(JSON.stringify(r.stored));
+      write(out, `${file}.ir.json`, canonicalJson(stored));
+      write(out, `${file}.spelling.json`, canonicalJson(spellingDocument(stored, JSON.parse(JSON.stringify(sidecar)), profile)));
+      rows[file] = fileCensus(r);
+      results.push({ file, lossless: r.lossless, findings: r.findings.extended.length, strictFindings: r.findings.strict.length });
+      log(`${file}: ${rows[file].total} lines`);
+    } catch (e) {
+      failed.push({ file, why: e.message });
+      log(`lift failed: ${file}: ${e.message}`);
+    }
   }
-  write(out, "census.json", canonicalJson({ ir: SPEC_IR_VERSION, ...census }));
-  return { files: results, census: { lines: census.lines, modelled: census.modelled, total: census.total } };
+  return { files: results, failed, rows, census: censusDocument(rows) };
+}
+
+/** `exegra ts lift`: every group in its own process, then census.json over the whole list. */
+export function liftCommand(opts) {
+  const r = liftFiles({ ...opts, isolate: true });
+  write(opts.out, "census.json", canonicalJson(r.census));
+  return r;
 }
 
 /** Every stored module under a spec directory: paths relative to it, without the `.ir.json` suffix. */
@@ -149,7 +244,7 @@ export function lowerSpec({ spec, profileDir, packsDir, out, log = () => {} }) {
   const files = [];
   for (const rel of specModules(spec)) {
     const stored = JSON.parse(fs.readFileSync(path.join(spec, `${rel}.ir.json`), "utf8"));
-    const sidecar = JSON.parse(fs.readFileSync(path.join(spec, `${rel}.spelling.json`), "utf8"));
+    const sidecar = sidecarOf(JSON.parse(fs.readFileSync(path.join(spec, `${rel}.spelling.json`), "utf8")));
     const text = lowerText(rel, stored, sidecar, profile);
     write(out, rel, text);
     files.push({ file: rel, bytes: Buffer.byteLength(text) });

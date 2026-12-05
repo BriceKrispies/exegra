@@ -14,7 +14,7 @@ under `--out`.
 
 | Command | What it does |
 |---|---|
-| `exegra ts lift --root <dir> --files <list> [--profile <dir>] [--packs <dir>] --out <spec-dir>` | Lifts the files listed in `<list>` (paths relative to `--root`, one per line). Writes `<path>.ir.json` and `<path>.spelling.json` per file, mirroring the source paths, and `census.json`. |
+| `exegra ts lift --root <dir> --files <list> [--profile <dir>] [--packs <dir>] --out <spec-dir>` | Lifts the files listed in `<list>` (paths relative to `--root`, one per line). Writes `<path>.ir.json` and `<path>.spelling.json` per file, mirroring the source paths, and `census.json`. Each tsconfig group is lifted in its own process. Exit 1 if any file fails to lift. |
 | `exegra ts lower --spec <spec-dir> [--profile <dir>] [--packs <dir>] --out <dir>` | Writes one source file per stored module at its original relative path, byte-exact. |
 | `exegra ts version` | `{"implementation": "exegra-ts", "commit", "ir", "typescript"}`. |
 | `exegra ts census --root <dir> --files <list> [--profile] [--packs] [--out <rows.json>]` | Lifts, lowers and compares every file; per file and per top-level statement, whether it round-trips and the reason when it does not. The summary (tiers, gaps, library use by pack and op, UI raising) goes to stderr. |
@@ -22,17 +22,30 @@ under `--out`.
 | `exegra ts mine --root <dir> --files <list> [--packs] --out <profile.json>` | Mines a profile document (the compressor's rules and binding tables) from the files. |
 
 All JSON the plugin writes is canonical: keys sorted at every level, two-space indent, LF line
-endings and a trailing newline. `census.json` holds, per file and in total, the lines per tier, the
-modelled lines and the total, the shape of `census()` in `src/core/spec-ir.js`:
+endings and a trailing newline.
+
+A `.spelling.json` is a spelling schema 1.1 sidecar, `{spelling, module, profile, ext}`, naming the
+profile as `<id>@<version>` and carrying the plugin's own sidecar (full, or sparse when the profile
+asks for it) under `ext["ts:sidecar"]`.
+
+`census.json` holds one row per file in the form of `census()` in `src/core/spec-ir.js` (lines per
+tier, `modelled`, `thinWrapper`, `assumed`, `total`), plus the import lines the plugin scores beside
+the module's units, and totals over the rows:
 
 ```json
-{ "ir": "1.2.0", "files": { "src/model.ts": { "lines": { "neutral": 51, "library-bound": 0, "foreign": 0, "unrepresented": 1 }, "modelled": 51, "total": 52 } },
-  "lines": { "neutral": 145, "library-bound": 36, "foreign": 0, "unrepresented": 1 }, "modelled": 142, "total": 182 }
+{ "census": "exegra-spec-ir", "ir": "1.2.0",
+  "files": { "src/model.ts": { "lines": { "neutral": 50, "library-bound": 0, "foreign": 0, "unrepresented": 1 },
+                               "modelled": 50, "thinWrapper": 0, "assumed": 0, "total": 51,
+                               "imports": { "neutral": 1, "library-bound": 0 } } },
+  "totals": { "files": 1, "lines": { "...": 0 }, "modelled": 50, "thinWrapper": 0, "assumed": 0, "total": 51,
+              "imports": { "...": 0 }, "withImports": 52 } }
 ```
 
-Lifting assigns uids from the checker; the member names of well-known symbols
-(`__@iterator@<n>`) carry TypeScript's symbol ids, so two lifts agree when each runs in a fresh
-process with the same files and compiler options.
+A file's lift does not depend on which other files are lifted with it: each tsconfig group is lifted
+in its own process, each file with a fresh checker over the group's parsed sources (union order
+follows the checker's type numbering), and well-known-symbol member uids are born from the name
+without TypeScript's symbol id. A program is rooted at the group's listed files plus the profile's
+`programRoots` under the same tsconfig, sorted, because declaration order decides some member uids.
 
 ## Inputs: profile and packs
 
@@ -44,19 +57,41 @@ order. What the plugin reads beyond the schema sits under `ext`:
 - `ext["ts:project"]`: `internalPackages` (specifier prefixes that name the project's own
   workspace packages, treated like relative imports), `sheets` (`[{files, sheet}]`: the stylesheet
   whose classes a source path's `className` strings resolve against, relative to `--root`),
-  `formatters` (`[{files?, version, config, strip?}]`: the biome version and `biome.json` per path
-  pattern; `strip` removes the directory the project runs biome from), and `sidecar` (`full`, the
+  `formatters` (`[{files?, version, config?, cwd?, strip?}]`: the biome version per path pattern,
+  with either a `biome.json` to format against or `cwd`, the project directory to run biome in so
+  its own configuration and whatever that references apply; `strip` removes that directory's prefix
+  from the path), `programRoots` (a list, or a file of paths one per line, that programs are rooted
+  at), `typescriptLib` (where TypeScript's lib files are named in uids, relative to `--root`;
+  without it they are named where the plugin's TypeScript is installed), and `sidecar` (`full`, the
   default, or `sparse`).
 - `ext["ts:compressor"]`: the sparse-sidecar compressor's tables, as `ts mine` writes them
   (`rules`, `entrySpelling`, `defaultVia`, `dead`). A mined document on its own, without the
   schema keys, is read as these tables too.
 
-Without a profile the formatter is biome 2 with `src/plugins/typescript/biome.default.json`.
+Without a profile the formatter is biome 2 with `src/plugins/typescript/biome.default.json`. A
+profile's top-level `formatter` (`{name: "biome", version, config}`) applies when it names no
+`ts:project` formatters.
+
+**`EXEGRA_TS_PROJECT`**: a machine-local settings file of the `ts:project` form, read after the
+profile directory; each field it gives replaces the profile's, and relative paths in it are relative
+to the file. It holds what a shared profile should not: absolute formatter directories, a program
+root list, the TypeScript lib location a set of stored uids was made with.
 
 **`--packs <dir>`**: binding packs as data, read after the default packs in
 `src/plugins/typescript/packs/`, in name order; a later entry with the same key replaces an earlier
-one. A pack file is the plugin's source form of a binding pack (spec-ir.md 9.3), from which the
-registered packs are generated:
+one. Two forms are read.
+
+Exegra binding pack documents (spec-ir.md 9.3, `{pack, version, plugin: "ts", package, entries}`)
+carry the plugin's data under `ext`: `ext["ts:bindings"]` the hand-written entries
+(`[{symbol, op, means?, ...}]`; `symbol` is `<package>|<qualified name>`, or the qualified name of a
+host symbol) and `ext["ts:generated"]` the generated entries already named (`[{symbol, op}]`), so a
+symbol's op is the same whatever batch or order files are lifted in. A plugin document,
+`{plugin: "ts", aliases, opaque}`, marks its directory as a complete set: the default entries,
+aliases and opaque ops are dropped (their origin routing is kept) and the directory's packs are read
+after it.
+
+The plugin's source form, which the default packs use, is keyed by symbol and also says which
+packages a pack takes:
 
 ```json
 { "pack": "lib.ts.sql", "origins": ["mini-sql"], "aliases": {},
@@ -71,7 +106,9 @@ registered packs are generated:
   `lib.ts.<package>`.
 - An entry is `{op, means?, fidelity?, domain?, args?, region?, attrs?, fixed?, drop?, guard?, why?}`.
   `guard` is the evidence a domain means needs at the call site, as data: `{"string-arg": i}`,
-  `{"regex-arg": i}`, `{"literal-arg": [i, value]}`, `{"only-string-arg": i}`.
+  `{"regex-arg": i}`, `{"literal-arg": [i, value]}`, `{"only-string-arg": i}`, or the long form
+  `{kind, arg?, value?, count?, of?}` with kinds `string-arg`, `regex-arg`, `literal-arg`,
+  `arg-count` and `all`.
 - Every library symbol no entry covers gets a generated entry without `means`.
 
 The default packs are generic: ECMAScript (`10-es`), the web platform (`11-web`, with the URL
@@ -126,9 +163,10 @@ hooks rewritten); project knowledge became profile settings or packs.
 ## Open
 
 - The golden comparison with the source translator (lift, lower, round trip, validate) is run
-  outside this repository. Choices the contract leaves open that affect bytes: the sidecar written
-  (full by default), the file order (list order, programs per tsconfig), and the project settings
-  of the profile (stylesheet, internal packages, formatter).
+  outside this repository, with its project settings in an `EXEGRA_TS_PROJECT` file.
+- A member referenced through a well-known symbol can still record its display name with
+  TypeScript's symbol id (`__@iterator@<n>`) in the sidecar's `names`; that name, unlike the uid,
+  depends on what the process checked before.
 - Sparse sidecars use the compressor's own tables, not schema 1.1 deviations; a UI module whose
   sparse sidecar does not settle keeps its full sidecar.
 - The low stage is the lifter's private op form, not the `low.*` dialects; types and effect rows
@@ -137,8 +175,9 @@ hooks rewritten); project knowledge became profile settings or packs.
 
 ## Candidate improvements (not made, to keep output identical)
 
-- Name well-known-symbol members by symbol name, not by TypeScript's symbol id, so lifts are
-  deterministic across processes and file orders.
+- Strip the symbol id from the display names of referenced well-known-symbol members too.
+- Name TypeScript's lib files in uids by file name alone, so uids do not depend on where TypeScript
+  is installed; `typescriptLib` exists to reproduce uids made the current way.
 - Generated pack entries are named in the order symbols are met, with a hash suffix on a clash, so
   an entry's op can depend on which files were lifted before; naming by symbol alone would fix it.
 - `Date.now()` is a host symbol without an entry (`DateConstructor.now`); a means to

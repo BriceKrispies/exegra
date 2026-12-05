@@ -17,7 +17,7 @@ const tmp = (name) => fs.mkdtempSync(path.join(os.tmpdir(), `exegra-ts-${name}-`
 const read = (dir, rel) => fs.readFileSync(path.join(dir, rel), 'utf8');
 
 // @evidence ts-plugin-round-trip
-// Member names of well-known symbols carry the checker's symbol ids, so two lifts agree when each runs in a fresh process.
+// Two lifts in fresh processes agree byte for byte: ids the checker hands out per process do not reach the output.
 test('lifting is deterministic', () => {
   const list = path.join(tmp('list'), 'files.txt');
   fs.writeFileSync(list, FILES.join('\n'));

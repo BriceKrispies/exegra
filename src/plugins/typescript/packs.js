@@ -1,14 +1,18 @@
 // Binding packs as data (Exegra docs/spec-ir.md 9.3): the loaded entries (bindings.js) with their
 // `means`, plus a generated entry without `means` for every other library symbol the lift meets.
 import { createHash } from "node:crypto";
-import { HOST, PACKAGE_OF, PACKAGES, packOf } from "./bindings.js";
+import { HOST, PACKAGE_OF, PACKAGES, PRELOADED, packOf } from "./bindings.js";
 import { standardRegistry } from "./catalogue.js";
 const generated = new Map(); // key -> entry
 const origins = new Map(); // pack -> package name
-/** Forget the generated entries (a new run). */
+/** Forget the generated entries (a new run), keeping those the loaded packs already name. */
 export function resetGenerated() {
     generated.clear();
     origins.clear();
+    for (const [symbol, { pack, op }] of PRELOADED) {
+        generated.set(symbol, { pack, op, generated: true });
+        origins.set(pack, symbol.slice(0, symbol.indexOf("|")));
+    }
 }
 const kebab = (s) => {
     const k = s.replace(/([a-z0-9])([A-Z])/g, "$1-$2").replace(/[^A-Za-z0-9]+/g, "-").toLowerCase().replace(/^-+|-+$/g, "");

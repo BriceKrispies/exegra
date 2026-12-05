@@ -2,6 +2,7 @@
 // raises the private ops to the stored Spec IR 1.1 form. Every construct goes through one rule table; source
 // with no rule becomes a gap that keeps its text (the unrepresented tier), and nothing low is ever stored.
 import { createHash } from "node:crypto";
+import { createRequire } from "node:module";
 import path from "node:path";
 import ts from "typescript5";
 import { project } from "../config.js";
@@ -29,6 +30,10 @@ export function optOf(n) {
     return n.flags & ts.NodeFlags.OptionalChain ? { opt: "link" } : undefined;
 }
 export const uidOf = (birth) => `u-${createHash("sha256").update(birth).digest("hex").slice(0, 12)}`;
+// A symbol-keyed member's escaped name (`__@iterator@425`) ends in the checker's process-global symbol id;
+// without it the name, and the uid born from it, does not depend on what was checked before.
+const stableName = (name) => name.replace(/^(__@.+)@\d+$/, "$1");
+const TS_LIB = path.dirname(createRequire(import.meta.url).resolve("typescript5/lib/lib.d.ts"));
 const NUMERIC = (t) => !!(t.flags & ts.TypeFlags.NumberLike);
 const STRINGY = (t) => !!(t.flags & ts.TypeFlags.StringLike);
 const BOOLY = (t) => !!(t.flags & ts.TypeFlags.BooleanLike);
@@ -66,6 +71,7 @@ export class Lifter {
     }
     // ---------- identity ----------
     rel(f) {
+        if (project.typescriptLib !== null && path.dirname(path.resolve(f)) === TS_LIB) return `${project.typescriptLib}/${path.basename(f)}`;
         return path.relative(project.root, f).replaceAll("\\", "/");
     }
     declUidFor(d) {
@@ -249,7 +255,7 @@ export class Lifter {
             if (depth > 3 || t.getProperties().length > 64)
                 return { k: "dyn" };
             // an inferred structural type restates members declared elsewhere: copies, never the declaration
-            return { k: "record", fields: t.getProperties().map((p) => ({ uid: this.copyMember(p.getName()), ty: this.tyOfType(c.getTypeOfSymbol(p), depth + 1), ...(p.flags & ts.SymbolFlags.Optional ? { optional: true } : {}) })) };
+            return { k: "record", fields: t.getProperties().map((p) => ({ uid: this.copyMember(stableName(p.getName())), ty: this.tyOfType(c.getTypeOfSymbol(p), depth + 1), ...(p.flags & ts.SymbolFlags.Optional ? { optional: true } : {}) })) };
         }
         return { k: "dyn" };
     }
