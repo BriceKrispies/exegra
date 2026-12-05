@@ -181,6 +181,7 @@ def errText : Core.Behav.Err → String
   | .size _ _ => "Size of emit must be an integer in [0, 2^40)."
   | .delay _ _ => "Delay of timer must be a whole number of at least 0."
   | .delayBound _ => "Delay of timer is 2^53 base units or more."
+  | .units _ _ => "Effect units are not a whole number in [1, 2^32)."
 
 /-- The message of a failed route decision (format 2's `decideRoutes`): `ev` is the entry's
 event. -/

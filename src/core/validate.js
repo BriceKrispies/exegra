@@ -270,8 +270,19 @@ export function validateModel(model, opts = {}) {
     }
     if (typeof a.expr !== 'string') { report('error', 'effect.after', t, `The run-time delay of timer "${fx.timer}" is an expression (a string).`, [...at, 'expr']); return; }
     checkExpr(a.expr, t, [...at, 'expr'], scope);
-    const parsed = parseExpr(a.expr);
-    if (!parsed.ok) return;
+    const complaint = numberComplaint(a.expr, b, scope, 'a delay');
+    if (complaint) report('error', 'effect.after', t, `The run-time delay "${a.expr}" of timer "${fx.timer}": ${complaint}.`, [...at, 'expr']);
+  };
+
+  /**
+   * Why an expression of a machine's effect is not a number, or undefined when it is one (or may be one): the
+   * class of `src` over the machine's variables, `time` and the event's payload.
+   * @param {string} src @param {Entity} b @param {any} scope @param {string} what
+   * @returns {string|undefined}
+   */
+  const numberComplaint = (src, b, scope, what) => {
+    const parsed = parseExpr(src);
+    if (!parsed.ok) return undefined;
     const vars = varsOf(b);
     const payload = new Map((Array.isArray(scope.event?.data.payload) ? scope.event.data.payload : []).filter((/** @type {any} */ f) => f && typeof f.name === 'string').map((/** @type {any} */ f) => [f.name, f.type]));
     const VAR_CLASS = { number: 'number', boolean: 'bool', string: 'string' };
@@ -281,8 +292,29 @@ export function validateModel(model, opts = {}) {
       if (path.length === 2 && path[0] === 'event') return payload.has(path[1]) ? typeClass(model, payload.get(path[1])) : 'any';
       return 'any';
     });
-    const complaint = r.error ?? (r.cls === 'number' || r.cls === 'any' ? undefined : `it is a ${r.cls}, and a delay is a number`);
-    if (complaint) report('error', 'effect.after', t, `The run-time delay "${a.expr}" of timer "${fx.timer}": ${complaint}.`, [...at, 'expr']);
+    return r.error ?? (r.cls === 'number' || r.cls === 'any' ? undefined : `it is a ${r.cls}, and ${what} is a number`);
+  };
+
+  /**
+   * The units of a use, acquire or release (docs/fidelity.md, "Computed resource units"): a whole number in
+   * [1, 2^32), or {expr}, an expression of the units over the machine's variables, time and the event's
+   * payload, evaluated when the effect runs (its value is checked then).
+   * @param {any} fx @param {string} verb @param {Entity} t @param {Entity} b @param {any} scope @param {(string|number)[]} sub
+   */
+  const checkUnits = (fx, verb, t, b, scope, sub) => {
+    const u = fx.units;
+    if (u === undefined) return;
+    const at = [...sub, 'units'];
+    if (u && typeof u === 'object' && !Array.isArray(u)) {
+      const extra = Object.keys(u).filter((k) => k !== 'expr');
+      if (extra.length) report('error', 'effect.units', t, `Computed units are {expr}; ${extra.join(', ')} ${extra.length > 1 ? 'are' : 'is'} not part of them.`, at);
+      if (typeof u.expr !== 'string') { report('error', 'effect.units', t, `The computed units of a "${verb}" effect are an expression (a string).`, [...at, 'expr']); return; }
+      checkExpr(u.expr, t, [...at, 'expr'], scope);
+      const complaint = numberComplaint(u.expr, b, scope, 'a unit count');
+      if (complaint) report('error', 'effect.units', t, `The computed units "${u.expr}" of a "${verb}" effect: ${complaint}.`, [...at, 'expr']);
+    } else if (!Number.isInteger(u) || u < 1 || u >= 2 ** 32) {
+      report('error', 'effect.units', t, `The units of a "${verb}" effect are a whole number in [1, 2^32) or {expr}; got ${JSON.stringify(u)}.`, at);
+    }
   };
 
   /**
@@ -643,6 +675,7 @@ export function validateModel(model, opts = {}) {
         const classes = Array.isArray(r.data.classes) ? r.data.classes : [];
         if (fx.class !== undefined && !classes.some((/** @type {any} */ c) => c?.id === fx.class)) report('error', 'effect.class', t, `Resource "${r.id}" has no class "${fx.class}".`, sub);
         if (fx.class === undefined && classes.length > 1) report('error', 'effect.class', t, `Effect on "${r.id}" must name one of its classes.`, sub);
+        checkUnits(fx, verb, t, b, scope, sub);
         for (const k of ['then', 'refused']) {
           if (fx[k] === undefined) continue;
           const e = get(fx[k]);

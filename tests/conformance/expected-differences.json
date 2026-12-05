@@ -8,6 +8,8 @@
   "golden fixture/error-unknown-reference-effect": "criterion 22 (d): input re-recorded without calc-type and calc-guard",
   "golden fixture/error-division-by-zero": "criterion 22 (d): input re-recorded without calc-type and calc-guard",
   "golden fixture/error-modulo-by-zero": "criterion 22 (d): input re-recorded without calc-type and calc-guard",
-  "golden fixture/payload-field-present": "criterion 22 (d): input re-recorded without calc-type and calc-guard"
+  "golden fixture/payload-field-present": "criterion 22 (d): input re-recorded without calc-type and calc-guard",
+  "fixture tests/fixtures/resources/computed-units.json": "docs/fidelity.md, \"Computed resource units\": the Rust oracle is frozen and does not read units {expr} (the calculus path and the legacy interpreter agree on this input)",
+  "fixture tests/fixtures/resources/computed-units-never.json": "docs/fidelity.md, \"Computed resource units\": the Rust oracle is frozen and does not read units {expr} (the calculus path and the legacy interpreter agree on this input)"
  }
 }

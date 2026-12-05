@@ -95,6 +95,9 @@ inductive Err where
   | delay (name : Nat) (v : Val)
   /-- The computed delay of timer `name` is `2^53` base units or more. -/
   | delayBound (name : Nat)
+  /-- The computed units of a request or release of resource `res` are `v`, not a whole number in
+  `[1, 2^32)` (format 2: "Effect units of … evaluated to …", `V2/Effects.lean` `unitsVal`). -/
+  | units (res : Nat) (v : Val)
   deriving DecidableEq, Repr
 
 /-- `v` is a value of sort `τ` (for an integer sort: within its range). -/

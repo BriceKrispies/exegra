@@ -74,13 +74,21 @@ def DelayIn.draws : DelayIn → Bool
   | .dist d => d.draws
   | .expr .. => false
 
+/-- The units of a `use`, `acquire` or `release`: a literal, or an expression evaluated when the
+effect runs, whose value must be a whole number in `[1, 2^32)` (`docs/fidelity.md`, "Computed
+resource units"). -/
+inductive UnitsIn where
+  | lit (n : Nat)
+  | expr (src : String)
+  deriving Inhabited
+
 inductive Effect where
   | set (varName : String) (to : Option Value)
   | sample (varName : String) (d : Dist)
   | emit (event : String) (after : Dist) (payload : List (String × Value)) (reply : Bool)
-  | request (kind : Res.ReqKind) (res : String) (cls : Option String) (units : Nat) (demand : Dist)
+  | request (kind : Res.ReqKind) (res : String) (cls : Option String) (units : UnitsIn) (demand : Dist)
       (thenEv : String) (refused : Option String) (payload : List (String × Value))
-  | release (res : String) (cls : Option String) (units : Nat)
+  | release (res : String) (cls : Option String) (units : UnitsIn)
   /-- An emit sent over a link (`via`), with its size; `fanout` sends one message per receiver
   instance. -/
   | send (event : String) (size : SizeIn) (payload : List (String × Value)) (reply : Bool)

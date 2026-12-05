@@ -1,0 +1,153 @@
+{
+ "format": "exegra-sim-input",
+ "version": 2,
+ "time": {
+  "unit": "us",
+  "perSecond": 1000000
+ },
+ "events": [
+  {
+   "id": "start"
+  },
+  {
+   "id": "granted"
+  },
+  {
+   "id": "refused"
+  },
+  {
+   "id": "finish"
+  }
+ ],
+ "behaviors": [
+  {
+   "id": "job",
+   "initial": "idle",
+   "states": [
+    "idle",
+    "holding"
+   ],
+   "variables": [
+    {
+     "name": "base",
+     "initial": 10
+    }
+   ],
+   "instances": {
+    "count": 2
+   },
+   "transitions": [
+    {
+     "id": "ask",
+     "from": "idle",
+     "to": "idle",
+     "on": "start",
+     "guard": null,
+     "faultOnly": false,
+     "effects": [
+      {
+       "acquire": "heap",
+       "units": {
+        "expr": "base + event.bytes / 2"
+       },
+       "then": "granted",
+       "refused": "refused",
+       "payload": {
+        "bytes": "event.bytes"
+       }
+      }
+     ]
+    },
+    {
+     "id": "got",
+     "from": "idle",
+     "to": "holding",
+     "on": "granted",
+     "guard": null,
+     "faultOnly": false,
+     "effects": [
+      {
+       "timer": "hold",
+       "after": 50,
+       "emit": "finish",
+       "payload": {
+        "bytes": "event.bytes"
+       }
+      }
+     ]
+    },
+    {
+     "id": "done",
+     "from": "holding",
+     "to": "idle",
+     "on": "finish",
+     "guard": null,
+     "faultOnly": false,
+     "effects": [
+      {
+       "release": "heap",
+       "units": {
+        "expr": "base + event.bytes / 2"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "faults": [],
+ "routes": [],
+ "resources": [
+  {
+   "id": "heap",
+   "kind": "memory",
+   "capacity": 100,
+   "discipline": "fifo",
+   "queueBound": null,
+   "overflow": "refuse",
+   "demandFactor": null,
+   "classes": [
+    {
+     "id": "default",
+     "priority": 0,
+     "reserved": 0,
+     "limit": null,
+     "queueBound": null,
+     "maxWait": null
+    }
+   ]
+  }
+ ],
+ "metrics": {},
+ "scenario": {
+  "id": "sc",
+  "faults": [],
+  "stepLimit": 100,
+  "seed": "1",
+  "horizon": 1000,
+  "steps": [
+   {
+    "at": 0,
+    "event": "start",
+    "payload": {
+     "bytes": 40
+    },
+    "target": {
+     "behavior": "job",
+     "instance": 0
+    }
+   },
+   {
+    "at": 10,
+    "event": "start",
+    "payload": {
+     "bytes": 100
+    },
+    "target": {
+     "behavior": "job",
+     "instance": 1
+    }
+   }
+  ]
+ }
+}

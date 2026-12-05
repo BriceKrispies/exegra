@@ -192,8 +192,8 @@ def Effect.wt {S : Sig} {me : Fin S.machines} : Effect S me → Bool
   | .timer _ d _ pl => d.wt && pl.all (fun p => p.2.ty?.isSome)
   | .cancel _ => true
   | .reply _ _ pl => pl.all (fun p => p.2.ty?.isSome)
-  | .request _ _ _ _ _ _ _ _ pl => pl.all (fun p => p.2.ty?.isSome)
-  | .release _ _ _ => true
+  | .request _ _ _ ux _ _ _ _ _ pl => ux.all (fun x => x.ty?.isSome) && pl.all (fun p => p.2.ty?.isSome)
+  | .release _ _ _ ux => ux.all (fun x => x.ty?.isSome)
   | .send _ _ _ _ sz _ pl => sz.all (fun x => x.ty?.isSome) && pl.all (fun p => p.2.ty?.isSome)
 
 /-- A well-typed transition: a Boolean guard and well-typed effects. -/

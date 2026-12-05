@@ -51,10 +51,12 @@ inductive Effect (S : Sig) (me : Fin S.machines) where
   /-- Request `units` units of class `cls` of resource `res` (format 2's `use` or `acquire`,
   Format2.lean:1491-1507): an operation of the step, applied to the world after phase 2. `site` is
   the transition and effect index, the draw site of a `use`'s demand. -/
-  | request (res cls units : Nat) (kind : Res.ReqKind) (thenEv : Nat) (refused : Option Nat)
-      (demand : Dist) (site : Nat × Nat) (payload : List (Nat × Expr S me))
-  /-- Release `units` acquired units of class `cls` of resource `res` (format 2's `release`). -/
-  | release (res cls units : Nat)
+  | request (res cls units : Nat) (ux : Option (Expr S me)) (kind : Res.ReqKind) (thenEv : Nat)
+      (refused : Option Nat) (demand : Dist) (site : Nat × Nat) (payload : List (Nat × Expr S me))
+  /-- Release `units` acquired units of class `cls` of resource `res` (format 2's `release`). With
+  `ux = some x` the units are computed: `x` evaluated when the effect runs (`unitsOfE`), `units`
+  unused (`docs/fidelity.md`, "Computed resource units"); the same holds for `request`. -/
+  | release (res cls units : Nat) (ux : Option (Expr S me))
   /-- Send `event` over link `link` (format 2's `emit` with `via`, Format2.lean:1513-1549), with
   fan-out when `fan` (or when the link fans out), to the sender of the delivered entry when
   `reply`. The message's size is `size` (none: 0), checked to be an integer in `[0, 2^40)` when

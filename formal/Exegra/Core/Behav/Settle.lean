@@ -41,6 +41,9 @@ inductive Note where
   | removed (res : Nat) (r : RReq) (waited : Nat)
   | completed (res : Nat) (r : RReq) (waited served : Nat)
   | timedOut (res : Nat) (r : RReq) (waited : Nat)
+  /-- Request `r` refused when it was made, reason `never`: its class can never grant its units
+  (`Res.ResourceDecl.neverGrants`; computed units, `docs/fidelity.md`). -/
+  | never (res : Nat) (r : RReq)
   /-- Link records (format 2's `LinkRec`): message `m` queued on queue `(l, k)`, lost from it,
   starting its transfer, or done with its transfer (its propagation is the `prop` action). -/
   | lqueued (l : Nat) (k : Option Nat) (m : Msg)
@@ -123,13 +126,24 @@ def releasesOf (ri : Nat) : List (Nat × Nat × Nat) → RSt → List Act → RS
     if held < n then (s, acts ++ [.fail (.release ri m c n held)], true)
     else releasesOf ri rest { s with holds := Res.consume m c n s.holds } (acts ++ [.note (.released ri c n)])
 
+/-- The answer of a request refused when it was made, reason `never`, if it has a `refused` event. -/
+def neverActs (now ri : Nat) (d : Res.ResourceDecl) (r : RReq) : List Act :=
+  match r.info.refused with
+  | some ev => [.ins ri r.id "refused" (answerEntry now d r ev [("waited", .int 0), ("reason", .str "never")])]
+  | none => []
+
 /-- The enqueues of a resource, in effect order: each request gets the next id, joins the waiting
-list at `now`, and gets a wait-timeout entry when its class has a `maxWait`. -/
+list at `now`, and gets a wait-timeout entry when its class has a `maxWait`. A request its class
+can never grant (`neverGrants` of the declared resource: computed units, since literal ones are
+refused statically) is refused instead, reason `never`, and does not join the list. -/
 def enqueuesOf (now ri : Nat) (d : Res.ResourceDecl) :
     List (Nat × Nat × Nat × Res.ReqKind × RInfo) → RSt → Nat → List Act → RSt × Nat × List Act × Bool
   | [], s, k, acts => (s, k, acts, false)
   | (m, c, n, kind, info) :: rest, s, k, acts =>
     let r : RReq := { id := k, owner := m, cls := c, units := n, since := now, kind, info }
+    if d.neverGrants c n then
+      enqueuesOf now ri d rest s (k + 1) (acts ++ [.note (.never ri r)] ++ neverActs now ri d r)
+    else
     let s := { s with waiting := s.waiting ++ [r] }
     let acts := acts ++ [.note (.enqueued ri r)]
     match (d.classAt? c).bind (·.maxWait) with

@@ -71,10 +71,10 @@ theorem runEffects_congr {S : Sig} {me : Fin S.machines} {c1 c2 : Cfg} (e : Entr
     simp only [runEffects, runEffects_congr e h1 h2 h3 rest]
   | .reply ev after pl :: rest, own => by
     simp only [runEffects, ctxOf_congr e own h1 h2 h3, runEffects_congr e h1 h2 h3 rest, h2]
-  | .request res cls units kind thenEv refused demand site pl :: rest, own => by
+  | .request res cls units ux kind thenEv refused demand site pl :: rest, own => by
     simp only [runEffects, ctxOf_congr e own h1 h2 h3, runEffects_congr e h1 h2 h3 rest, opEntry, h2]
-  | .release res cls units :: rest, own => by
-    simp only [runEffects, runEffects_congr e h1 h2 h3 rest, opEntry, h2]
+  | .release res cls units ux :: rest, own => by
+    simp only [runEffects, ctxOf_congr e own h1 h2 h3, runEffects_congr e h1 h2 h3 rest, opEntry, h2]
   | .send ev l fan rep size chk pl :: rest, own => by
     simp only [runEffects, ctxOf_congr e own h1 h2 h3, runEffects_congr e h1 h2 h3 rest, sendEntry, h2]
 

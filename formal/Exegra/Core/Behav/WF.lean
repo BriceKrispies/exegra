@@ -507,6 +507,18 @@ theorem sizeOfE_ne_sort {S : Sig} {me : Fin S.machines} {cx : Ctx} (hcx : cx.Typ
     · rename_i err hr; exact ne_sort_of (Expr.eval_ne_sort hcx x hτ) hr
     · intro h; cases sizeOfVal_err (n := 0) h
 
+theorem unitsOfE_ne_sort {S : Sig} {me : Fin S.machines} {cx : Ctx} (hcx : cx.Typed S me) (res units : Nat) :
+    (ux : Option (Expr S me)) → ux.all (fun x => x.ty?.isSome) = true →
+    unitsOfE cx res units ux ≠ .error .sort
+  | none, _ => by simp [unitsOfE]
+  | some x, h => by
+    simp only [Option.all_some, Option.isSome_iff_exists] at h
+    obtain ⟨τ, hτ⟩ := h
+    simp only [unitsOfE]
+    split
+    · rename_i err hr; exact ne_sort_of (Expr.eval_ne_sort hcx x hτ) hr
+    · intro h; cases unitsOfVal_err h
+
 theorem Delay.eval_ne_sort {S : Sig} {me : Fin S.machines} {cx : Ctx} (hcx : cx.Typed S me) (name : Nat) :
     (d : Delay S me) → d.wt = true → d.eval cx name ≠ .error .sort
   | .fixed _, _ => by simp [Delay.eval]
@@ -596,23 +608,30 @@ theorem runEffects_ne_sort {S : Sig} {me : Fin S.machines} {c : Cfg} {e : Entry}
         · split
           · rename_i err hr; exact ne_sort_of (runEffects_ne_sort hsnap ht rest hrest own hf) hr
           · intro h; cases h
-  | .request _ _ _ _ _ _ _ _ pl :: rest, hw, own, hf => by
+  | .request res _ units ux _ _ _ _ _ pl :: rest, hw, own, hf => by
+    have hwt := hw _ List.mem_cons_self
+    have hrest := fun f hf => hw f (List.mem_cons_of_mem _ hf)
+    simp only [Effect.wt, Bool.and_eq_true] at hwt
+    have hcx : (ctxOf c e own).Typed S me := ⟨hsnap, hf, ht⟩
+    simp only [runEffects]
+    split
+    · rename_i err hr; exact ne_sort_of (unitsOfE_ne_sort hcx res units ux hwt.1) hr
+    · split
+      · rename_i err hr; exact ne_sort_of (evalPayload_ne_sort hcx pl hwt.2) hr
+      · split
+        · rename_i err hr; exact ne_sort_of (runEffects_ne_sort hsnap ht rest hrest own hf) hr
+        · intro h; cases h
+  | .release res _ units ux :: rest, hw, own, hf => by
     have hwt := hw _ List.mem_cons_self
     have hrest := fun f hf => hw f (List.mem_cons_of_mem _ hf)
     simp only [Effect.wt] at hwt
     have hcx : (ctxOf c e own).Typed S me := ⟨hsnap, hf, ht⟩
     simp only [runEffects]
     split
-    · rename_i err hr; exact ne_sort_of (evalPayload_ne_sort hcx pl hwt) hr
+    · rename_i err hr; exact ne_sort_of (unitsOfE_ne_sort hcx res units ux hwt) hr
     · split
       · rename_i err hr; exact ne_sort_of (runEffects_ne_sort hsnap ht rest hrest own hf) hr
       · intro h; cases h
-  | .release _ _ _ :: rest, hw, own, hf => by
-    have hrest := fun f hf => hw f (List.mem_cons_of_mem _ hf)
-    simp only [runEffects]
-    split
-    · rename_i err hr; exact ne_sort_of (runEffects_ne_sort hsnap ht rest hrest own hf) hr
-    · intro h; cases h
   | .send ev _ _ _ sz chk pl :: rest, hw, own, hf => by
     have hwt := hw _ List.mem_cons_self
     have hrest := fun f hf => hw f (List.mem_cons_of_mem _ hf)

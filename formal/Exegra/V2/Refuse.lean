@@ -93,11 +93,11 @@ def validate (i : Input) : Except String Unit := do
             match classIndex d cls with
             | none => throw s!"Effect names no class of \"{res}\"."
             | some c =>
-              let others := ((List.range d.classes.length).filter (· != c)).foldl
-                (fun acc k => acc + d.reservedOf k) 0
-              let lim := (d.limitOf c).getD d.capacity
-              if units > min lim (d.capacity - others) then
-                throw s!"Class \"{classId d c}\" of \"{res}\" can never grant {units} units."
+              -- literal units only: computed units are refused at run time (reason `never`,
+              -- `settleOne`) when they exceed what the class can ever grant
+              if let .lit n := units then
+                if d.neverGrants c n then
+                  throw s!"Class \"{classId d c}\" of \"{res}\" can never grant {n} units."
           if !i.isEvent thenEv then throw s!"Effect emits \"{thenEv}\", which is not an event."
           if let some ev := refused then
             if !i.isEvent ev then throw s!"Effect emits \"{ev}\", which is not an event."
