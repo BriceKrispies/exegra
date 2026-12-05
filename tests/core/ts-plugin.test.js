@@ -241,3 +241,14 @@ test('the test-swap hook reads per-test outcomes from bun and TAP output', () =>
   assert.deepEqual(outcomesOf('(pass) a > b [1.00ms]\n(fail) c\n'), ['fail c', 'pass a > b']);
   assert.deepEqual(outcomesOf('ok 1 - first\nnot ok 2 - second\nok 3 - third # SKIP\n'), ['fail second', 'pass first', 'skip third']);
 });
+
+test('a comment before an own-line template argument, and an async generator parameter default, lower back byte for byte', () => {
+  const shop = path.join(ROOT, 'tests', 'fixtures', 'ts-shop');
+  const files = ['src/db/paging.ts'];
+  const out = tmp('paging');
+  const r = liftFiles({ root: shop, files, profileDir: path.join(shop, 'profile'), out });
+  assert.deepEqual(r.failed, []);
+  const low = tmp('paginglow');
+  lowerSpec({ spec: out, profileDir: path.join(shop, 'profile'), out: low });
+  assert.equal(read(low, files[0]), read(shop, files[0]));
+});
