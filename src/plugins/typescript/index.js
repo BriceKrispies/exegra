@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import ts from "typescript5";
 import { loadPackDirs } from "./bindings.js";
 import { exegra, standardRegistry, SPEC_IR_VERSION, validateModule } from "./catalogue.js";
+import { encodeIr, readStoredIr, utf8Bytes } from "../../core/ir-compact.js";
 import { configure } from "./config.js";
 import { From11 } from "./convert.js";
 import { liftLower } from "./driver.js";
@@ -43,6 +44,41 @@ export const plugin = {
 export function canonicalJson(value) {
   const sort = (v) => (Array.isArray(v) ? v.map(sort) : v && typeof v === "object" ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sort(v[k])])) : v);
   return `${JSON.stringify(sort(value), null, 2)}\n`;
+}
+
+/** How stored modules are written: `compact` (docs/ir-compact.md, the default) or `canonical` JSON. */
+export const ENCODINGS = ["compact", "canonical"];
+/** Modules above this many stored bytes are flagged by lift and census. */
+export const MAX_IR_BYTES = 2_000_000;
+
+/** A stored module's text in an encoding. */
+export function storedText(stored, encoding = "compact") {
+  checkEncoding(encoding);
+  return encoding === "compact" ? encodeIr(stored) : canonicalJson(stored);
+}
+
+/** Throws a usage error unless `encoding` is one of ENCODINGS. */
+export function checkEncoding(encoding) {
+  if (!ENCODINGS.includes(encoding)) throw Object.assign(new Error(`--encoding is ${ENCODINGS.join(" or ")}`), { usage: true });
+}
+
+/** A stored module from its text, in either encoding. */
+export const readStored = (text) => readStoredIr(text);
+
+/** Stored bytes per source code line over `{file, irBytes, lines}` rows, and the modules above `max` bytes. */
+export function irSizeReport(rows, max = MAX_IR_BYTES) {
+  const bytes = rows.reduce((n, r) => n + r.irBytes, 0);
+  const lines = rows.reduce((n, r) => n + r.lines, 0);
+  const per = (b, l) => Math.round((10 * b) / Math.max(1, l)) / 10;
+  const worst = [...rows].sort((a, b) => b.irBytes - a.irBytes)[0];
+  return {
+    bytes,
+    lines,
+    bytesPerLine: per(bytes, lines),
+    worst: worst ? { file: worst.file, bytes: worst.irBytes, bytesPerLine: per(worst.irBytes, worst.lines) } : null,
+    max,
+    oversized: max > 0 ? rows.filter((r) => r.irBytes > max).map((r) => ({ file: r.file, bytes: r.irBytes })) : [],
+  };
 }
 
 /** Start a run: load the packs and profile, configure the project, and forget earlier runs' state. */
@@ -160,7 +196,8 @@ function rootsFor(cfg, files, profile) {
  * One program per tsconfig group; with `isolate`, each group is lifted in its own process, so checker symbol
  * ids (which some member uids carry) do not depend on the other groups. Returns per-file results and the census.
  */
-export function liftFiles({ root, files, profileDir, packsDir, out, log = () => {}, isolate = false }) {
+export function liftFiles({ root, files, profileDir, packsDir, out, log = () => {}, isolate = false, encoding = "compact" }) {
+  checkEncoding(encoding);
   const rows = {};
   const results = [];
   const failed = [];
@@ -173,7 +210,7 @@ export function liftFiles({ root, files, profileDir, packsDir, out, log = () => 
         const list = path.join(tmp, `files-${n}.txt`);
         const part = path.join(tmp, `part-${n++}.json`);
         fs.writeFileSync(list, `${group.join("\n")}\n`);
-        const args = [...process.execArgv, CLI, "ts", "lift-part", "--root", root, "--files", list, "--out", out, "--part", part];
+        const args = [...process.execArgv, CLI, "ts", "lift-part", "--root", root, "--files", list, "--out", out, "--part", part, "--encoding", encoding];
         if (profileDir) args.push("--profile", profileDir);
         if (packsDir) args.push("--packs", packsDir);
         const r = spawnSync(process.execPath, args, { stdio: ["ignore", "ignore", "inherit"] });
@@ -204,10 +241,11 @@ export function liftFiles({ root, files, profileDir, packsDir, out, log = () => 
       const r = liftLower(program, file, sf, profile.formatters).result;
       const sidecar = profile.project.sidecar === "sparse" ? sparseSidecar(file, sf.text, r, profile) : r.sidecar;
       const stored = JSON.parse(JSON.stringify(r.stored));
-      write(out, `${file}.ir.json`, canonicalJson(stored));
+      const irText = storedText(stored, encoding);
+      write(out, `${file}.ir.json`, irText);
       write(out, `${file}.spelling.json`, canonicalJson(spellingDocument(stored, JSON.parse(JSON.stringify(sidecar)), profile)));
       rows[file] = fileCensus(r);
-      results.push({ file, lossless: r.lossless, findings: r.findings.extended.length, strictFindings: r.findings.strict.length });
+      results.push({ file, lossless: r.lossless, findings: r.findings.extended.length, strictFindings: r.findings.strict.length, irBytes: utf8Bytes(irText), lines: codeLineSet(file, sf.text).size });
       log(`${file}: ${rows[file].total} lines`);
     } catch (e) {
       failed.push({ file, why: e.message });
@@ -243,7 +281,7 @@ export function lowerSpec({ spec, profileDir, packsDir, out, log = () => {} }) {
   const profile = startRun({ root: spec, profileDir, packsDir });
   const files = [];
   for (const rel of specModules(spec)) {
-    const stored = JSON.parse(fs.readFileSync(path.join(spec, `${rel}.ir.json`), "utf8"));
+    const stored = readStored(fs.readFileSync(path.join(spec, `${rel}.ir.json`), "utf8"));
     const sidecar = sidecarOf(JSON.parse(fs.readFileSync(path.join(spec, `${rel}.spelling.json`), "utf8")));
     const text = lowerText(rel, stored, sidecar, profile);
     write(out, rel, text);

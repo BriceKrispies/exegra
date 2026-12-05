@@ -5,7 +5,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validateProfile, validateModule, validateSpelling } from '../../src/core/spec-ir.js';
-import { canonicalJson, codeLines, liftFiles, lowerSpec, specModules } from '../../src/plugins/typescript/index.js';
+import { canonicalJson, codeLines, irSizeReport, liftFiles, lowerSpec, readStored, specModules } from '../../src/plugins/typescript/index.js';
+import { decodeIr, isCompactIr } from '../../src/core/ir-compact.js';
 import { HOST, PACKAGES, packOf } from '../../src/plugins/typescript/bindings.js';
 import { readProfileDir } from '../../src/plugins/typescript/profile-dir.js';
 import { mineFiles } from '../../src/plugins/typescript/mine-files.js';
@@ -37,7 +38,7 @@ const opsOf = (m) => {
 };
 
 const base = lift();
-const stored = Object.fromEntries(FILES.map((f) => [f, JSON.parse(read(base.out, `${f}.ir.json`))]));
+const stored = Object.fromEntries(FILES.map((f) => [f, readStored(read(base.out, `${f}.ir.json`))]));
 
 // @evidence ts-plugin-round-trip
 test('the sample project lifts and lowers back byte for byte from the IR and sidecars alone', () => {
@@ -88,10 +89,37 @@ test('the census counts every code line of every file once, per tier', () => {
 });
 
 test('output is canonical JSON: sorted keys, two-space indent, LF and a trailing newline', () => {
-  const text = read(base.out, 'src/model.ts.ir.json');
+  const text = read(base.out, 'src/model.ts.spelling.json');
   assert.equal(text, canonicalJson(JSON.parse(text)));
   assert.ok(text.endsWith('}\n') && !text.includes('\r'));
   assert.equal(canonicalJson({ b: 1, a: { d: [{ z: 1, y: 2 }], c: null } }), '{\n  "a": {\n    "c": null,\n    "d": [\n      {\n        "y": 2,\n        "z": 1\n      }\n    ]\n  },\n  "b": 1\n}\n');
+});
+
+// @evidence ts-plugin-round-trip
+test('modules are stored compact by default, canonical on request, and lower the same either way', () => {
+  for (const f of FILES) {
+    const text = read(base.out, `${f}.ir.json`);
+    assert.ok(isCompactIr(JSON.parse(text)), `${f} is stored compact`);
+    assert.deepEqual(decodeIr(text), stored[f]);
+  }
+  const out = tmp('canonical');
+  const r = liftFiles({ root: LIB, files: FILES, profileDir: PROFILE, out, encoding: 'canonical' });
+  for (const f of FILES) assert.equal(read(out, `${f}.ir.json`), canonicalJson(stored[f]), `${f} canonical text`);
+  const low = tmp('low-canonical');
+  lowerSpec({ spec: out, profileDir: PROFILE, out: low });
+  for (const f of FILES) assert.equal(read(low, f), read(LIB, f), `${f} round-trips from canonical storage`);
+  assert.ok(r.files.every((x) => x.irBytes > 0 && x.lines > 0));
+  assert.throws(() => liftFiles({ root: LIB, files: FILES, out, encoding: 'zip' }), /--encoding/);
+});
+
+test('the size guard reports bytes per line and flags modules above the threshold', () => {
+  const rows = base.r.files;
+  const report = irSizeReport(rows);
+  assert.equal(report.bytes, rows.reduce((n, r) => n + r.irBytes, 0));
+  assert.ok(report.bytesPerLine > 0 && report.oversized.length === 0);
+  const tight = irSizeReport(rows, report.worst.bytes - 1);
+  assert.deepEqual(tight.oversized.map((o) => o.file), [report.worst.file]);
+  assert.deepEqual(irSizeReport(rows, 0).oversized, [], '0 turns the guard off');
 });
 
 // @evidence ts-plugin-inputs-not-baked
@@ -109,9 +137,9 @@ test('default packs are generic data; a project pack adds and replaces entries',
   fs.writeFileSync(path.join(packs, 'sql.json'), JSON.stringify({ pack: 'lib.ts.sql', origins: ['mini-sql'], entries: { 'mini-sql|eq': { op: 'equals' } } }));
   const out = tmp('p1');
   liftFiles({ root: LIB, files: ['src/clock.ts', 'src/store.ts'], profileDir: PROFILE, packsDir: packs, out });
-  const clock = opsOf(JSON.parse(read(out, 'src/clock.ts.ir.json')));
+  const clock = opsOf(readStored(read(out, 'src/clock.ts.ir.json')));
   assert.ok(clock.has('lib.ts.es.math-floor') && !clock.has('core.f64-floor'), 'the project pack replaced the entry and dropped its means');
-  const store = opsOf(JSON.parse(read(out, 'src/store.ts.ir.json')));
+  const store = opsOf(readStored(read(out, 'src/store.ts.ir.json')));
   assert.ok(store.has('lib.ts.sql.equals') && store.has('lib.ts.sql.select-where'), 'the project pack names the library\'s pack and its entries');
   const low = tmp('p1low');
   lowerSpec({ spec: out, profileDir: PROFILE, packsDir: packs, out: low });
@@ -129,9 +157,9 @@ test('a complete pack set as Exegra pack documents replaces the defaults and pre
   }));
   const out = tmp('docs-out');
   liftFiles({ root: LIB, files: ['src/clock.ts', 'src/store.ts'], profileDir: PROFILE, packsDir: packs, out });
-  const store = opsOf(JSON.parse(read(out, 'src/store.ts.ir.json')));
+  const store = opsOf(readStored(read(out, 'src/store.ts.ir.json')));
   assert.ok(store.has('lib.ts.sql.equals') && store.has('lib.ts.sql.filter-rows'), 'hand and preloaded entries name the ops');
-  assert.ok(!opsOf(JSON.parse(read(out, 'src/clock.ts.ir.json'))).has('core.f64-floor'), 'the default entries are not loaded');
+  assert.ok(!opsOf(readStored(read(out, 'src/clock.ts.ir.json'))).has('core.f64-floor'), 'the default entries are not loaded');
   assert.equal(HOST['Math.floor'], undefined);
   const low = tmp('docs-low');
   lowerSpec({ spec: out, profileDir: PROFILE, packsDir: packs, out: low });
@@ -183,7 +211,7 @@ test('project settings come from the profile directory', () => {
   assert.ok(opsOf(stored['src/ui/LoanList.tsx']).has('struct.ui.class'), 'class names resolve against the configured sheet');
   const out = tmp('nosheet');
   liftFiles({ root: LIB, files: ['src/ui/Counter.tsx'], out });
-  assert.ok(!opsOf(JSON.parse(read(out, 'src/ui/Counter.tsx.ir.json'))).has('struct.ui.class'), 'without the profile no sheet is known');
+  assert.ok(!opsOf(readStored(read(out, 'src/ui/Counter.tsx.ir.json'))).has('struct.ui.class'), 'without the profile no sheet is known');
   const low = tmp('nosheetlow');
   lowerSpec({ spec: out, out: low });
   assert.equal(read(low, 'src/ui/Counter.tsx'), read(LIB, 'src/ui/Counter.tsx'));

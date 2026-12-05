@@ -217,6 +217,8 @@ The sidecar holds `order-total`, `order`, `acc`, `line`, that the fold printed a
   with its spelling sidecar removed. A derived op uid is not written, so it does not enter the hash
   until it is recorded.
 - The spelling sidecar is a second JSON document per module, keyed by op uid (section 10).
+- On disk a module may instead be in the compact storage encoding ([ir-compact.md](ir-compact.md)):
+  a type table, a node table and one declaration per line, which decodes to exactly this document.
 
 ### 3.3 Identity
 

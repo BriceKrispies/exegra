@@ -8,6 +8,7 @@ import { codeLineSet } from "./lines.js";
 import { liftLower } from "./driver.js";
 import { groups, programFor } from "./project.js";
 import { format } from "./format.js";
+import { encodeIr, utf8Bytes } from "../../core/ir-compact.js";
 /** The category of the first difference between an original statement and its lowered form. */
 export function diffReason(a, b) {
     const A = a.split("\n");
@@ -82,7 +83,8 @@ export function runCensus(paths, { areaOf = () => "all", formatters = [], log = 
                 const exact = lowered === original;
                 const bad = stmts.find((s) => !s.exact);
                 const exactLines = exact ? f.lines : stmts.filter((s) => s.exact).reduce((n, s) => n + s.lines, 0);
-                row = { file: f.path, area: f.area, lines: f.lines, fixpoint, exact, exactLines, stmts, extra: r.extra };
+                const irBytes = utf8Bytes(encodeIr(r.result.stored));
+                row = { file: f.path, area: f.area, lines: f.lines, fixpoint, exact, exactLines, stmts, extra: r.extra, irBytes, irBytesPerLine: Math.round((10 * irBytes) / Math.max(1, f.lines)) / 10 };
                 if (!exact) {
                     if (bad) {
                         row.reason = bad.reason;
@@ -102,7 +104,7 @@ export function runCensus(paths, { areaOf = () => "all", formatters = [], log = 
     }
     return rows;
 }
-export function summarise(rows) {
+export function summarise(rows, maxIrBytes = 0) {
     const by = (key) => {
         const m = new Map();
         for (const r of rows)
@@ -195,6 +197,15 @@ export function summarise(rows) {
         out.push("  UI gaps: cases, lines, reason");
         for (const k of new Set([...cases.keys(), ...reasons.keys()]))
             out.push(`  ${String(cases.get(k) ?? 0).padStart(5)} ${String(reasons.get(k) ?? 0).padStart(7)}  ${k}`);
+    }
+    const sized = rows.filter((r) => r.irBytes !== undefined);
+    if (sized.length) {
+        const b = sized.reduce((n, r) => n + r.irBytes, 0);
+        const worst = [...sized].sort((x, y) => y.irBytes - x.irBytes).slice(0, 5);
+        out.push("", `stored IR (compact): ${b} bytes, ${(b / Math.max(1, sum(sized))).toFixed(1)} bytes per code line; largest: ${worst.map((r) => `${r.file} ${r.irBytes} (${r.irBytesPerLine}/line)`).join(", ")}`);
+        const over = maxIrBytes > 0 ? sized.filter((r) => r.irBytes > maxIrBytes) : [];
+        if (over.length)
+            out.push(`  over ${maxIrBytes} bytes: ${over.map((r) => `${r.file} ${r.irBytes}`).join(" ")}`);
     }
     out.push("", `not lossless: ${rows.filter((r) => r.extra && r.extra.lossless === false).map((r) => r.file).slice(0, 20).join(" ")}`);
     return out.join("\n");
