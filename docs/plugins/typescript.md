@@ -43,7 +43,7 @@ the module's units, and totals over the rows:
 
 A file's lift does not depend on which other files are lifted with it: each tsconfig group is lifted
 in its own process, each file with a fresh checker over the group's parsed sources (union order
-follows the checker's type numbering), and well-known-symbol member uids are born from the name
+follows the checker's type numbering), and well-known-symbol member names (and the uids born from them) are taken
 without TypeScript's symbol id. A program is rooted at the group's listed files plus the profile's
 `programRoots` under the same tsconfig, sorted, because declaration order decides some member uids.
 
@@ -164,9 +164,6 @@ hooks rewritten); project knowledge became profile settings or packs.
 
 - The golden comparison with the source translator (lift, lower, round trip, validate) is run
   outside this repository, with its project settings in an `EXEGRA_TS_PROJECT` file.
-- A member referenced through a well-known symbol can still record its display name with
-  TypeScript's symbol id (`__@iterator@<n>`) in the sidecar's `names`; that name, unlike the uid,
-  depends on what the process checked before.
 - Sparse sidecars use the compressor's own tables, not schema 1.1 deviations; a UI module whose
   sparse sidecar does not settle keeps its full sidecar.
 - The low stage is the lifter's private op form, not the `low.*` dialects; types and effect rows
@@ -175,7 +172,6 @@ hooks rewritten); project knowledge became profile settings or packs.
 
 ## Candidate improvements (not made, to keep output identical)
 
-- Strip the symbol id from the display names of referenced well-known-symbol members too.
 - Name TypeScript's lib files in uids by file name alone, so uids do not depend on where TypeScript
   is installed; `typescriptLib` exists to reproduce uids made the current way.
 - Generated pack entries are named in the order symbols are met, with a hash suffix on a clash, so

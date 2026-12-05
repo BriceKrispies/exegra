@@ -2,7 +2,7 @@
 // callback props as ports, local closures that update state as messages, JSX as view ops, inline styles
 // as typed declarations. What it cannot raise honestly becomes gap.unraised with the reason.
 import ts from "typescript5";
-import { Unlifted, uidOf } from "./lifter.js";
+import { stableName, Unlifted, uidOf } from "./lifter.js";
 import { generatedEntry } from "../packs.js";
 import { ModuleLifter } from "./module.js";
 import { originOf } from "../origin.js";
@@ -744,7 +744,7 @@ export class UiLifter extends ModuleLifter {
             const fnish = pt.getCallSignatures().length > 0 || (pt.getProperties().length > 0 && pt.getProperties().every((q) => this.checker.getTypeOfSymbolAtLocation(q, p).getCallSignatures().length > 0));
             if (!fnish)
                 continue;
-            this.portFields.add(this.memberRef(prop, prop.getName()));
+            this.portFields.add(this.memberRef(prop, stableName(prop.getName())));
             // the destructured binder for this prop
             if (ts.isObjectBindingPattern(p.name))
                 for (const el of p.name.elements) {
