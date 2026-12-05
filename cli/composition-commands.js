@@ -119,7 +119,7 @@ export const COMPOSITION_COMMANDS = {
 
   refine: {
     usage: 'refine <abstractionId> [--scenarios a,b] [--finest] [--faults a,b] [--dependent a:b,...] [--explore] [--bound N] [--max-states N]',
-    summary: 'Check a declared abstraction (a behaviour with `abstracts`) against the composition of its members: each driving scenario runs with the region at the abstraction and at its members (--finest: members of member abstractions too), the members\' internal events hidden, and Lean compares the boundary traces (events, kinds, payloads, times under the time scale, outcome, and the final configuration of the machines outside the region). Simultaneous steps of events no machine consumes both of may appear in either order: the traces are compared up to their commutation (each run says whether by sequence or by commutation); --dependent a:b treats a pair as dependent. The result is a step correspondence per scenario (certificate) or the first boundary counterexample, with the strength: conservative (declared and refined on these runs) or incomplete (an opaque member, a fault left out, or nothing checked). --explore also explores both systems over every interleaving, fault mask and draw (within --bound steps, default 64, and --max-states product nodes, default 20000) and checks trace inclusion on the boundary in Lean (engine.refineExplore): strength explored when every exploration ends with a certificate, a counterexample with the interleaving of the members otherwise.',
+    summary: 'Check a declared abstraction (a behaviour with `abstracts`) against the composition of its members: each driving scenario runs with the region at the abstraction and at its members (--finest: members of member abstractions too), the members\' internal events hidden, and Lean compares the boundary traces (events, kinds, payloads, times under the time scale, outcome, and the final configuration of the machines outside the region). Simultaneous steps of events no machine consumes both of may appear in either order: the traces are compared up to their commutation (each run says whether by sequence or by commutation); --dependent a:b treats a pair as dependent. The result is a step correspondence per scenario (certificate) or the first boundary counterexample, with the strength: conservative (declared and refined on these runs) or incomplete (an opaque member, a fault left out, or nothing checked). --explore also explores both systems over every interleaving, fault mask and draw (within --bound steps, default 64, and --max-states product nodes, default 20000) and checks trace inclusion on the boundary in Lean (engine.refineExplore): strength explored when every exploration ends with a certificate, a counterexample with the interleaving of the members otherwise. Declared quantities (abstracts.quantities, docs/fidelity.md section 5) are compared on the scheduler\'s runs at the initial configurations and every corresponding boundary step (quantityChecks; a failing point is a counterexample with reason quantity); the exploration does not read them.',
     options: { scenarios: { type: 'string' }, finest: { type: 'boolean' }, faults: { type: 'string' }, dependent: { type: 'string' }, explore: { type: 'boolean' }, bound: { type: 'string' }, 'max-states': { type: 'string' }, ...INLINE_OPTIONS },
     run: async (/** @type {any} */ ctx) => {
       const { project } = await loadProject(ctx);
@@ -139,7 +139,13 @@ export const COMPOSITION_COMMANDS = {
         }),
         explore: ctx.values.explore === true ? { bound: /** @type {number} */ (positiveInt(ctx.values.bound, '--bound', 64)), maxStates: /** @type {number} */ (positiveInt(ctx.values['max-states'], '--max-states', 20000)) } : undefined,
       });
-      return { result: { ...r, ...(r.counterexample ? { explanation: describeCounterexample(r.counterexample) } : {}) }, semanticHash: project.semanticHash };
+      // Declared quantities (docs/fidelity.md, "5. Quantity refinement"): each one's outcome in each run.
+      const quantityChecks = r.quantities ? r.runs.flatMap((/** @type {any} */ run) => run.verdict === 'certificate'
+        ? (run.quantities ?? []).map((/** @type {any} */ q) => ({ scenario: run.scenario, holds: true, ...q }))
+        : run.reason === 'quantity'
+          ? [{ scenario: run.scenario, holds: false, resource: run.resource, members: run.members, relation: run.relation, at: run.at, abstractValue: run.abstractValue, memberSum: run.memberSum }]
+          : []) : null;
+      return { result: { ...r, ...(quantityChecks ? { quantityChecks } : {}), ...(r.counterexample ? { explanation: describeCounterexample(r.counterexample) } : {}) }, semanticHash: project.semanticHash };
     },
   },
 

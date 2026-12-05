@@ -25,7 +25,10 @@ import { ancestorsOf, descendantsOf, childrenOf } from './query.js';
  *   transition: string, crosses: string[], exportedBy: string[], unexportedBy: string[]}} CrossRead
  *   crosses: the elements with a declared interface whose boundary the read crosses; exportedBy / unexportedBy split
  *   them by whether their interface exports the observable
- * @typedef {{behavior: string, members: string[], hide: string[]|null, timeScale: number}} Abstraction
+ * @typedef {{resource: string, members: string[], relation: string}} QuantityMap
+ *   a declared quantity of an abstraction (docs/fidelity.md, "5. Quantity refinement"): the units the abstraction
+ *   holds of `resource` equal (`equals`) or bound (`bounds`) the sum of the units its members hold of `members`
+ * @typedef {{behavior: string, members: string[], hide: string[]|null, timeScale: number, quantities: QuantityMap[]}} Abstraction
  */
 
 const obj = (/** @type {any} */ v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : null);
@@ -102,7 +105,71 @@ export function abstractionOf(model, b) {
   const a = obj(e.data.abstracts);
   if (!a) return null;
   const ts = typeof a.timeScale === 'number' && Number.isFinite(a.timeScale) && a.timeScale > 0 ? a.timeScale : 1;
-  return { behavior: e.id, members: strs(a.members), hide: Array.isArray(a.hide) ? strs(a.hide) : null, timeScale: ts };
+  const quantities = (Array.isArray(a.quantities) ? a.quantities : []).map((/** @type {any} */ q) => ({
+    resource: typeof q?.resource === 'string' ? q.resource : '', members: strs(q?.members), relation: typeof q?.relation === 'string' ? q.relation : '',
+  }));
+  return { behavior: e.id, members: strs(a.members), hide: Array.isArray(a.hide) ? strs(a.hide) : null, timeScale: ts, quantities };
+}
+
+/**
+ * The resources a behaviour's transitions use or acquire (effects `use`, `acquire`).
+ * @param {Model} model @param {string} bid @returns {Set<string>}
+ */
+export function resourcesUsedBy(model, bid) {
+  /** @type {Set<string>} */
+  const out = new Set();
+  for (const t of model.byKind.transition ?? []) {
+    if (t.owner !== bid) continue;
+    for (const fx of Array.isArray(t.data.effects) ? t.data.effects : []) {
+      if (obj(fx) && typeof fx.use === 'string') out.add(fx.use);
+      if (obj(fx) && typeof fx.acquire === 'string') out.add(fx.acquire);
+    }
+  }
+  return out;
+}
+
+/**
+ * The quantities of an abstraction as they read at its finest level (`exegra refine --finest`): a member resource
+ * that a member abstraction maps to resources of its own members is replaced by those, recursively, and the relation
+ * is `equals` only when every level on the way is `equals` (`bounds` otherwise). This is what `bounds_trans`,
+ * `equals_trans` and `equals_bounds` of formal/Exegra/Quantity.lean justify. A member resource used by a member
+ * abstraction that does not map it cannot be read at the finest level: such a quantity is returned in `unmapped`.
+ * @param {Model} model @param {string} aid
+ * @returns {{quantities: QuantityMap[], unmapped: {quantity: QuantityMap, resource: string, abstraction: string}[]}}
+ */
+export function finestQuantities(model, aid) {
+  const a = abstractionOf(model, aid);
+  /** @type {QuantityMap[]} */
+  const quantities = [];
+  /** @type {{quantity: QuantityMap, resource: string, abstraction: string}[]} */
+  const unmapped = [];
+  // The member abstractions the finest level replaces, with the quantities they declare.
+  const inner = collectAbstractions(model, aid).filter((x) => x !== aid);
+  for (const q of a?.quantities ?? []) {
+    let relation = q.relation;
+    /** @type {{resource: string, abstraction: string}|null} */
+    let missing = null;
+    const seen = new Set();
+    /** @param {string} r @returns {string[]} */
+    const expand = (r) => {
+      for (const b of inner) {
+        const m = abstractionOf(model, b)?.quantities.find((x) => x.resource === r);
+        if (m && !seen.has(`${b} ${r}`)) {
+          seen.add(`${b} ${r}`);
+          if (m.relation !== 'equals') relation = 'bounds';
+          return m.members.flatMap(expand);
+        }
+      }
+      const user = inner.find((b) => resourcesUsedBy(model, b).has(r));
+      if (user && !missing) missing = { resource: r, abstraction: user };
+      return [r];
+    };
+    const members = q.members.flatMap(expand);
+    const lost = /** @type {{resource: string, abstraction: string}|null} */ (missing);
+    if (lost) unmapped.push({ quantity: q, ...lost });
+    else quantities.push({ resource: q.resource, members, relation });
+  }
+  return { quantities, unmapped };
 }
 
 /** The behaviours that are not declared abstractions: the finest machines of their subjects. @param {Model} model */
@@ -572,6 +639,12 @@ export function independentEvents(model, aid, behaviors, hidden, inputs = [], de
  * every interleaving, fault mask and draw (`engine.refineExplore`, sound by `explore_holds` in
  * formal/Exegra/BoundaryExplore.lean): every boundary trace of the members must be one of the abstraction with the
  * same faults; the strength is then `explored` when every exploration completes with a certificate.
+ * Declared quantities (`abstracts.quantities`, docs/fidelity.md "5. Quantity refinement") are passed to
+ * `engine.refineBoundary`, which compares them on the scheduler's run at the initial configurations and at every
+ * corresponding boundary step (`Quantity.qcheck`): a failing point is a counterexample with reason `quantity`. With
+ * `finest` they are read through the member abstractions' own quantities (`finestQuantities`). A quantity whose
+ * resources an engine input lacks is not checked and noted. The exploration does not read quantities; the result's
+ * `scope` says so.
  * @param {Model} model @param {string} aid
  * @param {{scenarios?: string[], finest?: boolean, faults?: string[], perLevelFaults?: boolean, dependent?: string[][], explore?: {bound?: number, maxStates?: number}|boolean}} [opts]
  */
@@ -587,6 +660,9 @@ export function checkAbstraction(model, aid, opts = {}) {
   const notes = [];
   /** @type {any} */
   let counterexample = null;
+  // Declared quantities (docs/fidelity.md, "5. Quantity refinement"), as they read at the level compared.
+  const declared = opts.finest ? finestQuantities(model, aid) : { quantities: a.quantities, unmapped: [] };
+  for (const u of declared.unmapped) notes.push(`The quantity of "${u.quantity.resource}" cannot be read at the finest level: member resource "${u.resource}" is used by the member abstraction "${u.abstraction}", which maps it to no resources of its own members; it is not checked.`);
   for (const sid of scenarios) {
     const sc = model.entities.get(sid);
     if (!sc || sc.kind !== 'scenario') { notes.push(`"${sid}" is not a scenario.`); continue; }
@@ -608,7 +684,15 @@ export function checkAbstraction(model, aid, opts = {}) {
     const inputs = [...ai.scenario.steps.map((/** @type {any} */ x) => x.event), ...ai.faults.filter((/** @type {any} */ f) => f.kind === 'inject-event').map((/** @type {any} */ f) => f.event)];
     const hidden = hiddenFor(model, aid, members, others, inputs);
     const independent = independentEvents(model, aid, [...abs.behaviors, ...con.behaviors], hidden, inputs, opts.dependent ?? []);
-    const r = call('engine.refineBoundary', { abstract: ai, concrete: ci, hidden, timeScale: a.timeScale, environment: others, independent });
+    // A quantity is read only from resources both runs' engine inputs declare.
+    const absRes = new Set((ai.resources ?? []).map((/** @type {any} */ x) => x.id));
+    const conRes = new Set((ci.resources ?? []).map((/** @type {any} */ x) => x.id));
+    const quantities = declared.quantities.filter((q) => {
+      const missing = [...(absRes.has(q.resource) ? [] : [`"${q.resource}" from the abstract run`]), ...q.members.filter((m) => !conRes.has(m)).map((m) => `"${m}" from the members' run`)];
+      if (missing.length) notes.push(`Scenario "${sid}": the quantity of "${q.resource}" is not checked: the engine input lacks ${missing.join(', ')}.`);
+      return !missing.length;
+    });
+    const r = call('engine.refineBoundary', { abstract: ai, concrete: ci, hidden, timeScale: a.timeScale, environment: others, independent, ...(quantities.length ? { quantities } : {}) });
     if (!r.ok) { notes.push(`Scenario "${sid}" could not be compared: ${r.error}`); continue; }
     /** @type {any} */
     let explored = null;
@@ -635,9 +719,14 @@ export function checkAbstraction(model, aid, opts = {}) {
   // A counterexample refutes the abstraction: it has no strength.
   const allExplored = opts.explore && runs.length > 0 && runs.every((r) => r.explored?.verdict === 'certificate');
   const strength = verdict === 'counterexample' ? null : verdict === 'certificate' && !incomplete ? (allExplored ? 'explored' : 'conservative') : 'incomplete';
+  // Quantities are compared on the scheduler's run of each driving scenario; the exploration compares boundary traces only.
+  const scope = declared.quantities.length || declared.unmapped.length
+    ? { quantities: `Quantities are compared on the scheduler's run of each driving scenario, at the initial configurations and at every corresponding boundary step${opts.explore ? '; the exploration (--explore) compares boundary traces only and does not read quantities' : ''}.` }
+    : null;
   return {
     abstraction: aid, subject: model.entities.get(aid)?.data.subject ?? null, members, level, region: regionOf(model, aid),
     timeScale: a.timeScale, verdict, strength, runs, notes, counterexample,
+    ...(scope ? { quantities: declared.quantities, scope } : {}),
   };
 }
 
@@ -652,6 +741,11 @@ export function describeCounterexample(run) {
     const ex = run.explored ?? {};
     const shown = (ex.boundary ?? []).map((/** @type {any} */ o) => `${o.event}@${o.time}`).join(', ');
     return `In scenario "${run.scenario}" the scripted runs agree, but another interleaving of the members${ex.activeFaults?.length ? ` (faults ${ex.activeFaults.join(', ')})` : ''} shows the boundary trace [${shown}], which no run of the abstraction "${run.abstraction}" shows (picks ${(ex.run?.picks ?? []).join(',')}).`;
+  }
+  if (run.reason === 'quantity') {
+    const where = run.abstractIndex == null ? 'at the initial configurations' : `after abstract step ${run.abstractIndex} and members' step ${run.concreteIndex} (correspondence point ${run.at}, ${run.abstractStep?.event ?? '?'})`;
+    const rel = run.relation === 'equals' ? 'equal' : 'be at least';
+    return `In scenario "${run.scenario}" the boundary traces agree, but ${where} the abstraction "${run.abstraction}" holds ${run.abstractValue} units of "${run.resource}" while the members hold ${run.memberSum} of ${(run.members ?? []).map((/** @type {string} */ m) => `"${m}"`).join(' + ')} (${(run.memberValues ?? []).join(' + ') || '0'}); the relation ${run.relation} needs the first to ${rel} the sum.`;
   }
   if (run.reason === 'environment') return `In scenario "${run.scenario}" the boundary traces agree, but machine "${run.machine}" outside the region ends in another configuration.`;
   const ends = (/** @type {any} */ side, /** @type {any} */ step) => (step ? '' : ` (their run ended ${side?.outcome ?? '?'} after ${side?.steps ?? '?'} steps)`);
@@ -884,6 +978,35 @@ export function checkComposition(model) {
       a.hide.forEach((ev, n) => {
         if (own.has(ev)) report('error', 'behavior.abstraction-hides-boundary', b, `The abstraction "${b.id}" hides "${ev}", which is an event of its own boundary.`, ['abstracts', 'hide', n]);
         else if (!memberEvents.has(ev)) report('error', 'behavior.abstraction-hides-unknown', b, `The abstraction "${b.id}" hides "${ev}", which no member consumes or emits.`, ['abstracts', 'hide', n]);
+      });
+    }
+    // Declared quantities (docs/fidelity.md, "5. Quantity refinement").
+    const rawQ = obj(b.data.abstracts)?.quantities;
+    if (rawQ !== undefined && !Array.isArray(rawQ)) report('error', 'behavior.abstraction-quantity', b, `The quantities of the abstraction "${b.id}" must be a list of {resource, members, relation}.`, ['abstracts', 'quantities']);
+    if (Array.isArray(rawQ)) {
+      const isResource = (/** @type {any} */ r) => typeof r === 'string' && model.entities.get(r)?.kind === 'resource';
+      const ownRes = resourcesUsedBy(model, b.id);
+      const memberRes = new Set(a.members.flatMap((m) => [...resourcesUsedBy(model, m)]));
+      /** @type {Set<string>} */
+      const abstractSeen = new Set();
+      rawQ.forEach((/** @type {any} */ q, /** @type {number} */ n) => {
+        const at = ['abstracts', 'quantities', n];
+        const bad = (/** @type {string} */ msg, /** @type {(string|number)[]} */ sub = []) => report('error', 'behavior.abstraction-quantity', b, msg, [...at, ...sub]);
+        if (!obj(q)) { bad(`Quantity ${n} of the abstraction "${b.id}" is not an object {resource, members, relation}.`); return; }
+        if (!isResource(q.resource)) bad(`Quantity ${n} of the abstraction "${b.id}" names "${q.resource}", which is not a resource.`, ['resource']);
+        else if (!ownRes.has(q.resource)) bad(`Quantity ${n} of the abstraction "${b.id}" reads "${q.resource}", which no transition of "${b.id}" uses or acquires.`, ['resource']);
+        else if (abstractSeen.has(q.resource)) bad(`The abstraction "${b.id}" maps "${q.resource}" twice.`, ['resource']);
+        if (typeof q.resource === 'string') abstractSeen.add(q.resource);
+        if (!Array.isArray(q.members) || !q.members.length) bad(`Quantity ${n} of the abstraction "${b.id}" lists no member resources.`, ['members']);
+        else {
+          q.members.forEach((/** @type {any} */ m, /** @type {number} */ k) => {
+            if (!isResource(m)) bad(`Quantity ${n} of the abstraction "${b.id}" lists "${m}", which is not a resource.`, ['members', k]);
+            else if (!memberRes.has(m)) bad(`Quantity ${n} of the abstraction "${b.id}" lists "${m}", which no member (${a.members.join(', ')}) uses or acquires.`, ['members', k]);
+            else if (m === q.resource) bad(`Quantity ${n} of the abstraction "${b.id}" lists its own resource "${m}" among the members' resources.`, ['members', k]);
+          });
+          if (new Set(q.members).size !== q.members.length) bad(`Quantity ${n} of the abstraction "${b.id}" lists a member resource twice.`, ['members']);
+        }
+        if (q.relation !== 'equals' && q.relation !== 'bounds') bad(`Quantity ${n} of the abstraction "${b.id}" has relation "${q.relation}"; it must be "equals" or "bounds".`, ['relation']);
       });
     }
   }

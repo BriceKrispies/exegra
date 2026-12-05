@@ -148,19 +148,48 @@ A declared abstraction may relate its resources to its members' resources:
 
 `relation` is `equals` (the abstract reading equals the sum of the members' readings) or `bounds` (it is at least
 that sum). The refinement check (`engine.refineBoundary`) then compares, at every pair of corresponding boundary steps
-of the certificate (and at the initial configurations), the units the abstract run holds of `resource` with the sum
-of the units the members' run holds of the listed resources. A pair that breaks the relation is a counterexample
-with reason `quantity` (`resource`, `abstractValue`, `memberSum`, `relation`).
+of the certificate (and at the initial configurations), the units the abstract run holds of `resource` (the sum of
+the `units` of its `held` entries in the step's configuration) with the sum of the units the members' run holds of
+the listed resources. The readings form two aligned lists, point 0 the initial configurations and point `k + 1` the
+`k`-th pair of the correspondence, compared by `Quantity.qcheck`. A point that breaks the relation is a
+counterexample with reason `quantity` (`resource`, `members`, `relation`, `abstractValue`, `memberSum`,
+`memberValues`, `at` the point, `abstractIndex` and `concreteIndex` the steps of the pair, null at point 0). A
+certificate lists each quantity as `{resource, members, relation, points, maxAbstract, maxMemberSum}`, and
+`exegra refine` prints them per run as `quantityChecks`.
+
+- **Validation** (`checkComposition`): `behavior.abstraction-quantity` when `quantities` is not a list, a resource
+  is not a resource, the abstract resource is not used or acquired by a transition of the abstraction, a member
+  resource is not used or acquired by any member, the member list is empty, a resource is repeated (a member
+  resource listed twice, the abstract resource mapped twice or listed among its own members), or the relation is
+  not `equals` or `bounds`. An id that names no entity at all is refused first by reference resolution
+  (`ref.unresolved`).
+- **Levels.** `exegra refine --finest` reads each quantity through the member abstractions' own quantities: a
+  member resource that a member abstraction maps is replaced by its members, recursively, and the relation is
+  `equals` only when every level is (`finestQuantities`, justified by `bounds_trans`, `equals_trans` and
+  `equals_bounds`). A member resource that a member abstraction uses but does not map cannot be read at the finest
+  level; that quantity is not checked and the result is `incomplete`.
+- **Scope.** Quantities are compared on the scheduler's run of each driving scenario. The exploration
+  (`refine --explore`, `engine.refineExplore`) compares boundary traces only and does not read quantities; the
+  result's `scope` says so. A quantity whose resources an engine input lacks is not checked and is noted.
 
 Proved in `formal/Exegra/Quantity.lean`, each pinned to the standard axioms:
 
 | Theorem | Statement |
 |---|---|
-| `qcheck_none_iff` | The comparison is exact: no mismatch exactly when every corresponding pair is related. |
-| `bounds_trans` | Level by level composes: if `A` bounds the sum of `M₁ … Mₙ` and each `Mᵢ` bounds the sum of its own members, `A` bounds the sum of all the finest members. |
+| `qcheck_none_iff` | The comparison is exact: `qcheck r as ms i = none` exactly when the abstract readings `as` and the member readings `ms` have the same length and every corresponding pair is related (`related r a m`: `a = Σ m` for `equals`, `Σ m ≤ a` for `bounds`). |
+| `bounds_trans` | Level by level composes: for members `i` of a list, if at every position `p` the reading `a p` bounds the sum of the members' readings `m i p`, and each `m i p` bounds the sum of its own members' readings `fine i p`, then `a p` bounds the sum of `members.flatMap (fine · p)`, the readings of all the finest members. |
 | `equals_trans` | The same for `equals`. |
 | `equals_bounds` | `equals` implies `bounds`. |
-| `sum_perm` | The sum of the members' readings does not depend on the order the members are listed in. |
+| `sum_perm` | The sum of the members' readings does not depend on the order the members are listed in: a permutation (`List.Perm`) of the member resources gives the same sum (`related_perm` lifts it to the relation). |
 
-So refining a memory model further only needs each new level checked against its parent: the relation to every level
-above follows.
+Positions in `bounds_trans` and `equals_trans` are the corresponding points of the runs: those of the two
+certificates composed, which `Agrees.trans` (`formal/Exegra/Boundary.lean`) makes a correspondence of the top and the
+finest run. So refining a memory model further only needs each new level checked against its parent: the relation
+to every level above follows.
+
+**A known limit of the boundary comparison.** The grant (`then`) and refusal events of a resource effect carry the
+resource's id in their payload, and an abstraction's own events are never hidden (`hiddenFor`), so an abstraction
+that consumes its own grant event shows a boundary step no member step can match. The fixture
+(`tests/fixtures/quantity-refinement/spec.jsonc`) names the members' internal grant event as the abstraction's
+grant event without consuming it. Two abstractions stacked on each other cannot both do this, so a level-by-level
+check of a stack of abstractions that each acquire a resource fails on the grant steps; `--finest` is not affected.
