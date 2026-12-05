@@ -7198,18 +7198,24 @@
   {
    "path": "src/core/spec-ir-catalogue.js",
    "language": "js",
-   "digest": "sha256:d9c829b41c81ff1a78a22d3dd248564921d7aef8dc6d79e53b9296d25ea7c2d8",
+   "digest": "sha256:e3efb3ae897d78292b8a8dfbfab8f6036fb3bdb8fd104d73039387fd8f68b01b",
    "imports": []
   },
   {
    "path": "src/core/spec-ir.js",
    "language": "js",
-   "digest": "sha256:0b6274d4bcd6289e19091e20e1fcd2bfea678fb4db32ee7d98bc7c8afbc33aa8",
+   "digest": "sha256:c03c73140596b8c6c1036ae6fa1f13ff2f7b6fa92009ec93cac255af1c6aff00",
    "imports": [
     {
      "spec": "./spec-ir-catalogue.js",
      "how": "static",
      "resolved": "src/core/spec-ir-catalogue.js",
+     "external": false
+    },
+    {
+     "spec": "./sha256.js",
+     "how": "static",
+     "resolved": "src/core/sha256.js",
      "external": false
     }
    ]
@@ -15123,6 +15129,54 @@
    "ref": "tests/core/spec-ir.test.js#the spelling sidecar holds deviations from a profile of formatter layout, defaults and local rules",
    "file": "tests/core/spec-ir.test.js",
    "line": 338
+  },
+  {
+   "claim": "spec-ir-1-2-catalogue",
+   "ref": "tests/core/spec-ir.test.js#the 1.2 catalogue holds truthiness, merge, optional chaining, loops, switch, errors and assumptions",
+   "file": "tests/core/spec-ir.test.js",
+   "line": 384
+  },
+  {
+   "claim": "spec-ir-container-1-2",
+   "ref": "tests/core/spec-ir.test.js#container 1.2 adds rest parameters, index signatures and module initialisation, refused under an older container",
+   "file": "tests/core/spec-ir.test.js",
+   "line": 428
+  },
+  {
+   "claim": "spec-ir-sugar-desugars",
+   "ref": "tests/core/spec-ir.test.js#sugar ops desugar to core, effect and cap.st ops, with derived binder uids and the same tiers",
+   "file": "tests/core/spec-ir.test.js",
+   "line": 452
+  },
+  {
+   "claim": "spec-ir-classes-and-generators",
+   "ref": "tests/core/spec-ir.test.js#classes are records of closures over an identity, and generators are streams with an at-most-once handler",
+   "file": "tests/core/spec-ir.test.js",
+   "line": 478
+  },
+  {
+   "claim": "spec-ir-ui-layer",
+   "ref": "tests/core/spec-ir.test.js#components, typed style declarations and the host capabilities a component needs are in the catalogue",
+   "file": "tests/core/spec-ir.test.js",
+   "line": 508
+  },
+  {
+   "claim": "spec-ir-gap-units",
+   "ref": "tests/core/spec-ir.test.js#unraised code is a unit wherever it sits, shared lines stay with the outer unit, and assumptions are counted",
+   "file": "tests/core/spec-ir.test.js",
+   "line": 541
+  },
+  {
+   "claim": "spec-ir-means-terms",
+   "ref": "tests/core/spec-ir.test.js#a means may be a term with argument holes, and domains are standard or namespaced",
+   "file": "tests/core/spec-ir.test.js",
+   "line": 566
+  },
+  {
+   "claim": "spec-ir-spelling-1-1",
+   "ref": "tests/core/spec-ir.test.js#spelling 1.1: context features, sibling context, module rules, layout rules, absent values, a form catalogue and name keys",
+   "file": "tests/core/spec-ir.test.js",
+   "line": 607
   },
   {
    "claim": "specification-manifest-parts",

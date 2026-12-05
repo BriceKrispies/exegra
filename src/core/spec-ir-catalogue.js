@@ -1,21 +1,21 @@
 // The Spec IR's standard op catalogues (docs/spec-ir.md, section 3.5) and the signature grammar they use.
 
 /**
- * @typedef {{kind: string, optional: boolean}} AttrSig
+ * @typedef {{kind: string, optional: boolean, since?: string}} AttrSig
  * @typedef {{name: string, min: number, max: number, regions: number[]|null, attrs: Record<string, AttrSig>, openAttrs: boolean,
- *   result: string, opaque: boolean, since: string}} OpSig
- * @typedef {{name: string, version: string, cls: 'core'|'effect'|'capability'|'structure', model?: 'lean'|'oracle'|'assumed',
+ *   result: string, opaque: boolean, sugar: boolean, since: string}} OpSig
+ * @typedef {{name: string, version: string, cls: 'core'|'effect'|'capability'|'structure'|'gap', model?: 'lean'|'oracle'|'assumed',
  *   ops: Record<string, string[]>}} DialectSource
  */
 
-export const ATTR_KINDS = ['field', 'fields', 'variant', 'variants', 'uid', 'str', 'num', 'int', 'bool', 'type', 'any'];
+export const ATTR_KINDS = ['field', 'fields', 'variant', 'variants', 'uid', 'uids', 'str', 'num', 'int', 'ints', 'bool', 'type', 'types', 'row', 'parts', 'any'];
 
-const SIG_RE = /^([a-z][a-z0-9-]*)\/(\d+)(\+|-\d+)?((?:\s+\{[^}]*\})?)((?:\s+@(?:\*|[a-z][a-z0-9-]*:[a-z0-9|-]+\??))*)(?:\s*:\s*([^!]*?))?\s*(!)?$/;
+const SIG_RE = /^([a-z][a-z0-9-]*)\/(\d+)(\+|-\d+)?((?:\s+\{[^}]*\})?)((?:\s+@(?:\*|[a-z][a-z0-9-]*:[a-z0-9|-]+\??))*)(?:\s*:\s*([^!~]*?))?\s*([!~])?$/;
 
 /**
- * Parses one signature: `name/ARITY [{REGIONS}] [@attr:kind[?]]... [@*] [: result] [!]`.
+ * Parses one signature: `name/ARITY [{REGIONS}] [@attr:kind[?]]... [@*] [: result] [!|~]`.
  * ARITY is `n`, `n+` or `n-m`; REGIONS is a comma list of parameter counts or `*`; a kind is one of ATTR_KINDS
- * or an enum `a|b|c`; `!` marks an opaque op.
+ * or an enum `a|b|c`; `!` marks an opaque op and `~` a sugar op, defined by its desugaring (desugar in spec-ir.js).
  * @param {string} text @param {string} [since]
  * @returns {OpSig|null}
  */
@@ -46,15 +46,17 @@ export function parseSig(text, since = '1.0.0') {
     if (!name || (!kind.includes('|') && !ATTR_KINDS.includes(kind))) return null;
     attrs[name] = { kind, optional: !!opt };
   }
-  return { name: m[1], min, max, regions, attrs, openAttrs, result: (m[6] ?? '').trim(), opaque: !!m[7], since };
+  return { name: m[1], min, max, regions, attrs, openAttrs, result: (m[6] ?? '').trim(), opaque: m[7] === '!', sugar: m[7] === '~', since };
 }
 
 /** Each capability's escape for a host feature its catalogue lacks: opaque, so it counts as library-bound. */
 const HOST = 'host/0+ {*} @feature:str @* : dyn !';
 
+const OPT = '@opt:head|link?';
+
 /** @type {DialectSource[]} */
 export const STANDARD_DIALECTS = [
-  { name: 'core', version: '1.1.0', cls: 'core', ops: {
+  { name: 'core', version: '1.2.0', cls: 'core', ops: {
     '1.0.0': [
       'let/1 {1} : a', 'ite/1 {0,0} : a', 'case/1 {*} @arms:variants? : a', 'call/0+ @fn:uid : a', 'self/0+ : a',
       'fold/2 {2} : b', 'map/1 {1} : list b', 'filter/1 {1} : list a', 'sort-by/1 {1} : list a', 'find/1 {1} : option a',
@@ -93,11 +95,20 @@ export const STANDARD_DIALECTS = [
       'f64-is-nan/1 : bool', 'f64-is-finite/1 : bool', 'f64-is-integer/1 : bool', 'f64-is-safe-integer/1 : bool',
       'f64-from-int/1 : f64', 'f64-to-int/1 : option int', 'f64-parse/1 : f64', 'f64-to-text/1 : str', 'f64-to-fixed/1 @digits:int : str',
     ],
+    // Section 6.3: truthiness, merge, identity, assumptions and the remaining host-language primitives.
+    '1.2.0': [
+      'id/1 : a', 'truthy/1 : bool', 'truthy-and/2 : a ~', 'truthy-or/2 : a ~', 'when/1 {0} : unit ~',
+      'let-rec/1 {1} : a', 'record-merge/1+ @parts:parts : record', 'assume/1 @to:type : a',
+      'list-distinct/1 : list a', 'to-lower-unicode/1 : str', 'to-upper-unicode/1 : str',
+      'omap-empty/0 : omap k v', 'map-entries/1 : list (k, v)',
+      'dyn-is/1 @kind:null|bool|number|string|array|object|host @type:uid? : bool', 'dyn-keys/1 : list str',
+    ],
   } },
-  { name: 'eff', version: '1.1.0', cls: 'effect', ops: {
+  { name: 'eff', version: '1.2.0', cls: 'effect', ops: {
     '1.0.0': ['perform/0+ @effect:uid @op:uid : a', 'handle/0 {*} @handler:uid : a', 'clo/0 {*} : fn', 'apply/1+ : a', 'fix/0 {*} : fn',
       'widen/1 @to:type? : a', 'decode/1 @to:type : result a decode-error'],
     '1.1.0': ['while/0 {0,0} : unit', 'for-each/1 {1} : unit', 'break/0 : never', 'continue/0 : never', 'return/0-1 : never'],
+    '1.2.0': ['for/1 {1,1,1} : unit', 'switch/1+ {*} @default:int? : unit'],
   } },
   cap('json', 'lean', { '1.0.0': ['decode/1-2 : result a decode-error', 'encode/1 : dyn', 'parse-text/1 : result dyn json-error', 'print-text/1-2 : str', 'schema/0+ @* : schema a'] }),
   cap('time', 'lean', {
@@ -106,22 +117,32 @@ export const STANDARD_DIALECTS = [
       'to-epoch-ms/1 : int', 'from-epoch-ms/1 : option instant',
       'utc-year/1 : int', 'utc-month/1 : int', 'utc-day/1 : int', 'utc-hour/1 : int', 'utc-minute/1 : int', 'utc-second/1 : int',
       'utc-ms/1 : int', 'utc-weekday/1 : int', 'from-utc-parts/1-7 : option instant'],
-  }),
+    // Timers: a callback region run once after a delay, or repeatedly.
+    '1.2.0': ['after/1 {0} : timer', 'every/1 {0} : timer', 'cancel-timer/1 : unit'],
+  }, '1.2.0', '1.1.0'),
   cap('random', 'oracle', { '1.0.0': ['uuid-v4/0 : uuid', 'bytes/1 : bytes'], '1.1.0': ['int/2 : int'] }),
   cap('crypto', 'assumed', {
     '1.0.0': ['sha256/1 : bytes', 'hmac/2 @alg:sha256|sha384|sha512? : bytes', 'sign/2 : bytes', 'verify/3 : bool', 'hash-password/1 : str'],
     '1.1.0': ['digest/1 @alg:sha1|sha256|sha384|sha512 : bytes', 'verify-password/2 : bool', 'timing-safe-eq/2 : bool'],
   }),
-  { name: 'cap.st', version: '1.1.0', cls: 'capability', model: 'lean', ops: { '1.0.0': ['new/1 : ref a', 'get/1 : a', 'set/2 : unit'] } },
+  { name: 'cap.st', version: '1.2.0', cls: 'capability', model: 'lean', ops: {
+    '1.0.0': ['new/1 : ref a', 'get/1 : a', 'set/2 : unit'],
+    // Writes into a mutable aggregate held in a ref; each desugars to get, a core update and set.
+    '1.2.0': ['same/2 : bool', 'set-field/2 @field:field : unit ~', 'set-key/3 : unit ~', 'delete-key/2 : unit ~', 'push/2+ : unit ~', 'set-add/2 : unit ~'],
+  } },
   { name: 'cap.div', version: '1.1.0', cls: 'capability', model: 'lean', ops: { '1.0.0': [] } },
-  { name: 'cap.fail', version: '1.1.0', cls: 'capability', model: 'lean', ops: { '1.0.0': ['raise/1 : never', 'catch/0 {0,1} : a', 'bracket/0 {0,1,1} : a'] } },
+  { name: 'cap.fail', version: '1.2.0', cls: 'capability', model: 'lean', ops: {
+    '1.0.0': ['raise/1 : never', 'catch/0 {0,1} : a', 'bracket/0 {0,1,1} : a'],
+    '1.2.0': ['error/1-2 : error', 'is-error/1 : bool', 'message/1 : str', 'name/1 : str', 'cause/1 : option dyn'],
+  } },
   { name: 'cap.fault', version: '1.1.0', cls: 'capability', model: 'lean', ops: { '1.0.0': ['raise/0-1 @kind:overflow|div-zero|out-of-range|invariant|other : never'] } },
   cap('async', 'lean', {
     '1.0.0': ['par/0 {*} : list a', 'race/0 {*} : a', 'timeout/1 {0} : option a', 'cancel/1 : unit', 'aborted/1 : bool', 'retry/0 {0} @policy:any : a'],
     '1.1.0': ['abort-controller/0 : abort-controller', 'signal-of/1 : signal', 'abort/1-2 : unit', 'abort-reason/1 : option dyn',
       'timeout-signal/1 : signal', 'any-signal/1 : signal', 'on-abort/1 {0} : subscription', 'off-abort/1 : unit',
       'throw-if-aborted/1 : unit', 'abort-error/0-1 : abort-error', 'deferred/0 : deferred a'],
-  }),
+    '1.2.0': ['par-each/1 {1} : list b', 'race-each/1 {1} : b'],
+  }, '1.2.0', '1.1.0'),
   cap('persist.rel', 'lean', {
     '1.0.0': ['load/1+ @* : list row', 'first/1+ @* : option row', 'exists/1+ @* : bool', 'insert/1-2 @* : row', 'update/1-3 @* : list row',
       'update-returning/1-3 @* : option row', 'upsert/1-3 @* : row', 'delete/1-2 @* : int', 'commit/1 : unit',
@@ -150,9 +171,18 @@ export const STANDARD_DIALECTS = [
       'span-attrs/2 : unit', 'span-status/1-2 @code:unset|ok|error : unit', 'span-event/2-3 : unit'],
   }),
   cap('config', 'lean', { '1.0.0': ['read/0-1 @key:str @ty:type? : a'] }),
-  cap('stream', 'lean', { '1.0.0': ['pull/1 : option a', 'map/1 {1} : stream b', 'chunk/2 : stream list a', 'fold/2 {2} : b'], '1.1.0': ['reader/1 : reader a', 'cancel/1-2 : unit'] }),
+  cap('stream', 'lean', {
+    '1.0.0': ['pull/1 : option a', 'map/1 {1} : stream b', 'chunk/2 : stream list a', 'fold/2 {2} : b'],
+    '1.1.0': ['reader/1 : reader a', 'cancel/1-2 : unit'],
+    // Generators: generate reifies a region that yields into a stream (an at-most-once handler).
+    '1.2.0': ['generate/0 {0} : stream a', 'yield/1 : b', 'yield-all/1 : b', 'each/1 {1} : unit'],
+  }, '1.2.0', '1.1.0'),
   cap('i18n', 'lean', { '1.0.0': ['format/1-2 @message:uid? : str', 'plural/2 : str', 'format-number/1-2 : str', 'format-date/1-2 : str', 'lower-locale/2 : str'], '1.1.0': ['upper-locale/2 : str'] }),
-  cap('ui.host', 'lean', { '1.0.0': ['focus/1 : unit', 'measure/1 : rect', 'observe/1 {1} : subscription', 'navigate/1 : unit', 'storage-get/1 : option str', 'storage-set/2 : unit', 'clipboard/1 : unit', 'define-element/1+ : unit', 'ref/0 : ref'] }),
+  cap('ui.host', 'lean', {
+    '1.0.0': ['focus/1 : unit', 'measure/1 : rect', 'observe/1 {1} : subscription', 'navigate/1 : unit', 'storage-get/1 : option str', 'storage-set/2 : unit', 'clipboard/1 : unit', 'define-element/1+ : unit', 'ref/0 : ref'],
+    // What a component host must provide beyond rendering: re-render scheduling, per-instance ids, event control.
+    '1.2.0': ['schedule-render/0 : unit', 'instance-id/0 : str', 'prevent-default/1 : unit', 'stop-propagation/1 : unit', 'target-value/1 : str', 'target-checked/1 : bool'],
+  }, '1.2.0', '1.1.0'),
   cap('ui.context', 'lean', { '1.0.0': ['ask/0 @context:uid : a', 'provide/1 {0} @context:uid : b'] }),
   cap('fs', 'oracle', { '1.0.0': ['read/1 : bytes', 'write/2 : unit'], '1.1.0': ['list/1 : list str', 'exists/1 : bool', 'remove/1 : unit'] }),
   cap('process', 'oracle', { '1.0.0': ['spawn/1-2 : exit-code'], '1.1.0': ['exit/1 : never', 'args/0 : list str', 'cwd/0 : str'] }),
@@ -164,6 +194,11 @@ export const STANDARD_DIALECTS = [
     'search-params/1 : list (str, str)', 'form-parse/1 : list (str, str)', 'form-serialize/1 : str',
     'params-get/2 : option str', 'params-get-all/2 : list str', 'params-has/2 : bool', 'params-set/3 : list (str, str)',
     'params-append/3 : list (str, str)', 'params-delete/2 : list (str, str)', 'params-sort/1 : list (str, str)',
+  ] }, '1.0.0'),
+  // Object identity for class instances (section 8.1): modelled by elaboration to cap.st refs with a class tag.
+  cap('obj', 'lean', { '1.0.0': [
+    `new/0+ @class:uid @targs:types? : obj`, 'is/1 @class:uid : bool', 'same/2 : bool', 'get/1 @member:uid : a', 'set/2 @member:uid : unit',
+    `invoke/1+ @member:uid ${OPT} @async:bool? : a`, 'super/1+ @member:uid : a',
   ] }, '1.0.0'),
   struct('data', ['record', 'field', 'key', 'reference', 'constraint', 'index', 'policy', 'trigger', 'revision', 'migration']),
   { name: 'struct.query', version: '1.1.0', cls: 'structure', ops: {
@@ -184,27 +219,67 @@ export const STANDARD_DIALECTS = [
       'date-trunc/1 @unit:microsecond|millisecond|second|minute|hour|day|week|month|quarter|year @zone:str? : instant',
       'extract/1 @part:epoch|year|month|day|hour|minute|second|dow|doy : num', 'context/1 : option str'],
   } },
-  struct('http', ['contract', 'route', 'middleware']),
+  struct('http', ['contract', 'route', 'middleware'], { '1.2.0': ['module/0+ {*} @* : module'] }),
   struct('event', ['event', 'payload', 'topic', 'outbox', 'subscription']),
-  struct('ui', ['component', 'component-hook', 'el', 'text', 'when', 'each', 'use', 'slot']),
+  // The component model's binders and the view's attributes (section 8.3).
+  struct('ui', ['component', 'component-hook', 'el', 'text', 'when', 'each', 'use', 'slot'], { '1.2.0': [
+    'state/1 {1} : a', 'memo/1 {0,1} : a', 'message/0 {*,1} : a', 'effect/0-1 {0} @phase:passive|layout? : unit',
+    'set/2 : unit', 'update/1 {1} : unit', 'on/0 {*} @event:str? @port:uid? : attr', 'attr/1 @name:str : attr',
+    'class/0 @classes:uids : attr', 'style/0+ : attr', 'fragment/0 {0} : node',
+  ] }),
   struct('config', ['env', 'secret']),
   struct('mach', ['machine', 'state', 'transition']),
   struct('i18n', ['catalogue', 'message']),
   struct('infra', ['resource', 'output']),
-  { name: 'struct.style', version: '1.1.0', cls: 'structure', ops: { '1.0.0': ['sheet/0+ {*} @* : sheet', 'token/0+ @* : token', 'theme/0+ @* : theme', 'rule/0+ {*} @* : rule', 'at-rule/0+ {*} @* : rule', 'raw/0+ @* : rule !'] } },
+  { name: 'struct.style', version: '1.2.0', cls: 'structure', ops: {
+    '1.0.0': ['sheet/0+ {*} @* : sheet', 'token/0+ @* : token', 'theme/0+ @* : theme', 'rule/0+ {*} @* : rule', 'at-rule/0+ {*} @* : rule', 'raw/0+ @* : rule !'],
+    '1.2.0': ['decl/0-1 @property:str @value:str? : decl'],
+  } },
+  // Classes as records of closures over an identity (section 8.1).
+  { name: 'struct.class', version: '1.0.0', cls: 'structure', ops: { '1.0.0': [
+    'class/0+ {*} @extends:str? @abstract:bool? @* : class', 'field/0-1 @field:field @static:bool? @private:bool? : member',
+    'ctor/0 {*} : member', 'method/0 {*} @static:bool? @private:bool? @kind:method|getter|setter? : member',
+  ] } },
+  // Source a lifter could not raise, inside a declaration: always its own unit, tier unrepresented (section 9.2).
+  { name: 'gap', version: '1.0.0', cls: 'gap', ops: { '1.0.0': ['unraised/0+ {*} @construct:str @lines:int : a'] } },
 ];
 
+/** Attributes added to existing ops after the op itself: [since, dialect, op, attribute lines]. */
+export const ATTR_ADDITIONS = /** @type {Array<[string, string, string, string]>} */ ([
+  ['1.2.0', 'core', 'get', OPT], ['1.2.0', 'core', 'dyn-get', OPT], ['1.2.0', 'core', 'list-get', OPT], ['1.2.0', 'core', 'map-get', OPT],
+  ['1.2.0', 'core', 'call', `${OPT} @async:bool? @spread:ints? @targs:types?`],
+  ['1.2.0', 'eff', 'apply', `${OPT} @async:bool? @spread:ints? @targs:types?`],
+  ['1.2.0', 'core', 'list', '@spread:ints?'],
+  ['1.2.0', 'core', 'lt', '@order:scalar|code-unit?'], ['1.2.0', 'core', 'le', '@order:scalar|code-unit?'],
+  ['1.2.0', 'core', 'gt', '@order:scalar|code-unit?'], ['1.2.0', 'core', 'ge', '@order:scalar|code-unit?'],
+  ['1.2.0', 'core', 'sort-by', '@order:scalar|code-unit?'],
+  ['1.2.0', 'eff', 'clo', '@row:row?'], ['1.2.0', 'eff', 'fix', '@row:row?'],
+]);
+
+/** Named input domains a `domain` means may use (section 9.3); a plugin's own are namespaced `plugin:name`. */
+export const STANDARD_DOMAINS = {
+  'iso-instant-text': 'the string is in one of the forms cap.time.parse-iso accepts',
+  'no-index-keys': 'the object has no array-index keys, so ECMA-262 own-key order is insertion order',
+  'safe-int': 'the number is an integer of magnitude at most 2^53 - 1, so f64 and int arithmetic agree on it',
+};
+
 /**
- * @param {string} id @param {'lean'|'oracle'|'assumed'} model @param {Record<string, string[]>} ops @param {string} [version]
+ * @param {string} id @param {'lean'|'oracle'|'assumed'} model @param {Record<string, string[]>} ops
+ * @param {string} [version] @param {string} [hostSince] the version that added the host escape
  * @returns {DialectSource}
  */
-function cap(id, model, ops, version = '1.1.0') {
+function cap(id, model, ops, version = '1.1.0', hostSince = version) {
   const withHost = { ...ops };
-  withHost[version] = [...(withHost[version] ?? []), HOST];
+  withHost[hostSince] = [...(withHost[hostSince] ?? []), HOST];
   return { name: `cap.${id}`, version, cls: 'capability', model, ops: withHost };
 }
 
-/** A structure dialect whose ops are declarations with open attributes. @param {string} id @param {string[]} names @returns {DialectSource} */
-function struct(id, names) {
-  return { name: `struct.${id}`, version: '1.1.0', cls: 'structure', ops: { '1.0.0': names.map((n) => `${n}/0+ {*} @* : ${n}`) } };
+/**
+ * A structure dialect whose 1.0 ops are declarations with open attributes, plus later typed ops.
+ * @param {string} id @param {string[]} names @param {Record<string, string[]>} [later] @returns {DialectSource}
+ */
+function struct(id, names, later = {}) {
+  const versions = Object.keys(later);
+  return { name: `struct.${id}`, version: versions.length ? versions[versions.length - 1] : '1.1.0', cls: 'structure',
+    ops: { '1.0.0': names.map((n) => `${n}/0+ {*} @* : ${n}`), ...later } };
 }

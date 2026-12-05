@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   validateModule, classifyDecl, classifyUnits, census, standardRegistry, registerPack, validatePack, addOpaqueOp, parseSig,
-  validateProfile, validateSpelling, resolveForm, spellingFacts, locateSite, SPEC_IR_VERSION,
+  validateProfile, validateSpelling, resolveForm, resolveLayout, spellingFacts, locateSite, SPEC_IR_VERSION, desugar, deriveOpUid,
 } from '../../src/core/spec-ir.js';
 import { STANDARD_DIALECTS } from '../../src/core/spec-ir-catalogue.js';
 
@@ -141,7 +141,7 @@ test('every standard catalogue line parses, and ops are checked against their ca
   for (const d of STANDARD_DIALECTS) for (const [since, sigs] of Object.entries(d.ops)) for (const s of sigs) assert.ok(parseSig(s, since), `${d.name}: ${s}`);
   const r = standardRegistry();
   for (const d of r.values()) if (d.cls === 'capability' && !['cap.st', 'cap.div', 'cap.fail', 'cap.fault'].includes(d.name)) assert.equal(d.ops?.get('host')?.opaque, true, `${d.name}.host`);
-  assert.deepEqual(parseSig('fold/2 {2} : b'), { name: 'fold', min: 2, max: 2, regions: [2], attrs: {}, openAttrs: false, result: 'b', opaque: false, since: '1.0.0' });
+  assert.deepEqual(parseSig('fold/2 {2} : b'), { name: 'fold', min: 2, max: 2, regions: [2], attrs: {}, openAttrs: false, result: 'b', opaque: false, sugar: false, since: '1.0.0' });
   assert.equal(parseSig('bad/2-1'), null);
   assert.equal(parseSig('x/1 @a:nonsense'), null);
 
@@ -341,7 +341,7 @@ test('the spelling sidecar holds deviations from a profile of formatter layout, 
   const [profile, sidecar] = docJson('### 10.2');
   assert.deepEqual(validateProfile(profile), []);
   assert.deepEqual(validateSpelling(sidecar, { module: example, profile }), [], 'the sidecar in docs/spec-ir.md is valid against its module and profile');
-  assert.deepEqual(spellingFacts(sidecar), { names: 4, deviations: 1, layout: 1, residue: 0, total: 6 });
+  assert.deepEqual(spellingFacts(sidecar), { names: 4, deviations: 1, layout: 1, residue: 0, rules: 0, bindings: 0, total: 2 }, 'names are counted apart from density');
 
   const fold = locateSite(example, 'u-7a13c0de5f21', 'body/0');
   assert.equal(fold?.op, 'core.fold');
@@ -366,4 +366,300 @@ test('the spelling sidecar holds deviations from a profile of formatter layout, 
   const badProfile = { ...profile, rules: [{ when: { colour: 'red' }, form: 'fold', value: 'x' }], theme: 'dark' };
   delete (/** @type {any} */ (badProfile)).formatter;
   assert.deepEqual(codes(validateProfile(badProfile)), ['spelling.profile', 'spelling.profile', 'spelling.profile']);
+});
+
+// Spec IR 1.2 (docs/spec-ir.md, sections 3.4, 6.3, 8.1 to 8.3, 9.2, 9.3 and 10.3), on a lending library and a todo list.
+
+const P = ref('u-0000000000c2');
+const region = (/** @type {any[]} */ body = [], /** @type {any[]} */ params = []) => ({ params, body });
+const intP = (/** @type {string} */ uid) => ({ uid, ty: { k: 'int' } });
+const LOAN = { kind: 'type', uid: 'u-0000000000d0', params: [], ty: { k: 'record', fields: [{ uid: 'u-0000000000f1', ty: { k: 'instant' } }, { uid: 'u-0000000000f2', ty: { k: 'option', of: { k: 'str' } }, optional: true }] } };
+/** @param {Record<string, string>} D @param {any[]} body @param {any} [extra] @returns {any} */
+const withLoan = (D, body, extra) => { const m = fnModule(D, body, extra); m.decls.unshift(/** @type {any} */ (structuredClone(LOAN))); return m; };
+/** @param {any} v */
+const isPlain = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+/** Every op name in a module. @param {any} x @param {string[]} [acc] @returns {string[]} */
+const opsIn = (x, acc = []) => { if (Array.isArray(x)) x.forEach((y) => opsIn(y, acc)); else if (isPlain(x)) { if (typeof x.op === 'string') acc.push(x.op); Object.values(x).forEach((y) => opsIn(y, acc)); } return acc; };
+
+// @evidence spec-ir-1-2-catalogue
+test('the 1.2 catalogue holds truthiness, merge, optional chaining, loops, switch, errors and assumptions', () => {
+  const D = { core: '1.2.0', eff: '1.2.0', 'cap.fail': '1.2.0' };
+  const sw = (/** @type {any} */ attrs, n = 3) => ({ op: 'eff.switch', args: [P, { lit: 'lent' }, { lit: 'lost' }], attrs, regions: Array.from({ length: n }, () => region([{ op: 'eff.break' }])) });
+  const body = [
+    { op: 'core.truthy', args: [P] },
+    { op: 'core.get', args: [P], attrs: { field: 'u-0000000000f2', opt: 'head' } },
+    { op: 'core.record-merge', args: [P, { lit: '2030-01-01T00:00:00Z' }, { lit: 'shelf' }, { lit: 3 }], attrs: { parts: ['...', 'u-0000000000f1', '[]'] } },
+    { op: 'core.list', args: [P, P], attrs: { spread: [0] } },
+    { op: 'core.lt', args: [P, P], attrs: { order: 'code-unit' } },
+    { op: 'core.call', args: [P], attrs: { fn: 'u-0000000000c1', opt: 'head', async: true, targs: [{ k: 'str' }] } },
+    sw({ default: 2 }),
+    { op: 'eff.for', args: [{ lit: 0 }], regions: [
+      region([{ op: 'core.lt', args: [ref('u-0000000000a1'), { lit: 10 }] }], [intP('u-0000000000a1')]),
+      region([{ op: 'eff.continue' }], [intP('u-0000000000a2')]),
+      region([{ op: 'core.add', args: [ref('u-0000000000a3'), { lit: 1 }] }], [intP('u-0000000000a3')]),
+    ] },
+    { op: 'core.let-rec', args: [{ op: 'eff.clo', regions: [region([{ op: 'eff.apply', args: [ref('u-0000000000a4')] }])] }], regions: [region([{ op: 'core.id', args: [ref('u-0000000000a4')] }], [{ uid: 'u-0000000000a4', ty: { k: 'var', name: 'f' } }])] },
+    { op: 'cap.fail.is-error', args: [P] }, { op: 'cap.fail.message', args: [P] }, { op: 'cap.fail.error', args: [{ lit: 'overdue' }] },
+    { op: 'core.assume', args: [P], attrs: { to: { k: 'str' } } },
+    { op: 'core.list-distinct', args: [P] }, { op: 'core.to-lower-unicode', args: [P] }, { op: 'core.dyn-is', args: [P], attrs: { kind: 'array' } },
+    { op: 'core.omap-empty' }, { op: 'core.dyn-keys', args: [P] },
+    { op: 'eff.clo', attrs: { row: { effects: ['cap.fail'] } }, regions: [region()] },
+  ];
+  assert.deepEqual(validateModule(withLoan(D, body)), []);
+
+  const bad = [
+    [{ op: 'core.record-merge', args: [P, P], attrs: { parts: ['...', '[]'] } }, 'spec-ir.op-shape'],
+    [sw({}, 3), 'spec-ir.op-shape'],
+    [sw({ default: 5 }), 'spec-ir.op-shape'],
+    [{ op: 'core.get', args: [P], attrs: { field: 'u-0000000000f2', opt: 'maybe' } }, 'spec-ir.op-attrs'],
+    [{ op: 'core.call', args: [P], attrs: { fn: 'u-0000000000c1', spread: [4] } }, 'spec-ir.op-shape'],
+    [{ op: 'core.assume', args: [P] }, 'spec-ir.op-attrs'],
+  ];
+  for (const [op, code] of bad) assert.deepEqual(codes(validateModule(withLoan(D, [op]))), [code], JSON.stringify(op));
+
+  // An op, or an attribute added to an older op, needs the dialect version that added it.
+  const old = { core: '1.1.0' };
+  assert.deepEqual(codes(validateModule(withLoan(old, [{ op: 'core.truthy', args: [P] }]))), ['spec-ir.version']);
+  assert.deepEqual(codes(validateModule(withLoan(old, [{ op: 'core.get', args: [P], attrs: { field: 'u-0000000000f2', opt: 'head' } }]))), ['spec-ir.version']);
+  assert.deepEqual(validateModule(withLoan(old, [{ op: 'core.get', args: [P], attrs: { field: 'u-0000000000f2' } }])), [], 'the op without the new attribute is unchanged');
+  assert.equal(classifyDecl(withLoan(D, body).decls[1]).tier, 'neutral');
+});
+
+// @evidence spec-ir-container-1-2
+test('container 1.2 adds rest parameters, index signatures and module initialisation, refused under an older container', () => {
+  const D = { core: '1.2.0', 'cap.observe': '1.1.0' };
+  /** @type {any} */
+  const m = fnModule(D, [{ op: 'core.list-len', args: [ref('u-0000000000c3')] }]);
+  m.decls[0].params.push({ uid: 'u-0000000000c3', ty: { k: 'list', of: { k: 'str' } }, rest: true });
+  m.decls.push({ kind: 'type', uid: 'u-0000000000d1', params: [], ty: { k: 'record', fields: [{ uid: 'u-0000000000f5', ty: { k: 'str' } }], index: { key: { k: 'str' }, value: { k: 'int' } } } });
+  m.decls.push({ kind: 'init', uid: 'u-0000000000d2', row: { effects: ['cap.observe'] }, body: region([{ op: 'cap.observe.log', args: [{ lit: 'loans module loaded' }] }]) });
+  assert.deepEqual(validateModule(m), []);
+  assert.deepEqual(classifyUnits(m.decls[2], standardRegistry(), { 'u-0000000000d2': 2 }).map((u) => [u.tier, u.ownLines]), [['neutral', 2]], 'initialisation code is scored like a function body');
+
+  const older = { ...structuredClone(m), ir: '1.1.0' };
+  assert.deepEqual(codes(validateModule(older)), ['spec-ir.version', 'spec-ir.version', 'spec-ir.version']);
+  const notLast = structuredClone(m);
+  notLast.decls[0].params.reverse();
+  assert.deepEqual(codes(validateModule(notLast)), ['spec-ir.format']);
+  const notList = structuredClone(m);
+  notList.decls[0].params[1].ty = { k: 'str' };
+  assert.deepEqual(codes(validateModule(notList)), ['spec-ir.format']);
+  // Modules of older containers still validate: the shop at 1.0.0 and the doc's example at 1.1.0.
+  assert.deepEqual(validateModule(shop(), registry), []);
+  assert.deepEqual(validateModule(docJson('### 3.1')[0]), []);
+});
+
+// @evidence spec-ir-sugar-desugars
+test('sugar ops desugar to core, effect and cap.st ops, with derived binder uids and the same tiers', () => {
+  const D = { core: '1.2.0', 'cap.st': '1.2.0' };
+  const r = ref('u-0000000000c2');
+  const m = withLoan(D, [
+    { op: 'core.truthy-and', args: [{ op: 'core.trim', args: [P] }, { lit: 'renewed' }] },
+    { op: 'core.truthy-or', args: [P, { lit: 'no note' }] },
+    { op: 'core.when', args: [{ op: 'core.truthy', args: [P] }], regions: [region([{ op: 'cap.st.set-field', uid: 'u-0000000000b1', args: [r, { lit: '2030-01-01T00:00:00Z' }], attrs: { field: 'u-0000000000f1' } }])] },
+    { op: 'cap.st.push', args: [{ op: 'cap.st.new', args: [{ op: 'core.list' }] }, { lit: 'a' }, { lit: 'b' }] },
+    { op: 'cap.st.set-key', args: [r, { lit: 'k' }, { lit: 1 }] }, { op: 'cap.st.delete-key', args: [r, { lit: 'k' }] }, { op: 'cap.st.set-add', args: [r, { lit: 'x' }] },
+  ]);
+  m.decls[1].row = { effects: ['cap.st'] };
+  assert.deepEqual(validateModule(m), []);
+  const reg = standardRegistry();
+  const d = desugar(m, reg);
+  assert.deepEqual(validateModule(d), [], 'the desugared module validates');
+  const sugar = opsIn(d).filter((o) => reg.get(o.slice(0, o.lastIndexOf('.')))?.ops?.get(o.slice(o.lastIndexOf('.') + 1))?.sugar);
+  assert.deepEqual(sugar, [], 'no sugar op is left');
+  assert.ok(opsIn(d).includes('core.ite') && opsIn(d).includes('cap.st.get') && opsIn(d).includes('core.with'));
+  assert.deepEqual(desugar(m, reg), d, 'desugaring is deterministic: binder uids derive from the site');
+  assert.ok(JSON.stringify(d).includes('u-0000000000b1'), 'a recorded uid stays on the replacement');
+  assert.equal(m.decls[1].body.body[0].op, 'core.truthy-and', 'the input is not changed');
+  const t = (/** @type {any} */ x) => [classifyDecl(x).tier, classifyDecl(x).modelled];
+  assert.deepEqual(t(d.decls[1]), t(m.decls[1]));
+});
+
+// @evidence spec-ir-classes-and-generators
+test('classes are records of closures over an identity, and generators are streams with an at-most-once handler', () => {
+  const D = { core: '1.2.0', eff: '1.2.0', 'struct.class': '1.0.0', 'cap.obj': '1.0.0', 'cap.stream': '1.2.0' };
+  const C = 'u-0000000000e1', M = 'u-0000000000e2', title = 'u-0000000000f1';
+  const self = (/** @type {string} */ uid) => ({ uid, ty: { k: 'var', name: 'self' } });
+  const cls = { kind: 'struct', uid: 'u-0000000000e0', dialect: 'struct.class', entity: 'class', body: [{ op: 'struct.class.class', uid: C, attrs: { extends: 'error' }, regions: [region([
+    { op: 'struct.class.field', args: [{ lit: '' }], attrs: { field: title } },
+    { op: 'struct.class.ctor', regions: [region([{ op: 'cap.obj.set', args: [ref('u-0000000000a1'), ref('u-0000000000a2')], attrs: { member: title } }], [self('u-0000000000a1'), { uid: 'u-0000000000a2', ty: { k: 'str' } }])] },
+    { op: 'struct.class.method', uid: M, attrs: { kind: 'getter' }, regions: [region([{ op: 'cap.obj.get', args: [ref('u-0000000000a3')], attrs: { member: title } }], [self('u-0000000000a3')])] },
+  ])] }] };
+  const m = withLoan(D, [
+    { op: 'core.let', args: [{ op: 'cap.obj.new', args: [{ lit: 'Dune' }], attrs: { class: C } }], regions: [region([
+      { op: 'cap.obj.is', args: [ref('u-0000000000a4')], attrs: { class: C } },
+      { op: 'cap.obj.invoke', args: [ref('u-0000000000a4')], attrs: { member: M, opt: 'head' } },
+      { op: 'cap.obj.same', args: [ref('u-0000000000a4'), ref('u-0000000000a4')] },
+    ], [{ uid: 'u-0000000000a4', ty: { k: 'var', name: 'book' } }])] },
+    // A generator of due dates, consumed by a for-of loop that stops early.
+    { op: 'core.let', args: [{ op: 'cap.stream.generate', regions: [region([{ op: 'cap.stream.yield', args: [P] }, { op: 'cap.stream.yield-all', args: [P] }])] }], regions: [region([
+      { op: 'cap.stream.each', args: [ref('u-0000000000a5')], regions: [region([{ op: 'eff.break' }], [{ uid: 'u-0000000000a6', ty: { k: 'str' } }])] },
+    ], [{ uid: 'u-0000000000a5', ty: { k: 'var', name: 's' } }])] },
+  ]);
+  m.decls.push(cls);
+  m.decls[1].row = { effects: ['cap.obj', 'cap.stream'] };
+  assert.deepEqual(validateModule(m), []);
+  for (const d of m.decls.slice(1)) assert.deepEqual([classifyDecl(d).tier, classifyDecl(d).modelled], ['neutral', true], d.uid);
+  const bad = structuredClone(m);
+  bad.decls[2].body[0].attrs.extends = 'person';
+  assert.deepEqual(codes(validateModule(bad)), ['spec-ir.op-shape'], 'extends names a class uid or error');
+});
+
+// @evidence spec-ir-ui-layer
+test('components, typed style declarations and the host capabilities a component needs are in the catalogue', () => {
+  const D = { core: '1.2.0', 'struct.ui': '1.2.0', 'struct.style': '1.2.0', 'cap.ui.host': '1.2.0', 'cap.time': '1.2.0' };
+  const q = 'u-0000000000a1';
+  const on = { op: 'struct.ui.on', attrs: { event: 'input' }, regions: [region([{ op: 'struct.ui.set', args: [ref(q), { op: 'cap.ui.host.target-value', args: [ref('u-0000000000a3')] }] }], [{ uid: 'u-0000000000a3', ty: { k: 'var', name: 'event' } }])] };
+  const decl = { op: 'struct.style.decl', args: [P], attrs: { property: 'width' } };
+  const input = { op: 'struct.ui.el', attrs: { tag: 'input' }, regions: [region([
+    on,
+    { op: 'struct.ui.class', attrs: { classes: ['u-0000000000c9'] } },
+    { op: 'struct.ui.style', args: [{ op: 'struct.style.decl', attrs: { property: 'color', value: 'red' } }, decl] },
+    { op: 'struct.ui.attr', args: [{ lit: 'Find a task' }], attrs: { name: 'placeholder' } },
+    { op: 'struct.ui.attr', args: [{ op: 'cap.ui.host.instance-id' }], attrs: { name: 'id' } },
+  ])] };
+  const later = { op: 'cap.time.after', args: [{ lit: 300 }], regions: [region([{ op: 'struct.ui.update', args: [ref(q)], regions: [region([{ op: 'core.trim', args: [ref('u-0000000000a4')] }], [{ uid: 'u-0000000000a4', ty: { k: 'str' } }])] }])] };
+  const component = { kind: 'struct', uid: 'u-0000000000e0', dialect: 'struct.ui', entity: 'component', body: [{ op: 'struct.ui.component', regions: [region([
+    { op: 'struct.ui.state', args: [{ lit: '' }], regions: [region([
+      { op: 'struct.ui.effect', args: [{ op: 'core.list', args: [ref(q)] }], attrs: { phase: 'passive' }, regions: [region([later])] },
+      { op: 'struct.ui.fragment', regions: [region([input])] },
+    ], [{ uid: q, ty: { k: 'str' } }])] },
+  ], [{ uid: 'u-0000000000a2', ty: { k: 'var', name: 'props' } }])] }] };
+  /** @type {any} */
+  const m = fnModule(D, [{ op: 'core.trim', args: [P] }]);
+  m.decls.push(component);
+  assert.deepEqual(validateModule(m), []);
+  assert.deepEqual([classifyDecl(component).tier, classifyDecl(component).modelled], ['neutral', true]);
+  /** @type {any} */ (on.attrs).port = 'u-0000000000e5';
+  assert.deepEqual(codes(validateModule(m)), ['spec-ir.op-shape'], 'an event attribute names an event or a port, not both');
+  delete (/** @type {any} */ (on.attrs)).port;
+  /** @type {any} */ (decl.attrs).value = '10px';
+  assert.deepEqual(codes(validateModule(m)), ['spec-ir.op-shape'], 'a declaration has a literal or an expression value, not both');
+  assert.deepEqual(codes(validateModule(fnModule({ 'cap.ui.host': '1.1.0' }, [{ op: 'cap.ui.host.instance-id' }]))), ['spec-ir.version']);
+});
+
+// @evidence spec-ir-gap-units
+test('unraised code is a unit wherever it sits, shared lines stay with the outer unit, and assumptions are counted', () => {
+  const r = standardRegistry();
+  assert.deepEqual(registerPack(r, /** @type {any} */ ({ pack: 'lib.ts.timers', version: '1.0.0', plugin: 'ts', package: { name: 'timers', range: '*' }, entries: [{ sig: 'set-timeout/2 : timer', symbol: 'setTimeout' }] })), []);
+  const m = fnModule({ core: '1.2.0', eff: '1.0.0', gap: '1.0.0', 'lib.ts.timers': '1.0.0' }, [
+    { op: 'core.concat', args: [{ op: 'gap.unraised', attrs: { construct: 'tagged-template', lines: 3 } }, P] },
+    { op: 'lib.ts.timers.set-timeout', uid: 'u-0000000000b1', args: [{ op: 'eff.clo', uid: 'u-0000000000b2', regions: [region([{ op: 'core.trim', args: [P] }])] }, { lit: 100 }] },
+    { op: 'core.assume', uid: 'u-0000000000b3', args: [P], attrs: { to: { k: 'str' } } },
+  ]);
+  m.decls[0].row = { effects: ['lib.ts.timers'] };
+  assert.deepEqual(validateModule(m, r), []);
+  const lines = { 'u-0000000000c1': 20, 'u-0000000000b1': 5, 'u-0000000000b2': { lines: 5, shared: 2 }, 'u-0000000000b3': 1 };
+  const units = classifyUnits(m.decls[0], r, lines);
+  assert.deepEqual(units.map((u) => [u.kind, u.tier, u.ownLines]), [
+    ['decl', 'neutral', 11], ['gap', 'unrepresented', 3], ['statement', 'library-bound', 2], ['closure', 'neutral', 3], ['statement', 'neutral', 1],
+  ], 'a gap in argument position without a recorded uid is still a unit; the timer call keeps the lines it shares with its callback');
+  assert.equal(units[1].uid, deriveOpUid('u-0000000000c1', 'body/0/args/0'));
+  const unshared = classifyUnits(m.decls[0], r, { ...lines, 'u-0000000000b2': 5 });
+  assert.equal(unshared[2].ownLines, 0, 'without the shared count the call is credited nothing');
+  const c = census([m], r, lines);
+  assert.deepEqual(c.lines, { neutral: 15, 'library-bound': 2, foreign: 0, unrepresented: 3 });
+  assert.equal(c.assumed, 1);
+  assert.equal(census([m], r, lines, { granularity: 'decl' }).lines.unrepresented, 3, 'a gap is a unit even in the whole-declaration census');
+});
+
+// @evidence spec-ir-means-terms
+test('a means may be a term with argument holes, and domains are standard or namespaced', () => {
+  const web = {
+    pack: 'lib.ts.web', version: '1.0.0', plugin: 'ts', package: { name: 'ecmascript-and-web', range: '>=2024' },
+    entries: [
+      { sig: 'set-timeout/2 : timer', symbol: 'setTimeout', means: { op: 'cap.time.after', fidelity: 'exact', term: { op: 'cap.time.after', args: [{ arg: 1 }], regions: [{ arg: 0 }] } } },
+      { sig: 'get-utc-month/1 : f64', symbol: 'Date.prototype.getUTCMonth', means: { op: 'core.sub', fidelity: 'exact', term: { op: 'core.sub', args: [{ op: 'cap.time.utc-month', args: [{ arg: 0 }] }, { lit: 1 }] } } },
+      { sig: 'array-map/2 : list dyn', symbol: 'Array.prototype.map', means: { op: 'core.map', fidelity: 'exact', term: { op: 'core.map', args: [{ arg: 0 }], regions: [{ arg: 1 }] } } },
+      { sig: 'object-values/1 : list dyn', symbol: 'Object.values', means: { op: 'core.map-values', fidelity: 'domain', domain: 'no-index-keys' } },
+      { sig: 'array-length/1 : f64', symbol: 'Array.prototype.length', means: { op: 'core.list-len', fidelity: 'domain', domain: 'safe-int' } },
+    ],
+  };
+  const r = standardRegistry();
+  assert.deepEqual(registerPack(r, /** @type {any} */ (web)), []);
+  const D = { 'lib.ts.web': '1.0.0' };
+  const use = (/** @type {string} */ n, k = 1) => fnModule(D, [{ op: `lib.ts.web.${n}`, args: Array(k).fill(P) }]).decls[0];
+  assert.deepEqual([classifyDecl(use('set-timeout', 2), r).tier, classifyDecl(use('set-timeout', 2), r).modelled], ['neutral', true]);
+  assert.equal(classifyDecl(use('get-utc-month'), r).tier, 'neutral', 'a 0-based month is utc-month minus one');
+  assert.equal(classifyDecl(use('object-values'), r).tier, 'library-bound', 'the key-order domain is not shown');
+
+  const broken = { ...web, entries: [
+    { sig: 'a/1 : int', symbol: 'A', means: { op: 'core.sub', fidelity: 'exact', term: { op: 'core.add', args: [{ arg: 0 }, { lit: 1 }] } } },
+    { sig: 'b/1 : int', symbol: 'B', means: { op: 'core.sub', fidelity: 'exact', term: { op: 'core.sub', args: [{ arg: 5 }, { lit: 1 }] } } },
+    { sig: 'c/1 : dyn', symbol: 'C', means: { op: 'cap.persist.rel.raw', fidelity: 'exact', term: { op: 'cap.persist.rel.raw', args: [{ arg: 0 }] } } },
+    { sig: 'd/1 : int', symbol: 'D', means: { op: 'core.list-len', fidelity: 'domain', domain: 'small-lists' } },
+    { sig: 'e/1 : int', symbol: 'E', means: { op: 'core.list-len', fidelity: 'domain', domain: 'ts:short-lists' } },
+    { sig: 'f/1 : int', symbol: 'F', means: { op: 'core.sub', fidelity: 'exact', term: { op: 'core.sub', args: [{ arg: 0 }] } } },
+  ] };
+  assert.deepEqual(validatePack(broken).map((f) => f.path), ['entries/0/means/term', 'entries/1/means/term/args/0', 'entries/2/means/term', 'entries/3/means/domain', 'entries/5/means/term/args']);
+
+  // The profile's binding tables name, per meant op, the entry that spells it, checked against the packs.
+  const profile = { profile: '1.1.0', id: 'library-ts', version: '1.0.0', plugin: 'ts', formatter: { name: 'biome', version: '2.0.0' },
+    bindings: { ops: { 'core.map': 'lib.ts.web.array-map' }, entries: { 'lib.ts.web.array-map': { shape: 'method' } }, types: { instant: 'Date' } } };
+  assert.deepEqual(validateProfile(profile, { registry: r }), []);
+  /** @type {any} */
+  const wrong = structuredClone(profile);
+  wrong.bindings.ops = { 'core.filter': 'lib.ts.web.array-map', 'core.map': 'lib.ts.web.nope' };
+  wrong.bindings.entries['lib.ts.web.array-map'].shape = 'operator';
+  assert.deepEqual(codes(validateProfile(wrong, { registry: r })), ['spelling.bindings', 'spelling.bindings', 'spelling.bindings']);
+});
+
+// @evidence spec-ir-spelling-1-1
+test('spelling 1.1: context features, sibling context, module rules, layout rules, absent values, a form catalogue and name keys', () => {
+  const A = 'u-0000000000c1', CLO = 'u-0000000000b9';
+  /** @type {any} */
+  const m = fnModule({ core: '1.2.0', eff: '1.2.0' }, [
+    { op: 'core.list' },
+    { op: 'core.fold', args: [P, { lit: 0 }], regions: [region([{ op: 'core.add', args: [ref('u-0000000000a1'), ref('u-0000000000a2')] }], [intP('u-0000000000a1'), intP('u-0000000000a2')])] },
+    { op: 'eff.clo', uid: CLO, regions: [region()] },
+  ]);
+  m.decls.push({ ...structuredClone(m.decls[0]), uid: 'u-0000000000c5', params: [{ uid: 'u-0000000000c6', ty: { k: 'str' } }], body: region([{ op: 'core.trim', args: [P] }]) });
+  const profile = {
+    profile: '1.1.0', id: 'todo-ts', version: '1.0.0', plugin: 'ts', formatter: { name: 'biome', version: '2.0.0' },
+    layout: { expanded: 'regenerate', blank: 'rules' },
+    features: { slot: { values: ['arg', 'field', 'binding', 'decl'] } },
+    forms: { fold: { on: ['core.fold'], values: ['reduce', 'for-of'] }, typed: { on: ['eff.clo'], symbols: ['all', 'none'] } },
+    defaults: { fold: 'reduce', typed: { sym: 'none' } },
+    rules: [{ when: { op: 'eff.clo', f: { slot: 'decl' } }, form: 'typed', value: { sym: 'all' } }, { when: { op: 'core.fold', prev: 'core.list' }, form: 'fold', value: 'for-of' }],
+    layoutRules: [{ when: { kind: 'fn', prev: 'fn' }, kind: 'blank', count: 1 }],
+  };
+  assert.deepEqual(validateProfile(profile), []);
+  assert.deepEqual(validateProfile(docJson('### 10.2')[0]), [], 'a 1.0 profile is still valid');
+  const fold = locateSite(m, A, 'body/1');
+  assert.deepEqual([fold?.prev, fold?.position, locateSite(m, A, 'body/2')?.position, locateSite(m, 'u-0000000000c5')?.prev], ['core.list', 'middle', 'last', 'fn']);
+  assert.equal(resolveForm(profile, 'fold', /** @type {any} */ (fold)), 'for-of', 'the previous statement selects the rule');
+  assert.equal(resolveLayout(profile, /** @type {any} */ (locateSite(m, 'u-0000000000c5'))), 1);
+
+  const ctx = { module: m, profile, features: () => ({ slot: 'decl' }), regenerates: () => false };
+  const base = { spelling: '1.1.0', module: 'u-0000000000c0', profile: 'todo-ts@1.0.0' };
+  const sc = { ...base,
+    names: { [A]: 'countOpen', [deriveOpUid(A, 'body/0')]: 'items', [`${A}:params/0/ty`]: 'TodoText' },
+    deviations: [{ at: A, path: 'body/1', form: 'fold', value: 'reduce' }, { at: CLO, form: 'typed', absent: true }],
+    layout: [{ at: 'u-0000000000c5', kind: 'blank', count: 2 }],
+  };
+  assert.deepEqual(validateSpelling(sc, ctx), []);
+  assert.deepEqual(spellingFacts(sc), { names: 3, deviations: 2, layout: 1, residue: 0, rules: 0, bindings: 0, total: 3 });
+
+  const cases = [
+    [{ deviations: [{ at: A, path: 'body/1', form: 'fold', value: 'for-of' }] }, 'spelling.redundant'],
+    [{ deviations: [{ at: CLO, form: 'typed', value: { sym: 'all' } }] }, 'spelling.redundant'],
+    [{ deviations: [{ at: CLO, form: 'fold', value: 'reduce' }] }, 'spelling.unprinted'],
+    [{ deviations: [{ at: A, path: 'body/1', form: 'colour', value: 'red' }] }, 'spelling.form-unknown'],
+    [{ deviations: [{ at: A, path: 'body/1', form: 'fold', value: 'while' }] }, 'spelling.form-value'],
+    [{ deviations: [{ at: CLO, form: 'typed', value: { sym: 'some' } }] }, 'spelling.form-value'],
+    [{ deviations: [{ at: CLO, form: 'typed', value: null, absent: true }] }, 'spelling.format'],
+    [{ rules: [{ when: { op: 'core.fold' }, form: 'fold', value: 'reduce' }], deviations: [{ at: A, path: 'body/1', form: 'fold', value: 'reduce' }] }, 'spelling.redundant'],
+    [{ layout: [{ at: 'u-0000000000c5', kind: 'blank', count: 1 }] }, 'spelling.redundant'],
+    [{ layout: [{ at: CLO, kind: 'expanded' }] }, 'spelling.redundant'],
+    [{ names: { 'u-00000000beef': 'ghost' } }, 'spelling.anchor'],
+    [{ names: { [`${A}:params/7`]: 'ghost' } }, 'spelling.anchor'],
+    [{ rules: [{ when: { f: { colour: 'red' } }, form: 'fold', value: 'reduce' }] }, 'spelling.feature'],
+  ];
+  for (const [extra, code] of cases) assert.deepEqual(codes(validateSpelling({ ...base, ...extra }, ctx)), [code], JSON.stringify(extra));
+
+  // 1.1 keys in a document that declares schema 1.0.0 are refused.
+  assert.deepEqual(codes(validateSpelling({ ...base, spelling: '1.0.0', rules: [] })), ['spelling.format']);
+  assert.deepEqual(codes(validateProfile({ ...profile, profile: '1.0.0', forms: undefined, features: undefined, layoutRules: undefined, defaults: { fold: 'reduce' }, rules: [{ when: { prev: 'fn' }, form: 'fold', value: 'x' }] })), ['spelling.profile']);
+  assert.deepEqual(codes(validateProfile({ ...profile, layout: { blank: 'sometimes' } })), ['spelling.profile']);
+  assert.equal(spellingFacts({ ...base, names: { [A]: 'x' }, rules: [{}], layoutRules: [{}], bindings: { ops: { a: 1 }, types: { b: 1 } } }).total, 4, 'module rules and binding overrides count; names do not');
 });

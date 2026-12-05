@@ -1679,6 +1679,23 @@
         "A means for every date string: not taken. The non-ISO fallback is implementation-defined, so no op can mean it exactly."
       ],
       "consequences": "Ordinary code that parses numbers, handles URLs or reads ISO timestamps is neutral; cap.url is assumed until it has a Lean model, so the modelled share falls where it was only high because such code was library-bound. A module that used an invented op no longer validates. Spelling density now measures choices; how far it falls is measured separately."
+    },
+    {
+      "id": "dec-spec-ir-1-2",
+      "title": "Spec IR 1.2: host-language constructs as core, sugar or capability ops, classes and generators without new semantics, gaps as units, and spelling schema 1.1",
+      "status": "accepted",
+      "task": "EX-78",
+      "subjects": [
+        "spec-ir"
+      ],
+      "context": "Lifting a whole codebase and a component library into IR 1.1 round-tripped byte for byte, but most units used a construct 1.1 had no op for (truthiness, object spread, optional chaining, field writes, error values, switch, classes, generators, components), a gap in argument position was scored with the code around it, a callback's opening line credited nothing to its call, library meanings needed callbacks, offsets and compositions, and the spelling profile needed context the 1.0 rule language could not express.",
+      "decision": "Each new construct is a core op with a JavaScript-compatible meaning stated per IR type, a sugar op defined by a desugaring into core, effect and cap.st ops, or a capability op. Mutated objects are refs and writes into them are cap.st sugar. Classes are struct.class declarations over a cap.obj identity capability with closed dispatch; generators are cap.stream.generate regions with an at-most-once yield. Components get state, memo, message, effect, set, update, event, attribute, class, style and fragment ops and named host capabilities. Unraised code inside a declaration is a gap op, always its own unrepresented unit; shared lines stay with the outer unit; assumptions are counted. A means may be a term with argument holes, and domains are named. The container is 1.2.0 (rest parameters, index signatures, module initialisation), additive over 1.1. Spelling schema 1.1 adds declared context features, sibling and attribute conditions, module rules, layout rules, symbolic and absent values, a form catalogue, binding spelling tables and path-derived name keys, and counts names apart.",
+      "alternatives": [
+        "Keep the host constructs as spelling or as binding calls: not taken. They carry meaning, and as bindings they would make ordinary code library-bound.",
+        "A class as a new kind of value with its own semantics: not taken. Records, closures and refs already have meaning, and closed dispatch keeps the defunctionalisation argument.",
+        "A bare block op: not taken. Scope is already the extent of a let's region, so a block is spelling."
+      ],
+      "consequences": "Code written with these constructs is neutral and, where its capabilities are modelled, modelled; a lifter's gaps are counted wherever they sit. Sugar is stored as written, so the semantic hash must be taken after desugaring. Every 1.1 module stays valid; a pack with an ad hoc domain name must namespace it."
     }
   ]
 }

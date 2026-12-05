@@ -14700,6 +14700,41 @@
    }
   },
   {
+   "key": "spec-ir->stable-serialization:imports",
+   "from": "spec-ir",
+   "to": "stable-serialization",
+   "kind": "imports",
+   "class": "static",
+   "lifted": true,
+   "witnesses": [
+    "extracted:imports:src/core/spec-ir.js=>src/core/sha256.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/spec-ir.js=>src/core/sha256.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "spec-ir",
+     "to": "stable-serialization",
+     "kind": "imports"
+    }
+   }
+  },
+  {
    "key": "spec-layers->generation-readiness:imports",
    "from": "spec-layers",
    "to": "generation-readiness",
@@ -22131,7 +22166,9 @@
    ]
   },
   "spec-ir": {
-   "out": [],
+   "out": [
+    "extracted:imports:src/core/spec-ir.js=>src/core/sha256.js"
+   ],
    "in": []
   },
   "spec-layers": {
@@ -22177,6 +22214,7 @@
     "extracted:imports:src/core/identity.js=>src/core/sha256.js",
     "extracted:imports:src/core/impact.js=>src/core/stable-json.js",
     "extracted:imports:src/core/recorded-trace.js=>src/core/sha256.js",
+    "extracted:imports:src/core/spec-ir.js=>src/core/sha256.js",
     "extracted:imports:src/ui/realisation-panel.js=>src/core/sha256.js",
     "extracted:imports:src/ui/toolbar.js=>src/core/sha256.js",
     "extracted:imports:tools/record-goldens.js=>src/core/stable-json.js",
@@ -27472,7 +27510,20 @@
   },
   "spec-ir": {
    "authority": "derived",
-   "groups": [],
+   "groups": [
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/core/spec-ir.js=>src/core/sha256.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    }
+   ],
    "ports": []
   },
   "spec-layers": {
@@ -27612,6 +27663,7 @@
       "extracted:imports:src/core/identity.js=>src/core/sha256.js",
       "extracted:imports:src/core/impact.js=>src/core/stable-json.js",
       "extracted:imports:src/core/recorded-trace.js=>src/core/sha256.js",
+      "extracted:imports:src/core/spec-ir.js=>src/core/sha256.js",
       "extracted:imports:src/ui/realisation-panel.js=>src/core/sha256.js",
       "extracted:imports:src/ui/toolbar.js=>src/core/sha256.js",
       "extracted:imports:tools/record-goldens.js=>src/core/stable-json.js"
