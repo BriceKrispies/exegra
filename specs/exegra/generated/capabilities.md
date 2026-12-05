@@ -21,14 +21,15 @@ its status.
 
 | What | Count |
 |---|---|
-| Components | 116 |
-| Relationships | 354 |
+| Components | 131 |
+| Relationships | 395 |
 | Behaviors | 42 |
 | Scenarios | 36 |
-| Claims | 501 |
+| Claims | 644 |
 | Claims shown established | 24 |
-| Claims inconclusive | 20 |
-| Claims not-evaluated | 42 |
-| Claims proved | 142 |
-| Claims supported | 238 |
-| Claims verified | 59 |
+| Claims inconclusive | 56 |
+| Claims not-evaluated | 45 |
+| Claims proved | 180 |
+| Claims supported | 289 |
+| Claims verified | 22 |
+| Claims violated | 52 |
