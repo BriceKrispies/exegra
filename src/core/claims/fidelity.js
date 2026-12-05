@@ -170,7 +170,10 @@ export function fitParameters(model, ev) {
   if (!beta) return { ok: false, explanation: 'The fit is singular: the features do not vary independently over the fit runs.' };
   const values = params.map((/** @type {any} */ p, /** @type {number} */ i) => {
     const scale = Number.isInteger(p.scale) && p.scale >= 1 ? p.scale : 1;
-    return { behavior: p.behavior, variable: p.variable, feature: String(p.feature ?? '1'), scale, coefficient: decimal(beta[i], 6), value: Number(round(mul(beta[i], q(BigInt(scale))))) };
+    // `also` lists further {behavior, variable} that take the same value: the same coefficient at another level of
+    // the model (docs/fidelity.md, 5), so a refinement does not re-fit what its abstraction fitted.
+    const also = Array.isArray(p.also) ? p.also.filter((/** @type {any} */ a) => a && typeof a.behavior === 'string' && typeof a.variable === 'string').map((/** @type {any} */ a) => ({ behavior: a.behavior, variable: a.variable })) : [];
+    return { behavior: p.behavior, variable: p.variable, also, feature: String(p.feature ?? '1'), scale, coefficient: decimal(beta[i], 6), value: Number(round(mul(beta[i], q(BigInt(scale))))) };
   });
   return { ok: true, file: loaded.file, digest: loaded.digest, fitRuns: fitRuns.map((r) => r.run), holdoutRuns: split.holdout, values };
 }

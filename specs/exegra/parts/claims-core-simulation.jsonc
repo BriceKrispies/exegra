@@ -729,6 +729,20 @@
       "evaluate": {
         "method": "external-evidence"
       }
+    },
+    {
+      "id": "quantity-refinement-checked",
+      "kind": "invariant",
+      "statement": "An abstraction that declares quantities (abstracts.quantities: a resource of the abstraction, the member resources it stands for, and the relation equals or bounds) refines its composition only if, at the initial configurations and after every corresponding pair of steps, the units the abstraction holds of the resource equal (equals) or are at least (bounds) the sum of the units the members hold of theirs; the first point where they do not is a counterexample with reason quantity naming the point, the resource, the abstract value and every member value; a quantity naming a resource that does not exist is the validation error behavior.abstraction-quantity.",
+      "rationale": "docs/fidelity.md, 5. Quantity refinement, and docs/composition.md, Quantities. The comparison is Exegra.Quantity.qcheck in Lean (formal/Exegra/Boundary.lean, refineValue), proved by qcheck_none_iff; level-to-level composition by bounds_trans and equals_trans. Quantities are compared on the scheduler's runs: refine --explore does not read them, which the result's scope states.",
+      "subjects": [
+        "refinement-checker",
+        "formal-semantics"
+      ],
+      "guaranteeClass": "fidelity",
+      "evaluate": {
+        "method": "external-evidence"
+      }
     }
   ]
 }

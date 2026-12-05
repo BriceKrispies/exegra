@@ -5,6 +5,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { analyzeSpec } from '../../src/core/analyze.js';
 import { parseRecordedTrace, splitRuns, setTraceReader, traceDigest } from '../../src/core/recorded-trace.js';
 import { checkProbes, agrees, probeComparison, PROBE_READINGS } from '../../src/core/probes.js';
@@ -124,6 +128,30 @@ test('measuring runs each engine call on a fresh Lean instance and records repea
   assert.equal(skipped.rows.length, 0);
   assert.equal(skipped.skipped[0].reason, 'not-lowered');
   assert.equal(measureHeader({ build: 'b', date: 'd', repeat: 2, projects: ['p'], node: 'v' }).header.tool, 'exegra-measure');
+});
+
+// @evidence measure-records-fresh-engine-calls
+test('appending to a recording keeps one build and one repeat count under its header', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'exegra-measure-'));
+  const out = path.join(dir, 'heap.jsonl');
+  const spec = fileURLToPath(new URL('../fixtures/fidelity/spec.jsonc', import.meta.url));
+  const cli = fileURLToPath(new URL('../../cli/exegra.js', import.meta.url));
+  const run = (/** @type {string[]} */ extra) => spawnSync(process.execPath, [cli, 'measure', '--spec', spec, '--scenarios', 'one-literal-call', '--repeat', '1', '--probes', 'lean-heap-peak', '--out', out, ...extra], { encoding: 'utf8' });
+  assert.equal(run([]).status, 0);
+  assert.equal(run(['--append']).status, 0);
+  const lines = fs.readFileSync(out, 'utf8').trim().split('\n');
+  assert.equal(lines.filter((l) => l.includes('"header"')).length, 1);
+  assert.equal(lines.length, 7);
+  // Another repeat count, or a header naming another build, refuses the append and leaves the file as it was.
+  const before = fs.readFileSync(out, 'utf8');
+  const r1 = spawnSync(process.execPath, [cli, 'measure', '--spec', spec, '--scenarios', 'one-literal-call', '--repeat', '2', '--probes', 'lean-heap-peak', '--out', out, '--append'], { encoding: 'utf8' });
+  assert.notEqual(r1.status, 0);
+  assert.match(r1.stdout + r1.stderr, /measure\.append/);
+  fs.writeFileSync(out, before.replace(/"build":"[^"]*"/, '"build":"another-build"'));
+  const r2 = run(['--append']);
+  assert.notEqual(r2.status, 0);
+  assert.match(r2.stdout + r2.stderr, /another-build/);
+  fs.rmSync(dir, { recursive: true, force: true });
 });
 
 test('a comparison is exact or a relative tolerance, decided in integer arithmetic', () => {

@@ -362,6 +362,7 @@
           "formal/Exegra/V2/Dispatch.lean",
           "tools/gen-engine-inputs.js",
           "formal/Exegra/Boundary.lean",
+          "formal/Exegra/Quantity.lean",
           "formal/Exegra/BoundaryExplore.lean",
           "formal/Exegra/Multiscale.lean"
         ],

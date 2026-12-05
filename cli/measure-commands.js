@@ -34,8 +34,22 @@ export const MEASURE_COMMANDS = {
         const file = path.resolve(process.cwd(), ctx.values.out);
         const lines = m.rows.map((r) => JSON.stringify(r));
         const append = ctx.values.append === true && fs.existsSync(file);
-        if (!append) lines.unshift(JSON.stringify(measureHeader({ build: leanBuild(), date: new Date().toISOString().slice(0, 10), repeat, projects: [prefix], node: process.version })));
-        fs.writeFileSync(file, (append ? fs.readFileSync(file, 'utf8') : '') + lines.join('\n') + '\n');
+        let before = '';
+        if (append) {
+          // The header names the one build every run of the file measured: appending runs of another build (or to a
+          // file with no header) would make it false, so it is refused; the appended project joins its list.
+          const [first, ...rest] = fs.readFileSync(file, 'utf8').split('\n');
+          let head;
+          try { head = JSON.parse(first).header; } catch { head = undefined; }
+          if (!head || typeof head !== 'object') throw new CliError('measure.append', `${ctx.values.out} has no exegra measure header to append under.`);
+          if (head.build !== leanBuild()) throw new CliError('measure.append', `${ctx.values.out} measured build ${head.build}; the Lean core now is ${leanBuild()}. Measure into a new file.`);
+          if (head.repeat !== repeat) throw new CliError('measure.append', `${ctx.values.out} was measured with --repeat ${head.repeat}, not ${repeat}.`);
+          if (!head.projects.includes(prefix)) head.projects = [...head.projects, prefix];
+          before = [JSON.stringify({ header: head }), ...rest].join('\n');
+        } else {
+          lines.unshift(JSON.stringify(measureHeader({ build: leanBuild(), date: new Date().toISOString().slice(0, 10), repeat, projects: [prefix], node: process.version })));
+        }
+        fs.writeFileSync(file, before + lines.join('\n') + '\n');
         written = { file: ctx.values.out, digest: traceDigest(fs.readFileSync(file, 'utf8')) };
       }
       const runsOut = [];
@@ -59,7 +73,8 @@ export const MEASURE_COMMANDS = {
       if (!f.ok) throw new CliError('fit.failed', /** @type {string} */ (f.explanation));
       /** @type {Map<string, any[]>} */
       const vars = new Map();
-      for (const v of f.values ?? []) {
+      const targets = (f.values ?? []).flatMap((/** @type {any} */ v) => [v, ...(v.also ?? []).map((/** @type {any} */ a) => ({ ...a, value: v.value }))]);
+      for (const v of targets) {
         const b = model.entities.get(v.behavior);
         if (b?.kind !== 'behavior') throw new CliError('entity.unknown', `Behavior "${v.behavior}" does not exist.`);
         const list = vars.get(v.behavior) ?? JSON.parse(JSON.stringify(/** @type {any} */ (b.data).variables ?? []));
