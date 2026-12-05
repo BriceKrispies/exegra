@@ -1,0 +1,9 @@
+{
+  "profile": "1.1.0",
+  "id": "corner-shop",
+  "version": "1.0.0",
+  "plugin": "ts",
+  "formatter": { "name": "biome", "version": "2.4.16" },
+  "layout": { "expanded": "regenerate" },
+  "ext": { "ts:project": { "internalPackages": ["@shop/"] } }
+}

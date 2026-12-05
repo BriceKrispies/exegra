@@ -1281,6 +1281,22 @@
       "evaluate": {
         "method": "external-evidence"
       }
+    },
+    {
+      "id": "project-drivers-generic",
+      "kind": "invariant",
+      "statement": "On a sample project of three packages with a hand-written foreign file and a test suite, exegra regen lifts only files whose source changed and the files that import them, lowers files whose spec changed or whose source is missing, reports an edit on both sides as a conflict and holds the foreign file by hash; exegra conform passes round trip, stored spec, validation, census, unlifted markers and the differential tests; and both read every project-specific choice from the project config.",
+      "subjects": [
+        "project-drivers"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "rationale": "docs/project-drivers.md (EX-83, EX-84).",
+      "evaluate": {
+        "method": "external-evidence"
+      }
     }
   ]
 }

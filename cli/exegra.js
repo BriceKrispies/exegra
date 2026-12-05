@@ -29,6 +29,11 @@ if (first === 'ts') {
   const entry = '../src/plugins/typescript/cli.js';
   const { runTs } = await import(entry);
   process.exitCode = await runTs(argv.slice(1));
+} else if (first === 'regen' || first === 'conform') {
+  // The project drivers print one JSON line, like the plugin commands (docs/project-drivers.md).
+  const entry = '../src/project/cli.js';
+  const { runProject } = await import(entry);
+  process.exitCode = await runProject(first, argv.slice(1));
 } else {
   await runEnvelope();
 }

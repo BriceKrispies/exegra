@@ -62,7 +62,7 @@ export async function runTs(args, { out = (s) => process.stdout.write(s), log = 
       case "lift-part": {
         // one tsconfig group of `ts lift`, in its own process; writes its census rows to --part
         need(opts, "root", "files", "out", "part");
-        const r = ts.liftFiles({ root: abs(opts.root), files: readList(opts.files), profileDir: abs(opts.profile), packsDir: abs(opts.packs), out: abs(opts.out), log });
+        const r = ts.liftFiles({ root: abs(opts.root), files: readList(opts.files), profileDir: abs(opts.profile), packsDir: abs(opts.packs), programRoots: opts.roots ? readList(opts.roots) : undefined, out: abs(opts.out), log });
         fs.writeFileSync(abs(opts.part), JSON.stringify({ rows: r.rows, files: r.files, failed: r.failed }));
         return 0;
       }

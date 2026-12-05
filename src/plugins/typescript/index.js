@@ -46,8 +46,10 @@ export function canonicalJson(value) {
 }
 
 /** Start a run: load the packs and profile, configure the project, and forget earlier runs' state. */
-export function startRun({ root, profileDir, packsDir }) {
+export function startRun({ root, profileDir, packsDir, programRoots }) {
   const profile = readProfileDir(profileDir);
+  // a driver lifting a few files of a larger set roots programs at the whole set, so uids match a full lift
+  if (programRoots) profile.project.programRoots = [...programRoots];
   loadPackDirs(packsDir ? [packsDir] : []);
   configure({ root: root ?? process.cwd(), internalPackages: profile.project.internalPackages, sheets: profile.project.sheets, typescriptLib: profile.project.typescriptLib ?? null });
   resetGenerated();
@@ -160,15 +162,17 @@ function rootsFor(cfg, files, profile) {
  * One program per tsconfig group; with `isolate`, each group is lifted in its own process, so checker symbol
  * ids (which some member uids carry) do not depend on the other groups. Returns per-file results and the census.
  */
-export function liftFiles({ root, files, profileDir, packsDir, out, log = () => {}, isolate = false }) {
+export function liftFiles({ root, files, profileDir, packsDir, programRoots, out, log = () => {}, isolate = false }) {
   const rows = {};
   const results = [];
   const failed = [];
-  const profile = startRun({ root, profileDir, packsDir });
+  const profile = startRun({ root, profileDir, packsDir, programRoots });
   if (isolate) {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "exegra-ts-lift-"));
     try {
       let n = 0;
+      const rootsFile = path.join(tmp, "roots.txt");
+      if (programRoots) fs.writeFileSync(rootsFile, `${programRoots.join("\n")}\n`);
       for (const [cfg, group] of groups(files)) {
         const list = path.join(tmp, `files-${n}.txt`);
         const part = path.join(tmp, `part-${n++}.json`);
@@ -176,6 +180,7 @@ export function liftFiles({ root, files, profileDir, packsDir, out, log = () => 
         const args = [...process.execArgv, CLI, "ts", "lift-part", "--root", root, "--files", list, "--out", out, "--part", part];
         if (profileDir) args.push("--profile", profileDir);
         if (packsDir) args.push("--packs", packsDir);
+        if (programRoots) args.push("--roots", rootsFile);
         const r = spawnSync(process.execPath, args, { stdio: ["ignore", "ignore", "inherit"] });
         if (r.status !== 0 || !fs.existsSync(part)) throw new Error(`lift of ${group.length} file(s) under ${cfg || "default options"} exited ${r.status}`);
         const p = JSON.parse(fs.readFileSync(part, "utf8"));

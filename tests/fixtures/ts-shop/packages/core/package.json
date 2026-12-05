@@ -1,0 +1,8 @@
+{
+  "name": "@shop/core",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test --test-reporter=tap test/pricing.test.ts"
+  }
+}
