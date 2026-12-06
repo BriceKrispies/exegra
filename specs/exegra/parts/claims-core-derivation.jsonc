@@ -2107,6 +2107,48 @@
       "evaluate": {
         "method": "external-evidence"
       }
+    },
+    {
+      "id": "model-library-imports-compose",
+      "kind": "structural",
+      "statement": "A specification that imports a model library gets one model with the library's entities, each located in the library file and in the library's namespace: an element binding places the library component under the importer's component, an event binding makes the library's machines consume the importer's event and drops the library's declaration of it, and a scenario that lists a library behaviour beside the importer's runs them in one engine input to the expected final state. A specification without imports is analysed as before, and validate lists the imported libraries with their file and version.",
+      "subjects": [
+        "model-libraries",
+        "transactions",
+        "agent-cli"
+      ],
+      "assumptions": [],
+      "rationale": "Supported by tests/core/libraries.test.js over tests/fixtures/libraries and the shipped libraries.",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "model-library-imports-validated",
+      "kind": "structural",
+      "statement": "Each faulty import is refused with its own rule: an unknown library (import.unknown), a library imported twice and an id both sides declare (import.collision), a version outside the range (import.version-mismatch), a malformed range (import.versions-invalid), a binding of an undeclared library entity (import.bind-unknown) or to the wrong kind of target (import.bind-invalid), a library without a header (library.header-missing), a library id outside its namespace (library.namespace-missing) and a library reference out of the library (library.reference-outside). A transaction that edits a library entity is refused (import.library-entity) while one that edits the importer is analysed with the library.",
+      "subjects": [
+        "model-libraries",
+        "transactions"
+      ],
+      "assumptions": [],
+      "rationale": "Supported by tests/core/libraries.test.js: one refused fixture per rule in tests/fixtures/libraries/refused.",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "model-library-claims-verified",
+      "kind": "temporal",
+      "statement": "Every claim of the SQLite and PostgreSQL libraries (single writer and busy timeout, read snapshots and checkpoints, acknowledged commits surviving power loss and process crash, fencing after a volume moves, replica lag and restore; snapshot visibility, write skew against serialization failure, the connection limit, dropping only an unused database, lock compatibility and lock_timeout, failover keeping acknowledged commits under synchronous replication) is verified by exhaustive exploration through a check specification that imports the library, and each has a negative fixture that the exploration shows violating it.",
+      "subjects": [
+        "model-libraries"
+      ],
+      "assumptions": [],
+      "rationale": "Supported by tests/core/libraries.test.js, which runs exegra claims on libraries/sqlite and libraries/postgres; exegra prove re-establishes each scenario's claims in Lean.",
+      "evaluate": {
+        "method": "external-evidence"
+      }
     }
   ]
 }

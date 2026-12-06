@@ -317,6 +317,13 @@
       "from": "agent-cli",
       "to": "project-drivers",
       "description": "exegra regen and exegra conform with --project <config>."
+    },
+    {
+      "id": "agent-cli-invokes-model-libraries",
+      "kind": "invokes",
+      "from": "agent-cli",
+      "to": "model-libraries",
+      "description": "Installs the reader of the repository's libraries directory before loading a project."
     }
   ]
 }

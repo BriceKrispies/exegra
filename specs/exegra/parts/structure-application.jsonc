@@ -793,6 +793,13 @@
       "from": "session",
       "to": "semantic-abstraction",
       "description": "The session keeps each structural view's cut as the elements the viewer expanded and asks the abstraction engine what cut they denote, how expanding or collapsing one block changes them, and which declared cut has those blocks (cutOfExpanded, toggleExpanded, expandedOfCut, declaredCutWithBlocks)."
+    },
+    {
+      "id": "session-invokes-model-libraries",
+      "kind": "invokes",
+      "from": "session",
+      "to": "model-libraries",
+      "description": "Installs a reader over the library files the workspace sent with the project."
     }
   ]
 }

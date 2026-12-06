@@ -265,7 +265,7 @@
   {
    "path": "cli/commands.js",
    "language": "js",
-   "digest": "sha256:6ed155c40ce83541a9d165f824941cc1f4833b42a62955084c7fd4cc6ba6b36b",
+   "digest": "sha256:2dfa5a44edc21e8d1ee5efdf218e1dd406da4586b7fe41a3f69973fff2f0ad6f",
    "imports": [
     {
      "spec": "./context.js",
@@ -315,7 +315,7 @@
   {
    "path": "cli/context.js",
    "language": "js",
-   "digest": "sha256:f59000756a8570ff0c3a821c53629a3d28cee3bb0ec894bda43d8bc0887891c7",
+   "digest": "sha256:779ca68d6c406b5ac7af18dbd5cfae8c41afda1fdace7b3787d9ea1fc9abf1a1",
    "imports": [
     {
      "spec": "node:crypto",
@@ -345,6 +345,12 @@
      "spec": "../tools/workspace.js",
      "how": "static",
      "resolved": "tools/workspace.js",
+     "external": false
+    },
+    {
+     "spec": "../src/core/libraries.js",
+     "how": "static",
+     "resolved": "src/core/libraries.js",
      "external": false
     },
     {
@@ -3934,8 +3940,15 @@
   {
    "path": "src/app/disk-reload.js",
    "language": "js",
-   "digest": "sha256:9e328413fdcf63e4417e849bab6649ba11dfccb1ee71ae7460f50609770c7f4a",
-   "imports": []
+   "digest": "sha256:c7d0e6e22b66b2d722038e57911dcb726440b063a601afbd104039f130c9c78c",
+   "imports": [
+    {
+     "spec": "../core/libraries.js",
+     "how": "static",
+     "resolved": "src/core/libraries.js",
+     "external": false
+    }
+   ]
   },
   {
    "path": "src/app/engine-runner.js",
@@ -4051,7 +4064,7 @@
   {
    "path": "src/app/session.js",
    "language": "js",
-   "digest": "sha256:e108ca9ecba2fc13a17f9183c6313a083139894b6c2b7d655d917807725b4145",
+   "digest": "sha256:70a045542aa2a1b1d672692ea5ad25a3585715b2fe85814261024ebbd3563c28",
    "imports": [
     {
      "spec": "../core/project.js",
@@ -4135,6 +4148,12 @@
      "spec": "./disk-reload.js",
      "how": "static",
      "resolved": "src/app/disk-reload.js",
+     "external": false
+    },
+    {
+     "spec": "../core/libraries.js",
+     "how": "static",
+     "resolved": "src/core/libraries.js",
      "external": false
     },
     {
@@ -6235,7 +6254,7 @@
   {
    "path": "src/core/layers.js",
    "language": "js",
-   "digest": "sha256:216c629c33575f9d74cf1be2ceb19cc95e6e22dc8f03dbe319f3a9732ddf4e1d",
+   "digest": "sha256:408b638e0f539a239c458e2d66afc9b3682fee7b74c87431d0f10124f9b63e4e",
    "imports": [
     {
      "spec": "jsonc-parser",
@@ -6452,6 +6471,49 @@
    ]
   },
   {
+   "path": "src/core/libraries.js",
+   "language": "js",
+   "digest": "sha256:c6d3aeced655d70a9ac4adffca090aa5c6766070a8fe310bb16e3ac7789ed6a8",
+   "imports": [
+    {
+     "spec": "jsonc-parser",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "./metamodel.json",
+     "how": "static",
+     "resolved": "src/core/metamodel.json",
+     "external": false
+    },
+    {
+     "spec": "./analyze.js",
+     "how": "static",
+     "resolved": "src/core/analyze.js",
+     "external": false
+    },
+    {
+     "spec": "./layers.js",
+     "how": "static",
+     "resolved": "src/core/layers.js",
+     "external": false
+    },
+    {
+     "spec": "${first.id}",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "${imp.id}",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    }
+   ]
+  },
+  {
    "path": "src/core/machine-coverage.js",
    "language": "js",
    "digest": "sha256:c99db03f788a286d5d16fce748a3e1e24987ccff7f73f707f5b6612aa10260df",
@@ -6485,7 +6547,7 @@
   {
    "path": "src/core/metamodel.json",
    "language": "json",
-   "digest": "sha256:c1694d670259a3a0888678096841dcde7c89b85f9fdb108b40267591ce167cd0",
+   "digest": "sha256:e6caae2082b8f931626e314f2c6b0d94992612420b67be4c9b8fef9434c667e8",
    "imports": []
   },
   {
@@ -6683,7 +6745,7 @@
   {
    "path": "src/core/project.js",
    "language": "js",
-   "digest": "sha256:a720c9dc5d5f123f83cdc12266f3a92fd8c63ccc84f1d024cafb2b6e21335bbf",
+   "digest": "sha256:697b7ebe040742994295a642e76294381c63761b5ae366b17d92bd219b5f1895",
    "imports": [
     {
      "spec": "./analyze.js",
@@ -6695,6 +6757,12 @@
      "spec": "./layers.js",
      "how": "static",
      "resolved": "src/core/layers.js",
+     "external": false
+    },
+    {
+     "spec": "./libraries.js",
+     "how": "static",
+     "resolved": "src/core/libraries.js",
      "external": false
     },
     {
@@ -10471,6 +10539,97 @@
    ]
   },
   {
+   "path": "tools/library-fidelity.js",
+   "language": "js",
+   "digest": "sha256:72617dfd8b24625f77a8f8927c46064461713df95bf7463c4aeaa12f54ab7d8f",
+   "imports": [
+    {
+     "spec": "node:fs",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "node:os",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "node:path",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "node:child_process",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "node:url",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "node:worker_threads",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "node:util",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "./workspace.js",
+     "how": "static",
+     "resolved": "tools/workspace.js",
+     "external": false
+    },
+    {
+     "spec": "./pg-wire.js",
+     "how": "static",
+     "resolved": "tools/pg-wire.js",
+     "external": false
+    },
+    {
+     "spec": "../src/core/project.js",
+     "how": "static",
+     "resolved": "src/core/project.js",
+     "external": false
+    },
+    {
+     "spec": "../src/core/libraries.js",
+     "how": "static",
+     "resolved": "src/core/libraries.js",
+     "external": false
+    },
+    {
+     "spec": "../src/core/recorded-trace.js",
+     "how": "static",
+     "resolved": "src/core/recorded-trace.js",
+     "external": false
+    },
+    {
+     "spec": "../src/core/replay.js",
+     "how": "static",
+     "resolved": "src/core/replay.js",
+     "external": false
+    },
+    {
+     "spec": "node:sqlite",
+     "how": "require",
+     "resolved": null,
+     "external": true
+    }
+   ]
+  },
+  {
    "path": "tools/make-benchmark.js",
    "language": "js",
    "digest": "sha256:04d77a2b50e1a6eebb4f6d5e4186d588bfabeaa04e333ed644f07789f8039af6",
@@ -10585,6 +10744,25 @@
      "how": "static",
      "resolved": "tools/tree-stamp.js",
      "external": false
+    }
+   ]
+  },
+  {
+   "path": "tools/pg-wire.js",
+   "language": "js",
+   "digest": "sha256:edea12801ccf9f2ea000eebda8f793cb9c5e7dec4710c94c8273ba907b485bca",
+   "imports": [
+    {
+     "spec": "node:net",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "node:crypto",
+     "how": "static",
+     "resolved": null,
+     "external": true
     }
    ]
   },
@@ -11115,7 +11293,7 @@
   {
    "path": "tools/workspace.js",
    "language": "js",
-   "digest": "sha256:1bfb69c71f3fbe9d8b4d437f9705cc745c00139d88d56565a16eba059a38428c",
+   "digest": "sha256:7c79a869e2e314fbab70b6e2a8faa4d4a7b822294e4b88274288d80a785df4be",
    "imports": [
     {
      "spec": "node:crypto",
@@ -11142,9 +11320,21 @@
      "external": true
     },
     {
+     "spec": "node:url",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
      "spec": "./spec-manifest.js",
      "how": "static",
      "resolved": "tools/spec-manifest.js",
+     "external": false
+    },
+    {
+     "spec": "../src/core/libraries.js",
+     "how": "static",
+     "resolved": "src/core/libraries.js",
      "external": false
     }
    ]
@@ -14733,6 +14923,54 @@
    "ref": "tests/core/lean.test.js",
    "file": "tests/core/lean.test.js",
    "line": 17
+  },
+  {
+   "claim": "model-library-imports-compose",
+   "ref": "tests/core/libraries.test.js#an imported library joins the model and its machine runs beside the importer's in one engine input",
+   "file": "tests/core/libraries.test.js",
+   "line": 38
+  },
+  {
+   "claim": "model-library-imports-compose",
+   "ref": "tests/core/libraries.test.js#a specification without imports is analysed exactly as before",
+   "file": "tests/core/libraries.test.js",
+   "line": 63
+  },
+  {
+   "claim": "model-library-imports-validated",
+   "ref": "tests/core/libraries.test.js#each refused import is refused with its own rule",
+   "file": "tests/core/libraries.test.js",
+   "line": 71
+  },
+  {
+   "claim": "model-library-imports-validated",
+   "ref": "tests/core/libraries.test.js#a transaction cannot edit an entity an imported library declares",
+   "file": "tests/core/libraries.test.js",
+   "line": 84
+  },
+  {
+   "claim": "model-library-imports-compose",
+   "ref": "tests/core/libraries.test.js#the CLI resolves imports from the repository's libraries directory",
+   "file": "tests/core/libraries.test.js",
+   "line": 96
+  },
+  {
+   "claim": "model-library-fidelity-replayed",
+   "ref": "tests/core/libraries.test.js#every trace recorded on the real engines replays through the library, and each wrong variant is refuted",
+   "file": "tests/core/libraries.test.js",
+   "line": 112
+  },
+  {
+   "claim": "model-library-claims-verified",
+   "ref": "tests/core/libraries.test.js#every claim of the shipped libraries and of their fidelity checks is verified",
+   "file": "tests/core/libraries.test.js",
+   "line": 136
+  },
+  {
+   "claim": "model-library-fidelity-replayed",
+   "ref": "tests/core/libraries.test.js#every claim of the shipped libraries and of their fidelity checks is verified",
+   "file": "tests/core/libraries.test.js",
+   "line": 136
   },
   {
    "claim": "lowering-in-lean-reproduces-recorded-inputs",

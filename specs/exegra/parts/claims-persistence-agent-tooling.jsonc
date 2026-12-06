@@ -1313,6 +1313,20 @@
       "evaluate": {
         "method": "external-evidence"
       }
+    },
+    {
+      "id": "model-library-fidelity-replayed",
+      "kind": "temporal",
+      "statement": "Every trace recorded on real SQLite and real PostgreSQL (libraries/<id>/fidelity) replays through the library's machines without a divergence, and each deliberately wrong model variant of a library's check specification diverges on a real trace: a checkpoint that ignores open readers on sqlite-snapshot-checkpoint, readers that jump the DDL lock queue on postgres-ddl-gets-lock.",
+      "subjects": [
+        "library-fidelity",
+        "model-libraries"
+      ],
+      "assumptions": [],
+      "rationale": "Supported by tests/core/libraries.test.js, which replays the committed traces; tools/library-fidelity.js --record re-records them on the engines.",
+      "evaluate": {
+        "method": "external-evidence"
+      }
     }
   ]
 }

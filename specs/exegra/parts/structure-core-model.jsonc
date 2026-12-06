@@ -1041,6 +1041,34 @@
         "Raw SQL fragments (checks, partial index predicates, SQL defaults) are rendered as text, not parsed into struct.query terms; a SQL plugin would lift them (EX-75).",
         "Migration intent has no rename detection: a renamed column or table reads as a drop and an add (EX-85)."
       ]
+    },
+    {
+      "id": "model-libraries",
+      "name": "Model libraries",
+      "parent": "semantic-core",
+      "category": "logical",
+      "runsIn": "both",
+      "purpose": "Reads the model libraries a specification imports (WG-6420, docs/model-libraries.md): specifications of a part of the world kept once in the Exegra repository (libraries/<id>/library.jsonc), whose entities join the importing model so that their machines run beside the importer's in one engine input.",
+      "responsibilities": [
+        "Read the imports section: refuse an unknown library (import.unknown), one library imported twice or an id both the importer and a library declare (import.collision), a library version outside the import's range (import.version-mismatch) and a malformed range (import.versions-invalid)",
+        "Read each library file: syntax, the library header (id, name, version, models, doesNotModel) and its sections, which are those a model of the world needs (components, relationships, events, behaviors, faults, failure modes, fault models, scenarios, assumptions, claims); refuse every other section (library.section-invalid)",
+        "Hold every library id in the library's namespace <id>__, nested states and transitions included (library.namespace-missing), and keep a library self-contained: a reference out of it is refused (library.reference-outside)",
+        "Apply the import's bindings to the library text before splicing: an element binding places a top-level library component under the importer's component, an event binding replaces the library's event by the importer's everywhere the library names it; refuse a binding of an undeclared entity (import.bind-unknown) or to a target that is not the importer's own component or event (import.bind-invalid)",
+        "Splice the library entities into the importing text at the end of their sections, keeping the importing text byte for byte, and have the ordinary analysis derive and validate the combined model; composition is listing machines in one engine input, with no second engine",
+        "Map every location and path the analysis reports back to the library file it is in, and report the imported libraries with their file, version and entities",
+        "Read library files through a reader the host installs: the CLI reads the Exegra repository's libraries directory, the app the library files the workspace sends with the project"
+      ],
+      "implementation": {
+        "status": "manual",
+        "language": "js",
+        "modules": [
+          "src/core/libraries.js"
+        ],
+        "notes": "Outside the verdict path, like the specification layers whose splicing it reuses: it composes texts before the model derivation in Lean, whose sources and build are unchanged."
+      },
+      "unknowns": [
+        "A library is resolved by id from the Exegra repository only: there is no search path for libraries kept in other repositories, no library that imports another, and no second instance of one library in one model (open questions of WG-6420)."
+      ]
     }
   ],
   "relationships": [
@@ -1345,6 +1373,41 @@
       "from": "world-states",
       "to": "lean-call-boundary",
       "description": "Checks the record rules of a world state with req.checkState."
+    },
+    {
+      "id": "model-libraries-invokes-spec-layers",
+      "kind": "invokes",
+      "from": "model-libraries",
+      "to": "spec-layers",
+      "description": "Splices library entities into the importing text and reads version ranges with the layers' functions."
+    },
+    {
+      "id": "model-libraries-invokes-validator",
+      "kind": "invokes",
+      "from": "model-libraries",
+      "to": "validator",
+      "description": "analyzeSpec derives and validates the combined text."
+    },
+    {
+      "id": "model-libraries-reads-metamodel",
+      "kind": "reads",
+      "from": "model-libraries",
+      "to": "metamodel",
+      "description": "Reads the sections of the specification format and the reference keys a library may not point out of."
+    },
+    {
+      "id": "model-libraries-depends-on-jsonc-parser-library",
+      "kind": "depends-on",
+      "from": "model-libraries",
+      "to": "jsonc-parser-library",
+      "description": "Parses library files and the import entities with the library."
+    },
+    {
+      "id": "transactions-invokes-model-libraries",
+      "kind": "invokes",
+      "from": "transactions",
+      "to": "model-libraries",
+      "description": "A Project analyses every candidate text with the libraries it imports, and refuses a transaction on a library entity (import.library-entity)."
     }
   ]
 }
