@@ -501,6 +501,13 @@
    "elements": 1
   },
   {
+   "id": "module:cli/ir.js",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
    "id": "module:cli/locations.js",
    "kind": "module",
    "implicit": false,
@@ -2097,6 +2104,13 @@
    "elements": 1
   },
   {
+   "id": "module:src/core/ir-compact.js",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
    "id": "module:src/core/journey.js",
    "kind": "module",
    "implicit": false,
@@ -2377,6 +2391,13 @@
    "elements": 1
   },
   {
+   "id": "module:src/core/relational-snapshot.js",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
    "id": "module:src/core/relational-storage.js",
    "kind": "module",
    "implicit": false,
@@ -2574,6 +2595,335 @@
   },
   {
    "id": "module:src/persist/client.js",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:src/plugins/typescript/bindings.js",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:src/plugins/typescript/biome.default.json",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:src/plugins/typescript/catalogue.js",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:src/plugins/typescript/census.js",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:src/plugins/typescript/cli.js",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:src/plugins/typescript/config.js",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:src/plugins/typescript/convert.js",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:src/plugins/typescript/driver.js",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:src/plugins/typescript/format.js",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:src/plugins/typescript/index.js",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:src/plugins/typescript/lift/css.js",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:src/plugins/typescript/lift/lifter.js",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:src/plugins/typescript/lift/module.js",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:src/plugins/typescript/lift/ui.js",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:src/plugins/typescript/lines.js",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:src/plugins/typescript/lower/lowerer.js",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:src/plugins/typescript/lower/ui.js",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:src/plugins/typescript/mine-files.js",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:src/plugins/typescript/origin.js",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:src/plugins/typescript/packs.js",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:src/plugins/typescript/packs/10-es.json",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:src/plugins/typescript/packs/11-web.json",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:src/plugins/typescript/packs/12-node.json",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:src/plugins/typescript/packs/13-bun.json",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:src/plugins/typescript/packs/20-drizzle-orm.json",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:src/plugins/typescript/packs/21-postgres.json",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:src/plugins/typescript/packs/22-elysia.json",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:src/plugins/typescript/packs/23-zod.json",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:src/plugins/typescript/packs/24-otel.json",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:src/plugins/typescript/packs/25-react.json",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:src/plugins/typescript/pipeline.js",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:src/plugins/typescript/profile-dir.js",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:src/plugins/typescript/project.js",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:src/plugins/typescript/snapshot.js",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:src/plugins/typescript/spelling/mine.js",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:src/plugins/typescript/spelling/profile.js",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:src/plugins/typescript/spelling/settle.js",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:src/plugins/typescript/spelling/sidecar.js",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:src/plugins/typescript/swap.js",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:src/plugins/typescript/target.js",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:src/project/cli.js",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:src/project/config.js",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:src/project/conform.js",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:src/project/manifest.js",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:src/project/markers.js",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:src/project/regen.js",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:src/project/targets.js",
    "kind": "module",
    "implicit": false,
    "knowledge": "transparent",
@@ -3623,6 +3973,13 @@
    "elements": 1
   },
   {
+   "id": "project-drivers",
+   "kind": "component",
+   "implicit": true,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
    "id": "projection-system",
    "kind": "component",
    "implicit": true,
@@ -3924,6 +4281,13 @@
    "elements": 1
   },
   {
+   "id": "ts-plugin",
+   "kind": "component",
+   "implicit": true,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
    "id": "validator",
    "kind": "component",
    "implicit": true,
@@ -4042,6 +4406,7 @@
   "parser",
   "persistence",
   "persistence-client",
+  "project-drivers",
   "projection-system",
   "proof-export",
   "property-controls",
@@ -4052,6 +4417,7 @@
   "recorded-traces",
   "refinement-checker",
   "register-importer",
+  "relational-derivation",
   "req-step",
   "req-store",
   "request-simulator",
@@ -4081,6 +4447,7 @@
   "tooling",
   "traffic-recorder",
   "transactions",
+  "ts-plugin",
   "validator",
   "verdict-boundary",
   "verification-panel",
@@ -4795,6 +5162,41 @@
    }
   },
   {
+   "key": "agent-cli->project-drivers:invokes",
+   "from": "agent-cli",
+   "to": "project-drivers",
+   "kind": "invokes",
+   "class": "runtime",
+   "lifted": false,
+   "witnesses": [
+    "agent-cli-invokes-project-drivers"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "invokes": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "declared": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "agent-cli-invokes-project-drivers"
+    ],
+    "reads": [],
+    "query": {
+     "from": "agent-cli",
+     "to": "project-drivers",
+     "kind": "invokes"
+    }
+   }
+  },
+  {
    "key": "agent-cli->proof-export:invokes",
    "from": "agent-cli",
    "to": "proof-export",
@@ -5215,6 +5617,41 @@
      "from": "agent-cli",
      "to": "transactions",
      "kind": "submits-edits"
+    }
+   }
+  },
+  {
+   "key": "agent-cli->ts-plugin:invokes",
+   "from": "agent-cli",
+   "to": "ts-plugin",
+   "kind": "invokes",
+   "class": "runtime",
+   "lifted": false,
+   "witnesses": [
+    "agent-cli-invokes-ts-plugin"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "invokes": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "declared": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "agent-cli-invokes-ts-plugin"
+    ],
+    "reads": [],
+    "query": {
+     "from": "agent-cli",
+     "to": "ts-plugin",
+     "kind": "invokes"
     }
    }
   },
@@ -12230,6 +12667,76 @@
     "query": {
      "from": "module:cli/exegra.js",
      "to": "module:cli/commands.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:cli/exegra.js->module:cli/ir.js:imports",
+   "from": "module:cli/exegra.js",
+   "to": "module:cli/ir.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:cli/exegra.js=>cli/ir.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:cli/exegra.js=>cli/ir.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:cli/exegra.js",
+     "to": "module:cli/ir.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:cli/ir.js->module:src/core/ir-compact.js:imports",
+   "from": "module:cli/ir.js",
+   "to": "module:src/core/ir-compact.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:cli/ir.js=>src/core/ir-compact.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:cli/ir.js=>src/core/ir-compact.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:cli/ir.js",
+     "to": "module:src/core/ir-compact.js",
      "kind": "imports"
     }
    }
@@ -34320,6 +34827,76 @@
    }
   },
   {
+   "key": "module:src/core/ir-compact.js->module:src/core/sha256.js:imports",
+   "from": "module:src/core/ir-compact.js",
+   "to": "module:src/core/sha256.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/ir-compact.js=>src/core/sha256.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/ir-compact.js=>src/core/sha256.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/ir-compact.js",
+     "to": "module:src/core/sha256.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/core/ir-compact.js->module:src/core/spec-ir.js:imports",
+   "from": "module:src/core/ir-compact.js",
+   "to": "module:src/core/spec-ir.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/ir-compact.js=>src/core/spec-ir.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/ir-compact.js=>src/core/spec-ir.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/ir-compact.js",
+     "to": "module:src/core/spec-ir.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
    "key": "module:src/core/language-eval.js->module:src/core/codegen-model.js:imports",
    "from": "module:src/core/language-eval.js",
    "to": "module:src/core/codegen-model.js",
@@ -37575,6 +38152,41 @@
    }
   },
   {
+   "key": "module:src/core/relational-snapshot.js->module:src/core/ir-compact.js:imports",
+   "from": "module:src/core/relational-snapshot.js",
+   "to": "module:src/core/ir-compact.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/relational-snapshot.js=>src/core/ir-compact.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/relational-snapshot.js=>src/core/ir-compact.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/relational-snapshot.js",
+     "to": "module:src/core/ir-compact.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
    "key": "module:src/core/relational-storage.js->module:src/core/builtin-types.js:imports",
    "from": "module:src/core/relational-storage.js",
    "to": "module:src/core/builtin-types.js",
@@ -40685,6 +41297,3471 @@
     "query": {
      "from": "module:src/core/world-state.js",
      "to": "module:src/core/relational-storage.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/catalogue.js->module:src/core/spec-ir.js:imports",
+   "from": "module:src/plugins/typescript/catalogue.js",
+   "to": "module:src/core/spec-ir.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/catalogue.js=>src/core/spec-ir.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/catalogue.js=>src/core/spec-ir.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/catalogue.js",
+     "to": "module:src/core/spec-ir.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/catalogue.js->module:src/plugins/typescript/bindings.js:imports",
+   "from": "module:src/plugins/typescript/catalogue.js",
+   "to": "module:src/plugins/typescript/bindings.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/catalogue.js=>src/plugins/typescript/bindings.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/catalogue.js=>src/plugins/typescript/bindings.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/catalogue.js",
+     "to": "module:src/plugins/typescript/bindings.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/census.js->module:src/core/ir-compact.js:imports",
+   "from": "module:src/plugins/typescript/census.js",
+   "to": "module:src/core/ir-compact.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/census.js=>src/core/ir-compact.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/census.js=>src/core/ir-compact.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/census.js",
+     "to": "module:src/core/ir-compact.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/census.js->module:src/plugins/typescript/config.js:imports",
+   "from": "module:src/plugins/typescript/census.js",
+   "to": "module:src/plugins/typescript/config.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/census.js=>src/plugins/typescript/config.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/census.js=>src/plugins/typescript/config.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/census.js",
+     "to": "module:src/plugins/typescript/config.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/census.js->module:src/plugins/typescript/driver.js:imports",
+   "from": "module:src/plugins/typescript/census.js",
+   "to": "module:src/plugins/typescript/driver.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/census.js=>src/plugins/typescript/driver.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/census.js=>src/plugins/typescript/driver.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/census.js",
+     "to": "module:src/plugins/typescript/driver.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/census.js->module:src/plugins/typescript/format.js:imports",
+   "from": "module:src/plugins/typescript/census.js",
+   "to": "module:src/plugins/typescript/format.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/census.js=>src/plugins/typescript/format.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/census.js=>src/plugins/typescript/format.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/census.js",
+     "to": "module:src/plugins/typescript/format.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/census.js->module:src/plugins/typescript/lines.js:imports",
+   "from": "module:src/plugins/typescript/census.js",
+   "to": "module:src/plugins/typescript/lines.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/census.js=>src/plugins/typescript/lines.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/census.js=>src/plugins/typescript/lines.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/census.js",
+     "to": "module:src/plugins/typescript/lines.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/census.js->module:src/plugins/typescript/project.js:imports",
+   "from": "module:src/plugins/typescript/census.js",
+   "to": "module:src/plugins/typescript/project.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/census.js=>src/plugins/typescript/project.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/census.js=>src/plugins/typescript/project.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/census.js",
+     "to": "module:src/plugins/typescript/project.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/cli.js->module:src/plugins/typescript/census.js:imports",
+   "from": "module:src/plugins/typescript/cli.js",
+   "to": "module:src/plugins/typescript/census.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/cli.js=>src/plugins/typescript/census.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/cli.js=>src/plugins/typescript/census.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/cli.js",
+     "to": "module:src/plugins/typescript/census.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/cli.js->module:src/plugins/typescript/index.js:imports",
+   "from": "module:src/plugins/typescript/cli.js",
+   "to": "module:src/plugins/typescript/index.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/cli.js=>src/plugins/typescript/index.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/cli.js=>src/plugins/typescript/index.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/cli.js",
+     "to": "module:src/plugins/typescript/index.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/cli.js->module:src/plugins/typescript/mine-files.js:imports",
+   "from": "module:src/plugins/typescript/cli.js",
+   "to": "module:src/plugins/typescript/mine-files.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/cli.js=>src/plugins/typescript/mine-files.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/cli.js=>src/plugins/typescript/mine-files.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/cli.js",
+     "to": "module:src/plugins/typescript/mine-files.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/cli.js->module:src/plugins/typescript/snapshot.js:imports",
+   "from": "module:src/plugins/typescript/cli.js",
+   "to": "module:src/plugins/typescript/snapshot.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/cli.js=>src/plugins/typescript/snapshot.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/cli.js=>src/plugins/typescript/snapshot.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/cli.js",
+     "to": "module:src/plugins/typescript/snapshot.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/cli.js->module:src/plugins/typescript/swap.js:imports",
+   "from": "module:src/plugins/typescript/cli.js",
+   "to": "module:src/plugins/typescript/swap.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/cli.js=>src/plugins/typescript/swap.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/cli.js=>src/plugins/typescript/swap.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/cli.js",
+     "to": "module:src/plugins/typescript/swap.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/convert.js->module:src/plugins/typescript/lift/lifter.js:imports",
+   "from": "module:src/plugins/typescript/convert.js",
+   "to": "module:src/plugins/typescript/lift/lifter.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/convert.js=>src/plugins/typescript/lift/lifter.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/convert.js=>src/plugins/typescript/lift/lifter.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/convert.js",
+     "to": "module:src/plugins/typescript/lift/lifter.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/driver.js->module:src/plugins/typescript/format.js:imports",
+   "from": "module:src/plugins/typescript/driver.js",
+   "to": "module:src/plugins/typescript/format.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/driver.js=>src/plugins/typescript/format.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/driver.js=>src/plugins/typescript/format.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/driver.js",
+     "to": "module:src/plugins/typescript/format.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/driver.js->module:src/plugins/typescript/lift/ui.js:imports",
+   "from": "module:src/plugins/typescript/driver.js",
+   "to": "module:src/plugins/typescript/lift/ui.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/driver.js=>src/plugins/typescript/lift/ui.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/driver.js=>src/plugins/typescript/lift/ui.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/driver.js",
+     "to": "module:src/plugins/typescript/lift/ui.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/driver.js->module:src/plugins/typescript/lower/ui.js:imports",
+   "from": "module:src/plugins/typescript/driver.js",
+   "to": "module:src/plugins/typescript/lower/ui.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/driver.js=>src/plugins/typescript/lower/ui.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/driver.js=>src/plugins/typescript/lower/ui.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/driver.js",
+     "to": "module:src/plugins/typescript/lower/ui.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/driver.js->module:src/plugins/typescript/pipeline.js:imports",
+   "from": "module:src/plugins/typescript/driver.js",
+   "to": "module:src/plugins/typescript/pipeline.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/driver.js=>src/plugins/typescript/pipeline.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/driver.js=>src/plugins/typescript/pipeline.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/driver.js",
+     "to": "module:src/plugins/typescript/pipeline.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/format.js->module:src/plugins/typescript/config.js:imports",
+   "from": "module:src/plugins/typescript/format.js",
+   "to": "module:src/plugins/typescript/config.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/format.js=>src/plugins/typescript/config.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/format.js=>src/plugins/typescript/config.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/format.js",
+     "to": "module:src/plugins/typescript/config.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/index.js->module:src/core/ir-compact.js:imports",
+   "from": "module:src/plugins/typescript/index.js",
+   "to": "module:src/core/ir-compact.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/index.js=>src/core/ir-compact.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/index.js=>src/core/ir-compact.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/index.js",
+     "to": "module:src/core/ir-compact.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/index.js->module:src/plugins/typescript/bindings.js:imports",
+   "from": "module:src/plugins/typescript/index.js",
+   "to": "module:src/plugins/typescript/bindings.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/bindings.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/bindings.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/index.js",
+     "to": "module:src/plugins/typescript/bindings.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/index.js->module:src/plugins/typescript/catalogue.js:imports",
+   "from": "module:src/plugins/typescript/index.js",
+   "to": "module:src/plugins/typescript/catalogue.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/catalogue.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/catalogue.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/index.js",
+     "to": "module:src/plugins/typescript/catalogue.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/index.js->module:src/plugins/typescript/config.js:imports",
+   "from": "module:src/plugins/typescript/index.js",
+   "to": "module:src/plugins/typescript/config.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/config.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/config.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/index.js",
+     "to": "module:src/plugins/typescript/config.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/index.js->module:src/plugins/typescript/convert.js:imports",
+   "from": "module:src/plugins/typescript/index.js",
+   "to": "module:src/plugins/typescript/convert.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/convert.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/convert.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/index.js",
+     "to": "module:src/plugins/typescript/convert.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/index.js->module:src/plugins/typescript/driver.js:imports",
+   "from": "module:src/plugins/typescript/index.js",
+   "to": "module:src/plugins/typescript/driver.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/driver.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/driver.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/index.js",
+     "to": "module:src/plugins/typescript/driver.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/index.js->module:src/plugins/typescript/format.js:imports",
+   "from": "module:src/plugins/typescript/index.js",
+   "to": "module:src/plugins/typescript/format.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/format.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/format.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/index.js",
+     "to": "module:src/plugins/typescript/format.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/index.js->module:src/plugins/typescript/lift/css.js:imports",
+   "from": "module:src/plugins/typescript/index.js",
+   "to": "module:src/plugins/typescript/lift/css.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/lift/css.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/lift/css.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/index.js",
+     "to": "module:src/plugins/typescript/lift/css.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/index.js->module:src/plugins/typescript/lines.js:imports",
+   "from": "module:src/plugins/typescript/index.js",
+   "to": "module:src/plugins/typescript/lines.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/lines.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/lines.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/index.js",
+     "to": "module:src/plugins/typescript/lines.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/index.js->module:src/plugins/typescript/lower/lowerer.js:imports",
+   "from": "module:src/plugins/typescript/index.js",
+   "to": "module:src/plugins/typescript/lower/lowerer.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/lower/lowerer.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/lower/lowerer.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/index.js",
+     "to": "module:src/plugins/typescript/lower/lowerer.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/index.js->module:src/plugins/typescript/lower/ui.js:imports",
+   "from": "module:src/plugins/typescript/index.js",
+   "to": "module:src/plugins/typescript/lower/ui.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/lower/ui.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/lower/ui.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/index.js",
+     "to": "module:src/plugins/typescript/lower/ui.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/index.js->module:src/plugins/typescript/packs.js:imports",
+   "from": "module:src/plugins/typescript/index.js",
+   "to": "module:src/plugins/typescript/packs.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/packs.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/packs.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/index.js",
+     "to": "module:src/plugins/typescript/packs.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/index.js->module:src/plugins/typescript/pipeline.js:imports",
+   "from": "module:src/plugins/typescript/index.js",
+   "to": "module:src/plugins/typescript/pipeline.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/pipeline.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/pipeline.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/index.js",
+     "to": "module:src/plugins/typescript/pipeline.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/index.js->module:src/plugins/typescript/profile-dir.js:imports",
+   "from": "module:src/plugins/typescript/index.js",
+   "to": "module:src/plugins/typescript/profile-dir.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/profile-dir.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/profile-dir.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/index.js",
+     "to": "module:src/plugins/typescript/profile-dir.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/index.js->module:src/plugins/typescript/project.js:imports",
+   "from": "module:src/plugins/typescript/index.js",
+   "to": "module:src/plugins/typescript/project.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/project.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/project.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/index.js",
+     "to": "module:src/plugins/typescript/project.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/index.js->module:src/plugins/typescript/spelling/settle.js:imports",
+   "from": "module:src/plugins/typescript/index.js",
+   "to": "module:src/plugins/typescript/spelling/settle.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/spelling/settle.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/spelling/settle.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/index.js",
+     "to": "module:src/plugins/typescript/spelling/settle.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/index.js->module:src/plugins/typescript/spelling/sidecar.js:imports",
+   "from": "module:src/plugins/typescript/index.js",
+   "to": "module:src/plugins/typescript/spelling/sidecar.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/spelling/sidecar.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/spelling/sidecar.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/index.js",
+     "to": "module:src/plugins/typescript/spelling/sidecar.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/lift/css.js->module:src/plugins/typescript/config.js:imports",
+   "from": "module:src/plugins/typescript/lift/css.js",
+   "to": "module:src/plugins/typescript/config.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/lift/css.js=>src/plugins/typescript/config.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/lift/css.js=>src/plugins/typescript/config.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/lift/css.js",
+     "to": "module:src/plugins/typescript/config.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/lift/css.js->module:src/plugins/typescript/lift/lifter.js:imports",
+   "from": "module:src/plugins/typescript/lift/css.js",
+   "to": "module:src/plugins/typescript/lift/lifter.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/lift/css.js=>src/plugins/typescript/lift/lifter.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/lift/css.js=>src/plugins/typescript/lift/lifter.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/lift/css.js",
+     "to": "module:src/plugins/typescript/lift/lifter.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/lift/lifter.js->module:src/plugins/typescript/bindings.js:imports",
+   "from": "module:src/plugins/typescript/lift/lifter.js",
+   "to": "module:src/plugins/typescript/bindings.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/lift/lifter.js=>src/plugins/typescript/bindings.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/lift/lifter.js=>src/plugins/typescript/bindings.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/lift/lifter.js",
+     "to": "module:src/plugins/typescript/bindings.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/lift/lifter.js->module:src/plugins/typescript/catalogue.js:imports",
+   "from": "module:src/plugins/typescript/lift/lifter.js",
+   "to": "module:src/plugins/typescript/catalogue.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/lift/lifter.js=>src/plugins/typescript/catalogue.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/lift/lifter.js=>src/plugins/typescript/catalogue.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/lift/lifter.js",
+     "to": "module:src/plugins/typescript/catalogue.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/lift/lifter.js->module:src/plugins/typescript/config.js:imports",
+   "from": "module:src/plugins/typescript/lift/lifter.js",
+   "to": "module:src/plugins/typescript/config.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/lift/lifter.js=>src/plugins/typescript/config.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/lift/lifter.js=>src/plugins/typescript/config.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/lift/lifter.js",
+     "to": "module:src/plugins/typescript/config.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/lift/lifter.js->module:src/plugins/typescript/origin.js:imports",
+   "from": "module:src/plugins/typescript/lift/lifter.js",
+   "to": "module:src/plugins/typescript/origin.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/lift/lifter.js=>src/plugins/typescript/origin.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/lift/lifter.js=>src/plugins/typescript/origin.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/lift/lifter.js",
+     "to": "module:src/plugins/typescript/origin.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/lift/lifter.js->module:src/plugins/typescript/packs.js:imports",
+   "from": "module:src/plugins/typescript/lift/lifter.js",
+   "to": "module:src/plugins/typescript/packs.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/lift/lifter.js=>src/plugins/typescript/packs.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/lift/lifter.js=>src/plugins/typescript/packs.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/lift/lifter.js",
+     "to": "module:src/plugins/typescript/packs.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/lift/module.js->module:src/plugins/typescript/config.js:imports",
+   "from": "module:src/plugins/typescript/lift/module.js",
+   "to": "module:src/plugins/typescript/config.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/lift/module.js=>src/plugins/typescript/config.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/lift/module.js=>src/plugins/typescript/config.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/lift/module.js",
+     "to": "module:src/plugins/typescript/config.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/lift/module.js->module:src/plugins/typescript/lift/lifter.js:imports",
+   "from": "module:src/plugins/typescript/lift/module.js",
+   "to": "module:src/plugins/typescript/lift/lifter.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/lift/module.js=>src/plugins/typescript/lift/lifter.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/lift/module.js=>src/plugins/typescript/lift/lifter.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/lift/module.js",
+     "to": "module:src/plugins/typescript/lift/lifter.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/lift/module.js->module:src/plugins/typescript/lines.js:imports",
+   "from": "module:src/plugins/typescript/lift/module.js",
+   "to": "module:src/plugins/typescript/lines.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/lift/module.js=>src/plugins/typescript/lines.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/lift/module.js=>src/plugins/typescript/lines.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/lift/module.js",
+     "to": "module:src/plugins/typescript/lines.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/lift/module.js->module:src/plugins/typescript/origin.js:imports",
+   "from": "module:src/plugins/typescript/lift/module.js",
+   "to": "module:src/plugins/typescript/origin.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/lift/module.js=>src/plugins/typescript/origin.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/lift/module.js=>src/plugins/typescript/origin.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/lift/module.js",
+     "to": "module:src/plugins/typescript/origin.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/lift/ui.js->module:src/plugins/typescript/lift/css.js:imports",
+   "from": "module:src/plugins/typescript/lift/ui.js",
+   "to": "module:src/plugins/typescript/lift/css.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/lift/ui.js=>src/plugins/typescript/lift/css.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/lift/ui.js=>src/plugins/typescript/lift/css.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/lift/ui.js",
+     "to": "module:src/plugins/typescript/lift/css.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/lift/ui.js->module:src/plugins/typescript/lift/lifter.js:imports",
+   "from": "module:src/plugins/typescript/lift/ui.js",
+   "to": "module:src/plugins/typescript/lift/lifter.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/lift/ui.js=>src/plugins/typescript/lift/lifter.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/lift/ui.js=>src/plugins/typescript/lift/lifter.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/lift/ui.js",
+     "to": "module:src/plugins/typescript/lift/lifter.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/lift/ui.js->module:src/plugins/typescript/lift/module.js:imports",
+   "from": "module:src/plugins/typescript/lift/ui.js",
+   "to": "module:src/plugins/typescript/lift/module.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/lift/ui.js=>src/plugins/typescript/lift/module.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/lift/ui.js=>src/plugins/typescript/lift/module.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/lift/ui.js",
+     "to": "module:src/plugins/typescript/lift/module.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/lift/ui.js->module:src/plugins/typescript/origin.js:imports",
+   "from": "module:src/plugins/typescript/lift/ui.js",
+   "to": "module:src/plugins/typescript/origin.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/lift/ui.js=>src/plugins/typescript/origin.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/lift/ui.js=>src/plugins/typescript/origin.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/lift/ui.js",
+     "to": "module:src/plugins/typescript/origin.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/lift/ui.js->module:src/plugins/typescript/packs.js:imports",
+   "from": "module:src/plugins/typescript/lift/ui.js",
+   "to": "module:src/plugins/typescript/packs.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/lift/ui.js=>src/plugins/typescript/packs.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/lift/ui.js=>src/plugins/typescript/packs.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/lift/ui.js",
+     "to": "module:src/plugins/typescript/packs.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/lower/ui.js->module:src/plugins/typescript/lift/ui.js:imports",
+   "from": "module:src/plugins/typescript/lower/ui.js",
+   "to": "module:src/plugins/typescript/lift/ui.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/lower/ui.js=>src/plugins/typescript/lift/ui.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/lower/ui.js=>src/plugins/typescript/lift/ui.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/lower/ui.js",
+     "to": "module:src/plugins/typescript/lift/ui.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/lower/ui.js->module:src/plugins/typescript/lower/lowerer.js:imports",
+   "from": "module:src/plugins/typescript/lower/ui.js",
+   "to": "module:src/plugins/typescript/lower/lowerer.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/lower/ui.js=>src/plugins/typescript/lower/lowerer.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/lower/ui.js=>src/plugins/typescript/lower/lowerer.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/lower/ui.js",
+     "to": "module:src/plugins/typescript/lower/lowerer.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/mine-files.js->module:src/plugins/typescript/bindings.js:imports",
+   "from": "module:src/plugins/typescript/mine-files.js",
+   "to": "module:src/plugins/typescript/bindings.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/mine-files.js=>src/plugins/typescript/bindings.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/mine-files.js=>src/plugins/typescript/bindings.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/mine-files.js",
+     "to": "module:src/plugins/typescript/bindings.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/mine-files.js->module:src/plugins/typescript/config.js:imports",
+   "from": "module:src/plugins/typescript/mine-files.js",
+   "to": "module:src/plugins/typescript/config.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/mine-files.js=>src/plugins/typescript/config.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/mine-files.js=>src/plugins/typescript/config.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/mine-files.js",
+     "to": "module:src/plugins/typescript/config.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/mine-files.js->module:src/plugins/typescript/lift/module.js:imports",
+   "from": "module:src/plugins/typescript/mine-files.js",
+   "to": "module:src/plugins/typescript/lift/module.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/mine-files.js=>src/plugins/typescript/lift/module.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/mine-files.js=>src/plugins/typescript/lift/module.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/mine-files.js",
+     "to": "module:src/plugins/typescript/lift/module.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/mine-files.js->module:src/plugins/typescript/lift/ui.js:imports",
+   "from": "module:src/plugins/typescript/mine-files.js",
+   "to": "module:src/plugins/typescript/lift/ui.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/mine-files.js=>src/plugins/typescript/lift/ui.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/mine-files.js=>src/plugins/typescript/lift/ui.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/mine-files.js",
+     "to": "module:src/plugins/typescript/lift/ui.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/mine-files.js->module:src/plugins/typescript/packs.js:imports",
+   "from": "module:src/plugins/typescript/mine-files.js",
+   "to": "module:src/plugins/typescript/packs.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/mine-files.js=>src/plugins/typescript/packs.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/mine-files.js=>src/plugins/typescript/packs.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/mine-files.js",
+     "to": "module:src/plugins/typescript/packs.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/mine-files.js->module:src/plugins/typescript/profile-dir.js:imports",
+   "from": "module:src/plugins/typescript/mine-files.js",
+   "to": "module:src/plugins/typescript/profile-dir.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/mine-files.js=>src/plugins/typescript/profile-dir.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/mine-files.js=>src/plugins/typescript/profile-dir.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/mine-files.js",
+     "to": "module:src/plugins/typescript/profile-dir.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/mine-files.js->module:src/plugins/typescript/project.js:imports",
+   "from": "module:src/plugins/typescript/mine-files.js",
+   "to": "module:src/plugins/typescript/project.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/mine-files.js=>src/plugins/typescript/project.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/mine-files.js=>src/plugins/typescript/project.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/mine-files.js",
+     "to": "module:src/plugins/typescript/project.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/mine-files.js->module:src/plugins/typescript/spelling/mine.js:imports",
+   "from": "module:src/plugins/typescript/mine-files.js",
+   "to": "module:src/plugins/typescript/spelling/mine.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/mine-files.js=>src/plugins/typescript/spelling/mine.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/mine-files.js=>src/plugins/typescript/spelling/mine.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/mine-files.js",
+     "to": "module:src/plugins/typescript/spelling/mine.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/origin.js->module:src/plugins/typescript/config.js:imports",
+   "from": "module:src/plugins/typescript/origin.js",
+   "to": "module:src/plugins/typescript/config.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/origin.js=>src/plugins/typescript/config.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/origin.js=>src/plugins/typescript/config.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/origin.js",
+     "to": "module:src/plugins/typescript/config.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/packs.js->module:src/plugins/typescript/bindings.js:imports",
+   "from": "module:src/plugins/typescript/packs.js",
+   "to": "module:src/plugins/typescript/bindings.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/packs.js=>src/plugins/typescript/bindings.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/packs.js=>src/plugins/typescript/bindings.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/packs.js",
+     "to": "module:src/plugins/typescript/bindings.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/packs.js->module:src/plugins/typescript/catalogue.js:imports",
+   "from": "module:src/plugins/typescript/packs.js",
+   "to": "module:src/plugins/typescript/catalogue.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/packs.js=>src/plugins/typescript/catalogue.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/packs.js=>src/plugins/typescript/catalogue.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/packs.js",
+     "to": "module:src/plugins/typescript/catalogue.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/pipeline.js->module:src/plugins/typescript/bindings.js:imports",
+   "from": "module:src/plugins/typescript/pipeline.js",
+   "to": "module:src/plugins/typescript/bindings.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/pipeline.js=>src/plugins/typescript/bindings.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/pipeline.js=>src/plugins/typescript/bindings.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/pipeline.js",
+     "to": "module:src/plugins/typescript/bindings.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/pipeline.js->module:src/plugins/typescript/catalogue.js:imports",
+   "from": "module:src/plugins/typescript/pipeline.js",
+   "to": "module:src/plugins/typescript/catalogue.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/pipeline.js=>src/plugins/typescript/catalogue.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/pipeline.js=>src/plugins/typescript/catalogue.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/pipeline.js",
+     "to": "module:src/plugins/typescript/catalogue.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/pipeline.js->module:src/plugins/typescript/convert.js:imports",
+   "from": "module:src/plugins/typescript/pipeline.js",
+   "to": "module:src/plugins/typescript/convert.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/pipeline.js=>src/plugins/typescript/convert.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/pipeline.js=>src/plugins/typescript/convert.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/pipeline.js",
+     "to": "module:src/plugins/typescript/convert.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/pipeline.js->module:src/plugins/typescript/lift/module.js:imports",
+   "from": "module:src/plugins/typescript/pipeline.js",
+   "to": "module:src/plugins/typescript/lift/module.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/pipeline.js=>src/plugins/typescript/lift/module.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/pipeline.js=>src/plugins/typescript/lift/module.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/pipeline.js",
+     "to": "module:src/plugins/typescript/lift/module.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/pipeline.js->module:src/plugins/typescript/lower/lowerer.js:imports",
+   "from": "module:src/plugins/typescript/pipeline.js",
+   "to": "module:src/plugins/typescript/lower/lowerer.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/pipeline.js=>src/plugins/typescript/lower/lowerer.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/pipeline.js=>src/plugins/typescript/lower/lowerer.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/pipeline.js",
+     "to": "module:src/plugins/typescript/lower/lowerer.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/pipeline.js->module:src/plugins/typescript/packs.js:imports",
+   "from": "module:src/plugins/typescript/pipeline.js",
+   "to": "module:src/plugins/typescript/packs.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/pipeline.js=>src/plugins/typescript/packs.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/pipeline.js=>src/plugins/typescript/packs.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/pipeline.js",
+     "to": "module:src/plugins/typescript/packs.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/project.js->module:src/plugins/typescript/config.js:imports",
+   "from": "module:src/plugins/typescript/project.js",
+   "to": "module:src/plugins/typescript/config.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/project.js=>src/plugins/typescript/config.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/project.js=>src/plugins/typescript/config.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/project.js",
+     "to": "module:src/plugins/typescript/config.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/snapshot.js->module:src/core/ir-compact.js:imports",
+   "from": "module:src/plugins/typescript/snapshot.js",
+   "to": "module:src/core/ir-compact.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/snapshot.js=>src/core/ir-compact.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/snapshot.js=>src/core/ir-compact.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/snapshot.js",
+     "to": "module:src/core/ir-compact.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/snapshot.js->module:src/core/relational-snapshot.js:imports",
+   "from": "module:src/plugins/typescript/snapshot.js",
+   "to": "module:src/core/relational-snapshot.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/snapshot.js=>src/core/relational-snapshot.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/snapshot.js=>src/core/relational-snapshot.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/snapshot.js",
+     "to": "module:src/core/relational-snapshot.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/spelling/mine.js->module:src/plugins/typescript/spelling/profile.js:imports",
+   "from": "module:src/plugins/typescript/spelling/mine.js",
+   "to": "module:src/plugins/typescript/spelling/profile.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/spelling/mine.js=>src/plugins/typescript/spelling/profile.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/spelling/mine.js=>src/plugins/typescript/spelling/profile.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/spelling/mine.js",
+     "to": "module:src/plugins/typescript/spelling/profile.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/spelling/mine.js->module:src/plugins/typescript/spelling/sidecar.js:imports",
+   "from": "module:src/plugins/typescript/spelling/mine.js",
+   "to": "module:src/plugins/typescript/spelling/sidecar.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/spelling/mine.js=>src/plugins/typescript/spelling/sidecar.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/spelling/mine.js=>src/plugins/typescript/spelling/sidecar.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/spelling/mine.js",
+     "to": "module:src/plugins/typescript/spelling/sidecar.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/spelling/profile.js->module:src/plugins/typescript/lift/lifter.js:imports",
+   "from": "module:src/plugins/typescript/spelling/profile.js",
+   "to": "module:src/plugins/typescript/lift/lifter.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/spelling/profile.js=>src/plugins/typescript/lift/lifter.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/spelling/profile.js=>src/plugins/typescript/lift/lifter.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/spelling/profile.js",
+     "to": "module:src/plugins/typescript/lift/lifter.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/spelling/settle.js->module:src/plugins/typescript/lines.js:imports",
+   "from": "module:src/plugins/typescript/spelling/settle.js",
+   "to": "module:src/plugins/typescript/lines.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/spelling/settle.js=>src/plugins/typescript/lines.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/spelling/settle.js=>src/plugins/typescript/lines.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/spelling/settle.js",
+     "to": "module:src/plugins/typescript/lines.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/spelling/settle.js->module:src/plugins/typescript/spelling/sidecar.js:imports",
+   "from": "module:src/plugins/typescript/spelling/settle.js",
+   "to": "module:src/plugins/typescript/spelling/sidecar.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/spelling/settle.js=>src/plugins/typescript/spelling/sidecar.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/spelling/settle.js=>src/plugins/typescript/spelling/sidecar.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/spelling/settle.js",
+     "to": "module:src/plugins/typescript/spelling/sidecar.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/spelling/sidecar.js->module:src/plugins/typescript/spelling/profile.js:imports",
+   "from": "module:src/plugins/typescript/spelling/sidecar.js",
+   "to": "module:src/plugins/typescript/spelling/profile.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/spelling/sidecar.js=>src/plugins/typescript/spelling/profile.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/spelling/sidecar.js=>src/plugins/typescript/spelling/profile.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/spelling/sidecar.js",
+     "to": "module:src/plugins/typescript/spelling/profile.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/swap.js->module:src/plugins/typescript/config.js:imports",
+   "from": "module:src/plugins/typescript/swap.js",
+   "to": "module:src/plugins/typescript/config.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/swap.js=>src/plugins/typescript/config.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/swap.js=>src/plugins/typescript/config.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/swap.js",
+     "to": "module:src/plugins/typescript/config.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/swap.js->module:src/plugins/typescript/driver.js:imports",
+   "from": "module:src/plugins/typescript/swap.js",
+   "to": "module:src/plugins/typescript/driver.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/swap.js=>src/plugins/typescript/driver.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/swap.js=>src/plugins/typescript/driver.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/swap.js",
+     "to": "module:src/plugins/typescript/driver.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/swap.js->module:src/plugins/typescript/format.js:imports",
+   "from": "module:src/plugins/typescript/swap.js",
+   "to": "module:src/plugins/typescript/format.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/swap.js=>src/plugins/typescript/format.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/swap.js=>src/plugins/typescript/format.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/swap.js",
+     "to": "module:src/plugins/typescript/format.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/swap.js->module:src/plugins/typescript/project.js:imports",
+   "from": "module:src/plugins/typescript/swap.js",
+   "to": "module:src/plugins/typescript/project.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/swap.js=>src/plugins/typescript/project.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/swap.js=>src/plugins/typescript/project.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/swap.js",
+     "to": "module:src/plugins/typescript/project.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/target.js->module:src/plugins/typescript/bindings.js:imports",
+   "from": "module:src/plugins/typescript/target.js",
+   "to": "module:src/plugins/typescript/bindings.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/target.js=>src/plugins/typescript/bindings.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/target.js=>src/plugins/typescript/bindings.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/target.js",
+     "to": "module:src/plugins/typescript/bindings.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/target.js->module:src/plugins/typescript/catalogue.js:imports",
+   "from": "module:src/plugins/typescript/target.js",
+   "to": "module:src/plugins/typescript/catalogue.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/target.js=>src/plugins/typescript/catalogue.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/target.js=>src/plugins/typescript/catalogue.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/target.js",
+     "to": "module:src/plugins/typescript/catalogue.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/target.js->module:src/plugins/typescript/index.js:imports",
+   "from": "module:src/plugins/typescript/target.js",
+   "to": "module:src/plugins/typescript/index.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/target.js=>src/plugins/typescript/index.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/target.js=>src/plugins/typescript/index.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/target.js",
+     "to": "module:src/plugins/typescript/index.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/target.js->module:src/plugins/typescript/packs.js:imports",
+   "from": "module:src/plugins/typescript/target.js",
+   "to": "module:src/plugins/typescript/packs.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/target.js=>src/plugins/typescript/packs.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/target.js=>src/plugins/typescript/packs.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/target.js",
+     "to": "module:src/plugins/typescript/packs.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/plugins/typescript/target.js->module:src/plugins/typescript/swap.js:imports",
+   "from": "module:src/plugins/typescript/target.js",
+   "to": "module:src/plugins/typescript/swap.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/target.js=>src/plugins/typescript/swap.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/target.js=>src/plugins/typescript/swap.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/plugins/typescript/target.js",
+     "to": "module:src/plugins/typescript/swap.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/project/cli.js->module:src/project/conform.js:imports",
+   "from": "module:src/project/cli.js",
+   "to": "module:src/project/conform.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/project/cli.js=>src/project/conform.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/project/cli.js=>src/project/conform.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/project/cli.js",
+     "to": "module:src/project/conform.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/project/cli.js->module:src/project/regen.js:imports",
+   "from": "module:src/project/cli.js",
+   "to": "module:src/project/regen.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/project/cli.js=>src/project/regen.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/project/cli.js=>src/project/regen.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/project/cli.js",
+     "to": "module:src/project/regen.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/project/conform.js->module:src/project/config.js:imports",
+   "from": "module:src/project/conform.js",
+   "to": "module:src/project/config.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/project/conform.js=>src/project/config.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/project/conform.js=>src/project/config.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/project/conform.js",
+     "to": "module:src/project/config.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/project/conform.js->module:src/project/manifest.js:imports",
+   "from": "module:src/project/conform.js",
+   "to": "module:src/project/manifest.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/project/conform.js=>src/project/manifest.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/project/conform.js=>src/project/manifest.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/project/conform.js",
+     "to": "module:src/project/manifest.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/project/conform.js->module:src/project/markers.js:imports",
+   "from": "module:src/project/conform.js",
+   "to": "module:src/project/markers.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/project/conform.js=>src/project/markers.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/project/conform.js=>src/project/markers.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/project/conform.js",
+     "to": "module:src/project/markers.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/project/conform.js->module:src/project/targets.js:imports",
+   "from": "module:src/project/conform.js",
+   "to": "module:src/project/targets.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/project/conform.js=>src/project/targets.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/project/conform.js=>src/project/targets.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/project/conform.js",
+     "to": "module:src/project/targets.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/project/regen.js->module:src/project/config.js:imports",
+   "from": "module:src/project/regen.js",
+   "to": "module:src/project/config.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/project/regen.js=>src/project/config.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/project/regen.js=>src/project/config.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/project/regen.js",
+     "to": "module:src/project/config.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/project/regen.js->module:src/project/manifest.js:imports",
+   "from": "module:src/project/regen.js",
+   "to": "module:src/project/manifest.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/project/regen.js=>src/project/manifest.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/project/regen.js=>src/project/manifest.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/project/regen.js",
+     "to": "module:src/project/manifest.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/project/regen.js->module:src/project/markers.js:imports",
+   "from": "module:src/project/regen.js",
+   "to": "module:src/project/markers.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/project/regen.js=>src/project/markers.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/project/regen.js=>src/project/markers.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/project/regen.js",
+     "to": "module:src/project/markers.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/project/regen.js->module:src/project/targets.js:imports",
+   "from": "module:src/project/regen.js",
+   "to": "module:src/project/targets.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/project/regen.js=>src/project/targets.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/project/regen.js=>src/project/targets.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/project/regen.js",
+     "to": "module:src/project/targets.js",
      "kind": "imports"
     }
    }
@@ -45448,6 +49525,41 @@
      "from": "persistence-client",
      "to": "session",
      "kind": "data-flow"
+    }
+   }
+  },
+  {
+   "key": "project-drivers->ts-plugin:invokes",
+   "from": "project-drivers",
+   "to": "ts-plugin",
+   "kind": "invokes",
+   "class": "runtime",
+   "lifted": false,
+   "witnesses": [
+    "project-drivers-invokes-ts-plugin"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "invokes": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "declared": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "project-drivers-invokes-ts-plugin"
+    ],
+    "reads": [],
+    "query": {
+     "from": "project-drivers",
+     "to": "ts-plugin",
+     "kind": "invokes"
     }
    }
   },
@@ -52688,6 +56800,7 @@
   "module:cli/context.js": [],
   "module:cli/evidence-run.js": [],
   "module:cli/exegra.js": [],
+  "module:cli/ir.js": [],
   "module:cli/locations.js": [],
   "module:cli/model-commands.js": [],
   "module:cli/mutate.js": [],
@@ -52916,6 +57029,7 @@
   "module:src/core/integrity-export.js": [],
   "module:src/core/integrity.js": [],
   "module:src/core/interactions.js": [],
+  "module:src/core/ir-compact.js": [],
   "module:src/core/journey.js": [],
   "module:src/core/language-eval.js": [],
   "module:src/core/language.js": [],
@@ -52956,6 +57070,7 @@
   "module:src/core/recorded-trace.js": [],
   "module:src/core/refinement-explore.js": [],
   "module:src/core/refinement.js": [],
+  "module:src/core/relational-snapshot.js": [],
   "module:src/core/relational-storage.js": [],
   "module:src/core/rename.js": [],
   "module:src/core/replay.js": [],
@@ -52985,6 +57100,53 @@
   "module:src/core/wire.js": [],
   "module:src/core/world-state.js": [],
   "module:src/persist/client.js": [],
+  "module:src/plugins/typescript/bindings.js": [],
+  "module:src/plugins/typescript/biome.default.json": [],
+  "module:src/plugins/typescript/catalogue.js": [],
+  "module:src/plugins/typescript/census.js": [],
+  "module:src/plugins/typescript/cli.js": [],
+  "module:src/plugins/typescript/config.js": [],
+  "module:src/plugins/typescript/convert.js": [],
+  "module:src/plugins/typescript/driver.js": [],
+  "module:src/plugins/typescript/format.js": [],
+  "module:src/plugins/typescript/index.js": [],
+  "module:src/plugins/typescript/lift/css.js": [],
+  "module:src/plugins/typescript/lift/lifter.js": [],
+  "module:src/plugins/typescript/lift/module.js": [],
+  "module:src/plugins/typescript/lift/ui.js": [],
+  "module:src/plugins/typescript/lines.js": [],
+  "module:src/plugins/typescript/lower/lowerer.js": [],
+  "module:src/plugins/typescript/lower/ui.js": [],
+  "module:src/plugins/typescript/mine-files.js": [],
+  "module:src/plugins/typescript/origin.js": [],
+  "module:src/plugins/typescript/packs.js": [],
+  "module:src/plugins/typescript/packs/10-es.json": [],
+  "module:src/plugins/typescript/packs/11-web.json": [],
+  "module:src/plugins/typescript/packs/12-node.json": [],
+  "module:src/plugins/typescript/packs/13-bun.json": [],
+  "module:src/plugins/typescript/packs/20-drizzle-orm.json": [],
+  "module:src/plugins/typescript/packs/21-postgres.json": [],
+  "module:src/plugins/typescript/packs/22-elysia.json": [],
+  "module:src/plugins/typescript/packs/23-zod.json": [],
+  "module:src/plugins/typescript/packs/24-otel.json": [],
+  "module:src/plugins/typescript/packs/25-react.json": [],
+  "module:src/plugins/typescript/pipeline.js": [],
+  "module:src/plugins/typescript/profile-dir.js": [],
+  "module:src/plugins/typescript/project.js": [],
+  "module:src/plugins/typescript/snapshot.js": [],
+  "module:src/plugins/typescript/spelling/mine.js": [],
+  "module:src/plugins/typescript/spelling/profile.js": [],
+  "module:src/plugins/typescript/spelling/settle.js": [],
+  "module:src/plugins/typescript/spelling/sidecar.js": [],
+  "module:src/plugins/typescript/swap.js": [],
+  "module:src/plugins/typescript/target.js": [],
+  "module:src/project/cli.js": [],
+  "module:src/project/config.js": [],
+  "module:src/project/conform.js": [],
+  "module:src/project/manifest.js": [],
+  "module:src/project/markers.js": [],
+  "module:src/project/regen.js": [],
+  "module:src/project/targets.js": [],
   "module:src/render/camera-rig.js": [],
   "module:src/render/curves.js": [],
   "module:src/render/geometry.js": [],
@@ -53134,6 +57296,7 @@
   "performance-metrics": [],
   "persistence-client": [],
   "playwright-runner": [],
+  "project-drivers": [],
   "projection-system": [],
   "proof-export": [],
   "property-controls": [],
@@ -53177,6 +57340,7 @@
   "toolbar": [],
   "traffic-recorder": [],
   "transactions": [],
+  "ts-plugin": [],
   "validator": [],
   "verdict-boundary": [],
   "verification-panel": [],
@@ -53232,7 +57396,9 @@
     "agent-cli-calls-workspace-service",
     "agent-cli-data-flow-workspace-service",
     "agent-cli-depends-on-nodejs-runtime",
+    "agent-cli-invokes-project-drivers",
     "agent-cli-invokes-semantic-abstraction",
+    "agent-cli-invokes-ts-plugin",
     "agent-cli-submits-edits-transactions"
    ],
    "in": [
@@ -54000,9 +58166,18 @@
   },
   "module:cli/exegra.js": {
    "out": [
-    "extracted:imports:cli/exegra.js=>cli/commands.js"
+    "extracted:imports:cli/exegra.js=>cli/commands.js",
+    "extracted:imports:cli/exegra.js=>cli/ir.js"
    ],
    "in": []
+  },
+  "module:cli/ir.js": {
+   "out": [
+    "extracted:imports:cli/ir.js=>src/core/ir-compact.js"
+   ],
+   "in": [
+    "extracted:imports:cli/exegra.js=>cli/ir.js"
+   ]
   },
   "module:cli/locations.js": {
    "out": [],
@@ -56599,6 +60774,19 @@
     "extracted:imports:src/core/validate.js=>src/core/interactions.js"
    ]
   },
+  "module:src/core/ir-compact.js": {
+   "out": [
+    "extracted:imports:src/core/ir-compact.js=>src/core/sha256.js",
+    "extracted:imports:src/core/ir-compact.js=>src/core/spec-ir.js"
+   ],
+   "in": [
+    "extracted:imports:cli/ir.js=>src/core/ir-compact.js",
+    "extracted:imports:src/core/relational-snapshot.js=>src/core/ir-compact.js",
+    "extracted:imports:src/plugins/typescript/census.js=>src/core/ir-compact.js",
+    "extracted:imports:src/plugins/typescript/index.js=>src/core/ir-compact.js",
+    "extracted:imports:src/plugins/typescript/snapshot.js=>src/core/ir-compact.js"
+   ]
+  },
   "module:src/core/journey.js": {
    "out": [],
    "in": [
@@ -57058,6 +61246,14 @@
     "extracted:imports:src/core/refinement-explore.js=>src/core/refinement.js"
    ]
   },
+  "module:src/core/relational-snapshot.js": {
+   "out": [
+    "extracted:imports:src/core/relational-snapshot.js=>src/core/ir-compact.js"
+   ],
+   "in": [
+    "extracted:imports:src/plugins/typescript/snapshot.js=>src/core/relational-snapshot.js"
+   ]
+  },
   "module:src/core/relational-storage.js": {
    "out": [
     "extracted:imports:src/core/relational-storage.js=>src/core/builtin-types.js",
@@ -57150,6 +61346,7 @@
     "extracted:imports:src/core/claims/exploration.js=>src/core/sha256.js",
     "extracted:imports:src/core/extraction.js=>src/core/sha256.js",
     "extracted:imports:src/core/identity.js=>src/core/sha256.js",
+    "extracted:imports:src/core/ir-compact.js=>src/core/sha256.js",
     "extracted:imports:src/core/recorded-trace.js=>src/core/sha256.js",
     "extracted:imports:src/core/spec-ir.js=>src/core/sha256.js",
     "extracted:imports:src/ui/realisation-panel.js=>src/core/sha256.js",
@@ -57167,7 +61364,10 @@
     "extracted:imports:src/core/spec-ir.js=>src/core/sha256.js",
     "extracted:imports:src/core/spec-ir.js=>src/core/spec-ir-catalogue.js"
    ],
-   "in": []
+   "in": [
+    "extracted:imports:src/core/ir-compact.js=>src/core/spec-ir.js",
+    "extracted:imports:src/plugins/typescript/catalogue.js=>src/core/spec-ir.js"
+   ]
   },
   "module:src/core/spelling.js": {
    "out": [],
@@ -57385,6 +61585,447 @@
     "extracted:imports:src/app/session.js=>src/persist/client.js",
     "extracted:imports:src/ui/realisation-panel.js=>src/persist/client.js",
     "extracted:imports:src/ui/toolbar.js=>src/persist/client.js"
+   ]
+  },
+  "module:src/plugins/typescript/bindings.js": {
+   "out": [],
+   "in": [
+    "extracted:imports:src/plugins/typescript/catalogue.js=>src/plugins/typescript/bindings.js",
+    "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/bindings.js",
+    "extracted:imports:src/plugins/typescript/lift/lifter.js=>src/plugins/typescript/bindings.js",
+    "extracted:imports:src/plugins/typescript/mine-files.js=>src/plugins/typescript/bindings.js",
+    "extracted:imports:src/plugins/typescript/packs.js=>src/plugins/typescript/bindings.js",
+    "extracted:imports:src/plugins/typescript/pipeline.js=>src/plugins/typescript/bindings.js",
+    "extracted:imports:src/plugins/typescript/target.js=>src/plugins/typescript/bindings.js"
+   ]
+  },
+  "module:src/plugins/typescript/biome.default.json": {
+   "out": [],
+   "in": []
+  },
+  "module:src/plugins/typescript/catalogue.js": {
+   "out": [
+    "extracted:imports:src/plugins/typescript/catalogue.js=>src/core/spec-ir.js",
+    "extracted:imports:src/plugins/typescript/catalogue.js=>src/plugins/typescript/bindings.js"
+   ],
+   "in": [
+    "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/catalogue.js",
+    "extracted:imports:src/plugins/typescript/lift/lifter.js=>src/plugins/typescript/catalogue.js",
+    "extracted:imports:src/plugins/typescript/packs.js=>src/plugins/typescript/catalogue.js",
+    "extracted:imports:src/plugins/typescript/pipeline.js=>src/plugins/typescript/catalogue.js",
+    "extracted:imports:src/plugins/typescript/target.js=>src/plugins/typescript/catalogue.js"
+   ]
+  },
+  "module:src/plugins/typescript/census.js": {
+   "out": [
+    "extracted:imports:src/plugins/typescript/census.js=>src/core/ir-compact.js",
+    "extracted:imports:src/plugins/typescript/census.js=>src/plugins/typescript/config.js",
+    "extracted:imports:src/plugins/typescript/census.js=>src/plugins/typescript/driver.js",
+    "extracted:imports:src/plugins/typescript/census.js=>src/plugins/typescript/format.js",
+    "extracted:imports:src/plugins/typescript/census.js=>src/plugins/typescript/lines.js",
+    "extracted:imports:src/plugins/typescript/census.js=>src/plugins/typescript/project.js"
+   ],
+   "in": [
+    "extracted:imports:src/plugins/typescript/cli.js=>src/plugins/typescript/census.js"
+   ]
+  },
+  "module:src/plugins/typescript/cli.js": {
+   "out": [
+    "extracted:imports:src/plugins/typescript/cli.js=>src/plugins/typescript/census.js",
+    "extracted:imports:src/plugins/typescript/cli.js=>src/plugins/typescript/index.js",
+    "extracted:imports:src/plugins/typescript/cli.js=>src/plugins/typescript/mine-files.js",
+    "extracted:imports:src/plugins/typescript/cli.js=>src/plugins/typescript/snapshot.js",
+    "extracted:imports:src/plugins/typescript/cli.js=>src/plugins/typescript/swap.js"
+   ],
+   "in": []
+  },
+  "module:src/plugins/typescript/config.js": {
+   "out": [],
+   "in": [
+    "extracted:imports:src/plugins/typescript/census.js=>src/plugins/typescript/config.js",
+    "extracted:imports:src/plugins/typescript/format.js=>src/plugins/typescript/config.js",
+    "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/config.js",
+    "extracted:imports:src/plugins/typescript/lift/css.js=>src/plugins/typescript/config.js",
+    "extracted:imports:src/plugins/typescript/lift/lifter.js=>src/plugins/typescript/config.js",
+    "extracted:imports:src/plugins/typescript/lift/module.js=>src/plugins/typescript/config.js",
+    "extracted:imports:src/plugins/typescript/mine-files.js=>src/plugins/typescript/config.js",
+    "extracted:imports:src/plugins/typescript/origin.js=>src/plugins/typescript/config.js",
+    "extracted:imports:src/plugins/typescript/project.js=>src/plugins/typescript/config.js",
+    "extracted:imports:src/plugins/typescript/swap.js=>src/plugins/typescript/config.js"
+   ]
+  },
+  "module:src/plugins/typescript/convert.js": {
+   "out": [
+    "extracted:imports:src/plugins/typescript/convert.js=>src/plugins/typescript/lift/lifter.js"
+   ],
+   "in": [
+    "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/convert.js",
+    "extracted:imports:src/plugins/typescript/pipeline.js=>src/plugins/typescript/convert.js"
+   ]
+  },
+  "module:src/plugins/typescript/driver.js": {
+   "out": [
+    "extracted:imports:src/plugins/typescript/driver.js=>src/plugins/typescript/format.js",
+    "extracted:imports:src/plugins/typescript/driver.js=>src/plugins/typescript/lift/ui.js",
+    "extracted:imports:src/plugins/typescript/driver.js=>src/plugins/typescript/lower/ui.js",
+    "extracted:imports:src/plugins/typescript/driver.js=>src/plugins/typescript/pipeline.js"
+   ],
+   "in": [
+    "extracted:imports:src/plugins/typescript/census.js=>src/plugins/typescript/driver.js",
+    "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/driver.js",
+    "extracted:imports:src/plugins/typescript/swap.js=>src/plugins/typescript/driver.js"
+   ]
+  },
+  "module:src/plugins/typescript/format.js": {
+   "out": [
+    "extracted:imports:src/plugins/typescript/format.js=>src/plugins/typescript/config.js"
+   ],
+   "in": [
+    "extracted:imports:src/plugins/typescript/census.js=>src/plugins/typescript/format.js",
+    "extracted:imports:src/plugins/typescript/driver.js=>src/plugins/typescript/format.js",
+    "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/format.js",
+    "extracted:imports:src/plugins/typescript/swap.js=>src/plugins/typescript/format.js"
+   ]
+  },
+  "module:src/plugins/typescript/index.js": {
+   "out": [
+    "extracted:imports:src/plugins/typescript/index.js=>src/core/ir-compact.js",
+    "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/bindings.js",
+    "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/catalogue.js",
+    "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/config.js",
+    "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/convert.js",
+    "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/driver.js",
+    "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/format.js",
+    "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/lift/css.js",
+    "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/lines.js",
+    "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/lower/lowerer.js",
+    "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/lower/ui.js",
+    "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/packs.js",
+    "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/pipeline.js",
+    "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/profile-dir.js",
+    "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/project.js",
+    "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/spelling/settle.js",
+    "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/spelling/sidecar.js"
+   ],
+   "in": [
+    "extracted:imports:src/plugins/typescript/cli.js=>src/plugins/typescript/index.js",
+    "extracted:imports:src/plugins/typescript/target.js=>src/plugins/typescript/index.js"
+   ]
+  },
+  "module:src/plugins/typescript/lift/css.js": {
+   "out": [
+    "extracted:imports:src/plugins/typescript/lift/css.js=>src/plugins/typescript/config.js",
+    "extracted:imports:src/plugins/typescript/lift/css.js=>src/plugins/typescript/lift/lifter.js"
+   ],
+   "in": [
+    "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/lift/css.js",
+    "extracted:imports:src/plugins/typescript/lift/ui.js=>src/plugins/typescript/lift/css.js"
+   ]
+  },
+  "module:src/plugins/typescript/lift/lifter.js": {
+   "out": [
+    "extracted:imports:src/plugins/typescript/lift/lifter.js=>src/plugins/typescript/bindings.js",
+    "extracted:imports:src/plugins/typescript/lift/lifter.js=>src/plugins/typescript/catalogue.js",
+    "extracted:imports:src/plugins/typescript/lift/lifter.js=>src/plugins/typescript/config.js",
+    "extracted:imports:src/plugins/typescript/lift/lifter.js=>src/plugins/typescript/origin.js",
+    "extracted:imports:src/plugins/typescript/lift/lifter.js=>src/plugins/typescript/packs.js"
+   ],
+   "in": [
+    "extracted:imports:src/plugins/typescript/convert.js=>src/plugins/typescript/lift/lifter.js",
+    "extracted:imports:src/plugins/typescript/lift/css.js=>src/plugins/typescript/lift/lifter.js",
+    "extracted:imports:src/plugins/typescript/lift/module.js=>src/plugins/typescript/lift/lifter.js",
+    "extracted:imports:src/plugins/typescript/lift/ui.js=>src/plugins/typescript/lift/lifter.js",
+    "extracted:imports:src/plugins/typescript/spelling/profile.js=>src/plugins/typescript/lift/lifter.js"
+   ]
+  },
+  "module:src/plugins/typescript/lift/module.js": {
+   "out": [
+    "extracted:imports:src/plugins/typescript/lift/module.js=>src/plugins/typescript/config.js",
+    "extracted:imports:src/plugins/typescript/lift/module.js=>src/plugins/typescript/lift/lifter.js",
+    "extracted:imports:src/plugins/typescript/lift/module.js=>src/plugins/typescript/lines.js",
+    "extracted:imports:src/plugins/typescript/lift/module.js=>src/plugins/typescript/origin.js"
+   ],
+   "in": [
+    "extracted:imports:src/plugins/typescript/lift/ui.js=>src/plugins/typescript/lift/module.js",
+    "extracted:imports:src/plugins/typescript/mine-files.js=>src/plugins/typescript/lift/module.js",
+    "extracted:imports:src/plugins/typescript/pipeline.js=>src/plugins/typescript/lift/module.js"
+   ]
+  },
+  "module:src/plugins/typescript/lift/ui.js": {
+   "out": [
+    "extracted:imports:src/plugins/typescript/lift/ui.js=>src/plugins/typescript/lift/css.js",
+    "extracted:imports:src/plugins/typescript/lift/ui.js=>src/plugins/typescript/lift/lifter.js",
+    "extracted:imports:src/plugins/typescript/lift/ui.js=>src/plugins/typescript/lift/module.js",
+    "extracted:imports:src/plugins/typescript/lift/ui.js=>src/plugins/typescript/origin.js",
+    "extracted:imports:src/plugins/typescript/lift/ui.js=>src/plugins/typescript/packs.js"
+   ],
+   "in": [
+    "extracted:imports:src/plugins/typescript/driver.js=>src/plugins/typescript/lift/ui.js",
+    "extracted:imports:src/plugins/typescript/lower/ui.js=>src/plugins/typescript/lift/ui.js",
+    "extracted:imports:src/plugins/typescript/mine-files.js=>src/plugins/typescript/lift/ui.js"
+   ]
+  },
+  "module:src/plugins/typescript/lines.js": {
+   "out": [],
+   "in": [
+    "extracted:imports:src/plugins/typescript/census.js=>src/plugins/typescript/lines.js",
+    "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/lines.js",
+    "extracted:imports:src/plugins/typescript/lift/module.js=>src/plugins/typescript/lines.js",
+    "extracted:imports:src/plugins/typescript/spelling/settle.js=>src/plugins/typescript/lines.js"
+   ]
+  },
+  "module:src/plugins/typescript/lower/lowerer.js": {
+   "out": [],
+   "in": [
+    "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/lower/lowerer.js",
+    "extracted:imports:src/plugins/typescript/lower/ui.js=>src/plugins/typescript/lower/lowerer.js",
+    "extracted:imports:src/plugins/typescript/pipeline.js=>src/plugins/typescript/lower/lowerer.js"
+   ]
+  },
+  "module:src/plugins/typescript/lower/ui.js": {
+   "out": [
+    "extracted:imports:src/plugins/typescript/lower/ui.js=>src/plugins/typescript/lift/ui.js",
+    "extracted:imports:src/plugins/typescript/lower/ui.js=>src/plugins/typescript/lower/lowerer.js"
+   ],
+   "in": [
+    "extracted:imports:src/plugins/typescript/driver.js=>src/plugins/typescript/lower/ui.js",
+    "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/lower/ui.js"
+   ]
+  },
+  "module:src/plugins/typescript/mine-files.js": {
+   "out": [
+    "extracted:imports:src/plugins/typescript/mine-files.js=>src/plugins/typescript/bindings.js",
+    "extracted:imports:src/plugins/typescript/mine-files.js=>src/plugins/typescript/config.js",
+    "extracted:imports:src/plugins/typescript/mine-files.js=>src/plugins/typescript/lift/module.js",
+    "extracted:imports:src/plugins/typescript/mine-files.js=>src/plugins/typescript/lift/ui.js",
+    "extracted:imports:src/plugins/typescript/mine-files.js=>src/plugins/typescript/packs.js",
+    "extracted:imports:src/plugins/typescript/mine-files.js=>src/plugins/typescript/profile-dir.js",
+    "extracted:imports:src/plugins/typescript/mine-files.js=>src/plugins/typescript/project.js",
+    "extracted:imports:src/plugins/typescript/mine-files.js=>src/plugins/typescript/spelling/mine.js"
+   ],
+   "in": [
+    "extracted:imports:src/plugins/typescript/cli.js=>src/plugins/typescript/mine-files.js"
+   ]
+  },
+  "module:src/plugins/typescript/origin.js": {
+   "out": [
+    "extracted:imports:src/plugins/typescript/origin.js=>src/plugins/typescript/config.js"
+   ],
+   "in": [
+    "extracted:imports:src/plugins/typescript/lift/lifter.js=>src/plugins/typescript/origin.js",
+    "extracted:imports:src/plugins/typescript/lift/module.js=>src/plugins/typescript/origin.js",
+    "extracted:imports:src/plugins/typescript/lift/ui.js=>src/plugins/typescript/origin.js"
+   ]
+  },
+  "module:src/plugins/typescript/packs.js": {
+   "out": [
+    "extracted:imports:src/plugins/typescript/packs.js=>src/plugins/typescript/bindings.js",
+    "extracted:imports:src/plugins/typescript/packs.js=>src/plugins/typescript/catalogue.js"
+   ],
+   "in": [
+    "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/packs.js",
+    "extracted:imports:src/plugins/typescript/lift/lifter.js=>src/plugins/typescript/packs.js",
+    "extracted:imports:src/plugins/typescript/lift/ui.js=>src/plugins/typescript/packs.js",
+    "extracted:imports:src/plugins/typescript/mine-files.js=>src/plugins/typescript/packs.js",
+    "extracted:imports:src/plugins/typescript/pipeline.js=>src/plugins/typescript/packs.js",
+    "extracted:imports:src/plugins/typescript/target.js=>src/plugins/typescript/packs.js"
+   ]
+  },
+  "module:src/plugins/typescript/packs/10-es.json": {
+   "out": [],
+   "in": []
+  },
+  "module:src/plugins/typescript/packs/11-web.json": {
+   "out": [],
+   "in": []
+  },
+  "module:src/plugins/typescript/packs/12-node.json": {
+   "out": [],
+   "in": []
+  },
+  "module:src/plugins/typescript/packs/13-bun.json": {
+   "out": [],
+   "in": []
+  },
+  "module:src/plugins/typescript/packs/20-drizzle-orm.json": {
+   "out": [],
+   "in": []
+  },
+  "module:src/plugins/typescript/packs/21-postgres.json": {
+   "out": [],
+   "in": []
+  },
+  "module:src/plugins/typescript/packs/22-elysia.json": {
+   "out": [],
+   "in": []
+  },
+  "module:src/plugins/typescript/packs/23-zod.json": {
+   "out": [],
+   "in": []
+  },
+  "module:src/plugins/typescript/packs/24-otel.json": {
+   "out": [],
+   "in": []
+  },
+  "module:src/plugins/typescript/packs/25-react.json": {
+   "out": [],
+   "in": []
+  },
+  "module:src/plugins/typescript/pipeline.js": {
+   "out": [
+    "extracted:imports:src/plugins/typescript/pipeline.js=>src/plugins/typescript/bindings.js",
+    "extracted:imports:src/plugins/typescript/pipeline.js=>src/plugins/typescript/catalogue.js",
+    "extracted:imports:src/plugins/typescript/pipeline.js=>src/plugins/typescript/convert.js",
+    "extracted:imports:src/plugins/typescript/pipeline.js=>src/plugins/typescript/lift/module.js",
+    "extracted:imports:src/plugins/typescript/pipeline.js=>src/plugins/typescript/lower/lowerer.js",
+    "extracted:imports:src/plugins/typescript/pipeline.js=>src/plugins/typescript/packs.js"
+   ],
+   "in": [
+    "extracted:imports:src/plugins/typescript/driver.js=>src/plugins/typescript/pipeline.js",
+    "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/pipeline.js"
+   ]
+  },
+  "module:src/plugins/typescript/profile-dir.js": {
+   "out": [],
+   "in": [
+    "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/profile-dir.js",
+    "extracted:imports:src/plugins/typescript/mine-files.js=>src/plugins/typescript/profile-dir.js"
+   ]
+  },
+  "module:src/plugins/typescript/project.js": {
+   "out": [
+    "extracted:imports:src/plugins/typescript/project.js=>src/plugins/typescript/config.js"
+   ],
+   "in": [
+    "extracted:imports:src/plugins/typescript/census.js=>src/plugins/typescript/project.js",
+    "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/project.js",
+    "extracted:imports:src/plugins/typescript/mine-files.js=>src/plugins/typescript/project.js",
+    "extracted:imports:src/plugins/typescript/swap.js=>src/plugins/typescript/project.js"
+   ]
+  },
+  "module:src/plugins/typescript/snapshot.js": {
+   "out": [
+    "extracted:imports:src/plugins/typescript/snapshot.js=>src/core/ir-compact.js",
+    "extracted:imports:src/plugins/typescript/snapshot.js=>src/core/relational-snapshot.js"
+   ],
+   "in": [
+    "extracted:imports:src/plugins/typescript/cli.js=>src/plugins/typescript/snapshot.js"
+   ]
+  },
+  "module:src/plugins/typescript/spelling/mine.js": {
+   "out": [
+    "extracted:imports:src/plugins/typescript/spelling/mine.js=>src/plugins/typescript/spelling/profile.js",
+    "extracted:imports:src/plugins/typescript/spelling/mine.js=>src/plugins/typescript/spelling/sidecar.js"
+   ],
+   "in": [
+    "extracted:imports:src/plugins/typescript/mine-files.js=>src/plugins/typescript/spelling/mine.js"
+   ]
+  },
+  "module:src/plugins/typescript/spelling/profile.js": {
+   "out": [
+    "extracted:imports:src/plugins/typescript/spelling/profile.js=>src/plugins/typescript/lift/lifter.js"
+   ],
+   "in": [
+    "extracted:imports:src/plugins/typescript/spelling/mine.js=>src/plugins/typescript/spelling/profile.js",
+    "extracted:imports:src/plugins/typescript/spelling/sidecar.js=>src/plugins/typescript/spelling/profile.js"
+   ]
+  },
+  "module:src/plugins/typescript/spelling/settle.js": {
+   "out": [
+    "extracted:imports:src/plugins/typescript/spelling/settle.js=>src/plugins/typescript/lines.js",
+    "extracted:imports:src/plugins/typescript/spelling/settle.js=>src/plugins/typescript/spelling/sidecar.js"
+   ],
+   "in": [
+    "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/spelling/settle.js"
+   ]
+  },
+  "module:src/plugins/typescript/spelling/sidecar.js": {
+   "out": [
+    "extracted:imports:src/plugins/typescript/spelling/sidecar.js=>src/plugins/typescript/spelling/profile.js"
+   ],
+   "in": [
+    "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/spelling/sidecar.js",
+    "extracted:imports:src/plugins/typescript/spelling/mine.js=>src/plugins/typescript/spelling/sidecar.js",
+    "extracted:imports:src/plugins/typescript/spelling/settle.js=>src/plugins/typescript/spelling/sidecar.js"
+   ]
+  },
+  "module:src/plugins/typescript/swap.js": {
+   "out": [
+    "extracted:imports:src/plugins/typescript/swap.js=>src/plugins/typescript/config.js",
+    "extracted:imports:src/plugins/typescript/swap.js=>src/plugins/typescript/driver.js",
+    "extracted:imports:src/plugins/typescript/swap.js=>src/plugins/typescript/format.js",
+    "extracted:imports:src/plugins/typescript/swap.js=>src/plugins/typescript/project.js"
+   ],
+   "in": [
+    "extracted:imports:src/plugins/typescript/cli.js=>src/plugins/typescript/swap.js",
+    "extracted:imports:src/plugins/typescript/target.js=>src/plugins/typescript/swap.js"
+   ]
+  },
+  "module:src/plugins/typescript/target.js": {
+   "out": [
+    "extracted:imports:src/plugins/typescript/target.js=>src/plugins/typescript/bindings.js",
+    "extracted:imports:src/plugins/typescript/target.js=>src/plugins/typescript/catalogue.js",
+    "extracted:imports:src/plugins/typescript/target.js=>src/plugins/typescript/index.js",
+    "extracted:imports:src/plugins/typescript/target.js=>src/plugins/typescript/packs.js",
+    "extracted:imports:src/plugins/typescript/target.js=>src/plugins/typescript/swap.js"
+   ],
+   "in": []
+  },
+  "module:src/project/cli.js": {
+   "out": [
+    "extracted:imports:src/project/cli.js=>src/project/conform.js",
+    "extracted:imports:src/project/cli.js=>src/project/regen.js"
+   ],
+   "in": []
+  },
+  "module:src/project/config.js": {
+   "out": [],
+   "in": [
+    "extracted:imports:src/project/conform.js=>src/project/config.js",
+    "extracted:imports:src/project/regen.js=>src/project/config.js"
+   ]
+  },
+  "module:src/project/conform.js": {
+   "out": [
+    "extracted:imports:src/project/conform.js=>src/project/config.js",
+    "extracted:imports:src/project/conform.js=>src/project/manifest.js",
+    "extracted:imports:src/project/conform.js=>src/project/markers.js",
+    "extracted:imports:src/project/conform.js=>src/project/targets.js"
+   ],
+   "in": [
+    "extracted:imports:src/project/cli.js=>src/project/conform.js"
+   ]
+  },
+  "module:src/project/manifest.js": {
+   "out": [],
+   "in": [
+    "extracted:imports:src/project/conform.js=>src/project/manifest.js",
+    "extracted:imports:src/project/regen.js=>src/project/manifest.js"
+   ]
+  },
+  "module:src/project/markers.js": {
+   "out": [],
+   "in": [
+    "extracted:imports:src/project/conform.js=>src/project/markers.js",
+    "extracted:imports:src/project/regen.js=>src/project/markers.js"
+   ]
+  },
+  "module:src/project/regen.js": {
+   "out": [
+    "extracted:imports:src/project/regen.js=>src/project/config.js",
+    "extracted:imports:src/project/regen.js=>src/project/manifest.js",
+    "extracted:imports:src/project/regen.js=>src/project/markers.js",
+    "extracted:imports:src/project/regen.js=>src/project/targets.js"
+   ],
+   "in": [
+    "extracted:imports:src/project/cli.js=>src/project/regen.js"
+   ]
+  },
+  "module:src/project/targets.js": {
+   "out": [],
+   "in": [
+    "extracted:imports:src/project/conform.js=>src/project/targets.js",
+    "extracted:imports:src/project/regen.js=>src/project/targets.js"
    ]
   },
   "module:src/render/camera-rig.js": {
@@ -58338,6 +62979,14 @@
     "test-suites-depends-on-playwright"
    ]
   },
+  "project-drivers": {
+   "out": [
+    "project-drivers-invokes-ts-plugin"
+   ],
+   "in": [
+    "agent-cli-invokes-project-drivers"
+   ]
+  },
   "projection-system": {
    "out": [
     "projection-system-calls-data-model",
@@ -58913,6 +63562,13 @@
     "toolbar-submits-edits-transactions"
    ]
   },
+  "ts-plugin": {
+   "out": [],
+   "in": [
+    "agent-cli-invokes-ts-plugin",
+    "project-drivers-invokes-ts-plugin"
+   ]
+  },
   "validator": {
    "out": [
     "validator-calls-contract-conformance",
@@ -59173,7 +63829,9 @@
       "agent-cli-calls-validator",
       "agent-cli-calls-verdict-boundary",
       "agent-cli-calls-verification-pipeline",
-      "agent-cli-invokes-semantic-abstraction"
+      "agent-cli-invokes-project-drivers",
+      "agent-cli-invokes-semantic-abstraction",
+      "agent-cli-invokes-ts-plugin"
      ],
      "events": [],
      "ports": [],
@@ -61859,7 +66517,38 @@
      "kind": "imports",
      "contract": null,
      "witnesses": [
-      "extracted:imports:cli/exegra.js=>cli/commands.js"
+      "extracted:imports:cli/exegra.js=>cli/commands.js",
+      "extracted:imports:cli/exegra.js=>cli/ir.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "module:cli/ir.js": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:cli/exegra.js=>cli/ir.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:cli/ir.js=>src/core/ir-compact.js"
      ],
      "events": [],
      "ports": [],
@@ -68807,6 +73496,41 @@
    ],
    "ports": []
   },
+  "module:src/core/ir-compact.js": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:cli/ir.js=>src/core/ir-compact.js",
+      "extracted:imports:src/core/relational-snapshot.js=>src/core/ir-compact.js",
+      "extracted:imports:src/plugins/typescript/census.js=>src/core/ir-compact.js",
+      "extracted:imports:src/plugins/typescript/index.js=>src/core/ir-compact.js",
+      "extracted:imports:src/plugins/typescript/snapshot.js=>src/core/ir-compact.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/core/ir-compact.js=>src/core/sha256.js",
+      "extracted:imports:src/core/ir-compact.js=>src/core/spec-ir.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
   "module:src/core/journey.js": {
    "authority": "derived",
    "groups": [
@@ -69996,6 +74720,36 @@
    ],
    "ports": []
   },
+  "module:src/core/relational-snapshot.js": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/plugins/typescript/snapshot.js=>src/core/relational-snapshot.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/core/relational-snapshot.js=>src/core/ir-compact.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
   "module:src/core/relational-storage.js": {
    "authority": "derived",
    "groups": [
@@ -70247,6 +75001,7 @@
       "extracted:imports:src/core/claims/exploration.js=>src/core/sha256.js",
       "extracted:imports:src/core/extraction.js=>src/core/sha256.js",
       "extracted:imports:src/core/identity.js=>src/core/sha256.js",
+      "extracted:imports:src/core/ir-compact.js=>src/core/sha256.js",
       "extracted:imports:src/core/recorded-trace.js=>src/core/sha256.js",
       "extracted:imports:src/core/spec-ir.js=>src/core/sha256.js",
       "extracted:imports:src/ui/realisation-panel.js=>src/core/sha256.js",
@@ -70281,6 +75036,19 @@
   "module:src/core/spec-ir.js": {
    "authority": "derived",
    "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/core/ir-compact.js=>src/core/spec-ir.js",
+      "extracted:imports:src/plugins/typescript/catalogue.js=>src/core/spec-ir.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    },
     {
      "direction": "out",
      "kind": "imports",
@@ -70833,6 +75601,1130 @@
       "extracted:imports:src/app/session.js=>src/persist/client.js",
       "extracted:imports:src/ui/realisation-panel.js=>src/persist/client.js",
       "extracted:imports:src/ui/toolbar.js=>src/persist/client.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "module:src/plugins/typescript/bindings.js": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/plugins/typescript/catalogue.js=>src/plugins/typescript/bindings.js",
+      "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/bindings.js",
+      "extracted:imports:src/plugins/typescript/lift/lifter.js=>src/plugins/typescript/bindings.js",
+      "extracted:imports:src/plugins/typescript/mine-files.js=>src/plugins/typescript/bindings.js",
+      "extracted:imports:src/plugins/typescript/packs.js=>src/plugins/typescript/bindings.js",
+      "extracted:imports:src/plugins/typescript/pipeline.js=>src/plugins/typescript/bindings.js",
+      "extracted:imports:src/plugins/typescript/target.js=>src/plugins/typescript/bindings.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "module:src/plugins/typescript/biome.default.json": {
+   "authority": "derived",
+   "groups": [],
+   "ports": []
+  },
+  "module:src/plugins/typescript/catalogue.js": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/catalogue.js",
+      "extracted:imports:src/plugins/typescript/lift/lifter.js=>src/plugins/typescript/catalogue.js",
+      "extracted:imports:src/plugins/typescript/packs.js=>src/plugins/typescript/catalogue.js",
+      "extracted:imports:src/plugins/typescript/pipeline.js=>src/plugins/typescript/catalogue.js",
+      "extracted:imports:src/plugins/typescript/target.js=>src/plugins/typescript/catalogue.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/plugins/typescript/catalogue.js=>src/core/spec-ir.js",
+      "extracted:imports:src/plugins/typescript/catalogue.js=>src/plugins/typescript/bindings.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "module:src/plugins/typescript/census.js": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/plugins/typescript/cli.js=>src/plugins/typescript/census.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/plugins/typescript/census.js=>src/core/ir-compact.js",
+      "extracted:imports:src/plugins/typescript/census.js=>src/plugins/typescript/config.js",
+      "extracted:imports:src/plugins/typescript/census.js=>src/plugins/typescript/driver.js",
+      "extracted:imports:src/plugins/typescript/census.js=>src/plugins/typescript/format.js",
+      "extracted:imports:src/plugins/typescript/census.js=>src/plugins/typescript/lines.js",
+      "extracted:imports:src/plugins/typescript/census.js=>src/plugins/typescript/project.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "module:src/plugins/typescript/cli.js": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/plugins/typescript/cli.js=>src/plugins/typescript/census.js",
+      "extracted:imports:src/plugins/typescript/cli.js=>src/plugins/typescript/index.js",
+      "extracted:imports:src/plugins/typescript/cli.js=>src/plugins/typescript/mine-files.js",
+      "extracted:imports:src/plugins/typescript/cli.js=>src/plugins/typescript/snapshot.js",
+      "extracted:imports:src/plugins/typescript/cli.js=>src/plugins/typescript/swap.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "module:src/plugins/typescript/config.js": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/plugins/typescript/census.js=>src/plugins/typescript/config.js",
+      "extracted:imports:src/plugins/typescript/format.js=>src/plugins/typescript/config.js",
+      "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/config.js",
+      "extracted:imports:src/plugins/typescript/lift/css.js=>src/plugins/typescript/config.js",
+      "extracted:imports:src/plugins/typescript/lift/lifter.js=>src/plugins/typescript/config.js",
+      "extracted:imports:src/plugins/typescript/lift/module.js=>src/plugins/typescript/config.js",
+      "extracted:imports:src/plugins/typescript/mine-files.js=>src/plugins/typescript/config.js",
+      "extracted:imports:src/plugins/typescript/origin.js=>src/plugins/typescript/config.js",
+      "extracted:imports:src/plugins/typescript/project.js=>src/plugins/typescript/config.js",
+      "extracted:imports:src/plugins/typescript/swap.js=>src/plugins/typescript/config.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "module:src/plugins/typescript/convert.js": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/convert.js",
+      "extracted:imports:src/plugins/typescript/pipeline.js=>src/plugins/typescript/convert.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/plugins/typescript/convert.js=>src/plugins/typescript/lift/lifter.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "module:src/plugins/typescript/driver.js": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/plugins/typescript/census.js=>src/plugins/typescript/driver.js",
+      "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/driver.js",
+      "extracted:imports:src/plugins/typescript/swap.js=>src/plugins/typescript/driver.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/plugins/typescript/driver.js=>src/plugins/typescript/format.js",
+      "extracted:imports:src/plugins/typescript/driver.js=>src/plugins/typescript/lift/ui.js",
+      "extracted:imports:src/plugins/typescript/driver.js=>src/plugins/typescript/lower/ui.js",
+      "extracted:imports:src/plugins/typescript/driver.js=>src/plugins/typescript/pipeline.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "module:src/plugins/typescript/format.js": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/plugins/typescript/census.js=>src/plugins/typescript/format.js",
+      "extracted:imports:src/plugins/typescript/driver.js=>src/plugins/typescript/format.js",
+      "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/format.js",
+      "extracted:imports:src/plugins/typescript/swap.js=>src/plugins/typescript/format.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/plugins/typescript/format.js=>src/plugins/typescript/config.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "module:src/plugins/typescript/index.js": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/plugins/typescript/cli.js=>src/plugins/typescript/index.js",
+      "extracted:imports:src/plugins/typescript/target.js=>src/plugins/typescript/index.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/plugins/typescript/index.js=>src/core/ir-compact.js",
+      "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/bindings.js",
+      "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/catalogue.js",
+      "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/config.js",
+      "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/convert.js",
+      "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/driver.js",
+      "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/format.js",
+      "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/lift/css.js",
+      "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/lines.js",
+      "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/lower/lowerer.js",
+      "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/lower/ui.js",
+      "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/packs.js",
+      "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/pipeline.js",
+      "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/profile-dir.js",
+      "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/project.js",
+      "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/spelling/settle.js",
+      "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/spelling/sidecar.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "module:src/plugins/typescript/lift/css.js": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/lift/css.js",
+      "extracted:imports:src/plugins/typescript/lift/ui.js=>src/plugins/typescript/lift/css.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/plugins/typescript/lift/css.js=>src/plugins/typescript/config.js",
+      "extracted:imports:src/plugins/typescript/lift/css.js=>src/plugins/typescript/lift/lifter.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "module:src/plugins/typescript/lift/lifter.js": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/plugins/typescript/convert.js=>src/plugins/typescript/lift/lifter.js",
+      "extracted:imports:src/plugins/typescript/lift/css.js=>src/plugins/typescript/lift/lifter.js",
+      "extracted:imports:src/plugins/typescript/lift/module.js=>src/plugins/typescript/lift/lifter.js",
+      "extracted:imports:src/plugins/typescript/lift/ui.js=>src/plugins/typescript/lift/lifter.js",
+      "extracted:imports:src/plugins/typescript/spelling/profile.js=>src/plugins/typescript/lift/lifter.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/plugins/typescript/lift/lifter.js=>src/plugins/typescript/bindings.js",
+      "extracted:imports:src/plugins/typescript/lift/lifter.js=>src/plugins/typescript/catalogue.js",
+      "extracted:imports:src/plugins/typescript/lift/lifter.js=>src/plugins/typescript/config.js",
+      "extracted:imports:src/plugins/typescript/lift/lifter.js=>src/plugins/typescript/origin.js",
+      "extracted:imports:src/plugins/typescript/lift/lifter.js=>src/plugins/typescript/packs.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "module:src/plugins/typescript/lift/module.js": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/plugins/typescript/lift/ui.js=>src/plugins/typescript/lift/module.js",
+      "extracted:imports:src/plugins/typescript/mine-files.js=>src/plugins/typescript/lift/module.js",
+      "extracted:imports:src/plugins/typescript/pipeline.js=>src/plugins/typescript/lift/module.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/plugins/typescript/lift/module.js=>src/plugins/typescript/config.js",
+      "extracted:imports:src/plugins/typescript/lift/module.js=>src/plugins/typescript/lift/lifter.js",
+      "extracted:imports:src/plugins/typescript/lift/module.js=>src/plugins/typescript/lines.js",
+      "extracted:imports:src/plugins/typescript/lift/module.js=>src/plugins/typescript/origin.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "module:src/plugins/typescript/lift/ui.js": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/plugins/typescript/driver.js=>src/plugins/typescript/lift/ui.js",
+      "extracted:imports:src/plugins/typescript/lower/ui.js=>src/plugins/typescript/lift/ui.js",
+      "extracted:imports:src/plugins/typescript/mine-files.js=>src/plugins/typescript/lift/ui.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/plugins/typescript/lift/ui.js=>src/plugins/typescript/lift/css.js",
+      "extracted:imports:src/plugins/typescript/lift/ui.js=>src/plugins/typescript/lift/lifter.js",
+      "extracted:imports:src/plugins/typescript/lift/ui.js=>src/plugins/typescript/lift/module.js",
+      "extracted:imports:src/plugins/typescript/lift/ui.js=>src/plugins/typescript/origin.js",
+      "extracted:imports:src/plugins/typescript/lift/ui.js=>src/plugins/typescript/packs.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "module:src/plugins/typescript/lines.js": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/plugins/typescript/census.js=>src/plugins/typescript/lines.js",
+      "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/lines.js",
+      "extracted:imports:src/plugins/typescript/lift/module.js=>src/plugins/typescript/lines.js",
+      "extracted:imports:src/plugins/typescript/spelling/settle.js=>src/plugins/typescript/lines.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "module:src/plugins/typescript/lower/lowerer.js": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/lower/lowerer.js",
+      "extracted:imports:src/plugins/typescript/lower/ui.js=>src/plugins/typescript/lower/lowerer.js",
+      "extracted:imports:src/plugins/typescript/pipeline.js=>src/plugins/typescript/lower/lowerer.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "module:src/plugins/typescript/lower/ui.js": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/plugins/typescript/driver.js=>src/plugins/typescript/lower/ui.js",
+      "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/lower/ui.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/plugins/typescript/lower/ui.js=>src/plugins/typescript/lift/ui.js",
+      "extracted:imports:src/plugins/typescript/lower/ui.js=>src/plugins/typescript/lower/lowerer.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "module:src/plugins/typescript/mine-files.js": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/plugins/typescript/cli.js=>src/plugins/typescript/mine-files.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/plugins/typescript/mine-files.js=>src/plugins/typescript/bindings.js",
+      "extracted:imports:src/plugins/typescript/mine-files.js=>src/plugins/typescript/config.js",
+      "extracted:imports:src/plugins/typescript/mine-files.js=>src/plugins/typescript/lift/module.js",
+      "extracted:imports:src/plugins/typescript/mine-files.js=>src/plugins/typescript/lift/ui.js",
+      "extracted:imports:src/plugins/typescript/mine-files.js=>src/plugins/typescript/packs.js",
+      "extracted:imports:src/plugins/typescript/mine-files.js=>src/plugins/typescript/profile-dir.js",
+      "extracted:imports:src/plugins/typescript/mine-files.js=>src/plugins/typescript/project.js",
+      "extracted:imports:src/plugins/typescript/mine-files.js=>src/plugins/typescript/spelling/mine.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "module:src/plugins/typescript/origin.js": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/plugins/typescript/lift/lifter.js=>src/plugins/typescript/origin.js",
+      "extracted:imports:src/plugins/typescript/lift/module.js=>src/plugins/typescript/origin.js",
+      "extracted:imports:src/plugins/typescript/lift/ui.js=>src/plugins/typescript/origin.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/plugins/typescript/origin.js=>src/plugins/typescript/config.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "module:src/plugins/typescript/packs.js": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/packs.js",
+      "extracted:imports:src/plugins/typescript/lift/lifter.js=>src/plugins/typescript/packs.js",
+      "extracted:imports:src/plugins/typescript/lift/ui.js=>src/plugins/typescript/packs.js",
+      "extracted:imports:src/plugins/typescript/mine-files.js=>src/plugins/typescript/packs.js",
+      "extracted:imports:src/plugins/typescript/pipeline.js=>src/plugins/typescript/packs.js",
+      "extracted:imports:src/plugins/typescript/target.js=>src/plugins/typescript/packs.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/plugins/typescript/packs.js=>src/plugins/typescript/bindings.js",
+      "extracted:imports:src/plugins/typescript/packs.js=>src/plugins/typescript/catalogue.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "module:src/plugins/typescript/packs/10-es.json": {
+   "authority": "derived",
+   "groups": [],
+   "ports": []
+  },
+  "module:src/plugins/typescript/packs/11-web.json": {
+   "authority": "derived",
+   "groups": [],
+   "ports": []
+  },
+  "module:src/plugins/typescript/packs/12-node.json": {
+   "authority": "derived",
+   "groups": [],
+   "ports": []
+  },
+  "module:src/plugins/typescript/packs/13-bun.json": {
+   "authority": "derived",
+   "groups": [],
+   "ports": []
+  },
+  "module:src/plugins/typescript/packs/20-drizzle-orm.json": {
+   "authority": "derived",
+   "groups": [],
+   "ports": []
+  },
+  "module:src/plugins/typescript/packs/21-postgres.json": {
+   "authority": "derived",
+   "groups": [],
+   "ports": []
+  },
+  "module:src/plugins/typescript/packs/22-elysia.json": {
+   "authority": "derived",
+   "groups": [],
+   "ports": []
+  },
+  "module:src/plugins/typescript/packs/23-zod.json": {
+   "authority": "derived",
+   "groups": [],
+   "ports": []
+  },
+  "module:src/plugins/typescript/packs/24-otel.json": {
+   "authority": "derived",
+   "groups": [],
+   "ports": []
+  },
+  "module:src/plugins/typescript/packs/25-react.json": {
+   "authority": "derived",
+   "groups": [],
+   "ports": []
+  },
+  "module:src/plugins/typescript/pipeline.js": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/plugins/typescript/driver.js=>src/plugins/typescript/pipeline.js",
+      "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/pipeline.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/plugins/typescript/pipeline.js=>src/plugins/typescript/bindings.js",
+      "extracted:imports:src/plugins/typescript/pipeline.js=>src/plugins/typescript/catalogue.js",
+      "extracted:imports:src/plugins/typescript/pipeline.js=>src/plugins/typescript/convert.js",
+      "extracted:imports:src/plugins/typescript/pipeline.js=>src/plugins/typescript/lift/module.js",
+      "extracted:imports:src/plugins/typescript/pipeline.js=>src/plugins/typescript/lower/lowerer.js",
+      "extracted:imports:src/plugins/typescript/pipeline.js=>src/plugins/typescript/packs.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "module:src/plugins/typescript/profile-dir.js": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/profile-dir.js",
+      "extracted:imports:src/plugins/typescript/mine-files.js=>src/plugins/typescript/profile-dir.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "module:src/plugins/typescript/project.js": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/plugins/typescript/census.js=>src/plugins/typescript/project.js",
+      "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/project.js",
+      "extracted:imports:src/plugins/typescript/mine-files.js=>src/plugins/typescript/project.js",
+      "extracted:imports:src/plugins/typescript/swap.js=>src/plugins/typescript/project.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/plugins/typescript/project.js=>src/plugins/typescript/config.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "module:src/plugins/typescript/snapshot.js": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/plugins/typescript/cli.js=>src/plugins/typescript/snapshot.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/plugins/typescript/snapshot.js=>src/core/ir-compact.js",
+      "extracted:imports:src/plugins/typescript/snapshot.js=>src/core/relational-snapshot.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "module:src/plugins/typescript/spelling/mine.js": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/plugins/typescript/mine-files.js=>src/plugins/typescript/spelling/mine.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/plugins/typescript/spelling/mine.js=>src/plugins/typescript/spelling/profile.js",
+      "extracted:imports:src/plugins/typescript/spelling/mine.js=>src/plugins/typescript/spelling/sidecar.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "module:src/plugins/typescript/spelling/profile.js": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/plugins/typescript/spelling/mine.js=>src/plugins/typescript/spelling/profile.js",
+      "extracted:imports:src/plugins/typescript/spelling/sidecar.js=>src/plugins/typescript/spelling/profile.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/plugins/typescript/spelling/profile.js=>src/plugins/typescript/lift/lifter.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "module:src/plugins/typescript/spelling/settle.js": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/spelling/settle.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/plugins/typescript/spelling/settle.js=>src/plugins/typescript/lines.js",
+      "extracted:imports:src/plugins/typescript/spelling/settle.js=>src/plugins/typescript/spelling/sidecar.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "module:src/plugins/typescript/spelling/sidecar.js": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/spelling/sidecar.js",
+      "extracted:imports:src/plugins/typescript/spelling/mine.js=>src/plugins/typescript/spelling/sidecar.js",
+      "extracted:imports:src/plugins/typescript/spelling/settle.js=>src/plugins/typescript/spelling/sidecar.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/plugins/typescript/spelling/sidecar.js=>src/plugins/typescript/spelling/profile.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "module:src/plugins/typescript/swap.js": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/plugins/typescript/cli.js=>src/plugins/typescript/swap.js",
+      "extracted:imports:src/plugins/typescript/target.js=>src/plugins/typescript/swap.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/plugins/typescript/swap.js=>src/plugins/typescript/config.js",
+      "extracted:imports:src/plugins/typescript/swap.js=>src/plugins/typescript/driver.js",
+      "extracted:imports:src/plugins/typescript/swap.js=>src/plugins/typescript/format.js",
+      "extracted:imports:src/plugins/typescript/swap.js=>src/plugins/typescript/project.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "module:src/plugins/typescript/target.js": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/plugins/typescript/target.js=>src/plugins/typescript/bindings.js",
+      "extracted:imports:src/plugins/typescript/target.js=>src/plugins/typescript/catalogue.js",
+      "extracted:imports:src/plugins/typescript/target.js=>src/plugins/typescript/index.js",
+      "extracted:imports:src/plugins/typescript/target.js=>src/plugins/typescript/packs.js",
+      "extracted:imports:src/plugins/typescript/target.js=>src/plugins/typescript/swap.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "module:src/project/cli.js": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/project/cli.js=>src/project/conform.js",
+      "extracted:imports:src/project/cli.js=>src/project/regen.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "module:src/project/config.js": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/project/conform.js=>src/project/config.js",
+      "extracted:imports:src/project/regen.js=>src/project/config.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "module:src/project/conform.js": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/project/cli.js=>src/project/conform.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/project/conform.js=>src/project/config.js",
+      "extracted:imports:src/project/conform.js=>src/project/manifest.js",
+      "extracted:imports:src/project/conform.js=>src/project/markers.js",
+      "extracted:imports:src/project/conform.js=>src/project/targets.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "module:src/project/manifest.js": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/project/conform.js=>src/project/manifest.js",
+      "extracted:imports:src/project/regen.js=>src/project/manifest.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "module:src/project/markers.js": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/project/conform.js=>src/project/markers.js",
+      "extracted:imports:src/project/regen.js=>src/project/markers.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "module:src/project/regen.js": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/project/cli.js=>src/project/regen.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/project/regen.js=>src/project/config.js",
+      "extracted:imports:src/project/regen.js=>src/project/manifest.js",
+      "extracted:imports:src/project/regen.js=>src/project/markers.js",
+      "extracted:imports:src/project/regen.js=>src/project/targets.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "module:src/project/targets.js": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/project/conform.js=>src/project/targets.js",
+      "extracted:imports:src/project/regen.js=>src/project/targets.js"
      ],
      "events": [],
      "ports": [],
@@ -73150,6 +79042,36 @@
    ],
    "ports": []
   },
+  "project-drivers": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "invokes",
+     "contract": null,
+     "witnesses": [
+      "agent-cli-invokes-project-drivers"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:invokes:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "invokes",
+     "contract": null,
+     "witnesses": [
+      "project-drivers-invokes-ts-plugin"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:invokes:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
   "projection-system": {
    "authority": "derived",
    "groups": [
@@ -75442,6 +81364,25 @@
      ]
     }
    ]
+  },
+  "ts-plugin": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "invokes",
+     "contract": null,
+     "witnesses": [
+      "agent-cli-invokes-ts-plugin",
+      "project-drivers-invokes-ts-plugin"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:invokes:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
   },
   "validator": {
    "authority": "derived",

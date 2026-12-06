@@ -6421,7 +6421,7 @@
     {
      "spec": "../engine/lean/exegra-lean.mjs",
      "how": "dynamic",
-     "resolved": null,
+     "resolved": "src/engine/lean/exegra-lean.mjs",
      "external": false
     }
    ]
@@ -16298,7 +16298,7 @@
    "claim": "runtime-stores-modelled",
    "ref": "tests/core/runtime-data-complete.test.js",
    "file": "tests/core/runtime-data-complete.test.js",
-   "line": 136
+   "line": 158
   },
   {
    "claim": "faults-realisable-by-runtime",

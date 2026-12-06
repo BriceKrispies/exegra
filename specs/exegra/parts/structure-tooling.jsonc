@@ -750,20 +750,6 @@
       "from": "project-drivers",
       "to": "ts-plugin",
       "description": "Lifts, lowers, validates and reads markers through the plugin's target interface (target.js), never its lifter or lowerer."
-    },
-    {
-      "id": "ts-plugin-imports-spec-ir",
-      "kind": "imports",
-      "from": "ts-plugin",
-      "to": "spec-ir",
-      "description": "Validates lifted modules and scores units with the container's validator, registry and classifier."
-    },
-    {
-      "id": "ts-plugin-imports-relational-derivation",
-      "kind": "imports",
-      "from": "ts-plugin",
-      "to": "relational-derivation",
-      "description": "Derives the schema snapshot, route table, query shapes and migration intent of a spec directory it wrote."
     }
   ]
 }

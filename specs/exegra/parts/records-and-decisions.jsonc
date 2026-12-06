@@ -1146,6 +1146,89 @@
       ],
       "retention": "tests/fixtures/fn-cases.json, whose expected outcomes tools/fn-cases.js --write fills from the Lean core, committed.",
       "description": "The shared case table the JavaScript evaluator of functions is held to (docs/business-language.md, section 7.3)."
+    },
+    {
+      "id": "target-spec-module",
+      "name": "Stored Spec IR module of a target project",
+      "owner": "ts-plugin",
+      "key": [
+        "file"
+      ],
+      "fields": [
+        {
+          "name": "file",
+          "type": "relative-path",
+          "description": "The source file's path under the project root; the module is <spec>/<file>.ir.json and its sidecar <spec>/<file>.spelling.json."
+        },
+        {
+          "name": "encoding",
+          "type": "text",
+          "description": "compact (docs/ir-compact.md) or canonical JSON."
+        },
+        {
+          "name": "module",
+          "type": "json"
+        },
+        {
+          "name": "sidecar",
+          "type": "json"
+        }
+      ],
+      "retention": "Under the spec directory a lift is given: <spec>/<file>.ir.json and <spec>/<file>.spelling.json per source file and <spec>/census.json, written by exegra ts lift (src/plugins/typescript/index.js) and by exegra regen, which also rewrites <spec>/census.json (src/project/regen.js); exegra ir encode and exegra ir decode (cli/ir.js) rewrite modules between the two encodings. Committed in the target project, never in this repository.",
+      "description": "The stored form of one source file of a target project: the IR module (container 1.2.0) that holds its meaning and the spelling sidecar that holds how it was written, from which a lower reproduces the file byte for byte."
+    },
+    {
+      "id": "generation-manifest",
+      "name": "Generation-gap manifest",
+      "owner": "project-drivers",
+      "key": [
+        "path"
+      ],
+      "fields": [
+        {
+          "name": "path",
+          "type": "relative-path"
+        },
+        {
+          "name": "producer",
+          "type": "text",
+          "description": "The plugin id for a generated file, hand or derived otherwise."
+        },
+        {
+          "name": "source",
+          "type": "hash"
+        },
+        {
+          "name": "spec",
+          "type": "hash"
+        },
+        {
+          "name": "markers",
+          "type": "text"
+        }
+      ],
+      "retention": "<spec>/manifest.tsv (exegra-manifest 1), rewritten whole by exegra regen (src/project/manifest.js) and committed with the stored spec in the target project.",
+      "description": "One row per path a project tracks with exactly one producer, and the hashes regen compares to tell which side of a generated file changed."
+    },
+    {
+      "id": "target-source-file",
+      "name": "Source file of a target project",
+      "owner": "project-drivers",
+      "key": [
+        "path"
+      ],
+      "fields": [
+        {
+          "name": "path",
+          "type": "relative-path"
+        },
+        {
+          "name": "text",
+          "type": "text"
+        }
+      ],
+      "retention": "The target project's own tree. exegra regen (lowered files) rewrites a file whose spec changed or whose source is missing (src/project/regen.js); exegra ts lower --out writes lowered files under the directory given; exegra ts swap writes lowered text over the listed files while the project's tests run and writes the original text back afterwards (src/plugins/typescript/swap.js).",
+      "description": "A source file the stored spec generates; hand-written foreign files are never written, only hashed."
     }
   ],
   "copies": [
@@ -1552,6 +1635,36 @@
         "mechanism": "Tx (src/core/operations.js) copies both texts; discarded on failure, swapped in by #commit on success"
       },
       "description": "Working copies of the specification and layout texts, the affected entity ids and the specEdited and layoutEdited flags of one transaction."
+    },
+    {
+      "id": "ts-plugin-outputs",
+      "name": "TypeScript plugin outputs",
+      "of": [
+        "target-spec-module",
+        "target-source-file"
+      ],
+      "heldBy": "ts-plugin",
+      "scope": "per-session",
+      "freshness": {
+        "bound": "one invocation",
+        "mechanism": "each command reads its inputs at its start and writes its files where the caller says"
+      },
+      "description": "The files of ts census --out (per-file census rows), ts mine --out (a mined spelling profile), ts snapshot --out (schema snapshot, routes and query shapes), ts migrate --out (the migration op) and ts lift-part --part (one group's census rows, read back by the parent lift). An isolated lift writes roots.txt and files-<n>.txt lists into a temporary directory it deletes; the formatter writes text through a scratch directory exegra-ts-fmt-<random> it deletes, or, for non-ASCII text in the project's own directory, a short-lived sibling .exegra-fmt-<hash> file."
+    },
+    {
+      "id": "project-driver-reports",
+      "name": "Project driver reports",
+      "of": [
+        "target-spec-module",
+        "generation-manifest"
+      ],
+      "heldBy": "project-drivers",
+      "scope": "per-session",
+      "freshness": {
+        "bound": "the last exegra regen or exegra conform",
+        "mechanism": "rewritten whole by each run"
+      },
+      "description": "exegra regen writes reports/unlifted.json and reports/UNLIFTED.md under the configured reports directory (the unlifted markers per file and area); exegra conform writes census.json and UNLIFTED.md into the conform work directory under the configured state directory, and the machine-readable report to conform --report and its Markdown to conform --markdown when given."
     }
   ],
   "decisions": [

@@ -8,7 +8,7 @@
    "kind": "subsystem",
    "implicit": false,
    "knowledge": "transparent",
-   "elements": 20
+   "elements": 21
   },
   {
    "id": "ai-coding-agent",
@@ -431,6 +431,13 @@
    "elements": 2
   },
   {
+   "id": "relational-derivation",
+   "kind": "component",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 2
+  },
+  {
    "id": "req-step",
    "kind": "component",
    "implicit": false,
@@ -498,7 +505,7 @@
    "kind": "component",
    "implicit": false,
    "knowledge": "transparent",
-   "elements": 3
+   "elements": 4
   },
   {
    "id": "spec-layers",
@@ -533,7 +540,7 @@
    "kind": "subsystem",
    "implicit": false,
    "knowledge": "transparent",
-   "elements": 121
+   "elements": 170
   },
   {
    "id": "transactions",
@@ -2332,6 +2339,41 @@
    }
   },
   {
+   "key": "agent-interface->spec-ir:imports",
+   "from": "agent-interface",
+   "to": "spec-ir",
+   "kind": "imports",
+   "class": "static",
+   "lifted": true,
+   "witnesses": [
+    "extracted:imports:cli/ir.js=>src/core/ir-compact.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:cli/ir.js=>src/core/ir-compact.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "agent-interface",
+     "to": "spec-ir",
+     "kind": "imports"
+    }
+   }
+  },
+  {
    "key": "agent-interface->spec-layers:imports",
    "from": "agent-interface",
    "to": "spec-layers",
@@ -2554,18 +2596,20 @@
     "agent-cli-calls-generators",
     "agent-cli-calls-markdown-importer",
     "agent-cli-calls-test-suites",
-    "agent-cli-calls-verification-pipeline"
+    "agent-cli-calls-verification-pipeline",
+    "agent-cli-invokes-project-drivers",
+    "agent-cli-invokes-ts-plugin"
    ],
    "summary": {
-    "count": 5,
+    "count": 7,
     "kinds": {
-     "invokes": 5
+     "invokes": 7
     },
     "contracts": [],
     "carries": [],
     "delivery": [],
     "provenance": {
-     "declared": 5
+     "declared": 7
     },
     "ports": []
    },
@@ -2575,7 +2619,9 @@
      "agent-cli-calls-generators",
      "agent-cli-calls-markdown-importer",
      "agent-cli-calls-test-suites",
-     "agent-cli-calls-verification-pipeline"
+     "agent-cli-calls-verification-pipeline",
+     "agent-cli-invokes-project-drivers",
+     "agent-cli-invokes-ts-plugin"
     ],
     "reads": [],
     "query": {
@@ -13215,6 +13261,41 @@
    }
   },
   {
+   "key": "relational-derivation->spec-ir:imports",
+   "from": "relational-derivation",
+   "to": "spec-ir",
+   "kind": "imports",
+   "class": "static",
+   "lifted": true,
+   "witnesses": [
+    "extracted:imports:src/core/relational-snapshot.js=>src/core/ir-compact.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/relational-snapshot.js=>src/core/ir-compact.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "relational-derivation",
+     "to": "spec-ir",
+     "kind": "imports"
+    }
+   }
+  },
+  {
    "key": "req-step->lean-call-boundary:imports",
    "from": "req-step",
    "to": "lean-call-boundary",
@@ -14707,23 +14788,25 @@
    "class": "static",
    "lifted": true,
    "witnesses": [
+    "extracted:imports:src/core/ir-compact.js=>src/core/sha256.js",
     "extracted:imports:src/core/spec-ir.js=>src/core/sha256.js"
    ],
    "summary": {
-    "count": 1,
+    "count": 2,
     "kinds": {
-     "imports": 1
+     "imports": 2
     },
     "contracts": [],
     "carries": [],
     "delivery": [],
     "provenance": {
-     "extracted": 1
+     "extracted": 2
     },
     "ports": []
    },
    "footprint": {
     "witnesses": [
+     "extracted:imports:src/core/ir-compact.js=>src/core/sha256.js",
      "extracted:imports:src/core/spec-ir.js=>src/core/sha256.js"
     ],
     "reads": [],
@@ -16261,6 +16344,41 @@
    }
   },
   {
+   "key": "tooling->relational-derivation:imports",
+   "from": "tooling",
+   "to": "relational-derivation",
+   "kind": "imports",
+   "class": "static",
+   "lifted": true,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/snapshot.js=>src/core/relational-snapshot.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/snapshot.js=>src/core/relational-snapshot.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "tooling",
+     "to": "relational-derivation",
+     "kind": "imports"
+    }
+   }
+  },
+  {
    "key": "tooling->semantic-abstraction:imports",
    "from": "tooling",
    "to": "semantic-abstraction",
@@ -16436,6 +16554,47 @@
      "from": "tooling",
      "to": "simulation-engine",
      "kind": "invokes"
+    }
+   }
+  },
+  {
+   "key": "tooling->spec-ir:imports",
+   "from": "tooling",
+   "to": "spec-ir",
+   "kind": "imports",
+   "class": "static",
+   "lifted": true,
+   "witnesses": [
+    "extracted:imports:src/plugins/typescript/catalogue.js=>src/core/spec-ir.js",
+    "extracted:imports:src/plugins/typescript/census.js=>src/core/ir-compact.js",
+    "extracted:imports:src/plugins/typescript/index.js=>src/core/ir-compact.js",
+    "extracted:imports:src/plugins/typescript/snapshot.js=>src/core/ir-compact.js"
+   ],
+   "summary": {
+    "count": 4,
+    "kinds": {
+     "imports": 4
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 4
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/plugins/typescript/catalogue.js=>src/core/spec-ir.js",
+     "extracted:imports:src/plugins/typescript/census.js=>src/core/ir-compact.js",
+     "extracted:imports:src/plugins/typescript/index.js=>src/core/ir-compact.js",
+     "extracted:imports:src/plugins/typescript/snapshot.js=>src/core/ir-compact.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "tooling",
+     "to": "spec-ir",
+     "kind": "imports"
     }
    }
   },
@@ -19736,6 +19895,7 @@
    "extracted:imports:cli/composition-commands.js=>cli/context.js",
    "extracted:imports:cli/context.js=>cli/locations.js",
    "extracted:imports:cli/exegra.js=>cli/commands.js",
+   "extracted:imports:cli/exegra.js=>cli/ir.js",
    "extracted:imports:cli/model-commands.js=>cli/context.js",
    "extracted:imports:cli/model-commands.js=>cli/recorded.js",
    "extracted:imports:cli/read-commands.js=>cli/context.js",
@@ -20177,6 +20337,7 @@
   "reader-pages": [],
   "recorded-traces": [],
   "refinement-checker": [],
+  "relational-derivation": [],
   "req-step": [
    "extracted:imports:formal/Exegra/Api/Req.lean=>formal/Exegra/Req/Json.lean",
    "extracted:imports:formal/Exegra/Req.lean=>formal/Exegra/Req/Json.lean",
@@ -20223,6 +20384,7 @@
    "extracted:imports:src/app/engine-worker.js=>src/core/engine.js"
   ],
   "spec-ir": [
+   "extracted:imports:src/core/ir-compact.js=>src/core/spec-ir.js",
    "extracted:imports:src/core/spec-ir.js=>src/core/spec-ir-catalogue.js"
   ],
   "spec-layers": [
@@ -20256,6 +20418,100 @@
    "extracted:imports:src/core/generate/index.js=>src/core/generate/task-manifest.js",
    "extracted:imports:src/core/generate/task-manifest.js=>src/core/generate/claims-report.js",
    "extracted:imports:src/core/generate/task-manifest.js=>src/core/generate/manifest.js",
+   "extracted:imports:src/plugins/typescript/catalogue.js=>src/plugins/typescript/bindings.js",
+   "extracted:imports:src/plugins/typescript/census.js=>src/plugins/typescript/config.js",
+   "extracted:imports:src/plugins/typescript/census.js=>src/plugins/typescript/driver.js",
+   "extracted:imports:src/plugins/typescript/census.js=>src/plugins/typescript/format.js",
+   "extracted:imports:src/plugins/typescript/census.js=>src/plugins/typescript/lines.js",
+   "extracted:imports:src/plugins/typescript/census.js=>src/plugins/typescript/project.js",
+   "extracted:imports:src/plugins/typescript/cli.js=>src/plugins/typescript/census.js",
+   "extracted:imports:src/plugins/typescript/cli.js=>src/plugins/typescript/index.js",
+   "extracted:imports:src/plugins/typescript/cli.js=>src/plugins/typescript/mine-files.js",
+   "extracted:imports:src/plugins/typescript/cli.js=>src/plugins/typescript/snapshot.js",
+   "extracted:imports:src/plugins/typescript/cli.js=>src/plugins/typescript/swap.js",
+   "extracted:imports:src/plugins/typescript/convert.js=>src/plugins/typescript/lift/lifter.js",
+   "extracted:imports:src/plugins/typescript/driver.js=>src/plugins/typescript/format.js",
+   "extracted:imports:src/plugins/typescript/driver.js=>src/plugins/typescript/lift/ui.js",
+   "extracted:imports:src/plugins/typescript/driver.js=>src/plugins/typescript/lower/ui.js",
+   "extracted:imports:src/plugins/typescript/driver.js=>src/plugins/typescript/pipeline.js",
+   "extracted:imports:src/plugins/typescript/format.js=>src/plugins/typescript/config.js",
+   "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/bindings.js",
+   "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/catalogue.js",
+   "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/config.js",
+   "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/convert.js",
+   "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/driver.js",
+   "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/format.js",
+   "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/lift/css.js",
+   "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/lines.js",
+   "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/lower/lowerer.js",
+   "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/lower/ui.js",
+   "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/packs.js",
+   "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/pipeline.js",
+   "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/profile-dir.js",
+   "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/project.js",
+   "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/spelling/settle.js",
+   "extracted:imports:src/plugins/typescript/index.js=>src/plugins/typescript/spelling/sidecar.js",
+   "extracted:imports:src/plugins/typescript/lift/css.js=>src/plugins/typescript/config.js",
+   "extracted:imports:src/plugins/typescript/lift/css.js=>src/plugins/typescript/lift/lifter.js",
+   "extracted:imports:src/plugins/typescript/lift/lifter.js=>src/plugins/typescript/bindings.js",
+   "extracted:imports:src/plugins/typescript/lift/lifter.js=>src/plugins/typescript/catalogue.js",
+   "extracted:imports:src/plugins/typescript/lift/lifter.js=>src/plugins/typescript/config.js",
+   "extracted:imports:src/plugins/typescript/lift/lifter.js=>src/plugins/typescript/origin.js",
+   "extracted:imports:src/plugins/typescript/lift/lifter.js=>src/plugins/typescript/packs.js",
+   "extracted:imports:src/plugins/typescript/lift/module.js=>src/plugins/typescript/config.js",
+   "extracted:imports:src/plugins/typescript/lift/module.js=>src/plugins/typescript/lift/lifter.js",
+   "extracted:imports:src/plugins/typescript/lift/module.js=>src/plugins/typescript/lines.js",
+   "extracted:imports:src/plugins/typescript/lift/module.js=>src/plugins/typescript/origin.js",
+   "extracted:imports:src/plugins/typescript/lift/ui.js=>src/plugins/typescript/lift/css.js",
+   "extracted:imports:src/plugins/typescript/lift/ui.js=>src/plugins/typescript/lift/lifter.js",
+   "extracted:imports:src/plugins/typescript/lift/ui.js=>src/plugins/typescript/lift/module.js",
+   "extracted:imports:src/plugins/typescript/lift/ui.js=>src/plugins/typescript/origin.js",
+   "extracted:imports:src/plugins/typescript/lift/ui.js=>src/plugins/typescript/packs.js",
+   "extracted:imports:src/plugins/typescript/lower/ui.js=>src/plugins/typescript/lift/ui.js",
+   "extracted:imports:src/plugins/typescript/lower/ui.js=>src/plugins/typescript/lower/lowerer.js",
+   "extracted:imports:src/plugins/typescript/mine-files.js=>src/plugins/typescript/bindings.js",
+   "extracted:imports:src/plugins/typescript/mine-files.js=>src/plugins/typescript/config.js",
+   "extracted:imports:src/plugins/typescript/mine-files.js=>src/plugins/typescript/lift/module.js",
+   "extracted:imports:src/plugins/typescript/mine-files.js=>src/plugins/typescript/lift/ui.js",
+   "extracted:imports:src/plugins/typescript/mine-files.js=>src/plugins/typescript/packs.js",
+   "extracted:imports:src/plugins/typescript/mine-files.js=>src/plugins/typescript/profile-dir.js",
+   "extracted:imports:src/plugins/typescript/mine-files.js=>src/plugins/typescript/project.js",
+   "extracted:imports:src/plugins/typescript/mine-files.js=>src/plugins/typescript/spelling/mine.js",
+   "extracted:imports:src/plugins/typescript/origin.js=>src/plugins/typescript/config.js",
+   "extracted:imports:src/plugins/typescript/packs.js=>src/plugins/typescript/bindings.js",
+   "extracted:imports:src/plugins/typescript/packs.js=>src/plugins/typescript/catalogue.js",
+   "extracted:imports:src/plugins/typescript/pipeline.js=>src/plugins/typescript/bindings.js",
+   "extracted:imports:src/plugins/typescript/pipeline.js=>src/plugins/typescript/catalogue.js",
+   "extracted:imports:src/plugins/typescript/pipeline.js=>src/plugins/typescript/convert.js",
+   "extracted:imports:src/plugins/typescript/pipeline.js=>src/plugins/typescript/lift/module.js",
+   "extracted:imports:src/plugins/typescript/pipeline.js=>src/plugins/typescript/lower/lowerer.js",
+   "extracted:imports:src/plugins/typescript/pipeline.js=>src/plugins/typescript/packs.js",
+   "extracted:imports:src/plugins/typescript/project.js=>src/plugins/typescript/config.js",
+   "extracted:imports:src/plugins/typescript/spelling/mine.js=>src/plugins/typescript/spelling/profile.js",
+   "extracted:imports:src/plugins/typescript/spelling/mine.js=>src/plugins/typescript/spelling/sidecar.js",
+   "extracted:imports:src/plugins/typescript/spelling/profile.js=>src/plugins/typescript/lift/lifter.js",
+   "extracted:imports:src/plugins/typescript/spelling/settle.js=>src/plugins/typescript/lines.js",
+   "extracted:imports:src/plugins/typescript/spelling/settle.js=>src/plugins/typescript/spelling/sidecar.js",
+   "extracted:imports:src/plugins/typescript/spelling/sidecar.js=>src/plugins/typescript/spelling/profile.js",
+   "extracted:imports:src/plugins/typescript/swap.js=>src/plugins/typescript/config.js",
+   "extracted:imports:src/plugins/typescript/swap.js=>src/plugins/typescript/driver.js",
+   "extracted:imports:src/plugins/typescript/swap.js=>src/plugins/typescript/format.js",
+   "extracted:imports:src/plugins/typescript/swap.js=>src/plugins/typescript/project.js",
+   "extracted:imports:src/plugins/typescript/target.js=>src/plugins/typescript/bindings.js",
+   "extracted:imports:src/plugins/typescript/target.js=>src/plugins/typescript/catalogue.js",
+   "extracted:imports:src/plugins/typescript/target.js=>src/plugins/typescript/index.js",
+   "extracted:imports:src/plugins/typescript/target.js=>src/plugins/typescript/packs.js",
+   "extracted:imports:src/plugins/typescript/target.js=>src/plugins/typescript/swap.js",
+   "extracted:imports:src/project/cli.js=>src/project/conform.js",
+   "extracted:imports:src/project/cli.js=>src/project/regen.js",
+   "extracted:imports:src/project/conform.js=>src/project/config.js",
+   "extracted:imports:src/project/conform.js=>src/project/manifest.js",
+   "extracted:imports:src/project/conform.js=>src/project/markers.js",
+   "extracted:imports:src/project/conform.js=>src/project/targets.js",
+   "extracted:imports:src/project/regen.js=>src/project/config.js",
+   "extracted:imports:src/project/regen.js=>src/project/manifest.js",
+   "extracted:imports:src/project/regen.js=>src/project/markers.js",
+   "extracted:imports:src/project/regen.js=>src/project/targets.js",
    "extracted:imports:tools/cargo-outcomes.js=>cli/outcomes.js",
    "extracted:imports:tools/cargo-outcomes.js=>tools/junit.js",
    "extracted:imports:tools/cargo-outcomes.js=>tools/tree-stamp.js",
@@ -20272,6 +20528,7 @@
    "extracted:imports:tools/test-names.js=>cli/outcomes.js",
    "extracted:imports:tools/traceability.js=>tools/realisation-roots.js",
    "extracted:imports:tools/traceability.js=>tools/surface.js",
+   "project-drivers-invokes-ts-plugin",
    "reality-loop-depends-on-infrastructure-generator",
    "test-suites-calls-generators",
    "test-suites-calls-markdown-importer",
@@ -20359,7 +20616,9 @@
     "agent-cli-calls-workspace-service",
     "agent-cli-data-flow-workspace-service",
     "agent-cli-depends-on-nodejs-runtime",
+    "agent-cli-invokes-project-drivers",
     "agent-cli-invokes-semantic-abstraction",
+    "agent-cli-invokes-ts-plugin",
     "agent-cli-submits-edits-transactions",
     "extracted:imports:cli/admit-product.js=>src/core/expr.js",
     "extracted:imports:cli/admit-product.js=>src/core/layer-values.js",
@@ -20402,6 +20661,7 @@
     "extracted:imports:cli/context.js=>tools/cargo-outcomes.js",
     "extracted:imports:cli/context.js=>tools/realisation-roots.js",
     "extracted:imports:cli/context.js=>tools/workspace.js",
+    "extracted:imports:cli/ir.js=>src/core/ir-compact.js",
     "extracted:imports:cli/model-commands.js=>src/core/abstraction.js",
     "extracted:imports:cli/model-commands.js=>src/core/claims.js",
     "extracted:imports:cli/model-commands.js=>src/core/coherence.js",
@@ -21943,6 +22203,14 @@
     "extracted:imports:src/core/validate.js=>src/core/composition.js"
    ]
   },
+  "relational-derivation": {
+   "out": [
+    "extracted:imports:src/core/relational-snapshot.js=>src/core/ir-compact.js"
+   ],
+   "in": [
+    "extracted:imports:src/plugins/typescript/snapshot.js=>src/core/relational-snapshot.js"
+   ]
+  },
   "req-step": {
    "out": [
     "extracted:imports:formal/Exegra/Api/Req.lean=>formal/Exegra/Api/Basic.lean",
@@ -22167,9 +22435,17 @@
   },
   "spec-ir": {
    "out": [
+    "extracted:imports:src/core/ir-compact.js=>src/core/sha256.js",
     "extracted:imports:src/core/spec-ir.js=>src/core/sha256.js"
    ],
-   "in": []
+   "in": [
+    "extracted:imports:cli/ir.js=>src/core/ir-compact.js",
+    "extracted:imports:src/core/relational-snapshot.js=>src/core/ir-compact.js",
+    "extracted:imports:src/plugins/typescript/catalogue.js=>src/core/spec-ir.js",
+    "extracted:imports:src/plugins/typescript/census.js=>src/core/ir-compact.js",
+    "extracted:imports:src/plugins/typescript/index.js=>src/core/ir-compact.js",
+    "extracted:imports:src/plugins/typescript/snapshot.js=>src/core/ir-compact.js"
+   ]
   },
   "spec-layers": {
    "out": [
@@ -22213,6 +22489,7 @@
     "extracted:imports:src/core/generate/manifest.js=>src/core/stable-json.js",
     "extracted:imports:src/core/identity.js=>src/core/sha256.js",
     "extracted:imports:src/core/impact.js=>src/core/stable-json.js",
+    "extracted:imports:src/core/ir-compact.js=>src/core/sha256.js",
     "extracted:imports:src/core/recorded-trace.js=>src/core/sha256.js",
     "extracted:imports:src/core/spec-ir.js=>src/core/sha256.js",
     "extracted:imports:src/ui/realisation-panel.js=>src/core/sha256.js",
@@ -22258,6 +22535,11 @@
     "extracted:imports:src/core/generate/manifest.js=>src/core/stable-json.js",
     "extracted:imports:src/core/generate/task-manifest.js=>src/core/hash.js",
     "extracted:imports:src/core/generate/task-manifest.js=>src/core/query.js",
+    "extracted:imports:src/plugins/typescript/catalogue.js=>src/core/spec-ir.js",
+    "extracted:imports:src/plugins/typescript/census.js=>src/core/ir-compact.js",
+    "extracted:imports:src/plugins/typescript/index.js=>src/core/ir-compact.js",
+    "extracted:imports:src/plugins/typescript/snapshot.js=>src/core/ir-compact.js",
+    "extracted:imports:src/plugins/typescript/snapshot.js=>src/core/relational-snapshot.js",
     "extracted:imports:tools/cargo-outcomes.js=>src/core/evidence-ref.js",
     "extracted:imports:tools/check-spec.js=>src/core/analyze.js",
     "extracted:imports:tools/check-spec.js=>src/core/claims.js",
@@ -22333,6 +22615,8 @@
     "agent-cli-calls-markdown-importer",
     "agent-cli-calls-test-suites",
     "agent-cli-calls-verification-pipeline",
+    "agent-cli-invokes-project-drivers",
+    "agent-cli-invokes-ts-plugin",
     "extracted:imports:cli/change-commands.js=>cli/test-batch.js",
     "extracted:imports:cli/context.js=>tools/cargo-outcomes.js",
     "extracted:imports:cli/context.js=>tools/realisation-roots.js",
@@ -22712,6 +22996,7 @@
       "extracted:imports:cli/context.js=>tools/cargo-outcomes.js",
       "extracted:imports:cli/context.js=>tools/realisation-roots.js",
       "extracted:imports:cli/context.js=>tools/workspace.js",
+      "extracted:imports:cli/ir.js=>src/core/ir-compact.js",
       "extracted:imports:cli/model-commands.js=>src/core/abstraction.js",
       "extracted:imports:cli/model-commands.js=>src/core/claims.js",
       "extracted:imports:cli/model-commands.js=>src/core/coherence.js",
@@ -22805,7 +23090,9 @@
       "agent-cli-calls-validator",
       "agent-cli-calls-verdict-boundary",
       "agent-cli-calls-verification-pipeline",
+      "agent-cli-invokes-project-drivers",
       "agent-cli-invokes-semantic-abstraction",
+      "agent-cli-invokes-ts-plugin",
       "spec-guard-calls-filesystem"
      ],
      "events": [],
@@ -26846,6 +27133,36 @@
    ],
    "ports": []
   },
+  "relational-derivation": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/plugins/typescript/snapshot.js=>src/core/relational-snapshot.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/core/relational-snapshot.js=>src/core/ir-compact.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
   "req-step": {
    "authority": "derived",
    "groups": [
@@ -27512,10 +27829,28 @@
    "authority": "derived",
    "groups": [
     {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:cli/ir.js=>src/core/ir-compact.js",
+      "extracted:imports:src/core/relational-snapshot.js=>src/core/ir-compact.js",
+      "extracted:imports:src/plugins/typescript/catalogue.js=>src/core/spec-ir.js",
+      "extracted:imports:src/plugins/typescript/census.js=>src/core/ir-compact.js",
+      "extracted:imports:src/plugins/typescript/index.js=>src/core/ir-compact.js",
+      "extracted:imports:src/plugins/typescript/snapshot.js=>src/core/ir-compact.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    },
+    {
      "direction": "out",
      "kind": "imports",
      "contract": null,
      "witnesses": [
+      "extracted:imports:src/core/ir-compact.js=>src/core/sha256.js",
       "extracted:imports:src/core/spec-ir.js=>src/core/sha256.js"
      ],
      "events": [],
@@ -27662,6 +27997,7 @@
       "extracted:imports:src/core/generate/manifest.js=>src/core/stable-json.js",
       "extracted:imports:src/core/identity.js=>src/core/sha256.js",
       "extracted:imports:src/core/impact.js=>src/core/stable-json.js",
+      "extracted:imports:src/core/ir-compact.js=>src/core/sha256.js",
       "extracted:imports:src/core/recorded-trace.js=>src/core/sha256.js",
       "extracted:imports:src/core/spec-ir.js=>src/core/sha256.js",
       "extracted:imports:src/ui/realisation-panel.js=>src/core/sha256.js",
@@ -27768,6 +28104,8 @@
       "agent-cli-calls-markdown-importer",
       "agent-cli-calls-test-suites",
       "agent-cli-calls-verification-pipeline",
+      "agent-cli-invokes-project-drivers",
+      "agent-cli-invokes-ts-plugin",
       "realisation-panel-calls-generators"
      ],
      "events": [],
@@ -27877,6 +28215,11 @@
       "extracted:imports:src/core/generate/manifest.js=>src/core/stable-json.js",
       "extracted:imports:src/core/generate/task-manifest.js=>src/core/hash.js",
       "extracted:imports:src/core/generate/task-manifest.js=>src/core/query.js",
+      "extracted:imports:src/plugins/typescript/catalogue.js=>src/core/spec-ir.js",
+      "extracted:imports:src/plugins/typescript/census.js=>src/core/ir-compact.js",
+      "extracted:imports:src/plugins/typescript/index.js=>src/core/ir-compact.js",
+      "extracted:imports:src/plugins/typescript/snapshot.js=>src/core/ir-compact.js",
+      "extracted:imports:src/plugins/typescript/snapshot.js=>src/core/relational-snapshot.js",
       "extracted:imports:tools/cargo-outcomes.js=>src/core/evidence-ref.js",
       "extracted:imports:tools/check-spec.js=>src/core/analyze.js",
       "extracted:imports:tools/check-spec.js=>src/core/claims.js",
