@@ -1,0 +1,7 @@
+{"seq":0,"event":"sqlite__begin-write","payload":{"conn":"a"}}
+{"seq":1,"event":"sqlite__write-granted","payload":{"conn":"a"}}
+{"seq":2,"event":"sqlite__begin-write","payload":{"conn":"b"}}
+{"seq":3,"event":"sqlite__busy-timeout","payload":{"conn":"b"}}
+{"seq":4,"event":"sqlite__busy","payload":{"conn":"b"}}
+{"seq":5,"event":"sqlite__commit","payload":{"conn":"a"}}
+{"seq":6,"event":"sqlite__committed","payload":{"conn":"a"}}

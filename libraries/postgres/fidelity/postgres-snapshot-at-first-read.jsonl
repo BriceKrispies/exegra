@@ -1,0 +1,10 @@
+{"seq":0,"event":"postgres__begin","payload":{"tx":"t1","level":"rr"}}
+{"seq":1,"event":"postgres__begin","payload":{"tx":"t2","level":"rc"}}
+{"seq":2,"event":"postgres__write","payload":{"tx":"t2","key":"a","value":5}}
+{"seq":3,"event":"postgres__write-ok","payload":{"tx":"t2"}}
+{"seq":4,"event":"postgres__commit","payload":{"tx":"t2"}}
+{"seq":5,"event":"postgres__committed","payload":{"tx":"t2"}}
+{"seq":6,"event":"postgres__read","payload":{"tx":"t1","key":"a"}}
+{"seq":7,"event":"postgres__read-result","payload":{"tx":"t1","key":"a","value":5}}
+{"seq":8,"event":"postgres__commit","payload":{"tx":"t1"}}
+{"seq":9,"event":"postgres__committed","payload":{"tx":"t1"}}

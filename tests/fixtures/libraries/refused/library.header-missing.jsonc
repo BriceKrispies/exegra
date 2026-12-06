@@ -1,0 +1,1 @@
+{ "exegra": "0.1", "system": { "id": "refused", "name": "Refused" }, "components": [ { "id": "app", "name": "App", "category": "computational", "purpose": "x" } ], "events": [ { "id": "app-bump", "name": "Bump" } ], "imports": [ { "id": "use-headless", "library": "headless" } ] }

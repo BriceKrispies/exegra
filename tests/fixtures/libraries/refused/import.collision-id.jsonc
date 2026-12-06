@@ -1,0 +1,1 @@
+{ "exegra": "0.1", "system": { "id": "refused", "name": "Refused" }, "components": [ { "id": "counter__counter", "name": "Mine", "category": "computational", "purpose": "x" } ], "imports": [ { "id": "use-counter", "library": "counter" } ] }

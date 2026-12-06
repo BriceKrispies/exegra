@@ -1,0 +1,9 @@
+{"seq":0,"event":"sqlite__commit-txn","payload":{"conn":"w"}}
+{"seq":1,"event":"sqlite__txn-committed","payload":{"rows":1}}
+{"seq":2,"event":"sqlite__read-begin"}
+{"seq":3,"event":"sqlite__read-result","payload":{"rows":1}}
+{"seq":4,"event":"sqlite__commit-txn","payload":{"conn":"w"}}
+{"seq":5,"event":"sqlite__txn-committed","payload":{"rows":2}}
+{"seq":6,"event":"sqlite__write-in-read"}
+{"seq":7,"event":"sqlite__busy-snapshot"}
+{"seq":8,"event":"sqlite__read-end"}

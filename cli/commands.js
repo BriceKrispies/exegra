@@ -132,6 +132,8 @@ export const COMMANDS = {
         result.layeredHash = project.layeredHash;
         result.products = project.layerSummary;
       }
+      // Imported model libraries (docs/model-libraries.md): each with its file, version and what it declares.
+      if (project.librarySummary.length) result.libraries = project.librarySummary;
       if (counts.errors > 0) {
         throw new CliError('validation.failed', `${counts.errors} validation error(s).`, { diagnostics: result.diagnostics, result });
       }

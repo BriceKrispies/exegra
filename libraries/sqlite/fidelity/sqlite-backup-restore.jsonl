@@ -1,0 +1,17 @@
+{"seq":0,"event":"sqlite__b-commit"}
+{"seq":1,"event":"sqlite__b-committed","payload":{"count":1}}
+{"seq":2,"event":"sqlite__b-commit"}
+{"seq":3,"event":"sqlite__b-committed","payload":{"count":2}}
+{"seq":4,"event":"sqlite__ship"}
+{"seq":5,"event":"sqlite__shipped","payload":{"count":2}}
+{"seq":6,"event":"sqlite__b-commit"}
+{"seq":7,"event":"sqlite__b-committed","payload":{"count":3}}
+{"seq":8,"event":"sqlite__b-commit"}
+{"seq":9,"event":"sqlite__b-committed","payload":{"count":4}}
+{"seq":10,"event":"sqlite__ship"}
+{"seq":11,"event":"sqlite__shipped","payload":{"count":4}}
+{"seq":12,"event":"sqlite__b-commit"}
+{"seq":13,"event":"sqlite__b-committed","payload":{"count":5}}
+{"seq":14,"event":"sqlite__primary-lost"}
+{"seq":15,"event":"sqlite__restore"}
+{"seq":16,"event":"sqlite__restored","payload":{"count":4}}

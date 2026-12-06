@@ -1,0 +1,5 @@
+{
+  "library": { "id": "leaky", "name": "Leaky", "version": "1.0.0" },
+  "components": [ { "id": "leaky__part", "name": "Part", "category": "storage", "purpose": "A part.", "parent": "app" } ],
+  "events": [ { "id": "tick", "name": "Tick" } ]
+}

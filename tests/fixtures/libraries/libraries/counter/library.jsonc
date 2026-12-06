@@ -1,0 +1,28 @@
+{
+  "library": { "id": "counter", "name": "Counter", "version": "1.2.0", "description": "A counter that answers each increment with its new value." },
+  "components": [ { "id": "counter__counter", "name": "Counter", "category": "storage", "purpose": "Holds a count." } ],
+  "events": [
+    { "id": "counter__increment", "name": "Increment" },
+    { "id": "counter__incremented", "name": "Incremented", "payload": [{ "name": "value", "type": "number" }] }
+  ],
+  "behaviors": [
+    {
+      "id": "counter__store", "name": "Counter store", "subject": "counter__counter", "initial": "counter__serving",
+      "variables": [ { "name": "value", "type": "number", "initial": 0 } ],
+      "states": [ { "id": "counter__serving", "name": "Serving" } ],
+      "transitions": [
+        { "id": "counter__defect-decrement", "from": "counter__serving", "to": "counter__serving", "on": "counter__increment", "faultOnly": true,
+          "effects": [ { "set": "value", "to": "value - 1" }, { "emit": "counter__incremented", "payload": { "value": "value" } } ] },
+        { "id": "counter__add", "from": "counter__serving", "to": "counter__serving", "on": "counter__increment",
+          "effects": [ { "set": "value", "to": "value + 1" }, { "emit": "counter__incremented", "payload": { "value": "value" } } ] }
+      ]
+    }
+  ],
+  "faults": [ { "id": "counter__decrements", "name": "Decrements", "kind": "enable-transition", "transition": "counter__defect-decrement" } ],
+  "scenarios": [ { "id": "counter__twice", "name": "Two increments", "behaviors": ["counter__store"], "steps": [ { "at": 0, "event": "counter__increment" }, { "at": 1, "event": "counter__increment" } ] } ],
+  "claims": [
+    { "id": "counter__never-negative", "kind": "invariant", "statement": "The count is never negative.", "subjects": ["counter__store"],
+      "evaluate": { "method": "state-invariant", "scenarios": ["counter__twice"], "expr": "counter__store.value >= 0",
+        "negatives": [ { "scenario": "counter__twice", "faults": ["counter__decrements"] } ] } }
+  ]
+}

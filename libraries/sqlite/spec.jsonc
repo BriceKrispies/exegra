@@ -11,5 +11,70 @@
   },
   "imports": [
     { "id": "use-sqlite", "library": "sqlite", "versions": { "min": "1.0.0", "below": "2.0.0" } }
+  ],
+  "components": [
+    { "id": "sqlite-check-variants", "name": "Wrong model variants", "category": "storage", "purpose": "Deliberately wrong models of SQLite, which a trace recorded on real SQLite must refute (tools/library-fidelity.js)." }
+  ],
+  "behaviors": [
+    {
+      "id": "sqlite-check-wrong-checkpoint-ignores-readers",
+      "name": "Wrong: a checkpoint always copies the whole WAL",
+      "subject": "sqlite-check-variants",
+      "description": "The library's WAL machine with one belief changed: an open read snapshot does not hold a checkpoint back, so every PASSIVE checkpoint reports itself complete. The trace sqlite-snapshot-checkpoint refutes it.",
+      "initial": "sqlite-check-wrong-open",
+      "variables": [ { "name": "committed", "type": "number", "initial": 0 }, { "name": "readerAt", "type": "number", "initial": -1 } ],
+      "states": [ { "id": "sqlite-check-wrong-open", "name": "Open" } ],
+      "transitions": [
+        { "id": "sqlite-check-wrong-commit", "from": "sqlite-check-wrong-open", "to": "sqlite-check-wrong-open", "on": "sqlite__commit-txn",
+          "effects": [ { "set": "committed", "to": "committed + 1" }, { "emit": "sqlite__txn-committed", "payload": { "rows": "committed" } } ] },
+        { "id": "sqlite-check-wrong-read-begin", "from": "sqlite-check-wrong-open", "to": "sqlite-check-wrong-open", "on": "sqlite__read-begin",
+          "effects": [ { "set": "readerAt", "to": "committed" }, { "emit": "sqlite__read-result", "payload": { "rows": "committed" } } ] },
+        { "id": "sqlite-check-wrong-read-snapshot", "from": "sqlite-check-wrong-open", "to": "sqlite-check-wrong-open", "on": "sqlite__read", "guard": "readerAt >= 0",
+          "effects": [ { "emit": "sqlite__read-result", "payload": { "rows": "readerAt" } } ] },
+        { "id": "sqlite-check-wrong-read", "from": "sqlite-check-wrong-open", "to": "sqlite-check-wrong-open", "on": "sqlite__read",
+          "effects": [ { "emit": "sqlite__read-result", "payload": { "rows": "committed" } } ] },
+        { "id": "sqlite-check-wrong-read-end", "from": "sqlite-check-wrong-open", "to": "sqlite-check-wrong-open", "on": "sqlite__read-end", "effects": [ { "set": "readerAt", "to": -1 } ] },
+        { "id": "sqlite-check-wrong-checkpoint", "from": "sqlite-check-wrong-open", "to": "sqlite-check-wrong-open", "on": "sqlite__checkpoint",
+          "effects": [ { "emit": "sqlite__checkpoint-result", "payload": { "complete": true } } ] }
+      ]
+    }
+  ],
+  "claims": [
+    { "id": "sqlite-check-replays-lock-busy", "kind": "temporal",
+      "statement": "A run recorded on real SQLite replays through the library's machines without a divergence: B begins a write while A holds the lock; B's busy timeout (200 ms) expires before A commits.",
+      "subjects": ["sqlite__writer-lock"],
+      "evaluate": { "method": "replays", "behaviors": ["sqlite__writer-lock"], "untimed": true,
+        "trace": { "file": "fidelity/sqlite-lock-busy.jsonl", "digest": "sha256:5a2e73b215d98160f53360afe9b4e4f88492961b0a7c2b3ed039c80de670c626" },
+        "negatives": [ { "mutate": { "drop": 6 } } ] } },
+    { "id": "sqlite-check-replays-lock-wait", "kind": "temporal",
+      "statement": "A run recorded on real SQLite replays through the library's machines without a divergence: B (in a worker thread, busy timeout 5 s) begins a write while A holds the lock; A commits 300 ms later and B gets the lock.",
+      "subjects": ["sqlite__writer-lock"],
+      "evaluate": { "method": "replays", "behaviors": ["sqlite__writer-lock"], "untimed": true,
+        "trace": { "file": "fidelity/sqlite-lock-wait.jsonl", "digest": "sha256:a6bd66d8a06eb3710cf918bcb063353fe1bf8a64af982af8c6264c785a7d1945" },
+        "negatives": [ { "mutate": { "drop": 7 } } ] } },
+    { "id": "sqlite-check-replays-snapshot-checkpoint", "kind": "temporal",
+      "statement": "A run recorded on real SQLite replays through the library's machines without a divergence: A read transaction across commits; a PASSIVE checkpoint while it is open, and one after it ends.",
+      "subjects": ["sqlite__wal"],
+      "evaluate": { "method": "replays", "behaviors": ["sqlite__wal"], "untimed": true,
+        "trace": { "file": "fidelity/sqlite-snapshot-checkpoint.jsonl", "digest": "sha256:463c5e2137d9af98df8b6c0316bcc6925bc62121a8d0094290eca35cc6b20679" },
+        "negatives": [ { "mutate": { "drop": 18 } } ] } },
+    { "id": "sqlite-check-replays-busy-snapshot", "kind": "temporal",
+      "statement": "A run recorded on real SQLite replays through the library's machines without a divergence: A read transaction whose snapshot is stale tries to write: SQLITE_BUSY_SNAPSHOT at once, though its busy timeout is 2 s.",
+      "subjects": ["sqlite__wal"],
+      "evaluate": { "method": "replays", "behaviors": ["sqlite__wal"], "untimed": true,
+        "trace": { "file": "fidelity/sqlite-busy-snapshot.jsonl", "digest": "sha256:63a5c30fb63d9613613831929c81a59519a1b5703274c9a51ff8d357c1245355" },
+        "negatives": [ { "mutate": { "drop": 7 } } ] } },
+    { "id": "sqlite-check-replays-process-crash", "kind": "temporal",
+      "statement": "A run recorded on real SQLite replays through the library's machines without a divergence: A child process commits three rows with synchronous=OFF and is killed; the database is reopened.",
+      "subjects": ["sqlite__wal"],
+      "evaluate": { "method": "replays", "behaviors": ["sqlite__wal"], "untimed": true,
+        "trace": { "file": "fidelity/sqlite-process-crash.jsonl", "digest": "sha256:ecd4d7ddbe67fa8e52b8cbc1b1bca12c17b1d3a41b4f632a8da7ab94650d8a05" },
+        "negatives": [ { "mutate": { "drop": 8 } } ] } },
+    { "id": "sqlite-check-replays-backup-restore", "kind": "temporal",
+      "statement": "A run recorded on real SQLite replays through the library's machines without a divergence: Commits on a primary, shipped with the online backup API after two and after four; the primary is lost after the fifth and the replica restored.",
+      "subjects": ["sqlite__backup"],
+      "evaluate": { "method": "replays", "behaviors": ["sqlite__backup"], "untimed": true,
+        "trace": { "file": "fidelity/sqlite-backup-restore.jsonl", "digest": "sha256:4aecfb4dbc6f3d9ad6dc0b5ed97ffb4083e96dd5055b87281fcb0cc3c52a7732" },
+        "negatives": [ { "mutate": { "drop": 16 } } ] } }
   ]
 }

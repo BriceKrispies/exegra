@@ -107,7 +107,7 @@ export class Project {
       this.semanticHash = semanticHash(a.model);
       this.layeredHash = this.semanticHash;
     }
-    this.librarySummary = 'libraries' in a && a.libraries ? a.libraries : [];
+    this.librarySummary = 'libraries' in a && Array.isArray(a.libraries) ? a.libraries : [];
     this.layout = parseLayout(this.layoutText);
   }
 

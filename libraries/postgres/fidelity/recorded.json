@@ -1,0 +1,95 @@
+{
+  "engine": "postgres",
+  "version": "17.12",
+  "node": "v24.15.0",
+  "traces": {
+    "postgres-visibility-rr": {
+      "note": "t1 (REPEATABLE READ) reads a, t2 (READ COMMITTED) sets a = 5 and commits, t1 reads a again.",
+      "behaviors": [
+        "postgres__mvcc"
+      ],
+      "rows": 12,
+      "digest": "sha256:1a7c1f5b5b2d3b65cff95a9339d5d901e64e874bbbb5ab6eaac332a6e43f860f",
+      "observed": {}
+    },
+    "postgres-snapshot-at-first-read": {
+      "note": "t1 begins REPEATABLE READ, then t2 sets a = 5 and commits, then t1 reads a for the first time: its snapshot is taken by that read, not by BEGIN.",
+      "behaviors": [
+        "postgres__mvcc"
+      ],
+      "rows": 10,
+      "digest": "sha256:1c1280beba688ceeba0be5bfe3f4df317a7d18455f6bfe2d03208c72f105d9a9",
+      "observed": {}
+    },
+    "postgres-visibility-rc": {
+      "note": "t1 (READ COMMITTED) reads a, t2 sets a = 5 and commits, t1 reads a again.",
+      "behaviors": [
+        "postgres__mvcc"
+      ],
+      "rows": 12,
+      "digest": "sha256:8a8a63c4e67646efb1625ba48e42f51ba453537f25146a258415a4401a8e9bc4",
+      "observed": {}
+    },
+    "postgres-write-skew-ser": {
+      "note": "Two SERIALIZABLE transactions each read a and b and set one of them to 0.",
+      "behaviors": [
+        "postgres__mvcc"
+      ],
+      "rows": 18,
+      "digest": "sha256:aef21e046b8cc5b28de37154aa5e69425fef6d2e04073247261f80b95ea7d3cc",
+      "observed": {
+        "t2-40001-at": "postgres__commit",
+        "final": {
+          "a": 0,
+          "b": 1
+        }
+      }
+    },
+    "postgres-write-skew-rc": {
+      "note": "Two READ COMMITTED transactions each read a and b and set one of them to 0.",
+      "behaviors": [
+        "postgres__mvcc"
+      ],
+      "rows": 18,
+      "digest": "sha256:dd0ec27eecb54e05d1fedecb8158f3f6c8839988cba58ab986c88f04847385e3",
+      "observed": {
+        "final": {
+          "a": 0,
+          "b": 0
+        }
+      }
+    },
+    "postgres-connections-and-drop": {
+      "note": "CREATE DATABASE in a transaction block, then with CONNECTION LIMIT 2; three sessions of a non-superuser connect; one leaves and another connects; DROP DATABASE refused, then WITH (FORCE); a connection to the dropped database.",
+      "behaviors": [
+        "postgres__database"
+      ],
+      "rows": 19,
+      "digest": "sha256:f3bcd288d44cba2c347bfce447d332487ace053c71d07d8354fa3b0fcb39374b",
+      "observed": {}
+    },
+    "postgres-ddl-lock-timeout": {
+      "note": "r1 holds ACCESS SHARE in a transaction; ALTER TABLE (lock_timeout 1 s) waits; r2's SELECT queues behind it until the lock_timeout fires.",
+      "behaviors": [
+        "postgres__ddl-lock"
+      ],
+      "rows": 11,
+      "digest": "sha256:685aabbd6e16bb2ccccbf546881ad45ad734a777b55addd942ecd1e17a4d0aa2",
+      "observed": {
+        "r2BlockedBehindDdl": true
+      }
+    },
+    "postgres-ddl-gets-lock": {
+      "note": "r1 holds ACCESS SHARE; ALTER TABLE in a transaction waits; r2 queues; r1 commits, the DDL gets its lock, commits, and r2 is served.",
+      "behaviors": [
+        "postgres__ddl-lock"
+      ],
+      "rows": 12,
+      "digest": "sha256:5e58b52b1c2d9f671a4e841a42398f5a402099394feb8a5214cba27d5bbe97db",
+      "observed": {
+        "r2BlockedBehindDdl": true,
+        "r2StillBlockedWhileDdlHolds": true
+      }
+    }
+  }
+}

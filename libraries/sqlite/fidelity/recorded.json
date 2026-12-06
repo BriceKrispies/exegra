@@ -1,0 +1,81 @@
+{
+  "engine": "sqlite",
+  "version": "3.51.3",
+  "node": "v24.15.0",
+  "traces": {
+    "sqlite-lock-busy": {
+      "note": "B begins a write while A holds the lock; B's busy timeout (200 ms) expires before A commits.",
+      "behaviors": [
+        "sqlite__writer-lock"
+      ],
+      "rows": 7,
+      "digest": "sha256:5a2e73b215d98160f53360afe9b4e4f88492961b0a7c2b3ed039c80de670c626",
+      "observed": {
+        "busyAfterMs": 317
+      }
+    },
+    "sqlite-lock-wait": {
+      "note": "B (in a worker thread, busy timeout 5 s) begins a write while A holds the lock; A commits 300 ms later and B gets the lock.",
+      "behaviors": [
+        "sqlite__writer-lock"
+      ],
+      "rows": 8,
+      "digest": "sha256:a6bd66d8a06eb3710cf918bcb063353fe1bf8a64af982af8c6264c785a7d1945",
+      "observed": {
+        "waitedMs": 339
+      }
+    },
+    "sqlite-snapshot-checkpoint": {
+      "note": "A read transaction across commits; a PASSIVE checkpoint while it is open, and one after it ends.",
+      "behaviors": [
+        "sqlite__wal"
+      ],
+      "rows": 19,
+      "digest": "sha256:463c5e2137d9af98df8b6c0316bcc6925bc62121a8d0094290eca35cc6b20679",
+      "observed": {
+        "checkpoints": [
+          {
+            "busy": 0,
+            "log": 3,
+            "checkpointed": 2
+          },
+          {
+            "busy": 0,
+            "log": 4,
+            "checkpointed": 4
+          }
+        ]
+      }
+    },
+    "sqlite-busy-snapshot": {
+      "note": "A read transaction whose snapshot is stale tries to write: SQLITE_BUSY_SNAPSHOT at once, though its busy timeout is 2 s.",
+      "behaviors": [
+        "sqlite__wal"
+      ],
+      "rows": 9,
+      "digest": "sha256:63a5c30fb63d9613613831929c81a59519a1b5703274c9a51ff8d357c1245355",
+      "observed": {
+        "errcode": 517,
+        "failedAfterMs": 0
+      }
+    },
+    "sqlite-process-crash": {
+      "note": "A child process commits three rows with synchronous=OFF and is killed; the database is reopened.",
+      "behaviors": [
+        "sqlite__wal"
+      ],
+      "rows": 9,
+      "digest": "sha256:ecd4d7ddbe67fa8e52b8cbc1b1bca12c17b1d3a41b4f632a8da7ab94650d8a05",
+      "observed": {}
+    },
+    "sqlite-backup-restore": {
+      "note": "Commits on a primary, shipped with the online backup API after two and after four; the primary is lost after the fifth and the replica restored.",
+      "behaviors": [
+        "sqlite__backup"
+      ],
+      "rows": 17,
+      "digest": "sha256:4aecfb4dbc6f3d9ad6dc0b5ed97ffb4083e96dd5055b87281fcb0cc3c52a7732",
+      "observed": {}
+    }
+  }
+}
