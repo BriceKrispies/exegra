@@ -501,7 +501,7 @@ The semantic hash of a model depends only on its schema version, its vocabulary 
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Model.Model.semanticHash_presentation", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Model.Model.semanticHash".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Model.Model.semanticHash_presentation" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Model.Model.semanticHash (statement hash 853562d0485e).
 
 **Holds only if**
@@ -531,7 +531,7 @@ Reordering the members of objects, at every depth, in the vocabulary and in the 
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Hash.semanticHash_key_order", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Hash.semanticHash".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Hash.semanticHash_key_order" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Hash.semanticHash (statement hash 85bf22d976e1).
 
 **Holds only if**
@@ -561,7 +561,7 @@ The semantic hash that runs (Exegra.Hash.semanticHash': keys converted once for 
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Hash.semanticHash'_eq", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Hash.semanticHash'", "Exegra.Hash.semanticHash".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Hash.semanticHash'_eq" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Hash.semanticHash', Exegra.Hash.semanticHash (statement hash ff51feb3d83d).
 
 **Holds only if**
@@ -867,7 +867,7 @@ For a program of derived relations that the Lean stratification check wf accepts
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Integrity.least_eq_table", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Integrity.Least", "Exegra.Integrity.solve", "Exegra.Integrity.wf".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Integrity.least_eq_table" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Integrity.Least, Exegra.Integrity.solve, Exegra.Integrity.wf (statement hash 98da1a78a065).
 
 **Holds only if**
@@ -892,7 +892,7 @@ A rule that the Lean checker eval accepts over the solved table of a stratified 
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Integrity.holds_of_eval", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Integrity.Least", "Exegra.Integrity.eval", "Exegra.Integrity.solve".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Integrity.holds_of_eval" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Integrity.Least, Exegra.Integrity.eval, Exegra.Integrity.solve (statement hash 4c59973b9410).
 
 **Holds only if**
@@ -2191,7 +2191,7 @@ In a derived model whose diagnostics contain no reference diagnostic (ref.unreso
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Model.derive_refs_resolve", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Model.derive".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Model.derive_refs_resolve" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Model.derive (statement hash 69112d7ba70f).
 
 **Holds only if**
@@ -2221,7 +2221,7 @@ Model derivation at the Lean call boundary (model.derive) answers every argument
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Api.call_model_derive_total", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Api.call".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Api.call_model_derive_total" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Api.call (statement hash 1377ac14860e).
 
 **Holds only if**
@@ -3221,7 +3221,7 @@ Parallel composition of components is commutative up to isomorphism: compose A B
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.Comp.compose_comm", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Comp.Iso", "Exegra.Core.Comp.compose".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.Comp.compose_comm" is a theorem; the Lean kernel accepted its proof again; it depends only on propext; its statement is about Exegra.Core.Comp.Iso, Exegra.Core.Comp.compose (statement hash 82ca6b71be6e).
 
 **Holds only if**
@@ -3246,7 +3246,7 @@ Parallel composition of components is associative up to isomorphism: compose (co
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.Comp.compose_assoc", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Comp.Iso", "Exegra.Core.Comp.compose".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.Comp.compose_assoc" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Quot.sound; its statement is about Exegra.Core.Comp.Iso, Exegra.Core.Comp.compose (statement hash c906ecb9b5de).
 
 **Holds only if**
@@ -3271,7 +3271,7 @@ A sequence is a trace of compose A B exactly when its labels lie in the union of
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.Comp.traces_compose", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Comp.Traces", "Exegra.Core.Comp.compose", "Exegra.Core.restrict".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.Comp.traces_compose" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Quot.sound; its statement is about Exegra.Core.Comp.Traces, Exegra.Core.Comp.compose, Exegra.Core.restrict (statement hash f9bf1745103a).
 
 **Holds only if**
@@ -3296,7 +3296,7 @@ For prefix-closed assumptions and guarantees, if M1 satisfies (A1, G1), M2 satis
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.Comp.ag_compose", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Comp.Sat", "Exegra.Core.Comp.NonCircular", "Exegra.Core.Comp.compose".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.Comp.ag_compose" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Quot.sound; its statement is about Exegra.Core.Comp.Sat, Exegra.Core.Comp.NonCircular, Exegra.Core.Comp.compose (statement hash 5b765ee6307f).
 
 **Holds only if**
@@ -3321,7 +3321,7 @@ Without the non-circularity condition circular assume-guarantee reasoning is uns
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.Comp.ag_circular_unsound", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Comp.Sat", "Exegra.Core.Comp.NonCircular", "Exegra.Core.Comp.compose".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.Comp.ag_circular_unsound" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Quot.sound; its statement is about Exegra.Core.Comp.Sat, Exegra.Core.Comp.NonCircular, Exegra.Core.Comp.compose (statement hash b30bb5e90bb3).
 
 **Holds only if**
@@ -3346,7 +3346,7 @@ If the discharge graph of assumptions is acyclic, every assumption is implied by
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.discharge_sound", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.DischargeGraph.Acyclic".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.discharge_sound" is a theorem; the Lean kernel accepted its proof again; it depends only on no axiom; its statement is about Exegra.Core.DischargeGraph.Acyclic (statement hash 4f61e22f458b).
 
 **Holds only if**
@@ -3371,7 +3371,7 @@ A stuttering simulation of spec by impl through abs makes every observable finit
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.LTS.refines_traces", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.LTS.Simulates", "Exegra.Core.LTS.ObsTraces".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.LTS.refines_traces" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Quot.sound; its statement is about Exegra.Core.LTS.Simulates, Exegra.Core.LTS.ObsTraces (statement hash f54d19a2815d).
 
 **Holds only if**
@@ -3396,7 +3396,7 @@ A stuttering simulation of spec by impl through abs makes every invariant P of s
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.LTS.refines_safety", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.LTS.Simulates", "Exegra.Core.LTS.Invariant".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.LTS.refines_safety" is a theorem; the Lean kernel accepted its proof again; it depends only on no axiom; its statement is about Exegra.Core.LTS.Simulates, Exegra.Core.LTS.Invariant (statement hash 18f114f611ea).
 
 **Holds only if**
@@ -3421,7 +3421,7 @@ Given a stuttering simulation, no infinite stuttering of weakly fair implementat
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.LTS.refines_liveness", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.LTS.Simulates", "Exegra.Core.LTS.NoInfiniteStutter", "Exegra.Core.LTS.MapsFair", "Exegra.Core.LTS.Run.map", "Exegra.Core.LTS.Run.WeakFair".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.LTS.refines_liveness" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Core.LTS.Simulates, Exegra.Core.LTS.NoInfiniteStutter, Exegra.Core.LTS.MapsFair, Exegra.Core.LTS.Run.map, Exegra.Core.LTS.Run.WeakFair (statement hash 7c8e162f1e40).
 
 **Holds only if**
@@ -3983,7 +3983,7 @@ A value the business-language core's evaluator returns for a term has the type o
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Fn.eval_typed", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Fn.eval".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Fn.eval_typed" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Fn.eval (statement hash 31bda44f87cd).
 
 **Holds only if**
@@ -4008,7 +4008,7 @@ The business-language core's evaluator is deterministic: one term and one enviro
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Fn.eval_deterministic", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Fn.eval".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Fn.eval_deterministic" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Fn.eval (statement hash 6746d8078470).
 
 **Holds only if**
@@ -4033,7 +4033,7 @@ Every function of a core program returns a value of its result type or an error 
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Fn.Prog.calls_total", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Fn.Prog.calls".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Fn.Prog.calls_total" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Fn.Prog.calls (statement hash 9240132b2ff1).
 
 **Holds only if**
@@ -4058,7 +4058,7 @@ The integer arithmetic primitive of the business-language core is the behaviour 
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Fn.arith_is_behav", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Fn.Prim.apply", "Exegra.Core.Behav.AOp.apply".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Fn.arith_is_behav" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Fn.Prim.apply, Exegra.Core.Behav.AOp.apply (statement hash 339effc060a4).
 
 **Holds only if**
@@ -4083,7 +4083,7 @@ Rounding a rational to scale u never changes an exact value: roundTo r u (z / 10
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Fn.roundTo_exact", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Fn.roundTo".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Fn.roundTo_exact" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Fn.roundTo (statement hash 1334e0ed0506).
 
 **Holds only if**
@@ -4108,7 +4108,7 @@ Rounding a rational to scale u is monotone for every rounding mode: q <= q' impl
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Fn.roundTo_mono", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Fn.roundTo".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Fn.roundTo_mono" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Fn.roundTo (statement hash 982766bedfc6).
 
 **Holds only if**
@@ -4133,7 +4133,7 @@ Rounding a fraction depends only on the fraction: roundDiv r (n * k) (d * k) = r
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Fn.roundDiv_scale", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Fn.roundDiv".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Fn.roundDiv_scale" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Quot.sound; its statement is about Exegra.Fn.roundDiv (statement hash 0080d357df0f).
 
 **Holds only if**
@@ -4158,7 +4158,7 @@ The decimal rescaling primitive rounds the exact value: rescale s u r m = roundT
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Fn.rescale_spec", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Fn.rescale", "Exegra.Fn.roundTo".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Fn.rescale_spec" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Fn.rescale, Exegra.Fn.roundTo (statement hash 9760beb7592a).
 
 **Holds only if**
@@ -4183,7 +4183,7 @@ The total order of values compares two values as equal exactly when they are equ
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Fn.Val.cmp_eq_iff", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Fn.Val.cmp".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Fn.Val.cmp_eq_iff" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Fn.Val.cmp (statement hash 8a75ceed451a).
 
 **Holds only if**
@@ -4208,7 +4208,7 @@ The total order of values is antisymmetric: Val.cmp b a is Val.cmp a b swapped.
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Fn.Val.cmp_swap", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Fn.Val.cmp".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Fn.Val.cmp_swap" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Fn.Val.cmp (statement hash 2cdf68a7208c).
 
 **Holds only if**
@@ -4338,7 +4338,7 @@ A request that ends without a response (refused at admission or at its inputs, o
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Req.request_refusal_inert", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Req.request".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Req.request_refusal_inert" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Req.request (statement hash 0b0ea1943ff1).
 
 **Holds only if**
@@ -4363,7 +4363,7 @@ The store after a request is either the store before it or the store before it w
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Req.request_atomic", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Req.request", "Exegra.Req.applyWrites".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Req.request_atomic" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Req.request, Exegra.Req.applyWrites (statement hash 088546c194e6).
 
 **Holds only if**
@@ -4388,7 +4388,7 @@ If the store satisfies every record rule before a request, it does after it: Exe
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Req.request_rules_preserved", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Req.request", "Exegra.Req.rulesOk".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Req.request_rules_preserved" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Req.request, Exegra.Req.rulesOk (statement hash 1f9d8bb80b1d).
 
 **Holds only if**
@@ -4413,7 +4413,7 @@ Every row a request loads, in every round of the need loop and every retry, is a
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Req.request_row_access", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Req.request", "Exegra.Req.Out.loaded", "Exegra.Req.visible".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Req.request_row_access" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Req.request, Exegra.Req.Out.loaded, Exegra.Req.visible (statement hash 0534ed6acc59).
 
 **Holds only if**
@@ -4438,7 +4438,7 @@ A request made in tenant x changes no row of another tenant and no shared row: t
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Req.request_tenant_isolation", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Req.request", "Exegra.Req.others".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Req.request_tenant_isolation" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Req.request, Exegra.Req.others (statement hash 78782b6834b6).
 
 **Holds only if**
@@ -4561,7 +4561,7 @@ Two maps fuse when the inner function cannot fail: evaluating map f (map g e) gi
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Fn.eval_map_map", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Fn.eval", "Exegra.Fn.evalFArg".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Fn.eval_map_map" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Fn.eval, Exegra.Fn.evalFArg (statement hash 2817264b1237).
 
 **Holds only if**
@@ -4586,7 +4586,7 @@ Map fusion needs its side condition: with an inner function that can fail, the f
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Fn.mapM_fusion_needs_total", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "List.mapM".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Fn.mapM_fusion_needs_total" is a theorem; the Lean kernel accepted its proof again; it depends only on no axiom; its statement is about List.mapM (statement hash aec5346da653).
 
 **Holds only if**
@@ -4611,7 +4611,7 @@ Decoding the JSON of a string as a string gives the string back.
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Fn.fromJ_toJ_str", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Fn.fromJ", "Exegra.Fn.toJ".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Fn.fromJ_toJ_str" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Fn.fromJ, Exegra.Fn.toJ (statement hash d45e6ba3849f).
 
 **Holds only if**
@@ -4636,7 +4636,7 @@ Decoding the JSON of a Boolean as a Boolean gives the Boolean back.
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Fn.fromJ_toJ_bool", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Fn.fromJ", "Exegra.Fn.toJ".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Fn.fromJ_toJ_bool" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Fn.fromJ, Exegra.Fn.toJ (statement hash f42b107f3010).
 
 **Holds only if**
@@ -4661,7 +4661,7 @@ Decoding the JSON of a number as a number gives the number back exactly.
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Fn.fromJ_toJ_num", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Fn.fromJ", "Exegra.Fn.toJ".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Fn.fromJ_toJ_num" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Fn.fromJ, Exegra.Fn.toJ (statement hash 29195e80765d).
 
 **Holds only if**
@@ -4686,7 +4686,7 @@ Decoding the JSON of an integer in the range lo..hi as an integer in that range 
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Fn.fromJ_toJ_int", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Fn.fromJ", "Exegra.Fn.toJ".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Fn.fromJ_toJ_int" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Fn.fromJ, Exegra.Fn.toJ (statement hash 708d4b5edf10).
 
 **Holds only if**
@@ -4711,7 +4711,7 @@ Viewing a JSON value as its kind and building a JSON value from that view gives 
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Fn.jsonOf_jsonView", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Fn.Prim.apply".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Fn.jsonOf_jsonView" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Fn.Prim.apply (statement hash 563510f89ca5).
 
 **Holds only if**
@@ -4736,7 +4736,7 @@ Reading back the decimal text of any integer gives the integer: parseZ (showZ z)
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Fn.parseZ_showZ", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Fn.parseZ", "Exegra.Fn.showZ".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Fn.parseZ_showZ" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Fn.parseZ, Exegra.Fn.showZ (statement hash 4b5f10606878).
 
 **Holds only if**
@@ -4761,7 +4761,7 @@ Trimming white space twice gives what trimming once gives.
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Fn.trimWS_idem", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Fn.trimWS".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Fn.trimWS_idem" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Fn.trimWS (statement hash 29b8326b71c1).
 
 **Holds only if**
@@ -4786,7 +4786,7 @@ ASCII lower-casing twice gives what lower-casing once gives.
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Fn.asciiLower_idem", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Fn.asciiLower".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Fn.asciiLower_idem" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Fn.asciiLower (statement hash 5d22b2ee699b).
 
 **Holds only if**
@@ -4811,7 +4811,7 @@ ASCII upper-casing twice gives what upper-casing once gives.
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Fn.asciiUpper_idem", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Fn.asciiUpper".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Fn.asciiUpper_idem" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Fn.asciiUpper (statement hash 56b610ee3986).
 
 **Holds only if**
@@ -4836,7 +4836,7 @@ Every row of every tuple a query term gives, joins and filters included, is a ro
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Req.evalQ_sound", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Req.evalQ".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Req.evalQ_sound" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Req.evalQ (statement hash 97c0fa104457).
 
 **Holds only if**
@@ -4861,7 +4861,7 @@ Every row a query term of a request reads is a row of the store the request star
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Req.request_query_reads", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Req.evalQ", "Exegra.Req.qenv", "Exegra.Req.visible".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Req.request_query_reads" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Req.evalQ, Exegra.Req.qenv, Exegra.Req.visible (statement hash 46b579e71083).
 
 **Holds only if**
@@ -4886,7 +4886,7 @@ A request to a contract scoped to its tenant loads, by needs or by query terms, 
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Req.request_tenant_reads", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Req.request", "Exegra.Req.Out.loaded", "Exegra.Req.Contract.tenantScoped".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Req.request_tenant_reads" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Req.request, Exegra.Req.Out.loaded, Exegra.Req.Contract.tenantScoped (statement hash c27dc6f65b07).
 
 **Holds only if**
@@ -5870,7 +5870,7 @@ Status.le is a decidable partial order on statuses: reflexive, transitive and an
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Verdict.Status.le_antisymm", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Verdict.Status.le".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Verdict.Status.le_antisymm" is a theorem; the Lean kernel accepted its proof again; it depends only on propext; its statement is about Exegra.Verdict.Status.le (statement hash 1866478c89b7).
 
 **Holds only if**
@@ -5895,7 +5895,7 @@ The strength of the status of a conjunction is the meet of the strengths of its 
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Verdict.status_conj", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Verdict.status", "Exegra.Verdict.Strength.meetAll".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Verdict.status_conj" is a theorem; the Lean kernel accepted its proof again; it depends only on propext; its statement is about Exegra.Verdict.status, Exegra.Verdict.Strength.meetAll (statement hash 099b87772b99).
 
 **Holds only if**
@@ -5920,7 +5920,7 @@ A fact that contradicts a claim never raises its status: Contradicts f c implies
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Verdict.contradict_lowers", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Verdict.status", "Exegra.Verdict.Contradicts".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Verdict.contradict_lowers" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Quot.sound; its statement is about Exegra.Verdict.status, Exegra.Verdict.Contradicts (statement hash fdb6df258c91).
 
 **Holds only if**
@@ -5945,7 +5945,7 @@ Reading every fact as stale never raises a status: status c (fs.map markStale) <
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Verdict.stale_never_raises", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Verdict.status", "Exegra.Verdict.markStale".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Verdict.stale_never_raises" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Verdict.status, Exegra.Verdict.markStale (statement hash e46ff47bc228).
 
 **Holds only if**
@@ -5970,7 +5970,7 @@ A claim one of whose assumptions is refuted by the facts is undecided: a in c.as
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Verdict.refuted_assumption_undecided", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Verdict.status", "Exegra.Verdict.assumptionRefuted", "Exegra.Verdict.Claim.assumptions".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Verdict.refuted_assumption_undecided" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Quot.sound; its statement is about Exegra.Verdict.status, Exegra.Verdict.assumptionRefuted, Exegra.Verdict.Claim.assumptions (statement hash 3455d2e44d14).
 
 **Holds only if**
@@ -5995,7 +5995,7 @@ A status is shown established exactly when its strength is proved, it is fresh a
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Verdict.established_iff", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Verdict.shownEstablished", "Exegra.Verdict.status".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Verdict.established_iff" is a theorem; the Lean kernel accepted its proof again; it depends only on propext; its statement is about Exegra.Verdict.shownEstablished, Exegra.Verdict.status (statement hash 10d3e9722639).
 
 **Holds only if**
@@ -6020,7 +6020,7 @@ The strength of a status is at most the join of maxStrength over the kinds of th
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Verdict.strength_le_kind", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Verdict.status", "Exegra.Verdict.bound", "Exegra.Verdict.usedFacts".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Verdict.strength_le_kind" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Quot.sound; its statement is about Exegra.Verdict.status, Exegra.Verdict.bound, Exegra.Verdict.usedFacts (statement hash d9abc54059dd).
 
 **Holds only if**
@@ -6045,7 +6045,7 @@ A move from an old status to a new one is a regression exactly when the claim wa
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Verdict.regression_iff", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Verdict.isRegression", "Exegra.Verdict.Status.le".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Verdict.regression_iff" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Verdict.isRegression, Exegra.Verdict.Status.le (statement hash 588ceb66df6b).
 
 **Holds only if**
@@ -6070,7 +6070,7 @@ A claim the change itself changes is among the claims it re-marks.
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Impact.changed_claim_impacted", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Impact.impacted".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Impact.changed_claim_impacted" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Quot.sound; its statement is about Exegra.Impact.impacted (statement hash 95be92e5d256).
 
 **Holds only if**
@@ -6095,7 +6095,7 @@ A claim that depends directly on a changed node of the dependency graph is among
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Impact.direct_dependency_impacted", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Impact.impacted".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Impact.direct_dependency_impacted" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Quot.sound; its statement is about Exegra.Impact.impacted (statement hash c87ed023c0ef).
 
 **Holds only if**
@@ -6120,7 +6120,7 @@ A change of a theorem that keeps its statement hash, its axioms and its about se
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Impact.proof_only_not_weakened", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Impact.weakening".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Impact.proof_only_not_weakened" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Impact.weakening (statement hash 093c2238cfae).
 
 **Holds only if**
@@ -6145,7 +6145,7 @@ A change of a theorem's statement hash with no superseding implication is a weak
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Impact.statement_change_weakens", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Impact.weakening".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Impact.statement_change_weakens" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Impact.weakening (statement hash 11c5dce5b951).
 
 **Holds only if**
@@ -6563,7 +6563,7 @@ A recorded mutation result never makes a label positive: if mutationLabel label 
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Verdict.mutationLabel_never_raises", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Verdict.mutationLabel", "Exegra.Verdict.positiveLabel".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Verdict.mutationLabel_never_raises" is a theorem; the Lean kernel accepted its proof again; it depends only on propext; its statement is about Exegra.Verdict.mutationLabel, Exegra.Verdict.positiveLabel (statement hash 9e3133780a23).
 
 **Holds only if**
@@ -6588,7 +6588,7 @@ A mutation record of another model (not current) leaves the label unchanged.
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Verdict.mutationLabel_stale", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Verdict.mutationLabel".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Verdict.mutationLabel_stale" is a theorem; the Lean kernel accepted its proof again; it depends only on propext; its statement is about Exegra.Verdict.mutationLabel (statement hash 357007521171).
 
 **Holds only if**
@@ -6613,7 +6613,7 @@ A current mutation record with at least one mutant and no kill makes a verified 
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Verdict.mutationLabel_weak", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Verdict.mutationLabel", "Exegra.Verdict.mutationWeakens".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Verdict.mutationLabel_weak" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Quot.sound; its statement is about Exegra.Verdict.mutationLabel, Exegra.Verdict.mutationWeakens (statement hash 1518dfc4e921).
 
 **Holds only if**
@@ -8657,7 +8657,7 @@ Every run of an engine input that the engine elaborates into the behaviour calcu
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.V2.runB_terminates", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.V2.runInput".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.V2.runB_terminates" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.V2.runInput (statement hash d537f0b8db90).
 
 **Holds only if**
@@ -8687,7 +8687,7 @@ The engine the JavaScript shell calls (engine.run at the Lean call boundary) is 
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Api.runAny_eq_parse_call", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.runAny", "Exegra.Api.call".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Api.runAny_eq_parse_call" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.runAny, Exegra.Api.call (statement hash f09e55b5dc2f).
 
 **Holds only if**
@@ -8717,7 +8717,7 @@ No two functions registered at the Lean call boundary share a name, so a name se
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Api.registry_names_nodup", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Api.registry".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Api.registry_names_nodup" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Api.registry (statement hash d59cfa1e2ce7).
 
 **Holds only if**
@@ -8770,7 +8770,7 @@ An inductive invariant that implies P proves that P holds in every reachable sta
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.LTS.safe_of_inductive", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.LTS.Invariant", "Exegra.Core.LTS.Inductive".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.LTS.safe_of_inductive" is a theorem; the Lean kernel accepted its proof again; it depends only on no axiom; its statement is about Exegra.Core.LTS.Invariant, Exegra.Core.LTS.Inductive (statement hash 0c5fd5fdf718).
 
 **Holds only if**
@@ -8795,7 +8795,7 @@ For every depth k there is a guarded-command program in which a property holds i
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.Examples.bounded_not_unbounded", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.LTS.BoundedInvariant", "Exegra.Core.LTS.Invariant".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.Examples.bounded_not_unbounded" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Quot.sound; its statement is about Exegra.Core.LTS.BoundedInvariant, Exegra.Core.LTS.Invariant (statement hash 77e61fe6975f).
 
 **Holds only if**
@@ -8820,7 +8820,7 @@ A labelled transition system with no initial state has every predicate as an inv
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.LTS.invariant_of_no_init", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.LTS.Invariant", "Exegra.Core.LTS.NonVacuous".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.LTS.invariant_of_no_init" is a theorem; the Lean kernel accepted its proof again; it depends only on no axiom; its statement is about Exegra.Core.LTS.Invariant, Exegra.Core.LTS.NonVacuous (statement hash 1e7e34f00244).
 
 **Holds only if**
@@ -8845,7 +8845,7 @@ When the generic search reports holds on a search system that covers a labelled 
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.LTS.invariant_of_search", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Gen.search", "Exegra.Core.LTS.Invariant".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.LTS.invariant_of_search" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Gen.search, Exegra.Core.LTS.Invariant (statement hash e36cbc0c37b8).
 
 **Holds only if**
@@ -8870,7 +8870,7 @@ The guarded-command counter with guard n < L and effect n := n + 1 never exceeds
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.Examples.counter_le", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Prog.lts".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.Examples.counter_le" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Quot.sound; its statement is about Exegra.Core.Prog.lts (statement hash 009a7f80fd26).
 
 **Holds only if**
@@ -8923,7 +8923,7 @@ The engine the application runs (Exegra.Impl.runAnyValue, registered as engine.r
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Impl.runAnyValue_eq", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Impl.runAnyValue", "Exegra.runAnyValue".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Impl.runAnyValue_eq" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Impl.runAnyValue, Exegra.runAnyValue (statement hash 66f3b107f7a2).
 
 **Holds only if**
@@ -8953,7 +8953,7 @@ A call of engine.run at the Lean call boundary computes the definition of the se
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Api.call_engine_run_spec", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Api.call", "Exegra.runAnyValue".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Api.call_engine_run_spec" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Api.call, Exegra.runAnyValue (statement hash 8c4714cc9f66).
 
 **Holds only if**
@@ -8983,7 +8983,7 @@ The in-place JSON writer the engine writes traces with (Exegra.Impl.JsonOut.writ
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Impl.JsonOut.write'_eq", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Impl.JsonOut.write'", "Exegra.Json.write".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Impl.JsonOut.write'_eq" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Impl.JsonOut.write', Exegra.Json.write (statement hash 8720ac23d653).
 
 **Holds only if**
@@ -9009,7 +9009,7 @@ A call of hash.semantic at the Lean call boundary returns the definition of the 
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Api.call_hash_semantic", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Api.call", "Exegra.Hash.semanticHash".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Api.call_hash_semantic" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Api.call, Exegra.Hash.semanticHash (statement hash 2b3a1246c23f).
 
 **Holds only if**
@@ -9039,7 +9039,7 @@ For k ≥ 1, a k-inductive predicate of a labelled transition system (it holds w
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.LTS.kInduction_sound", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.LTS.KInductive", "Exegra.Core.LTS.Invariant".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.LTS.kInduction_sound" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Quot.sound; its statement is about Exegra.Core.LTS.KInductive, Exegra.Core.LTS.Invariant (statement hash 9bf8839b6b72).
 
 **Holds only if**
@@ -9064,7 +9064,7 @@ The example system kSys (0 ⇄ 1 reachable, 2 → 3 → 3 unreachable) has a pro
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.Examples.kSys_not_inductive", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.LTS.Inductive", "Exegra.Core.Examples.kSys".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.Examples.kSys_not_inductive" is a theorem; the Lean kernel accepted its proof again; it depends only on propext; its statement is about Exegra.Core.LTS.Inductive, Exegra.Core.Examples.kSys (statement hash 4110d8c5c58c).
 
 **Holds only if**
@@ -9089,7 +9089,7 @@ The property never in state 3 of kSys is 2-inductive.
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.Examples.kSys_kInductive", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.LTS.KInductive", "Exegra.Core.Examples.kSys".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.Examples.kSys_kInductive" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Quot.sound; its statement is about Exegra.Core.LTS.KInductive, Exegra.Core.Examples.kSys (statement hash 639ed20702e7).
 
 **Holds only if**
@@ -9114,7 +9114,7 @@ The property never in state 3 of kSys is an invariant, obtained from kInduction_
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.Examples.kSys_invariant", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.LTS.Invariant", "Exegra.Core.Examples.kSys".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.Examples.kSys_invariant" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Quot.sound; its statement is about Exegra.Core.LTS.Invariant, Exegra.Core.Examples.kSys (statement hash 9230a296cfdf).
 
 **Holds only if**
@@ -9139,7 +9139,7 @@ A run that is strongly fair to a set of actions is weakly fair to it.
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.LTS.Run.strongFair_weakFair", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.LTS.Run.StrongFair", "Exegra.Core.LTS.Run.WeakFair".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.LTS.Run.strongFair_weakFair" is a theorem; the Lean kernel accepted its proof again; it depends only on propext; its statement is about Exegra.Core.LTS.Run.StrongFair, Exegra.Core.LTS.Run.WeakFair (statement hash 5664009a0d83).
 
 **Holds only if**
@@ -9164,7 +9164,7 @@ A reachable state with a cycle back to itself (a path of at least one step, stut
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.LTS.lasso_refutes", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.LTS.EvAlways", "Exegra.Core.LTS.Run.WeakFair".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.LTS.lasso_refutes" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Quot.sound; its statement is about Exegra.Core.LTS.EvAlways, Exegra.Core.LTS.Run.WeakFair (statement hash 8d4fdce3cb7c).
 
 **Holds only if**
@@ -9189,7 +9189,7 @@ A reachable state with a weakly fair cycle back to itself all of whose states vi
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.LTS.lasso_refutes_GF", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.LTS.InfOften", "Exegra.Core.LTS.Run.WeakFair".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.LTS.lasso_refutes_GF" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Quot.sound; its statement is about Exegra.Core.LTS.InfOften, Exegra.Core.LTS.Run.WeakFair (statement hash 5d4b03ccf52b).
 
 **Holds only if**
@@ -9214,7 +9214,7 @@ Given a ranking V and a helpful action h s at each reachable state violating P t
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.LTS.response_of_ranking", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.LTS.InfOften", "Exegra.Core.LTS.Run.WeakFair".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.LTS.response_of_ranking" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Core.LTS.InfOften, Exegra.Core.LTS.Run.WeakFair (statement hash 8dc81a331eef).
 
 **Holds only if**
@@ -9239,7 +9239,7 @@ The ranking rule without the helpful-action condition (a fair action enabled at 
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.LTS.ranking_without_helpful_unsound", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.LTS.InfOften", "Exegra.Core.LTS.Run.WeakFair".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.LTS.ranking_without_helpful_unsound" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Core.LTS.InfOften, Exegra.Core.LTS.Run.WeakFair (statement hash ebb2e82125bd).
 
 **Holds only if**
@@ -9264,7 +9264,7 @@ The blinker of modelchecking F4 (off → on by turn-on, on → off by turn-off) 
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.LTS.blinker_not_FG_on", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.LTS.blinker", "Exegra.Core.LTS.EvAlways".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.LTS.blinker_not_FG_on" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Quot.sound; its statement is about Exegra.Core.LTS.blinker, Exegra.Core.LTS.EvAlways (statement hash 95350cb0cb38).
 
 **Holds only if**
@@ -9289,7 +9289,7 @@ The blinker is on infinitely often in every run weakly fair to turn-on.
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.LTS.blinker_GF_on", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.LTS.blinker", "Exegra.Core.LTS.InfOften".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.LTS.blinker_GF_on" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Core.LTS.blinker, Exegra.Core.LTS.InfOften (statement hash c189e071feb8).
 
 **Holds only if**
@@ -9342,7 +9342,7 @@ Hiding events internal to a composite never changes its trace over its boundary 
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Boundary.onto_hide_disjoint", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Boundary.hide", "Exegra.Boundary.onto".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Boundary.onto_hide_disjoint" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Quot.sound; its statement is about Exegra.Boundary.hide, Exegra.Boundary.onto (statement hash 5a1d60836b15).
 
 **Holds only if**
@@ -9367,7 +9367,7 @@ Hiding composes: hiding one set of events and then another hides their union.
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Boundary.hide_hide", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Boundary.hide".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Boundary.hide_hide" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Quot.sound; its statement is about Exegra.Boundary.hide (statement hash dc712d2ce202).
 
 **Holds only if**
@@ -9392,7 +9392,7 @@ Agreement of boundary traces, the refinement the refinement check decides, is tr
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Boundary.Agrees.trans", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Boundary.Agrees".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Boundary.Agrees.trans" is a theorem; the Lean kernel accepted its proof again; it depends only on propext; its statement is about Exegra.Boundary.Agrees (statement hash cada703fb0b9).
 
 **Holds only if**
@@ -9417,7 +9417,7 @@ Agreement of boundary traces is preserved by hiding more events.
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Boundary.Agrees.hide_more", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Boundary.Agrees".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Boundary.Agrees.hide_more" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Quot.sound; its statement is about Exegra.Boundary.Agrees (statement hash 70e89221fb6f).
 
 **Holds only if**
@@ -9442,7 +9442,7 @@ The comparison of two boundary traces finds no mismatch exactly when they are re
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Boundary.zipCheck_none_iff", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Boundary.zipCheck", "Exegra.Boundary.Rel2".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Boundary.zipCheck_none_iff" is a theorem; the Lean kernel accepted its proof again; it depends only on propext; its statement is about Exegra.Boundary.zipCheck, Exegra.Boundary.Rel2 (statement hash 0e76b48fa290).
 
 **Holds only if**
@@ -9467,7 +9467,7 @@ The comparison of two boundary traces up to the order of independent steps is so
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Boundary.commMatch_sound", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Boundary.commMatch", "Exegra.Boundary.Rel2".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Boundary.commMatch_sound" is a theorem; the Lean kernel accepted its proof again; it depends only on propext; its statement is about Exegra.Boundary.commMatch, Exegra.Boundary.Rel2 (statement hash 5dc3e9c43fca).
 
 **Holds only if**
@@ -9492,7 +9492,7 @@ Every pair of boundary traces the comparison as sequences relates is matched by 
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Boundary.commMatch_of_rel2", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Boundary.commMatch", "Exegra.Boundary.Rel2".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Boundary.commMatch_of_rel2" is a theorem; the Lean kernel accepted its proof again; it depends only on propext; its statement is about Exegra.Boundary.commMatch, Exegra.Boundary.Rel2 (statement hash 261417ebf799).
 
 **Holds only if**
@@ -9517,7 +9517,7 @@ The certificate of the refinement explorer is sound: when its search of the prod
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Boundary.explore_holds", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Boundary.explore", "Exegra.Boundary.Rel2".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Boundary.explore_holds" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Boundary.explore, Exegra.Boundary.Rel2 (statement hash 8c32ac40f315).
 
 **Holds only if**
@@ -9542,7 +9542,7 @@ On the behaviour calculus, a certificate of the refinement explorer covers every
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Boundary.exploreB_holds", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Boundary.exploreB", "Exegra.Boundary.calcLts", "Exegra.Boundary.maskCompat".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Boundary.exploreB_holds" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Boundary.exploreB, Exegra.Boundary.calcLts, Exegra.Boundary.maskCompat (statement hash 9e9db756f877).
 
 **Holds only if**
@@ -9567,7 +9567,7 @@ For an antichain cut, the abstraction map sends an element to the block among it
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Multiscale.p1_alpha_unique", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Multiscale.alpha", "Exegra.Multiscale.Antichain", "Exegra.Multiscale.Hier.ancs".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Multiscale.p1_alpha_unique" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Quot.sound; its statement is about Exegra.Multiscale.alpha, Exegra.Multiscale.Antichain, Exegra.Multiscale.Hier.ancs (statement hash cff962c44905).
 
 **Holds only if**
@@ -9592,7 +9592,7 @@ The abstraction map is total: it always sends an element to one of its ancestors
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Multiscale.p1_alpha_total", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Multiscale.alpha", "Exegra.Multiscale.Hier.ancs".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Multiscale.p1_alpha_total" is a theorem; the Lean kernel accepted its proof again; it depends only on propext; its statement is about Exegra.Multiscale.alpha, Exegra.Multiscale.Hier.ancs (statement hash 99cd17e69f3d).
 
 **Holds only if**
@@ -9617,7 +9617,7 @@ Cut refinement composes: for a cut C finer than an antichain cut C', an element 
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Multiscale.p2_cut_compose", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Multiscale.alpha", "Exegra.Multiscale.Refines", "Exegra.Multiscale.Below", "Exegra.Multiscale.Antichain".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Multiscale.p2_cut_compose" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Quot.sound; its statement is about Exegra.Multiscale.alpha, Exegra.Multiscale.Refines, Exegra.Multiscale.Below, Exegra.Multiscale.Antichain (statement hash dca8436347c7).
 
 **Holds only if**
@@ -9642,7 +9642,7 @@ Lifting is functorial: the witnesses at a coarser cut C' of an interaction, with
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Multiscale.p3_lift_functorial", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Multiscale.witnesses", "Exegra.Multiscale.alpha".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Multiscale.p3_lift_functorial" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Quot.sound; its statement is about Exegra.Multiscale.witnesses, Exegra.Multiscale.alpha (statement hash a20bf206f47a).
 
 **Holds only if**
@@ -9667,7 +9667,7 @@ Summaries in a commutative monoid are additive over a disjoint split of the witn
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Multiscale.p3_summary_hom", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Multiscale.summary".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Multiscale.p3_summary_hom" is a theorem; the Lean kernel accepted its proof again; it depends only on propext; its statement is about Exegra.Multiscale.summary (statement hash 68d22b1b44fb).
 
 **Holds only if**
@@ -9692,7 +9692,7 @@ Kind coarsening composes with lifting: a fact witnesses an interaction of kind k
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Multiscale.p3_coarsen_union", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Multiscale.witnesses".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Multiscale.p3_coarsen_union" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Quot.sound; its statement is about Exegra.Multiscale.witnesses (statement hash 433d7b5945b1).
 
 **Holds only if**
@@ -9717,7 +9717,7 @@ Absence transfers downward: when no interaction between blocks X and Y has a kin
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Multiscale.p4_absence_class", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Multiscale.witnesses", "Exegra.Multiscale.alpha".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Multiscale.p4_absence_class" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Multiscale.witnesses, Exegra.Multiscale.alpha (statement hash 23da7ef44e99).
 
 **Holds only if**
@@ -9742,7 +9742,7 @@ The derived interface of a block is a function of its boundary alone: two cuts (
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Multiscale.p5_boundary_determines_interface", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Multiscale.interface", "Exegra.Multiscale.out", "Exegra.Multiscale.inn".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Multiscale.p5_boundary_determines_interface" is a theorem; the Lean kernel accepted its proof again; it depends only on no axiom; its statement is about Exegra.Multiscale.interface, Exegra.Multiscale.out, Exegra.Multiscale.inn (statement hash dcbfb477b1c7).
 
 **Holds only if**
@@ -9767,7 +9767,7 @@ Boundaries compose with cut refinement: the outgoing boundary of a block at C' i
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Multiscale.p5_boundary_compose", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Multiscale.out", "Exegra.Multiscale.alpha".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Multiscale.p5_boundary_compose" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Quot.sound; its statement is about Exegra.Multiscale.out, Exegra.Multiscale.alpha (statement hash 1bcec9c3065a).
 
 **Holds only if**
@@ -9792,7 +9792,7 @@ Reachability transfers upward: a base path from a to b gives a path in the quoti
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Multiscale.p6_reach_up", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Multiscale.Qrel", "Exegra.Multiscale.Edge", "Exegra.Multiscale.alpha".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Multiscale.p6_reach_up" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Multiscale.Qrel, Exegra.Multiscale.Edge, Exegra.Multiscale.alpha (statement hash b87c1ec7739b).
 
 **Holds only if**
@@ -9817,7 +9817,7 @@ Acyclicity transfers as layering: when the quotient has no cycle, every base cyc
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Multiscale.p6_acyclic_down", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Multiscale.Qrel", "Exegra.Multiscale.Edge", "Exegra.Multiscale.alpha".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Multiscale.p6_acyclic_down" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Multiscale.Qrel, Exegra.Multiscale.Edge, Exegra.Multiscale.alpha (statement hash 4ba7b72de42a).
 
 **Holds only if**
@@ -9842,7 +9842,7 @@ The converse of reachability transfer fails: there is a hierarchy, cut and fact 
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Multiscale.p6_spurious_path", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Multiscale.Qrel", "Exegra.Multiscale.Edge", "Exegra.Multiscale.alpha".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Multiscale.p6_spurious_path" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Quot.sound; its statement is about Exegra.Multiscale.Qrel, Exegra.Multiscale.Edge, Exegra.Multiscale.alpha (statement hash 2cbf8373ab13).
 
 **Holds only if**
@@ -9867,7 +9867,7 @@ Decompose-then-recompose is the identity on the fact base: a fact is in the base
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Multiscale.p7_recover", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Multiscale.fibre", "Exegra.Multiscale.witnesses", "Exegra.Multiscale.alpha".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Multiscale.p7_recover" is a theorem; the Lean kernel accepted its proof again; it depends only on propext; its statement is about Exegra.Multiscale.fibre, Exegra.Multiscale.witnesses, Exegra.Multiscale.alpha (statement hash 3d0ea5ac6428).
 
 **Holds only if**
@@ -9892,7 +9892,7 @@ Incremental re-derivation equals full re-derivation: recomputing only the intera
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Multiscale.p13_incremental_list", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Multiscale.incr", "Exegra.Multiscale.witnesses", "Exegra.Multiscale.alpha".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Multiscale.p13_incremental_list" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Multiscale.incr, Exegra.Multiscale.witnesses, Exegra.Multiscale.alpha (statement hash 3cdf7eb27f36).
 
 **Holds only if**
@@ -9917,7 +9917,7 @@ Incremental re-derivation of fibres equals full re-derivation: recomputing only 
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Multiscale.p13_incremental_fibre_list", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Multiscale.incrFibre", "Exegra.Multiscale.fibre", "Exegra.Multiscale.alpha".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Multiscale.p13_incremental_fibre_list" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Multiscale.incrFibre, Exegra.Multiscale.fibre, Exegra.Multiscale.alpha (statement hash 31a5247a08cf).
 
 **Holds only if**
@@ -9969,7 +9969,7 @@ The quantity comparison finds no mismatch exactly when the abstract readings and
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Quantity.qcheck_none_iff", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Quantity.qcheck", "Exegra.Quantity.related".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Quantity.qcheck_none_iff" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Quantity.qcheck, Exegra.Quantity.related (statement hash e1918c4f60b1).
 
 **Holds only if**
@@ -9994,7 +9994,7 @@ If an abstraction bounds the sum of its members at every point and each member b
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Quantity.bounds_trans", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Quantity.related".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Quantity.bounds_trans" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Quot.sound; its statement is about Exegra.Quantity.related (statement hash 5e45ad97cf6a).
 
 **Holds only if**
@@ -10019,7 +10019,7 @@ If an abstraction equals the sum of its members at every point and each member e
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Quantity.equals_trans", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Quantity.related".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Quantity.equals_trans" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Quot.sound; its statement is about Exegra.Quantity.related (statement hash 0056640065bd).
 
 **Holds only if**
@@ -10044,7 +10044,7 @@ A quantity that equals the sum of its members also bounds it.
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Quantity.equals_bounds", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Quantity.related".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Quantity.equals_bounds" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Quot.sound; its statement is about Exegra.Quantity.related (statement hash ce2c1745ee9a).
 
 **Holds only if**
@@ -10069,7 +10069,7 @@ Whether a quantity holds its relation to its members' readings does not depend o
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Quantity.related_perm", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Quantity.related".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Quantity.related_perm" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Quot.sound; its statement is about Exegra.Quantity.related (statement hash fa0f01098dab).
 
 **Holds only if**
@@ -10226,7 +10226,7 @@ The measured outputs folded step by step as a run goes (Exegra.V2.Stream) are ex
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.V2.Stream.metrics_fold", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.V2.Stream.metricsOf", "Exegra.V2.Encode.metrics".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.V2.Stream.metrics_fold" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.V2.Stream.metricsOf, Exegra.V2.Encode.metrics (statement hash c32fe454c7f1).
 
 **Holds only if**
@@ -10278,7 +10278,7 @@ Firing the winners of a step with an accumulator (Exegra.V2.fireAll) returns exa
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.V2.fireAll_eq_rec", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.V2.fireAll", "Exegra.V2.fireAllRec".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.V2.fireAll_eq_rec" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.V2.fireAll, Exegra.V2.fireAllRec (statement hash 81bed417c0ea).
 
 **Holds only if**
@@ -10303,7 +10303,7 @@ Copying the machines' variables with an accumulator (Exegra.V2.copyMachines) ret
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.V2.copyMachines_eq", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.V2.copyMachines", "Exegra.V2.copyMachinesRec".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.V2.copyMachines_eq" is a theorem; the Lean kernel accepted its proof again; it depends only on propext; its statement is about Exegra.V2.copyMachines, Exegra.V2.copyMachinesRec (statement hash 60d666b1f95c).
 
 **Holds only if**
@@ -10328,7 +10328,7 @@ Copying the pending entries' payloads with an accumulator (Exegra.V2.copyPending
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.V2.copyPending_eq", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.V2.copyPending", "Exegra.V2.copyPendingRec".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.V2.copyPending_eq" is a theorem; the Lean kernel accepted its proof again; it depends only on propext; its statement is about Exegra.V2.copyPending, Exegra.V2.copyPendingRec (statement hash 17248325a764).
 
 **Holds only if**
@@ -10514,7 +10514,7 @@ In the behaviour calculus, when the winners of a step are on distinct machines a
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.Behav.phase2_perm", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.phase2".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.Behav.phase2_perm" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Core.Behav.phase2 (statement hash e6dd144abeb4).
 
 **Holds only if**
@@ -10539,7 +10539,7 @@ In the behaviour calculus, two machines reacting to one event at time 0, a setti
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.Behav.Examples.f4_ab_safe", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.Sys.lts", "Exegra.Core.Behav.Examples.f4AB", "Exegra.Core.LTS.Invariant".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.Behav.Examples.f4_ab_safe" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Core.Behav.Sys.lts, Exegra.Core.Behav.Examples.f4AB, Exegra.Core.LTS.Invariant (statement hash d3abdb10975c).
 
 **Holds only if**
@@ -10564,7 +10564,7 @@ In the behaviour calculus, the same two machines listed b first also keep y = 0 
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.Behav.Examples.f4_ba_safe", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.Sys.lts", "Exegra.Core.Behav.Examples.f4BA", "Exegra.Core.LTS.Invariant".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.Behav.Examples.f4_ba_safe" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Core.Behav.Sys.lts, Exegra.Core.Behav.Examples.f4BA, Exegra.Core.LTS.Invariant (statement hash 9c0f4a824c02).
 
 **Holds only if**
@@ -10589,7 +10589,7 @@ In the calculus's model of today's next-configuration rule (deliverNext, whose p
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.Behav.Examples.f4_next_reads_differ", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.deliverNext", "Exegra.Core.Behav.Examples.f4AB", "Exegra.Core.Behav.Examples.f4BA".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.Behav.Examples.f4_next_reads_differ" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Core.Behav.deliverNext, Exegra.Core.Behav.Examples.f4AB, Exegra.Core.Behav.Examples.f4BA (statement hash 9a8db4108b53).
 
 **Holds only if**
@@ -10614,7 +10614,7 @@ In the behaviour calculus a delivery whose guard divides by zero leads to the er
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.Behav.Examples.divZero_counterexample", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.Sys.lts", "Exegra.Core.LTS.Invariant".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.Behav.Examples.divZero_counterexample" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Core.Behav.Sys.lts, Exegra.Core.LTS.Invariant (statement hash e930643f3618).
 
 **Holds only if**
@@ -10639,7 +10639,7 @@ In the behaviour calculus, under every fault mask, firing the winners a step com
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.Behav.deliver_perm", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.deliverAt", "Exegra.Core.Behav.deliverWith", "Exegra.Core.Behav.phase2".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.Behav.deliver_perm" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Core.Behav.deliverAt, Exegra.Core.Behav.deliverWith, Exegra.Core.Behav.phase2 (statement hash ea74d157dda1).
 
 **Holds only if**
@@ -10664,7 +10664,7 @@ The winners a step of the behaviour calculus computes are on distinct machines, 
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.Behav.winners_nodup", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.winners".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.Behav.winners_nodup" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Core.Behav.winners (statement hash 1ce6dac77fbf).
 
 **Holds only if**
@@ -10689,7 +10689,7 @@ In the behaviour calculus, from an initial configuration of the shape of its sig
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.Behav.shaped_invariant", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.Sys.lts", "Exegra.Core.Behav.Cfg.Shaped", "Exegra.Core.Behav.State.Shaped", "Exegra.Core.LTS.Invariant".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.Behav.shaped_invariant" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Core.Behav.Sys.lts, Exegra.Core.Behav.Cfg.Shaped, Exegra.Core.Behav.State.Shaped, Exegra.Core.LTS.Invariant (statement hash bc8fd93baa35).
 
 **Holds only if**
@@ -10714,7 +10714,7 @@ In the behaviour calculus, from a shaped initial configuration no step from a re
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.Behav.shape_unreachable", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.deliver", "Exegra.Core.Behav.Sys.lts", "Exegra.Core.Behav.Cfg.Shaped".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.Behav.shape_unreachable" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Core.Behav.deliver, Exegra.Core.Behav.Sys.lts, Exegra.Core.Behav.Cfg.Shaped (statement hash 33089a084605).
 
 **Holds only if**
@@ -10739,7 +10739,7 @@ In the behaviour calculus, when the static sort of an expression is defined, eve
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.Behav.Expr.eval_fits", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.Expr.eval", "Exegra.Core.Behav.Val.fits", "Exegra.Core.Behav.Ctx.Typed".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.Behav.Expr.eval_fits" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Core.Behav.Expr.eval, Exegra.Core.Behav.Val.fits, Exegra.Core.Behav.Ctx.Typed (statement hash ad82155a63cc).
 
 **Holds only if**
@@ -10764,7 +10764,7 @@ In the behaviour calculus an arithmetic node is checked against its declared int
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.Behav.Examples.u8_overflow", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.Expr.eval", "Exegra.Core.Behav.Examples.u8Guard".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.Behav.Examples.u8_overflow" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Core.Behav.Expr.eval, Exegra.Core.Behav.Examples.u8Guard (statement hash 8e2fc586d73b).
 
 **Holds only if**
@@ -10789,7 +10789,7 @@ In the behaviour calculus % is the truncated remainder, as format 2 computes it:
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.Behav.Examples.mod_truncates", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.BOp.apply".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.Behav.Examples.mod_truncates" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Core.Behav.BOp.apply (statement hash 577179f15ccd).
 
 **Holds only if**
@@ -10814,7 +10814,7 @@ In the behaviour calculus the fault mask chosen in the initial state is kept by 
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.Behav.mask_const", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.Sys.lts", "Exegra.Core.Behav.State.mask".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.Behav.mask_const" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Core.Behav.Sys.lts, Exegra.Core.Behav.State.mask (statement hash 73c55e930508).
 
 **Holds only if**
@@ -10839,7 +10839,7 @@ In the behaviour calculus, from an initial configuration at time 0 whose pending
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.Behav.time_invariant", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.Sys.lts", "Exegra.Core.Behav.Cfg.TimeOK", "Exegra.Core.Behav.Sys.TimesOK".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.Behav.time_invariant" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Core.Behav.Sys.lts, Exegra.Core.Behav.Cfg.TimeOK, Exegra.Core.Behav.Sys.TimesOK (statement hash f31645cd609a).
 
 **Holds only if**
@@ -10864,7 +10864,7 @@ In the behaviour calculus, when the initial queue is sorted by time, the queue o
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.Behav.sorted_invariant", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.Sys.lts", "Exegra.Core.Behav.Cfg.Sorted".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.Behav.sorted_invariant" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Core.Behav.Sys.lts, Exegra.Core.Behav.Cfg.Sorted (statement hash c3fc8774bd23).
 
 **Holds only if**
@@ -10889,7 +10889,7 @@ In the behaviour calculus no step of a well-formed system fails with the error s
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.Behav.sort_unreachable", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.deliver", "Exegra.Core.Behav.Sys.lts", "Exegra.Core.Behav.Sys.WF".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.Behav.sort_unreachable" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Core.Behav.deliver, Exegra.Core.Behav.Sys.lts, Exegra.Core.Behav.Sys.WF (statement hash c8fc64486743).
 
 **Holds only if**
@@ -10914,7 +10914,7 @@ Every step the executable scheduler of the behaviour calculus commits is a step 
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.Behav.Exec.step_sound", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.Exec.step", "Exegra.Core.Behav.Sys.lts".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.Behav.Exec.step_sound" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Core.Behav.Exec.step, Exegra.Core.Behav.Sys.lts (statement hash e95ccacfc59f).
 
 **Holds only if**
@@ -10939,7 +10939,7 @@ When the executable scheduler of the behaviour calculus fails a step, the calcul
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.Behav.Exec.step_failed", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.Exec.step", "Exegra.Core.Behav.Sys.lts".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.Behav.Exec.step_failed" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Core.Behav.Exec.step, Exegra.Core.Behav.Sys.lts (statement hash 12de46470a61).
 
 **Holds only if**
@@ -10964,7 +10964,7 @@ When the executable scheduler of the behaviour calculus is idle on a state whose
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.Behav.Exec.idle_deadlocked", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.Exec.step", "Exegra.Core.Behav.Sys.lts", "Exegra.Core.Behav.Cfg.Sorted".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.Behav.Exec.idle_deadlocked" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Core.Behav.Exec.step, Exegra.Core.Behav.Sys.lts, Exegra.Core.Behav.Cfg.Sorted (statement hash 9b59be47847e).
 
 **Holds only if**
@@ -10989,7 +10989,7 @@ When the executable scheduler of the behaviour calculus stops at stopAt on a sta
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.Behav.Exec.stopped_deadlocked", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.Exec.step", "Exegra.Core.Behav.Sys.lts", "Exegra.Core.Behav.Cfg.Sorted".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.Behav.Exec.stopped_deadlocked" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Core.Behav.Exec.step, Exegra.Core.Behav.Sys.lts, Exegra.Core.Behav.Cfg.Sorted (statement hash cae1a932f407).
 
 **Holds only if**
@@ -11014,7 +11014,7 @@ Every state of a run of the executable scheduler of the behaviour calculus from 
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.Behav.run_reach", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.Exec.run", "Exegra.Core.Behav.Sys.lts".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.Behav.run_reach" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Core.Behav.Exec.run, Exegra.Core.Behav.Sys.lts (statement hash 411385835676).
 
 **Holds only if**
@@ -11039,7 +11039,7 @@ Every step of the behaviour calculus's transition system, with its label, is pro
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.Behav.successors_complete", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.Exec.successors", "Exegra.Core.Behav.Sys.lts".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.Behav.successors_complete" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Core.Behav.Exec.successors, Exegra.Core.Behav.Sys.lts (statement hash f898359f485d).
 
 **Holds only if**
@@ -11064,7 +11064,7 @@ Every successor the behaviour calculus's successor function produces is a step o
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.Behav.successors_sound", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.Exec.successors", "Exegra.Core.Behav.Sys.lts".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.Behav.successors_sound" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Core.Behav.Exec.successors, Exegra.Core.Behav.Sys.lts (statement hash 21a6d4427e2e).
 
 **Holds only if**
@@ -11089,7 +11089,7 @@ When the generic search reports holds on the behaviour calculus's search system,
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.Behav.Exec.holds_invariant", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.Exec.gen", "Exegra.Core.Behav.Sys.lts", "Exegra.Gen.search", "Exegra.Core.LTS.Invariant".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.Behav.Exec.holds_invariant" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Core.Behav.Exec.gen, Exegra.Core.Behav.Sys.lts, Exegra.Gen.search, Exegra.Core.LTS.Invariant (statement hash 18a901988a19).
 
 **Holds only if**
@@ -11114,7 +11114,7 @@ When the generic search reports a counterexample on the behaviour calculus's sea
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.Behav.Exec.cex_refutes", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.Exec.gen", "Exegra.Core.Behav.Sys.lts", "Exegra.Gen.search", "Exegra.Core.LTS.Invariant".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.Behav.Exec.cex_refutes" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Core.Behav.Exec.gen, Exegra.Core.Behav.Sys.lts, Exegra.Gen.search, Exegra.Core.LTS.Invariant (statement hash 450b70b8c111).
 
 **Holds only if**
@@ -11139,7 +11139,7 @@ In the behaviour calculus a transition that sets a timer and then cancels it lea
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.Behav.Examples.timer_then_cancel", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.deliverAt", "Exegra.Core.Behav.Examples.onZero".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.Behav.Examples.timer_then_cancel" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Core.Behav.deliverAt, Exegra.Core.Behav.Examples.onZero (statement hash 40df4a835579).
 
 **Holds only if**
@@ -11164,7 +11164,7 @@ In the behaviour calculus a drop fault with occurrence 2 drops exactly the secon
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.Behav.Examples.drop_second_delivery", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.Exec.run", "Exegra.Core.Behav.Examples.dropSys".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.Behav.Examples.drop_second_delivery" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Core.Behav.Exec.run, Exegra.Core.Behav.Examples.dropSys (statement hash 2a40cc826b38).
 
 **Holds only if**
@@ -11189,7 +11189,7 @@ The executable scheduler of the behaviour calculus commits the same machines for
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.Behav.Examples.f4_exec_same_machines", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.Exec.step", "Exegra.Core.Behav.Examples.f4AB", "Exegra.Core.Behav.Examples.f4BA".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.Behav.Examples.f4_exec_same_machines" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Core.Behav.Exec.step, Exegra.Core.Behav.Examples.f4AB, Exegra.Core.Behav.Examples.f4BA (statement hash aee2dc867dd5).
 
 **Holds only if**
@@ -11214,7 +11214,7 @@ In the behaviour calculus, for a well-formed system the executable delivery of a
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.Behav.deliver_iff_step", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.deliver".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.Behav.deliver_iff_step" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Core.Behav.deliver (statement hash 34a92bcf1ea0).
 
 **Holds only if**
@@ -11239,7 +11239,7 @@ In the behaviour calculus, two configurations that differ only by a permutation 
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.Behav.pending_perm_bisim", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.State.Approx".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.Behav.pending_perm_bisim" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Core.Behav.State.Approx (statement hash 99fb0d157813).
 
 **Holds only if**
@@ -11264,7 +11264,7 @@ In the behaviour calculus, a step that delivers an entry addressed to machine i 
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.Behav.target_only", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.Label.entry".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.Behav.target_only" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Core.Behav.Label.entry (statement hash d7bda72bcd7e).
 
 **Holds only if**
@@ -11289,7 +11289,7 @@ In the behaviour calculus, phase 2 with winners on distinct machines equals a pa
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.Behav.phase2_eq_par", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.phase2", "Exegra.Core.Behav.fireOne".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.Behav.phase2_eq_par" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Core.Behav.phase2, Exegra.Core.Behav.fireOne (statement hash a828124b8403).
 
 **Holds only if**
@@ -11314,7 +11314,7 @@ Every draw of a well-formed distribution through the SplitMix streams of Random.
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.Behav.sample_mem_support", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.Dist.sample", "Exegra.Core.Behav.Dist.support".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.Behav.sample_mem_support" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Core.Behav.Dist.sample, Exegra.Core.Behav.Dist.support (statement hash 3a383d3542c6).
 
 **Holds only if**
@@ -11339,7 +11339,7 @@ When no support has more values than the cap, the capped successor function of t
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.Behav.successorsUpTo_eq", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.Exec.successorsUpTo", "Exegra.Core.Behav.Exec.successors".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.Behav.successorsUpTo_eq" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Core.Behav.Exec.successorsUpTo, Exegra.Core.Behav.Exec.successors (statement hash 84f5c049c1dd).
 
 **Holds only if**
@@ -11364,7 +11364,7 @@ A one-machine counter with guard n < L, effect n := n + 1 and an emit of its own
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.Behav.Examples.ctr_le", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.Examples.ctrSys", "Exegra.Core.Behav.Sys.lts".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.Behav.Examples.ctr_le" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Core.Behav.Examples.ctrSys, Exegra.Core.Behav.Sys.lts (statement hash a245632e6761).
 
 **Holds only if**
@@ -11389,7 +11389,7 @@ A system whose only randomness is a two-outcome choice keeps an invariant that h
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.Behav.Examples.choice_safe", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.Examples.chSys", "Exegra.Core.Behav.Sys.lts".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.Behav.Examples.choice_safe" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Core.Behav.Examples.chSys, Exegra.Core.Behav.Sys.lts (statement hash 2a0dd5aebe0b).
 
 **Holds only if**
@@ -11414,7 +11414,7 @@ For the two-outcome choice system, an invariant that fails for one outcome is re
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.Behav.Examples.choice_unsafe", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.Examples.chSys", "Exegra.Core.Behav.Sys.lts".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.Behav.Examples.choice_unsafe" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Core.Behav.Examples.chSys, Exegra.Core.Behav.Sys.lts (statement hash 830e7af48c35).
 
 **Holds only if**
@@ -11439,7 +11439,7 @@ In the behaviour calculus, when phase 2 succeeds for two orders of the same winn
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.Behav.phase2_perm_emitted", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.phase2".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.Behav.phase2_perm_emitted" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Core.Behav.phase2 (statement hash 75fb1b25624d).
 
 **Holds only if**
@@ -11464,7 +11464,7 @@ The search system of the behaviour calculus (Exec.gen) contains every initial st
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.Behav.Exec.covers", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.Exec.gen", "Exegra.Core.Behav.Sys.lts".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.Behav.Exec.covers" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Core.Behav.Exec.gen, Exegra.Core.Behav.Sys.lts (statement hash 0ca0412db72c).
 
 **Holds only if**
@@ -11489,7 +11489,7 @@ Every initial node and every successor of the search system of the behaviour cal
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.Behav.Exec.sound", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.Exec.gen", "Exegra.Core.Behav.Sys.lts".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.Behav.Exec.sound" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Core.Behav.Exec.gen, Exegra.Core.Behav.Sys.lts (statement hash adb0c876a4cd).
 
 **Holds only if**
@@ -11514,7 +11514,7 @@ For every permutation of the machine indices and every property that does not de
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.Behav.invariant_rename", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.Sys.rename", "Exegra.Core.Behav.State.rename", "Exegra.Core.Behav.Sys.lts".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.Behav.invariant_rename" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Core.Behav.Sys.rename, Exegra.Core.Behav.State.rename, Exegra.Core.Behav.Sys.lts (statement hash c461b314c3ab).
 
 **Holds only if**
@@ -11539,7 +11539,7 @@ Every format-2 engine input the elaborator accepts elaborates to a well-formed b
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.V2.Elab.elab_wf", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.V2.Elab.elab", "Exegra.Core.Behav.Sys.WF".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.V2.Elab.elab_wf" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.V2.Elab.elab, Exegra.Core.Behav.Sys.WF (statement hash bdaf647c293e).
 
 **Holds only if**
@@ -11564,7 +11564,7 @@ For a format-2 input the elaborator accepts, every state of a run of the calculu
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.V2.runB_reach", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.V2.Elab.elab", "Exegra.Core.Behav.Exec.run", "Exegra.Core.Behav.Sys.lts".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.V2.runB_reach" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.V2.Elab.elab, Exegra.Core.Behav.Exec.run, Exegra.Core.Behav.Sys.lts (statement hash 3a0f8b850336).
 
 **Holds only if**
@@ -11589,7 +11589,7 @@ A holds result of the calculus explorer, which it returns only on an empty front
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.Behav.explore_holds_invariant", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.exploreB", "Exegra.Core.Behav.Sys.lts".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.Behav.explore_holds_invariant" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Core.Behav.exploreB, Exegra.Core.Behav.Sys.lts (statement hash 90d7f3ff5c6a).
 
 **Holds only if**
@@ -11614,7 +11614,7 @@ A counterexample of the calculus explorer refutes the invariant and replays thro
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.Behav.explore_cex_real", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.exploreB", "Exegra.Core.Behav.Sys.lts".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.Behav.explore_cex_real" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Core.Behav.exploreB, Exegra.Core.Behav.Sys.lts (statement hash 5218f75c4c60).
 
 **Holds only if**
@@ -11639,7 +11639,7 @@ On every finite run of the calculus ending in a deadlocked state, the monitor of
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.Behav.monitor_sound", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.monitor", "Exegra.Core.Behav.FinSat".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.Behav.monitor_sound" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Core.Behav.monitor, Exegra.Core.Behav.FinSat (statement hash 1e062121384a).
 
 **Holds only if**
@@ -11664,7 +11664,7 @@ Two instances of a worker and a monitor reading worker.sum.x + worker.count.busy
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.Behav.Examples.agg_last_safe", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.Examples.aggLast", "Exegra.Core.Behav.Sys.lts".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.Behav.Examples.agg_last_safe" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Core.Behav.Examples.aggLast, Exegra.Core.Behav.Sys.lts (statement hash e400a37e6051).
 
 **Holds only if**
@@ -11689,7 +11689,7 @@ In the behaviour calculus a request carries its sender and a reply to it is deli
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.Behav.Examples.reply_reaches_requester", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.Examples.rSys", "Exegra.Core.Behav.Exec.run".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.Behav.Examples.reply_reaches_requester" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Core.Behav.Examples.rSys, Exegra.Core.Behav.Exec.run (statement hash 26d9027f470d).
 
 **Holds only if**
@@ -11714,7 +11714,7 @@ An engine input the elaborator accepts elaborates to a well-formed calculus syst
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.V2.Elab.elab_check", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.V2.Elab.elab", "Exegra.Core.Behav.Sys.WF".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.V2.Elab.elab_check" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.V2.Elab.elab, Exegra.Core.Behav.Sys.WF (statement hash 0a13ef1990e1).
 
 **Holds only if**
@@ -11739,7 +11739,7 @@ A holds result of the temporal check over the calculus covers every reachable no
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.V2.ProveB.tcheckB_holds", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.V2.ProveB.tcheckB", "Exegra.V2.ProveB.tsysB".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.V2.ProveB.tcheckB_holds" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.V2.ProveB.tcheckB, Exegra.V2.ProveB.tsysB (statement hash 76a6033aa831).
 
 **Holds only if**
@@ -11764,7 +11764,7 @@ A counterexample of the temporal check over the calculus is a path of the produc
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.V2.ProveB.tcheckB_cex", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.V2.ProveB.tcheckB", "Exegra.V2.ProveB.tsysB".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.V2.ProveB.tcheckB_cex" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.V2.ProveB.tcheckB, Exegra.V2.ProveB.tsysB (statement hash 8b3a90c7a35e).
 
 **Holds only if**
@@ -11789,7 +11789,7 @@ A holds verdict of a generated proof file proves, with no bound, that every reac
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.V2.ProveB.verdictOf_holds", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.V2.ProveB.verdictOf", "Exegra.Core.Behav.Sys.lts".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.V2.ProveB.verdictOf_holds" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.V2.ProveB.verdictOf, Exegra.Core.Behav.Sys.lts (statement hash f0df8380d6fe).
 
 **Holds only if**
@@ -11814,7 +11814,7 @@ The list-based breadth-first search returns exactly the result of the hash-set s
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Gen.search_eq_searchL", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Gen.search", "Exegra.Gen.searchL".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Gen.search_eq_searchL" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Gen.search, Exegra.Gen.searchL (statement hash c1296ee73062).
 
 **Holds only if**
@@ -11839,7 +11839,7 @@ A counterexample of the list-based search on the calculus refutes the invariant 
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.Behav.Exec.cex_refutesL", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Gen.searchL", "Exegra.Core.Behav.Sys.lts".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.Behav.Exec.cex_refutesL" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Gen.searchL, Exegra.Core.Behav.Sys.lts (statement hash 25cdb6ee0944).
 
 **Holds only if**
@@ -11864,7 +11864,7 @@ A candidate lasso accepted by checkLasso satisfies the hypotheses of lasso_refut
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.Behav.checkLasso_sound", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.checkLasso", "Exegra.Core.Behav.pathEnd".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.Behav.checkLasso_sound" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Core.Behav.checkLasso, Exegra.Core.Behav.pathEnd (statement hash b4ab88c3fdb5).
 
 **Holds only if**
@@ -11889,7 +11889,7 @@ A lasso result of the lasso search over the states of Exec.gen sys satisfies the
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.Behav.lassoSearch_sound", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.lassoSearch", "Exegra.Core.Behav.pathEnd".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.Behav.lassoSearch_sound" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Core.Behav.lassoSearch, Exegra.Core.Behav.pathEnd (statement hash c61efcb34b64).
 
 **Holds only if**
@@ -11914,7 +11914,7 @@ A ranking certificate accepted by checkRanking (a closed list of states, a ranki
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.Behav.checkRanking_sound", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.checkRanking", "Exegra.Core.LTS.InfOften".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.Behav.checkRanking_sound" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Core.Behav.checkRanking, Exegra.Core.LTS.InfOften (statement hash 800cd5e8a323).
 
 **Holds only if**
@@ -11939,7 +11939,7 @@ When the ranking search succeeds, every weakly fair run of the calculus system s
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.Behav.rankProves_sound", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.rankProves", "Exegra.Core.LTS.InfOften".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.Behav.rankProves_sound" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Core.Behav.rankProves, Exegra.Core.LTS.InfOften (statement hash 5629a502816e).
 
 **Holds only if**
@@ -11964,7 +11964,7 @@ A run of the calculus scheduler classified quiescent, from a reachable state of 
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.Behav.run_quiescent_deadlocked", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.Exec.run", "Exegra.Core.LTS.Deadlocked".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.Behav.run_quiescent_deadlocked" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Core.Behav.Exec.run, Exegra.Core.LTS.Deadlocked (statement hash d44d3f837a15).
 
 **Holds only if**
@@ -11989,7 +11989,7 @@ A closed-set certificate of an invariant claim accepted by checkClosed over the 
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.V2.ProveLive.invariant_of_certificate", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.LTS.checkClosed", "Exegra.Core.Behav.Exec.enum".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.V2.ProveLive.invariant_of_certificate" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Core.LTS.checkClosed, Exegra.Core.Behav.Exec.enum (statement hash cfc5ff576f13).
 
 **Holds only if**
@@ -12014,7 +12014,7 @@ A proved verdict of a GF liveness claim on an input text means every run of its 
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.V2.ProveLive.liveVerdictOf_proved", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.V2.ProveLive.liveVerdictOf", "Exegra.Core.LTS.InfOften".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.V2.ProveLive.liveVerdictOf_proved" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.V2.ProveLive.liveVerdictOf, Exegra.Core.LTS.InfOften (statement hash 1b58b6d69c16).
 
 **Holds only if**
@@ -12039,7 +12039,7 @@ A violated verdict of a GF liveness claim on an input text means not every weakl
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.V2.ProveLive.liveVerdictOf_violated_GF", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.V2.ProveLive.liveVerdictOf", "Exegra.Core.LTS.InfOften".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.V2.ProveLive.liveVerdictOf_violated_GF" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.V2.ProveLive.liveVerdictOf, Exegra.Core.LTS.InfOften (statement hash eb9b9987cb9a).
 
 **Holds only if**
@@ -12064,7 +12064,7 @@ A violated verdict of an FG liveness claim on an input text means not every weak
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.V2.ProveLive.liveVerdictOf_violated_FG", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.V2.ProveLive.liveVerdictOf", "Exegra.Core.LTS.EvAlways".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.V2.ProveLive.liveVerdictOf_violated_FG" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.V2.ProveLive.liveVerdictOf, Exegra.Core.LTS.EvAlways (statement hash 0b8362779d86).
 
 **Holds only if**
@@ -12089,7 +12089,7 @@ A closed-set certificate checked over a calculus system written out as a Lean te
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.Behav.invariant_of_kernel_certificate", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.LTS.checkClosed", "Exegra.Core.Behav.claimTrue".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.Behav.invariant_of_kernel_certificate" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Core.LTS.checkClosed, Exegra.Core.Behav.claimTrue (statement hash 1fe3395fd451).
 
 **Holds only if**
@@ -12254,7 +12254,7 @@ In the behaviour calculus, every grant settling makes leaves the held units of t
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.Behav.grant_within_limits", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Res.grantLoop", "Exegra.Core.Behav.enqueuesOf", "Exegra.Core.Behav.releasesOf", "Exegra.Core.Behav.effDecl".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.Behav.grant_within_limits" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Res.grantLoop, Exegra.Core.Behav.enqueuesOf, Exegra.Core.Behav.releasesOf, Exegra.Core.Behav.effDecl (statement hash 90132adc394e).
 
 **Holds only if**
@@ -12279,7 +12279,7 @@ For every system of the behaviour calculus whose faults never lower a capacity o
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Core.Behav.heldOk_invariant", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Core.Behav.WorldOk", "Exegra.Core.Behav.Sys.lts", "Exegra.Core.Behav.Sys.NoLowering".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Core.Behav.heldOk_invariant" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Core.Behav.WorldOk, Exegra.Core.Behav.Sys.lts, Exegra.Core.Behav.Sys.NoLowering (statement hash 9f605c7922be).
 
 **Holds only if**
@@ -14505,7 +14505,7 @@ In the Lean model of revision steps, replaying one list of steps from one schema
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Revision.replay_deterministic", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Revision.replay".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Revision.replay_deterministic" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Revision.replay (statement hash 73b5609619da).
 
 **Holds only if**
@@ -14530,7 +14530,7 @@ In the Lean model of revision steps, replaying a concatenation of step lists is 
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Revision.replay_append", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Revision.replay".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Revision.replay_append" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Revision.replay (statement hash 0030d12feee6).
 
 **Holds only if**
@@ -14555,7 +14555,7 @@ In the Lean model of revision steps, a rename that applies is undone by the rena
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Revision.rename_inverse", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Revision.applyStep".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Revision.rename_inverse" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Revision.applyStep (statement hash a5d2b6e4ffa0).
 
 **Holds only if**
@@ -14580,7 +14580,7 @@ In the Lean model of revision steps, a change of a property that applies is undo
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Revision.change_inverse", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Revision.applyStep".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Revision.change_inverse" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Revision.applyStep (statement hash 30cc8d7290ff).
 
 **Holds only if**
@@ -14605,7 +14605,7 @@ In the Lean model of revision steps, an add that applies is undone by removing w
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Revision.add_inverse", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Revision.applyStep".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Revision.add_inverse" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Revision.applyStep (statement hash 5f56f7f58041).
 
 **Holds only if**
@@ -14630,7 +14630,7 @@ In the Lean model of revision steps, the inverse of a remove that applies adds b
 - Check: lean-theorem: A theorem of the Lean core, "Exegra.Revision.remove_inverse", checked by the Lean kernel; it covers every input.
 - Grounding: bound: States a property of the Lean definitions "Exegra.Revision.applyStep", "Exegra.Revision.inverse".
 - Evaluator: lean.kernel/4.35.0
-- Scope: Checked by Lean 4.35.0 at 2026-12-06T03:02:08.516Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
+- Scope: Checked by Lean 4.35.0 at 2026-12-06T13:56:31.034Z, as recorded: the theorem's proof re-checked by the kernel and its axioms collected. It establishes the statement about the Lean definitions it names. That the code which runs is those definitions rests on the trusted base: the Lean compiler and runtime, the WebAssembly toolchain and the JS glue (the claim's assumptions).
 - Explanation: "Exegra.Revision.remove_inverse" is a theorem; the Lean kernel accepted its proof again; it depends only on propext, Classical.choice, Quot.sound; its statement is about Exegra.Revision.applyStep, Exegra.Revision.inverse (statement hash 2062298cd484).
 
 **Holds only if**
