@@ -63,7 +63,7 @@ const statusOf = (cals, measurements) => evaluateClaim(load(SPEC(cals)), 'job-p9
 const FILE = { 'bench.json': { digest: digestOf(BENCH), value: JSON.parse(BENCH) } };
 
 // @evidence metric-claims-calibrated-against-measurement
-test('calibration: the model median inside the measured band reads model-holds, calibrated against the measurement', () => {
+test('calibration: the model median inside the measured band reads model-holds - calibrated against the measurement', () => {
   const r = statusOf([CAL], FILE);
   assert.equal(r.status, 'model-holds', r.explanation);
   assert.match(r.explanation, /calibrated against "bench-p90"/);
@@ -71,7 +71,7 @@ test('calibration: the model median inside the measured band reads model-holds, 
 });
 
 // @evidence metric-claims-calibrated-against-measurement
-test('calibration: out of tolerance, a changed or missing file, and an unusable selection make the claim inconclusive, never violated', () => {
+test('calibration: out of tolerance or a changed or missing file or an unusable selection make the claim inconclusive and never violated', () => {
   const narrow = { ...CAL, tolerance: '0.01' };
   const out = statusOf([narrow], FILE);
   assert.equal(out.status, 'inconclusive', out.explanation);

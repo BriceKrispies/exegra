@@ -34287,7 +34287,7 @@
         },
         "id": "evidence-refs-validated-before-verify",
         "kind": "invariant",
-        "statement": "A test evidence reference that exegra verify would refuse as unsafe is reported by validate as an error (evidence.ref-unsafe) with its evidence id and position, so an author learns of it before verify runs, whether the evidence is declared or derived from a test's @evidence marker (then with the marker's file and line). Validate and verify use the same rule. The rule refuses what could change how verify runs the reference: a character that a test-name pattern reads as a regular expression operator, or a control character. Plain punctuation of prose, the comma and the semicolon, is allowed: verify passes the reference as one argument with no shell, and neither character is a regular expression operator.",
+        "statement": "A test evidence reference that exegra verify would refuse as unsafe is reported by validate as an error (evidence.ref-unsafe) with its evidence id and position, so an author learns of it before verify runs, whether the evidence is declared or derived from a test's @evidence marker (then with the marker's file and line). Validate and verify use the same rule.",
         "subjects": [
           "validator",
           "agent-cli"
@@ -53471,7 +53471,7 @@
   ],
   "format": "exegra-manifest",
   "schemaVersion": "0.1",
-  "semanticHash": "1dc3ddf9f93629",
+  "semanticHash": "1252e379429fcf",
   "system": {
     "id": "exegra",
     "illustrative": false,

@@ -69,7 +69,7 @@ test('the operators find their candidates and a seeded sample covers every opera
 
 // The score is the refused fraction; survivors are listed with their operations; the specification is unchanged.
 // @evidence mutate-reports-score-and-survivors
-test('mutate scores the refused fraction, lists the survivors and changes nothing', () =>
+test('mutate scores the refused fraction and lists the survivors and changes nothing', () =>
   withProject(async ({ specs, file }) => {
     const r = await runCommand('mutate', ['--project', 'shop', '--count', '0'], { specs });
     assert.equal(r.ok, true, JSON.stringify(r.error));

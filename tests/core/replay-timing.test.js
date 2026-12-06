@@ -33,7 +33,7 @@ function load(change) {
 const rowsOf = (/** @type {string} */ text) => parseRecordedTrace(text).rows;
 
 // @evidence replay-checks-time
-test('a faithful timed trace replays; a shorter wait than the model is a time divergence, early', () => {
+test('a faithful timed trace replays - a shorter wait than the model is a time divergence: early', () => {
   const m = load();
   const ok = replayRecordedTrace(m, TARGET, rowsOf(FAITHFUL));
   assert.equal(ok.first, null, JSON.stringify(ok.divergences));
@@ -59,7 +59,7 @@ test('a faithful timed trace replays; a shorter wait than the model is a time di
 });
 
 // @evidence replay-evaluates-scenario-claims
-test('the claims that list the scenario are evaluated on the replayed run, and a violation names the claim and the row', () => {
+test('the claims that list the scenario are evaluated on the replayed run and a violation names the claim and the row', () => {
   const m = load();
   assert.deepEqual(replayClaimViolations(m, replayRecordedTrace(m, TARGET, rowsOf(FAITHFUL)).trace), []);
   // With the time check widened away, the short wait still replays, but it publishes an unchecked item.
@@ -78,7 +78,7 @@ function claimModel(evaluate) {
 
 // @evidence replay-checks-time
 // @evidence replay-evaluates-scenario-claims
-test('a replays claim fails on a time divergence or a violated claim, and a time-shifted copy is a negative', () => {
+test('a replays claim fails on a time divergence or a violated claim and a time-shifted copy is a negative', () => {
   const files = { 'faithful.jsonl': FAITHFUL, 'short-wait.jsonl': SHORT };
   setTraceReader((f) => (Object.hasOwn(files, f) ? files[/** @type {'faithful.jsonl'} */ (f)] : null));
   const base = { method: 'replays', scenario: 'timed-wait-run', negatives: [{ mutate: { shift: { index: 3, by: -17 } } }] };
@@ -99,7 +99,7 @@ test('a replays claim fails on a time divergence or a violated claim, and a time
 
 // @evidence replay-checks-time
 // @evidence replay-evaluates-scenario-claims
-test('exegra replay reports the time divergence with its window, and the claims the run violates', async () => {
+test('exegra replay reports the time divergence with its window and the claims the run violates', async () => {
   const spec = path.join(DIR, 'spec.jsonc');
   const replay = (/** @type {string} */ file, /** @type {string[]} */ more = []) => runCommand('replay', ['timed-wait-run', '--trace', path.join(DIR, file), '--spec', spec, ...more], {});
   const short = await replay('short-wait.jsonl');

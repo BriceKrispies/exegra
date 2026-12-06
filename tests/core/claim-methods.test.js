@@ -26,7 +26,7 @@ test('every claim method has a complete evaluation descriptor', () => {
 });
 
 // @evidence claim-methods-described
-test('every structural and data-model method has an evaluator, and no other method does', () => {
+test('every structural and data-model method has an evaluator and no other method does', () => {
   assert.deepEqual(Object.keys(STRUCTURAL_EVALUATORS).sort(), methodsOf('structural', 'data-model').sort());
 });
 

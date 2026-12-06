@@ -36,7 +36,7 @@ const analyze = (d) => {
 const metric = { id: 'fast', kind: 'measured', statement: 'Orders are fast.', evaluate: { method: 'metric-bound', scenarios: ['load'], metric: { kind: 'response-time', of: 'x', statistic: 'p95' }, op: '<=', bound: '30 ms' } };
 
 // @evidence reality-parameters-sourced-gaps
-test('every reality parameter is listed with its source, and the unsourced and uncalibrated ones are info gaps', () => {
+test('every reality parameter is listed with its source and the unsourced and uncalibrated ones are info gaps', () => {
   const d = spec();
   d.claims.push(metric);
   const { model, diagnostics } = analyze(d);
@@ -60,7 +60,7 @@ test('every reality parameter is listed with its source, and the unsourced and u
 });
 
 // @evidence reality-parameters-sourced-gaps
-test('exegra parameters lists the parameters per entity, filtered to the unsourced or uncalibrated ones', async () => {
+test('exegra parameters lists the parameters per entity filtered to the unsourced or uncalibrated ones', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'exegra-params-'));
   try {
     const d = spec();
@@ -78,7 +78,7 @@ test('exegra parameters lists the parameters per entity, filtered to the unsourc
 });
 
 // @evidence effect-source-names-delay-source
-test('a timer or emit effect names its delay source with source; it counts as sourced and is not engine input', async () => {
+test('a timer or emit effect names its delay source with source - it counts as sourced and is not engine input', async () => {
   const d = spec();
   /** @type {any} */ (d.behaviors[0].transitions[1].effects[0]).source = { kind: 'assumed', ref: 'tick' };
   const { model, diagnostics } = analyze(d);

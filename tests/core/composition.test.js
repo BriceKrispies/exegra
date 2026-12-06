@@ -472,7 +472,7 @@ test('a claim evaluated on behalf of a transfers claim gets the evaluation optio
 });
 
 // @evidence transfer-undecided-with-source
-test('a transfer whose source claim is undecided at its own level is inconclusive, and one whose source is violated fails', () => {
+test('a transfer whose source claim is undecided at its own level is inconclusive and one whose source is violated fails', () => {
   const doc = fixtureDoc();
   doc.claims.push({ id: 'save-transfers', kind: 'temporal', statement: 'The save order transfers to the store members.',
     evaluate: { method: 'transfers', claim: 'save-follows-go', abstraction: 'store-flow' } });

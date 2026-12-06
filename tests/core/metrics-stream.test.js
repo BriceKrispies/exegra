@@ -119,7 +119,7 @@ function fanOut(n, legacy) {
 }
 
 // @evidence simultaneous-firings-bounded-stack
-test('a step that fires a transition in 3000 instances at once runs to completion on a tenth of the stack, on both paths', () => {
+test('a step that fires a transition in 3000 instances at once runs to completion on a tenth of the stack on both paths', () => {
   for (const legacy of [false, true]) {
     const t = fanOut(3000, legacy);
     assert.equal(t.semantics, legacy ? 'legacy' : undefined);

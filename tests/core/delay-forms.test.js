@@ -39,7 +39,7 @@ const draws = (d) => !!d && typeof d === 'object' && (['uniform', 'table'].inclu
 const REFUSED = [-1, 2.5, 'soon', '2 parsecs', [1, 2], { choice: [] }, { choice: ['x'] }, { kind: 'weird' }, { kind: 'choice', values: [] }, { gamma: { k: 2 } }, true];
 
 // @evidence delay-forms-validate-as-lowered
-test('every delay form validate accepts lowers and runs, at every site', () => {
+test('every delay form validate accepts lowers and runs at every site', () => {
   initEngine();
   for (const site of /** @type {const} */ (['emit', 'emit-timed', 'timer'])) {
     for (const delay of ACCEPTED) {
@@ -66,7 +66,7 @@ test('a delay form the lowering refuses is refused by validate with the forms it
 });
 
 // @evidence delay-forms-validate-as-lowered
-test('a drawing delay in a scenario without a seed is refused by validate, a choice is not', () => {
+test('a drawing delay in a scenario without a seed is refused by validate but a choice is not', () => {
   assert.deepEqual(errors(spec('emit', { uniform: { lo: '1 ms', hi: '2 ms' } }, false)).map((d) => d.code), ['scenario.seed']);
   assert.deepEqual(errors(spec('timer', { kind: 'choice', values: [1, 2] }, false)), []);
 });

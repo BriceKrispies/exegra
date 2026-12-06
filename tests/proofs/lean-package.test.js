@@ -132,7 +132,7 @@ test('a package that does not exist is reported unavailable, not as a refusal', 
 // A package may list several modules: each is built and imported, so a theorem in a module the root module does not
 // import is reachable, and the record still names the package and hashes all of its sources.
 // @evidence lean-packages-several-modules
-test('leanPackages modules: every listed module is built and imported, alongside module', { skip: noLean }, () => {
+test('leanPackages modules: every listed module is built and imported alongside module', { skip: noLean }, () => {
   const dir = path.join(FIXTURES, 'some-project');
   const pk = resolveLeanPackages({ dir, value: { leanPackages: { fixture: { root: '../lean-package', module: 'LeanPkgFixture', modules: ['LeanPkgFixture.Extra'] } } } });
   assert.deepEqual(pk.fixture.modules, ['LeanPkgFixture', 'LeanPkgFixture.Extra']);

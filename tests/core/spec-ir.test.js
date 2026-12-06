@@ -77,7 +77,7 @@ const fnModule = (dialects, body, extra = {}) => ({
 });
 
 // @evidence spec-ir-container-shape
-test('a well-formed module validates, and the example in docs/spec-ir.md validates too', () => {
+test('a well-formed module validates and the example in docs/spec-ir.md validates too', () => {
   assert.deepEqual(validateModule(shop(), registry), []);
   const [example] = docJson('### 3.1');
   assert.deepEqual(validateModule(example), []);
@@ -97,7 +97,7 @@ test('malformed containers are refused with a precise code', () => {
 });
 
 // @evidence spec-ir-store-rejects-low-ops
-test('the store refuses a low op, an unregistered dialect and a dialect missing from the header', () => {
+test('the store refuses a low op or an unregistered dialect or a dialect missing from the header', () => {
   const leaky = shop();
   leaky.decls[0].body.body.push({ op: 'low.imp.while', args: [ref('u-000000000a10')] });
   assert.deepEqual(codes(validateModule(leaky, registry)), ['spec-ir.low-op']);
@@ -137,7 +137,7 @@ test('each declaration gets its tier from the stored IR alone', () => {
 });
 
 // @evidence spec-ir-op-catalogues
-test('every standard catalogue line parses, and ops are checked against their catalogue', () => {
+test('every standard catalogue line parses and ops are checked against their catalogue', () => {
   for (const d of STANDARD_DIALECTS) for (const [since, sigs] of Object.entries(d.ops)) for (const s of sigs) assert.ok(parseSig(s, since), `${d.name}: ${s}`);
   const r = standardRegistry();
   for (const d of r.values()) if (d.cls === 'capability' && !['cap.st', 'cap.div', 'cap.fail', 'cap.fault'].includes(d.name)) assert.equal(d.ops?.get('host')?.opaque, true, `${d.name}.host`);
@@ -213,7 +213,7 @@ test('field and variant references must name a declared or imported member', () 
 });
 
 // @evidence spec-ir-binding-packs-as-data
-test('binding packs are data: validated, registered, and read by the classifier per entry', () => {
+test('binding packs are data: validated and registered and read by the classifier per entry', () => {
   const [es] = docJson('### 9.3');
   const r = standardRegistry();
   assert.deepEqual(registerPack(r, es), [], 'the pack in docs/spec-ir.md registers');
@@ -271,7 +271,7 @@ test('a capability-specific opaque op is registered per capability and counts as
 });
 
 // @evidence spec-ir-unit-tiers
-test('tiers attach to outlined closures, members and statements, and owned lines sum to the total', () => {
+test('tiers attach to outlined closures and members and statements and owned lines sum to the total', () => {
   const r = standardRegistry();
   assert.deepEqual(registerPack(r, /** @type {any} */ ({ pack: 'lib.ts.carrier', version: '1.0.0', plugin: 'ts', package: { name: 'carrier', range: '^3' }, entries: [{ sig: 'book/1 : str', symbol: 'book' }] })), []);
   const p = ref('u-0000000000c2');
@@ -321,7 +321,7 @@ test('tiers attach to outlined closures, members and statements, and owned lines
 });
 
 // @evidence spec-ir-unrepresented-tier
-test('lifter gaps are their own tier, distinct from foreign', () => {
+test('lifter gaps are their own tier distinct from foreign', () => {
   const m = shop();
   /** @type {any} */ (m).unrepresented = [{ uid: 'u-000000000099', anchor: { path: 'src/orders.ts', locator: '/statements/9', hash: 'sha256:01' }, construct: 'decorator', lines: 7 }];
   assert.deepEqual(validateModule(m, registry), []);
@@ -336,7 +336,7 @@ test('lifter gaps are their own tier, distinct from foreign', () => {
 });
 
 // @evidence spec-ir-spelling-sidecar
-test('the spelling sidecar holds deviations from a profile of formatter layout, defaults and local rules', () => {
+test('the spelling sidecar holds deviations from a profile of formatter layout and defaults and local rules', () => {
   const [example] = docJson('### 3.1');
   const [profile, sidecar] = docJson('### 10.2');
   assert.deepEqual(validateProfile(profile), []);
@@ -382,7 +382,7 @@ const isPlain = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const opsIn = (x, acc = []) => { if (Array.isArray(x)) x.forEach((y) => opsIn(y, acc)); else if (isPlain(x)) { if (typeof x.op === 'string') acc.push(x.op); Object.values(x).forEach((y) => opsIn(y, acc)); } return acc; };
 
 // @evidence spec-ir-1-2-catalogue
-test('the 1.2 catalogue holds truthiness, merge, optional chaining, loops, switch, errors and assumptions', () => {
+test('the 1.2 catalogue holds truthiness and merge and optional chaining and loops and switch and errors and assumptions', () => {
   const D = { core: '1.2.0', eff: '1.2.0', 'cap.fail': '1.2.0' };
   const sw = (/** @type {any} */ attrs, n = 3) => ({ op: 'eff.switch', args: [P, { lit: 'lent' }, { lit: 'lost' }], attrs, regions: Array.from({ length: n }, () => region([{ op: 'eff.break' }])) });
   const body = [
@@ -426,7 +426,7 @@ test('the 1.2 catalogue holds truthiness, merge, optional chaining, loops, switc
 });
 
 // @evidence spec-ir-container-1-2
-test('container 1.2 adds rest parameters, index signatures and module initialisation, refused under an older container', () => {
+test('container 1.2 adds rest parameters and index signatures and module initialisation - refused under an older container', () => {
   const D = { core: '1.2.0', 'cap.observe': '1.1.0' };
   /** @type {any} */
   const m = fnModule(D, [{ op: 'core.list-len', args: [ref('u-0000000000c3')] }]);
@@ -450,7 +450,7 @@ test('container 1.2 adds rest parameters, index signatures and module initialisa
 });
 
 // @evidence spec-ir-sugar-desugars
-test('sugar ops desugar to core, effect and cap.st ops, with derived binder uids and the same tiers', () => {
+test('sugar ops desugar to core and effect and cap.st ops with derived binder uids and the same tiers', () => {
   const D = { core: '1.2.0', 'cap.st': '1.2.0' };
   const r = ref('u-0000000000c2');
   const m = withLoan(D, [
@@ -476,7 +476,7 @@ test('sugar ops desugar to core, effect and cap.st ops, with derived binder uids
 });
 
 // @evidence spec-ir-classes-and-generators
-test('classes are records of closures over an identity, and generators are streams with an at-most-once handler', () => {
+test('classes are records of closures over an identity and generators are streams with an at-most-once handler', () => {
   const D = { core: '1.2.0', eff: '1.2.0', 'struct.class': '1.0.0', 'cap.obj': '1.0.0', 'cap.stream': '1.2.0' };
   const C = 'u-0000000000e1', M = 'u-0000000000e2', title = 'u-0000000000f1';
   const self = (/** @type {string} */ uid) => ({ uid, ty: { k: 'var', name: 'self' } });
@@ -506,7 +506,7 @@ test('classes are records of closures over an identity, and generators are strea
 });
 
 // @evidence spec-ir-ui-layer
-test('components, typed style declarations and the host capabilities a component needs are in the catalogue', () => {
+test('components and typed style declarations and the host capabilities a component needs are in the catalogue', () => {
   const D = { core: '1.2.0', 'struct.ui': '1.2.0', 'struct.style': '1.2.0', 'cap.ui.host': '1.2.0', 'cap.time': '1.2.0' };
   const q = 'u-0000000000a1';
   const on = { op: 'struct.ui.on', attrs: { event: 'input' }, regions: [region([{ op: 'struct.ui.set', args: [ref(q), { op: 'cap.ui.host.target-value', args: [ref('u-0000000000a3')] }] }], [{ uid: 'u-0000000000a3', ty: { k: 'var', name: 'event' } }])] };
@@ -539,7 +539,7 @@ test('components, typed style declarations and the host capabilities a component
 });
 
 // @evidence spec-ir-gap-units
-test('unraised code is a unit wherever it sits, shared lines stay with the outer unit, and assumptions are counted', () => {
+test('unraised code is a unit wherever it sits - shared lines stay with the outer unit and assumptions are counted', () => {
   const r = standardRegistry();
   assert.deepEqual(registerPack(r, /** @type {any} */ ({ pack: 'lib.ts.timers', version: '1.0.0', plugin: 'ts', package: { name: 'timers', range: '*' }, entries: [{ sig: 'set-timeout/2 : timer', symbol: 'setTimeout' }] })), []);
   const m = fnModule({ core: '1.2.0', eff: '1.0.0', gap: '1.0.0', 'lib.ts.timers': '1.0.0' }, [
@@ -564,7 +564,7 @@ test('unraised code is a unit wherever it sits, shared lines stay with the outer
 });
 
 // @evidence spec-ir-means-terms
-test('a means may be a term with argument holes, and domains are standard or namespaced', () => {
+test('a means may be a term with argument holes and domains are standard or namespaced', () => {
   const web = {
     pack: 'lib.ts.web', version: '1.0.0', plugin: 'ts', package: { name: 'ecmascript-and-web', range: '>=2024' },
     entries: [
@@ -605,7 +605,7 @@ test('a means may be a term with argument holes, and domains are standard or nam
 });
 
 // @evidence spec-ir-spelling-1-1
-test('spelling 1.1: context features, sibling context, module rules, layout rules, absent values, a form catalogue and name keys', () => {
+test('spelling 1.1: context features and sibling context and module rules and layout rules and absent values and a form catalogue and name keys', () => {
   const A = 'u-0000000000c1', CLO = 'u-0000000000b9';
   /** @type {any} */
   const m = fnModule({ core: '1.2.0', eff: '1.2.0' }, [

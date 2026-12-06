@@ -331,7 +331,7 @@ const fittedOn = (text) => withCoefficients(Object.fromEntries(withRecording(tex
 // The excess criterion judges the part of a reading above the baseline, only on runs whose excess is large enough to
 // tell a model from a constant, and every verdict reports how a constant fitted on the fit runs does.
 // @evidence fidelity-criterion-judges-discriminating-runs
-test('the excess criterion judges only discriminating runs, on the part above the baseline, next to a constant', () => {
+test('the excess criterion judges only discriminating runs on the part above the baseline next to a constant', () => {
   const text = recording({ noise: 0 });
   const m = fittedOn(text);
   const criterion = { on: 'excess', baseline: 1300000, minExcess: 1000000, tolerance: '0.10' };
@@ -403,7 +403,7 @@ test('a hold-out run outside the range of the fit runs is reported with its erro
 // A stored pre-registration is checked on every evaluation: the model form, the fit runs and the hold-out runs must be
 // the registered ones, and fitting alone changes no digest.
 // @evidence fidelity-preregistration-enforced
-test('a pre-registered fidelity claim is undecided when its form, fit runs or hold-out runs drift, and fitting changes nothing', async () => {
+test('a pre-registered fidelity claim is undecided when its form or fit runs or hold-out runs drift and fitting changes nothing', async () => {
   const { preregistrationOf } = await import('../../src/core/claims/fidelity.js');
   const text = recording();
   const m = fittedOn(text);

@@ -82,7 +82,7 @@ test('relativeTo gives the exact ratio of two windows of each run', async () => 
 
 // The per-run summary: min <= median <= max over the kept runs, as decimals.
 // @evidence metric-claim-run-summary
-test('the per-run summary orders min, median and max', () => {
+test('the per-run summary orders min and median and max', () => {
   const input = steadyInput();
   const claim = { metric: { kind: 'response-time', of: 'job-time', statistic: 'p90' }, op: '<=', bound: '20000',
     runs: 8, fraction: '0.5', confidence: '0.9', seed: '4729' };

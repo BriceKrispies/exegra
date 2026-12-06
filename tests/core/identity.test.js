@@ -62,7 +62,7 @@ test('two members of one record spelled alike in any form are a spelling collisi
 });
 
 // @evidence spelling-collision-detected
-test('digit runs stay apart in camel and pascal, so sec-1-1 and sec-11 do not collide', () => {
+test('digit runs stay apart in camel and pascal so sec-1-1 and sec-11 do not collide', () => {
   assert.deepEqual(formsOf('sec-1-1'), { camel: 'sec1_1', pascal: 'Sec1_1', snake: 'sec_1_1', kebab: 'sec-1-1', screaming: 'SEC_1_1' });
   assert.deepEqual(formsOf('sec-11'), { camel: 'sec11', pascal: 'Sec11', snake: 'sec_11', kebab: 'sec-11', screaming: 'SEC_11' });
   assert.equal(spell('v2-api', 'camel'), 'v2Api');

@@ -5,17 +5,14 @@
 // Pure: no Node-only APIs. Whether the file lies inside the repository and exists is checked by
 // the verify command, which owns the file system.
 
-// verify passes the title to node --test-name-pattern and Playwright -g, which read it as a regular expression, as one
-// argument with no shell (cli/test-batch.js): the allowed characters are those neither reads as an operator. The comma
-// and the semicolon are plain prose punctuation and inert in both, so a test title may use them.
-const ALLOWED = /^[A-Za-z0-9_./\- #:,;]$/;
+const ALLOWED = /^[A-Za-z0-9_./\- #:]$/;
 // A reference into a realisation root ("<alias>:<file>#<describe> > <name>") is matched against
 // that root's JUnit report and never handed to a command, so its title may hold any printable character.
 export const ROOT_REF = /^([a-z][a-z0-9_-]*):(.+)$/;
 const PRINTABLE = /^[^\u0000-\u001f\u007f]$/;
 
 /** The allowed characters, in words, for messages. */
-export const TEST_REF_CHARACTERS = 'letters, digits, underscore, dot, slash, hyphen, space, hash, colon, comma and semicolon';
+export const TEST_REF_CHARACTERS = 'letters, digits, underscore, dot, slash, hyphen, space, hash and colon';
 
 /**
  * Why a test evidence reference cannot be run, or null when it can.

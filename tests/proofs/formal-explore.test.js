@@ -200,7 +200,7 @@ test('a timer whose delay is computed from a variable is explored to verdicts th
 // incarnation, removes its timer and restarts it fresh, so the acknowledgement made for the crashed
 // incarnation never reaches the new one; the resent write is a double apply; a pause defers the write.
 // @evidence prove-explores-crash-and-pause
-test('a crash and a pause are explored: stale acknowledgements dropped, a resent write applied twice, a write deferred', (t) => {
+test('a crash and a pause are explored: stale acknowledgements dropped and a resent write applied twice and a write deferred', (t) => {
   if (!lakeAvailable()) { t.skip(NO_LAKE); return; }
   const text = fs.readFileSync(path.join(HERE, '..', 'fixtures', 'behaviour-order', 'crash.jsonc'), 'utf8');
   const project = new Project({ name: 'behaviour-crash', specText: text, layoutText: null });
@@ -225,7 +225,7 @@ test('a crash and a pause are explored: stale acknowledgements dropped, a resent
 // A declared resource that no transition uses does not stop a crash or pause from being explored
 // (EX-13); one a transition of the scenario uses still does.
 // @evidence prove-crash-pause-with-unused-resources
-test('a crash or pause is explored beside a resource nothing uses, and refused beside one a transition uses', (t) => {
+test('a crash or pause is explored beside a resource nothing uses and refused beside one a transition uses', (t) => {
   if (!lakeAvailable()) { t.skip(NO_LAKE); return; }
   const spec = parseJsonc(fs.readFileSync(path.join(HERE, '..', 'fixtures', 'behaviour-order', 'crash.jsonc'), 'utf8'));
   spec.resources = [{ id: 'pool', kind: 'pool', capacity: 1, source: { kind: 'assumed' } }];

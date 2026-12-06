@@ -102,7 +102,7 @@ test('a data-cases claim derives role closures and a cyclic ancestor relation ov
 });
 
 // @evidence data-cases-claim-evaluated
-test('a mismatch violates the claim and names the first differing tuple; no negative or an undetected one is inconclusive', () => {
+test('a mismatch violates the claim and names the first differing tuple - no negative or an undetected one is inconclusive', () => {
   const wrong = { ...TREE_CLAIM, cases: [{ name: 'cycle', fixture: 'fx-tree', expect: [{ relation: 'ancestor', tuples: ANCESTOR.filter(([x]) => x !== 'c') }] }] };
   const noNeg = { ...ORG_CLAIM, negatives: [] };
   const weak = { ...ORG_CLAIM, negatives: [{ case: 'org', with: { 'direct.bob': ['viewer', 'editor'] } }] };
@@ -131,7 +131,7 @@ test('lowering: default kinds from list and map fields, ids from the id field or
 });
 
 // @evidence data-cases-claim-evaluated
-test('an inline typed value with u64 ids: an id-typed number refers to the entity it names, and expected tuples may write it as a number', () => {
+test('an inline typed value with u64 ids: an id-typed number refers to the entity it names and expected tuples may write it as a number', () => {
   const s = JSON.parse(spec([]));
   s.types.push(
     { id: 'rec-id', name: 'rec-id', kind: 'id', repr: 'u64' },

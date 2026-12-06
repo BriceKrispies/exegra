@@ -77,7 +77,7 @@ test('the verified-refinement stage names its stage and is proved with subject i
 // An interface-stage claim that names a contract checks the payloads a passing test recorded as observed: a reply
 // row with a member its named type does not declare refutes the claim, and the detail names the path.
 // @evidence contract-replies-nested-closed
-test('the interface stage checks observed replies against the contract, nested types closed', () => {
+test('the interface stage checks observed replies against the contract with nested types closed', () => {
   const run = (/** @type {any} */ observed) => {
     const model = modelOf([
       ent('type', 'job-summary', { name: 'Job summary', kind: 'struct', fields: [{ name: 'job', type: 'string' }, { name: 'due-at', type: 'timestamp', optional: true }] }),

@@ -74,7 +74,7 @@ const GOOD = {
 };
 
 // @evidence recorded-trace-replays
-test('a recorded trace replays through the behaviours, and each changed recording diverges', () => {
+test('a recorded trace replays through the behaviours and each changed recording diverges', () => {
   use({ 'runs/shop.jsonl': TEXT });
   const r = evaluateClaim(claimModel(GOOD), 'r');
   assert.equal(r.status, 'verified', r.explanation);
@@ -88,7 +88,7 @@ test('a recorded trace replays through the behaviours, and each changed recordin
 });
 
 // @evidence recorded-trace-replays
-test('the first divergence names the event, its index and why: not enabled, wrong next state, missing output', () => {
+test('the first divergence names the event and its index and why: not enabled or wrong next state or missing output', () => {
   const m = load(base());
   const target = { scenario: 'shop-run' };
   const rows = parseRecordedTrace(TEXT).rows;
@@ -109,7 +109,7 @@ test('the first divergence names the event, its index and why: not enabled, wron
 });
 
 // @evidence recorded-trace-replays
-test('a recording that is missing, changed, or replayed with no negative that diverges decides nothing', () => {
+test('a recording that is missing or changed or replayed with no negative that diverges decides nothing', () => {
   use({});
   const missing = evaluateClaim(claimModel(GOOD), 'r');
   assert.equal(missing.status, 'inconclusive');
@@ -176,7 +176,7 @@ function workloadModel(over = {}) {
 }
 
 // @evidence trace-workload-arrivals
-test('a trace workload delivers the recorded rows as arrivals, mapped, in the scenario unit, before the horizon', () => {
+test('a trace workload delivers the recorded rows as arrivals mapped in the scenario unit before the horizon', () => {
   use({ 'runs/load.jsonl': LOAD });
   const trace = runScenario(workloadModel(), 'replayed-load');
   const placed = trace.steps.filter((s) => s.event.id === 'order-placed');
@@ -185,7 +185,7 @@ test('a trace workload delivers the recorded rows as arrivals, mapped, in the sc
 });
 
 // @evidence trace-workload-arrivals
-test('a trace workload whose recording changed, or is missing, is refused before the engine runs', () => {
+test('a trace workload whose recording changed or is missing is refused before the engine runs', () => {
   use({ 'runs/load.jsonl': `${LOAD}{"t": 140, "event": "placed", "payload": {"id": "d"}}\n` });
   assert.throws(() => runScenario(workloadModel(), 'replayed-load'), /has changed/);
   use({});

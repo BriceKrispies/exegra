@@ -15,7 +15,7 @@ assert.ok(model);
 const claim = (/** @type {string} */ id) => evaluateClaim(model, id);
 
 // @evidence claims-within-bounded-response
-test('within: a refresh inside the bound is verified; a slow origin past it violates', () => {
+test('within: a refresh inside the bound is verified - a slow origin past it violates', () => {
   const ok = claim('within-ok');
   assert.equal(ok.status, 'verified');
   assert.equal(ok.counterexample, undefined);
@@ -32,12 +32,12 @@ test('within: a trigger still unanswered when the run ends violates', () => {
 });
 
 // @evidence claims-within-bounded-response
-test('within whose trigger never occurs is vacuous, so inconclusive', () => {
+test('within whose trigger never occurs is vacuous so inconclusive', () => {
   assert.equal(claim('within-vacuous').status, 'inconclusive');
 });
 
 // @evidence claims-quiet-after-bound
-test('quiet-after: no stale serve after the bound is verified; a slow origin violates', () => {
+test('quiet-after: no stale serve after the bound is verified - a slow origin violates', () => {
   const ok = claim('quiet-ok');
   assert.equal(ok.status, 'verified');
   assert.match(ok.scope, /happy/);

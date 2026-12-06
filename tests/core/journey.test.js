@@ -103,7 +103,7 @@ function load(text) {
 }
 
 // @evidence journey-claim-evaluated
-test('a journey runs against the client behaviours: pending, settled, a navigation and the link, with refusals as negatives', () => {
+test('a journey runs against the client behaviours: pending and settled and a navigation and the link with refusals as negatives', () => {
   const r = evaluateClaim(load(spec(GOOD)), 'j');
   assert.equal(r.status, 'verified', r.explanation);
   assert.equal(r.evaluator, 'exegra.journey/0.1');
@@ -123,7 +123,7 @@ test('a journey whose expectation the model does not reach is violated at that s
 });
 
 // @evidence journey-claim-evaluated
-test('a journey with no negative, or a negative that does not break it, is not verified', () => {
+test('a journey with no negative or a negative that does not break it is not verified', () => {
   const none = evaluateClaim(load(spec({ ...GOOD, negatives: undefined })), 'j');
   assert.equal(none.status, 'inconclusive', none.explanation);
   assert.match(none.explanation, /no negative/);
@@ -134,7 +134,7 @@ test('a journey with no negative, or a negative that does not break it, is not v
 });
 
 // @evidence journey-claim-evaluated
-test('without a link event, going offline is not modelled; without any modelled expectation nothing is decided', () => {
+test('without a link event going offline is not modelled - without any modelled expectation nothing is decided', () => {
   const d = JSON.parse(spec(GOOD));
   const low = lowerJourney(load(JSON.stringify(d)), { ...GOOD, link: undefined });
   assert.ok(low.notModelled.some((n) => n.kind === 'goOffline'));

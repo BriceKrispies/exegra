@@ -127,7 +127,7 @@ test('renaming a behavior rewrites expressions that name it', () => {
 });
 
 // @evidence rename-type-rewrites-type-texts
-test('renaming a type rewrites the type texts and function constructors that name it, and no local variable', () => {
+test('renaming a type rewrites the type texts and function constructors that name it and no local variable', () => {
   const text = SPEC.replace('"claims": [', `"types": [
     { "id": "want", "name": "Want", "kind": "union", "variants": [
       { "name": "one", "fields": [ { "name": "id", "type": "u32" } ] },

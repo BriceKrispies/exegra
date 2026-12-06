@@ -23,7 +23,7 @@ function load() {
 }
 
 // @evidence metric-contention-discriminates
-test('the conflict-ratio claim is violated for one shared version key and holds per entity, at the same seeds', () => {
+test('the conflict-ratio claim is violated for one shared version key and holds per entity at the same seeds', () => {
   const model = load();
   const shared = evaluateClaim(model, 'conflict-ratio-bounded-shared');
   const perEntity = evaluateClaim(model, 'conflict-ratio-bounded-per-entity');

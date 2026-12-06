@@ -46,7 +46,7 @@ const rows = (/** @type {any[]} */ events) => parseRecordedTrace(events.map((e) 
 const TARGET = { behaviors: ['ticker-impl'] };
 
 // @evidence replay-checks-time
-test('a computed timer delay is evaluated on the recorded event, not the simulated stand-in', () => {
+test('a computed timer delay is evaluated on the recorded event and not the simulated stand-in', () => {
   const m = model();
   const faithful = rows([{ time: 0, event: 'start', payload: { ms: 7 } }, { time: 7, event: 'beat' }, { time: 14, event: 'beat' }]);
   const r = replayRecordedTrace(m, TARGET, faithful, { open: true });
@@ -56,7 +56,7 @@ test('a computed timer delay is evaluated on the recorded event, not the simulat
 });
 
 // @evidence replay-checks-time
-test('a timer set again replaces its pending beat, and a cancel drops it', () => {
+test('a timer set again replaces its pending beat and a cancel drops it', () => {
   const m = model();
   // Restarted at 3 with 10: the beat of the first start (at 7) is gone, the next comes at 13; stopped at 15, no more.
   const trace = rows([

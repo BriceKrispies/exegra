@@ -45,7 +45,7 @@ test('cargo markers: a marker above a Rust test fn gives file.rs::name and a mar
 });
 
 // @evidence cargo-test-evidence-from-recorded-run
-test('cargo keys: nextest cases are keyed by crate dir, tests file and test name, for declared, flat, main.rs and gathering binaries and library unit tests', () => {
+test('cargo keys: nextest cases are keyed by crate dir and tests file and test name for declared and flat and main.rs and gathering binaries and for library unit tests', () => {
   const crates = cargoCrates(FIXTURE);
   assert.deepEqual([...crates.keys()], ['ledger-core']);
   assert.equal(crates.get('ledger-core')?.dir, 'crates/ledger');
@@ -67,7 +67,7 @@ test('cargo keys: nextest cases are keyed by crate dir, tests file and test name
 });
 
 // @evidence cargo-test-evidence-from-recorded-run
-test('cargo record: read only while fresh and complete, giving pass, fail, a failure for no match in a covered file and not run for skipped or uncovered', () => {
+test('cargo record: read only while fresh and complete - giving pass or fail or a failure for no match in a covered file or not run for skipped or uncovered', () => {
   const { tmp, root } = workspaceCopy();
   try {
     const out = path.join(tmp, 'outcomes', 'cargo.json');
@@ -118,7 +118,7 @@ const SPEC = {
 };
 
 // @evidence cargo-test-evidence-from-recorded-run
-test('cargo verify: checkedBy derives test evidence, verify records the fresh run, and a stale run leaves the claim without a result', async () => {
+test('cargo verify: checkedBy derives test evidence and verify records the fresh run while a stale run leaves the claim without a result', async () => {
   const model = /** @type {any} */ (new Project({ name: 'rs', specText: JSON.stringify(SPEC) }).model);
   const derived = model.byKind.evidence.filter((/** @type {any} */ e) => e.data.claim === 'total-kept');
   assert.deepEqual(derived.map((/** @type {any} */ e) => e.data.ref), [`${BALANCE}::a_transfer_keeps_the_total`]);

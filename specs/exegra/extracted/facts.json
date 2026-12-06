@@ -5686,7 +5686,7 @@
   {
    "path": "src/core/evidence-ref.js",
    "language": "js",
-   "digest": "sha256:10331fbac127cb3f157b0389990e4b436866acc765828e38805ebb40ad989489",
+   "digest": "sha256:1e3d168c02ab5e21c3c7e5062134e49309808ac807d64d6a08ecadf828910ca7",
    "imports": []
   },
   {
@@ -10733,19 +10733,19 @@
   },
   {
    "claim": "cargo-test-evidence-from-recorded-run",
-   "ref": "tests/core/cargo-evidence.test.js#cargo keys: nextest cases are keyed by crate dir, tests file and test name, for declared, flat, main.rs and gathering binaries and library unit tests",
+   "ref": "tests/core/cargo-evidence.test.js#cargo keys: nextest cases are keyed by crate dir and tests file and test name for declared and flat and main.rs and gathering binaries and for library unit tests",
    "file": "tests/core/cargo-evidence.test.js",
    "line": 47
   },
   {
    "claim": "cargo-test-evidence-from-recorded-run",
-   "ref": "tests/core/cargo-evidence.test.js#cargo record: read only while fresh and complete, giving pass, fail, a failure for no match in a covered file and not run for skipped or uncovered",
+   "ref": "tests/core/cargo-evidence.test.js#cargo record: read only while fresh and complete - giving pass or fail or a failure for no match in a covered file or not run for skipped or uncovered",
    "file": "tests/core/cargo-evidence.test.js",
    "line": 69
   },
   {
    "claim": "cargo-test-evidence-from-recorded-run",
-   "ref": "tests/core/cargo-evidence.test.js#cargo verify: checkedBy derives test evidence, verify records the fresh run, and a stale run leaves the claim without a result",
+   "ref": "tests/core/cargo-evidence.test.js#cargo verify: checkedBy derives test evidence and verify records the fresh run while a stale run leaves the claim without a result",
    "file": "tests/core/cargo-evidence.test.js",
    "line": 120
   },
@@ -10781,7 +10781,7 @@
   },
   {
    "claim": "claim-expressions-read-aggregates",
-   "ref": "tests/core/claim-aggregates.test.js#aggregates in claim expressions validate; a wrong state, variable or single-instance behavior is refused",
+   "ref": "tests/core/claim-aggregates.test.js#aggregates in claim expressions validate - a wrong state or variable or single-instance behavior is refused",
    "file": "tests/core/claim-aggregates.test.js",
    "line": 45
   },
@@ -10853,7 +10853,7 @@
   },
   {
    "claim": "claim-methods-described",
-   "ref": "tests/core/claim-methods.test.js#every structural and data-model method has an evaluator, and no other method does",
+   "ref": "tests/core/claim-methods.test.js#every structural and data-model method has an evaluator and no other method does",
    "file": "tests/core/claim-methods.test.js",
    "line": 28
   },
@@ -11429,7 +11429,7 @@
   },
   {
    "claim": "transfer-undecided-with-source",
-   "ref": "tests/core/composition.test.js#a transfer whose source claim is undecided at its own level is inconclusive, and one whose source is violated fails",
+   "ref": "tests/core/composition.test.js#a transfer whose source claim is undecided at its own level is inconclusive and one whose source is violated fails",
    "file": "tests/core/composition.test.js",
    "line": 474
   },
@@ -11555,7 +11555,7 @@
   },
   {
    "claim": "contract-replies-nested-closed",
-   "ref": "tests/core/conformance-stages.test.js#the interface stage checks observed replies against the contract, nested types closed",
+   "ref": "tests/core/conformance-stages.test.js#the interface stage checks observed replies against the contract with nested types closed",
    "file": "tests/core/conformance-stages.test.js",
    "line": 79
   },
@@ -11621,7 +11621,7 @@
   },
   {
    "claim": "metric-contention-discriminates",
-   "ref": "tests/core/contention.test.js#the conflict-ratio claim is violated for one shared version key and holds per entity, at the same seeds",
+   "ref": "tests/core/contention.test.js#the conflict-ratio claim is violated for one shared version key and holds per entity at the same seeds",
    "file": "tests/core/contention.test.js",
    "line": 25
   },
@@ -11735,13 +11735,13 @@
   },
   {
    "claim": "data-cases-claim-evaluated",
-   "ref": "tests/core/data-cases.test.js#a mismatch violates the claim and names the first differing tuple; no negative or an undetected one is inconclusive",
+   "ref": "tests/core/data-cases.test.js#a mismatch violates the claim and names the first differing tuple - no negative or an undetected one is inconclusive",
    "file": "tests/core/data-cases.test.js",
    "line": 104
   },
   {
    "claim": "data-cases-claim-evaluated",
-   "ref": "tests/core/data-cases.test.js#an inline typed value with u64 ids: an id-typed number refers to the entity it names, and expected tuples may write it as a number",
+   "ref": "tests/core/data-cases.test.js#an inline typed value with u64 ids: an id-typed number refers to the entity it names and expected tuples may write it as a number",
    "file": "tests/core/data-cases.test.js",
    "line": 133
   },
@@ -11939,7 +11939,7 @@
   },
   {
    "claim": "delay-forms-validate-as-lowered",
-   "ref": "tests/core/delay-forms.test.js#every delay form validate accepts lowers and runs, at every site",
+   "ref": "tests/core/delay-forms.test.js#every delay form validate accepts lowers and runs at every site",
    "file": "tests/core/delay-forms.test.js",
    "line": 41
   },
@@ -11951,7 +11951,7 @@
   },
   {
    "claim": "delay-forms-validate-as-lowered",
-   "ref": "tests/core/delay-forms.test.js#a drawing delay in a scenario without a seed is refused by validate, a choice is not",
+   "ref": "tests/core/delay-forms.test.js#a drawing delay in a scenario without a seed is refused by validate but a choice is not",
    "file": "tests/core/delay-forms.test.js",
    "line": 68
   },
@@ -12305,7 +12305,7 @@
   },
   {
    "claim": "never-trigger-judges-vacuity",
-   "ref": "tests/core/false-greens.test.js#a never claim that names its trigger is judged on the attempt, not on an upstream-gated producer",
+   "ref": "tests/core/false-greens.test.js#a never claim that names its trigger is judged on the attempt and not on an upstream-gated producer",
    "file": "tests/core/false-greens.test.js",
    "line": 45
   },
@@ -12383,7 +12383,7 @@
   },
   {
    "claim": "fidelity-criterion-judges-discriminating-runs",
-   "ref": "tests/core/fidelity.test.js#the excess criterion judges only discriminating runs, on the part above the baseline, next to a constant",
+   "ref": "tests/core/fidelity.test.js#the excess criterion judges only discriminating runs on the part above the baseline next to a constant",
    "file": "tests/core/fidelity.test.js",
    "line": 333
   },
@@ -12395,7 +12395,7 @@
   },
   {
    "claim": "fidelity-preregistration-enforced",
-   "ref": "tests/core/fidelity.test.js#a pre-registered fidelity claim is undecided when its form, fit runs or hold-out runs drift, and fitting changes nothing",
+   "ref": "tests/core/fidelity.test.js#a pre-registered fidelity claim is undecided when its form or fit runs or hold-out runs drift and fitting changes nothing",
    "file": "tests/core/fidelity.test.js",
    "line": 405
   },
@@ -12803,7 +12803,7 @@
   },
   {
    "claim": "spelling-collision-detected",
-   "ref": "tests/core/identity.test.js#digit runs stay apart in camel and pascal, so sec-1-1 and sec-11 do not collide",
+   "ref": "tests/core/identity.test.js#digit runs stay apart in camel and pascal so sec-1-1 and sec-11 do not collide",
    "file": "tests/core/identity.test.js",
    "line": 64
   },
@@ -13091,7 +13091,7 @@
   },
   {
    "claim": "journey-claim-evaluated",
-   "ref": "tests/core/journey.test.js#a journey runs against the client behaviours: pending, settled, a navigation and the link, with refusals as negatives",
+   "ref": "tests/core/journey.test.js#a journey runs against the client behaviours: pending and settled and a navigation and the link with refusals as negatives",
    "file": "tests/core/journey.test.js",
    "line": 105
   },
@@ -13103,13 +13103,13 @@
   },
   {
    "claim": "journey-claim-evaluated",
-   "ref": "tests/core/journey.test.js#a journey with no negative, or a negative that does not break it, is not verified",
+   "ref": "tests/core/journey.test.js#a journey with no negative or a negative that does not break it is not verified",
    "file": "tests/core/journey.test.js",
    "line": 125
   },
   {
    "claim": "journey-claim-evaluated",
-   "ref": "tests/core/journey.test.js#without a link event, going offline is not modelled; without any modelled expectation nothing is decided",
+   "ref": "tests/core/journey.test.js#without a link event going offline is not modelled - without any modelled expectation nothing is decided",
    "file": "tests/core/journey.test.js",
    "line": 136
   },
@@ -13703,13 +13703,13 @@
   },
   {
    "claim": "metric-claims-calibrated-against-measurement",
-   "ref": "tests/core/metric-calibration.test.js#calibration: the model median inside the measured band reads model-holds, calibrated against the measurement",
+   "ref": "tests/core/metric-calibration.test.js#calibration: the model median inside the measured band reads model-holds - calibrated against the measurement",
    "file": "tests/core/metric-calibration.test.js",
    "line": 65
   },
   {
    "claim": "metric-claims-calibrated-against-measurement",
-   "ref": "tests/core/metric-calibration.test.js#calibration: out of tolerance, a changed or missing file, and an unusable selection make the claim inconclusive, never violated",
+   "ref": "tests/core/metric-calibration.test.js#calibration: out of tolerance or a changed or missing file or an unusable selection make the claim inconclusive and never violated",
    "file": "tests/core/metric-calibration.test.js",
    "line": 73
   },
@@ -13733,7 +13733,7 @@
   },
   {
    "claim": "metric-claim-run-summary",
-   "ref": "tests/core/metric-windows.test.js#the per-run summary orders min, median and max",
+   "ref": "tests/core/metric-windows.test.js#the per-run summary orders min and median and max",
    "file": "tests/core/metric-windows.test.js",
    "line": 84
   },
@@ -13751,7 +13751,7 @@
   },
   {
    "claim": "simultaneous-firings-bounded-stack",
-   "ref": "tests/core/metrics-stream.test.js#a step that fires a transition in 3000 instances at once runs to completion on a tenth of the stack, on both paths",
+   "ref": "tests/core/metrics-stream.test.js#a step that fires a transition in 3000 instances at once runs to completion on a tenth of the stack on both paths",
    "file": "tests/core/metrics-stream.test.js",
    "line": 121
   },
@@ -13931,7 +13931,7 @@
   },
   {
    "claim": "mutate-reports-score-and-survivors",
-   "ref": "tests/core/mutate.test.js#mutate scores the refused fraction, lists the survivors and changes nothing",
+   "ref": "tests/core/mutate.test.js#mutate scores the refused fraction and lists the survivors and changes nothing",
    "file": "tests/core/mutate.test.js",
    "line": 71
   },
@@ -14051,19 +14051,19 @@
   },
   {
    "claim": "reality-parameters-sourced-gaps",
-   "ref": "tests/core/parameter-sources.test.js#every reality parameter is listed with its source, and the unsourced and uncalibrated ones are info gaps",
+   "ref": "tests/core/parameter-sources.test.js#every reality parameter is listed with its source and the unsourced and uncalibrated ones are info gaps",
    "file": "tests/core/parameter-sources.test.js",
    "line": 38
   },
   {
    "claim": "reality-parameters-sourced-gaps",
-   "ref": "tests/core/parameter-sources.test.js#exegra parameters lists the parameters per entity, filtered to the unsourced or uncalibrated ones",
+   "ref": "tests/core/parameter-sources.test.js#exegra parameters lists the parameters per entity filtered to the unsourced or uncalibrated ones",
    "file": "tests/core/parameter-sources.test.js",
    "line": 62
   },
   {
    "claim": "effect-source-names-delay-source",
-   "ref": "tests/core/parameter-sources.test.js#a timer or emit effect names its delay source with source; it counts as sourced and is not engine input",
+   "ref": "tests/core/parameter-sources.test.js#a timer or emit effect names its delay source with source - it counts as sourced and is not engine input",
    "file": "tests/core/parameter-sources.test.js",
    "line": 80
   },
@@ -14243,7 +14243,7 @@
   },
   {
    "claim": "product-dependencies-checked",
-   "ref": "tests/core/product-dependencies.test.js#absent, incompatible and cyclic dependencies are refused",
+   "ref": "tests/core/product-dependencies.test.js#absent and incompatible and cyclic dependencies are refused",
    "file": "tests/core/product-dependencies.test.js",
    "line": 46
   },
@@ -14255,7 +14255,7 @@
   },
   {
    "claim": "product-dependencies-admission",
-   "ref": "tests/core/product-dependencies.test.js#admission refuses absent, incompatible, breaking and still-referenced dependencies",
+   "ref": "tests/core/product-dependencies.test.js#admission refuses absent and incompatible and breaking and still-referenced dependencies",
    "file": "tests/core/product-dependencies.test.js",
    "line": 88
   },
@@ -14465,19 +14465,19 @@
   },
   {
    "claim": "recorded-trace-replays",
-   "ref": "tests/core/recorded-trace.test.js#a recorded trace replays through the behaviours, and each changed recording diverges",
+   "ref": "tests/core/recorded-trace.test.js#a recorded trace replays through the behaviours and each changed recording diverges",
    "file": "tests/core/recorded-trace.test.js",
    "line": 76
   },
   {
    "claim": "recorded-trace-replays",
-   "ref": "tests/core/recorded-trace.test.js#the first divergence names the event, its index and why: not enabled, wrong next state, missing output",
+   "ref": "tests/core/recorded-trace.test.js#the first divergence names the event and its index and why: not enabled or wrong next state or missing output",
    "file": "tests/core/recorded-trace.test.js",
    "line": 90
   },
   {
    "claim": "recorded-trace-replays",
-   "ref": "tests/core/recorded-trace.test.js#a recording that is missing, changed, or replayed with no negative that diverges decides nothing",
+   "ref": "tests/core/recorded-trace.test.js#a recording that is missing or changed or replayed with no negative that diverges decides nothing",
    "file": "tests/core/recorded-trace.test.js",
    "line": 111
   },
@@ -14495,13 +14495,13 @@
   },
   {
    "claim": "trace-workload-arrivals",
-   "ref": "tests/core/recorded-trace.test.js#a trace workload delivers the recorded rows as arrivals, mapped, in the scenario unit, before the horizon",
+   "ref": "tests/core/recorded-trace.test.js#a trace workload delivers the recorded rows as arrivals mapped in the scenario unit before the horizon",
    "file": "tests/core/recorded-trace.test.js",
    "line": 178
   },
   {
    "claim": "trace-workload-arrivals",
-   "ref": "tests/core/recorded-trace.test.js#a trace workload whose recording changed, or is missing, is refused before the engine runs",
+   "ref": "tests/core/recorded-trace.test.js#a trace workload whose recording changed or is missing is refused before the engine runs",
    "file": "tests/core/recorded-trace.test.js",
    "line": 187
   },
@@ -14789,49 +14789,49 @@
   },
   {
    "claim": "replay-checks-time",
-   "ref": "tests/core/replay-named-timers.test.js#a computed timer delay is evaluated on the recorded event, not the simulated stand-in",
+   "ref": "tests/core/replay-named-timers.test.js#a computed timer delay is evaluated on the recorded event and not the simulated stand-in",
    "file": "tests/core/replay-named-timers.test.js",
    "line": 48
   },
   {
    "claim": "replay-checks-time",
-   "ref": "tests/core/replay-named-timers.test.js#a timer set again replaces its pending beat, and a cancel drops it",
+   "ref": "tests/core/replay-named-timers.test.js#a timer set again replaces its pending beat and a cancel drops it",
    "file": "tests/core/replay-named-timers.test.js",
    "line": 58
   },
   {
    "claim": "replay-checks-time",
-   "ref": "tests/core/replay-timing.test.js#a faithful timed trace replays; a shorter wait than the model is a time divergence, early",
+   "ref": "tests/core/replay-timing.test.js#a faithful timed trace replays - a shorter wait than the model is a time divergence: early",
    "file": "tests/core/replay-timing.test.js",
    "line": 35
   },
   {
    "claim": "replay-evaluates-scenario-claims",
-   "ref": "tests/core/replay-timing.test.js#the claims that list the scenario are evaluated on the replayed run, and a violation names the claim and the row",
+   "ref": "tests/core/replay-timing.test.js#the claims that list the scenario are evaluated on the replayed run and a violation names the claim and the row",
    "file": "tests/core/replay-timing.test.js",
    "line": 61
   },
   {
    "claim": "replay-checks-time",
-   "ref": "tests/core/replay-timing.test.js#a replays claim fails on a time divergence or a violated claim, and a time-shifted copy is a negative",
+   "ref": "tests/core/replay-timing.test.js#a replays claim fails on a time divergence or a violated claim and a time-shifted copy is a negative",
    "file": "tests/core/replay-timing.test.js",
    "line": 79
   },
   {
    "claim": "replay-evaluates-scenario-claims",
-   "ref": "tests/core/replay-timing.test.js#a replays claim fails on a time divergence or a violated claim, and a time-shifted copy is a negative",
+   "ref": "tests/core/replay-timing.test.js#a replays claim fails on a time divergence or a violated claim and a time-shifted copy is a negative",
    "file": "tests/core/replay-timing.test.js",
    "line": 80
   },
   {
    "claim": "replay-checks-time",
-   "ref": "tests/core/replay-timing.test.js#exegra replay reports the time divergence with its window, and the claims the run violates",
+   "ref": "tests/core/replay-timing.test.js#exegra replay reports the time divergence with its window and the claims the run violates",
    "file": "tests/core/replay-timing.test.js",
    "line": 100
   },
   {
    "claim": "replay-evaluates-scenario-claims",
-   "ref": "tests/core/replay-timing.test.js#exegra replay reports the time divergence with its window, and the claims the run violates",
+   "ref": "tests/core/replay-timing.test.js#exegra replay reports the time divergence with its window and the claims the run violates",
    "file": "tests/core/replay-timing.test.js",
    "line": 101
   },
@@ -15179,7 +15179,7 @@
   },
   {
    "claim": "rename-type-rewrites-type-texts",
-   "ref": "tests/core/roundtrip.test.js#renaming a type rewrites the type texts and function constructors that name it, and no local variable",
+   "ref": "tests/core/roundtrip.test.js#renaming a type rewrites the type texts and function constructors that name it and no local variable",
    "file": "tests/core/roundtrip.test.js",
    "line": 129
   },
@@ -15281,7 +15281,7 @@
   },
   {
    "claim": "scenario-premises-active-in-exploration",
-   "ref": "tests/core/scenario-premises.test.js#a premise must be one of the scenario faults, and must enable or disable a transition",
+   "ref": "tests/core/scenario-premises.test.js#a premise must be one of the scenario faults and must enable or disable a transition",
    "file": "tests/core/scenario-premises.test.js",
    "line": 22
   },
@@ -15383,7 +15383,7 @@
   },
   {
    "claim": "spec-ir-container-shape",
-   "ref": "tests/core/spec-ir.test.js#a well-formed module validates, and the example in docs/spec-ir.md validates too",
+   "ref": "tests/core/spec-ir.test.js#a well-formed module validates and the example in docs/spec-ir.md validates too",
    "file": "tests/core/spec-ir.test.js",
    "line": 79
   },
@@ -15395,7 +15395,7 @@
   },
   {
    "claim": "spec-ir-store-rejects-low-ops",
-   "ref": "tests/core/spec-ir.test.js#the store refuses a low op, an unregistered dialect and a dialect missing from the header",
+   "ref": "tests/core/spec-ir.test.js#the store refuses a low op or an unregistered dialect or a dialect missing from the header",
    "file": "tests/core/spec-ir.test.js",
    "line": 99
   },
@@ -15407,7 +15407,7 @@
   },
   {
    "claim": "spec-ir-op-catalogues",
-   "ref": "tests/core/spec-ir.test.js#every standard catalogue line parses, and ops are checked against their catalogue",
+   "ref": "tests/core/spec-ir.test.js#every standard catalogue line parses and ops are checked against their catalogue",
    "file": "tests/core/spec-ir.test.js",
    "line": 139
   },
@@ -15425,7 +15425,7 @@
   },
   {
    "claim": "spec-ir-binding-packs-as-data",
-   "ref": "tests/core/spec-ir.test.js#binding packs are data: validated, registered, and read by the classifier per entry",
+   "ref": "tests/core/spec-ir.test.js#binding packs are data: validated and registered and read by the classifier per entry",
    "file": "tests/core/spec-ir.test.js",
    "line": 215
   },
@@ -15437,67 +15437,67 @@
   },
   {
    "claim": "spec-ir-unit-tiers",
-   "ref": "tests/core/spec-ir.test.js#tiers attach to outlined closures, members and statements, and owned lines sum to the total",
+   "ref": "tests/core/spec-ir.test.js#tiers attach to outlined closures and members and statements and owned lines sum to the total",
    "file": "tests/core/spec-ir.test.js",
    "line": 273
   },
   {
    "claim": "spec-ir-unrepresented-tier",
-   "ref": "tests/core/spec-ir.test.js#lifter gaps are their own tier, distinct from foreign",
+   "ref": "tests/core/spec-ir.test.js#lifter gaps are their own tier distinct from foreign",
    "file": "tests/core/spec-ir.test.js",
    "line": 323
   },
   {
    "claim": "spec-ir-spelling-sidecar",
-   "ref": "tests/core/spec-ir.test.js#the spelling sidecar holds deviations from a profile of formatter layout, defaults and local rules",
+   "ref": "tests/core/spec-ir.test.js#the spelling sidecar holds deviations from a profile of formatter layout and defaults and local rules",
    "file": "tests/core/spec-ir.test.js",
    "line": 338
   },
   {
    "claim": "spec-ir-1-2-catalogue",
-   "ref": "tests/core/spec-ir.test.js#the 1.2 catalogue holds truthiness, merge, optional chaining, loops, switch, errors and assumptions",
+   "ref": "tests/core/spec-ir.test.js#the 1.2 catalogue holds truthiness and merge and optional chaining and loops and switch and errors and assumptions",
    "file": "tests/core/spec-ir.test.js",
    "line": 384
   },
   {
    "claim": "spec-ir-container-1-2",
-   "ref": "tests/core/spec-ir.test.js#container 1.2 adds rest parameters, index signatures and module initialisation, refused under an older container",
+   "ref": "tests/core/spec-ir.test.js#container 1.2 adds rest parameters and index signatures and module initialisation - refused under an older container",
    "file": "tests/core/spec-ir.test.js",
    "line": 428
   },
   {
    "claim": "spec-ir-sugar-desugars",
-   "ref": "tests/core/spec-ir.test.js#sugar ops desugar to core, effect and cap.st ops, with derived binder uids and the same tiers",
+   "ref": "tests/core/spec-ir.test.js#sugar ops desugar to core and effect and cap.st ops with derived binder uids and the same tiers",
    "file": "tests/core/spec-ir.test.js",
    "line": 452
   },
   {
    "claim": "spec-ir-classes-and-generators",
-   "ref": "tests/core/spec-ir.test.js#classes are records of closures over an identity, and generators are streams with an at-most-once handler",
+   "ref": "tests/core/spec-ir.test.js#classes are records of closures over an identity and generators are streams with an at-most-once handler",
    "file": "tests/core/spec-ir.test.js",
    "line": 478
   },
   {
    "claim": "spec-ir-ui-layer",
-   "ref": "tests/core/spec-ir.test.js#components, typed style declarations and the host capabilities a component needs are in the catalogue",
+   "ref": "tests/core/spec-ir.test.js#components and typed style declarations and the host capabilities a component needs are in the catalogue",
    "file": "tests/core/spec-ir.test.js",
    "line": 508
   },
   {
    "claim": "spec-ir-gap-units",
-   "ref": "tests/core/spec-ir.test.js#unraised code is a unit wherever it sits, shared lines stay with the outer unit, and assumptions are counted",
+   "ref": "tests/core/spec-ir.test.js#unraised code is a unit wherever it sits - shared lines stay with the outer unit and assumptions are counted",
    "file": "tests/core/spec-ir.test.js",
    "line": 541
   },
   {
    "claim": "spec-ir-means-terms",
-   "ref": "tests/core/spec-ir.test.js#a means may be a term with argument holes, and domains are standard or namespaced",
+   "ref": "tests/core/spec-ir.test.js#a means may be a term with argument holes and domains are standard or namespaced",
    "file": "tests/core/spec-ir.test.js",
    "line": 566
   },
   {
    "claim": "spec-ir-spelling-1-1",
-   "ref": "tests/core/spec-ir.test.js#spelling 1.1: context features, sibling context, module rules, layout rules, absent values, a form catalogue and name keys",
+   "ref": "tests/core/spec-ir.test.js#spelling 1.1: context features and sibling context and module rules and layout rules and absent values and a form catalogue and name keys",
    "file": "tests/core/spec-ir.test.js",
    "line": 607
   },
@@ -16295,7 +16295,7 @@
   },
   {
    "claim": "claims-within-bounded-response",
-   "ref": "tests/core/within-claims.test.js#within: a refresh inside the bound is verified; a slow origin past it violates",
+   "ref": "tests/core/within-claims.test.js#within: a refresh inside the bound is verified - a slow origin past it violates",
    "file": "tests/core/within-claims.test.js",
    "line": 17
   },
@@ -16307,13 +16307,13 @@
   },
   {
    "claim": "claims-within-bounded-response",
-   "ref": "tests/core/within-claims.test.js#within whose trigger never occurs is vacuous, so inconclusive",
+   "ref": "tests/core/within-claims.test.js#within whose trigger never occurs is vacuous so inconclusive",
    "file": "tests/core/within-claims.test.js",
    "line": 34
   },
   {
    "claim": "claims-quiet-after-bound",
-   "ref": "tests/core/within-claims.test.js#quiet-after: no stale serve after the bound is verified; a slow origin violates",
+   "ref": "tests/core/within-claims.test.js#quiet-after: no stale serve after the bound is verified - a slow origin violates",
    "file": "tests/core/within-claims.test.js",
    "line": 39
   },
@@ -16397,13 +16397,13 @@
   },
   {
    "claim": "prove-explores-crash-and-pause",
-   "ref": "tests/proofs/formal-explore.test.js#a crash and a pause are explored: stale acknowledgements dropped, a resent write applied twice, a write deferred",
+   "ref": "tests/proofs/formal-explore.test.js#a crash and a pause are explored: stale acknowledgements dropped and a resent write applied twice and a write deferred",
    "file": "tests/proofs/formal-explore.test.js",
    "line": 202
   },
   {
    "claim": "prove-crash-pause-with-unused-resources",
-   "ref": "tests/proofs/formal-explore.test.js#a crash or pause is explored beside a resource nothing uses, and refused beside one a transition uses",
+   "ref": "tests/proofs/formal-explore.test.js#a crash or pause is explored beside a resource nothing uses and refused beside one a transition uses",
    "file": "tests/proofs/formal-explore.test.js",
    "line": 227
   },
@@ -16493,7 +16493,7 @@
   },
   {
    "claim": "lean-packages-several-modules",
-   "ref": "tests/proofs/lean-package.test.js#leanPackages modules: every listed module is built and imported, alongside module",
+   "ref": "tests/proofs/lean-package.test.js#leanPackages modules: every listed module is built and imported alongside module",
    "file": "tests/proofs/lean-package.test.js",
    "line": 134
   },

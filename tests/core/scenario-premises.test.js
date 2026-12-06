@@ -20,7 +20,7 @@ function premiseErrors(r) {
 }
 
 // @evidence scenario-premises-active-in-exploration
-test('a premise must be one of the scenario faults, and must enable or disable a transition', () => {
+test('a premise must be one of the scenario faults and must enable or disable a transition', () => {
   const valid = analyse(text);
   assert.equal(valid.errorCount, 0, JSON.stringify(valid.diagnostics.filter((d) => d.severity === 'error'), null, 1));
 

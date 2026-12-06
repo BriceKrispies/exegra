@@ -44,7 +44,7 @@ test('a cross-product reference is accepted only through a declared dependency',
 
 // A dependency on a product that is absent, at a version outside its range, or that closes a cycle is refused, naming the cycle.
 // @evidence product-dependencies-checked
-test('absent, incompatible and cyclic dependencies are refused', () => {
+test('absent and incompatible and cyclic dependencies are refused', () => {
   assert.deepEqual(codes(analyzeLayers(PLATFORM, [orders([{ product: 'catalog' }])]).diagnostics), ['layer.dependency-absent', 'layer.reference-unknown']);
   const old = analyzeLayers(PLATFORM, [catalog('2.1.0'), orders([{ product: 'catalog', versions: { min: '1.0.0', below: '2.0.0' } }])]);
   assert.deepEqual(codes(old.diagnostics), ['layer.dependency-incompatible']);
@@ -86,7 +86,7 @@ test('products are entities that integrity rules range over', () => {
 
 // Admission refuses a product whose dependency is absent or out of range, an upgrade that leaves a dependant's range or breaks what it refers to, and the removal of a product another depends on.
 // @evidence product-dependencies-admission
-test('admission refuses absent, incompatible, breaking and still-referenced dependencies', () => {
+test('admission refuses absent and incompatible and breaking and still-referenced dependencies', () => {
   const dep = [{ product: 'catalog', versions: { min: '1.0.0', below: '2.0.0' } }];
   assert.deepEqual(admitProduct(PLATFORM, [], orders(dep)).reasons.map((r) => r.code), ['admit.dependency-absent']);
   assert.deepEqual(admitProduct(PLATFORM, [catalog('2.0.0')], orders(dep)).reasons.map((r) => r.code), ['admit.dependency-incompatible']);
