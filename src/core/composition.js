@@ -862,7 +862,8 @@ export function transferClaim(model, claimId, aid, opts = {}) {
   if (reads.length) return { ...base, transferred: false, rule: null, reason: `The claim reads the abstraction's own state (${reads.join(', ')}), which the members do not have: it is not over the boundary alphabet, so it is not expressible at the members' level.` };
   if (offBoundary.length) return { ...base, transferred: false, rule: null, reason: 'The claim names an occurrence that is not on the boundary (a transition of the abstraction, or an event internal to its members), so it is not expressible at the other level.' };
   if (opts.sourceStatus && !['verified', 'proved', 'model-holds'].includes(opts.sourceStatus)) {
-    return { ...base, transferred: false, rule: null, reason: `The claim is ${opts.sourceStatus} at the abstraction's level, so there is nothing to transfer.` };
+    // A violated claim has nothing to transfer; one not decided at its own level leaves the transfer undecided too.
+    return { ...base, transferred: false, rule: null, ...(opts.sourceStatus === 'violated' ? {} : { undecided: true }), reason: `The claim is ${opts.sourceStatus} at the abstraction's level, so there is nothing to transfer.` };
   }
   // The refinement is checked on the claim's own scenarios that run the abstraction.
   const claimScenarios = strs(typeof ev.scenarios === 'string' ? [ev.scenarios] : ev.scenarios);

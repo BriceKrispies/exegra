@@ -25,9 +25,9 @@ its status.
 | Relationships | 393 |
 | Behaviors | 45 |
 | Scenarios | 39 |
-| Claims | 666 |
+| Claims | 667 |
 | Claims shown established | 0 |
-| Claims inconclusive | 58 |
+| Claims inconclusive | 60 |
 | Claims not-evaluated | 537 |
 | Claims verified | 23 |
-| Claims violated | 48 |
+| Claims violated | 47 |

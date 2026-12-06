@@ -471,6 +471,22 @@ test('a claim evaluated on behalf of a transfers claim gets the evaluation optio
   assert.match(r.scope, new RegExp(`\\(${direct} at the level where`));
 });
 
+// @evidence transfer-undecided-with-source
+test('a transfer whose source claim is undecided at its own level is inconclusive, and one whose source is violated fails', () => {
+  const doc = fixtureDoc();
+  doc.claims.push({ id: 'save-transfers', kind: 'temporal', statement: 'The save order transfers to the store members.',
+    evaluate: { method: 'transfers', claim: 'save-follows-go', abstraction: 'store-flow' } });
+  const m = modelOf(doc);
+  // The fixture's source declares no negative, so it is inconclusive: whether it transfers is not known either.
+  assert.equal(evaluateClaim(m, 'save-follows-go').status, 'inconclusive');
+  const r = evaluateClaim(m, 'save-transfers');
+  assert.equal(r.status, 'inconclusive', r.explanation);
+  assert.match(r.explanation, /Not decided: The claim is inconclusive at the abstraction's level/);
+  // A violated source has nothing to transfer: that is decided.
+  assert.equal(transferClaim(m, 'save-follows-go', 'store-flow', { sourceStatus: 'violated' }).undecided, undefined);
+  assert.equal(transferClaim(m, 'save-follows-go', 'store-flow', { sourceStatus: 'inconclusive' }).undecided, true);
+});
+
 test('liveness never transfers without fairness, and a claim on the abstraction\'s own state is not expressible below it', () => {
   const m = modelOf(fixtureDoc());
   const live = transferClaim(m, 'writer-eventually-done', 'store-flow');

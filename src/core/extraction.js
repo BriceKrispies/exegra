@@ -22,7 +22,7 @@
 import { moduleDeclarations, elementsOf, componentOf, claimSubjects } from './query.js';
 import { CLAIM_METHODS } from './claim-methods.js';
 import { sha256Hex } from './sha256.js';
-import { isCargoRef } from './evidence-ref.js';
+import { isCargoRef, testRefProblem, describeTestRefProblem } from './evidence-ref.js';
 import { kindInfo, provenanceOf } from './interactions.js';
 import { eventExchange, eventsBetween } from './abstraction.js';
 
@@ -245,6 +245,13 @@ export function derivedEvidenceDiagnostics(model) {
   /** @type {Set<string>} */
   const unnamed = new Set();
   for (const e of derived) {
+    // The validator's rule for declared references (evidence.ref-unsafe), applied to the derived ones: verify refuses
+    // either alike, so the author must hear of it from validate (claim evidence-refs-validated-before-verify).
+    const problem = isCargoRef(e.data.ref) ? null : testRefProblem(e.data.ref);
+    if (problem) {
+      out.push({ code: 'evidence.ref-unsafe', severity: 'error', entityId: e.id, path: ['ref'],
+        message: `${e.data.source?.file}:${e.data.source?.line}: ${describeTestRefProblem(e.data.ref, problem)}` });
+    }
     const c = model.entities.get(e.data.claim);
     if (!c || c.kind !== 'claim') {
       out.push({ code: 'evidence.marker-unknown-claim', severity: 'error', entityId: e.id, path: ['claim'],

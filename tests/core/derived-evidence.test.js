@@ -82,7 +82,8 @@ test('the model derives one test evidence per marked claim and reference that a 
 });
 
 // @evidence test-evidence-derived-from-markers
-test('validation refuses a declared test evidence that duplicates a derived one or names no claim or cannot be read and a tested claim with no subjects and keeps contradicting evidence', () => {
+// @evidence evidence-refs-validated-before-verify # validation refuses a declared test evidence that duplicates
+test('validation refuses a declared test evidence that duplicates a derived one or names no claim or cannot be read or that verify would refuse and a tested claim with no subjects and keeps contradicting evidence', () => {
   const declared = JSON.parse(SPEC);
   declared.claims.push({ id: 'c5', kind: 'invariant', statement: 'Five.', evaluate: { method: 'external-evidence' } });
   declared.evidence = [
@@ -94,15 +95,20 @@ test('validation refuses a declared test evidence that duplicates a derived one 
     { claim: 'c1', ref: 'tests/core/x.test.js#does one thing', file: 'tests/core/x.test.js', line: 2 },
     { claim: 'nope', ref: 'tests/core/x.test.js#does one thing', file: 'tests/core/x.test.js', line: 3 },
     { claim: 'c5', ref: 'tests/core/x.test.js#does one thing', file: 'tests/core/x.test.js', line: 3 },
+    { claim: 'c2', ref: 'tests/core/x.test.js#does (one) thing', file: 'tests/core/x.test.js', line: 7 },
   ], [{ file: 'tests/core/y.test.js', line: 4, message: 'an @evidence marker names no claim.' }]) });
   const codes = derivedEvidenceDiagnostics(project.model).map((d) => [d.code, d.entityId ?? null]);
   assert.deepEqual(codes, [
     ['evidence.marker-unknown-claim', derivedEvidenceId('nope', 'tests/core/x.test.js#does one thing')],
     ['evidence.claim-without-subjects', 'c5'],
+    ['evidence.ref-unsafe', derivedEvidenceId('c2', 'tests/core/x.test.js#does (one) thing')],
     ['evidence.marker-invalid', null],
     ['evidence.duplicates-derived', 'ev-dup'],
   ]);
-  assert.equal(project.errorCount, 4, 'the project counts them as errors');
+  assert.equal(project.errorCount, 5, 'the project counts them as errors');
+  // A derived reference verify would refuse is reported at the marker, by the rule the validator applies to declared ones.
+  const unsafe = derivedEvidenceDiagnostics(project.model).find((d) => d.code === 'evidence.ref-unsafe');
+  assert.match(unsafe?.message ?? '', /^tests\/core\/x\.test\.js:7: .*"\(", "\)"/);
   assert.ok(project.diagnostics.some((d) => d.code === 'evidence.duplicates-derived'));
 });
 

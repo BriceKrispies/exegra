@@ -1016,6 +1016,19 @@
       "evaluate": {
         "method": "external-evidence"
       }
+    },
+    {
+      "id": "transfer-undecided-with-source",
+      "kind": "invariant",
+      "statement": "A transfers claim whose source claim is undecided at its own level (inconclusive, not evaluated, an exploration not run) is inconclusive, not violated: whether the claim holds below the abstraction is not known when it is not known above it. Only a decided source settles the transfer: one that holds is transferred by a preservation rule or not, and one that is violated has nothing to transfer.",
+      "rationale": "generate evaluates claims without explorations, so the source of save-order-transfers-to-persistence-members read inconclusive there, and the transfer, which expected to transfer, failed: an evaluation that had not been run was reported as a violation.",
+      "subjects": [
+        "claim-evaluator"
+      ],
+      "assumptions": [],
+      "evaluate": {
+        "method": "external-evidence"
+      }
     }
   ]
 }

@@ -4549,7 +4549,7 @@
   {
    "path": "src/core/claims/composition.js",
    "language": "js",
-   "digest": "sha256:83511c861f4d8318bfc32953f1f73f0009d930099f3b262949a713b86f6a35d4",
+   "digest": "sha256:691bf44c43a0ccf490fa2de6641e735a895c2ef0bfb85258aca6ccedb39a3ef3",
    "imports": [
     {
      "spec": "../composition.js",
@@ -5406,7 +5406,7 @@
   {
    "path": "src/core/composition.js",
    "language": "js",
-   "digest": "sha256:86047a6441b5c059e261ba3f6e8269fa0236d238096025eb2bc4808753eac6a1",
+   "digest": "sha256:47f9439297330815ff07b84d325c5c1d11aeade6fc90860468e32169e8c7fc93",
    "imports": [
     {
      "spec": "./engine.js",
@@ -5686,7 +5686,7 @@
   {
    "path": "src/core/evidence-ref.js",
    "language": "js",
-   "digest": "sha256:1e3d168c02ab5e21c3c7e5062134e49309808ac807d64d6a08ecadf828910ca7",
+   "digest": "sha256:10331fbac127cb3f157b0389990e4b436866acc765828e38805ebb40ad989489",
    "imports": []
   },
   {
@@ -5698,7 +5698,7 @@
   {
    "path": "src/core/extraction.js",
    "language": "js",
-   "digest": "sha256:fa7eb0133bdff45dd0ac60fd7e9317e9ae080f9ceaf819e98f3b90643960420d",
+   "digest": "sha256:52c514e77044656983faf6e0196f840e0c98047de04ca8611ed46353f7c0b04f",
    "imports": [
     {
      "spec": "./query.js",
@@ -11428,6 +11428,12 @@
    "line": 402
   },
   {
+   "claim": "transfer-undecided-with-source",
+   "ref": "tests/core/composition.test.js#a transfer whose source claim is undecided at its own level is inconclusive, and one whose source is violated fails",
+   "file": "tests/core/composition.test.js",
+   "line": 474
+  },
+  {
    "claim": "timer-delays-computed-in-simulation",
    "ref": "tests/core/computed-delay.test.js#a computed delay doubles the backoff between retries in base units",
    "file": "tests/core/computed-delay.test.js",
@@ -12089,21 +12095,27 @@
   },
   {
    "claim": "test-evidence-derived-from-markers",
-   "ref": "tests/core/derived-evidence.test.js#validation refuses a declared test evidence that duplicates a derived one or names no claim or cannot be read and a tested claim with no subjects and keeps contradicting evidence",
+   "ref": "tests/core/derived-evidence.test.js#validation refuses a declared test evidence that duplicates a derived one or names no claim or cannot be read or that verify would refuse and a tested claim with no subjects and keeps contradicting evidence",
    "file": "tests/core/derived-evidence.test.js",
    "line": 84
+  },
+  {
+   "claim": "evidence-refs-validated-before-verify",
+   "ref": "tests/core/derived-evidence.test.js#validation refuses a declared test evidence that duplicates",
+   "file": "tests/core/derived-evidence.test.js",
+   "line": 85
   },
   {
    "claim": "test-evidence-derived-from-markers",
    "ref": "tests/core/derived-evidence.test.js#the self-specification declares no test evidence: every one is derived from a marker and every marker names a claim",
    "file": "tests/core/derived-evidence.test.js",
-   "line": 109
+   "line": 115
   },
   {
    "claim": "claim-subjects-derived-from-parameters",
    "ref": "tests/core/derived-evidence.test.js#a claim that declares no subjects takes the entities its evaluation parameters name and the removed declarations still equal them",
    "file": "tests/core/derived-evidence.test.js",
-   "line": 122
+   "line": 128
   },
   {
    "claim": "discharge-cycle-refused",

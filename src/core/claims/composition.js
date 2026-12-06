@@ -107,6 +107,9 @@ export function evaluateComposition(model, ev, evaluateClaim) {
       const got = r.transferred ? 'transferred' : 'not-transferred';
       const scope = `Applied the preservation rules to claim "${cid}" (${source.status} at the level where "${aid}" runs) and the refinement of "${aid}" by its members.`;
       const explanation = `${r.transferred ? `Transferred by ${r.rule}` : 'Not transferred'}: ${r.reason}`;
+      // Whether it transfers is unknown while the claim is undecided at its own level (an exploration not run, a
+      // missing negative): that is inconclusive, not a failed expectation (claim transfer-undecided-with-source).
+      if (got !== expect && 'undecided' in r && r.undecided) return { ...inconclusive(scope, `Not decided: ${r.reason}`, [cid, aid]), transfer: r };
       if (got !== expect) return { outcome: 'fail', scope, selected: [cid, aid], explanation: `Expected ${expect}. ${explanation}`, counterexample: { summary: explanation, entities: [cid, aid] }, transfer: r };
       return { outcome: 'pass', scope, selected: [cid, aid], explanation, transfer: r };
     }
