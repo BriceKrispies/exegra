@@ -12,10 +12,10 @@ its status.
 | 3. Safety | none | none |
 | 4. Liveness | none | none |
 | 5. Compositionality | none | none |
-| 6. Refinement | none | `lean-core-heap-phases-refine` (verified), `quantity-bounds-compose` (not-evaluated), `quantity-check-exact` (not-evaluated), `quantity-equals-compose` (not-evaluated), `quantity-equals-implies-bounds` (not-evaluated), `quantity-sum-order-free` (not-evaluated) |
+| 6. Refinement | `quantity-bounds-compose`, `quantity-check-exact`, `quantity-equals-compose`, `quantity-equals-implies-bounds`, `quantity-sum-order-free` | `lean-core-heap-phases-refine` (verified) |
 | 7. Implementation conformance | none | none |
-| 8. Simulation fidelity | none | `draw-memory-independent-of-support` (not-evaluated), `fidelity-criterion-judges-discriminating-runs` (inconclusive), `fidelity-extrapolation-undecided` (inconclusive), `fidelity-fit-on-fit-runs` (not-evaluated), `fidelity-judged-on-holdout` (not-evaluated), `fidelity-preregistration-enforced` (inconclusive), `lean-core-heap-model-fits` (inconclusive), `measure-records-fresh-engine-calls` (not-evaluated), `metrics-run-memory-independent-of-state-size` (not-evaluated), `quantity-refinement-checked` (not-evaluated), `replay-reports-measure-divergence` (not-evaluated) |
-| Change impact | none | `admit-refuses-theorem-weakening` (not-evaluated), `admit-takes-change-sets` (not-evaluated), `change-impact-remarks-dependents` (not-evaluated), `impact-changed-claim-remarked` (not-evaluated), `impact-direct-dependency-remarked` (not-evaluated), `impact-proof-only-not-weakened` (not-evaluated), `impact-statement-change-weakens` (not-evaluated), `verify-reruns-only-impacted-evidence` (not-evaluated) |
+| 8. Simulation fidelity | none | `draw-memory-independent-of-support` (not-evaluated), `fidelity-criterion-judges-discriminating-runs` (violated), `fidelity-extrapolation-undecided` (not-evaluated), `fidelity-fit-on-fit-runs` (not-evaluated), `fidelity-judged-on-holdout` (not-evaluated), `fidelity-preregistration-enforced` (violated), `lean-core-heap-model-fits` (inconclusive), `measure-records-fresh-engine-calls` (not-evaluated), `metrics-run-memory-independent-of-state-size` (not-evaluated), `quantity-refinement-checked` (not-evaluated), `replay-reports-measure-divergence` (not-evaluated) |
+| Change impact | none | `admit-refuses-theorem-weakening` (not-evaluated), `admit-takes-change-sets` (not-evaluated), `change-impact-remarks-dependents` (not-evaluated), `impact-changed-claim-remarked` (proved), `impact-direct-dependency-remarked` (proved), `impact-proof-only-not-weakened` (proved), `impact-statement-change-weakens` (proved), `verify-reruns-only-impacted-evidence` (not-evaluated) |
 
 ## Counts
 
@@ -26,8 +26,9 @@ its status.
 | Behaviors | 45 |
 | Scenarios | 39 |
 | Claims | 667 |
-| Claims shown established | 0 |
-| Claims inconclusive | 60 |
-| Claims not-evaluated | 537 |
+| Claims shown established | 33 |
+| Claims inconclusive | 57 |
+| Claims not-evaluated | 352 |
+| Claims proved | 189 |
 | Claims verified | 23 |
-| Claims violated | 47 |
+| Claims violated | 46 |
