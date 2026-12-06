@@ -36,7 +36,7 @@
    "kind": "system",
    "implicit": false,
    "knowledge": "transparent",
-   "elements": 626
+   "elements": 628
   },
   {
    "id": "external-test-runner",
@@ -1626,6 +1626,7 @@
    "extracted:imports:src/core/ledger.js=>src/core/identity.js",
    "extracted:imports:src/core/ledger.js=>src/core/unlifted.js",
    "extracted:imports:src/core/libraries.js=>src/core/analyze.js",
+   "extracted:imports:src/core/libraries.js=>src/core/expr.js",
    "extracted:imports:src/core/libraries.js=>src/core/layers.js",
    "extracted:imports:src/core/libraries.js=>src/core/metamodel.json",
    "extracted:imports:src/core/machine-coverage.js=>src/core/codegen-model.js",
@@ -1988,6 +1989,8 @@
    "extracted:imports:tools/library-fidelity.js=>src/core/replay.js",
    "extracted:imports:tools/library-fidelity.js=>tools/pg-wire.js",
    "extracted:imports:tools/library-fidelity.js=>tools/workspace.js",
+   "extracted:imports:tools/library-versions.js=>src/core/libraries.js",
+   "extracted:imports:tools/library-versions.js=>tools/workspace.js",
    "extracted:imports:tools/make-benchmark.js=>src/core/analyze.js",
    "extracted:imports:tools/observe.js=>src/core/extraction.js",
    "extracted:imports:tools/observe.js=>tools/extract.js",
@@ -2057,6 +2060,8 @@
    "library-fidelity-invokes-model-libraries",
    "library-fidelity-invokes-self-model-replay",
    "library-fidelity-invokes-workspace-service",
+   "library-release-recorder-invokes-model-libraries",
+   "library-release-recorder-invokes-workspace-service",
    "load-aspect-depends-on-resource-model",
    "load-aspect-depends-on-workload-model",
    "machine-coverage-calls-expression-language",
@@ -2071,6 +2076,7 @@
    "metric-claims-calls-verdict-boundary",
    "metric-claims-reads-performance-metrics",
    "model-derivation-calls-model-hash",
+   "model-libraries-invokes-expression-language",
    "model-libraries-invokes-spec-layers",
    "model-libraries-invokes-validator",
    "model-libraries-reads-metamodel",

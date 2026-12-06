@@ -23,7 +23,10 @@
 // rules of imports are added:
 //
 //   import.unknown            no library file declares the imported library
-//   import.collision          one library imported twice, or an id both the importer and a library declare
+//   import.collision          two imports with one namespace (one library imported twice without distinct aliases,
+//                             or an alias equal to another import's namespace), or an id both the importer and a
+//                             library declare
+//   import.alias-invalid      an alias ("as") that is not a lowercase name without "__"
 //   import.version-mismatch   the library's version is outside the import's range, or it states none
 //   import.versions-invalid   the import's range is malformed
 //   import.bind-unknown       a binding names a library element or event the library does not declare
@@ -32,9 +35,21 @@
 //   library.syntax            the library file is not JSONC
 //   library.header-missing, library.header-invalid   the "library" header is absent or malformed
 //   library.section-invalid   a section a library may not declare, or one that is not an array
+//   library.import-forbidden  a library that imports another library (a library is self-contained)
+//   library.breaking-change   a library version that removes or renames an entity, or changes an event's payload,
+//                             that a released version of the same major version had (libraries/<id>/released.json)
 //   library.namespace-missing an entity of the library whose id is not in the namespace <id>__
-//   library.reference-outside a library entity that refers to an entity the library does not declare
-//                             (a library is self-contained; only the importer's bindings point out of it)
+//   library.reference-outside a library entity that refers to an entity the library does not declare, by a reference
+//                             or by an expression that reads another machine (a library is self-contained; only
+//                             the importer's bindings point out of it)
+//
+// Instances: an import may give the library an alias, {"library": "sqlite", "as": "primary"}; every id of that
+// instance is then in the namespace primary__ instead of sqlite__ (the library's own names are rewritten wherever
+// they occur, expressions included), so one model may hold several instances of one library, each with its own
+// bindings. Bindings name the library's entities by their names in the library file (sqlite__database).
+//
+// Libraries are read only from the libraries/ directory of the Exegra repository (decided, WG-6420): there is no
+// search path and no import from another repository.
 //
 // Bindings are applied to the library text before splicing: an element binding writes `"parent": "<to>"`
 // into the library component, an event binding drops the library's declaration of the event and writes
@@ -45,6 +60,7 @@ import { parseTree, getNodeValue } from 'jsonc-parser';
 import metamodel from './metamodel.json' with { type: 'json' };
 import { analyzeSpec } from './analyze.js';
 import { spliceLayers, lineIndex, locOf, versionRangeProblems, versionInRange } from './layers.js';
+import { parseExpr, exprRefs } from './expr.js';
 
 /** @typedef {import('./types.js').Model} Model */
 /** @typedef {import('./types.js').Diagnostic} Diagnostic */
@@ -63,12 +79,14 @@ export const LIBRARY_SECTIONS = Object.freeze(['components', 'relationships', 'e
 const HEADER_KEYS = new Set(['id', 'name', 'version', 'description', 'models', 'doesNotModel']);
 const JSONC = { allowTrailingComma: true, disallowComments: false };
 const ID_RE = new RegExp(metamodel.idPattern);
+const ALIAS_RE = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
 const isVersion = (/** @type {any} */ v) => typeof v === 'string' && /^[0-9]{1,9}\.[0-9]{1,9}\.[0-9]{1,9}$/.test(v);
 
 /**
  * A library file as a reader found it: `file` is the path to show (relative to the Exegra repository), `text` its
  * content. A reader returns null for a library no file declares.
- * @typedef {{file: string, text: string}} LibraryFile
+ * `released`, when present, is libraries/<id>/released.json: what each released version declared.
+ * @typedef {{file: string, text: string, released?: {file: string, text: string}}} LibraryFile
  */
 
 /** @type {((library: string) => LibraryFile|null)|null} */
@@ -101,7 +119,7 @@ function prop(node, key) {
  * The imports a specification text declares, read without analysing it: each sound entry of its `imports` section
  * with the node of its `library` string. Entries without a string `library` are left to validation.
  * @param {string} text
- * @returns {{id: string|null, library: string, versions: any, bind: any[], node: JsonNode, libraryNode: JsonNode}[]}
+ * @returns {{id: string|null, library: string, versions: any, bind: any[], node: JsonNode, libraryNode: JsonNode, alias: any, aliasNode: JsonNode|null}[]}
  */
 export function importsOf(text) {
   if (!text.includes('"imports"')) return [];
@@ -116,6 +134,7 @@ export function importsOf(text) {
     const id = prop(item, 'id');
     const versions = prop(item, 'versions');
     const bind = prop(item, 'bind');
+    const alias = prop(item, 'as');
     out.push({
       id: typeof id?.value === 'string' ? id.value : null,
       library: libraryNode.value,
@@ -123,6 +142,8 @@ export function importsOf(text) {
       bind: bind && bind.type === 'array' ? (bind.children ?? []).map((b) => ({ value: getNodeValue(b), node: b })) : [],
       node: item,
       libraryNode,
+      alias: alias === undefined ? null : alias.value,
+      aliasNode: alias ?? null,
     });
   }
   return out;
@@ -136,6 +157,9 @@ export function importedLibraries(text) {
 /**
  * @typedef {Object} LibraryState
  * @property {string} library
+ * @property {string} namespace                     the alias of the import, or the library id
+ * @property {string|null} alias
+ * @property {any} imp                              the import this instance comes from
  * @property {LibraryFile} source
  * @property {{text: string, file: string}} layer   the library text with the bindings applied
  * @property {number[]} starts
@@ -153,7 +177,7 @@ export function importedLibraries(text) {
  * @template {{model: Model|null, diagnostics: Diagnostic[], errorCount: number}} A
  * @param {string} text
  * @param {(text: string) => A} [analyze]
- * @returns {A & {libraries?: {library: string, file: string, version: string|null, entities: string[]}[]}}
+ * @returns {A & {libraries?: {library: string, namespace: string, alias: string|null, file: string, version: string|null, entities: string[]}[]}}
  */
 export function analyzeImports(text, analyze = /** @type {any} */ (analyzeSpec)) {
   const imports = importsOf(text);
@@ -169,12 +193,19 @@ export function analyzeImports(text, analyze = /** @type {any} */ (analyzeSpec))
   /** @type {Map<string, typeof imports[number]>} */
   const seen = new Map();
   for (const imp of imports) {
-    const first = seen.get(imp.library);
-    if (first) {
-      atImport('import.collision', `Import "${imp.id}" imports library "${imp.library}", which import "${first.id}" already imports (line ${locOf(starts, first.node.offset, 0).line}). A library is imported once; its entities keep the one namespace ${imp.library}${LIBRARY_NAMESPACE_SEPARATOR}. Remove one of the two imports.`, imp.libraryNode, imp.id);
+    if (imp.aliasNode && (typeof imp.alias !== 'string' || !ALIAS_RE.test(imp.alias))) {
+      atImport('import.alias-invalid', `The alias of import "${imp.id}" must be a lowercase name of letters, digits and single hyphens, starting with a letter (such as "primary"); it becomes the namespace <alias>${LIBRARY_NAMESPACE_SEPARATOR} of this instance's ids.`, imp.aliasNode, imp.id);
       continue;
     }
-    seen.set(imp.library, imp);
+    const namespace = typeof imp.alias === 'string' ? imp.alias : imp.library;
+    const first = seen.get(namespace);
+    if (first) {
+      atImport('import.collision', first.library === imp.library && first.alias === imp.alias
+        ? `Import "${imp.id}" imports library "${imp.library}" in namespace ${namespace}${LIBRARY_NAMESPACE_SEPARATOR}, which import "${first.id}" already uses (line ${locOf(starts, first.node.offset, 0).line}). To hold two instances of the library, give each import its own alias ("as": "primary", "as": "replica"); otherwise remove one of the two imports.`
+        : `Import "${imp.id}" puts library "${imp.library}" in namespace ${namespace}${LIBRARY_NAMESPACE_SEPARATOR}, which import "${first.id}" (library "${first.library}", line ${locOf(starts, first.node.offset, 0).line}) already uses. Every import needs a namespace of its own: choose another alias.`, imp.aliasNode ?? imp.libraryNode, imp.id);
+      continue;
+    }
+    seen.set(namespace, imp);
     if (imp.versions !== undefined) {
       const problems = versionRangeProblems(`"versions" of import "${imp.id}"`, imp.versions);
       for (const p of problems) atImport('import.versions-invalid', p, imp.node, imp.id);
@@ -184,7 +215,7 @@ export function analyzeImports(text, analyze = /** @type {any} */ (analyzeSpec))
       atImport('import.unknown', `Import "${imp.id}" names library "${imp.library}", which no library file declares (libraries/${imp.library}/library.jsonc in the Exegra repository). Correct the library id, or add the library.`, imp.libraryNode, imp.id);
       continue;
     }
-    const st = readLibrary(imp, source, extra, atImport);
+    const st = readLibrary(imp, source, extra, atImport, namespace);
     if (st) states.push(st);
   }
 
@@ -216,7 +247,9 @@ export function analyzeImports(text, analyze = /** @type {any} */ (analyzeSpec))
     for (const r of model.refs) { const l = remapLoc(r.loc); r.path = /** @type {any} */ (remapPath(r.path, l)); r.loc = /** @type {Loc} */ (l); }
     for (const x of model.exprs) { const l = remapLoc(x.loc); x.path = /** @type {any} */ (remapPath(x.path, l)); x.loc = /** @type {Loc} */ (l); }
   }
-  const libraryFiles = new Map(states.map((s) => [s.layer.file, s]));
+  /** @type {Map<string, LibraryState[]>} */
+  const libraryFiles = new Map();
+  for (const st of states) libraryFiles.set(st.layer.file, [...(libraryFiles.get(st.layer.file) ?? []), st]);
   const ownerOf = (/** @type {string} */ id) => states.find((s) => s.declared.includes(id)) ?? null;
 
   /** @type {Diagnostic[]} */
@@ -238,7 +271,7 @@ export function analyzeImports(text, analyze = /** @type {any} */ (analyzeSpec))
         if (first) out.message = `Id "${d.entityId}" is already used by a ${first.kind} declared at ${first.loc?.file ?? 'the specification'}, line ${first.loc?.line}.`;
       }
     } else if (d.code === 'ref.unresolved' && inLibrary) {
-      const st = /** @type {LibraryState} */ (libraryFiles.get(/** @type {string} */ (loc?.file)));
+      const st = /** @type {LibraryState} */ (instanceOf(libraryFiles, loc?.file, d.entityId));
       out.code = 'library.reference-outside';
       out.message = `${d.entityId ? `"${d.entityId}"` : 'An entity'} in library "${st.library}" refers to an id the library does not declare (${d.message.replace(/\.$/, '')}). A library is self-contained: declare the entity in the library.`;
     }
@@ -253,7 +286,7 @@ export function analyzeImports(text, analyze = /** @type {any} */ (analyzeSpec))
     ...merged,
     diagnostics,
     errorCount: diagnostics.filter((d) => d.severity === 'error' && d.code !== 'integrity.violated').length,
-    libraries: states.map((s) => ({ library: s.library, file: s.layer.file, version: s.version, entities: s.declared })),
+    libraries: states.map((s) => ({ library: s.library, namespace: s.namespace, alias: s.alias, file: s.layer.file, version: s.version, entities: s.declared })),
   };
 }
 
@@ -269,9 +302,10 @@ function withExtra(a, extra) {
  * to its text. Null when nothing of it can be spliced.
  * @param {ReturnType<typeof importsOf>[number]} imp @param {LibraryFile} source @param {Diagnostic[]} out
  * @param {(code: string, message: string, node: JsonNode, entityId?: string|null) => void} atImport
+ * @param {string} namespace the import's alias, or the library id
  * @returns {LibraryState|null}
  */
-function readLibrary(imp, source, out, atImport) {
+function readLibrary(imp, source, out, atImport, namespace) {
   const lib = imp.library;
   const sourceStarts = lineIndex(source.text);
   /** @param {string} code @param {string} message @param {JsonNode|null} node @param {string} [entityId] */
@@ -315,10 +349,12 @@ function readLibrary(imp, source, out, atImport) {
     const [k, v] = /** @type {[JsonNode, JsonNode]} */ (p.children);
     const key = String(k.value);
     if (key === LIBRARY_HEADER) continue;
+    if (key === 'imports') { report('library.import-forbidden', `${source.file} imports other libraries, which a library may not do: a library is self-contained, and only a specification imports libraries. Import both libraries in the importing specification and bind them there.`, k); continue; }
     if (!LIBRARY_SECTIONS.includes(key)) { report('library.section-invalid', `${source.file} declares section "${key}", which a library may not declare. A library holds ${LIBRARY_SECTIONS.join(', ')}; the system, its vocabulary and further imports belong to the importing specification.`, k); continue; }
     if (v.type !== 'array') { report('library.section-invalid', `Section "${key}" of ${source.file} must be an array.`, v); continue; }
     sections.set(key, v);
   }
+  if (source.released) out.push(...releasedProblems(lib, version, root, source.released, prop(header, 'version') ?? header, source.file, sourceStarts));
 
   // Bindings: which library events are replaced by the importer's, which components get a parent.
   /** @type {Map<string, string>} */
@@ -352,8 +388,12 @@ function readLibrary(imp, source, out, atImport) {
   const edits = [];
   const dropped = new Set([...eventTo.keys()].map((id) => libEvents.get(id)).filter((n) => n !== undefined));
   const insideDropped = (/** @type {JsonNode} */ n) => [...dropped].some((d) => n.offset >= d.offset && n.offset < d.offset + d.length);
+  // A string naming a bound event names the importer's event; with an alias, every name of the library's namespace
+  // (in an id, a reference or an expression) moves to the alias's namespace.
+  const own = new RegExp(`(^|[^A-Za-z0-9_-])${lib}${LIBRARY_NAMESPACE_SEPARATOR}`, 'g');
+  const rename = (/** @type {string} */ v) => (eventTo.has(v) ? /** @type {string} */ (eventTo.get(v)) : namespace === lib ? v : v.replace(own, `$1${namespace}${LIBRARY_NAMESPACE_SEPARATOR}`));
   const walk = (/** @type {JsonNode} */ n) => {
-    if (n.type === 'string' && eventTo.has(n.value) && !insideDropped(n)) edits.push({ at: n.offset, end: n.offset + n.length, text: JSON.stringify(eventTo.get(n.value)) });
+    if (n.type === 'string' && !insideDropped(n)) { const to = rename(n.value); if (to !== n.value) edits.push({ at: n.offset, end: n.offset + n.length, text: JSON.stringify(to) }); }
     for (const c of n.children ?? []) walk(c);
   };
   for (const v of sections.values()) walk(v);
@@ -381,7 +421,7 @@ function readLibrary(imp, source, out, atImport) {
       if (id !== null) declared.push(id);
     }
   }
-  return { library: lib, source, layer: { text, file: source.file }, starts: lineIndex(text), items, version, boundTargets, declared };
+  return { library: lib, namespace, alias: namespace === lib && imp.alias === null ? null : namespace, imp, source, layer: { text, file: source.file }, starts: lineIndex(text), items, version, boundTargets, declared };
 }
 
 /** @param {{min: string, below?: string}} r */
@@ -390,29 +430,41 @@ const rangeText = (r) => (r.below ? `from ${r.min} below ${r.below}` : `from ${r
 /**
  * The rules that need the combined model: namespaces, references out of a library, and the targets of bindings.
  * @param {Model} model @param {LibraryState[]} states @param {ReturnType<typeof importsOf>} imports @param {number[]} starts
- * @param {Map<string, LibraryState>} libraryFiles
+ * @param {Map<string, LibraryState[]>} libraryFiles
  * @returns {Diagnostic[]}
  */
 function libraryRules(model, states, imports, starts, libraryFiles) {
   /** @type {Diagnostic[]} */
   const out = [];
   for (const e of model.entities.values()) {
-    const st = e.loc?.file !== undefined ? libraryFiles.get(e.loc.file) : undefined;
+    const st = instanceOf(libraryFiles, e.loc?.file, e.id);
     if (!st) continue;
-    const prefix = `${st.library}${LIBRARY_NAMESPACE_SEPARATOR}`;
-    if (!e.id.startsWith(prefix)) out.push({ code: 'library.namespace-missing', severity: 'error', message: `${e.kind} "${e.id}" of library "${st.library}" is not in the library's namespace: every id a library declares, nested states and transitions included, begins with "${prefix}". Rename it to "${prefix}${e.id}".`, entityId: e.id, loc: e.loc, path: e.path });
+    const prefix = `${st.namespace}${LIBRARY_NAMESPACE_SEPARATOR}`;
+    if (!e.id.startsWith(prefix)) out.push({ code: 'library.namespace-missing', severity: 'error', message: `${e.kind} "${e.id}" of library "${st.library}" is not in the library's namespace: every id a library declares, nested states and transitions included, begins with "${st.library}${LIBRARY_NAMESPACE_SEPARATOR}". Rename it to "${st.library}${LIBRARY_NAMESPACE_SEPARATOR}${e.id}".`, entityId: e.id, loc: e.loc, path: e.path });
   }
   for (const r of model.refs) {
-    const st = r.loc?.file !== undefined ? libraryFiles.get(r.loc.file) : undefined;
+    const st = instanceOf(libraryFiles, r.loc?.file, r.from);
     if (!st) continue;
     const target = model.entities.get(r.target);
     if (!target) continue; // unresolved: reported by the analysis, restated above
-    if (target.loc?.file === st.layer.file) continue;
+    if (inInstance(st, target)) continue;
     if (st.boundTargets.has(r.target)) continue;
     out.push({ code: 'library.reference-outside', severity: 'error', message: `"${r.from}" in library "${st.library}" refers to ${target.kind} "${r.target}", which the library does not declare${target.loc?.file === undefined ? ' (the importing specification does)' : ` (${target.loc.file} does)`}. A library is self-contained: only the importer's bindings point out of it.`, entityId: r.from, loc: r.loc, path: r.path });
   }
+  // An expression of a library reads only its own instance's machines (or the event, or the machine's own variables).
+  for (const x of model.exprs) {
+    const st = instanceOf(libraryFiles, x.loc?.file, x.owner);
+    if (!st || typeof x.src !== 'string') continue;
+    const parsed = parseExpr(x.src);
+    if (!parsed.ok) continue; // reported by validation
+    for (const head of new Set(exprRefs(parsed.ast).map((path) => path[0]))) {
+      const target = model.entities.get(head);
+      if (!target || inInstance(st, target) || st.boundTargets.has(head)) continue;
+      out.push({ code: 'library.reference-outside', severity: 'error', message: `The expression ${JSON.stringify(x.src)} of "${x.owner}" in library "${st.library}" reads ${target.kind} "${head}", which the library does not declare${target.loc?.file === undefined ? ' (the importing specification does)' : ` (${target.loc.file} does)`}. A library is self-contained: its expressions read its own machines only.`, entityId: x.owner, loc: x.loc, path: x.path });
+    }
+  }
   for (const imp of imports) {
-    const st = states.find((s) => s.library === imp.library);
+    const st = states.find((s) => s.imp === imp);
     if (!st) continue;
     for (const { value: b, node } of imp.bind) {
       if (!b || typeof b !== 'object' || typeof b.to !== 'string') continue;
@@ -424,6 +476,92 @@ function libraryRules(model, states, imports, starts, libraryFiles) {
       const want = typeof b.event === 'string' ? 'event' : 'component';
       if (target.kind !== want) out.push({ code: 'import.bind-invalid', severity: 'error', message: `A binding of import "${imp.id}" binds ${want === 'event' ? `event "${b.event}"` : `element "${b.element}"`} to ${target.kind} "${b.to}"; an ${want === 'event' ? 'event binds to an event' : 'element binds to a component'} of this specification.`, entityId: imp.id ?? undefined, loc: locOf(starts, node.offset, node.length) });
     }
+  }
+  return out;
+}
+
+/**
+ * The instance of a library a declaration at `file` with id `id` belongs to: the only instance read from that file,
+ * or, with several instances of one library, the one whose namespace the id is in.
+ * @param {Map<string, LibraryState[]>} files @param {string|undefined} file @param {string|null|undefined} id
+ * @returns {LibraryState|undefined}
+ */
+function instanceOf(files, file, id) {
+  const list = file !== undefined ? files.get(file) : undefined;
+  if (!list) return undefined;
+  if (list.length === 1 || typeof id !== 'string') return list[0];
+  return list.find((s) => id.startsWith(`${s.namespace}${LIBRARY_NAMESPACE_SEPARATOR}`)) ?? list[0];
+}
+
+/** Whether an entity is declared by one instance of a library. @param {LibraryState} st @param {{id: string, loc?: Loc}} e */
+const inInstance = (st, e) => e.loc?.file === st.layer.file && e.id.startsWith(`${st.namespace}${LIBRARY_NAMESPACE_SEPARATOR}`);
+
+/**
+ * What a library file declares, for the record of a released version: the ids of its top-level entities and the
+ * payload of each event (its fields as name:type, in order).
+ * @param {string} text the library file
+ * @returns {{entities: string[], payloads: Record<string, string>}|null} null when the text is not a JSONC object
+ */
+export function releaseEntry(text) {
+  const root = parseTree(text, [], JSONC);
+  return root && root.type === 'object' ? entryOf(root) : null;
+}
+
+/** @param {JsonNode} root */
+function entryOf(root) {
+  /** @type {string[]} */
+  const entities = [];
+  /** @type {Record<string, string>} */
+  const payloads = {};
+  for (const key of LIBRARY_SECTIONS) {
+    const v = prop(root, key);
+    if (!v || v.type !== 'array') continue;
+    for (const n of v.children ?? []) {
+      const id = prop(n, 'id')?.value;
+      if (typeof id !== 'string') continue;
+      entities.push(id);
+      if (key === 'events') {
+        const payload = getNodeValue(prop(n, 'payload') ?? /** @type {any} */ ({ type: 'array', children: [] }));
+        payloads[id] = (Array.isArray(payload) ? payload : []).map((f) => `${f?.name}:${f?.type}`).join(',');
+      }
+    }
+  }
+  return { entities, payloads };
+}
+
+/** @param {string} v */
+const versionParts = (v) => v.split('.').map(Number);
+/** @param {string} a @param {string} b */
+const compareVersions = (a, b) => { const x = versionParts(a), y = versionParts(b); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] - y[i]; return 0; };
+
+/**
+ * The bump policy (decided, WG-6420): a version that removes or renames an entity, or changes an event's payload,
+ * that a released version of the same major version declared, needs a new major version. Each released version is
+ * recorded in libraries/<id>/released.json ({"versions": {"1.0.0": {entities, payloads}}}, written by
+ * tools/library-versions.js --record).
+ * @param {string} lib @param {string|null} version @param {JsonNode} root @param {{file: string, text: string}} released
+ * @param {JsonNode} at @param {string} file @param {number[]} starts
+ * @returns {Diagnostic[]}
+ */
+function releasedProblems(lib, version, root, released, at, file, starts) {
+  /** @type {Diagnostic[]} */
+  const out = [];
+  const loc = { ...locOf(starts, at.offset, at.length), file };
+  let record;
+  try { record = JSON.parse(released.text); } catch { record = null; }
+  if (!record || typeof record.versions !== 'object' || record.versions === null) {
+    return [{ code: 'library.breaking-change', severity: 'error', message: `${released.file} is not a record of released versions ({"versions": {"<version>": {"entities": [...], "payloads": {...}}}}); write it with node tools/library-versions.js --record ${lib}.`, loc }];
+  }
+  if (version === null) return out;
+  const now = entryOf(root);
+  const have = new Set(now.entities);
+  for (const [v, entry] of Object.entries(record.versions)) {
+    if (!isVersion(v) || versionParts(v)[0] !== versionParts(version)[0] || compareVersions(v, version) > 0) continue;
+    const e = /** @type {any} */ (entry);
+    const gone = (Array.isArray(e?.entities) ? e.entities : []).filter((/** @type {string} */ id) => !have.has(id));
+    const changed = Object.entries(e?.payloads ?? {}).filter(([id, sig]) => have.has(id) && now.payloads[id] !== undefined && now.payloads[id] !== sig).map(([id]) => id);
+    if (!gone.length && !changed.length) continue;
+    out.push({ code: 'library.breaking-change', severity: 'error', message: `Version ${version} of library "${lib}" ${[gone.length ? `no longer declares ${gone.slice(0, 6).join(', ')}${gone.length > 6 ? ', ...' : ''}` : '', changed.length ? `changes the payload of ${changed.slice(0, 6).join(', ')}` : ''].filter(Boolean).join(' and ')}, which released version ${v} declared (${released.file}). Renaming or removing an entity, or changing an event's payload, needs a new major version: make it ${versionParts(version)[0] + 1}.0.0, or keep what ${v} declared.`, loc });
   }
   return out;
 }

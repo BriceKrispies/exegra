@@ -2126,7 +2126,7 @@
     {
       "id": "model-library-imports-validated",
       "kind": "structural",
-      "statement": "Each faulty import is refused with its own rule: an unknown library (import.unknown), a library imported twice and an id both sides declare (import.collision), a version outside the range (import.version-mismatch), a malformed range (import.versions-invalid), a binding of an undeclared library entity (import.bind-unknown) or to the wrong kind of target (import.bind-invalid), a library without a header (library.header-missing), a library id outside its namespace (library.namespace-missing) and a library reference out of the library (library.reference-outside). A transaction that edits a library entity is refused (import.library-entity) while one that edits the importer is analysed with the library.",
+      "statement": "Each faulty import is refused with its own rule: an unknown library (import.unknown), two imports with one namespace and an id both sides declare (import.collision), an invalid alias (import.alias-invalid), a version outside the range (import.version-mismatch), a malformed range (import.versions-invalid), a binding of an undeclared library entity (import.bind-unknown) or to the wrong kind of target (import.bind-invalid), a library without a header (library.header-missing), a library that imports another library (library.import-forbidden), a library id outside its namespace (library.namespace-missing), a library reference or expression that reaches out of the library (library.reference-outside) and a library version that breaks a released version of its major version (library.breaking-change). A transaction that edits a library entity is refused (import.library-entity) while one that edits the importer is analysed with the library.",
       "subjects": [
         "model-libraries",
         "transactions"
@@ -2146,6 +2146,33 @@
       ],
       "assumptions": [],
       "rationale": "Supported by tests/core/libraries.test.js, which runs exegra claims on libraries/sqlite and libraries/postgres; exegra prove re-establishes each scenario's claims in Lean.",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "model-library-instances",
+      "kind": "structural",
+      "statement": "Two imports of one library with distinct aliases give two instances in one model: every id of each is in its alias's namespace (references, expressions and the library's own claims included), each instance takes its own element and event bindings, and a scenario that lists both instances' machines beside the importer's runs them in one engine input, where a claim over both instances is verified with a fault of one instance as its negative.",
+      "subjects": [
+        "model-libraries"
+      ],
+      "assumptions": [],
+      "rationale": "Supported by tests/core/libraries.test.js over tests/fixtures/libraries/instances.jsonc; a repeated alias is refused by the import.collision~alias fixture.",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "model-library-versions",
+      "kind": "structural",
+      "statement": "The shipped libraries record their released versions in libraries/<id>/released.json and the current version of each keeps every top-level entity and event payload a released version of its major version declared; a library version that drops an entity or changes a payload of a released version of the same major version is refused (library.breaking-change).",
+      "subjects": [
+        "model-libraries",
+        "library-release-recorder"
+      ],
+      "assumptions": [],
+      "rationale": "Supported by tests/core/libraries.test.js: the shipped libraries, and the library.breaking-change fixture.",
       "evaluate": {
         "method": "external-evidence"
       }

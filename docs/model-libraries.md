@@ -24,9 +24,10 @@ A library is `libraries/<id>/library.jsonc`: a `library` header and sections of 
 ```
 
 - **Sections**: `components`, `relationships`, `events`, `behaviors`, `faults`, `failureModes`, `faultModels`, `scenarios`, `assumptions` and `claims`. Anything else is `library.section-invalid`.
+- **No imports** (decided): a library may not import another library (`library.import-forbidden`). A specification that needs two libraries imports both and binds them in its own text.
 - **Namespace**: every id the library declares, the states and transitions inside its behaviours included, begins with `<id>__` (`sqlite__writer-lock`, `postgres__mvcc`); otherwise `library.namespace-missing`. Two libraries therefore never collide, and an importer sees at a glance which entities are a library's.
-- **Self-contained**: a library refers only to its own entities (`library.reference-outside` otherwise). Only the importer's bindings point out of it.
-- **Version**: `version` is `MAJOR.MINOR.PATCH`. A change that renames or removes an entity, or changes what an event carries, takes a new major version, since an importer's range (below) normally stops below the next major.
+- **Self-contained**: a library refers only to its own entities, by a reference or by an expression (a guard, an effect, a claim expression that reads another machine): `library.reference-outside` otherwise. Only the importer's bindings point out of it.
+- **Version**: `version` is `MAJOR.MINOR.PATCH`. See [Versions](#versions) for the bump policy.
 - **Its own claims**: a library carries claims about its machines with their negatives, verified when the importer is checked (`exegra claims`, `exegra prove`), so an importer inherits a model whose properties are established, and sees them break when it injects the library's faults.
 
 `libraries/<id>/spec.jsonc` beside it is the library's check specification: a small specification that imports the library (and, for the shipped ones, declares the wrong model variants and the `replays` claims of the fidelity traces). `node cli/exegra.js validate|claims|prove --specs libraries --project <id>` checks a library through it.
@@ -53,6 +54,19 @@ Exegra splices the library's entities into the importing text at the end of thei
 
 and its machines run as one system. **Composition is the kernel's** ([composition.md](composition.md#the-one-rule-composition-is-the-kernels)): listing machines in one engine input; there is no second engine and nothing of the library is interpreted in JavaScript. A claim of the importer may name library variables (`counter__store.value`) and inject the library's faults in its negatives.
 
+### Instances
+
+An import may give the library an alias with `as`. Every id of that instance is then in the alias's namespace instead of the library's: `sqlite__` becomes `primary__`, and the library's names are rewritten wherever they occur, in ids, references and expressions (`sqlite__wal.committed` becomes `primary__wal.committed`). One model may therefore hold several instances of one library, each with its own bindings:
+
+```jsonc
+"imports": [
+  { "id": "use-primary", "library": "sqlite", "as": "primary", "bind": [ { "element": "sqlite__database", "to": "primary-host" } ] },
+  { "id": "use-replica", "library": "sqlite", "as": "replica", "bind": [ { "element": "sqlite__database", "to": "replica-host" } ] }
+]
+```
+
+Bindings name the library's entities by their names in the library file (`sqlite__database`), and apply to their instance only. A scenario lists the instances' machines (`primary__wal`, `replica__wal`) beside the importer's, and a claim may read both and inject either instance's faults. The library's own claims are instanced with it. An alias is a lowercase name of letters, digits and single hyphens (`import.alias-invalid` otherwise); two imports with one namespace, whether one library twice without aliases, one alias twice, or an alias equal to another import's library id, are `import.collision`. `validate` lists each instance with its namespace and alias. `tests/fixtures/libraries/instances.jsonc` is the example.
+
 ### Bindings
 
 A binding brings a library entity into the importer's scope, so that the importer's own structure, not the library's, decides where the library sits and what drives it.
@@ -67,21 +81,30 @@ Bindings are applied to the library text before splicing and add no line, so a l
 | Code | Refused |
 |---|---|
 | `import.unknown` | No library file declares the imported library. |
-| `import.collision` | One library imported twice, or an id that both the importer and a library declare (the message names both places). |
+| `import.collision` | Two imports with one namespace (one library twice without distinct aliases, one alias twice), or an id that both the importer and a library declare (the message names both places). |
+| `import.alias-invalid` | An alias that is not a lowercase name of letters, digits and single hyphens. |
 | `import.version-mismatch` | The library's version is outside the import's range, or the library states none while a range is given. |
 | `import.versions-invalid` | A malformed range (`min` not below `below`, not `MAJOR.MINOR.PATCH`). |
 | `import.bind-unknown` | A binding names an element or event the library does not declare. |
 | `import.bind-invalid` | A binding whose target is not the importer's own component (element) or event (event), or a bound element that is not a top-level component of the library. |
 | `library.syntax`, `library.header-missing`, `library.header-invalid`, `library.section-invalid` | The library file is not JSONC, has no or a malformed header, or declares a section a library may not. |
+| `library.import-forbidden` | A library that imports another library. |
 | `library.namespace-missing` | A library id outside `<id>__`. |
-| `library.reference-outside` | A library entity that refers to an entity the library does not declare. |
+| `library.reference-outside` | A library entity that refers to an entity the library does not declare, or a library expression that reads a machine the library does not declare. |
+| `library.breaking-change` | A library version that removes or renames an entity, or changes an event's payload, that a released version of the same major version declared. |
 | `import.library-entity` | A transaction (`exegra apply`, the app) that edits a library entity: transactions edit only the importing specification; a library is changed in its own file. |
 
-Each rule has a refused fixture in `tests/fixtures/libraries/refused/<code>.jsonc`, checked by `tests/core/libraries.test.js`.
+Each rule has a refused fixture in `tests/fixtures/libraries/refused/<code>.jsonc` (or `<code>~<variant>.jsonc`), checked by `tests/core/libraries.test.js`, except the library-file checks `library.syntax`, `library.header-invalid` and `library.section-invalid`.
 
 ### Where libraries are found
 
-The CLI reads `libraries/<id>/library.jsonc` of the Exegra repository (`readLibraryFile`, `tools/workspace.js`), whichever specs directory the project is in; the app receives the imported library files with the project. A library is resolved by id only, so an import of a library from another repository is not possible yet (see the open questions of WG-6420).
+Decided (WG-6420): libraries are read only from the `libraries/` directory of the Exegra repository. The CLI reads `libraries/<id>/library.jsonc` (`readLibraryFile`, `tools/workspace.js`) whichever specs directory the project is in, and the app receives the imported library files with the project. There is no search path and no import from another repository: a library that many systems share is added here.
+
+### Versions
+
+Decided (WG-6420): renaming or removing an entity, or changing an event's payload, needs a new major version. Adding entities, changing a behaviour's internals or adding a claim is a minor or patch version. An importer's range normally stops below the next major (`"versions": {"min": "1.0.0", "below": "2.0.0"}`), so a breaking change never reaches it unannounced.
+
+The policy is enforced. `libraries/<id>/released.json` records what each released version declared: the ids of its top-level entities and the payload of each event (field names and types, in order). `node tools/library-versions.js --record <id>` adds the current version to it (a version already recorded with other content is refused: a released version is fixed). When a library is read, every recorded version of the same major version, up to the current one, is compared with the file: an entity it declared that is gone, or an event payload that changed, is `library.breaking-change`, naming them and the major version to move to. The check covers top-level entities only: renaming a state or transition inside a behaviour is not detected, though an importer's claim that names one would break (follow-up in WG-6420's report).
 
 ## The SQLite library
 

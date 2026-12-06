@@ -1,0 +1,14 @@
+{
+  "library": { "id": "peeker", "name": "Peeker", "version": "1.0.0" },
+  "components": [ { "id": "peeker__part", "name": "Part", "category": "storage", "purpose": "Watches." } ],
+  "events": [ { "id": "peeker__tick", "name": "Tick" } ],
+  "behaviors": [
+    { "id": "peeker__watch", "name": "Watch", "subject": "peeker__part", "initial": "peeker__idle",
+      "variables": [ { "name": "seen", "type": "number", "initial": 0 } ],
+      "states": [ { "id": "peeker__idle", "name": "Idle" } ],
+      "transitions": [
+        { "id": "peeker__peek", "from": "peeker__idle", "to": "peeker__idle", "on": "peeker__tick", "guard": "app-client.seen > 0",
+          "effects": [ { "set": "seen", "to": "seen + 1" } ] }
+      ] }
+  ]
+}

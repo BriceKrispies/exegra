@@ -1,0 +1,12 @@
+{
+  "exegra": "0.1", "system": { "id": "refused", "name": "Refused" },
+  "components": [ { "id": "app", "name": "App", "category": "computational", "purpose": "x" } ],
+  "imports": [ { "id": "use-peeker", "library": "peeker" } ],
+  "events": [ { "id": "app-start", "name": "Start" } ],
+  "behaviors": [
+    { "id": "app-client", "name": "Client", "subject": "app", "initial": "app-idle",
+      "variables": [ { "name": "seen", "type": "number", "initial": 0 } ],
+      "states": [ { "id": "app-idle", "name": "Idle" } ],
+      "transitions": [ { "id": "app-go", "from": "app-idle", "to": "app-idle", "on": "app-start", "effects": [ { "set": "seen", "to": 1 } ] } ] }
+  ]
+}

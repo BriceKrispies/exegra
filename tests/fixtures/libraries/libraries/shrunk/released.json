@@ -1,0 +1,6 @@
+{
+  "library": "shrunk",
+  "versions": {
+    "1.0.0": { "entities": ["shrunk__kept", "shrunk__gone"], "payloads": { "shrunk__kept": "n:number", "shrunk__gone": "" } }
+  }
+}

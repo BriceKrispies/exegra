@@ -547,7 +547,7 @@
    "kind": "subsystem",
    "implicit": false,
    "knowledge": "transparent",
-   "elements": 173
+   "elements": 175
   },
   {
    "id": "transactions",
@@ -11652,6 +11652,76 @@
    }
   },
   {
+   "key": "model-libraries->expression-language:imports",
+   "from": "model-libraries",
+   "to": "expression-language",
+   "kind": "imports",
+   "class": "static",
+   "lifted": true,
+   "witnesses": [
+    "extracted:imports:src/core/libraries.js=>src/core/expr.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/libraries.js=>src/core/expr.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "model-libraries",
+     "to": "expression-language",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "model-libraries->expression-language:invokes",
+   "from": "model-libraries",
+   "to": "expression-language",
+   "kind": "invokes",
+   "class": "runtime",
+   "lifted": false,
+   "witnesses": [
+    "model-libraries-invokes-expression-language"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "invokes": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "declared": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "model-libraries-invokes-expression-language"
+    ],
+    "reads": [],
+    "query": {
+     "from": "model-libraries",
+     "to": "expression-language",
+     "kind": "invokes"
+    }
+   }
+  },
+  {
    "key": "model-libraries->jsonc-parser-library:depends-on",
    "from": "model-libraries",
    "to": "jsonc-parser-library",
@@ -16330,24 +16400,26 @@
    "class": "static",
    "lifted": true,
    "witnesses": [
-    "extracted:imports:tools/library-fidelity.js=>src/core/libraries.js"
+    "extracted:imports:tools/library-fidelity.js=>src/core/libraries.js",
+    "extracted:imports:tools/library-versions.js=>src/core/libraries.js"
    ],
    "summary": {
-    "count": 1,
+    "count": 2,
     "kinds": {
-     "imports": 1
+     "imports": 2
     },
     "contracts": [],
     "carries": [],
     "delivery": [],
     "provenance": {
-     "extracted": 1
+     "extracted": 2
     },
     "ports": []
    },
    "footprint": {
     "witnesses": [
-     "extracted:imports:tools/library-fidelity.js=>src/core/libraries.js"
+     "extracted:imports:tools/library-fidelity.js=>src/core/libraries.js",
+     "extracted:imports:tools/library-versions.js=>src/core/libraries.js"
     ],
     "reads": [],
     "query": {
@@ -16365,24 +16437,26 @@
    "class": "runtime",
    "lifted": true,
    "witnesses": [
-    "library-fidelity-invokes-model-libraries"
+    "library-fidelity-invokes-model-libraries",
+    "library-release-recorder-invokes-model-libraries"
    ],
    "summary": {
-    "count": 1,
+    "count": 2,
     "kinds": {
-     "invokes": 1
+     "invokes": 2
     },
     "contracts": [],
     "carries": [],
     "delivery": [],
     "provenance": {
-     "declared": 1
+     "declared": 2
     },
     "ports": []
    },
    "footprint": {
     "witnesses": [
-     "library-fidelity-invokes-model-libraries"
+     "library-fidelity-invokes-model-libraries",
+     "library-release-recorder-invokes-model-libraries"
     ],
     "reads": [],
     "query": {
@@ -16583,19 +16657,20 @@
     "extracted:imports:tools/import-markdown.js=>tools/workspace.js",
     "extracted:imports:tools/import-register.js=>tools/spec-manifest.js",
     "extracted:imports:tools/library-fidelity.js=>tools/workspace.js",
+    "extracted:imports:tools/library-versions.js=>tools/workspace.js",
     "extracted:imports:tools/record-goldens.js=>tools/spec-manifest.js",
     "extracted:imports:vite.config.js=>tools/vite-plugin-exegra.js"
    ],
    "summary": {
-    "count": 6,
+    "count": 7,
     "kinds": {
-     "imports": 6
+     "imports": 7
     },
     "contracts": [],
     "carries": [],
     "delivery": [],
     "provenance": {
-     "extracted": 6
+     "extracted": 7
     },
     "ports": []
    },
@@ -16605,6 +16680,7 @@
      "extracted:imports:tools/import-markdown.js=>tools/workspace.js",
      "extracted:imports:tools/import-register.js=>tools/spec-manifest.js",
      "extracted:imports:tools/library-fidelity.js=>tools/workspace.js",
+     "extracted:imports:tools/library-versions.js=>tools/workspace.js",
      "extracted:imports:tools/record-goldens.js=>tools/spec-manifest.js",
      "extracted:imports:vite.config.js=>tools/vite-plugin-exegra.js"
     ],
@@ -16625,24 +16701,26 @@
    "lifted": true,
    "witnesses": [
     "library-fidelity-invokes-workspace-service",
+    "library-release-recorder-invokes-workspace-service",
     "markdown-importer-calls-workspace-service"
    ],
    "summary": {
-    "count": 2,
+    "count": 3,
     "kinds": {
-     "invokes": 2
+     "invokes": 3
     },
     "contracts": [],
     "carries": [],
     "delivery": [],
     "provenance": {
-     "declared": 2
+     "declared": 3
     },
     "ports": []
    },
    "footprint": {
     "witnesses": [
      "library-fidelity-invokes-workspace-service",
+     "library-release-recorder-invokes-workspace-service",
      "markdown-importer-calls-workspace-service"
     ],
     "reads": [],
@@ -21993,6 +22071,7 @@
     "extracted:imports:src/core/function-core.js=>src/core/expr.js",
     "extracted:imports:src/core/function-value.js=>src/core/expr.js",
     "extracted:imports:src/core/function.js=>src/core/expr.js",
+    "extracted:imports:src/core/libraries.js=>src/core/expr.js",
     "extracted:imports:src/core/machine-coverage.js=>src/core/expr.js",
     "extracted:imports:src/core/operations.js=>src/core/expr.js",
     "extracted:imports:src/core/proof-export.js=>src/core/expr.js",
@@ -22006,6 +22085,7 @@
     "generation-readiness-calls-expression-language",
     "identity-and-spelling-calls-expression-language",
     "machine-coverage-calls-expression-language",
+    "model-libraries-invokes-expression-language",
     "proof-export-calls-expression-language",
     "self-model-replay-calls-expression-language",
     "transactions-calls-expression-language",
@@ -22630,9 +22710,11 @@
   "model-libraries": {
    "out": [
     "extracted:imports:src/core/libraries.js=>src/core/analyze.js",
+    "extracted:imports:src/core/libraries.js=>src/core/expr.js",
     "extracted:imports:src/core/libraries.js=>src/core/layers.js",
     "extracted:imports:src/core/libraries.js=>src/core/metamodel.json",
     "model-libraries-depends-on-jsonc-parser-library",
+    "model-libraries-invokes-expression-language",
     "model-libraries-invokes-spec-layers",
     "model-libraries-invokes-validator",
     "model-libraries-reads-metamodel"
@@ -22644,8 +22726,10 @@
     "extracted:imports:src/app/session.js=>src/core/libraries.js",
     "extracted:imports:src/core/project.js=>src/core/libraries.js",
     "extracted:imports:tools/library-fidelity.js=>src/core/libraries.js",
+    "extracted:imports:tools/library-versions.js=>src/core/libraries.js",
     "extracted:imports:tools/workspace.js=>src/core/libraries.js",
     "library-fidelity-invokes-model-libraries",
+    "library-release-recorder-invokes-model-libraries",
     "session-invokes-model-libraries",
     "transactions-invokes-model-libraries"
    ]
@@ -22749,11 +22833,13 @@
     "extracted:imports:tools/import-markdown.js=>tools/workspace.js",
     "extracted:imports:tools/import-register.js=>tools/spec-manifest.js",
     "extracted:imports:tools/library-fidelity.js=>tools/workspace.js",
+    "extracted:imports:tools/library-versions.js=>tools/workspace.js",
     "extracted:imports:tools/record-goldens.js=>tools/spec-manifest.js",
     "extracted:imports:tools/spec-guard.js=>tools/spec-manifest.js",
     "extracted:imports:vite.config.js=>tools/vite-plugin-exegra.js",
     "generators-generates-generated-artifacts",
     "library-fidelity-invokes-workspace-service",
+    "library-release-recorder-invokes-workspace-service",
     "markdown-importer-calls-workspace-service",
     "markdown-importer-data-flow-specification-file",
     "markdown-importer-writes-specification-file",
@@ -23312,6 +23398,8 @@
     "extracted:imports:tools/library-fidelity.js=>src/core/recorded-trace.js",
     "extracted:imports:tools/library-fidelity.js=>src/core/replay.js",
     "extracted:imports:tools/library-fidelity.js=>tools/workspace.js",
+    "extracted:imports:tools/library-versions.js=>src/core/libraries.js",
+    "extracted:imports:tools/library-versions.js=>tools/workspace.js",
     "extracted:imports:tools/make-benchmark.js=>src/core/analyze.js",
     "extracted:imports:tools/observe.js=>src/core/extraction.js",
     "extracted:imports:tools/record-goldens.js=>src/core/analyze.js",
@@ -23331,6 +23419,8 @@
     "library-fidelity-invokes-model-libraries",
     "library-fidelity-invokes-self-model-replay",
     "library-fidelity-invokes-workspace-service",
+    "library-release-recorder-invokes-model-libraries",
+    "library-release-recorder-invokes-workspace-service",
     "markdown-importer-calls-filesystem",
     "markdown-importer-calls-workspace-service",
     "markdown-importer-data-flow-specification-file",
@@ -25481,6 +25571,7 @@
       "extracted:imports:src/core/function-core.js=>src/core/expr.js",
       "extracted:imports:src/core/function-value.js=>src/core/expr.js",
       "extracted:imports:src/core/function.js=>src/core/expr.js",
+      "extracted:imports:src/core/libraries.js=>src/core/expr.js",
       "extracted:imports:src/core/machine-coverage.js=>src/core/expr.js",
       "extracted:imports:src/core/operations.js=>src/core/expr.js",
       "extracted:imports:src/core/proof-export.js=>src/core/expr.js",
@@ -25507,6 +25598,7 @@
       "generation-readiness-calls-expression-language",
       "identity-and-spelling-calls-expression-language",
       "machine-coverage-calls-expression-language",
+      "model-libraries-invokes-expression-language",
       "proof-export-calls-expression-language",
       "self-model-replay-calls-expression-language",
       "transactions-calls-expression-language",
@@ -27057,6 +27149,7 @@
       "extracted:imports:src/app/session.js=>src/core/libraries.js",
       "extracted:imports:src/core/project.js=>src/core/libraries.js",
       "extracted:imports:tools/library-fidelity.js=>src/core/libraries.js",
+      "extracted:imports:tools/library-versions.js=>src/core/libraries.js",
       "extracted:imports:tools/workspace.js=>src/core/libraries.js"
      ],
      "events": [],
@@ -27071,6 +27164,7 @@
      "witnesses": [
       "agent-cli-invokes-model-libraries",
       "library-fidelity-invokes-model-libraries",
+      "library-release-recorder-invokes-model-libraries",
       "session-invokes-model-libraries",
       "transactions-invokes-model-libraries"
      ],
@@ -27097,6 +27191,7 @@
      "contract": null,
      "witnesses": [
       "extracted:imports:src/core/libraries.js=>src/core/analyze.js",
+      "extracted:imports:src/core/libraries.js=>src/core/expr.js",
       "extracted:imports:src/core/libraries.js=>src/core/layers.js",
       "extracted:imports:src/core/libraries.js=>src/core/metamodel.json"
      ],
@@ -27110,6 +27205,7 @@
      "kind": "invokes",
      "contract": null,
      "witnesses": [
+      "model-libraries-invokes-expression-language",
       "model-libraries-invokes-spec-layers",
       "model-libraries-invokes-validator"
      ],
@@ -27448,6 +27544,7 @@
       "extracted:imports:tools/import-markdown.js=>tools/workspace.js",
       "extracted:imports:tools/import-register.js=>tools/spec-manifest.js",
       "extracted:imports:tools/library-fidelity.js=>tools/workspace.js",
+      "extracted:imports:tools/library-versions.js=>tools/workspace.js",
       "extracted:imports:tools/record-goldens.js=>tools/spec-manifest.js",
       "extracted:imports:tools/spec-guard.js=>tools/spec-manifest.js",
       "extracted:imports:vite.config.js=>tools/vite-plugin-exegra.js"
@@ -27464,6 +27561,7 @@
      "witnesses": [
       "agent-cli-calls-spec-store",
       "library-fidelity-invokes-workspace-service",
+      "library-release-recorder-invokes-workspace-service",
       "markdown-importer-calls-workspace-service",
       "realisation-panel-calls-persistence-client",
       "toolbar-calls-persistence-client"
@@ -29110,6 +29208,8 @@
       "extracted:imports:tools/library-fidelity.js=>src/core/recorded-trace.js",
       "extracted:imports:tools/library-fidelity.js=>src/core/replay.js",
       "extracted:imports:tools/library-fidelity.js=>tools/workspace.js",
+      "extracted:imports:tools/library-versions.js=>src/core/libraries.js",
+      "extracted:imports:tools/library-versions.js=>tools/workspace.js",
       "extracted:imports:tools/make-benchmark.js=>src/core/analyze.js",
       "extracted:imports:tools/observe.js=>src/core/extraction.js",
       "extracted:imports:tools/record-goldens.js=>src/core/analyze.js",
@@ -29140,6 +29240,8 @@
       "library-fidelity-invokes-model-libraries",
       "library-fidelity-invokes-self-model-replay",
       "library-fidelity-invokes-workspace-service",
+      "library-release-recorder-invokes-model-libraries",
+      "library-release-recorder-invokes-workspace-service",
       "markdown-importer-calls-filesystem",
       "markdown-importer-calls-workspace-service",
       "register-importer-calls-filesystem",

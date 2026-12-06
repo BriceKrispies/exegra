@@ -541,6 +541,25 @@
       "unknowns": [
         "Power loss, a volume moving between hosts and asynchronous-replica failover are not recorded on real engines: the harness cannot cut power, has one host, and the local PostgreSQL has no standby (WG-6420)."
       ]
+    },
+    {
+      "id": "library-release-recorder",
+      "name": "Model library release recorder",
+      "parent": "tooling",
+      "category": "computational",
+      "runsIn": "node",
+      "purpose": "Records what a released version of a model library declares (WG-6420), so the import check can refuse a later version of the same major version that breaks it.",
+      "responsibilities": [
+        "Add the library's current version to libraries/<id>/released.json: the ids of its top-level entities and the payload of each event",
+        "Refuse to record a version again with other content: a released version is fixed"
+      ],
+      "implementation": {
+        "status": "manual",
+        "language": "js",
+        "modules": [
+          "tools/library-versions.js"
+        ]
+      }
     }
   ],
   "relationships": [
@@ -797,6 +816,20 @@
       "from": "library-fidelity",
       "to": "workspace-service",
       "description": "Reads the check specifications and library files of the libraries directory."
+    },
+    {
+      "id": "library-release-recorder-invokes-model-libraries",
+      "kind": "invokes",
+      "from": "library-release-recorder",
+      "to": "model-libraries",
+      "description": "Reads what the library file declares with releaseEntry."
+    },
+    {
+      "id": "library-release-recorder-invokes-workspace-service",
+      "kind": "invokes",
+      "from": "library-release-recorder",
+      "to": "workspace-service",
+      "description": "Reads the library file of the libraries directory."
     }
   ]
 }

@@ -1,0 +1,35 @@
+{
+  // Two instances of the counter library, each with an alias that renames its namespace (counter__ becomes
+  // primary__ and replica__), each bound under its own store and to its own input event, running beside this
+  // specification's client in one scenario.
+  "exegra": "0.1",
+  "system": { "id": "library-instances", "name": "Library instances" },
+  "components": [
+    { "id": "app", "name": "App", "category": "computational", "purpose": "Bumps two counters." },
+    { "id": "primary-store", "name": "Primary store", "category": "storage", "purpose": "Where the primary counter lives." },
+    { "id": "replica-store", "name": "Replica store", "category": "storage", "purpose": "Where the replica counter lives." }
+  ],
+  "imports": [
+    { "id": "use-primary", "library": "counter", "as": "primary", "versions": { "min": "1.0.0", "below": "2.0.0" },
+      "bind": [ { "element": "counter__counter", "to": "primary-store" }, { "event": "counter__increment", "to": "app-bump-primary" } ] },
+    { "id": "use-replica", "library": "counter", "as": "replica", "versions": { "min": "1.0.0", "below": "2.0.0" },
+      "bind": [ { "element": "counter__counter", "to": "replica-store" }, { "event": "counter__increment", "to": "app-bump-replica" } ] }
+  ],
+  "events": [ { "id": "app-start", "name": "Start" }, { "id": "app-bump-primary", "name": "Bump the primary" }, { "id": "app-bump-replica", "name": "Bump the replica" } ],
+  "behaviors": [
+    {
+      "id": "app-client", "name": "Client", "subject": "app", "initial": "app-idle",
+      "states": [ { "id": "app-idle", "name": "Idle" } ],
+      "transitions": [
+        { "id": "app-go", "from": "app-idle", "to": "app-idle", "on": "app-start",
+          "effects": [ { "emit": "app-bump-primary" }, { "emit": "app-bump-primary", "after": 1 }, { "emit": "app-bump-replica", "after": 2 } ] }
+      ]
+    }
+  ],
+  "scenarios": [ { "id": "app-run", "name": "Bump both", "behaviors": ["app-client", "primary__store", "replica__store"], "steps": [ { "at": 0, "event": "app-start" } ] } ],
+  "claims": [
+    { "id": "app-primary-ahead", "kind": "invariant", "statement": "The replica never counts more than the primary.", "subjects": ["app-client"],
+      "evaluate": { "method": "state-invariant", "scenarios": ["app-run"], "expr": "replica__store.value <= primary__store.value",
+        "negatives": [ { "scenario": "app-run", "faults": ["primary__decrements"] } ] } }
+  ]
+}

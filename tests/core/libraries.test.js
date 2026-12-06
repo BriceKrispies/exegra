@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { setLibraryReader, analyzeImports, importedLibraries } from '../../src/core/libraries.js';
 import { Project } from '../../src/core/project.js';
 import { engineInput, runScenario } from '../../src/core/engine.js';
+import { evaluateClaim } from '../../src/core/claims.js';
 import { parseRecordedTrace } from '../../src/core/recorded-trace.js';
 import { replayRecordedTrace } from '../../src/core/replay.js';
 import { runCommand } from '../../cli/commands.js';
@@ -23,10 +24,12 @@ const FIXTURES = path.join(HERE, '..', 'fixtures', 'libraries');
 const LIBRARIES = path.join(REPO, 'libraries');
 const read = (/** @type {string} */ f) => fs.readFileSync(f, 'utf8');
 
-/** A reader over the fixture libraries, shown as libraries/<id>/library.jsonc. @param {string} id */
+/** A reader over the fixture libraries, shown as libraries/<id>/library.jsonc, with released.json when present. @param {string} id */
 const fixtureReader = (id) => {
   const file = path.join(FIXTURES, 'libraries', id, 'library.jsonc');
-  return fs.existsSync(file) ? { file: `libraries/${id}/library.jsonc`, text: read(file) } : null;
+  if (!fs.existsSync(file)) return null;
+  const released = path.join(FIXTURES, 'libraries', id, 'released.json');
+  return { file: `libraries/${id}/library.jsonc`, text: read(file), ...(fs.existsSync(released) ? { released: { file: `libraries/${id}/released.json`, text: read(released) } } : {}) };
 };
 
 /** The project of a fixture specification, with the fixture libraries. @param {string} file */
@@ -72,13 +75,34 @@ test('a specification without imports is analysed exactly as before', () => {
 test('each refused import is refused with its own rule', () => {
   const dir = path.join(FIXTURES, 'refused');
   const files = fs.readdirSync(dir).filter((f) => f.endsWith('.jsonc'));
-  assert.ok(files.length >= 10);
+  assert.ok(files.length >= 15);
   for (const f of files) {
-    const code = f.replace(/\.jsonc$/, '').replace(/-id$/, '');
+    const code = f.replace(/\.jsonc$/, '').replace(/~.*$/, '');
     const project = fixtureProject(path.join(dir, f));
     const codes = project.diagnostics.filter((d) => d.severity === 'error').map((d) => d.code);
     assert.ok(codes.includes(code), `${f}: expected ${code}, got ${JSON.stringify(codes)}`);
   }
+});
+
+// @evidence model-library-instances
+test('two aliased instances of one library hold their own namespaces and bindings and compose in one scenario', () => {
+  const project = fixtureProject(path.join(FIXTURES, 'instances.jsonc'));
+  const errors = project.diagnostics.filter((d) => d.severity === 'error');
+  assert.deepEqual(errors, [], JSON.stringify(errors, null, 1));
+  const model = /** @type {any} */ (project.model);
+  assert.deepEqual(project.librarySummary.map((l) => [l.library, l.namespace, l.alias]), [['counter', 'primary', 'primary'], ['counter', 'replica', 'replica']]);
+  assert.equal(model.entities.has('counter__store'), false);
+  assert.equal(model.entities.get('primary__counter').data.parent, 'primary-store');
+  assert.equal(model.entities.get('replica__counter').data.parent, 'replica-store');
+  assert.ok(model.entities.get('primary__store').data.transitions.every((/** @type {any} */ t) => t.on === 'app-bump-primary'));
+  assert.ok(model.entities.get('replica__store').data.transitions.every((/** @type {any} */ t) => t.on === 'app-bump-replica'));
+  // The library's own claim is instanced too, reading its own instance.
+  assert.equal(model.entities.get('replica__never-negative').data.evaluate.expr, 'replica__store.value >= 0');
+  const trace = runScenario(model, 'app-run');
+  assert.equal(trace.final.machines['primary__store'].vars.value, 2);
+  assert.equal(trace.final.machines['replica__store'].vars.value, 1);
+  // A claim over both instances, with a fault of one instance as its negative.
+  assert.equal(evaluateClaim(model, 'app-primary-ahead').status, 'verified');
 });
 
 // @evidence model-library-imports-validated
@@ -100,6 +124,19 @@ test('the CLI resolves imports from the libraries directory of the repository', 
     const r = await runCommand('validate', ['--specs', LIBRARIES, '--project', lib]);
     assert.equal(r.ok, true, JSON.stringify(r.diagnostics ?? r.error));
     assert.deepEqual(/** @type {any} */ (r.result).libraries.map((/** @type {any} */ l) => [l.library, l.file]), [[lib, `libraries/${lib}/library.jsonc`]]);
+  }
+});
+
+// @evidence model-library-versions
+test('the shipped libraries record their released versions and the current version keeps what they declared', () => {
+  for (const lib of ['sqlite', 'postgres']) {
+    const f = /** @type {any} */ (readLibraryFile(lib));
+    assert.ok(f.released, `${lib} has libraries/${lib}/released.json`);
+    const version = JSON.parse(f.released.text).versions;
+    assert.ok(Object.keys(version).length >= 1);
+    setLibraryReader(readLibraryFile);
+    const project = new Project({ name: lib, specText: read(path.join(LIBRARIES, lib, 'spec.jsonc')) });
+    assert.deepEqual(project.diagnostics.filter((d) => d.code === 'library.breaking-change'), []);
   }
 });
 

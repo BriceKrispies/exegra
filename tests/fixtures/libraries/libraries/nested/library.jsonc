@@ -1,0 +1,5 @@
+{
+  "library": { "id": "nested", "name": "Nested", "version": "1.0.0" },
+  "imports": [ { "id": "nested__use-counter", "library": "counter" } ],
+  "events": [ { "id": "nested__tick", "name": "Tick" } ]
+}

@@ -368,6 +368,13 @@
    "elements": 1
   },
   {
+   "id": "library-release-recorder",
+   "kind": "component",
+   "implicit": true,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
    "id": "load-aspect",
    "kind": "component",
    "implicit": false,
@@ -3791,6 +3798,13 @@
    "elements": 1
   },
   {
+   "id": "module:tools/library-versions.js",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
    "id": "module:tools/make-benchmark.js",
    "kind": "module",
    "implicit": false,
@@ -4429,6 +4443,7 @@
   "layout-engine",
   "lean-call-boundary",
   "library-fidelity",
+  "library-release-recorder",
   "lts-composition",
   "lts-foundation",
   "machine-coverage",
@@ -10152,6 +10167,76 @@
    }
   },
   {
+   "key": "library-release-recorder->model-libraries:invokes",
+   "from": "library-release-recorder",
+   "to": "model-libraries",
+   "kind": "invokes",
+   "class": "runtime",
+   "lifted": false,
+   "witnesses": [
+    "library-release-recorder-invokes-model-libraries"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "invokes": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "declared": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "library-release-recorder-invokes-model-libraries"
+    ],
+    "reads": [],
+    "query": {
+     "from": "library-release-recorder",
+     "to": "model-libraries",
+     "kind": "invokes"
+    }
+   }
+  },
+  {
+   "key": "library-release-recorder->workspace-service:invokes",
+   "from": "library-release-recorder",
+   "to": "workspace-service",
+   "kind": "invokes",
+   "class": "runtime",
+   "lifted": false,
+   "witnesses": [
+    "library-release-recorder-invokes-workspace-service"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "invokes": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "declared": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "library-release-recorder-invokes-workspace-service"
+    ],
+    "reads": [],
+    "query": {
+     "from": "library-release-recorder",
+     "to": "workspace-service",
+     "kind": "invokes"
+    }
+   }
+  },
+  {
    "key": "load-aspect->resource-model:depends-on",
    "from": "load-aspect",
    "to": "resource-model",
@@ -10814,6 +10899,41 @@
     "query": {
      "from": "model-derivation",
      "to": "model-hash",
+     "kind": "invokes"
+    }
+   }
+  },
+  {
+   "key": "model-libraries->expression-language:invokes",
+   "from": "model-libraries",
+   "to": "expression-language",
+   "kind": "invokes",
+   "class": "runtime",
+   "lifted": false,
+   "witnesses": [
+    "model-libraries-invokes-expression-language"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "invokes": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "declared": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "model-libraries-invokes-expression-language"
+    ],
+    "reads": [],
+    "query": {
+     "from": "model-libraries",
+     "to": "expression-language",
      "kind": "invokes"
     }
    }
@@ -36159,6 +36279,41 @@
    }
   },
   {
+   "key": "module:src/core/libraries.js->module:src/core/expr.js:imports",
+   "from": "module:src/core/libraries.js",
+   "to": "module:src/core/expr.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/libraries.js=>src/core/expr.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/libraries.js=>src/core/expr.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/libraries.js",
+     "to": "module:src/core/expr.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
    "key": "module:src/core/libraries.js->module:src/core/layers.js:imports",
    "from": "module:src/core/libraries.js",
    "to": "module:src/core/layers.js",
@@ -48829,6 +48984,76 @@
    }
   },
   {
+   "key": "module:tools/library-versions.js->module:src/core/libraries.js:imports",
+   "from": "module:tools/library-versions.js",
+   "to": "module:src/core/libraries.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:tools/library-versions.js=>src/core/libraries.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:tools/library-versions.js=>src/core/libraries.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:tools/library-versions.js",
+     "to": "module:src/core/libraries.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:tools/library-versions.js->module:tools/workspace.js:imports",
+   "from": "module:tools/library-versions.js",
+   "to": "module:tools/workspace.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:tools/library-versions.js=>tools/workspace.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:tools/library-versions.js=>tools/workspace.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:tools/library-versions.js",
+     "to": "module:tools/workspace.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
    "key": "module:tools/make-benchmark.js->module:src/core/analyze.js:imports",
    "from": "module:tools/make-benchmark.js",
    "to": "module:src/core/analyze.js",
@@ -57658,6 +57883,7 @@
   "layout-file": [],
   "lean-call-boundary": [],
   "library-fidelity": [],
+  "library-release-recorder": [],
   "load-aspect": [],
   "machine-coverage": [],
   "markdown-importer": [],
@@ -58147,6 +58373,7 @@
   "module:tools/junit.js": [],
   "module:tools/lean-theorems.js": [],
   "module:tools/library-fidelity.js": [],
+  "module:tools/library-versions.js": [],
   "module:tools/make-benchmark.js": [],
   "module:tools/observe.js": [],
   "module:tools/outcomes-node-reporter.js": [],
@@ -58579,6 +58806,7 @@
     "generation-readiness-calls-expression-language",
     "identity-and-spelling-calls-expression-language",
     "machine-coverage-calls-expression-language",
+    "model-libraries-invokes-expression-language",
     "proof-export-calls-expression-language",
     "self-model-replay-calls-expression-language",
     "transactions-calls-expression-language",
@@ -58836,6 +59064,13 @@
    ],
    "in": []
   },
+  "library-release-recorder": {
+   "out": [
+    "library-release-recorder-invokes-model-libraries",
+    "library-release-recorder-invokes-workspace-service"
+   ],
+   "in": []
+  },
   "load-aspect": {
    "out": [
     "load-aspect-depends-on-resource-model",
@@ -58928,6 +59163,7 @@
   "model-libraries": {
    "out": [
     "model-libraries-depends-on-jsonc-parser-library",
+    "model-libraries-invokes-expression-language",
     "model-libraries-invokes-spec-layers",
     "model-libraries-invokes-validator",
     "model-libraries-reads-metamodel"
@@ -58935,6 +59171,7 @@
    "in": [
     "agent-cli-invokes-model-libraries",
     "library-fidelity-invokes-model-libraries",
+    "library-release-recorder-invokes-model-libraries",
     "session-invokes-model-libraries",
     "transactions-invokes-model-libraries"
    ]
@@ -61343,6 +61580,7 @@
     "extracted:imports:src/core/function-core.js=>src/core/expr.js",
     "extracted:imports:src/core/function-value.js=>src/core/expr.js",
     "extracted:imports:src/core/function.js=>src/core/expr.js",
+    "extracted:imports:src/core/libraries.js=>src/core/expr.js",
     "extracted:imports:src/core/machine-coverage.js=>src/core/expr.js",
     "extracted:imports:src/core/operations.js=>src/core/expr.js",
     "extracted:imports:src/core/proof-export.js=>src/core/expr.js",
@@ -61853,6 +62091,7 @@
   "module:src/core/libraries.js": {
    "out": [
     "extracted:imports:src/core/libraries.js=>src/core/analyze.js",
+    "extracted:imports:src/core/libraries.js=>src/core/expr.js",
     "extracted:imports:src/core/libraries.js=>src/core/layers.js",
     "extracted:imports:src/core/libraries.js=>src/core/metamodel.json"
    ],
@@ -61862,6 +62101,7 @@
     "extracted:imports:src/app/session.js=>src/core/libraries.js",
     "extracted:imports:src/core/project.js=>src/core/libraries.js",
     "extracted:imports:tools/library-fidelity.js=>src/core/libraries.js",
+    "extracted:imports:tools/library-versions.js=>src/core/libraries.js",
     "extracted:imports:tools/workspace.js=>src/core/libraries.js"
    ]
   },
@@ -63667,6 +63907,13 @@
    ],
    "in": []
   },
+  "module:tools/library-versions.js": {
+   "out": [
+    "extracted:imports:tools/library-versions.js=>src/core/libraries.js",
+    "extracted:imports:tools/library-versions.js=>tools/workspace.js"
+   ],
+   "in": []
+  },
   "module:tools/make-benchmark.js": {
    "out": [
     "extracted:imports:tools/make-benchmark.js=>src/core/analyze.js"
@@ -63852,6 +64099,7 @@
     "extracted:imports:cli/recorded.js=>tools/workspace.js",
     "extracted:imports:tools/import-markdown.js=>tools/workspace.js",
     "extracted:imports:tools/library-fidelity.js=>tools/workspace.js",
+    "extracted:imports:tools/library-versions.js=>tools/workspace.js",
     "extracted:imports:tools/vite-plugin-exegra.js=>tools/workspace.js"
    ]
   },
@@ -64635,6 +64883,7 @@
     "dev-server-plugin-calls-workspace-service",
     "dev-server-plugin-data-flow-workspace-service",
     "library-fidelity-invokes-workspace-service",
+    "library-release-recorder-invokes-workspace-service",
     "markdown-importer-calls-workspace-service",
     "test-suites-calls-workspace-service"
    ]
@@ -65952,6 +66201,7 @@
       "generation-readiness-calls-expression-language",
       "identity-and-spelling-calls-expression-language",
       "machine-coverage-calls-expression-language",
+      "model-libraries-invokes-expression-language",
       "proof-export-calls-expression-language",
       "self-model-replay-calls-expression-language",
       "transactions-calls-expression-language",
@@ -66833,6 +67083,25 @@
    ],
    "ports": []
   },
+  "library-release-recorder": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "out",
+     "kind": "invokes",
+     "contract": null,
+     "witnesses": [
+      "library-release-recorder-invokes-model-libraries",
+      "library-release-recorder-invokes-workspace-service"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:invokes:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
   "load-aspect": {
    "authority": "derived",
    "groups": [
@@ -67187,6 +67456,7 @@
      "witnesses": [
       "agent-cli-invokes-model-libraries",
       "library-fidelity-invokes-model-libraries",
+      "library-release-recorder-invokes-model-libraries",
       "session-invokes-model-libraries",
       "transactions-invokes-model-libraries"
      ],
@@ -67212,6 +67482,7 @@
      "kind": "invokes",
      "contract": null,
      "witnesses": [
+      "model-libraries-invokes-expression-language",
       "model-libraries-invokes-spec-layers",
       "model-libraries-invokes-validator"
      ],
@@ -73666,6 +73937,7 @@
       "extracted:imports:src/core/function-core.js=>src/core/expr.js",
       "extracted:imports:src/core/function-value.js=>src/core/expr.js",
       "extracted:imports:src/core/function.js=>src/core/expr.js",
+      "extracted:imports:src/core/libraries.js=>src/core/expr.js",
       "extracted:imports:src/core/machine-coverage.js=>src/core/expr.js",
       "extracted:imports:src/core/operations.js=>src/core/expr.js",
       "extracted:imports:src/core/proof-export.js=>src/core/expr.js",
@@ -75013,6 +75285,7 @@
       "extracted:imports:src/app/session.js=>src/core/libraries.js",
       "extracted:imports:src/core/project.js=>src/core/libraries.js",
       "extracted:imports:tools/library-fidelity.js=>src/core/libraries.js",
+      "extracted:imports:tools/library-versions.js=>src/core/libraries.js",
       "extracted:imports:tools/workspace.js=>src/core/libraries.js"
      ],
      "events": [],
@@ -75026,6 +75299,7 @@
      "contract": null,
      "witnesses": [
       "extracted:imports:src/core/libraries.js=>src/core/analyze.js",
+      "extracted:imports:src/core/libraries.js=>src/core/expr.js",
       "extracted:imports:src/core/libraries.js=>src/core/layers.js",
       "extracted:imports:src/core/libraries.js=>src/core/metamodel.json"
      ],
@@ -79338,6 +79612,25 @@
    ],
    "ports": []
   },
+  "module:tools/library-versions.js": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:tools/library-versions.js=>src/core/libraries.js",
+      "extracted:imports:tools/library-versions.js=>tools/workspace.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
   "module:tools/make-benchmark.js": {
    "authority": "derived",
    "groups": [
@@ -79805,6 +80098,7 @@
       "extracted:imports:cli/recorded.js=>tools/workspace.js",
       "extracted:imports:tools/import-markdown.js=>tools/workspace.js",
       "extracted:imports:tools/library-fidelity.js=>tools/workspace.js",
+      "extracted:imports:tools/library-versions.js=>tools/workspace.js",
       "extracted:imports:tools/vite-plugin-exegra.js=>tools/workspace.js"
      ],
      "events": [],
@@ -82888,6 +83182,7 @@
      "contract": null,
      "witnesses": [
       "library-fidelity-invokes-workspace-service",
+      "library-release-recorder-invokes-workspace-service",
       "markdown-importer-calls-workspace-service"
      ],
      "events": [],

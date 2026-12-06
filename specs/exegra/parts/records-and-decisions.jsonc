@@ -1262,6 +1262,39 @@
       ],
       "retention": "libraries/<id>/fidelity/ (the traces and recorded.json), written by tools/library-fidelity.js --record only on purpose, committed; the check specifications pin each trace by digest.",
       "description": "Runs of the real SQLite and PostgreSQL engines that the model libraries must replay (docs/model-libraries.md)."
+    },
+    {
+      "id": "library-released-versions",
+      "name": "Model library released versions",
+      "owner": "library-release-recorder",
+      "key": [
+        "library",
+        "version"
+      ],
+      "fields": [
+        {
+          "name": "library",
+          "type": "text",
+          "description": "The model library."
+        },
+        {
+          "name": "version",
+          "type": "text",
+          "description": "A released version, MAJOR.MINOR.PATCH."
+        },
+        {
+          "name": "entities",
+          "type": "text",
+          "description": "The ids of the top-level entities the version declared."
+        },
+        {
+          "name": "payloads",
+          "type": "text",
+          "description": "The payload of each event of the version, as name:type fields in order."
+        }
+      ],
+      "retention": "libraries/<id>/released.json, written by tools/library-versions.js --record when a version is released, committed; a recorded version is never rewritten.",
+      "description": "What each released version of a model library declared, against which the import check enforces the bump policy (docs/model-libraries.md, Versions)."
     }
   ],
   "copies": [

@@ -65,11 +65,6 @@ export class WorkspaceError extends Error {
   }
 }
 
-/**
- * sha256 hex of the UTF-8 text.
- * @param {string} text
- * @returns {string}
- */
 /** The model libraries a specification may import (src/core/libraries.js): libraries/<id>/library.jsonc of this repository. */
 export const LIBRARY_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'libraries');
 
@@ -81,7 +76,11 @@ export function readLibraryFile(id) {
   if (!NAME_RE.test(id)) return null;
   const abs = path.join(LIBRARY_ROOT, id, 'library.jsonc');
   try {
-    return { file: `libraries/${id}/library.jsonc`, text: readFileSync(abs, 'utf8') };
+    const text = readFileSync(abs, 'utf8');
+    /** @type {{file: string, text: string}|undefined} */
+    let released;
+    try { released = { file: `libraries/${id}/released.json`, text: readFileSync(path.join(LIBRARY_ROOT, id, 'released.json'), 'utf8') }; } catch { released = undefined; }
+    return { file: `libraries/${id}/library.jsonc`, text, ...(released ? { released } : {}) };
   } catch {
     return null;
   }
@@ -90,10 +89,10 @@ export function readLibraryFile(id) {
 /**
  * The library files a specification text imports, keyed by library id (those no file declares are left out:
  * the analysis reports them). Sent with a project read, so the application resolves imports without the disk.
- * @param {string} specText @returns {Record<string, {file: string, text: string}>}
+ * @param {string} specText @returns {Record<string, {file: string, text: string, released?: {file: string, text: string}}>}
  */
 export function librariesOf(specText) {
-  /** @type {Record<string, {file: string, text: string}>} */
+  /** @type {Record<string, {file: string, text: string, released?: {file: string, text: string}}>} */
   const out = {};
   for (const id of importedLibraries(specText)) {
     const f = readLibraryFile(id);
@@ -102,6 +101,11 @@ export function librariesOf(specText) {
   return out;
 }
 
+/**
+ * sha256 hex of the UTF-8 text.
+ * @param {string} text
+ * @returns {string}
+ */
 export function hashText(text) {
   return createHash('sha256').update(text, 'utf8').digest('hex');
 }

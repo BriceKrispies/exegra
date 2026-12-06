@@ -1,0 +1,4 @@
+{
+  "library": { "id": "shrunk", "name": "Shrunk", "version": "1.1.0" },
+  "events": [ { "id": "shrunk__kept", "name": "Kept", "payload": [ { "name": "n", "type": "string" } ] } ]
+}

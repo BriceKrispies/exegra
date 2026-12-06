@@ -6473,7 +6473,7 @@
   {
    "path": "src/core/libraries.js",
    "language": "js",
-   "digest": "sha256:c6d3aeced655d70a9ac4adffca090aa5c6766070a8fe310bb16e3ac7789ed6a8",
+   "digest": "sha256:6844a6bef32f695ab53dfa86e685138125df831925875cf402f934cca03c03c7",
    "imports": [
     {
      "spec": "jsonc-parser",
@@ -6500,13 +6500,19 @@
      "external": false
     },
     {
-     "spec": "${first.id}",
+     "spec": "./expr.js",
+     "how": "static",
+     "resolved": "src/core/expr.js",
+     "external": false
+    },
+    {
+     "spec": "${imp.id}",
      "how": "static",
      "resolved": null,
      "external": true
     },
     {
-     "spec": "${imp.id}",
+     "spec": "${first.id}",
      "how": "static",
      "resolved": null,
      "external": true
@@ -6547,7 +6553,7 @@
   {
    "path": "src/core/metamodel.json",
    "language": "json",
-   "digest": "sha256:e6caae2082b8f931626e314f2c6b0d94992612420b67be4c9b8fef9434c667e8",
+   "digest": "sha256:794a8534ed62c42fb5384010ae2df4992415c94feb738a2dc5c0cd09c5f4d231",
    "imports": []
   },
   {
@@ -10630,6 +10636,49 @@
    ]
   },
   {
+   "path": "tools/library-versions.js",
+   "language": "js",
+   "digest": "sha256:6263042108a9ca1bda905a864a35c31a08666b0c32ed498b1a0f53c1d0258e45",
+   "imports": [
+    {
+     "spec": "node:fs",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "node:path",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "node:util",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "./workspace.js",
+     "how": "static",
+     "resolved": "tools/workspace.js",
+     "external": false
+    },
+    {
+     "spec": "../src/core/libraries.js",
+     "how": "static",
+     "resolved": "src/core/libraries.js",
+     "external": false
+    },
+    {
+     "spec": "jsonc-parser",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    }
+   ]
+  },
+  {
    "path": "tools/make-benchmark.js",
    "language": "js",
    "digest": "sha256:04d77a2b50e1a6eebb4f6d5e4186d588bfabeaa04e333ed644f07789f8039af6",
@@ -11293,7 +11342,7 @@
   {
    "path": "tools/workspace.js",
    "language": "js",
-   "digest": "sha256:7c79a869e2e314fbab70b6e2a8faa4d4a7b822294e4b88274288d80a785df4be",
+   "digest": "sha256:327e18f638e52811a59eb5ef48bc140f34a8675d1f91d427b51ca6a763b6bdaf",
    "imports": [
     {
      "spec": "node:crypto",
@@ -14928,49 +14977,61 @@
    "claim": "model-library-imports-compose",
    "ref": "tests/core/libraries.test.js#an imported library joins the model and its machine runs beside the machines of the importer in one engine input",
    "file": "tests/core/libraries.test.js",
-   "line": 38
+   "line": 41
   },
   {
    "claim": "model-library-imports-compose",
    "ref": "tests/core/libraries.test.js#a specification without imports is analysed exactly as before",
    "file": "tests/core/libraries.test.js",
-   "line": 63
+   "line": 66
   },
   {
    "claim": "model-library-imports-validated",
    "ref": "tests/core/libraries.test.js#each refused import is refused with its own rule",
    "file": "tests/core/libraries.test.js",
-   "line": 71
+   "line": 74
+  },
+  {
+   "claim": "model-library-instances",
+   "ref": "tests/core/libraries.test.js#two aliased instances of one library hold their own namespaces and bindings and compose in one scenario",
+   "file": "tests/core/libraries.test.js",
+   "line": 87
   },
   {
    "claim": "model-library-imports-validated",
    "ref": "tests/core/libraries.test.js#a transaction cannot edit an entity an imported library declares",
    "file": "tests/core/libraries.test.js",
-   "line": 84
+   "line": 108
   },
   {
    "claim": "model-library-imports-compose",
    "ref": "tests/core/libraries.test.js#the CLI resolves imports from the libraries directory of the repository",
    "file": "tests/core/libraries.test.js",
-   "line": 96
+   "line": 120
+  },
+  {
+   "claim": "model-library-versions",
+   "ref": "tests/core/libraries.test.js#the shipped libraries record their released versions and the current version keeps what they declared",
+   "file": "tests/core/libraries.test.js",
+   "line": 130
   },
   {
    "claim": "model-library-fidelity-replayed",
    "ref": "tests/core/libraries.test.js#every trace recorded on the real engines replays through the library and each wrong variant is refuted",
    "file": "tests/core/libraries.test.js",
-   "line": 112
+   "line": 149
   },
   {
    "claim": "model-library-claims-verified",
    "ref": "tests/core/libraries.test.js#every claim of the shipped libraries and of their fidelity checks is verified",
    "file": "tests/core/libraries.test.js",
-   "line": 136
+   "line": 173
   },
   {
    "claim": "model-library-fidelity-replayed",
    "ref": "tests/core/libraries.test.js#every claim of the shipped libraries and of their fidelity checks is verified",
    "file": "tests/core/libraries.test.js",
-   "line": 136
+   "line": 173
   },
   {
    "claim": "lowering-in-lean-reproduces-recorded-inputs",
@@ -16536,7 +16597,7 @@
    "claim": "runtime-stores-modelled",
    "ref": "tests/core/runtime-data-complete.test.js",
    "file": "tests/core/runtime-data-complete.test.js",
-   "line": 160
+   "line": 161
   },
   {
    "claim": "faults-realisable-by-runtime",

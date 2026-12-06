@@ -1050,13 +1050,15 @@
       "runsIn": "both",
       "purpose": "Reads the model libraries a specification imports (WG-6420, docs/model-libraries.md): specifications of a part of the world kept once in the Exegra repository (libraries/<id>/library.jsonc), whose entities join the importing model so that their machines run beside the importer's in one engine input.",
       "responsibilities": [
-        "Read the imports section: refuse an unknown library (import.unknown), one library imported twice or an id both the importer and a library declare (import.collision), a library version outside the import's range (import.version-mismatch) and a malformed range (import.versions-invalid)",
-        "Read each library file: syntax, the library header (id, name, version, models, doesNotModel) and its sections, which are those a model of the world needs (components, relationships, events, behaviors, faults, failure modes, fault models, scenarios, assumptions, claims); refuse every other section (library.section-invalid)",
-        "Hold every library id in the library's namespace <id>__, nested states and transitions included (library.namespace-missing), and keep a library self-contained: a reference out of it is refused (library.reference-outside)",
+        "Read the imports section: refuse an unknown library (import.unknown), two imports with one namespace or an id both the importer and a library declare (import.collision), an invalid alias (import.alias-invalid), a library version outside the import's range (import.version-mismatch) and a malformed range (import.versions-invalid)",
+        "Read libraries only from the libraries/ directory of the Exegra repository, through a reader the host installs (the CLI reads the directory, the app the library files the workspace sends with the project); there is no search path and no import from another repository (decided, WG-6420)",
+        "Read each library file: syntax, the library header (id, name, version, models, doesNotModel) and its sections, which are those a model of the world needs (components, relationships, events, behaviors, faults, failure modes, fault models, scenarios, assumptions, claims); refuse every other section (library.section-invalid) and an import of another library (library.import-forbidden)",
+        "Hold every library id in the library's namespace <id>__, nested states and transitions included (library.namespace-missing), and keep a library self-contained: a reference out of it, or an expression that reads a machine it does not declare, is refused (library.reference-outside)",
+        "Give an aliased import its own instance: rename every name of the library's namespace to the alias's namespace, in ids, references and expressions, so one model holds several instances of one library, each with its own bindings",
         "Apply the import's bindings to the library text before splicing: an element binding places a top-level library component under the importer's component, an event binding replaces the library's event by the importer's everywhere the library names it; refuse a binding of an undeclared entity (import.bind-unknown) or to a target that is not the importer's own component or event (import.bind-invalid)",
+        "Enforce the bump policy: a library version that no longer declares a top-level entity, or changes an event payload, that a released version of the same major version declared (libraries/<id>/released.json) is refused (library.breaking-change)",
         "Splice the library entities into the importing text at the end of their sections, keeping the importing text byte for byte, and have the ordinary analysis derive and validate the combined model; composition is listing machines in one engine input, with no second engine",
-        "Map every location and path the analysis reports back to the library file it is in, and report the imported libraries with their file, version and entities",
-        "Read library files through a reader the host installs: the CLI reads the Exegra repository's libraries directory, the app the library files the workspace sends with the project"
+        "Map every location and path the analysis reports back to the library file it is in, and report the imported instances with their file, namespace, alias, version and entities"
       ],
       "implementation": {
         "status": "manual",
@@ -1067,7 +1069,7 @@
         "notes": "Outside the verdict path, like the specification layers whose splicing it reuses: it composes texts before the model derivation in Lean, whose sources and build are unchanged."
       },
       "unknowns": [
-        "A library is resolved by id from the Exegra repository only: there is no search path for libraries kept in other repositories, no library that imports another, and no second instance of one library in one model (open questions of WG-6420)."
+        "The bump policy compares top-level entities and event payloads only: renaming a state or transition inside a library behaviour is not detected as a breaking change, though an importer's claim may name one (follow-up of WG-6420)."
       ]
     }
   ],
@@ -1408,6 +1410,13 @@
       "from": "transactions",
       "to": "model-libraries",
       "description": "A Project analyses every candidate text with the libraries it imports, and refuses a transaction on a library entity (import.library-entity)."
+    },
+    {
+      "id": "model-libraries-invokes-expression-language",
+      "kind": "invokes",
+      "from": "model-libraries",
+      "to": "expression-language",
+      "description": "Parses library expressions to find the machines they read."
     }
   ]
 }
