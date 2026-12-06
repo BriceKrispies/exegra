@@ -18,7 +18,9 @@ import { createHash } from 'node:crypto';
 import { promises as fs, readFileSync, readdirSync, statSync, watch as fsWatch } from 'node:fs';
 import path from 'node:path';
 import { parse as parseJsonc } from 'jsonc-parser';
+import { fileURLToPath } from 'node:url';
 import { SpecManifestError, planWrite, resolveSpecText } from './spec-manifest.js';
+import { importedLibraries } from '../src/core/libraries.js';
 
 /** Logical file key -> path relative to a project directory (forward slashes). */
 export const WORKSPACE_FILES = {
@@ -68,6 +70,38 @@ export class WorkspaceError extends Error {
  * @param {string} text
  * @returns {string}
  */
+/** The model libraries a specification may import (src/core/libraries.js): libraries/<id>/library.jsonc of this repository. */
+export const LIBRARY_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'libraries');
+
+/**
+ * The file of model library `id`, or null when no library has that id. `file` is shown relative to the repository.
+ * @param {string} id @returns {{file: string, text: string}|null}
+ */
+export function readLibraryFile(id) {
+  if (!NAME_RE.test(id)) return null;
+  const abs = path.join(LIBRARY_ROOT, id, 'library.jsonc');
+  try {
+    return { file: `libraries/${id}/library.jsonc`, text: readFileSync(abs, 'utf8') };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The library files a specification text imports, keyed by library id (those no file declares are left out:
+ * the analysis reports them). Sent with a project read, so the application resolves imports without the disk.
+ * @param {string} specText @returns {Record<string, {file: string, text: string}>}
+ */
+export function librariesOf(specText) {
+  /** @type {Record<string, {file: string, text: string}>} */
+  const out = {};
+  for (const id of importedLibraries(specText)) {
+    const f = readLibraryFile(id);
+    if (f) out[id] = f;
+  }
+  return out;
+}
+
 export function hashText(text) {
   return createHash('sha256').update(text, 'utf8').digest('hex');
 }
@@ -496,7 +530,7 @@ export function createWorkspace(rootDir) {
       const text = await fs.readFile(file, 'utf8');
       layers.push({ file: shown(file), text, hash: hashText(text), platform: importOf(file, text, specPath) });
     }
-    return { spec: specOf(resolvedSpec, shown(specPath)), layers, layout: null, recorded: null, concordance: null };
+    return { spec: specOf(resolvedSpec, shown(specPath)), layers, libraries: librariesOf(specText), layout: null, recorded: null, concordance: null };
   }
 
   /** @param {string|null} text */
@@ -523,6 +557,7 @@ export function createWorkspace(rootDir) {
     return {
       spec: specOf(resolvedSpec, specLocation(name)),
       layers,
+      libraries: librariesOf(specText),
       layout: layoutText === null ? null : { text: layoutText, hash: hashText(layoutText) },
       recorded: parseRecorded(recordedText),
       concordance: await concordanceOf(name, specText),

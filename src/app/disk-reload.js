@@ -2,6 +2,8 @@
 // takes them, and the reload of a Project from such a read. Kept apart from session.js (which needs the
 // browser and the build's virtual modules) so the rules are testable on their own.
 
+import { setLibraryReader, libraryReaderOf } from '../core/libraries.js';
+
 /** @typedef {import('../core/layers.js').ProductLayer} ProductLayer */
 /** @typedef {import('../core/project.js').Project} Project */
 
@@ -38,6 +40,8 @@ export function factsOf(files) {
  * @returns {ReturnType<Project['reload']>}
  */
 export function reloadFromDisk(project, file, files) {
+  // A read carries the library files the specification imports now (tools/workspace.js librariesOf).
+  if (/** @type {any} */ (files).libraries) setLibraryReader(libraryReaderOf(/** @type {any} */ (files).libraries));
   const layers = layersOf(files);
   if (file === 'products') return project.reload({ layers });
   if (file === 'spec') return project.reload({ specText: files.spec.text, layers });

@@ -14,6 +14,7 @@
 
 import { analyzeSpec } from './analyze.js';
 import { analyzeLayers } from './layers.js';
+import { analyzeImports } from './libraries.js';
 import { semanticHash } from './hash.js';
 import { OPERATIONS, OpError, Tx, parseLayout, EMPTY_LAYOUT, settleIdentities } from './operations.js';
 import { own } from './own.js';
@@ -61,6 +62,8 @@ export class Project {
     this.layeredHash = '';
     /** @type {{file: string, product: string|null, entities: string[]}[]} what each product file declares */
     this.layerSummary = [];
+    /** @type {{library: string, file: string, version: string|null, entities: string[]}[]} what each imported library contributed (src/core/libraries.js) */
+    this.librarySummary = [];
     this.layoutText = init.layoutText && parseLayout(init.layoutText).ok ? init.layoutText : EMPTY_LAYOUT;
     /** Monotonic counter: every committed transaction, undo, redo or reload increments it. */
     this.revision = 1;
@@ -104,6 +107,7 @@ export class Project {
       this.semanticHash = semanticHash(a.model);
       this.layeredHash = this.semanticHash;
     }
+    this.librarySummary = 'libraries' in a && a.libraries ? a.libraries : [];
     this.layout = parseLayout(this.layoutText);
   }
 
@@ -145,7 +149,8 @@ export class Project {
    * @param {string} text @param {import('./layers.js').ProductLayer[]} [layers] @returns {Analysis}
    */
   #analyze(text, layers = this.layers) {
-    return layers.length ? analyzeLayers(text, layers) : analyzeSpec(text);
+    // The libraries the text imports (src/core/libraries.js) are spliced in first; without imports this is the analysis itself.
+    return analyzeImports(text, (t) => (layers.length ? analyzeLayers(t, layers) : analyzeSpec(t)));
   }
 
   get canUndo() { return this.undoStack.length > 0; }
@@ -190,6 +195,12 @@ export class Project {
     if (!this.model && list.some((op) => op.type !== 'ReplaceSource' && op.type !== 'ReplaceLayout')) {
       return this.#fail('model.unavailable', 'The current source has syntax errors; fix it in the source editor before applying other operations.', this.diagnostics);
     }
+    for (const op of list) {
+      const id = typeof op.id === 'string' ? op.id : null;
+      const e = id !== null ? this.model?.entities.get(id) : undefined;
+      const library = e?.loc.file !== undefined ? this.librarySummary.find((l) => l.file === e.loc.file) : undefined;
+      if (library) return this.#fail('import.library-entity', `"${id}" is declared by library "${library.library}" (${library.file}), which this specification imports; transactions edit only the importing specification. Change the library in its own file, or bind it differently in the import.`);
+    }
     if (this.layers.length) {
       for (const op of list) {
         const id = typeof op.id === 'string' ? op.id : null;
@@ -222,7 +233,7 @@ export class Project {
     let analysis;
     if (tx.specEdited) {
       // With product layers the result is analysed with them; without, from the text the transaction already parsed.
-      analysis = this.layers.length ? this.#analyze(tx.specText) : analyzeSpec(tx.specText, r.parsed);
+      analysis = this.layers.length || this.librarySummary.length || tx.specText.includes('"imports"') ? this.#analyze(tx.specText) : analyzeSpec(tx.specText, r.parsed);
       if (analysis.errorCount || !analysis.model) {
         return this.#fail('validation.failed', `Rejected: the result would have ${analysis.errorCount} validation error(s).`, analysis.diagnostics.filter((d) => d.severity === 'error' && d.code !== 'integrity.violated'));
       }

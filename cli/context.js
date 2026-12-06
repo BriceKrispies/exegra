@@ -5,7 +5,8 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createWorkspace, WorkspaceError } from '../tools/workspace.js';
+import { createWorkspace, WorkspaceError, readLibraryFile } from '../tools/workspace.js';
+import { setLibraryReader } from '../src/core/libraries.js';
 import { resolveRoots, RootsError } from '../tools/realisation-roots.js';
 import { Project } from '../src/core/project.js';
 import { locate, setLocator } from './locations.js';
@@ -226,6 +227,8 @@ export async function loadProject(ctx) {
     throw err;
   }
   setLocator(data.spec.locate);
+  // The model libraries a specification imports are read from this repository's libraries/ directory.
+  setLibraryReader(readLibraryFile);
   // Recorded trace files a specification names are relative to the specification file's directory.
   setTraceReader(fileReader(path.dirname(inline ? inline.spec : ws.specFile(ctx.projectName))));
   const project = new Project({

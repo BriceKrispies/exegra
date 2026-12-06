@@ -20,6 +20,7 @@ import { CLAIM_METHODS } from '../core/claim-methods.js';
 import { requestLog } from '../core/contract-trace.js';
 import * as persist from '../persist/client.js';
 import { layersOf, factsOf, reloadFromDisk } from './disk-reload.js';
+import { setLibraryReader, libraryReaderOf } from '../core/libraries.js';
 import { traffic } from './traffic-recorder.js';
 import { sha256Hex } from '../core/sha256.js';
 import { createReplay, replayChecks, REPLAY_SCENARIO } from '../core/replay.js';
@@ -293,6 +294,8 @@ export function createSession() {
       let project;
       try {
         // The facts extracted from the implementation (and observed ones) are attached as the command line attaches them.
+        // The model libraries the specification imports came with the read (tools/workspace.js librariesOf).
+        setLibraryReader(libraryReaderOf(/** @type {any} */ (files).libraries));
         project = new Project({ name, specText: files.spec.text, layoutText: files.layout?.text ?? null, layers: layersOf(files), ...factsOf(files) });
       } catch (e) {
         session.note('error', `Could not open project "${name}": ${/** @type {Error} */ (e).message}`);

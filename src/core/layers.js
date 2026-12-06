@@ -157,14 +157,14 @@ export function platformProblems(file, value) {
 const JSONC = { allowTrailingComma: true, disallowComments: false };
 
 /** @param {string} text */
-function lineIndex(text) {
+export function lineIndex(text) {
   const starts = [0];
   for (let i = 0; i < text.length; i++) if (text.charCodeAt(i) === 10) starts.push(i + 1);
   return starts;
 }
 
 /** @param {number[]} starts @param {number} offset @param {number} length @returns {Loc} */
-function locOf(starts, offset, length) {
+export function locOf(starts, offset, length) {
   let lo = 0, hi = starts.length - 1;
   while (lo < hi) {
     const mid = (lo + hi + 1) >> 1;
@@ -719,9 +719,12 @@ function withProductEntities(model, states) {
  * The combined text: the platform text with the entities of the layers spliced in at the end of
  * their sections (a section the platform lacks is added at the end of the platform's object), and
  * the maps from the combined text back to the files.
- * @param {string} baseText @param {JsonNode} baseRoot @param {number[]} baseStarts @param {LayerState[]} states
+ * The layers may be product files or imported model libraries (src/core/libraries.js): only their text and
+ * items are read. `sections` are the sections spliced, in this order.
+ * @param {string} baseText @param {JsonNode} baseRoot @param {number[]} baseStarts
+ * @param {{layer: {text: string}, items: LayerItem[]}[]} states @param {string[]} [sections]
  */
-function spliceLayers(baseText, baseRoot, baseStarts, states) {
+export function spliceLayers(baseText, baseRoot, baseStarts, states, sections = Object.keys(PRODUCT_SECTIONS)) {
   /** @type {Map<string, JsonNode>} */
   const baseSections = new Map();
   for (const prop of baseRoot.children ?? []) {
@@ -736,7 +739,7 @@ function spliceLayers(baseText, baseRoot, baseStarts, states) {
   /** @type {Map<string, {start: number, count: number, layer: number}[]>} */
   const ranges = new Map();
   let seq = 0;
-  for (const section of Object.keys(PRODUCT_SECTIONS)) {
+  for (const section of sections) {
     /** @type {{layer: number, node: JsonNode}[]} */
     const items = [];
     states.forEach((st, layer) => { for (const it of st.items) if (it.section === section) items.push({ layer, node: it.node }); });

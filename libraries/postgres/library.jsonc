@@ -1,0 +1,466 @@
+{
+  // The PostgreSQL model library (docs/model-libraries.md). Abstract and small: two transactions, two
+  // keys, one table's lock queue, counts of connections and of replicated commits, no SQL. The server
+  // machines consume what clients send and emit only what a client can observe (results, errors with
+  // their SQLSTATE in the event's name), so a trace recorded on a real server replays through them
+  // (libraries/postgres/fidelity, tools/library-fidelity.js). Timers (lock_timeout) and the standby's
+  // confirmations are inputs from the environment, as a recording sees them.
+  "library": {
+    "id": "postgres",
+    "name": "PostgreSQL",
+    "version": "1.0.0",
+    "description": "PostgreSQL: MVCC snapshot visibility under read committed and repeatable read, write skew under read committed against a serialization failure under serializable, the connection limit, DDL lock queueing behind a waiting ACCESS EXCLUSIVE lock, failover to an asynchronous replica losing acknowledged commits, and creating and dropping a database.",
+    "models": [
+      "Read committed takes a snapshot per statement; repeatable read and serializable take one at the transaction's first statement (not at BEGIN) and keep it.",
+      "Serializable snapshot isolation for two transactions: the second to commit of two transactions that each read what the other wrote fails with SQLSTATE 40001; read committed commits both (write skew).",
+      "A database's CONNECTION LIMIT: a connection beyond it is refused with 53300.",
+      "One table's lock queue: an ACCESS EXCLUSIVE request (ALTER TABLE) waits behind an ACCESS SHARE holder, and a later ACCESS SHARE request queues behind the waiting DDL; lock_timeout ends the DDL's wait with 55P03 and lets the queued reader through.",
+      "Synchronous versus asynchronous replication: a commit acknowledged before the standby has it is lost when the standby is promoted.",
+      "CREATE DATABASE refused inside a transaction block (25001), DROP DATABASE refused while a connection is open (55006) unless WITH (FORCE), and a connection to a database that does not exist refused (3D000)."
+    ],
+    "doesNotModel": [
+      "SQL, rows beyond two keys, indexes, plans, vacuum, and transaction id wraparound.",
+      "Row-level write conflicts (concurrent UPDATE of one row: blocking, then re-check under read committed or 40001 under repeatable read), predicate locks on ranges, and SSI with more than two transactions or read-only optimisations.",
+      "Lock modes other than ACCESS SHARE and ACCESS EXCLUSIVE, deadlock detection, and statement_timeout.",
+      "Real replication: WAL positions, replication slots, cascading standbys, quorum commit, and the timing of failover.",
+      "max_connections and superuser_reserved_connections of the whole server (the limit modelled is a database's), and superusers, which a database's limit does not bind."
+    ]
+  },
+
+  "components": [
+    { "id": "postgres__cluster", "name": "PostgreSQL cluster", "category": "storage", "purpose": "A PostgreSQL server (a primary, with a standby where replication is modelled) and its databases." },
+    { "id": "postgres__server", "name": "PostgreSQL server", "category": "storage", "parent": "postgres__cluster", "purpose": "The primary server: transactions, snapshots, locks, connections and databases." },
+    { "id": "postgres__standby", "name": "Standby", "category": "storage", "parent": "postgres__cluster", "purpose": "A streaming replica that can be promoted to primary." },
+    { "id": "postgres__clients", "name": "PostgreSQL clients", "category": "client", "purpose": "The sessions of the library's own scenarios. An importing specification drives the server with its own machines instead." }
+  ],
+
+  "relationships": [
+    { "id": "postgres__clients-use-server", "kind": "invokes", "from": "postgres__clients", "to": "postgres__server", "description": "Sessions send statements and read results and errors." },
+    { "id": "postgres__server-streams-to-standby", "kind": "data-flow", "from": "postgres__server", "to": "postgres__standby", "description": "The primary streams its WAL to the standby." }
+  ],
+
+  "events": [
+    // MVCC.
+    { "id": "postgres__begin", "name": "BEGIN ISOLATION LEVEL ...", "payload": [{ "name": "tx", "type": "string" }, { "name": "level", "type": "string" }] },
+    { "id": "postgres__read", "name": "SELECT of a key", "payload": [{ "name": "tx", "type": "string" }, { "name": "key", "type": "string" }] },
+    { "id": "postgres__read-result", "name": "The value a SELECT returned", "payload": [{ "name": "tx", "type": "string" }, { "name": "key", "type": "string" }, { "name": "value", "type": "number" }] },
+    { "id": "postgres__write", "name": "UPDATE of a key", "payload": [{ "name": "tx", "type": "string" }, { "name": "key", "type": "string" }, { "name": "value", "type": "number" }] },
+    { "id": "postgres__write-ok", "name": "UPDATE returned", "payload": [{ "name": "tx", "type": "string" }] },
+    { "id": "postgres__commit", "name": "COMMIT", "payload": [{ "name": "tx", "type": "string" }] },
+    { "id": "postgres__committed", "name": "COMMIT returned", "payload": [{ "name": "tx", "type": "string" }] },
+    { "id": "postgres__serialization-failure", "name": "SQLSTATE 40001 (could not serialize access)", "payload": [{ "name": "tx", "type": "string" }] },
+    // Databases and connections.
+    { "id": "postgres__create-db", "name": "CREATE DATABASE", "payload": [{ "name": "inTx", "type": "boolean" }] },
+    { "id": "postgres__db-created", "name": "CREATE DATABASE returned" },
+    { "id": "postgres__create-db-refused", "name": "SQLSTATE 25001 (cannot run inside a transaction block)" },
+    { "id": "postgres__connect", "name": "A session connects to the database", "payload": [{ "name": "conn", "type": "string" }] },
+    { "id": "postgres__connected", "name": "Connection accepted", "payload": [{ "name": "conn", "type": "string" }] },
+    { "id": "postgres__too-many-connections", "name": "SQLSTATE 53300 (too many connections for the database)", "payload": [{ "name": "conn", "type": "string" }] },
+    { "id": "postgres__db-missing", "name": "SQLSTATE 3D000 (database does not exist)", "payload": [{ "name": "conn", "type": "string" }] },
+    { "id": "postgres__disconnect", "name": "A session disconnects", "payload": [{ "name": "conn", "type": "string" }] },
+    { "id": "postgres__drop-db", "name": "DROP DATABASE", "payload": [{ "name": "force", "type": "boolean" }] },
+    { "id": "postgres__db-dropped", "name": "DROP DATABASE returned" },
+    { "id": "postgres__db-in-use", "name": "SQLSTATE 55006 (database is being accessed by other users)" },
+    // DDL lock queue.
+    { "id": "postgres__lock-share", "name": "SELECT in a transaction (ACCESS SHARE)", "payload": [{ "name": "who", "type": "string" }] },
+    { "id": "postgres__share-granted", "name": "The SELECT returned", "payload": [{ "name": "who", "type": "string" }] },
+    { "id": "postgres__lock-exclusive", "name": "ALTER TABLE (ACCESS EXCLUSIVE)", "payload": [{ "name": "who", "type": "string" }] },
+    { "id": "postgres__exclusive-granted", "name": "ALTER TABLE returned", "payload": [{ "name": "who", "type": "string" }] },
+    { "id": "postgres__release", "name": "COMMIT of the session's transaction (releases its lock)", "payload": [{ "name": "who", "type": "string" }] },
+    { "id": "postgres__released", "name": "COMMIT returned", "payload": [{ "name": "who", "type": "string" }] },
+    { "id": "postgres__lock-timer", "name": "lock_timeout of a waiting session elapses", "payload": [{ "name": "who", "type": "string" }] },
+    { "id": "postgres__lock-timeout", "name": "SQLSTATE 55P03 (canceling statement due to lock timeout)", "payload": [{ "name": "who", "type": "string" }] },
+    // Replication.
+    { "id": "postgres__repl-commit", "name": "A transaction commits on the primary" },
+    { "id": "postgres__repl-acked", "name": "COMMIT returned to the client" },
+    { "id": "postgres__standby-ack", "name": "The standby confirms it has the commit" },
+    { "id": "postgres__wal-ship", "name": "The standby receives the primary's WAL up to now" },
+    { "id": "postgres__primary-fail", "name": "The primary fails" },
+    { "id": "postgres__promote", "name": "The standby is promoted" },
+    { "id": "postgres__promoted", "name": "Commits present on the promoted standby", "payload": [{ "name": "count", "type": "number" }] }
+  ],
+
+  "behaviors": [
+    {
+      "id": "postgres__mvcc",
+      "name": "Snapshots and serializable snapshot isolation",
+      "subject": "postgres__server",
+      "description": "Two keys (a, b; committed values) and two transactions (t1, t2). Per transaction: its level (rc, rr, ser), whether it took its snapshot and the values in it, which keys it read (0 or 1) and wrote (the value and a 0/1 flag), and how it ended. A read under read committed sees the latest committed value; under repeatable read or serializable the value in the snapshot taken by the transaction's first read; a transaction always sees its own write. At COMMIT of a serializable transaction whose serializable peer has committed, it fails when each read a key the other wrote (the dangerous structure of SSI with two transactions).",
+      "initial": "postgres__mvcc-serving",
+      "variables": [
+        { "name": "a", "type": "number", "initial": 1 }, { "name": "b", "type": "number", "initial": 1 },
+        { "name": "lvl1", "type": "string", "initial": "" }, { "name": "lvl2", "type": "string", "initial": "" },
+        { "name": "snap1", "type": "boolean", "initial": false }, { "name": "sa1", "type": "number", "initial": 0 }, { "name": "sb1", "type": "number", "initial": 0 },
+        { "name": "snap2", "type": "boolean", "initial": false }, { "name": "sa2", "type": "number", "initial": 0 }, { "name": "sb2", "type": "number", "initial": 0 },
+        { "name": "ra1", "type": "number", "initial": 0 }, { "name": "rb1", "type": "number", "initial": 0 }, { "name": "ra2", "type": "number", "initial": 0 }, { "name": "rb2", "type": "number", "initial": 0 },
+        { "name": "wa1", "type": "number", "initial": 0 }, { "name": "wb1", "type": "number", "initial": 0 }, { "name": "wa2", "type": "number", "initial": 0 }, { "name": "wb2", "type": "number", "initial": 0 },
+        { "name": "fa1", "type": "number", "initial": 0 }, { "name": "fb1", "type": "number", "initial": 0 }, { "name": "fa2", "type": "number", "initial": 0 }, { "name": "fb2", "type": "number", "initial": 0 },
+        { "name": "end1", "type": "string", "initial": "" }, { "name": "end2", "type": "string", "initial": "" }
+      ],
+      "states": [ { "id": "postgres__mvcc-serving", "name": "Serving" } ],
+      "transitions": [
+        { "id": "postgres__mvcc-begin-1", "from": "postgres__mvcc-serving", "to": "postgres__mvcc-serving", "on": "postgres__begin", "guard": "event.tx == 't1'", "effects": [ { "set": "lvl1", "to": "event.level" } ] },
+        { "id": "postgres__mvcc-begin-2", "from": "postgres__mvcc-serving", "to": "postgres__mvcc-serving", "on": "postgres__begin", "guard": "event.tx == 't2'", "effects": [ { "set": "lvl2", "to": "event.level" } ] },
+
+        { "id": "postgres__mvcc-defect-latest-1a", "from": "postgres__mvcc-serving", "to": "postgres__mvcc-serving", "on": "postgres__read", "guard": "event.tx == 't1' && event.key == 'a' && lvl1 != 'rc' && snap1", "faultOnly": true,
+          "description": "Defect: a repeatable-read transaction's later read sees the latest committed value instead of its snapshot.",
+          "effects": [ { "set": "ra1", "to": 1 }, { "emit": "postgres__read-result", "payload": { "tx": "'t1'", "key": "'a'", "value": "wa1 * fa1 + a * (1 - fa1)" } } ] },
+        { "id": "postgres__mvcc-read-rc-1a", "from": "postgres__mvcc-serving", "to": "postgres__mvcc-serving", "on": "postgres__read", "guard": "event.tx == 't1' && event.key == 'a' && lvl1 == 'rc'",
+          "effects": [ { "set": "ra1", "to": 1 }, { "emit": "postgres__read-result", "payload": { "tx": "'t1'", "key": "'a'", "value": "wa1 * fa1 + a * (1 - fa1)" } } ] },
+        { "id": "postgres__mvcc-read-snap-first-1a", "from": "postgres__mvcc-serving", "to": "postgres__mvcc-serving", "on": "postgres__read", "guard": "event.tx == 't1' && event.key == 'a' && !snap1",
+          "effects": [ { "set": "snap1", "to": true }, { "set": "sa1", "to": "a" }, { "set": "sb1", "to": "b" }, { "set": "ra1", "to": 1 }, { "emit": "postgres__read-result", "payload": { "tx": "'t1'", "key": "'a'", "value": "wa1 * fa1 + sa1 * (1 - fa1)" } } ] },
+        { "id": "postgres__mvcc-read-snap-1a", "from": "postgres__mvcc-serving", "to": "postgres__mvcc-serving", "on": "postgres__read", "guard": "event.tx == 't1' && event.key == 'a'",
+          "effects": [ { "set": "ra1", "to": 1 }, { "emit": "postgres__read-result", "payload": { "tx": "'t1'", "key": "'a'", "value": "wa1 * fa1 + sa1 * (1 - fa1)" } } ] },
+        { "id": "postgres__mvcc-read-rc-1b", "from": "postgres__mvcc-serving", "to": "postgres__mvcc-serving", "on": "postgres__read", "guard": "event.tx == 't1' && event.key == 'b' && lvl1 == 'rc'",
+          "effects": [ { "set": "rb1", "to": 1 }, { "emit": "postgres__read-result", "payload": { "tx": "'t1'", "key": "'b'", "value": "wb1 * fb1 + b * (1 - fb1)" } } ] },
+        { "id": "postgres__mvcc-read-snap-first-1b", "from": "postgres__mvcc-serving", "to": "postgres__mvcc-serving", "on": "postgres__read", "guard": "event.tx == 't1' && event.key == 'b' && !snap1",
+          "effects": [ { "set": "snap1", "to": true }, { "set": "sa1", "to": "a" }, { "set": "sb1", "to": "b" }, { "set": "rb1", "to": 1 }, { "emit": "postgres__read-result", "payload": { "tx": "'t1'", "key": "'b'", "value": "wb1 * fb1 + sb1 * (1 - fb1)" } } ] },
+        { "id": "postgres__mvcc-read-snap-1b", "from": "postgres__mvcc-serving", "to": "postgres__mvcc-serving", "on": "postgres__read", "guard": "event.tx == 't1' && event.key == 'b'",
+          "effects": [ { "set": "rb1", "to": 1 }, { "emit": "postgres__read-result", "payload": { "tx": "'t1'", "key": "'b'", "value": "wb1 * fb1 + sb1 * (1 - fb1)" } } ] },
+        { "id": "postgres__mvcc-read-rc-2a", "from": "postgres__mvcc-serving", "to": "postgres__mvcc-serving", "on": "postgres__read", "guard": "event.tx == 't2' && event.key == 'a' && lvl2 == 'rc'",
+          "effects": [ { "set": "ra2", "to": 1 }, { "emit": "postgres__read-result", "payload": { "tx": "'t2'", "key": "'a'", "value": "wa2 * fa2 + a * (1 - fa2)" } } ] },
+        { "id": "postgres__mvcc-read-snap-first-2a", "from": "postgres__mvcc-serving", "to": "postgres__mvcc-serving", "on": "postgres__read", "guard": "event.tx == 't2' && event.key == 'a' && !snap2",
+          "effects": [ { "set": "snap2", "to": true }, { "set": "sa2", "to": "a" }, { "set": "sb2", "to": "b" }, { "set": "ra2", "to": 1 }, { "emit": "postgres__read-result", "payload": { "tx": "'t2'", "key": "'a'", "value": "wa2 * fa2 + sa2 * (1 - fa2)" } } ] },
+        { "id": "postgres__mvcc-read-snap-2a", "from": "postgres__mvcc-serving", "to": "postgres__mvcc-serving", "on": "postgres__read", "guard": "event.tx == 't2' && event.key == 'a'",
+          "effects": [ { "set": "ra2", "to": 1 }, { "emit": "postgres__read-result", "payload": { "tx": "'t2'", "key": "'a'", "value": "wa2 * fa2 + sa2 * (1 - fa2)" } } ] },
+        { "id": "postgres__mvcc-read-rc-2b", "from": "postgres__mvcc-serving", "to": "postgres__mvcc-serving", "on": "postgres__read", "guard": "event.tx == 't2' && event.key == 'b' && lvl2 == 'rc'",
+          "effects": [ { "set": "rb2", "to": 1 }, { "emit": "postgres__read-result", "payload": { "tx": "'t2'", "key": "'b'", "value": "wb2 * fb2 + b * (1 - fb2)" } } ] },
+        { "id": "postgres__mvcc-read-snap-first-2b", "from": "postgres__mvcc-serving", "to": "postgres__mvcc-serving", "on": "postgres__read", "guard": "event.tx == 't2' && event.key == 'b' && !snap2",
+          "effects": [ { "set": "snap2", "to": true }, { "set": "sa2", "to": "a" }, { "set": "sb2", "to": "b" }, { "set": "rb2", "to": 1 }, { "emit": "postgres__read-result", "payload": { "tx": "'t2'", "key": "'b'", "value": "wb2 * fb2 + sb2 * (1 - fb2)" } } ] },
+        { "id": "postgres__mvcc-read-snap-2b", "from": "postgres__mvcc-serving", "to": "postgres__mvcc-serving", "on": "postgres__read", "guard": "event.tx == 't2' && event.key == 'b'",
+          "effects": [ { "set": "rb2", "to": 1 }, { "emit": "postgres__read-result", "payload": { "tx": "'t2'", "key": "'b'", "value": "wb2 * fb2 + sb2 * (1 - fb2)" } } ] },
+
+        { "id": "postgres__mvcc-write-1a", "from": "postgres__mvcc-serving", "to": "postgres__mvcc-serving", "on": "postgres__write", "guard": "event.tx == 't1' && event.key == 'a'",
+          "effects": [ { "set": "wa1", "to": "event.value" }, { "set": "fa1", "to": 1 }, { "emit": "postgres__write-ok", "payload": { "tx": "'t1'" } } ] },
+        { "id": "postgres__mvcc-write-1b", "from": "postgres__mvcc-serving", "to": "postgres__mvcc-serving", "on": "postgres__write", "guard": "event.tx == 't1' && event.key == 'b'",
+          "effects": [ { "set": "wb1", "to": "event.value" }, { "set": "fb1", "to": 1 }, { "emit": "postgres__write-ok", "payload": { "tx": "'t1'" } } ] },
+        { "id": "postgres__mvcc-write-2a", "from": "postgres__mvcc-serving", "to": "postgres__mvcc-serving", "on": "postgres__write", "guard": "event.tx == 't2' && event.key == 'a'",
+          "effects": [ { "set": "wa2", "to": "event.value" }, { "set": "fa2", "to": 1 }, { "emit": "postgres__write-ok", "payload": { "tx": "'t2'" } } ] },
+        { "id": "postgres__mvcc-write-2b", "from": "postgres__mvcc-serving", "to": "postgres__mvcc-serving", "on": "postgres__write", "guard": "event.tx == 't2' && event.key == 'b'",
+          "effects": [ { "set": "wb2", "to": "event.value" }, { "set": "fb2", "to": 1 }, { "emit": "postgres__write-ok", "payload": { "tx": "'t2'" } } ] },
+
+        { "id": "postgres__mvcc-ssi-fail-1", "from": "postgres__mvcc-serving", "to": "postgres__mvcc-serving", "on": "postgres__commit",
+          "guard": "event.tx == 't1' && end1 == '' && lvl1 == 'ser' && lvl2 == 'ser' && end2 == 'committed' && ra1 * fa2 + rb1 * fb2 > 0 && ra2 * fa1 + rb2 * fb1 > 0",
+          "effects": [ { "set": "end1", "to": "'aborted'" }, { "emit": "postgres__serialization-failure", "payload": { "tx": "'t1'" } } ] },
+        { "id": "postgres__mvcc-commit-1", "from": "postgres__mvcc-serving", "to": "postgres__mvcc-serving", "on": "postgres__commit", "guard": "event.tx == 't1' && end1 == ''",
+          "effects": [ { "set": "a", "to": "a + (wa1 - a) * fa1" }, { "set": "b", "to": "b + (wb1 - b) * fb1" }, { "set": "end1", "to": "'committed'" }, { "emit": "postgres__committed", "payload": { "tx": "'t1'" } } ] },
+        { "id": "postgres__mvcc-defect-commit-unchecked-2", "from": "postgres__mvcc-serving", "to": "postgres__mvcc-serving", "on": "postgres__commit", "guard": "event.tx == 't2' && end2 == ''", "faultOnly": true,
+          "description": "Defect: t2 commits without the serializable check (snapshot isolation, as repeatable read gives).",
+          "effects": [ { "set": "a", "to": "a + (wa2 - a) * fa2" }, { "set": "b", "to": "b + (wb2 - b) * fb2" }, { "set": "end2", "to": "'committed'" }, { "emit": "postgres__committed", "payload": { "tx": "'t2'" } } ] },
+        { "id": "postgres__mvcc-ssi-fail-2", "from": "postgres__mvcc-serving", "to": "postgres__mvcc-serving", "on": "postgres__commit",
+          "guard": "event.tx == 't2' && end2 == '' && lvl1 == 'ser' && lvl2 == 'ser' && end1 == 'committed' && ra1 * fa2 + rb1 * fb2 > 0 && ra2 * fa1 + rb2 * fb1 > 0",
+          "effects": [ { "set": "end2", "to": "'aborted'" }, { "emit": "postgres__serialization-failure", "payload": { "tx": "'t2'" } } ] },
+        { "id": "postgres__mvcc-commit-2", "from": "postgres__mvcc-serving", "to": "postgres__mvcc-serving", "on": "postgres__commit", "guard": "event.tx == 't2' && end2 == ''",
+          "effects": [ { "set": "a", "to": "a + (wa2 - a) * fa2" }, { "set": "b", "to": "b + (wb2 - b) * fb2" }, { "set": "end2", "to": "'committed'" }, { "emit": "postgres__committed", "payload": { "tx": "'t2'" } } ] }
+      ]
+    },
+    {
+      "id": "postgres__observer",
+      "name": "Reader of t1",
+      "subject": "postgres__clients",
+      "description": "Remembers what t1's first and second read of key a returned (-1 before each).",
+      "initial": "postgres__obs-idle",
+      "variables": [ { "name": "first", "type": "number", "initial": -1 }, { "name": "second", "type": "number", "initial": -1 } ],
+      "states": [ { "id": "postgres__obs-idle", "name": "Idle" }, { "id": "postgres__obs-once", "name": "Read once" }, { "id": "postgres__obs-twice", "name": "Read twice" } ],
+      "transitions": [
+        { "id": "postgres__obs-first", "from": "postgres__obs-idle", "to": "postgres__obs-once", "on": "postgres__read-result", "guard": "event.tx == 't1' && event.key == 'a'", "effects": [ { "set": "first", "to": "event.value" } ] },
+        { "id": "postgres__obs-second", "from": "postgres__obs-once", "to": "postgres__obs-twice", "on": "postgres__read-result", "guard": "event.tx == 't1' && event.key == 'a'", "effects": [ { "set": "second", "to": "event.value" } ] }
+      ]
+    },
+    {
+      "id": "postgres__database",
+      "name": "A database: creation, connections, drop",
+      "subject": "postgres__server",
+      "description": "Whether the database exists, how many sessions are connected to it and its CONNECTION LIMIT.",
+      "initial": "postgres__db-serving",
+      "variables": [ { "name": "exists", "type": "boolean", "initial": false }, { "name": "open", "type": "number", "initial": 0 }, { "name": "limit", "type": "number", "initial": 2 } ],
+      "states": [ { "id": "postgres__db-serving", "name": "Serving" } ],
+      "transitions": [
+        { "id": "postgres__db-create-in-tx", "from": "postgres__db-serving", "to": "postgres__db-serving", "on": "postgres__create-db", "guard": "event.inTx", "effects": [ { "emit": "postgres__create-db-refused" } ] },
+        { "id": "postgres__db-create", "from": "postgres__db-serving", "to": "postgres__db-serving", "on": "postgres__create-db", "guard": "!exists", "effects": [ { "set": "exists", "to": true }, { "emit": "postgres__db-created" } ] },
+        { "id": "postgres__db-connect-missing", "from": "postgres__db-serving", "to": "postgres__db-serving", "on": "postgres__connect", "guard": "!exists", "effects": [ { "emit": "postgres__db-missing", "payload": { "conn": "event.conn" } } ] },
+        { "id": "postgres__db-defect-connect-over-limit", "from": "postgres__db-serving", "to": "postgres__db-serving", "on": "postgres__connect", "guard": "open >= limit", "faultOnly": true,
+          "description": "Defect: a connection beyond the limit is accepted.",
+          "effects": [ { "set": "open", "to": "open + 1" }, { "emit": "postgres__connected", "payload": { "conn": "event.conn" } } ] },
+        { "id": "postgres__db-connect", "from": "postgres__db-serving", "to": "postgres__db-serving", "on": "postgres__connect", "guard": "open < limit", "effects": [ { "set": "open", "to": "open + 1" }, { "emit": "postgres__connected", "payload": { "conn": "event.conn" } } ] },
+        { "id": "postgres__db-connect-refused", "from": "postgres__db-serving", "to": "postgres__db-serving", "on": "postgres__connect", "effects": [ { "emit": "postgres__too-many-connections", "payload": { "conn": "event.conn" } } ] },
+        { "id": "postgres__db-disconnect", "from": "postgres__db-serving", "to": "postgres__db-serving", "on": "postgres__disconnect", "guard": "open > 0", "effects": [ { "set": "open", "to": "open - 1" } ] },
+        { "id": "postgres__db-defect-drop-in-use", "from": "postgres__db-serving", "to": "postgres__db-serving", "on": "postgres__drop-db", "guard": "exists && !event.force && open > 0", "faultOnly": true,
+          "description": "Defect: the database is dropped while sessions are connected to it.",
+          "effects": [ { "set": "exists", "to": false }, { "emit": "postgres__db-dropped" } ] },
+        { "id": "postgres__db-drop-in-use", "from": "postgres__db-serving", "to": "postgres__db-serving", "on": "postgres__drop-db", "guard": "exists && !event.force && open > 0", "effects": [ { "emit": "postgres__db-in-use" } ] },
+        { "id": "postgres__db-drop", "from": "postgres__db-serving", "to": "postgres__db-serving", "on": "postgres__drop-db", "guard": "exists",
+          "description": "DROP DATABASE, or DROP DATABASE WITH (FORCE), which terminates the sessions first.",
+          "effects": [ { "set": "exists", "to": false }, { "set": "open", "to": 0 }, { "emit": "postgres__db-dropped" } ] }
+      ]
+    },
+    {
+      "id": "postgres__ddl-lock",
+      "name": "One table's lock queue",
+      "subject": "postgres__server",
+      "description": "ACCESS SHARE holders (a count), the ACCESS EXCLUSIVE holder and waiter, and one ACCESS SHARE request queued behind a waiting exclusive request (session names, '' when none). A share request is granted only when no exclusive lock is held or waited for.",
+      "initial": "postgres__locks",
+      "variables": [ { "name": "shares", "type": "number", "initial": 0 }, { "name": "exHolder", "type": "string", "initial": "" }, { "name": "exWaiter", "type": "string", "initial": "" }, { "name": "queued", "type": "string", "initial": "" } ],
+      "states": [ { "id": "postgres__locks", "name": "Serving" } ],
+      "transitions": [
+        { "id": "postgres__lk-share-grant", "from": "postgres__locks", "to": "postgres__locks", "on": "postgres__lock-share", "guard": "exHolder == '' && exWaiter == ''",
+          "effects": [ { "set": "shares", "to": "shares + 1" }, { "emit": "postgres__share-granted", "payload": { "who": "event.who" } } ] },
+        { "id": "postgres__lk-share-queue", "from": "postgres__locks", "to": "postgres__locks", "on": "postgres__lock-share", "effects": [ { "set": "queued", "to": "event.who" } ] },
+        { "id": "postgres__lk-defect-exclusive-over-shares", "from": "postgres__locks", "to": "postgres__locks", "on": "postgres__lock-exclusive", "guard": "exHolder == '' && shares > 0", "faultOnly": true,
+          "description": "Defect: the exclusive lock is granted while share locks are held.",
+          "effects": [ { "set": "exHolder", "to": "event.who" }, { "emit": "postgres__exclusive-granted", "payload": { "who": "event.who" } } ] },
+        { "id": "postgres__lk-exclusive-grant", "from": "postgres__locks", "to": "postgres__locks", "on": "postgres__lock-exclusive", "guard": "exHolder == '' && shares == 0",
+          "effects": [ { "set": "exHolder", "to": "event.who" }, { "emit": "postgres__exclusive-granted", "payload": { "who": "event.who" } } ] },
+        { "id": "postgres__lk-exclusive-wait", "from": "postgres__locks", "to": "postgres__locks", "on": "postgres__lock-exclusive", "effects": [ { "set": "exWaiter", "to": "event.who" } ] },
+        { "id": "postgres__lk-release-exclusive-queued", "from": "postgres__locks", "to": "postgres__locks", "on": "postgres__release", "guard": "event.who == exHolder && queued != ''",
+          "effects": [ { "emit": "postgres__released", "payload": { "who": "event.who" } }, { "emit": "postgres__share-granted", "payload": { "who": "queued" } }, { "set": "exHolder", "to": "''" }, { "set": "shares", "to": "shares + 1" }, { "set": "queued", "to": "''" } ] },
+        { "id": "postgres__lk-release-exclusive", "from": "postgres__locks", "to": "postgres__locks", "on": "postgres__release", "guard": "event.who == exHolder",
+          "effects": [ { "emit": "postgres__released", "payload": { "who": "event.who" } }, { "set": "exHolder", "to": "''" } ] },
+        { "id": "postgres__lk-release-last-share-waiter", "from": "postgres__locks", "to": "postgres__locks", "on": "postgres__release", "guard": "shares == 1 && exWaiter != ''",
+          "effects": [ { "emit": "postgres__released", "payload": { "who": "event.who" } }, { "emit": "postgres__exclusive-granted", "payload": { "who": "exWaiter" } }, { "set": "shares", "to": 0 }, { "set": "exHolder", "to": "exWaiter" }, { "set": "exWaiter", "to": "''" } ] },
+        { "id": "postgres__lk-release-share", "from": "postgres__locks", "to": "postgres__locks", "on": "postgres__release", "guard": "shares > 0",
+          "effects": [ { "emit": "postgres__released", "payload": { "who": "event.who" } }, { "set": "shares", "to": "shares - 1" } ] },
+        { "id": "postgres__lk-timeout-queued", "from": "postgres__locks", "to": "postgres__locks", "on": "postgres__lock-timer", "guard": "event.who == exWaiter && queued != ''",
+          "effects": [ { "emit": "postgres__lock-timeout", "payload": { "who": "event.who" } }, { "emit": "postgres__share-granted", "payload": { "who": "queued" } }, { "set": "exWaiter", "to": "''" }, { "set": "shares", "to": "shares + 1" }, { "set": "queued", "to": "''" } ] },
+        { "id": "postgres__lk-timeout", "from": "postgres__locks", "to": "postgres__locks", "on": "postgres__lock-timer", "guard": "event.who == exWaiter",
+          "effects": [ { "emit": "postgres__lock-timeout", "payload": { "who": "event.who" } }, { "set": "exWaiter", "to": "''" } ] }
+      ]
+    },
+    {
+      "id": "postgres__replication",
+      "name": "Primary, standby and failover",
+      "subject": "postgres__cluster",
+      "description": "Commits on the primary, commits acknowledged to clients, commits the standby has, and the commits on the promoted standby (-1 before promotion). With synchronous replication a commit waits for the standby's confirmation before it is acknowledged.",
+      "initial": "postgres__repl-streaming",
+      "variables": [ { "name": "committed", "type": "number", "initial": 0 }, { "name": "acked", "type": "number", "initial": 0 }, { "name": "applied", "type": "number", "initial": 0 }, { "name": "promoted", "type": "number", "initial": -1 } ],
+      "states": [ { "id": "postgres__repl-streaming", "name": "Streaming" }, { "id": "postgres__repl-waiting", "name": "Commit waiting for the standby" }, { "id": "postgres__repl-failed", "name": "Primary failed" }, { "id": "postgres__repl-promoted", "name": "Standby promoted" } ],
+      "transitions": [
+        { "id": "postgres__repl-async-commit", "from": "postgres__repl-streaming", "to": "postgres__repl-streaming", "on": "postgres__repl-commit", "faultOnly": true,
+          "description": "synchronous_commit=local (or no synchronous standby): the commit is acknowledged before the standby has it.",
+          "effects": [ { "set": "committed", "to": "committed + 1" }, { "set": "acked", "to": "acked + 1" }, { "emit": "postgres__repl-acked" } ] },
+        { "id": "postgres__repl-sync-commit", "from": "postgres__repl-streaming", "to": "postgres__repl-waiting", "on": "postgres__repl-commit", "effects": [ { "set": "committed", "to": "committed + 1" } ] },
+        { "id": "postgres__repl-confirmed", "from": "postgres__repl-waiting", "to": "postgres__repl-streaming", "on": "postgres__standby-ack",
+          "effects": [ { "set": "applied", "to": "committed" }, { "set": "acked", "to": "committed" }, { "emit": "postgres__repl-acked" } ] },
+        { "id": "postgres__repl-ship", "from": "postgres__repl-streaming", "to": "postgres__repl-streaming", "on": "postgres__wal-ship", "effects": [ { "set": "applied", "to": "committed" } ] },
+        { "id": "postgres__repl-fail", "from": "postgres__repl-streaming", "to": "postgres__repl-failed", "on": "postgres__primary-fail", "effects": [] },
+        { "id": "postgres__repl-fail-waiting", "from": "postgres__repl-waiting", "to": "postgres__repl-failed", "on": "postgres__primary-fail", "effects": [] },
+        { "id": "postgres__repl-promote", "from": "postgres__repl-failed", "to": "postgres__repl-promoted", "on": "postgres__promote",
+          "effects": [ { "set": "promoted", "to": "applied" }, { "emit": "postgres__promoted", "payload": { "count": "applied" } } ] }
+      ]
+    }
+  ],
+
+  "faults": [
+    { "id": "postgres__snapshot-ignored", "name": "Repeatable read sees later commits", "kind": "enable-transition", "transition": "postgres__mvcc-defect-latest-1a", "description": "t1's later read of a under repeatable read sees the latest committed value." },
+    { "id": "postgres__ssi-skipped", "name": "No serializable check for t2", "kind": "enable-transition", "transition": "postgres__mvcc-defect-commit-unchecked-2", "description": "t2 commits without the SSI check." },
+    { "id": "postgres__t2-commit-lost", "name": "t2's COMMIT is never sent", "kind": "drop-event", "event": "postgres__commit", "occurrence": 2, "description": "The second COMMIT of the run is lost before it reaches the server." },
+    { "id": "postgres__first-commit-lost", "name": "The first COMMIT is never sent", "kind": "drop-event", "event": "postgres__commit", "occurrence": 1, "description": "The first COMMIT of the run is lost before it reaches the server." },
+    { "id": "postgres__over-limit", "name": "Connection limit not enforced", "kind": "enable-transition", "transition": "postgres__db-defect-connect-over-limit", "description": "A connection beyond the database's limit is accepted." },
+    { "id": "postgres__drop-in-use", "name": "Drop while in use", "kind": "enable-transition", "transition": "postgres__db-defect-drop-in-use", "description": "DROP DATABASE succeeds with sessions connected." },
+    { "id": "postgres__exclusive-over-shares", "name": "Exclusive lock over shares", "kind": "enable-transition", "transition": "postgres__lk-defect-exclusive-over-shares", "description": "ALTER TABLE gets its lock while a reader holds ACCESS SHARE." },
+    { "id": "postgres__lock-timer-lost", "name": "lock_timeout not set", "kind": "drop-event", "event": "postgres__lock-timer", "description": "The waiting DDL has no lock_timeout, so it never gives up." },
+    { "id": "postgres__async-replication", "name": "Asynchronous replication", "kind": "enable-transition", "transition": "postgres__repl-async-commit", "description": "Commits are acknowledged before the standby has them." }
+  ],
+
+  "scenarios": [
+    {
+      "id": "postgres__visibility-rr",
+      "name": "t1 (repeatable read) reads a twice while t2 (read committed) updates a and commits",
+      "behaviors": ["postgres__mvcc", "postgres__observer"],
+      "steps": [
+        { "at": 0, "event": "postgres__begin", "payload": { "tx": "t1", "level": "rr" } },
+        { "at": 0, "event": "postgres__begin", "payload": { "tx": "t2", "level": "rc" } },
+        { "at": 1, "event": "postgres__read", "payload": { "tx": "t1", "key": "a" } },
+        { "at": 1, "event": "postgres__write", "payload": { "tx": "t2", "key": "a", "value": 5 } },
+        { "at": 2, "event": "postgres__commit", "payload": { "tx": "t2" } },
+        { "at": 3, "event": "postgres__read", "payload": { "tx": "t1", "key": "a" } },
+        { "at": 4, "event": "postgres__commit", "payload": { "tx": "t1" } }
+      ]
+    },
+    {
+      "id": "postgres__visibility-rc",
+      "name": "t1 (read committed) reads a twice while t2 updates a and commits",
+      "behaviors": ["postgres__mvcc", "postgres__observer"],
+      "steps": [
+        { "at": 0, "event": "postgres__begin", "payload": { "tx": "t1", "level": "rc" } },
+        { "at": 0, "event": "postgres__begin", "payload": { "tx": "t2", "level": "rc" } },
+        { "at": 1, "event": "postgres__read", "payload": { "tx": "t1", "key": "a" } },
+        { "at": 1, "event": "postgres__write", "payload": { "tx": "t2", "key": "a", "value": 5 } },
+        { "at": 2, "event": "postgres__commit", "payload": { "tx": "t2" } },
+        { "at": 3, "event": "postgres__read", "payload": { "tx": "t1", "key": "a" } },
+        { "at": 4, "event": "postgres__commit", "payload": { "tx": "t1" } }
+      ]
+    },
+    {
+      "id": "postgres__write-skew-ser",
+      "name": "Two serializable transactions each read both keys and set one to 0",
+      "behaviors": ["postgres__mvcc"],
+      "steps": [
+        { "at": 0, "event": "postgres__begin", "payload": { "tx": "t1", "level": "ser" } },
+        { "at": 0, "event": "postgres__begin", "payload": { "tx": "t2", "level": "ser" } },
+        { "at": 1, "event": "postgres__read", "payload": { "tx": "t1", "key": "a" } },
+        { "at": 1, "event": "postgres__read", "payload": { "tx": "t2", "key": "a" } },
+        { "at": 2, "event": "postgres__read", "payload": { "tx": "t1", "key": "b" } },
+        { "at": 2, "event": "postgres__read", "payload": { "tx": "t2", "key": "b" } },
+        { "at": 3, "event": "postgres__write", "payload": { "tx": "t1", "key": "a", "value": 0 } },
+        { "at": 3, "event": "postgres__write", "payload": { "tx": "t2", "key": "b", "value": 0 } },
+        { "at": 4, "event": "postgres__commit", "payload": { "tx": "t1" } },
+        { "at": 4, "event": "postgres__commit", "payload": { "tx": "t2" } }
+      ]
+    },
+    {
+      "id": "postgres__write-skew-rc",
+      "name": "Two read committed transactions each read both keys and set one to 0",
+      "behaviors": ["postgres__mvcc"],
+      "steps": [
+        { "at": 0, "event": "postgres__begin", "payload": { "tx": "t1", "level": "rc" } },
+        { "at": 0, "event": "postgres__begin", "payload": { "tx": "t2", "level": "rc" } },
+        { "at": 1, "event": "postgres__read", "payload": { "tx": "t1", "key": "a" } },
+        { "at": 1, "event": "postgres__read", "payload": { "tx": "t2", "key": "a" } },
+        { "at": 2, "event": "postgres__read", "payload": { "tx": "t1", "key": "b" } },
+        { "at": 2, "event": "postgres__read", "payload": { "tx": "t2", "key": "b" } },
+        { "at": 3, "event": "postgres__write", "payload": { "tx": "t1", "key": "a", "value": 0 } },
+        { "at": 3, "event": "postgres__write", "payload": { "tx": "t2", "key": "b", "value": 0 } },
+        { "at": 4, "event": "postgres__commit", "payload": { "tx": "t1" } },
+        { "at": 4, "event": "postgres__commit", "payload": { "tx": "t2" } }
+      ]
+    },
+    {
+      "id": "postgres__connections-and-drop",
+      "name": "Create a database with a limit of two, three sessions connect, one leaves, drop refused then forced",
+      "behaviors": ["postgres__database"],
+      "steps": [
+        { "at": 0, "event": "postgres__create-db", "payload": { "inTx": true } },
+        { "at": 1, "event": "postgres__create-db", "payload": { "inTx": false } },
+        { "at": 2, "event": "postgres__connect", "payload": { "conn": "c1" } },
+        { "at": 2, "event": "postgres__connect", "payload": { "conn": "c2" } },
+        { "at": 2, "event": "postgres__connect", "payload": { "conn": "c3" } },
+        { "at": 3, "event": "postgres__disconnect", "payload": { "conn": "c1" } },
+        { "at": 3, "event": "postgres__connect", "payload": { "conn": "c4" } },
+        { "at": 4, "event": "postgres__drop-db", "payload": { "force": false } },
+        { "at": 5, "event": "postgres__drop-db", "payload": { "force": true } },
+        { "at": 6, "event": "postgres__connect", "payload": { "conn": "c5" } }
+      ]
+    },
+    {
+      "id": "postgres__ddl-behind-reader",
+      "name": "A reader holds the table, ALTER TABLE waits, a second reader queues behind it, the DDL's lock_timeout fires",
+      "behaviors": ["postgres__ddl-lock"],
+      "steps": [
+        { "at": 0, "event": "postgres__lock-share", "payload": { "who": "r1" } },
+        { "at": 1, "event": "postgres__lock-exclusive", "payload": { "who": "d" } },
+        { "at": 2, "event": "postgres__lock-share", "payload": { "who": "r2" } },
+        { "at": 5, "event": "postgres__lock-timer", "payload": { "who": "d" } }
+      ]
+    },
+    {
+      "id": "postgres__ddl-gets-lock",
+      "name": "A reader holds the table, ALTER TABLE waits, the reader commits at the tick a second reader arrives",
+      "behaviors": ["postgres__ddl-lock"],
+      "steps": [
+        { "at": 0, "event": "postgres__lock-share", "payload": { "who": "r1" } },
+        { "at": 1, "event": "postgres__lock-exclusive", "payload": { "who": "d" } },
+        { "at": 2, "event": "postgres__lock-share", "payload": { "who": "r2" } },
+        { "at": 2, "event": "postgres__release", "payload": { "who": "r1" } },
+        { "at": 3, "event": "postgres__release", "payload": { "who": "d" } }
+      ]
+    },
+    {
+      "id": "postgres__failover",
+      "name": "Two commits; the primary fails at the tick the standby confirms the second; the standby is promoted",
+      "behaviors": ["postgres__replication"],
+      "steps": [
+        { "at": 0, "event": "postgres__repl-commit" },
+        { "at": 1, "event": "postgres__standby-ack" },
+        { "at": 2, "event": "postgres__repl-commit" },
+        { "at": 3, "event": "postgres__standby-ack" },
+        { "at": 3, "event": "postgres__primary-fail" },
+        { "at": 4, "event": "postgres__promote" }
+      ]
+    }
+  ],
+
+  "claims": [
+    {
+      "id": "postgres__repeatable-read-stable",
+      "kind": "invariant",
+      "statement": "A repeatable-read transaction reads the same value of a key twice, though another transaction commits a change in between.",
+      "subjects": ["postgres__mvcc"],
+      "evaluate": { "method": "state-invariant", "scenarios": ["postgres__visibility-rr"],
+        "expr": "postgres__observer.second < 0 || postgres__observer.second == postgres__observer.first",
+        "negatives": [ { "scenario": "postgres__visibility-rr", "faults": ["postgres__snapshot-ignored"] } ] }
+    },
+    {
+      "id": "postgres__read-committed-sees-commit",
+      "kind": "temporal",
+      "statement": "A read-committed transaction's later read sees a change another transaction committed in between.",
+      "subjects": ["postgres__mvcc"],
+      "evaluate": { "method": "eventually", "scenarios": ["postgres__visibility-rc"],
+        "expr": "postgres__observer.second == 5",
+        "negatives": [ { "scenario": "postgres__visibility-rc", "faults": ["postgres__first-commit-lost"], "note": "Without t2's commit there is nothing new to see." } ] }
+    },
+    {
+      "id": "postgres__serializable-prevents-write-skew",
+      "kind": "invariant",
+      "statement": "Under serializable, two transactions that each check both keys and clear one never leave both cleared: the second to commit fails with a serialization failure.",
+      "subjects": ["postgres__mvcc"],
+      "evaluate": { "method": "state-invariant", "scenarios": ["postgres__write-skew-ser"],
+        "expr": "postgres__mvcc.a + postgres__mvcc.b >= 1",
+        "negatives": [ { "scenario": "postgres__write-skew-ser", "faults": ["postgres__ssi-skipped"], "note": "Snapshot isolation without the SSI check commits both." } ] }
+    },
+    {
+      "id": "postgres__read-committed-write-skew",
+      "kind": "temporal",
+      "statement": "Under read committed the same two transactions both commit and leave both keys cleared (write skew).",
+      "subjects": ["postgres__mvcc"],
+      "evaluate": { "method": "eventually", "scenarios": ["postgres__write-skew-rc"],
+        "expr": "postgres__mvcc.a + postgres__mvcc.b == 0",
+        "negatives": [ { "scenario": "postgres__write-skew-rc", "faults": ["postgres__t2-commit-lost"] } ] }
+    },
+    {
+      "id": "postgres__connection-limit",
+      "kind": "invariant",
+      "statement": "No more sessions are connected to a database than its connection limit.",
+      "subjects": ["postgres__database"],
+      "evaluate": { "method": "state-invariant", "scenarios": ["postgres__connections-and-drop"],
+        "expr": "postgres__database.open <= postgres__database.limit",
+        "negatives": [ { "scenario": "postgres__connections-and-drop", "faults": ["postgres__over-limit"] } ] }
+    },
+    {
+      "id": "postgres__drop-only-unused",
+      "kind": "invariant",
+      "statement": "A database is gone only when no session is connected to it: DROP DATABASE is refused while one is, and WITH (FORCE) ends them first.",
+      "subjects": ["postgres__database"],
+      "evaluate": { "method": "state-invariant", "scenarios": ["postgres__connections-and-drop"],
+        "expr": "postgres__database.exists || postgres__database.open == 0",
+        "negatives": [ { "scenario": "postgres__connections-and-drop", "faults": ["postgres__drop-in-use"] } ] }
+    },
+    {
+      "id": "postgres__locks-compatible",
+      "kind": "invariant",
+      "statement": "An ACCESS EXCLUSIVE lock is never held together with an ACCESS SHARE lock on the table.",
+      "subjects": ["postgres__ddl-lock"],
+      "evaluate": { "method": "state-invariant", "scenarios": ["postgres__ddl-behind-reader", "postgres__ddl-gets-lock"],
+        "expr": "!(postgres__ddl-lock.exHolder != '' && postgres__ddl-lock.shares > 0)",
+        "negatives": [ { "scenario": "postgres__ddl-behind-reader", "faults": ["postgres__exclusive-over-shares"] } ] }
+    },
+    {
+      "id": "postgres__lock-timeout-frees-queue",
+      "kind": "temporal",
+      "statement": "A reader queued behind a waiting ALTER TABLE gets the table once the DDL's lock_timeout fires, while the first reader still holds it.",
+      "subjects": ["postgres__ddl-lock"],
+      "evaluate": { "method": "eventually", "scenarios": ["postgres__ddl-behind-reader"],
+        "expr": "postgres__ddl-lock.shares == 2 && postgres__ddl-lock.queued == ''",
+        "negatives": [ { "scenario": "postgres__ddl-behind-reader", "faults": ["postgres__lock-timer-lost"], "note": "Without lock_timeout the DDL waits for ever and every later reader queues behind it." } ] }
+    },
+    {
+      "id": "postgres__sync-failover-keeps-acked",
+      "kind": "invariant",
+      "statement": "With synchronous replication, the promoted standby has every commit the primary acknowledged.",
+      "subjects": ["postgres__replication"],
+      "evaluate": { "method": "state-invariant", "scenarios": ["postgres__failover"],
+        "expr": "postgres__replication.promoted < 0 || postgres__replication.promoted >= postgres__replication.acked",
+        "negatives": [ { "scenario": "postgres__failover", "faults": ["postgres__async-replication"], "note": "Asynchronous replication acknowledges commits the standby never received." } ] }
+    }
+  ]
+}

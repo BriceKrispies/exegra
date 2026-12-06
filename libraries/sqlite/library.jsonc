@@ -1,0 +1,535 @@
+{
+  // The SQLite model library (docs/model-libraries.md). Abstract and small: a few connections, a few
+  // transactions, counts instead of rows, no SQL. Each machine models one behaviour of the engine that a
+  // system storing its data in SQLite depends on; the engine machines (writer lock, WAL, replica) consume
+  // what clients send and emit only what a client can observe, so a trace recorded on real SQLite replays
+  // through them (libraries/sqlite/fidelity, tools/library-fidelity.js). Timers (a connection's busy timeout)
+  // are inputs from the environment, as a recording sees them.
+  "library": {
+    "id": "sqlite",
+    "name": "SQLite",
+    "version": "1.0.0",
+    "description": "SQLite in WAL mode: the single writer and the busy timeout, WAL commits and checkpoints against open read snapshots, a crash at each fsync point of a commit and of a checkpoint (power loss versus process crash), the file lock lost when the volume moves to another host, and a Litestream-style replica shipping behind the primary.",
+    "models": [
+      "One write transaction at a time (BEGIN IMMEDIATE); a second writer waits and gets SQLITE_BUSY when its busy timeout expires first, or the lock when the holder commits first.",
+      "WAL snapshots: a read transaction sees the commits made before its first read and none after; a writer whose read snapshot is stale gets SQLITE_BUSY_SNAPSHOT at once, without waiting.",
+      "A PASSIVE checkpoint copies the WAL only up to the oldest open read snapshot, and reports itself incomplete when a reader holds an older one.",
+      "The fsync points of a commit (WAL write, WAL fsync, acknowledgement) and of a checkpoint (copy, database fsync, WAL reset), with power loss at any of them; synchronous=FULL versus NORMAL; a process crash, which keeps the operating system's page cache.",
+      "Two hosts and one volume: SQLite's lock is per host, so after the volume moves a second host can open the file while the first still writes, unless the first is fenced.",
+      "A replica that ships the primary's committed state periodically: a restore after losing the primary has exactly the last shipped prefix."
+    ],
+    "doesNotModel": [
+      "SQL, pages, frames and their counts, schemas, indexes and query plans: a transaction is one unit and a read reports how many committed transactions it sees.",
+      "Real time: a busy timeout and a lock wait are logical events, not durations; the harness records the timeout as the event that the engine reported SQLITE_BUSY after.",
+      "Shared-cache mode, rollback-journal mode, EXCLUSIVE locking mode, multiple attached databases.",
+      "Torn writes inside a page, corruption detection and repair, and media failure.",
+      "The file lock on a network filesystem where the lock itself is shared between hosts."
+    ]
+  },
+
+  "components": [
+    { "id": "sqlite__database", "name": "SQLite database", "category": "storage", "purpose": "A SQLite database file in WAL mode and the engine library that serves it to connections." },
+    { "id": "sqlite__engine", "name": "SQLite engine", "category": "storage", "parent": "sqlite__database", "purpose": "The library code: the write lock, WAL snapshots and checkpoints." },
+    { "id": "sqlite__volume", "name": "Database volume", "category": "storage", "parent": "sqlite__database", "purpose": "The disk or network volume holding the database and WAL files, with its page cache, fsync and per-host locks." },
+    { "id": "sqlite__replica", "name": "Backup replica", "category": "storage", "parent": "sqlite__database", "purpose": "A Litestream-style replica: copies of the committed database shipped periodically to other storage." },
+    { "id": "sqlite__clients", "name": "SQLite clients", "category": "client", "purpose": "The connections of the library's own scenarios: two writers and a reader. An importing specification drives the engine with its own machines instead." }
+  ],
+
+  "relationships": [
+    { "id": "sqlite__clients-use-engine", "kind": "invokes", "from": "sqlite__clients", "to": "sqlite__engine" },
+    { "id": "sqlite__engine-uses-volume", "kind": "invokes", "from": "sqlite__engine", "to": "sqlite__volume" },
+    { "id": "sqlite__replica-reads-volume", "kind": "data-flow", "from": "sqlite__volume", "to": "sqlite__replica" }
+  ],
+
+  "events": [
+    // Writer lock.
+    { "id": "sqlite__go", "name": "Client starts a write", "payload": [{ "name": "conn", "type": "string" }] },
+    { "id": "sqlite__begin-write", "name": "BEGIN IMMEDIATE", "payload": [{ "name": "conn", "type": "string" }] },
+    { "id": "sqlite__write-granted", "name": "Write lock granted", "payload": [{ "name": "conn", "type": "string" }] },
+    { "id": "sqlite__busy-timeout", "name": "Busy timeout of a connection expires", "payload": [{ "name": "conn", "type": "string" }] },
+    { "id": "sqlite__busy", "name": "SQLITE_BUSY", "payload": [{ "name": "conn", "type": "string" }] },
+    { "id": "sqlite__write-done", "name": "A writer has finished its statements", "payload": [{ "name": "conn", "type": "string" }] },
+    { "id": "sqlite__commit", "name": "COMMIT of the write transaction", "payload": [{ "name": "conn", "type": "string" }] },
+    { "id": "sqlite__committed", "name": "Write transaction committed", "payload": [{ "name": "conn", "type": "string" }] },
+    // WAL.
+    { "id": "sqlite__commit-txn", "name": "A write transaction commits one row", "payload": [{ "name": "conn", "type": "string" }] },
+    { "id": "sqlite__txn-committed", "name": "Commit returned", "payload": [{ "name": "rows", "type": "number" }] },
+    { "id": "sqlite__read-begin", "name": "BEGIN and the first read of a read transaction" },
+    { "id": "sqlite__read", "name": "A read (in the open read transaction, else autocommit)" },
+    { "id": "sqlite__read-result", "name": "Rows a read sees", "payload": [{ "name": "rows", "type": "number" }] },
+    { "id": "sqlite__read-end", "name": "COMMIT of the read transaction" },
+    { "id": "sqlite__write-in-read", "name": "A write inside the open read transaction" },
+    { "id": "sqlite__busy-snapshot", "name": "SQLITE_BUSY_SNAPSHOT" },
+    { "id": "sqlite__checkpoint", "name": "PRAGMA wal_checkpoint(PASSIVE)" },
+    { "id": "sqlite__checkpoint-result", "name": "Checkpoint result", "payload": [{ "name": "complete", "type": "boolean" }] },
+    { "id": "sqlite__process-crash", "name": "The process holding the database dies" },
+    { "id": "sqlite__reopen", "name": "The database is opened again" },
+    { "id": "sqlite__reopened", "name": "Rows present after reopening", "payload": [{ "name": "rows", "type": "number" }] },
+    // Commit and checkpoint pipeline at the fsync points.
+    { "id": "sqlite__p-commit", "name": "Commit requested" },
+    { "id": "sqlite__p-wal-write", "name": "WAL frames written to the page cache" },
+    { "id": "sqlite__p-wal-fsync", "name": "WAL fsync" },
+    { "id": "sqlite__p-ack", "name": "Commit acknowledged to the client" },
+    { "id": "sqlite__p-checkpoint", "name": "Checkpoint requested" },
+    { "id": "sqlite__p-ckpt-copy", "name": "Checkpoint copies WAL pages into the database file (page cache)" },
+    { "id": "sqlite__p-db-fsync", "name": "Database file fsync" },
+    { "id": "sqlite__p-wal-reset", "name": "WAL reset (restarted from the beginning)" },
+    { "id": "sqlite__power-loss", "name": "Power loss: the page cache is lost" },
+    { "id": "sqlite__machine-crash-process", "name": "Process crash during the pipeline: the page cache survives" },
+    // Volume and hosts.
+    { "id": "sqlite__host-open", "name": "A host opens the database for writing", "payload": [{ "name": "host", "type": "string" }] },
+    { "id": "sqlite__host-writing", "name": "The host holds its lock and writes", "payload": [{ "name": "host", "type": "string" }] },
+    { "id": "sqlite__host-refused", "name": "The host's open is refused: the previous writer is not fenced", "payload": [{ "name": "host", "type": "string" }] },
+    { "id": "sqlite__fence", "name": "The writer on a host is stopped (fenced)", "payload": [{ "name": "host", "type": "string" }] },
+    { "id": "sqlite__volume-move", "name": "The volume is attached to another host", "payload": [{ "name": "to", "type": "string" }] },
+    // Replica.
+    { "id": "sqlite__b-commit", "name": "A transaction commits on the primary" },
+    { "id": "sqlite__b-committed", "name": "Commit returned on the primary", "payload": [{ "name": "count", "type": "number" }] },
+    { "id": "sqlite__ship", "name": "The replica ships the primary's committed state" },
+    { "id": "sqlite__shipped", "name": "Shipped up to a position", "payload": [{ "name": "count", "type": "number" }] },
+    { "id": "sqlite__primary-lost", "name": "The primary and its volume are lost" },
+    { "id": "sqlite__restore", "name": "Restore from the replica" },
+    { "id": "sqlite__restored", "name": "Transactions present after the restore", "payload": [{ "name": "count", "type": "number" }] }
+  ],
+
+  "behaviors": [
+    {
+      "id": "sqlite__writer-lock",
+      "name": "Write lock and busy timeout",
+      "subject": "sqlite__engine",
+      "description": "One RESERVED lock: the first BEGIN IMMEDIATE gets it, a second waits. The waiter gets the lock when the holder commits first, or SQLITE_BUSY when its own busy timeout expires first.",
+      "initial": "sqlite__lock-free",
+      "variables": [ { "name": "holder", "type": "string", "initial": "" }, { "name": "waiter", "type": "string", "initial": "" } ],
+      "states": [ { "id": "sqlite__lock-free", "name": "Free" }, { "id": "sqlite__lock-held", "name": "Held" }, { "id": "sqlite__lock-contended", "name": "Held, one writer waiting" } ],
+      "transitions": [
+        { "id": "sqlite__lock-grant", "from": "sqlite__lock-free", "to": "sqlite__lock-held", "on": "sqlite__begin-write",
+          "effects": [ { "set": "holder", "to": "event.conn" }, { "emit": "sqlite__write-granted", "payload": { "conn": "event.conn" } } ] },
+        { "id": "sqlite__lock-defect-grant-while-held", "from": "sqlite__lock-held", "to": "sqlite__lock-held", "on": "sqlite__begin-write", "guard": "event.conn != holder", "faultOnly": true,
+          "description": "Defect: a second writer gets the lock while it is held (no write lock at all).",
+          "effects": [ { "set": "holder", "to": "event.conn" }, { "emit": "sqlite__write-granted", "payload": { "conn": "event.conn" } } ] },
+        { "id": "sqlite__lock-wait", "from": "sqlite__lock-held", "to": "sqlite__lock-contended", "on": "sqlite__begin-write", "guard": "event.conn != holder",
+          "effects": [ { "set": "waiter", "to": "event.conn" } ] },
+        { "id": "sqlite__lock-release", "from": "sqlite__lock-held", "to": "sqlite__lock-free", "on": "sqlite__commit", "guard": "event.conn == holder",
+          "effects": [ { "emit": "sqlite__committed", "payload": { "conn": "event.conn" } }, { "set": "holder", "to": "''" } ] },
+        { "id": "sqlite__lock-handover", "from": "sqlite__lock-contended", "to": "sqlite__lock-held", "on": "sqlite__commit", "guard": "event.conn == holder",
+          "effects": [ { "emit": "sqlite__committed", "payload": { "conn": "event.conn" } }, { "emit": "sqlite__write-granted", "payload": { "conn": "waiter" } }, { "set": "holder", "to": "waiter" }, { "set": "waiter", "to": "''" } ] },
+        { "id": "sqlite__lock-defect-ignore-timeout", "from": "sqlite__lock-contended", "to": "sqlite__lock-contended", "on": "sqlite__busy-timeout", "guard": "event.conn == waiter", "faultOnly": true,
+          "description": "Defect: the busy timeout is ignored and the waiter keeps waiting.", "effects": [] },
+        { "id": "sqlite__lock-busy", "from": "sqlite__lock-contended", "to": "sqlite__lock-held", "on": "sqlite__busy-timeout", "guard": "event.conn == waiter",
+          "effects": [ { "emit": "sqlite__busy", "payload": { "conn": "waiter" } }, { "set": "waiter", "to": "''" } ] }
+      ]
+    },
+    {
+      "id": "sqlite__client-a",
+      "name": "Writer A",
+      "subject": "sqlite__clients",
+      "initial": "sqlite__ca-idle",
+      "variables": [ { "name": "timedOut", "type": "boolean", "initial": false } ],
+      "states": [ { "id": "sqlite__ca-idle", "name": "Idle" }, { "id": "sqlite__ca-waiting", "name": "Waiting for the lock" }, { "id": "sqlite__ca-writing", "name": "Writing" }, { "id": "sqlite__ca-committing", "name": "Committing" }, { "id": "sqlite__ca-busy", "name": "Got SQLITE_BUSY" }, { "id": "sqlite__ca-done", "name": "Committed" } ],
+      "transitions": [
+        { "id": "sqlite__ca-start", "from": "sqlite__ca-idle", "to": "sqlite__ca-waiting", "on": "sqlite__go", "guard": "event.conn == 'a'", "effects": [ { "emit": "sqlite__begin-write", "payload": { "conn": "'a'" } } ] },
+        { "id": "sqlite__ca-granted", "from": "sqlite__ca-waiting", "to": "sqlite__ca-writing", "on": "sqlite__write-granted", "guard": "event.conn == 'a'", "effects": [ { "emit": "sqlite__write-done", "after": 10, "source": { "kind": "assumed", "ref": "a writer spends ten ticks inside its transaction" }, "payload": { "conn": "'a'" } } ] },
+        { "id": "sqlite__ca-finish", "from": "sqlite__ca-writing", "to": "sqlite__ca-committing", "on": "sqlite__write-done", "guard": "event.conn == 'a'", "effects": [ { "emit": "sqlite__commit", "payload": { "conn": "'a'" } } ] },
+        { "id": "sqlite__ca-timeout", "from": "sqlite__ca-waiting", "to": "sqlite__ca-waiting", "on": "sqlite__busy-timeout", "guard": "event.conn == 'a'", "effects": [ { "set": "timedOut", "to": true } ] },
+        { "id": "sqlite__ca-got-busy", "from": "sqlite__ca-waiting", "to": "sqlite__ca-busy", "on": "sqlite__busy", "guard": "event.conn == 'a'", "effects": [] },
+        { "id": "sqlite__ca-committed", "from": "sqlite__ca-committing", "to": "sqlite__ca-done", "on": "sqlite__committed", "guard": "event.conn == 'a'", "effects": [] }
+      ]
+    },
+    {
+      "id": "sqlite__client-b",
+      "name": "Writer B",
+      "subject": "sqlite__clients",
+      "initial": "sqlite__cb-idle",
+      "variables": [ { "name": "timedOut", "type": "boolean", "initial": false } ],
+      "states": [ { "id": "sqlite__cb-idle", "name": "Idle" }, { "id": "sqlite__cb-waiting", "name": "Waiting for the lock" }, { "id": "sqlite__cb-writing", "name": "Writing" }, { "id": "sqlite__cb-committing", "name": "Committing" }, { "id": "sqlite__cb-busy", "name": "Got SQLITE_BUSY" }, { "id": "sqlite__cb-done", "name": "Committed" } ],
+      "transitions": [
+        { "id": "sqlite__cb-start", "from": "sqlite__cb-idle", "to": "sqlite__cb-waiting", "on": "sqlite__go", "guard": "event.conn == 'b'", "effects": [ { "emit": "sqlite__begin-write", "payload": { "conn": "'b'" } } ] },
+        { "id": "sqlite__cb-granted", "from": "sqlite__cb-waiting", "to": "sqlite__cb-writing", "on": "sqlite__write-granted", "guard": "event.conn == 'b'", "effects": [ { "emit": "sqlite__write-done", "after": 10, "source": { "kind": "assumed", "ref": "a writer spends ten ticks inside its transaction" }, "payload": { "conn": "'b'" } } ] },
+        { "id": "sqlite__cb-finish", "from": "sqlite__cb-writing", "to": "sqlite__cb-committing", "on": "sqlite__write-done", "guard": "event.conn == 'b'", "effects": [ { "emit": "sqlite__commit", "payload": { "conn": "'b'" } } ] },
+        { "id": "sqlite__cb-timeout", "from": "sqlite__cb-waiting", "to": "sqlite__cb-waiting", "on": "sqlite__busy-timeout", "guard": "event.conn == 'b'", "effects": [ { "set": "timedOut", "to": true } ] },
+        { "id": "sqlite__cb-got-busy", "from": "sqlite__cb-waiting", "to": "sqlite__cb-busy", "on": "sqlite__busy", "guard": "event.conn == 'b'", "effects": [] },
+        { "id": "sqlite__cb-committed", "from": "sqlite__cb-committing", "to": "sqlite__cb-done", "on": "sqlite__committed", "guard": "event.conn == 'b'", "effects": [] }
+      ]
+    },
+    {
+      "id": "sqlite__wal",
+      "name": "WAL snapshots and checkpoints",
+      "subject": "sqlite__engine",
+      "description": "Counts of committed transactions: in the WAL (committed), copied into the database file (checkpointed), and the snapshot of the one open read transaction (readerAt, -1 when none). A process crash keeps everything committed: the page cache survives it.",
+      "initial": "sqlite__wal-open",
+      "variables": [ { "name": "committed", "type": "number", "initial": 0 }, { "name": "checkpointed", "type": "number", "initial": 0 }, { "name": "readerAt", "type": "number", "initial": -1 } ],
+      "states": [ { "id": "sqlite__wal-open", "name": "Open" }, { "id": "sqlite__wal-crashed", "name": "Process crashed" } ],
+      "transitions": [
+        { "id": "sqlite__wal-commit", "from": "sqlite__wal-open", "to": "sqlite__wal-open", "on": "sqlite__commit-txn",
+          "effects": [ { "set": "committed", "to": "committed + 1" }, { "emit": "sqlite__txn-committed", "payload": { "rows": "committed" } } ] },
+        { "id": "sqlite__wal-read-begin", "from": "sqlite__wal-open", "to": "sqlite__wal-open", "on": "sqlite__read-begin",
+          "effects": [ { "set": "readerAt", "to": "committed" }, { "emit": "sqlite__read-result", "payload": { "rows": "committed" } } ] },
+        { "id": "sqlite__wal-defect-read-latest", "from": "sqlite__wal-open", "to": "sqlite__wal-open", "on": "sqlite__read", "guard": "readerAt >= 0", "faultOnly": true,
+          "description": "Defect: a read inside a read transaction sees the latest commit instead of its snapshot.",
+          "effects": [ { "emit": "sqlite__read-result", "payload": { "rows": "committed" } } ] },
+        { "id": "sqlite__wal-read-snapshot", "from": "sqlite__wal-open", "to": "sqlite__wal-open", "on": "sqlite__read", "guard": "readerAt >= 0",
+          "effects": [ { "emit": "sqlite__read-result", "payload": { "rows": "readerAt" } } ] },
+        { "id": "sqlite__wal-read-autocommit", "from": "sqlite__wal-open", "to": "sqlite__wal-open", "on": "sqlite__read", "guard": "readerAt < 0",
+          "effects": [ { "emit": "sqlite__read-result", "payload": { "rows": "committed" } } ] },
+        { "id": "sqlite__wal-read-end", "from": "sqlite__wal-open", "to": "sqlite__wal-open", "on": "sqlite__read-end", "effects": [ { "set": "readerAt", "to": -1 } ] },
+        { "id": "sqlite__wal-busy-snapshot", "from": "sqlite__wal-open", "to": "sqlite__wal-open", "on": "sqlite__write-in-read", "guard": "readerAt >= 0 && readerAt < committed",
+          "effects": [ { "emit": "sqlite__busy-snapshot" } ] },
+        { "id": "sqlite__wal-defect-checkpoint-past-reader", "from": "sqlite__wal-open", "to": "sqlite__wal-open", "on": "sqlite__checkpoint", "faultOnly": true,
+          "description": "Defect: the checkpoint copies the whole WAL even past an open read snapshot.",
+          "effects": [ { "set": "checkpointed", "to": "committed" }, { "emit": "sqlite__checkpoint-result", "payload": { "complete": true } } ] },
+        { "id": "sqlite__wal-checkpoint-partial", "from": "sqlite__wal-open", "to": "sqlite__wal-open", "on": "sqlite__checkpoint", "guard": "readerAt >= 0 && readerAt < committed && readerAt > checkpointed",
+          "effects": [ { "set": "checkpointed", "to": "readerAt" }, { "emit": "sqlite__checkpoint-result", "payload": { "complete": false } } ] },
+        { "id": "sqlite__wal-checkpoint-blocked", "from": "sqlite__wal-open", "to": "sqlite__wal-open", "on": "sqlite__checkpoint", "guard": "readerAt >= 0 && readerAt < committed",
+          "effects": [ { "emit": "sqlite__checkpoint-result", "payload": { "complete": false } } ] },
+        { "id": "sqlite__wal-checkpoint-full", "from": "sqlite__wal-open", "to": "sqlite__wal-open", "on": "sqlite__checkpoint",
+          "effects": [ { "set": "checkpointed", "to": "committed" }, { "emit": "sqlite__checkpoint-result", "payload": { "complete": true } } ] },
+        { "id": "sqlite__wal-process-crash", "from": "sqlite__wal-open", "to": "sqlite__wal-crashed", "on": "sqlite__process-crash", "effects": [ { "set": "readerAt", "to": -1 } ] },
+        { "id": "sqlite__wal-reopen", "from": "sqlite__wal-crashed", "to": "sqlite__wal-open", "on": "sqlite__reopen",
+          "effects": [ { "emit": "sqlite__reopened", "payload": { "rows": "committed" } } ] }
+      ]
+    },
+    {
+      "id": "sqlite__reader",
+      "name": "Reader",
+      "subject": "sqlite__clients",
+      "description": "A read transaction that reads twice and remembers what each read saw (-1 before it).",
+      "initial": "sqlite__rd-idle",
+      "variables": [ { "name": "first", "type": "number", "initial": -1 }, { "name": "second", "type": "number", "initial": -1 } ],
+      "states": [ { "id": "sqlite__rd-idle", "name": "Idle" }, { "id": "sqlite__rd-reading", "name": "Read once" }, { "id": "sqlite__rd-done", "name": "Read twice" } ],
+      "transitions": [
+        { "id": "sqlite__rd-first", "from": "sqlite__rd-idle", "to": "sqlite__rd-reading", "on": "sqlite__read-result", "effects": [ { "set": "first", "to": "event.rows" } ] },
+        { "id": "sqlite__rd-second", "from": "sqlite__rd-reading", "to": "sqlite__rd-done", "on": "sqlite__read-result", "effects": [ { "set": "second", "to": "event.rows" } ] }
+      ]
+    },
+    {
+      "id": "sqlite__pipeline",
+      "name": "Commit and checkpoint at the fsync points",
+      "subject": "sqlite__volume",
+      "description": "Counts of transactions: requested, written to the WAL in the page cache, WAL-fsynced, acknowledged, copied into the database file, database-fsynced, and the last transaction no longer kept by the WAL (walFrom). A power loss keeps what was fsynced: the WAL from walFrom on and the database up to dbSynced; when the WAL was reset past what the database has on disk, only the database survives. A process crash keeps everything written. recovered is -1 until a crash.",
+      "initial": "sqlite__p-running",
+      "variables": [
+        { "name": "requested", "type": "number", "initial": 0 }, { "name": "written", "type": "number", "initial": 0 }, { "name": "synced", "type": "number", "initial": 0 },
+        { "name": "acked", "type": "number", "initial": 0 }, { "name": "dbWritten", "type": "number", "initial": 0 }, { "name": "dbSynced", "type": "number", "initial": 0 },
+        { "name": "walFrom", "type": "number", "initial": 0 }, { "name": "recovered", "type": "number", "initial": -1 }
+      ],
+      "states": [ { "id": "sqlite__p-running", "name": "Running" }, { "id": "sqlite__p-crashed", "name": "Crashed and recovered" } ],
+      "transitions": [
+        { "id": "sqlite__p-defect-ack-on-request", "from": "sqlite__p-running", "to": "sqlite__p-running", "on": "sqlite__p-commit", "faultOnly": true,
+          "description": "Defect: the commit is acknowledged before its WAL frames are even written.",
+          "effects": [ { "set": "requested", "to": "requested + 1" }, { "set": "acked", "to": "acked + 1" }, { "emit": "sqlite__p-wal-write" } ] },
+        { "id": "sqlite__p-request", "from": "sqlite__p-running", "to": "sqlite__p-running", "on": "sqlite__p-commit",
+          "effects": [ { "set": "requested", "to": "requested + 1" }, { "emit": "sqlite__p-wal-write" } ] },
+        { "id": "sqlite__p-write-normal", "from": "sqlite__p-running", "to": "sqlite__p-running", "on": "sqlite__p-wal-write", "faultOnly": true,
+          "description": "synchronous=NORMAL in WAL mode: the commit is acknowledged once its frames are written, without a WAL fsync; the WAL is fsynced before the next checkpoint.",
+          "effects": [ { "set": "written", "to": "written + 1" }, { "set": "acked", "to": "acked + 1" } ] },
+        { "id": "sqlite__p-write", "from": "sqlite__p-running", "to": "sqlite__p-running", "on": "sqlite__p-wal-write",
+          "effects": [ { "set": "written", "to": "written + 1" }, { "emit": "sqlite__p-wal-fsync" } ] },
+        { "id": "sqlite__p-fsync", "from": "sqlite__p-running", "to": "sqlite__p-running", "on": "sqlite__p-wal-fsync",
+          "effects": [ { "set": "synced", "to": "written" }, { "emit": "sqlite__p-ack" } ] },
+        { "id": "sqlite__p-acknowledge", "from": "sqlite__p-running", "to": "sqlite__p-running", "on": "sqlite__p-ack", "effects": [ { "set": "acked", "to": "acked + 1" } ] },
+        { "id": "sqlite__p-checkpoint-start", "from": "sqlite__p-running", "to": "sqlite__p-running", "on": "sqlite__p-checkpoint",
+          "description": "A checkpoint first fsyncs the WAL (it matters with synchronous=NORMAL).",
+          "effects": [ { "set": "synced", "to": "written" }, { "emit": "sqlite__p-ckpt-copy" } ] },
+        { "id": "sqlite__p-defect-reset-before-sync", "from": "sqlite__p-running", "to": "sqlite__p-running", "on": "sqlite__p-ckpt-copy", "faultOnly": true,
+          "description": "Defect: the WAL is reset as soon as its pages are copied, before the database file is fsynced.",
+          "effects": [ { "set": "dbWritten", "to": "synced" }, { "set": "walFrom", "to": "synced" }, { "emit": "sqlite__p-db-fsync" } ] },
+        { "id": "sqlite__p-copy", "from": "sqlite__p-running", "to": "sqlite__p-running", "on": "sqlite__p-ckpt-copy",
+          "effects": [ { "set": "dbWritten", "to": "synced" }, { "emit": "sqlite__p-db-fsync" } ] },
+        { "id": "sqlite__p-db-sync", "from": "sqlite__p-running", "to": "sqlite__p-running", "on": "sqlite__p-db-fsync",
+          "effects": [ { "set": "dbSynced", "to": "dbWritten" }, { "emit": "sqlite__p-wal-reset" } ] },
+        { "id": "sqlite__p-reset", "from": "sqlite__p-running", "to": "sqlite__p-running", "on": "sqlite__p-wal-reset", "effects": [ { "set": "walFrom", "to": "dbSynced" } ] },
+        { "id": "sqlite__p-power-loss-intact", "from": "sqlite__p-running", "to": "sqlite__p-crashed", "on": "sqlite__power-loss", "guard": "walFrom <= dbSynced",
+          "effects": [ { "set": "recovered", "to": "synced" } ] },
+        { "id": "sqlite__p-power-loss-gap", "from": "sqlite__p-running", "to": "sqlite__p-crashed", "on": "sqlite__power-loss",
+          "effects": [ { "set": "recovered", "to": "dbSynced" } ] },
+        { "id": "sqlite__p-process-crash", "from": "sqlite__p-running", "to": "sqlite__p-crashed", "on": "sqlite__machine-crash-process",
+          "effects": [ { "set": "recovered", "to": "written" } ] }
+      ]
+    },
+    {
+      "id": "sqlite__hosts",
+      "name": "Hosts sharing a volume",
+      "subject": "sqlite__volume",
+      "description": "SQLite's file lock lives in the lock table of the host that took it. After the volume moves, the new host's table is empty, so its open succeeds while the old host's process may still write. The protection modelled is fencing: an open on a host is refused until the writer on the other host is fenced.",
+      "initial": "sqlite__hosts-running",
+      "variables": [
+        { "name": "attached", "type": "string", "initial": "a" },
+        { "name": "writingA", "type": "boolean", "initial": false }, { "name": "writingB", "type": "boolean", "initial": false },
+        { "name": "fencedA", "type": "boolean", "initial": false }, { "name": "fencedB", "type": "boolean", "initial": false }
+      ],
+      "states": [ { "id": "sqlite__hosts-running", "name": "Running" } ],
+      "transitions": [
+        { "id": "sqlite__hosts-open-a", "from": "sqlite__hosts-running", "to": "sqlite__hosts-running", "on": "sqlite__host-open", "guard": "event.host == 'a' && attached == 'a' && !writingA && (!writingB || fencedB)",
+          "effects": [ { "set": "writingA", "to": true }, { "set": "fencedA", "to": false }, { "emit": "sqlite__host-writing", "payload": { "host": "'a'" } } ] },
+        { "id": "sqlite__hosts-defect-open-b-unfenced", "from": "sqlite__hosts-running", "to": "sqlite__hosts-running", "on": "sqlite__host-open", "guard": "event.host == 'b' && attached == 'b' && !writingB", "faultOnly": true,
+          "description": "Defect: host B relies on SQLite's own file lock, which its lock table grants because the lock was taken on host A.",
+          "effects": [ { "set": "writingB", "to": true }, { "emit": "sqlite__host-writing", "payload": { "host": "'b'" } } ] },
+        { "id": "sqlite__hosts-open-b", "from": "sqlite__hosts-running", "to": "sqlite__hosts-running", "on": "sqlite__host-open", "guard": "event.host == 'b' && attached == 'b' && !writingB && (!writingA || fencedA)",
+          "effects": [ { "set": "writingB", "to": true }, { "set": "fencedB", "to": false }, { "emit": "sqlite__host-writing", "payload": { "host": "'b'" } } ] },
+        { "id": "sqlite__hosts-refuse", "from": "sqlite__hosts-running", "to": "sqlite__hosts-running", "on": "sqlite__host-open",
+          "effects": [ { "emit": "sqlite__host-refused", "payload": { "host": "event.host" } } ] },
+        { "id": "sqlite__hosts-fence-a", "from": "sqlite__hosts-running", "to": "sqlite__hosts-running", "on": "sqlite__fence", "guard": "event.host == 'a'",
+          "effects": [ { "set": "writingA", "to": false }, { "set": "fencedA", "to": true } ] },
+        { "id": "sqlite__hosts-fence-b", "from": "sqlite__hosts-running", "to": "sqlite__hosts-running", "on": "sqlite__fence", "guard": "event.host == 'b'",
+          "effects": [ { "set": "writingB", "to": false }, { "set": "fencedB", "to": true } ] },
+        { "id": "sqlite__hosts-move", "from": "sqlite__hosts-running", "to": "sqlite__hosts-running", "on": "sqlite__volume-move", "effects": [ { "set": "attached", "to": "event.to" } ] }
+      ]
+    },
+    {
+      "id": "sqlite__backup",
+      "name": "Replica shipping",
+      "subject": "sqlite__replica",
+      "description": "The primary's committed count, the count last shipped to the replica, and what a restore after losing the primary brings back (-1 before a restore).",
+      "initial": "sqlite__b-up",
+      "variables": [ { "name": "committed", "type": "number", "initial": 0 }, { "name": "shipped", "type": "number", "initial": 0 }, { "name": "restored", "type": "number", "initial": -1 } ],
+      "states": [ { "id": "sqlite__b-up", "name": "Primary up" }, { "id": "sqlite__b-lost", "name": "Primary lost" }, { "id": "sqlite__b-restored", "name": "Restored" } ],
+      "transitions": [
+        { "id": "sqlite__b-commit-ok", "from": "sqlite__b-up", "to": "sqlite__b-up", "on": "sqlite__b-commit",
+          "effects": [ { "set": "committed", "to": "committed + 1" }, { "emit": "sqlite__b-committed", "payload": { "count": "committed" } } ] },
+        { "id": "sqlite__b-ship-ok", "from": "sqlite__b-up", "to": "sqlite__b-up", "on": "sqlite__ship",
+          "effects": [ { "set": "shipped", "to": "committed" }, { "emit": "sqlite__shipped", "payload": { "count": "committed" } } ] },
+        { "id": "sqlite__b-lose", "from": "sqlite__b-up", "to": "sqlite__b-lost", "on": "sqlite__primary-lost", "effects": [] },
+        { "id": "sqlite__b-defect-restore-latest", "from": "sqlite__b-lost", "to": "sqlite__b-restored", "on": "sqlite__restore", "faultOnly": true,
+          "description": "Defect: the restore claims the primary's last commit, which was never shipped.",
+          "effects": [ { "set": "restored", "to": "committed" }, { "emit": "sqlite__restored", "payload": { "count": "committed" } } ] },
+        { "id": "sqlite__b-restore-ok", "from": "sqlite__b-lost", "to": "sqlite__b-restored", "on": "sqlite__restore",
+          "effects": [ { "set": "restored", "to": "shipped" }, { "emit": "sqlite__restored", "payload": { "count": "shipped" } } ] }
+      ]
+    }
+  ],
+
+  "faults": [
+    { "id": "sqlite__no-write-lock", "name": "No write lock", "kind": "enable-transition", "transition": "sqlite__lock-defect-grant-while-held", "description": "A second writer is granted the lock while the first holds it." },
+    { "id": "sqlite__timeout-ignored", "name": "Busy timeout ignored", "kind": "enable-transition", "transition": "sqlite__lock-defect-ignore-timeout", "description": "The lock keeps a writer waiting after its busy timeout." },
+    { "id": "sqlite__snapshot-ignored", "name": "Read snapshot ignored", "kind": "enable-transition", "transition": "sqlite__wal-defect-read-latest", "description": "A read inside a read transaction sees later commits." },
+    { "id": "sqlite__checkpoint-ignores-readers", "name": "Checkpoint ignores readers", "kind": "enable-transition", "transition": "sqlite__wal-defect-checkpoint-past-reader", "description": "The checkpoint copies past an open read snapshot." },
+    { "id": "sqlite__synchronous-normal", "name": "synchronous=NORMAL", "kind": "enable-transition", "transition": "sqlite__p-write-normal", "description": "Commits are acknowledged without a WAL fsync (PRAGMA synchronous=NORMAL in WAL mode)." },
+    { "id": "sqlite__ack-before-write", "name": "Acknowledged before written", "kind": "enable-transition", "transition": "sqlite__p-defect-ack-on-request", "description": "A commit is acknowledged before its WAL frames reach the page cache." },
+    { "id": "sqlite__reset-before-db-fsync", "name": "WAL reset before database fsync", "kind": "enable-transition", "transition": "sqlite__p-defect-reset-before-sync", "description": "The checkpoint resets the WAL before the database file is fsynced." },
+    { "id": "sqlite__slow-db-fsync", "name": "Slow database fsync", "kind": "delay-event", "event": "sqlite__p-db-fsync", "by": 5, "description": "The database file's fsync takes five ticks." },
+    { "id": "sqlite__slow-wal-write", "name": "Slow WAL write", "kind": "delay-event", "event": "sqlite__p-wal-write", "by": 5, "description": "Writing the WAL frames takes five ticks." },
+    { "id": "sqlite__power-loss-during", "name": "Power loss during the pipeline", "kind": "inject-event", "event": "sqlite__power-loss", "at": 0, "description": "Power is lost at the tick of the commits; exploration delivers it before or after each simultaneous step, so at every fsync point." },
+    { "id": "sqlite__process-crash-during", "name": "Process crash during the pipeline", "kind": "inject-event", "event": "sqlite__machine-crash-process", "at": 0, "description": "The process dies at the tick of the commits, at any point exploration chooses." },
+    { "id": "sqlite__unfenced-open", "name": "Open relies on SQLite's lock alone", "kind": "enable-transition", "transition": "sqlite__hosts-defect-open-b-unfenced", "description": "Host B opens the moved volume without fencing host A." },
+    { "id": "sqlite__ship-missed", "name": "A shipment is missed", "kind": "drop-event", "event": "sqlite__ship", "occurrence": 1, "description": "The first shipment to the replica does not happen." },
+    { "id": "sqlite__restore-claims-latest", "name": "Restore claims the latest commit", "kind": "enable-transition", "transition": "sqlite__b-defect-restore-latest", "description": "The restore reports the primary's latest commit as restored." }
+  ],
+
+  "scenarios": [
+    {
+      "id": "sqlite__two-writers",
+      "name": "Two writers race for the lock; busy timeout before the holder commits",
+      "behaviors": ["sqlite__writer-lock", "sqlite__client-a", "sqlite__client-b"],
+      "steps": [
+        { "at": 0, "event": "sqlite__go", "payload": { "conn": "a" } },
+        { "at": 0, "event": "sqlite__go", "payload": { "conn": "b" } },
+        { "at": 5, "event": "sqlite__busy-timeout", "payload": { "conn": "a" } },
+        { "at": 5, "event": "sqlite__busy-timeout", "payload": { "conn": "b" } }
+      ]
+    },
+    {
+      "id": "sqlite__writer-waits",
+      "name": "Two writers race for the lock; the holder commits before the busy timeout",
+      "behaviors": ["sqlite__writer-lock", "sqlite__client-a", "sqlite__client-b"],
+      "steps": [
+        { "at": 0, "event": "sqlite__go", "payload": { "conn": "a" } },
+        { "at": 0, "event": "sqlite__go", "payload": { "conn": "b" } },
+        { "at": 20, "event": "sqlite__busy-timeout", "payload": { "conn": "a" } },
+        { "at": 20, "event": "sqlite__busy-timeout", "payload": { "conn": "b" } }
+      ]
+    },
+    {
+      "id": "sqlite__snapshot-and-checkpoint",
+      "name": "A read transaction across commits and checkpoints",
+      "behaviors": ["sqlite__wal", "sqlite__reader"],
+      "steps": [
+        { "at": 0, "event": "sqlite__commit-txn", "payload": { "conn": "w" } },
+        { "at": 1, "event": "sqlite__commit-txn", "payload": { "conn": "w" } },
+        { "at": 1, "event": "sqlite__read-begin" },
+        { "at": 2, "event": "sqlite__commit-txn", "payload": { "conn": "w" } },
+        { "at": 2, "event": "sqlite__checkpoint" },
+        { "at": 3, "event": "sqlite__read" },
+        { "at": 3, "event": "sqlite__commit-txn", "payload": { "conn": "w" } },
+        { "at": 4, "event": "sqlite__read-end" },
+        { "at": 4, "event": "sqlite__checkpoint" }
+      ]
+    },
+    {
+      "id": "sqlite__power-loss-anywhere",
+      "name": "Two commits and a checkpoint; power may be lost at any fsync point",
+      "behaviors": ["sqlite__pipeline"],
+      "faults": ["sqlite__power-loss-during"],
+      "steps": [
+        { "at": 0, "event": "sqlite__p-commit" },
+        { "at": 0, "event": "sqlite__p-commit" },
+        { "at": 0, "event": "sqlite__p-checkpoint" }
+      ]
+    },
+    {
+      "id": "sqlite__power-loss-after-acks",
+      "name": "Two commits; power is lost one tick later, before the checkpoint",
+      "behaviors": ["sqlite__pipeline"],
+      "steps": [
+        { "at": 0, "event": "sqlite__p-commit" },
+        { "at": 0, "event": "sqlite__p-commit" },
+        { "at": 1, "event": "sqlite__power-loss" },
+        { "at": 2, "event": "sqlite__p-checkpoint" }
+      ]
+    },
+    {
+      "id": "sqlite__power-loss-after-checkpoint",
+      "name": "Two commits, a checkpoint one tick later, power lost the tick after",
+      "behaviors": ["sqlite__pipeline"],
+      "steps": [
+        { "at": 0, "event": "sqlite__p-commit" },
+        { "at": 0, "event": "sqlite__p-commit" },
+        { "at": 1, "event": "sqlite__p-checkpoint" },
+        { "at": 2, "event": "sqlite__power-loss" }
+      ]
+    },
+    {
+      "id": "sqlite__process-crash-anywhere",
+      "name": "Two commits under synchronous=NORMAL or FULL; the process may die at any point",
+      "behaviors": ["sqlite__pipeline"],
+      "faults": ["sqlite__synchronous-normal", "sqlite__process-crash-during"],
+      "steps": [
+        { "at": 0, "event": "sqlite__p-commit" },
+        { "at": 0, "event": "sqlite__p-commit" }
+      ]
+    },
+    {
+      "id": "sqlite__process-crash-after-acks",
+      "name": "Two commits; the process dies one tick later",
+      "behaviors": ["sqlite__pipeline"],
+      "steps": [
+        { "at": 0, "event": "sqlite__p-commit" },
+        { "at": 0, "event": "sqlite__p-commit" },
+        { "at": 1, "event": "sqlite__machine-crash-process" }
+      ]
+    },
+    {
+      "id": "sqlite__volume-moves",
+      "name": "The volume moves from host A to host B while A writes",
+      "behaviors": ["sqlite__hosts"],
+      "steps": [
+        { "at": 0, "event": "sqlite__host-open", "payload": { "host": "a" } },
+        { "at": 1, "event": "sqlite__volume-move", "payload": { "to": "b" } },
+        { "at": 1, "event": "sqlite__host-open", "payload": { "host": "b" } },
+        { "at": 1, "event": "sqlite__fence", "payload": { "host": "a" } },
+        { "at": 2, "event": "sqlite__host-open", "payload": { "host": "b" } }
+      ]
+    },
+    {
+      "id": "sqlite__backup-and-restore",
+      "name": "Commits shipped every two transactions, primary lost, restore",
+      "behaviors": ["sqlite__backup"],
+      "steps": [
+        { "at": 0, "event": "sqlite__b-commit" },
+        { "at": 0, "event": "sqlite__b-commit" },
+        { "at": 1, "event": "sqlite__ship" },
+        { "at": 2, "event": "sqlite__b-commit" },
+        { "at": 2, "event": "sqlite__b-commit" },
+        { "at": 3, "event": "sqlite__ship" },
+        { "at": 4, "event": "sqlite__b-commit" },
+        { "at": 5, "event": "sqlite__primary-lost" },
+        { "at": 6, "event": "sqlite__restore" }
+      ]
+    }
+  ],
+
+  "claims": [
+    {
+      "id": "sqlite__single-writer",
+      "kind": "invariant",
+      "statement": "At most one connection writes at a time: the two writers are never both inside a write transaction.",
+      "subjects": ["sqlite__writer-lock"],
+      "evaluate": { "method": "state-invariant", "scenarios": ["sqlite__two-writers", "sqlite__writer-waits"],
+        "expr": "!(sqlite__client-a.state == 'sqlite__ca-writing' && sqlite__client-b.state == 'sqlite__cb-writing')",
+        "negatives": [ { "scenario": "sqlite__two-writers", "faults": ["sqlite__no-write-lock"], "note": "Without the write lock both writers are inside a transaction at once." } ] }
+    },
+    {
+      "id": "sqlite__busy-timeout-honoured",
+      "kind": "invariant",
+      "statement": "A writer whose busy timeout has expired while it waits never gets the lock: it gets SQLITE_BUSY.",
+      "subjects": ["sqlite__writer-lock"],
+      "evaluate": { "method": "state-invariant", "scenarios": ["sqlite__two-writers"],
+        "expr": "!(sqlite__client-a.timedOut && sqlite__client-a.state == 'sqlite__ca-writing') && !(sqlite__client-b.timedOut && sqlite__client-b.state == 'sqlite__cb-writing')",
+        "negatives": [ { "scenario": "sqlite__two-writers", "faults": ["sqlite__timeout-ignored"], "note": "If the lock ignores the timeout, the waiter is granted the lock when the holder commits, after its timeout." } ] }
+    },
+    {
+      "id": "sqlite__waiter-gets-lock",
+      "kind": "temporal",
+      "statement": "When the holder commits before the waiter's busy timeout, both writers commit.",
+      "subjects": ["sqlite__writer-lock"],
+      "evaluate": { "method": "eventually", "scenarios": ["sqlite__writer-waits"],
+        "expr": "sqlite__client-a.state == 'sqlite__ca-done' && sqlite__client-b.state == 'sqlite__cb-done'",
+        "negatives": [ { "scenario": "sqlite__writer-waits", "faults": ["sqlite__no-write-lock"], "note": "Without the lock the second writer's commit is not the holder's and is ignored." } ] }
+    },
+    {
+      "id": "sqlite__read-snapshot-stable",
+      "kind": "invariant",
+      "statement": "A read transaction sees the same committed state on every read, whatever commits meanwhile.",
+      "subjects": ["sqlite__wal"],
+      "evaluate": { "method": "state-invariant", "scenarios": ["sqlite__snapshot-and-checkpoint"],
+        "expr": "sqlite__reader.second < 0 || sqlite__reader.second == sqlite__reader.first",
+        "negatives": [ { "scenario": "sqlite__snapshot-and-checkpoint", "faults": ["sqlite__snapshot-ignored"] } ] }
+    },
+    {
+      "id": "sqlite__checkpoint-respects-readers",
+      "kind": "invariant",
+      "statement": "A checkpoint never copies into the database file a transaction newer than an open read snapshot.",
+      "subjects": ["sqlite__wal"],
+      "evaluate": { "method": "state-invariant", "scenarios": ["sqlite__snapshot-and-checkpoint"],
+        "expr": "sqlite__wal.readerAt < 0 || sqlite__wal.checkpointed <= sqlite__wal.readerAt",
+        "negatives": [ { "scenario": "sqlite__snapshot-and-checkpoint", "faults": ["sqlite__checkpoint-ignores-readers"] } ] }
+    },
+    {
+      "id": "sqlite__acked-survives-power-loss",
+      "kind": "invariant",
+      "statement": "With synchronous=FULL, every acknowledged commit survives a power loss at any fsync point of a commit or a checkpoint.",
+      "subjects": ["sqlite__pipeline"],
+      "evaluate": { "method": "state-invariant", "scenarios": ["sqlite__power-loss-anywhere", "sqlite__power-loss-after-acks", "sqlite__power-loss-after-checkpoint"],
+        "expr": "sqlite__pipeline.recovered < 0 || sqlite__pipeline.recovered >= sqlite__pipeline.acked",
+        "negatives": [
+          { "scenario": "sqlite__power-loss-after-acks", "faults": ["sqlite__synchronous-normal"], "note": "synchronous=NORMAL acknowledges before the WAL fsync, so a power loss loses acknowledged commits." },
+          { "scenario": "sqlite__power-loss-after-checkpoint", "faults": ["sqlite__reset-before-db-fsync", "sqlite__slow-db-fsync"], "note": "Resetting the WAL before the database fsync loses the checkpointed commits when power fails in between." }
+        ] }
+    },
+    {
+      "id": "sqlite__acked-survives-process-crash",
+      "kind": "invariant",
+      "statement": "A process crash loses no acknowledged commit, with synchronous=NORMAL as with FULL: the page cache survives it.",
+      "subjects": ["sqlite__pipeline"],
+      "evaluate": { "method": "state-invariant", "scenarios": ["sqlite__process-crash-anywhere", "sqlite__process-crash-after-acks"],
+        "expr": "sqlite__pipeline.recovered < 0 || sqlite__pipeline.recovered >= sqlite__pipeline.acked",
+        "negatives": [ { "scenario": "sqlite__process-crash-after-acks", "faults": ["sqlite__ack-before-write", "sqlite__slow-wal-write"], "note": "A commit acknowledged before its frames are written is lost by a process crash." } ] }
+    },
+    {
+      "id": "sqlite__fenced-single-host",
+      "kind": "invariant",
+      "statement": "With fencing, at most one host writes the database file, also when the volume moves to another host.",
+      "subjects": ["sqlite__hosts"],
+      "evaluate": { "method": "state-invariant", "scenarios": ["sqlite__volume-moves"],
+        "expr": "!(sqlite__hosts.writingA && sqlite__hosts.writingB)",
+        "negatives": [ { "scenario": "sqlite__volume-moves", "faults": ["sqlite__unfenced-open"], "note": "SQLite's file lock alone: host B's lock table is empty, so B writes while A still does." } ] }
+    },
+    {
+      "id": "sqlite__replica-lag-bounded",
+      "kind": "invariant",
+      "statement": "The replica is never more than two transactions behind the primary when it ships every two transactions.",
+      "subjects": ["sqlite__backup"],
+      "evaluate": { "method": "state-invariant", "scenarios": ["sqlite__backup-and-restore"],
+        "expr": "sqlite__backup.committed - sqlite__backup.shipped <= 2",
+        "negatives": [ { "scenario": "sqlite__backup-and-restore", "faults": ["sqlite__ship-missed"] } ] }
+    },
+    {
+      "id": "sqlite__restore-is-shipped-prefix",
+      "kind": "invariant",
+      "statement": "A restore brings back exactly the last shipped state: a prefix of the committed transactions, losing the ones committed after the last shipment.",
+      "subjects": ["sqlite__backup"],
+      "evaluate": { "method": "state-invariant", "scenarios": ["sqlite__backup-and-restore"],
+        "expr": "sqlite__backup.restored < 0 || (sqlite__backup.restored == sqlite__backup.shipped && sqlite__backup.restored <= sqlite__backup.committed)",
+        "negatives": [ { "scenario": "sqlite__backup-and-restore", "faults": ["sqlite__restore-claims-latest"] } ] }
+    }
+  ]
+}

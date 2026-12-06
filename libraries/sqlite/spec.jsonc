@@ -1,0 +1,15 @@
+{
+  // The check specification of the SQLite model library: it imports the library, so the library's claims
+  // are evaluated and explored here (node cli/exegra.js claims --specs libraries --project sqlite), and it
+  // holds the fidelity claims: traces recorded on real SQLite (fidelity/*.jsonl, tools/library-fidelity.js)
+  // replay through the library's engine machines.
+  "exegra": "0.1",
+  "system": {
+    "id": "sqlite-library-check",
+    "name": "SQLite model library: checks",
+    "description": "Imports the SQLite model library and checks it: its own claims by exploration, and its fidelity against traces recorded on real SQLite."
+  },
+  "imports": [
+    { "id": "use-sqlite", "library": "sqlite", "versions": { "min": "1.0.0", "below": "2.0.0" } }
+  ]
+}
