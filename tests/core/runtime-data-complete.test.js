@@ -74,6 +74,8 @@ const STORES = [
   { file: 'tools/build-formal-wasm.js', needle: 'writeFileSync(rsp', locators: ['linker response files'], store: 'formal-wasm-build-output' },
   { file: 'tools/outcomes-playwright-reporter.js', needle: 'writeFileSync(OUTPUT', locators: ['.outcomes/playwright.json'], store: 'test-outcomes-file' },
   { file: 'tools/cargo-outcomes.js', needle: 'writeFileSync(out, `${JSON.stringify(doc', locators: ['.outcomes/cargo.json'], store: 'test-outcomes-file' },
+  { file: 'tools/library-fidelity.js', needle: 'writeFileSync(traceFile(name)', locators: ['libraries/<id>/fidelity/'], store: 'library-fidelity-traces' },
+  { file: 'tools/library-fidelity.js', needle: "'recorded.json'", locators: ['libraries/<id>/fidelity/', 'recorded.json'], store: 'library-fidelity-traces' },
   { file: 'tools/trace-reads.js', needle: 'writeFileSync(path.join(dir', locators: ['tools/trace-reads.js'], store: 'test-outcomes-file' },
   { file: 'cli/commands.js', needle: 'writeFileSync(file, `${JSON.stringify(link', locators: ['exegra project register'], store: 'project-pointer' },
   { file: 'tools/split-spec.js', needle: 'writeFileSync(path.join(dir, name), t)', locators: ['tools/split-spec.js'], store: 'specification-text' },

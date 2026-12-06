@@ -36,7 +36,7 @@
    "kind": "system",
    "implicit": false,
    "knowledge": "transparent",
-   "elements": 621
+   "elements": 626
   },
   {
    "id": "external-test-runner",
@@ -426,6 +426,7 @@
    "lifted": true,
    "witnesses": [
     "markdown-importer-depends-on-jsonc-parser",
+    "model-libraries-depends-on-jsonc-parser-library",
     "parser-depends-on-jsonc-parser",
     "register-importer-depends-on-jsonc-parser-library",
     "spec-layers-depends-on-jsonc-parser",
@@ -434,21 +435,22 @@
     "workspace-service-depends-on-jsonc-parser"
    ],
    "summary": {
-    "count": 7,
+    "count": 8,
     "kinds": {
-     "depends-on": 7
+     "depends-on": 8
     },
     "contracts": [],
     "carries": [],
     "delivery": [],
     "provenance": {
-     "declared": 7
+     "declared": 8
     },
     "ports": []
    },
    "footprint": {
     "witnesses": [
      "markdown-importer-depends-on-jsonc-parser",
+     "model-libraries-depends-on-jsonc-parser-library",
      "parser-depends-on-jsonc-parser",
      "register-importer-depends-on-jsonc-parser-library",
      "spec-layers-depends-on-jsonc-parser",
@@ -830,6 +832,7 @@
    "agent-cli-calls-verification-pipeline",
    "agent-cli-calls-workspace-service",
    "agent-cli-data-flow-workspace-service",
+   "agent-cli-invokes-model-libraries",
    "agent-cli-invokes-project-drivers",
    "agent-cli-invokes-semantic-abstraction",
    "agent-cli-invokes-ts-plugin",
@@ -953,6 +956,7 @@
    "extracted:imports:cli/context.js=>src/core/concordance.js",
    "extracted:imports:cli/context.js=>src/core/engine.js",
    "extracted:imports:cli/context.js=>src/core/layers.js",
+   "extracted:imports:cli/context.js=>src/core/libraries.js",
    "extracted:imports:cli/context.js=>src/core/operations.js",
    "extracted:imports:cli/context.js=>src/core/project.js",
    "extracted:imports:cli/context.js=>src/core/query.js",
@@ -1322,6 +1326,7 @@
    "extracted:imports:formal/Main.lean=>formal/Exegra/ProveB.lean",
    "extracted:imports:formal/Main.lean=>formal/Exegra/ProveKernel.lean",
    "extracted:imports:formal/Main.lean=>formal/Exegra/ProveLive.lean",
+   "extracted:imports:src/app/disk-reload.js=>src/core/libraries.js",
    "extracted:imports:src/app/engine-runner.js=>src/core/engine.js",
    "extracted:imports:src/app/engine-worker.js=>src/core/engine.js",
    "extracted:imports:src/app/main.js=>src/app/session.js",
@@ -1348,6 +1353,7 @@
    "extracted:imports:src/app/session.js=>src/core/engine.js",
    "extracted:imports:src/app/session.js=>src/core/flows.js",
    "extracted:imports:src/app/session.js=>src/core/layout.js",
+   "extracted:imports:src/app/session.js=>src/core/libraries.js",
    "extracted:imports:src/app/session.js=>src/core/project.js",
    "extracted:imports:src/app/session.js=>src/core/projections.js",
    "extracted:imports:src/app/session.js=>src/core/query.js",
@@ -1619,6 +1625,9 @@
    "extracted:imports:src/core/ledger.js=>src/core/hand-code.js",
    "extracted:imports:src/core/ledger.js=>src/core/identity.js",
    "extracted:imports:src/core/ledger.js=>src/core/unlifted.js",
+   "extracted:imports:src/core/libraries.js=>src/core/analyze.js",
+   "extracted:imports:src/core/libraries.js=>src/core/layers.js",
+   "extracted:imports:src/core/libraries.js=>src/core/metamodel.json",
    "extracted:imports:src/core/machine-coverage.js=>src/core/codegen-model.js",
    "extracted:imports:src/core/machine-coverage.js=>src/core/engine.js",
    "extracted:imports:src/core/machine-coverage.js=>src/core/expr.js",
@@ -1649,6 +1658,7 @@
    "extracted:imports:src/core/project.js=>src/core/hash.js",
    "extracted:imports:src/core/project.js=>src/core/integrity.js",
    "extracted:imports:src/core/project.js=>src/core/layers.js",
+   "extracted:imports:src/core/project.js=>src/core/libraries.js",
    "extracted:imports:src/core/project.js=>src/core/operations.js",
    "extracted:imports:src/core/project.js=>src/core/own.js",
    "extracted:imports:src/core/projections.js=>src/core/abstraction.js",
@@ -1972,6 +1982,12 @@
    "extracted:imports:tools/import-scan.js=>tools/tree-stamp.js",
    "extracted:imports:tools/lean-theorems.js=>src/core/facts.js",
    "extracted:imports:tools/lean-theorems.js=>tools/tree-stamp.js",
+   "extracted:imports:tools/library-fidelity.js=>src/core/libraries.js",
+   "extracted:imports:tools/library-fidelity.js=>src/core/project.js",
+   "extracted:imports:tools/library-fidelity.js=>src/core/recorded-trace.js",
+   "extracted:imports:tools/library-fidelity.js=>src/core/replay.js",
+   "extracted:imports:tools/library-fidelity.js=>tools/pg-wire.js",
+   "extracted:imports:tools/library-fidelity.js=>tools/workspace.js",
    "extracted:imports:tools/make-benchmark.js=>src/core/analyze.js",
    "extracted:imports:tools/observe.js=>src/core/extraction.js",
    "extracted:imports:tools/observe.js=>tools/extract.js",
@@ -1999,6 +2015,7 @@
    "extracted:imports:tools/tree-stamp.js=>src/core/facts.js",
    "extracted:imports:tools/vite-plugin-exegra.js=>tools/spec-manifest.js",
    "extracted:imports:tools/vite-plugin-exegra.js=>tools/workspace.js",
+   "extracted:imports:tools/workspace.js=>src/core/libraries.js",
    "extracted:imports:tools/workspace.js=>tools/spec-manifest.js",
    "extracted:imports:vite.config.js=>tools/vite-plugin-exegra.js",
    "fn-elaborator-calls-lean-call-boundary",
@@ -2037,6 +2054,9 @@
    "lean-call-boundary-calls-model-derivation",
    "lean-call-boundary-calls-model-hash",
    "lean-call-boundary-calls-req-step",
+   "library-fidelity-invokes-model-libraries",
+   "library-fidelity-invokes-self-model-replay",
+   "library-fidelity-invokes-workspace-service",
    "load-aspect-depends-on-resource-model",
    "load-aspect-depends-on-workload-model",
    "machine-coverage-calls-expression-language",
@@ -2051,6 +2071,9 @@
    "metric-claims-calls-verdict-boundary",
    "metric-claims-reads-performance-metrics",
    "model-derivation-calls-model-hash",
+   "model-libraries-invokes-spec-layers",
+   "model-libraries-invokes-validator",
+   "model-libraries-reads-metamodel",
    "model-revisions-calls-identity-and-spelling",
    "model-revisions-reads-metamodel",
    "overlay-calls-session",
@@ -2118,6 +2141,7 @@
    "session-calls-transactions",
    "session-data-flow-layout-engine",
    "session-data-flow-persistence-client",
+   "session-invokes-model-libraries",
    "session-invokes-queries",
    "session-invokes-semantic-abstraction",
    "session-reads-transactions",
@@ -2216,6 +2240,7 @@
    "transactions-calls-spec-layers",
    "transactions-calls-validator",
    "transactions-data-flow-session",
+   "transactions-invokes-model-libraries",
    "transactions-reads-metamodel",
    "validator-calls-contract-conformance",
    "validator-calls-data-cases-evaluator",
@@ -2309,6 +2334,7 @@
     "markdown-importer-calls-filesystem",
     "markdown-importer-depends-on-jsonc-parser",
     "markdown-importer-reads-markdown-specification-source",
+    "model-libraries-depends-on-jsonc-parser-library",
     "parser-depends-on-jsonc-parser",
     "persistence-client-depends-on-browser-platform",
     "register-importer-calls-filesystem",
@@ -2369,6 +2395,7 @@
    "out": [],
    "in": [
     "markdown-importer-depends-on-jsonc-parser",
+    "model-libraries-depends-on-jsonc-parser-library",
     "parser-depends-on-jsonc-parser",
     "register-importer-depends-on-jsonc-parser-library",
     "spec-layers-depends-on-jsonc-parser",
@@ -2591,6 +2618,7 @@
       "dom-helpers-depends-on-browser-platform",
       "lean-call-boundary-depends-on-javascript-runtime",
       "markdown-importer-depends-on-jsonc-parser",
+      "model-libraries-depends-on-jsonc-parser-library",
       "parser-depends-on-jsonc-parser",
       "persistence-client-depends-on-browser-platform",
       "register-importer-depends-on-jsonc-parser-library",
@@ -2742,6 +2770,7 @@
      "contract": null,
      "witnesses": [
       "markdown-importer-depends-on-jsonc-parser",
+      "model-libraries-depends-on-jsonc-parser-library",
       "parser-depends-on-jsonc-parser",
       "register-importer-depends-on-jsonc-parser-library",
       "spec-layers-depends-on-jsonc-parser",

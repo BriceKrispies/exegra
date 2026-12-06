@@ -14926,7 +14926,7 @@
   },
   {
    "claim": "model-library-imports-compose",
-   "ref": "tests/core/libraries.test.js#an imported library joins the model and its machine runs beside the importer's in one engine input",
+   "ref": "tests/core/libraries.test.js#an imported library joins the model and its machine runs beside the machines of the importer in one engine input",
    "file": "tests/core/libraries.test.js",
    "line": 38
   },
@@ -14950,13 +14950,13 @@
   },
   {
    "claim": "model-library-imports-compose",
-   "ref": "tests/core/libraries.test.js#the CLI resolves imports from the repository's libraries directory",
+   "ref": "tests/core/libraries.test.js#the CLI resolves imports from the libraries directory of the repository",
    "file": "tests/core/libraries.test.js",
    "line": 96
   },
   {
    "claim": "model-library-fidelity-replayed",
-   "ref": "tests/core/libraries.test.js#every trace recorded on the real engines replays through the library, and each wrong variant is refuted",
+   "ref": "tests/core/libraries.test.js#every trace recorded on the real engines replays through the library and each wrong variant is refuted",
    "file": "tests/core/libraries.test.js",
    "line": 112
   },
@@ -16536,7 +16536,7 @@
    "claim": "runtime-stores-modelled",
    "ref": "tests/core/runtime-data-complete.test.js",
    "file": "tests/core/runtime-data-complete.test.js",
-   "line": 158
+   "line": 160
   },
   {
    "claim": "faults-realisable-by-runtime",

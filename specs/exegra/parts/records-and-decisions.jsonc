@@ -1229,6 +1229,39 @@
       ],
       "retention": "The target project's own tree. exegra regen (lowered files) rewrites a file whose spec changed or whose source is missing (src/project/regen.js); exegra ts lower --out writes lowered files under the directory given; exegra ts swap writes lowered text over the listed files while the project's tests run and writes the original text back afterwards (src/plugins/typescript/swap.js).",
       "description": "A source file the stored spec generates; hand-written foreign files are never written, only hashed."
+    },
+    {
+      "id": "library-fidelity-traces",
+      "name": "Model library fidelity traces",
+      "owner": "library-fidelity",
+      "key": [
+        "library",
+        "trace"
+      ],
+      "fields": [
+        {
+          "name": "library",
+          "type": "text",
+          "description": "The model library the trace was recorded for: sqlite or postgres."
+        },
+        {
+          "name": "trace",
+          "type": "text",
+          "description": "The trace name, the file libraries/<id>/fidelity/<trace>.jsonl."
+        },
+        {
+          "name": "rows",
+          "type": "text",
+          "description": "Untimed JSON Lines rows {seq, event, payload} in the library's events, in the order the harness observed them."
+        },
+        {
+          "name": "recorded",
+          "type": "text",
+          "description": "recorded.json beside the traces: the engine version, the machines each trace replays through, its digest and what the harness observed."
+        }
+      ],
+      "retention": "libraries/<id>/fidelity/ (the traces and recorded.json), written by tools/library-fidelity.js --record only on purpose, committed; the check specifications pin each trace by digest.",
+      "description": "Runs of the real SQLite and PostgreSQL engines that the model libraries must replay (docs/model-libraries.md)."
     }
   ],
   "copies": [

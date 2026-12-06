@@ -36,7 +36,7 @@ function fixtureProject(file) {
 }
 
 // @evidence model-library-imports-compose
-test('an imported library joins the model and its machine runs beside the importer\'s in one engine input', () => {
+test('an imported library joins the model and its machine runs beside the machines of the importer in one engine input', () => {
   const project = fixtureProject(path.join(FIXTURES, 'accepted.jsonc'));
   const errors = project.diagnostics.filter((d) => d.severity === 'error');
   assert.deepEqual(errors, [], JSON.stringify(errors, null, 1));
@@ -94,7 +94,7 @@ test('a transaction cannot edit an entity an imported library declares', () => {
 });
 
 // @evidence model-library-imports-compose
-test('the CLI resolves imports from the repository\'s libraries directory', async () => {
+test('the CLI resolves imports from the libraries directory of the repository', async () => {
   for (const lib of ['sqlite', 'postgres']) {
     assert.ok(readLibraryFile(lib), lib);
     const r = await runCommand('validate', ['--specs', LIBRARIES, '--project', lib]);
@@ -110,7 +110,7 @@ const FIDELITY = {
 };
 
 // @evidence model-library-fidelity-replayed
-test('every trace recorded on the real engines replays through the library, and each wrong variant is refuted', () => {
+test('every trace recorded on the real engines replays through the library and each wrong variant is refuted', () => {
   setLibraryReader(readLibraryFile);
   for (const [lib, { wrong }] of Object.entries(FIDELITY)) {
     const project = new Project({ name: lib, specText: read(path.join(LIBRARIES, lib, 'spec.jsonc')) });
