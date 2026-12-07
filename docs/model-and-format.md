@@ -20,12 +20,12 @@ A linked project (a specification kept in another repository) has a `project.jso
 
 `spec.jsonc` may be a manifest instead of the specification itself: an object whose only members are `specParts`, a list of part files (paths relative to the manifest), and an optional `specSections` placement table (`tools/spec-manifest.js`, WG-5386). Each part is a JSONC object holding some of the top-level sections. Exegra resolves the manifest to the one text a single file holding every section would have, and every consumer reads that text: validation, the semantic hash, claims, the generators, `store import` and the Vite dev server. Array sections are concatenated in manifest order, so a section may be in several parts and an entity belongs to the part that holds it; a section that is not an array (`system`, `vocabulary`, `exegra`) is in one part only. A missing part, a part that is itself a manifest, a manifest with sections of its own and an id that two parts give one section are refused, naming the files. The semantic hash does not depend on the order of the entities of a section, so splitting a specification, or moving an entity to another part, leaves it unchanged.
 
-Exegra's own specification is a manifest (WG-5704): `specs/exegra/spec.jsonc` lists the 29 files of `specs/exegra/parts/`, none over 120 KB (and, to leave room, none kept over about 100 KB: a part that grows past that is split by moving whole claims to a new part, which leaves the semantic model unchanged):
+Exegra's own specification is a manifest (WG-5704): `specs/exegra/spec.jsonc` lists the 32 files of `specs/exegra/parts/`, none over 120 KB (and, to leave room, none kept over about 100 KB: a part that grows past that is split by moving whole claims, or whole components with the relationships from them, to a new part, which leaves the semantic model unchanged):
 
 | Area | Parts |
 |---|---|
 | System and vocabulary | `system` (`exegra`, `system`, `vocabulary`) |
-| Components and relationships, one part per top-level subsystem | `structure-application`, `-visualization`, `-persistence`, `-agent-interface`, `-tooling`, `-core-model` and `-core-engines` (the semantic core in two), `-top` (the subsystems' own top-level components, the composition root, the external systems and the actors) |
+| Components and relationships, one part per top-level subsystem | `structure-application`, `-visualization`, `-persistence`, `-agent-interface`, `-tooling`, `-core-model`, `-core-requests` (request simulation, stores, change sets, store SQL, the model libraries), `-core-verdicts`, `-core-engines` and `-core-identity` (the semantic core by area), `-top` (the subsystems' own top-level components, the composition root, the external systems and the actors) |
 | Contracts | `contracts` |
 | Events and behaviours | `events-faults`, `behaviors-app`, `behaviors-persistence`, `behaviors-core-tools` |
 | Scenarios and assumptions | `scenarios`, `assumptions` |

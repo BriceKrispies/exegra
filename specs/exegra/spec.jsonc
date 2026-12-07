@@ -11,6 +11,7 @@
     "parts/structure-agent-interface.jsonc",
     "parts/structure-tooling.jsonc",
     "parts/structure-core-model.jsonc",
+    "parts/structure-core-requests.jsonc",
     "parts/structure-core-verdicts.jsonc",
     "parts/structure-core-engines.jsonc",
     "parts/structure-core-identity.jsonc",
@@ -100,7 +101,17 @@
         "identity-and-spelling": "parts/structure-core-identity.jsonc",
         "hand-realisation": "parts/structure-core-identity.jsonc",
         "model-revisions": "parts/structure-core-identity.jsonc",
-        "spec-ir": "parts/structure-core-identity.jsonc"
+        "spec-ir": "parts/structure-core-identity.jsonc",
+        "req-step": "parts/structure-core-requests.jsonc",
+        "req-store": "parts/structure-core-requests.jsonc",
+        "request-simulator": "parts/structure-core-requests.jsonc",
+        "world-states": "parts/structure-core-requests.jsonc",
+        "change-sets": "parts/structure-core-requests.jsonc",
+        "store-sql": "parts/structure-core-requests.jsonc",
+        "database-model-reactions": "parts/structure-core-requests.jsonc",
+        "relational-derivation": "parts/structure-core-requests.jsonc",
+        "model-libraries": "parts/structure-core-requests.jsonc",
+        "recorded-traces": "parts/structure-core-requests.jsonc"
       },
       "default": "parts/structure-top.jsonc"
     },
@@ -168,7 +179,17 @@
         "identity-and-spelling": "parts/structure-core-identity.jsonc",
         "hand-realisation": "parts/structure-core-identity.jsonc",
         "model-revisions": "parts/structure-core-identity.jsonc",
-        "spec-ir": "parts/structure-core-identity.jsonc"
+        "spec-ir": "parts/structure-core-identity.jsonc",
+        "req-step": "parts/structure-core-requests.jsonc",
+        "req-store": "parts/structure-core-requests.jsonc",
+        "request-simulator": "parts/structure-core-requests.jsonc",
+        "world-states": "parts/structure-core-requests.jsonc",
+        "change-sets": "parts/structure-core-requests.jsonc",
+        "store-sql": "parts/structure-core-requests.jsonc",
+        "database-model-reactions": "parts/structure-core-requests.jsonc",
+        "relational-derivation": "parts/structure-core-requests.jsonc",
+        "model-libraries": "parts/structure-core-requests.jsonc",
+        "recorded-traces": "parts/structure-core-requests.jsonc"
       },
       "default": "parts/structure-top.jsonc"
     },

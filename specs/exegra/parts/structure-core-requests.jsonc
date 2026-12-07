@@ -1,0 +1,358 @@
+// Components and relationships of the semantic core: requests through the business logic, stores, change sets, store SQL and the model libraries.
+{
+  "components": [
+    {
+      "id": "recorded-traces",
+      "name": "Recorded traces",
+      "parent": "semantic-core",
+      "category": "logical",
+      "runsIn": "both",
+      "purpose": "Reads traces recorded outside Exegra (observed events with times), named by the sha-256 digest of the file, for the replays claim method, the replay command and trace workloads.",
+      "responsibilities": [
+        "Parse a recorded trace: JSON Lines (or one JSON array) of rows with an event, a time (time, t or seq; the position when none), an optional payload and an optional states object naming the state a behaviour is in after the event",
+        "Read a recorded file only through the reader the shell registers (the command line reads relative to the specification file's directory) and only when its digest, sha256 of its text with line endings normalised, is the one the specification names: a missing, changed, unstamped or malformed file is reported with the reason and never read as the recording",
+        "Map recorded event names to events of the specification (eventMap: an event id, or {event, fields, payload}); rows the map does not name are left out and counted",
+        "Change a recording on purpose for a negative: drop, swap, replace or insert a row",
+        "Lower each trace workload a scenario names into explicit input steps of the scenario before the Lean lowering: one step per mapped row before the horizon, at its recorded time converted from the workload's unit to the scenario's base unit, with the open workloads' request id (<workload>#<n>) unless the row carries one; the engine runs them unchanged",
+        "Mark a row ordered only by seq or its position as untimed, so a replay does not check its timing; change a recording for a negative by shifting a row in time ({shift: {index, by}})"
+      ],
+      "unknowns": [
+        "Trace workload arrivals are input steps, not arrivals of a workload: a request class cannot start on the workload (start.workload), the false-positive metric cannot read their legitimacy, and no fault addresses an arrival by its number (EX-10).",
+        "The application has no file reader, so in the browser a replays claim is not evaluated and a scenario with a trace workload is refused (EX-10).",
+        "exegra prove does not explore a recording; a replays claim is a check of one recorded run (EX-10)."
+      ],
+      "implementation": {
+        "status": "manual",
+        "modules": [
+          "src/core/recorded-trace.js"
+        ],
+        "language": "js"
+      },
+      "tags": [
+        "verdict-kernel"
+      ]
+    },
+    {
+      "id": "req-store",
+      "name": "Request store and generic commit (Lean 4)",
+      "parent": "semantic-core",
+      "category": "logical",
+      "runsIn": "both",
+      "purpose": "The store a request simulation runs against and the generic commit of a change set (docs/request-simulation.md, sections 3 and 4): rows of records held per tenant or shared, with values of the business-language core; the record rules a store satisfies; change sets as data; and the commit that applies a change set to a store all at once or not at all, and refuses a result that breaks a rule.",
+      "responsibilities": [
+        "Hold a store as rows of records, each with its tenant (none for a shared record) and its field values as core values (Exegra.Fn.Val), field types being core types of the program's table of declared types",
+        "Check every record rule of a store in one function (violations): the record exists, the row's tenant fits the record's partition, every field is declared, every required field is present, every value is of its field's type, numeric and length constraints hold, references resolve within the row's tenant (or anywhere for a shared target), keys and unique sets are distinct per tenant",
+        "Read change sets as data: Insert of a row, Update of the row a key names with fields set and an optional expected version, Delete of the row a key names, events and after-commit calls",
+        "Commit a change set: apply its writes in order to the store in the request's tenant (a write to a per-tenant record lands in the request's tenant; a shared record is never written from a tenant's request), then check every rule on the result; a broken key, unique set or reference, a version that does not match or a row no longer there is a conflict, which the derivation may retry; any other broken rule (a type, a constraint, a tenant) or an ill-formed write is refused outright",
+        "Prove that a successful commit satisfies every record rule (commit_rules), is the whole change set applied (commit_applies) and changes no row of another tenant or shared row (commit_others)"
+      ],
+      "implementation": {
+        "status": "manual",
+        "language": "lean",
+        "modules": [
+          "formal/Exegra/Req/Store.lean"
+        ],
+        "notes": "Built in EX-45."
+      },
+      "unknowns": [
+        "A reference resolves only to a record whose key is one field, every delete is a restrict (a delete that leaves a reference dangling is a conflict), and a field holds only text, integers, numbers, booleans and enum values: composite references, cascade and set-null, decimals and structured fields are not modelled (EX-59)."
+      ]
+    },
+    {
+      "id": "req-step",
+      "name": "Request step (Lean 4)",
+      "parent": "semantic-core",
+      "category": "logical",
+      "runsIn": "both",
+      "purpose": "The meaning of one request against a world state (docs/request-simulation.md, section 5): admission by the contract's auth alternatives with roles, plans and flags; input checks; the derivation with needs, a load from the store under the tenant scope, the contract's row access and the record's row policies, decide evaluated by the business-language core, the need loop and the retry loop; the generic commit; and the response. The first phase that refuses changes nothing.",
+      "responsibilities": [
+        "Admit a request: the first auth alternative whose scheme the principal presents, whose membership holds (authenticated, or a member of the request's tenant), one of whose roles is held, and every required capability of which is held through a role in the tenant or platform-wide, entitled by the tenant's plan (or core) and not gated off by a flag; a refusal says why each alternative refused",
+        "Check every input against its core type and its constraints",
+        "Run a read or command derivation: needs gives the needs (the built-in need: a record, a field and a value), the store loads the rows they name that the request may read, decide (Exegra.Fn.Prog.calls) gives the outputs or the change set, the need loop asks again while decide fails with the insufficient variant within needRounds, and a command commits generically and decides again on a conflict within retries",
+        "Answer with the contract's outputs, and return the events and after-commit calls of the committed change set as the entries the request queues",
+        "Prove the request step's guarantees: refusal is inert (request_refusal_inert), atomic commit (request_atomic), rules preserved (request_rules_preserved), row access respected (request_row_access) and tenant isolation (request_tenant_isolation)",
+        "Read a simulation input as JSON and run it at the call boundary as req.run and req.checkState"
+      ],
+      "unknowns": [
+        "Dispatch (phase 6) is not delivered: the queued events and calls reach no machine and start no request (EX-56).",
+        "Requests are not yet steps of a scenario; a run of several requests is the step function over a queue of requests only (EX-57).",
+        "Admission reads schemes, membership, roles, plans, core capabilities and flags; grants, delegations, token scopes, policies, stepUp and the tenantFrom and suppliedBy tenant sources are not modelled (EX-60).",
+        "decide is evaluated as one call: the functions it calls and the decisions it takes are not recorded, so the trace has no provenance and why is not available (EX-53)."
+      ],
+      "implementation": {
+        "status": "manual",
+        "language": "lean",
+        "modules": [
+          "formal/Exegra/Req/Query.lean",
+          "formal/Exegra/Req/Step.lean",
+          "formal/Exegra/Req/Json.lean",
+          "formal/Exegra/Req.lean",
+          "formal/Exegra/Api/Req.lean"
+        ],
+        "notes": "Built in EX-45; query terms (Query.lean: scan, join, filter, order, limit, select and aggregates, evaluated through a visibility test) and load over them in EX-63. Dispatch (phase 6) is deferred to EX-56."
+      }
+    },
+    {
+      "id": "world-states",
+      "name": "World states",
+      "parent": "semantic-core",
+      "category": "logical",
+      "runsIn": "both",
+      "purpose": "The worldStates kind (docs/request-simulation.md, section 3): named sets of record rows, principals and tenants a request is simulated against, with basedOn variations, their conversion to the store of the Lean request step and their checks.",
+      "responsibilities": [
+        "Resolve a world state with the states it is based on: rows replace the base's rows of the same record, tenant and key, principals and tenants replace those of the same id",
+        "Convert each row to core values by its record's field types, and refuse a row whose value is not of its field's type, a record that is not declared, or a field type the store does not hold, with the row and the field",
+        "Check every record rule of each world state through the Lean store (req.checkState) and report each broken rule as a diagnostic naming the state, the rule, the row and the field",
+        "Describe the store's records to the Lean core: core field types, the per-tenant partition, keys, unique sets, the version field and the row policies whose kind states what it means"
+      ],
+      "implementation": {
+        "status": "manual",
+        "language": "js",
+        "modules": [
+          "src/core/world-state.js"
+        ],
+        "notes": "Built in EX-45."
+      },
+      "unknowns": [
+        "Row policy kinds are applied only when their kind states a meaning (the request's tenant or principal); a kind with parameters cannot be simulated yet (EX-59)."
+      ]
+    },
+    {
+      "id": "change-sets",
+      "name": "Change sets",
+      "parent": "semantic-core",
+      "category": "logical",
+      "runsIn": "both",
+      "purpose": "Effects as data (docs/request-simulation.md, section 4): the built-in change-set types a decide function returns, and the rules of a derivation that loads from the store and commits generically instead of naming load and commit contracts.",
+      "responsibilities": [
+        "Fix the shape of the built-in types cell, field-value, write, event-out, call-out, change-set and need, and refuse a declaration of one of them that departs from it",
+        "Allow a read or command derivation without a load contract (the store loads the needs) and a command without a commit contract (the generic commit applies what decide gives), and check it: needs gives list<need>, each rows parameter is a list of a struct whose fields are fields of its record with the same types, and decide gives a change-set or a struct holding it at changes beside exactly the contract's outputs"
+      ],
+      "implementation": {
+        "status": "manual",
+        "language": "js",
+        "modules": [
+          "src/core/change-set.js"
+        ],
+        "notes": "Built in EX-45."
+      }
+    },
+    {
+      "id": "request-simulator",
+      "name": "Request simulator",
+      "parent": "semantic-core",
+      "category": "logical",
+      "runsIn": "both",
+      "purpose": "Runs one request of a specification through the Lean request step (exegra simulate --contract): builds the simulation input from the model, the elaborated functions and a world state, calls req.run and prints the phase tree.",
+      "responsibilities": [
+        "Build the input of req.run: the elaborated program, the store's records, the access model (roles, plans, core capabilities, flags) with the world state's principals and tenants, the derived contract with its admission alternatives, inputs, tenant scope, row access and derivation, the world state's rows and the request",
+        "Resolve the request's tenant from the contract's tenant input when it has one, and refuse a contract the simulator cannot run (not derived, a load or commit contract, a row policy kind that states no meaning) with the reason",
+        "Print the result as a phase tree: admission, needs, loads, decide, commit writes, the response, the queued events and calls"
+      ],
+      "implementation": {
+        "status": "manual",
+        "language": "js",
+        "modules": [
+          "src/core/request-sim.js",
+          "src/core/query-term.js"
+        ],
+        "notes": "Built in EX-45. query-term.js (EX-63) checks the relational query terms of a store derivation's loads and of simulate --query against the records and lowers them to the Lean terms."
+      },
+      "unknowns": [
+        "A contract whose load or commit is a hand-written contract cannot be run: stand-ins are not built (EX-54); what-if comparison is EX-55."
+      ]
+    },
+    {
+      "id": "relational-derivation",
+      "name": "Relational and route derivation",
+      "parent": "semantic-core",
+      "category": "logical",
+      "runsIn": "both",
+      "owner": "semantic-core",
+      "purpose": "Derives from stored Spec IR modules the relational schema they declare (namespaces, enums, tables with columns, keys, references, indexes, checks, unique constraints and policies), the HTTP routes (method, full path, guard hooks, schemas, middleware) and the shape of each query, and states the migration intent between two schema snapshots, reading struct.data, struct.query and struct.http ops only, so every plugin that lifts a schema or router to them is served.",
+      "responsibilities": [
+        "Fold a column's chain of struct.data modifiers into one column (storage type and parameters, not-null, defaults, key, identity, array, unique, enum), and resolve references, enum values and option records across modules by uid",
+        "Read a table's entries (indexes with sorted parts and predicates, checks, unique constraints, table keys, foreign keys with their actions, policies), rendering raw SQL fragments with their column holes",
+        "Derive the route table: module and group prefixes, guards scoped to their closure or to the routes chained after them, literal hook members, schemas",
+        "Derive query shapes: kind, tables read and written, clauses",
+        "Hash a snapshot by content and diff two snapshots into ordered neutral migration steps carried by a struct.data.migration op"
+      ],
+      "implementation": {
+        "status": "manual",
+        "language": "js",
+        "modules": [
+          "src/core/relational-snapshot.js"
+        ],
+        "notes": "Built in EX-85. The TypeScript plugin reads a spec directory, at a git revision or in the working tree, and calls it: exegra ts snapshot|migrate."
+      },
+      "unknowns": [
+        "Raw SQL fragments (checks, partial index predicates, SQL defaults) are rendered as text, not parsed into struct.query terms; a SQL plugin would lift them (EX-75).",
+        "Migration intent has no rename detection: a renamed column or table reads as a drop and an add (EX-85)."
+      ]
+    },
+    {
+      "id": "model-libraries",
+      "name": "Model libraries",
+      "parent": "semantic-core",
+      "category": "logical",
+      "runsIn": "both",
+      "purpose": "Reads the model libraries a specification imports (WG-6420, docs/model-libraries.md): specifications of a part of the world kept once in the Exegra repository (libraries/<id>/library.jsonc), whose entities join the importing model so that their machines run beside the importer's in one engine input.",
+      "responsibilities": [
+        "Read the imports section: refuse an unknown library (import.unknown), two imports with one namespace or an id both the importer and a library declare (import.collision), an invalid alias (import.alias-invalid), a library version outside the import's range (import.version-mismatch) and a malformed range (import.versions-invalid)",
+        "Read libraries only from the libraries/ directory of the Exegra repository, through a reader the host installs (the CLI reads the directory, the app the library files the workspace sends with the project); there is no search path and no import from another repository (decided, WG-6420)",
+        "Read each library file: syntax, the library header (id, name, version, models, doesNotModel) and its sections, which are those a model of the world needs (components, relationships, events, behaviors, faults, failure modes, fault models, scenarios, assumptions, claims); refuse every other section (library.section-invalid) and an import of another library (library.import-forbidden)",
+        "Hold every library id in the library's namespace <id>__, nested states and transitions included (library.namespace-missing), and keep a library self-contained: a reference out of it, or an expression that reads a machine it does not declare, is refused (library.reference-outside); a single name in an expression is the machine's own variable and the event's fields are the event's, so neither is a reference out of the library even when the importer declares an entity of that name",
+        "Give an aliased import its own instance: rename every name of the library's namespace to the alias's namespace, in ids, references and expressions, so one model holds several instances of one library, each with its own bindings",
+        "Apply the import's bindings to the library text before splicing: an element binding places a top-level library component under the importer's component, an event binding replaces the library's event by the importer's everywhere the library names it; refuse a binding of an undeclared entity (import.bind-unknown) or to a target that is not the importer's own component or event (import.bind-invalid)",
+        "Enforce the bump policy: a library version that no longer declares a top-level entity, or changes an event payload, that a released version of the same major version declared (libraries/<id>/released.json) is refused (library.breaking-change)",
+        "Splice the library entities into the importing text at the end of their sections, keeping the importing text byte for byte, and have the ordinary analysis derive and validate the combined model; composition is listing machines in one engine input, with no second engine",
+        "Map every location and path the analysis reports back to the library file it is in, and report the imported instances with their file, namespace, alias, version and entities"
+      ],
+      "implementation": {
+        "status": "manual",
+        "language": "js",
+        "modules": [
+          "src/core/libraries.js"
+        ],
+        "notes": "Outside the verdict path, like the specification layers whose splicing it reuses: it composes texts before the model derivation in Lean, whose sources and build are unchanged."
+      },
+      "unknowns": [
+        "The bump policy compares top-level entities and event payloads only: renaming a state or transition inside a library behaviour is not detected as a breaking change, though an importer's claim may name one (follow-up of WG-6420)."
+      ]
+    },
+    {
+      "id": "store-sql",
+      "name": "Store SQL",
+      "parent": "semantic-core",
+      "category": "computational",
+      "runsIn": "both",
+      "purpose": "States the exact SQL a simulated request sends to SQLite or PostgreSQL (docs/store-sql.md): lowers query terms, needs, writes and transaction control to each dialect with bound parameters, lists a request's statements from the Lean request step's result, and compares SQL captured from a real run with that prediction.",
+      "responsibilities": [
+        "Derive one table per record (a tenant column and composite keys for per-tenant records, deferred composite foreign keys, C collation on PostgreSQL) and lower every query term construct, need, insert, update, delete, upsert and BEGIN/COMMIT/ROLLBACK with an isolation level to SQLite and PostgreSQL, matching the core's semantics of absent values, enum order, empty sums and limit before grouping",
+        "Bind every value from the request as a parameter ($n or ?) with its kind, write only term literals inline, and give the parameters as text and the statement as sqlite3_expanded_sql writes it",
+        "List a request's statements in the order a backend receives them (begin, round-1 query loads, needs in the round they are first named, the change set, commit or rollback, per conflict attempt) with the rows each reads or writes",
+        "Parse a SQLite trace (prepared or expanded) and a PostgreSQL log written with log_statement all, align it in order with the predicted statements and report captured statements not predicted and predicted statements not seen, naming a statement with other values"
+      ],
+      "implementation": {
+        "status": "manual",
+        "language": "js",
+        "modules": [
+          "src/core/store-sql.js",
+          "src/core/request-sql.js",
+          "src/core/sql-capture.js"
+        ]
+      },
+      "unknowns": [
+        "Physical table and column names, row-level security instead of explicit predicates, declared session-setup statements and a check on limit over a non-total order are open (WG-6447); adoption by a real system is WG-6445."
+      ]
+    },
+    {
+      "id": "database-model-reactions",
+      "name": "Database model reactions",
+      "parent": "semantic-core",
+      "category": "computational",
+      "runsIn": "both",
+      "purpose": "Sends the statements of one or two simulated requests to the imported model library of the backend (postgres__mvcc; sqlite__writer-lock and sqlite__wal) as its events, runs its machines on the engine and reports what they answer beside each statement: a snapshot, a read, a lock wait, a commit, 40001, a deadlock, SQLITE_BUSY, a write lock granted after another commit.",
+      "responsibilities": [
+        "Translate BEGIN with its level, SELECT with or without a row lock, writes, COMMIT and ROLLBACK into the library's events for the rows the model holds, choosing those rows and saying which it does not model",
+        "Interleave two requests statement by statement or as a given schedule, attribute each answer to the statement that waited for it with what released it, fire the deadlock check or busy timeout when nobody can move, and end a failed request with an application rollback"
+      ],
+      "implementation": {
+        "status": "manual",
+        "language": "js",
+        "modules": [
+          "src/core/db-model.js"
+        ]
+      },
+      "unknowns": [
+        "The PostgreSQL library holds two rows and two transactions and has no unique index, so inserts are modeled as updates; growing it is WG-6447."
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "recorded-traces-calls-stable-serialization",
+      "kind": "invokes",
+      "from": "recorded-traces",
+      "to": "stable-serialization",
+      "description": "The digest of a recorded file is its sha-256."
+    },
+    {
+      "id": "recorded-traces-calls-simulation-contract",
+      "kind": "invokes",
+      "from": "recorded-traces",
+      "to": "simulation-contract",
+      "description": "Recorded times and the horizon are converted to the scenario's base unit (durationIn)."
+    },
+    {
+      "id": "request-simulator-calls-lean-call-boundary",
+      "kind": "invokes",
+      "from": "request-simulator",
+      "to": "lean-call-boundary",
+      "description": "Runs a request with req.run."
+    },
+    {
+      "id": "world-states-calls-lean-call-boundary",
+      "kind": "invokes",
+      "from": "world-states",
+      "to": "lean-call-boundary",
+      "description": "Checks the record rules of a world state with req.checkState."
+    },
+    {
+      "id": "model-libraries-invokes-spec-layers",
+      "kind": "invokes",
+      "from": "model-libraries",
+      "to": "spec-layers",
+      "description": "Splices library entities into the importing text and reads version ranges with the layers' functions."
+    },
+    {
+      "id": "model-libraries-invokes-validator",
+      "kind": "invokes",
+      "from": "model-libraries",
+      "to": "validator",
+      "description": "analyzeSpec derives and validates the combined text."
+    },
+    {
+      "id": "model-libraries-reads-metamodel",
+      "kind": "reads",
+      "from": "model-libraries",
+      "to": "metamodel",
+      "description": "Reads the sections of the specification format and the reference keys a library may not point out of."
+    },
+    {
+      "id": "model-libraries-depends-on-jsonc-parser-library",
+      "kind": "depends-on",
+      "from": "model-libraries",
+      "to": "jsonc-parser-library",
+      "description": "Parses library files and the import entities with the library."
+    },
+    {
+      "id": "model-libraries-invokes-expression-language",
+      "kind": "invokes",
+      "from": "model-libraries",
+      "to": "expression-language",
+      "description": "Parses library expressions to find the machines they read."
+    },
+    {
+      "id": "request-simulator-invokes-store-sql",
+      "kind": "invokes",
+      "from": "request-simulator",
+      "to": "store-sql",
+      "description": "Lists the statements of a request for simulate --backend."
+    },
+    {
+      "id": "request-simulator-invokes-database-model-reactions",
+      "kind": "invokes",
+      "from": "request-simulator",
+      "to": "database-model-reactions",
+      "description": "Shows the model library's reaction to each statement."
+    },
+    {
+      "id": "store-sql-invokes-lean-call-boundary",
+      "kind": "invokes",
+      "from": "store-sql",
+      "to": "lean-call-boundary",
+      "description": "Computes the rows each query load reads with req.query."
+    }
+  ]
+}

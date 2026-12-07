@@ -41,7 +41,7 @@ Use the command line, which answers from the semantic model and gives source lin
   [--limit N]`; `refs <id>`. `list`, `show`, `deps` and `claims` exist too.
 - **Write:** `apply --project exegra --file ops.json --dry-run`, then `apply` without `--dry-run`.
 - A script that parses the file with `jsonc-parser` and prints only what it needs is allowed.
-- **The self-specification is a manifest.** `specs/exegra/spec.jsonc` lists the part files of `specs/exegra/parts/` (29 files,
+- **The self-specification is a manifest.** `specs/exegra/spec.jsonc` lists the part files of `specs/exegra/parts/` (32 files,
   one per area of components, claims, behaviours and the rest, each at most about 120 KB) and a `specSections` table that
   tells `apply` which part a new component, relationship, claim, evidence record or behaviour is written to; `get`, `find`
   and `refs` print the part file and line. **To add a part:** create `specs/exegra/parts/<name>.jsonc` holding the
