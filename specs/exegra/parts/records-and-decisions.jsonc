@@ -1258,9 +1258,14 @@
           "name": "recorded",
           "type": "text",
           "description": "recorded.json beside the traces: the engine version, each trace's digest and what the harness observed (waits, which statements blocked, error codes, checkpoint counters, the order waiters got the lock)."
+        },
+        {
+          "name": "digest",
+          "type": "text",
+          "description": "The trace's sha256 digest as its replays claim in the check specification libraries/<id>/spec.jsonc names it; a recording rewrites only that digest in place, so the claim pins the trace just recorded."
         }
       ],
-      "retention": "libraries/<id>/fidelity/ (the traces and recorded.json), written by tools/library-fidelity.js --record only on purpose, committed; the check specifications pin each trace by digest.",
+      "retention": "libraries/<id>/fidelity/ (the traces and recorded.json) and the digest of each trace's replays claim in libraries/<id>/spec.jsonc, written by tools/library-fidelity.js --record only on purpose, committed; the check specifications pin each trace by that digest.",
       "description": "Runs of the real SQLite and PostgreSQL engines that the model libraries must replay (docs/model-libraries.md)."
     },
     {
