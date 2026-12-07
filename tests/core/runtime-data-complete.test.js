@@ -60,6 +60,8 @@ const STORES = [
   { file: 'tools/make-benchmark.js', needle: 'writeFileSync(out', locators: ['specs/benchmark/spec.jsonc'], store: 'specification-text' },
   { file: 'tools/prove.js', fn: 'proveScenario', locators: ['formal/generated/'], store: 'proof-outputs' },
   { file: 'tools/prove.js', fn: 'writeKernelModule', locators: ['formal/Exegra/Proofs/'], store: 'proof-outputs' },
+  { file: 'tools/store-sql-goldens.js', needle: 'writeFileSync(GOLDENS', locators: ['tests/fixtures/store-sql/goldens.json'], store: 'store-sql-goldens' },
+  { file: 'tools/sql-capture.js', needle: 'writeFileSync(values.out', locators: ['sql-capture.js run --out'], store: 'sql-captures' },
   { file: 'tools/record-goldens.js', needle: 'writeFileSync(w.path', locators: ['tests/conformance/goldens/'], store: 'engine-goldens' },
   { file: 'tools/shot.mjs', needle: '.screenshot(', locators: ['tools/shot.mjs'], store: 'screenshot-images' },
   { file: 'tools/walk-shots.mjs', needle: '.screenshot(', locators: ['tools/walk-shots.mjs'], store: 'screenshot-images' },

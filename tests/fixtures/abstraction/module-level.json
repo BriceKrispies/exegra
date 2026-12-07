@@ -137,6 +137,13 @@
    "elements": 1
   },
   {
+   "id": "database-model-reactions",
+   "kind": "component",
+   "implicit": true,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
    "id": "decomposition-evaluator",
    "kind": "component",
    "implicit": true,
@@ -1887,6 +1894,13 @@
    "elements": 1
   },
   {
+   "id": "module:src/core/db-model.js",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
    "id": "module:src/core/decomposition.js",
    "kind": "module",
    "implicit": false,
@@ -2454,6 +2468,13 @@
    "elements": 1
   },
   {
+   "id": "module:src/core/request-sql.js",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
    "id": "module:src/core/residency.js",
    "kind": "module",
    "implicit": false,
@@ -2503,7 +2524,21 @@
    "elements": 1
   },
   {
+   "id": "module:src/core/sql-capture.js",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
    "id": "module:src/core/stable-json.js",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:src/core/store-sql.js",
    "kind": "module",
    "implicit": false,
    "knowledge": "transparent",
@@ -3917,6 +3952,34 @@
    "elements": 1
   },
   {
+   "id": "module:tools/sql-capture.js",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:tools/store-sql-differential.js",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:tools/store-sql-engines.js",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "module:tools/store-sql-goldens.js",
+   "kind": "module",
+   "implicit": false,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
    "id": "module:tools/surface.js",
    "kind": "module",
    "implicit": false,
@@ -4288,6 +4351,20 @@
    "elements": 1
   },
   {
+   "id": "store-sql",
+   "kind": "component",
+   "implicit": true,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
+   "id": "store-sql-checks",
+   "kind": "component",
+   "implicit": true,
+   "knowledge": "transparent",
+   "elements": 1
+  },
+  {
    "id": "stylesheets",
    "kind": "component",
    "implicit": true,
@@ -4417,6 +4494,7 @@
   "contract-conformance",
   "data-cases-evaluator",
   "data-model",
+  "database-model-reactions",
   "decomposition-evaluator",
   "derivation-cache",
   "dev-server-plugin",
@@ -4493,6 +4571,8 @@
   "spec-layers",
   "spec-store",
   "stable-serialization",
+  "store-sql",
+  "store-sql-checks",
   "stylesheets",
   "test-suites",
   "toolbar",
@@ -32534,6 +32614,41 @@
    }
   },
   {
+   "key": "module:src/core/db-model.js->module:src/core/engine.js:imports",
+   "from": "module:src/core/db-model.js",
+   "to": "module:src/core/engine.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/db-model.js=>src/core/engine.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/db-model.js=>src/core/engine.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/db-model.js",
+     "to": "module:src/core/engine.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
    "key": "module:src/core/decomposition.js->module:src/core/abstraction.js:imports",
    "from": "module:src/core/decomposition.js",
    "to": "module:src/core/abstraction.js",
@@ -39254,6 +39369,41 @@
    }
   },
   {
+   "key": "module:src/core/request-sim.js->module:src/core/db-model.js:imports",
+   "from": "module:src/core/request-sim.js",
+   "to": "module:src/core/db-model.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/request-sim.js=>src/core/db-model.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/request-sim.js=>src/core/db-model.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/request-sim.js",
+     "to": "module:src/core/db-model.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
    "key": "module:src/core/request-sim.js->module:src/core/derivation.js:imports",
    "from": "module:src/core/request-sim.js",
    "to": "module:src/core/derivation.js",
@@ -39499,6 +39649,76 @@
    }
   },
   {
+   "key": "module:src/core/request-sim.js->module:src/core/request-sql.js:imports",
+   "from": "module:src/core/request-sim.js",
+   "to": "module:src/core/request-sql.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/request-sim.js=>src/core/request-sql.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/request-sim.js=>src/core/request-sql.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/request-sim.js",
+     "to": "module:src/core/request-sql.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/core/request-sim.js->module:src/core/store-sql.js:imports",
+   "from": "module:src/core/request-sim.js",
+   "to": "module:src/core/store-sql.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/request-sim.js=>src/core/store-sql.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/request-sim.js=>src/core/store-sql.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/request-sim.js",
+     "to": "module:src/core/store-sql.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
    "key": "module:src/core/request-sim.js->module:src/core/world-state.js:imports",
    "from": "module:src/core/request-sim.js",
    "to": "module:src/core/world-state.js",
@@ -39529,6 +39749,146 @@
     "query": {
      "from": "module:src/core/request-sim.js",
      "to": "module:src/core/world-state.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/core/request-sql.js->module:src/core/function-core.js:imports",
+   "from": "module:src/core/request-sql.js",
+   "to": "module:src/core/function-core.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/request-sql.js=>src/core/function-core.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/request-sql.js=>src/core/function-core.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/request-sql.js",
+     "to": "module:src/core/function-core.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/core/request-sql.js->module:src/core/lean.js:imports",
+   "from": "module:src/core/request-sql.js",
+   "to": "module:src/core/lean.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/request-sql.js=>src/core/lean.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/request-sql.js=>src/core/lean.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/request-sql.js",
+     "to": "module:src/core/lean.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/core/request-sql.js->module:src/core/query-term.js:imports",
+   "from": "module:src/core/request-sql.js",
+   "to": "module:src/core/query-term.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/request-sql.js=>src/core/query-term.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/request-sql.js=>src/core/query-term.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/request-sql.js",
+     "to": "module:src/core/query-term.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/core/request-sql.js->module:src/core/store-sql.js:imports",
+   "from": "module:src/core/request-sql.js",
+   "to": "module:src/core/store-sql.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/request-sql.js=>src/core/store-sql.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/request-sql.js=>src/core/store-sql.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/request-sql.js",
+     "to": "module:src/core/store-sql.js",
      "kind": "imports"
     }
    }
@@ -39809,6 +40169,216 @@
     "query": {
      "from": "module:src/core/spec-ir.js",
      "to": "module:src/core/spec-ir-catalogue.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/core/store-sql.js->module:src/core/function-core.js:imports",
+   "from": "module:src/core/store-sql.js",
+   "to": "module:src/core/function-core.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/store-sql.js=>src/core/function-core.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/store-sql.js=>src/core/function-core.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/store-sql.js",
+     "to": "module:src/core/function-core.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/core/store-sql.js->module:src/core/function-value.js:imports",
+   "from": "module:src/core/store-sql.js",
+   "to": "module:src/core/function-value.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/store-sql.js=>src/core/function-value.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/store-sql.js=>src/core/function-value.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/store-sql.js",
+     "to": "module:src/core/function-value.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/core/store-sql.js->module:src/core/function.js:imports",
+   "from": "module:src/core/store-sql.js",
+   "to": "module:src/core/function.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/store-sql.js=>src/core/function.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/store-sql.js=>src/core/function.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/store-sql.js",
+     "to": "module:src/core/function.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/core/store-sql.js->module:src/core/query-term.js:imports",
+   "from": "module:src/core/store-sql.js",
+   "to": "module:src/core/query-term.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/store-sql.js=>src/core/query-term.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/store-sql.js=>src/core/query-term.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/store-sql.js",
+     "to": "module:src/core/query-term.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/core/store-sql.js->module:src/core/relational-storage.js:imports",
+   "from": "module:src/core/store-sql.js",
+   "to": "module:src/core/relational-storage.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/store-sql.js=>src/core/relational-storage.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/store-sql.js=>src/core/relational-storage.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/store-sql.js",
+     "to": "module:src/core/relational-storage.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:src/core/store-sql.js->module:src/core/world-state.js:imports",
+   "from": "module:src/core/store-sql.js",
+   "to": "module:src/core/world-state.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:src/core/store-sql.js=>src/core/world-state.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:src/core/store-sql.js=>src/core/world-state.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:src/core/store-sql.js",
+     "to": "module:src/core/world-state.js",
      "kind": "imports"
     }
    }
@@ -49754,6 +50324,706 @@
    }
   },
   {
+   "key": "module:tools/sql-capture.js->module:src/core/libraries.js:imports",
+   "from": "module:tools/sql-capture.js",
+   "to": "module:src/core/libraries.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:tools/sql-capture.js=>src/core/libraries.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:tools/sql-capture.js=>src/core/libraries.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:tools/sql-capture.js",
+     "to": "module:src/core/libraries.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:tools/sql-capture.js->module:src/core/project.js:imports",
+   "from": "module:tools/sql-capture.js",
+   "to": "module:src/core/project.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:tools/sql-capture.js=>src/core/project.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:tools/sql-capture.js=>src/core/project.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:tools/sql-capture.js",
+     "to": "module:src/core/project.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:tools/sql-capture.js->module:src/core/request-sim.js:imports",
+   "from": "module:tools/sql-capture.js",
+   "to": "module:src/core/request-sim.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:tools/sql-capture.js=>src/core/request-sim.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:tools/sql-capture.js=>src/core/request-sim.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:tools/sql-capture.js",
+     "to": "module:src/core/request-sim.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:tools/sql-capture.js->module:src/core/sql-capture.js:imports",
+   "from": "module:tools/sql-capture.js",
+   "to": "module:src/core/sql-capture.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:tools/sql-capture.js=>src/core/sql-capture.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:tools/sql-capture.js=>src/core/sql-capture.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:tools/sql-capture.js",
+     "to": "module:src/core/sql-capture.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:tools/sql-capture.js->module:src/core/store-sql.js:imports",
+   "from": "module:tools/sql-capture.js",
+   "to": "module:src/core/store-sql.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:tools/sql-capture.js=>src/core/store-sql.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:tools/sql-capture.js=>src/core/store-sql.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:tools/sql-capture.js",
+     "to": "module:src/core/store-sql.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:tools/sql-capture.js->module:tools/store-sql-engines.js:imports",
+   "from": "module:tools/sql-capture.js",
+   "to": "module:tools/store-sql-engines.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:tools/sql-capture.js=>tools/store-sql-engines.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:tools/sql-capture.js=>tools/store-sql-engines.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:tools/sql-capture.js",
+     "to": "module:tools/store-sql-engines.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:tools/sql-capture.js->module:tools/workspace.js:imports",
+   "from": "module:tools/sql-capture.js",
+   "to": "module:tools/workspace.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:tools/sql-capture.js=>tools/workspace.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:tools/sql-capture.js=>tools/workspace.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:tools/sql-capture.js",
+     "to": "module:tools/workspace.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:tools/store-sql-differential.js->module:src/core/lean.js:imports",
+   "from": "module:tools/store-sql-differential.js",
+   "to": "module:src/core/lean.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:tools/store-sql-differential.js=>src/core/lean.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:tools/store-sql-differential.js=>src/core/lean.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:tools/store-sql-differential.js",
+     "to": "module:src/core/lean.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:tools/store-sql-differential.js->module:src/core/libraries.js:imports",
+   "from": "module:tools/store-sql-differential.js",
+   "to": "module:src/core/libraries.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:tools/store-sql-differential.js=>src/core/libraries.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:tools/store-sql-differential.js=>src/core/libraries.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:tools/store-sql-differential.js",
+     "to": "module:src/core/libraries.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:tools/store-sql-differential.js->module:src/core/request-sim.js:imports",
+   "from": "module:tools/store-sql-differential.js",
+   "to": "module:src/core/request-sim.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:tools/store-sql-differential.js=>src/core/request-sim.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:tools/store-sql-differential.js=>src/core/request-sim.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:tools/store-sql-differential.js",
+     "to": "module:src/core/request-sim.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:tools/store-sql-differential.js->module:src/core/request-sql.js:imports",
+   "from": "module:tools/store-sql-differential.js",
+   "to": "module:src/core/request-sql.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:tools/store-sql-differential.js=>src/core/request-sql.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:tools/store-sql-differential.js=>src/core/request-sql.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:tools/store-sql-differential.js",
+     "to": "module:src/core/request-sql.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:tools/store-sql-differential.js->module:src/core/store-sql.js:imports",
+   "from": "module:tools/store-sql-differential.js",
+   "to": "module:src/core/store-sql.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:tools/store-sql-differential.js=>src/core/store-sql.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:tools/store-sql-differential.js=>src/core/store-sql.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:tools/store-sql-differential.js",
+     "to": "module:src/core/store-sql.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:tools/store-sql-differential.js->module:tools/store-sql-engines.js:imports",
+   "from": "module:tools/store-sql-differential.js",
+   "to": "module:tools/store-sql-engines.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:tools/store-sql-differential.js=>tools/store-sql-engines.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:tools/store-sql-differential.js=>tools/store-sql-engines.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:tools/store-sql-differential.js",
+     "to": "module:tools/store-sql-engines.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:tools/store-sql-differential.js->module:tools/workspace.js:imports",
+   "from": "module:tools/store-sql-differential.js",
+   "to": "module:tools/workspace.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:tools/store-sql-differential.js=>tools/workspace.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:tools/store-sql-differential.js=>tools/workspace.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:tools/store-sql-differential.js",
+     "to": "module:tools/workspace.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:tools/store-sql-engines.js->module:src/core/store-sql.js:imports",
+   "from": "module:tools/store-sql-engines.js",
+   "to": "module:src/core/store-sql.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:tools/store-sql-engines.js=>src/core/store-sql.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:tools/store-sql-engines.js=>src/core/store-sql.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:tools/store-sql-engines.js",
+     "to": "module:src/core/store-sql.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:tools/store-sql-engines.js->module:tools/pg-wire.js:imports",
+   "from": "module:tools/store-sql-engines.js",
+   "to": "module:tools/pg-wire.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:tools/store-sql-engines.js=>tools/pg-wire.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:tools/store-sql-engines.js=>tools/pg-wire.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:tools/store-sql-engines.js",
+     "to": "module:tools/pg-wire.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:tools/store-sql-goldens.js->module:src/core/lean.js:imports",
+   "from": "module:tools/store-sql-goldens.js",
+   "to": "module:src/core/lean.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:tools/store-sql-goldens.js=>src/core/lean.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:tools/store-sql-goldens.js=>src/core/lean.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:tools/store-sql-goldens.js",
+     "to": "module:src/core/lean.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:tools/store-sql-goldens.js->module:src/core/request-sim.js:imports",
+   "from": "module:tools/store-sql-goldens.js",
+   "to": "module:src/core/request-sim.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:tools/store-sql-goldens.js=>src/core/request-sim.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:tools/store-sql-goldens.js=>src/core/request-sim.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:tools/store-sql-goldens.js",
+     "to": "module:src/core/request-sim.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:tools/store-sql-goldens.js->module:src/core/store-sql.js:imports",
+   "from": "module:tools/store-sql-goldens.js",
+   "to": "module:src/core/store-sql.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:tools/store-sql-goldens.js=>src/core/store-sql.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:tools/store-sql-goldens.js=>src/core/store-sql.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:tools/store-sql-goldens.js",
+     "to": "module:src/core/store-sql.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
+   "key": "module:tools/store-sql-goldens.js->module:tools/store-sql-differential.js:imports",
+   "from": "module:tools/store-sql-goldens.js",
+   "to": "module:tools/store-sql-differential.js",
+   "kind": "imports",
+   "class": "static",
+   "lifted": false,
+   "witnesses": [
+    "extracted:imports:tools/store-sql-goldens.js=>tools/store-sql-differential.js"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "imports": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "extracted": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "extracted:imports:tools/store-sql-goldens.js=>tools/store-sql-differential.js"
+    ],
+    "reads": [],
+    "query": {
+     "from": "module:tools/store-sql-goldens.js",
+     "to": "module:tools/store-sql-differential.js",
+     "kind": "imports"
+    }
+   }
+  },
+  {
    "key": "module:tools/test-names.js->module:cli/outcomes.js:imports",
    "from": "module:tools/test-names.js",
    "to": "module:cli/outcomes.js",
@@ -51753,6 +53023,41 @@
    }
   },
   {
+   "key": "request-simulator->database-model-reactions:invokes",
+   "from": "request-simulator",
+   "to": "database-model-reactions",
+   "kind": "invokes",
+   "class": "runtime",
+   "lifted": false,
+   "witnesses": [
+    "request-simulator-invokes-database-model-reactions"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "invokes": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "declared": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "request-simulator-invokes-database-model-reactions"
+    ],
+    "reads": [],
+    "query": {
+     "from": "request-simulator",
+     "to": "database-model-reactions",
+     "kind": "invokes"
+    }
+   }
+  },
+  {
    "key": "request-simulator->lean-call-boundary:invokes",
    "from": "request-simulator",
    "to": "lean-call-boundary",
@@ -51783,6 +53088,41 @@
     "query": {
      "from": "request-simulator",
      "to": "lean-call-boundary",
+     "kind": "invokes"
+    }
+   }
+  },
+  {
+   "key": "request-simulator->store-sql:invokes",
+   "from": "request-simulator",
+   "to": "store-sql",
+   "kind": "invokes",
+   "class": "runtime",
+   "lifted": false,
+   "witnesses": [
+    "request-simulator-invokes-store-sql"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "invokes": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "declared": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "request-simulator-invokes-store-sql"
+    ],
+    "reads": [],
+    "query": {
+     "from": "request-simulator",
+     "to": "store-sql",
      "kind": "invokes"
     }
    }
@@ -54958,6 +56298,111 @@
    }
   },
   {
+   "key": "store-sql->lean-call-boundary:invokes",
+   "from": "store-sql",
+   "to": "lean-call-boundary",
+   "kind": "invokes",
+   "class": "runtime",
+   "lifted": false,
+   "witnesses": [
+    "store-sql-invokes-lean-call-boundary"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "invokes": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "declared": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "store-sql-invokes-lean-call-boundary"
+    ],
+    "reads": [],
+    "query": {
+     "from": "store-sql",
+     "to": "lean-call-boundary",
+     "kind": "invokes"
+    }
+   }
+  },
+  {
+   "key": "store-sql-checks->request-simulator:invokes",
+   "from": "store-sql-checks",
+   "to": "request-simulator",
+   "kind": "invokes",
+   "class": "runtime",
+   "lifted": false,
+   "witnesses": [
+    "store-sql-checks-invokes-request-simulator"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "invokes": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "declared": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "store-sql-checks-invokes-request-simulator"
+    ],
+    "reads": [],
+    "query": {
+     "from": "store-sql-checks",
+     "to": "request-simulator",
+     "kind": "invokes"
+    }
+   }
+  },
+  {
+   "key": "store-sql-checks->store-sql:invokes",
+   "from": "store-sql-checks",
+   "to": "store-sql",
+   "kind": "invokes",
+   "class": "runtime",
+   "lifted": false,
+   "witnesses": [
+    "store-sql-checks-invokes-store-sql"
+   ],
+   "summary": {
+    "count": 1,
+    "kinds": {
+     "invokes": 1
+    },
+    "contracts": [],
+    "carries": [],
+    "delivery": [],
+    "provenance": {
+     "declared": 1
+    },
+    "ports": []
+   },
+   "footprint": {
+    "witnesses": [
+     "store-sql-checks-invokes-store-sql"
+    ],
+    "reads": [],
+    "query": {
+     "from": "store-sql-checks",
+     "to": "store-sql",
+     "kind": "invokes"
+    }
+   }
+  },
+  {
    "key": "test-suites->agent-cli:exercises",
    "from": "test-suites",
    "to": "agent-cli",
@@ -57850,6 +59295,7 @@
   "cost-aspect": [],
   "data-cases-evaluator": [],
   "data-model": [],
+  "database-model-reactions": [],
   "decomposition-evaluator": [],
   "deployment-model": [],
   "derivation-cache": [],
@@ -58100,6 +59546,7 @@
   "module:src/core/contract-trace.js": [],
   "module:src/core/data-cases.js": [],
   "module:src/core/data-model.js": [],
+  "module:src/core/db-model.js": [],
   "module:src/core/decomposition.js": [],
   "module:src/core/derivation-cache.js": [],
   "module:src/core/derivation.js": [],
@@ -58181,6 +59628,7 @@
   "module:src/core/rename.js": [],
   "module:src/core/replay.js": [],
   "module:src/core/request-sim.js": [],
+  "module:src/core/request-sql.js": [],
   "module:src/core/residency.js": [],
   "module:src/core/revisions.js": [],
   "module:src/core/scenario-input.js": [],
@@ -58188,7 +59636,9 @@
   "module:src/core/spec-ir-catalogue.js": [],
   "module:src/core/spec-ir.js": [],
   "module:src/core/spelling.js": [],
+  "module:src/core/sql-capture.js": [],
   "module:src/core/stable-json.js": [],
+  "module:src/core/store-sql.js": [],
   "module:src/core/supplied-inputs.js": [],
   "module:src/core/telemetry.js": [],
   "module:src/core/tenant-data.js": [],
@@ -58390,6 +59840,10 @@
   "module:tools/spec-manifest.js": [],
   "module:tools/spec-store.js": [],
   "module:tools/split-spec.js": [],
+  "module:tools/sql-capture.js": [],
+  "module:tools/store-sql-differential.js": [],
+  "module:tools/store-sql-engines.js": [],
+  "module:tools/store-sql-goldens.js": [],
   "module:tools/surface.js": [],
   "module:tools/test-names.js": [],
   "module:tools/trace-reads.js": [],
@@ -58443,6 +59897,8 @@
   "specification-store-file": [],
   "sqlite-engine": [],
   "stable-serialization": [],
+  "store-sql": [],
+  "store-sql-checks": [],
   "stylesheets": [],
   "test-suites": [],
   "threejs-library": [],
@@ -58712,6 +60168,12 @@
     "inspector-calls-data-model",
     "projection-system-calls-data-model",
     "validator-calls-data-model"
+   ]
+  },
+  "database-model-reactions": {
+   "out": [],
+   "in": [
+    "request-simulator-invokes-database-model-reactions"
    ]
   },
   "decomposition-evaluator": {
@@ -59052,6 +60514,7 @@
     "parser-calls-lean-call-boundary",
     "request-simulator-calls-lean-call-boundary",
     "simulation-engine-calls-lean-call-boundary",
+    "store-sql-invokes-lean-call-boundary",
     "verdict-boundary-calls-lean-call-boundary",
     "world-states-calls-lean-call-boundary"
    ]
@@ -61491,6 +62954,14 @@
     "extracted:imports:src/ui/inspector.js=>src/core/data-model.js"
    ]
   },
+  "module:src/core/db-model.js": {
+   "out": [
+    "extracted:imports:src/core/db-model.js=>src/core/engine.js"
+   ],
+   "in": [
+    "extracted:imports:src/core/request-sim.js=>src/core/db-model.js"
+   ]
+  },
   "module:src/core/decomposition.js": {
    "out": [
     "extracted:imports:src/core/decomposition.js=>src/core/abstraction.js",
@@ -61549,6 +63020,7 @@
     "extracted:imports:src/core/claims/metric.js=>src/core/engine.js",
     "extracted:imports:src/core/claims/run-cache.js=>src/core/engine.js",
     "extracted:imports:src/core/composition.js=>src/core/engine.js",
+    "extracted:imports:src/core/db-model.js=>src/core/engine.js",
     "extracted:imports:src/core/edit-history.js=>src/core/engine.js",
     "extracted:imports:src/core/machine-coverage.js=>src/core/engine.js",
     "extracted:imports:src/core/proof-export.js=>src/core/engine.js",
@@ -61688,6 +63160,8 @@
     "extracted:imports:src/core/change-set.js=>src/core/function-core.js",
     "extracted:imports:src/core/query-term.js=>src/core/function-core.js",
     "extracted:imports:src/core/request-sim.js=>src/core/function-core.js",
+    "extracted:imports:src/core/request-sql.js=>src/core/function-core.js",
+    "extracted:imports:src/core/store-sql.js=>src/core/function-core.js",
     "extracted:imports:src/core/world-state.js=>src/core/function-core.js",
     "extracted:imports:tools/fn-cases.js=>src/core/function-core.js"
    ]
@@ -61728,6 +63202,7 @@
     "extracted:imports:src/core/language-eval.js=>src/core/function-value.js",
     "extracted:imports:src/core/query-term.js=>src/core/function-value.js",
     "extracted:imports:src/core/request-sim.js=>src/core/function-value.js",
+    "extracted:imports:src/core/store-sql.js=>src/core/function-value.js",
     "extracted:imports:src/core/wire.js=>src/core/function-value.js",
     "extracted:imports:src/core/world-state.js=>src/core/function-value.js"
    ]
@@ -61751,6 +63226,7 @@
     "extracted:imports:src/core/query-term.js=>src/core/function.js",
     "extracted:imports:src/core/readiness.js=>src/core/function.js",
     "extracted:imports:src/core/request-sim.js=>src/core/function.js",
+    "extracted:imports:src/core/store-sql.js=>src/core/function.js",
     "extracted:imports:src/core/validate.js=>src/core/function.js",
     "extracted:imports:src/core/world-state.js=>src/core/function.js"
    ]
@@ -62073,9 +63549,12 @@
     "extracted:imports:src/core/impact.js=>src/core/lean.js",
     "extracted:imports:src/core/parse.js=>src/core/lean.js",
     "extracted:imports:src/core/request-sim.js=>src/core/lean.js",
+    "extracted:imports:src/core/request-sql.js=>src/core/lean.js",
     "extracted:imports:src/core/verdict.js=>src/core/lean.js",
     "extracted:imports:src/core/world-state.js=>src/core/lean.js",
-    "extracted:imports:tools/claim-explorer-worker.js=>src/core/lean.js"
+    "extracted:imports:tools/claim-explorer-worker.js=>src/core/lean.js",
+    "extracted:imports:tools/store-sql-differential.js=>src/core/lean.js",
+    "extracted:imports:tools/store-sql-goldens.js=>src/core/lean.js"
    ]
   },
   "module:src/core/ledger.js": {
@@ -62102,6 +63581,8 @@
     "extracted:imports:src/core/project.js=>src/core/libraries.js",
     "extracted:imports:tools/library-fidelity.js=>src/core/libraries.js",
     "extracted:imports:tools/library-versions.js=>src/core/libraries.js",
+    "extracted:imports:tools/sql-capture.js=>src/core/libraries.js",
+    "extracted:imports:tools/store-sql-differential.js=>src/core/libraries.js",
     "extracted:imports:tools/workspace.js=>src/core/libraries.js"
    ]
   },
@@ -62243,7 +63724,8 @@
     "extracted:imports:cli/change-commands.js=>src/core/project.js",
     "extracted:imports:cli/context.js=>src/core/project.js",
     "extracted:imports:src/app/session.js=>src/core/project.js",
-    "extracted:imports:tools/library-fidelity.js=>src/core/project.js"
+    "extracted:imports:tools/library-fidelity.js=>src/core/project.js",
+    "extracted:imports:tools/sql-capture.js=>src/core/project.js"
    ]
   },
   "module:src/core/projections.js": {
@@ -62281,7 +63763,9 @@
    ],
    "in": [
     "extracted:imports:src/core/change-set.js=>src/core/query-term.js",
-    "extracted:imports:src/core/request-sim.js=>src/core/query-term.js"
+    "extracted:imports:src/core/request-sim.js=>src/core/query-term.js",
+    "extracted:imports:src/core/request-sql.js=>src/core/query-term.js",
+    "extracted:imports:src/core/store-sql.js=>src/core/query-term.js"
    ]
   },
   "module:src/core/query.js": {
@@ -62437,6 +63921,7 @@
     "extracted:imports:src/core/operation-declaration.js=>src/core/relational-storage.js",
     "extracted:imports:src/core/readiness.js=>src/core/relational-storage.js",
     "extracted:imports:src/core/request-sim.js=>src/core/relational-storage.js",
+    "extracted:imports:src/core/store-sql.js=>src/core/relational-storage.js",
     "extracted:imports:src/core/validate.js=>src/core/relational-storage.js",
     "extracted:imports:src/core/world-state.js=>src/core/relational-storage.js"
    ]
@@ -62470,6 +63955,7 @@
    "out": [
     "extracted:imports:src/core/request-sim.js=>src/core/access.js",
     "extracted:imports:src/core/request-sim.js=>src/core/change-set.js",
+    "extracted:imports:src/core/request-sim.js=>src/core/db-model.js",
     "extracted:imports:src/core/request-sim.js=>src/core/derivation.js",
     "extracted:imports:src/core/request-sim.js=>src/core/function-core.js",
     "extracted:imports:src/core/request-sim.js=>src/core/function-value.js",
@@ -62477,10 +63963,27 @@
     "extracted:imports:src/core/request-sim.js=>src/core/lean.js",
     "extracted:imports:src/core/request-sim.js=>src/core/query-term.js",
     "extracted:imports:src/core/request-sim.js=>src/core/relational-storage.js",
+    "extracted:imports:src/core/request-sim.js=>src/core/request-sql.js",
+    "extracted:imports:src/core/request-sim.js=>src/core/store-sql.js",
     "extracted:imports:src/core/request-sim.js=>src/core/world-state.js"
    ],
    "in": [
-    "extracted:imports:cli/sim-commands.js=>src/core/request-sim.js"
+    "extracted:imports:cli/sim-commands.js=>src/core/request-sim.js",
+    "extracted:imports:tools/sql-capture.js=>src/core/request-sim.js",
+    "extracted:imports:tools/store-sql-differential.js=>src/core/request-sim.js",
+    "extracted:imports:tools/store-sql-goldens.js=>src/core/request-sim.js"
+   ]
+  },
+  "module:src/core/request-sql.js": {
+   "out": [
+    "extracted:imports:src/core/request-sql.js=>src/core/function-core.js",
+    "extracted:imports:src/core/request-sql.js=>src/core/lean.js",
+    "extracted:imports:src/core/request-sql.js=>src/core/query-term.js",
+    "extracted:imports:src/core/request-sql.js=>src/core/store-sql.js"
+   ],
+   "in": [
+    "extracted:imports:src/core/request-sim.js=>src/core/request-sql.js",
+    "extracted:imports:tools/store-sql-differential.js=>src/core/request-sql.js"
    ]
   },
   "module:src/core/residency.js": {
@@ -62549,6 +64052,12 @@
     "extracted:imports:src/core/rename.js=>src/core/spelling.js"
    ]
   },
+  "module:src/core/sql-capture.js": {
+   "out": [],
+   "in": [
+    "extracted:imports:tools/sql-capture.js=>src/core/sql-capture.js"
+   ]
+  },
   "module:src/core/stable-json.js": {
    "out": [],
    "in": [
@@ -62557,6 +64066,24 @@
     "extracted:imports:src/core/generate/manifest.js=>src/core/stable-json.js",
     "extracted:imports:src/core/impact.js=>src/core/stable-json.js",
     "extracted:imports:tools/record-goldens.js=>src/core/stable-json.js"
+   ]
+  },
+  "module:src/core/store-sql.js": {
+   "out": [
+    "extracted:imports:src/core/store-sql.js=>src/core/function-core.js",
+    "extracted:imports:src/core/store-sql.js=>src/core/function-value.js",
+    "extracted:imports:src/core/store-sql.js=>src/core/function.js",
+    "extracted:imports:src/core/store-sql.js=>src/core/query-term.js",
+    "extracted:imports:src/core/store-sql.js=>src/core/relational-storage.js",
+    "extracted:imports:src/core/store-sql.js=>src/core/world-state.js"
+   ],
+   "in": [
+    "extracted:imports:src/core/request-sim.js=>src/core/store-sql.js",
+    "extracted:imports:src/core/request-sql.js=>src/core/store-sql.js",
+    "extracted:imports:tools/sql-capture.js=>src/core/store-sql.js",
+    "extracted:imports:tools/store-sql-differential.js=>src/core/store-sql.js",
+    "extracted:imports:tools/store-sql-engines.js=>src/core/store-sql.js",
+    "extracted:imports:tools/store-sql-goldens.js=>src/core/store-sql.js"
    ]
   },
   "module:src/core/supplied-inputs.js": {
@@ -62748,6 +64275,7 @@
    ],
    "in": [
     "extracted:imports:src/core/request-sim.js=>src/core/world-state.js",
+    "extracted:imports:src/core/store-sql.js=>src/core/world-state.js",
     "extracted:imports:src/core/validate.js=>src/core/world-state.js"
    ]
   },
@@ -63942,7 +65470,8 @@
   "module:tools/pg-wire.js": {
    "out": [],
    "in": [
-    "extracted:imports:tools/library-fidelity.js=>tools/pg-wire.js"
+    "extracted:imports:tools/library-fidelity.js=>tools/pg-wire.js",
+    "extracted:imports:tools/store-sql-engines.js=>tools/pg-wire.js"
    ]
   },
   "module:tools/prove-integrity.js": {
@@ -64029,6 +65558,51 @@
    "out": [],
    "in": []
   },
+  "module:tools/sql-capture.js": {
+   "out": [
+    "extracted:imports:tools/sql-capture.js=>src/core/libraries.js",
+    "extracted:imports:tools/sql-capture.js=>src/core/project.js",
+    "extracted:imports:tools/sql-capture.js=>src/core/request-sim.js",
+    "extracted:imports:tools/sql-capture.js=>src/core/sql-capture.js",
+    "extracted:imports:tools/sql-capture.js=>src/core/store-sql.js",
+    "extracted:imports:tools/sql-capture.js=>tools/store-sql-engines.js",
+    "extracted:imports:tools/sql-capture.js=>tools/workspace.js"
+   ],
+   "in": []
+  },
+  "module:tools/store-sql-differential.js": {
+   "out": [
+    "extracted:imports:tools/store-sql-differential.js=>src/core/lean.js",
+    "extracted:imports:tools/store-sql-differential.js=>src/core/libraries.js",
+    "extracted:imports:tools/store-sql-differential.js=>src/core/request-sim.js",
+    "extracted:imports:tools/store-sql-differential.js=>src/core/request-sql.js",
+    "extracted:imports:tools/store-sql-differential.js=>src/core/store-sql.js",
+    "extracted:imports:tools/store-sql-differential.js=>tools/store-sql-engines.js",
+    "extracted:imports:tools/store-sql-differential.js=>tools/workspace.js"
+   ],
+   "in": [
+    "extracted:imports:tools/store-sql-goldens.js=>tools/store-sql-differential.js"
+   ]
+  },
+  "module:tools/store-sql-engines.js": {
+   "out": [
+    "extracted:imports:tools/store-sql-engines.js=>src/core/store-sql.js",
+    "extracted:imports:tools/store-sql-engines.js=>tools/pg-wire.js"
+   ],
+   "in": [
+    "extracted:imports:tools/sql-capture.js=>tools/store-sql-engines.js",
+    "extracted:imports:tools/store-sql-differential.js=>tools/store-sql-engines.js"
+   ]
+  },
+  "module:tools/store-sql-goldens.js": {
+   "out": [
+    "extracted:imports:tools/store-sql-goldens.js=>src/core/lean.js",
+    "extracted:imports:tools/store-sql-goldens.js=>src/core/request-sim.js",
+    "extracted:imports:tools/store-sql-goldens.js=>src/core/store-sql.js",
+    "extracted:imports:tools/store-sql-goldens.js=>tools/store-sql-differential.js"
+   ],
+   "in": []
+  },
   "module:tools/surface.js": {
    "out": [],
    "in": [
@@ -64100,6 +65674,8 @@
     "extracted:imports:tools/import-markdown.js=>tools/workspace.js",
     "extracted:imports:tools/library-fidelity.js=>tools/workspace.js",
     "extracted:imports:tools/library-versions.js=>tools/workspace.js",
+    "extracted:imports:tools/sql-capture.js=>tools/workspace.js",
+    "extracted:imports:tools/store-sql-differential.js=>tools/workspace.js",
     "extracted:imports:tools/vite-plugin-exegra.js=>tools/workspace.js"
    ]
   },
@@ -64335,9 +65911,13 @@
   },
   "request-simulator": {
    "out": [
-    "request-simulator-calls-lean-call-boundary"
+    "request-simulator-calls-lean-call-boundary",
+    "request-simulator-invokes-database-model-reactions",
+    "request-simulator-invokes-store-sql"
    ],
-   "in": []
+   "in": [
+    "store-sql-checks-invokes-request-simulator"
+   ]
   },
   "resource-model": {
    "out": [],
@@ -64663,6 +66243,22 @@
     "test-suites-calls-stable-serialization",
     "toolbar-calls-stable-serialization"
    ]
+  },
+  "store-sql": {
+   "out": [
+    "store-sql-invokes-lean-call-boundary"
+   ],
+   "in": [
+    "request-simulator-invokes-store-sql",
+    "store-sql-checks-invokes-store-sql"
+   ]
+  },
+  "store-sql-checks": {
+   "out": [
+    "store-sql-checks-invokes-request-simulator",
+    "store-sql-checks-invokes-store-sql"
+   ],
+   "in": []
   },
   "stylesheets": {
    "out": [],
@@ -65801,6 +67397,24 @@
      "events": [],
      "ports": [],
      "id": "out:reads:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "database-model-reactions": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "invokes",
+     "contract": null,
+     "witnesses": [
+      "request-simulator-invokes-database-model-reactions"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:invokes:-",
      "matchedBy": []
     }
    ],
@@ -67023,6 +68637,7 @@
       "parser-calls-lean-call-boundary",
       "request-simulator-calls-lean-call-boundary",
       "simulation-engine-calls-lean-call-boundary",
+      "store-sql-invokes-lean-call-boundary",
       "verdict-boundary-calls-lean-call-boundary",
       "world-states-calls-lean-call-boundary"
      ],
@@ -73731,6 +75346,36 @@
    ],
    "ports": []
   },
+  "module:src/core/db-model.js": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/core/request-sim.js=>src/core/db-model.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/core/db-model.js=>src/core/engine.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
   "module:src/core/decomposition.js": {
    "authority": "derived",
    "groups": [
@@ -73869,6 +75514,7 @@
       "extracted:imports:src/core/claims/metric.js=>src/core/engine.js",
       "extracted:imports:src/core/claims/run-cache.js=>src/core/engine.js",
       "extracted:imports:src/core/composition.js=>src/core/engine.js",
+      "extracted:imports:src/core/db-model.js=>src/core/engine.js",
       "extracted:imports:src/core/edit-history.js=>src/core/engine.js",
       "extracted:imports:src/core/machine-coverage.js=>src/core/engine.js",
       "extracted:imports:src/core/proof-export.js=>src/core/engine.js",
@@ -74208,6 +75854,8 @@
       "extracted:imports:src/core/change-set.js=>src/core/function-core.js",
       "extracted:imports:src/core/query-term.js=>src/core/function-core.js",
       "extracted:imports:src/core/request-sim.js=>src/core/function-core.js",
+      "extracted:imports:src/core/request-sql.js=>src/core/function-core.js",
+      "extracted:imports:src/core/store-sql.js=>src/core/function-core.js",
       "extracted:imports:src/core/world-state.js=>src/core/function-core.js",
       "extracted:imports:tools/fn-cases.js=>src/core/function-core.js"
      ],
@@ -74319,6 +75967,7 @@
       "extracted:imports:src/core/language-eval.js=>src/core/function-value.js",
       "extracted:imports:src/core/query-term.js=>src/core/function-value.js",
       "extracted:imports:src/core/request-sim.js=>src/core/function-value.js",
+      "extracted:imports:src/core/store-sql.js=>src/core/function-value.js",
       "extracted:imports:src/core/wire.js=>src/core/function-value.js",
       "extracted:imports:src/core/world-state.js=>src/core/function-value.js"
      ],
@@ -74357,6 +76006,7 @@
       "extracted:imports:src/core/query-term.js=>src/core/function.js",
       "extracted:imports:src/core/readiness.js=>src/core/function.js",
       "extracted:imports:src/core/request-sim.js=>src/core/function.js",
+      "extracted:imports:src/core/store-sql.js=>src/core/function.js",
       "extracted:imports:src/core/validate.js=>src/core/function.js",
       "extracted:imports:src/core/world-state.js=>src/core/function.js"
      ],
@@ -75228,9 +76878,12 @@
       "extracted:imports:src/core/impact.js=>src/core/lean.js",
       "extracted:imports:src/core/parse.js=>src/core/lean.js",
       "extracted:imports:src/core/request-sim.js=>src/core/lean.js",
+      "extracted:imports:src/core/request-sql.js=>src/core/lean.js",
       "extracted:imports:src/core/verdict.js=>src/core/lean.js",
       "extracted:imports:src/core/world-state.js=>src/core/lean.js",
-      "extracted:imports:tools/claim-explorer-worker.js=>src/core/lean.js"
+      "extracted:imports:tools/claim-explorer-worker.js=>src/core/lean.js",
+      "extracted:imports:tools/store-sql-differential.js=>src/core/lean.js",
+      "extracted:imports:tools/store-sql-goldens.js=>src/core/lean.js"
      ],
      "events": [],
      "ports": [],
@@ -75286,6 +76939,8 @@
       "extracted:imports:src/core/project.js=>src/core/libraries.js",
       "extracted:imports:tools/library-fidelity.js=>src/core/libraries.js",
       "extracted:imports:tools/library-versions.js=>src/core/libraries.js",
+      "extracted:imports:tools/sql-capture.js=>src/core/libraries.js",
+      "extracted:imports:tools/store-sql-differential.js=>src/core/libraries.js",
       "extracted:imports:tools/workspace.js=>src/core/libraries.js"
      ],
      "events": [],
@@ -75635,7 +77290,8 @@
       "extracted:imports:cli/change-commands.js=>src/core/project.js",
       "extracted:imports:cli/context.js=>src/core/project.js",
       "extracted:imports:src/app/session.js=>src/core/project.js",
-      "extracted:imports:tools/library-fidelity.js=>src/core/project.js"
+      "extracted:imports:tools/library-fidelity.js=>src/core/project.js",
+      "extracted:imports:tools/sql-capture.js=>src/core/project.js"
      ],
      "events": [],
      "ports": [],
@@ -75744,7 +77400,9 @@
      "contract": null,
      "witnesses": [
       "extracted:imports:src/core/change-set.js=>src/core/query-term.js",
-      "extracted:imports:src/core/request-sim.js=>src/core/query-term.js"
+      "extracted:imports:src/core/request-sim.js=>src/core/query-term.js",
+      "extracted:imports:src/core/request-sql.js=>src/core/query-term.js",
+      "extracted:imports:src/core/store-sql.js=>src/core/query-term.js"
      ],
      "events": [],
      "ports": [],
@@ -76132,6 +77790,7 @@
       "extracted:imports:src/core/operation-declaration.js=>src/core/relational-storage.js",
       "extracted:imports:src/core/readiness.js=>src/core/relational-storage.js",
       "extracted:imports:src/core/request-sim.js=>src/core/relational-storage.js",
+      "extracted:imports:src/core/store-sql.js=>src/core/relational-storage.js",
       "extracted:imports:src/core/validate.js=>src/core/relational-storage.js",
       "extracted:imports:src/core/world-state.js=>src/core/relational-storage.js"
      ],
@@ -76234,7 +77893,10 @@
      "kind": "imports",
      "contract": null,
      "witnesses": [
-      "extracted:imports:cli/sim-commands.js=>src/core/request-sim.js"
+      "extracted:imports:cli/sim-commands.js=>src/core/request-sim.js",
+      "extracted:imports:tools/sql-capture.js=>src/core/request-sim.js",
+      "extracted:imports:tools/store-sql-differential.js=>src/core/request-sim.js",
+      "extracted:imports:tools/store-sql-goldens.js=>src/core/request-sim.js"
      ],
      "events": [],
      "ports": [],
@@ -76248,6 +77910,7 @@
      "witnesses": [
       "extracted:imports:src/core/request-sim.js=>src/core/access.js",
       "extracted:imports:src/core/request-sim.js=>src/core/change-set.js",
+      "extracted:imports:src/core/request-sim.js=>src/core/db-model.js",
       "extracted:imports:src/core/request-sim.js=>src/core/derivation.js",
       "extracted:imports:src/core/request-sim.js=>src/core/function-core.js",
       "extracted:imports:src/core/request-sim.js=>src/core/function-value.js",
@@ -76255,7 +77918,43 @@
       "extracted:imports:src/core/request-sim.js=>src/core/lean.js",
       "extracted:imports:src/core/request-sim.js=>src/core/query-term.js",
       "extracted:imports:src/core/request-sim.js=>src/core/relational-storage.js",
+      "extracted:imports:src/core/request-sim.js=>src/core/request-sql.js",
+      "extracted:imports:src/core/request-sim.js=>src/core/store-sql.js",
       "extracted:imports:src/core/request-sim.js=>src/core/world-state.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "module:src/core/request-sql.js": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/core/request-sim.js=>src/core/request-sql.js",
+      "extracted:imports:tools/store-sql-differential.js=>src/core/request-sql.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/core/request-sql.js=>src/core/function-core.js",
+      "extracted:imports:src/core/request-sql.js=>src/core/lean.js",
+      "extracted:imports:src/core/request-sql.js=>src/core/query-term.js",
+      "extracted:imports:src/core/request-sql.js=>src/core/store-sql.js"
      ],
      "events": [],
      "ports": [],
@@ -76455,6 +78154,24 @@
    ],
    "ports": []
   },
+  "module:src/core/sql-capture.js": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:tools/sql-capture.js=>src/core/sql-capture.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
   "module:src/core/stable-json.js": {
    "authority": "derived",
    "groups": [
@@ -76472,6 +78189,46 @@
      "events": [],
      "ports": [],
      "id": "in:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "module:src/core/store-sql.js": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/core/request-sim.js=>src/core/store-sql.js",
+      "extracted:imports:src/core/request-sql.js=>src/core/store-sql.js",
+      "extracted:imports:tools/sql-capture.js=>src/core/store-sql.js",
+      "extracted:imports:tools/store-sql-differential.js=>src/core/store-sql.js",
+      "extracted:imports:tools/store-sql-engines.js=>src/core/store-sql.js",
+      "extracted:imports:tools/store-sql-goldens.js=>src/core/store-sql.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:src/core/store-sql.js=>src/core/function-core.js",
+      "extracted:imports:src/core/store-sql.js=>src/core/function-value.js",
+      "extracted:imports:src/core/store-sql.js=>src/core/function.js",
+      "extracted:imports:src/core/store-sql.js=>src/core/query-term.js",
+      "extracted:imports:src/core/store-sql.js=>src/core/relational-storage.js",
+      "extracted:imports:src/core/store-sql.js=>src/core/world-state.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
      "matchedBy": []
     }
    ],
@@ -76934,6 +78691,7 @@
      "contract": null,
      "witnesses": [
       "extracted:imports:src/core/request-sim.js=>src/core/world-state.js",
+      "extracted:imports:src/core/store-sql.js=>src/core/world-state.js",
       "extracted:imports:src/core/validate.js=>src/core/world-state.js"
      ],
      "events": [],
@@ -79712,7 +81470,8 @@
      "kind": "imports",
      "contract": null,
      "witnesses": [
-      "extracted:imports:tools/library-fidelity.js=>tools/pg-wire.js"
+      "extracted:imports:tools/library-fidelity.js=>tools/pg-wire.js",
+      "extracted:imports:tools/store-sql-engines.js=>tools/pg-wire.js"
      ],
      "events": [],
      "ports": [],
@@ -79924,6 +81683,119 @@
    "groups": [],
    "ports": []
   },
+  "module:tools/sql-capture.js": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:tools/sql-capture.js=>src/core/libraries.js",
+      "extracted:imports:tools/sql-capture.js=>src/core/project.js",
+      "extracted:imports:tools/sql-capture.js=>src/core/request-sim.js",
+      "extracted:imports:tools/sql-capture.js=>src/core/sql-capture.js",
+      "extracted:imports:tools/sql-capture.js=>src/core/store-sql.js",
+      "extracted:imports:tools/sql-capture.js=>tools/store-sql-engines.js",
+      "extracted:imports:tools/sql-capture.js=>tools/workspace.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "module:tools/store-sql-differential.js": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:tools/store-sql-goldens.js=>tools/store-sql-differential.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:tools/store-sql-differential.js=>src/core/lean.js",
+      "extracted:imports:tools/store-sql-differential.js=>src/core/libraries.js",
+      "extracted:imports:tools/store-sql-differential.js=>src/core/request-sim.js",
+      "extracted:imports:tools/store-sql-differential.js=>src/core/request-sql.js",
+      "extracted:imports:tools/store-sql-differential.js=>src/core/store-sql.js",
+      "extracted:imports:tools/store-sql-differential.js=>tools/store-sql-engines.js",
+      "extracted:imports:tools/store-sql-differential.js=>tools/workspace.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "module:tools/store-sql-engines.js": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:tools/sql-capture.js=>tools/store-sql-engines.js",
+      "extracted:imports:tools/store-sql-differential.js=>tools/store-sql-engines.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:imports:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:tools/store-sql-engines.js=>src/core/store-sql.js",
+      "extracted:imports:tools/store-sql-engines.js=>tools/pg-wire.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "module:tools/store-sql-goldens.js": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "out",
+     "kind": "imports",
+     "contract": null,
+     "witnesses": [
+      "extracted:imports:tools/store-sql-goldens.js=>src/core/lean.js",
+      "extracted:imports:tools/store-sql-goldens.js=>src/core/request-sim.js",
+      "extracted:imports:tools/store-sql-goldens.js=>src/core/store-sql.js",
+      "extracted:imports:tools/store-sql-goldens.js=>tools/store-sql-differential.js"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:imports:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
   "module:tools/surface.js": {
    "authority": "derived",
    "groups": [
@@ -80099,6 +81971,8 @@
       "extracted:imports:tools/import-markdown.js=>tools/workspace.js",
       "extracted:imports:tools/library-fidelity.js=>tools/workspace.js",
       "extracted:imports:tools/library-versions.js=>tools/workspace.js",
+      "extracted:imports:tools/sql-capture.js=>tools/workspace.js",
+      "extracted:imports:tools/store-sql-differential.js=>tools/workspace.js",
       "extracted:imports:tools/vite-plugin-exegra.js=>tools/workspace.js"
      ],
      "events": [],
@@ -81056,11 +82930,25 @@
    "authority": "derived",
    "groups": [
     {
+     "direction": "in",
+     "kind": "invokes",
+     "contract": null,
+     "witnesses": [
+      "store-sql-checks-invokes-request-simulator"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:invokes:-",
+     "matchedBy": []
+    },
+    {
      "direction": "out",
      "kind": "invokes",
      "contract": null,
      "witnesses": [
-      "request-simulator-calls-lean-call-boundary"
+      "request-simulator-calls-lean-call-boundary",
+      "request-simulator-invokes-database-model-reactions",
+      "request-simulator-invokes-store-sql"
      ],
      "events": [],
      "ports": [],
@@ -82438,6 +84326,56 @@
      "events": [],
      "ports": [],
      "id": "in:invokes:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "store-sql": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "in",
+     "kind": "invokes",
+     "contract": null,
+     "witnesses": [
+      "request-simulator-invokes-store-sql",
+      "store-sql-checks-invokes-store-sql"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "in:invokes:-",
+     "matchedBy": []
+    },
+    {
+     "direction": "out",
+     "kind": "invokes",
+     "contract": null,
+     "witnesses": [
+      "store-sql-invokes-lean-call-boundary"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:invokes:-",
+     "matchedBy": []
+    }
+   ],
+   "ports": []
+  },
+  "store-sql-checks": {
+   "authority": "derived",
+   "groups": [
+    {
+     "direction": "out",
+     "kind": "invokes",
+     "contract": null,
+     "witnesses": [
+      "store-sql-checks-invokes-request-simulator",
+      "store-sql-checks-invokes-store-sql"
+     ],
+     "events": [],
+     "ports": [],
+     "id": "out:invokes:-",
      "matchedBy": []
     }
    ],

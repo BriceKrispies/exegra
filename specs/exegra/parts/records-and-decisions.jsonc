@@ -1295,6 +1295,55 @@
       ],
       "retention": "libraries/<id>/released.json, written by tools/library-versions.js --record when a version is released, committed; a recorded version is never rewritten.",
       "description": "What each released version of a model library declared, against which the import check enforces the bump policy (docs/model-libraries.md, Versions)."
+    },
+    {
+      "id": "store-sql-goldens",
+      "name": "Store SQL goldens",
+      "owner": "store-sql-checks",
+      "key": [
+        "construct"
+      ],
+      "fields": [
+        {
+          "name": "construct",
+          "type": "text",
+          "description": "The construct or request, such as query order-nullable-asc or request reserve."
+        },
+        {
+          "name": "dialect",
+          "type": "text",
+          "description": "sqlite or postgres."
+        },
+        {
+          "name": "lines",
+          "type": "text",
+          "description": "The SQL statements, each followed by its parameters as text."
+        }
+      ],
+      "retention": "tests/fixtures/store-sql/goldens.json, which tools/store-sql-goldens.js --write rewrites from the lowering, committed.",
+      "description": "The golden SQL of every construct and request of the depot example (docs/store-sql.md, section 5)."
+    },
+    {
+      "id": "sql-captures",
+      "name": "SQL captures",
+      "owner": "store-sql-checks",
+      "key": [
+        "file"
+      ],
+      "fields": [
+        {
+          "name": "file",
+          "type": "text",
+          "description": "The capture file the caller names."
+        },
+        {
+          "name": "statement",
+          "type": "text",
+          "description": "One captured statement: a SQLite trace line (expanded SQL ending in ;) or a PostgreSQL log line with its DETAIL parameters."
+        }
+      ],
+      "retention": "Written by sql-capture.js run --out where the caller says; the captures the tests read are committed in tests/fixtures/store-sql/capture/.",
+      "description": "What a real engine reported of the statements it ran (docs/store-sql.md, section 5)."
     }
   ],
   "copies": [

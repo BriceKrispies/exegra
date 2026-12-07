@@ -562,6 +562,33 @@
           "tools/library-versions.js"
         ]
       }
+    },
+    {
+      "id": "store-sql-checks",
+      "name": "Store SQL checks",
+      "parent": "tooling",
+      "category": "computational",
+      "runsIn": "node",
+      "purpose": "Keeps the SQL of store operations honest against real engines (docs/store-sql.md section 5): goldens per construct and dialect, a differential that runs the lowered SQL on node:sqlite and a PostgreSQL server against the Lean evaluation, and a run that captures what each engine reports of the statements it ran for the capture check.",
+      "responsibilities": [
+        "Open a scratch database per engine (a temporary node:sqlite file; a PostgreSQL database with the C collation, dropped after), create the tables, seed a world state and bind parameters as a driver binds them",
+        "Compare each query term's rows with req.query and each request's reads and final tables with the Lean request step",
+        "Rewrite or compare the golden SQL of every construct and request of the depot example",
+        "Capture a run: SQLite expandedSQL lines as a trace callback writes them, PostgreSQL log_statement messages received on the session and written in the server log form, and check a capture against simulate results"
+      ],
+      "implementation": {
+        "status": "manual",
+        "language": "js",
+        "modules": [
+          "tools/store-sql-engines.js",
+          "tools/store-sql-differential.js",
+          "tools/store-sql-goldens.js",
+          "tools/sql-capture.js"
+        ]
+      },
+      "unknowns": [
+        "The differential covers the constructs the depot cases use, not every specification; real-system captures come with WG-6445."
+      ]
     }
   ],
   "relationships": [
@@ -832,6 +859,20 @@
       "from": "library-release-recorder",
       "to": "workspace-service",
       "description": "Reads the library file of the libraries directory."
+    },
+    {
+      "id": "store-sql-checks-invokes-store-sql",
+      "kind": "invokes",
+      "from": "store-sql-checks",
+      "to": "store-sql",
+      "description": "Lowers, creates tables and parses captures."
+    },
+    {
+      "id": "store-sql-checks-invokes-request-simulator",
+      "kind": "invokes",
+      "from": "store-sql-checks",
+      "to": "request-simulator",
+      "description": "Runs requests and query terms on the Lean core."
     }
   ]
 }

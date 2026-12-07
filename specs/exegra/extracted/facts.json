@@ -796,7 +796,7 @@
   {
    "path": "cli/sim-commands.js",
    "language": "js",
-   "digest": "sha256:8190d9b47463f1ce98cf123a5cb43faa34fde06275c244544dd4536752081d94",
+   "digest": "sha256:17fd29fa9e9ceb25c793a470f224427e7a17a0a891a0ef295872aebb87381966",
    "imports": [
     {
      "spec": "node:fs",
@@ -2009,7 +2009,7 @@
   {
    "path": "formal/Exegra/Api/Req.lean",
    "language": "lean",
-   "digest": "sha256:8d1aef046ff00449c837077b2a4d32bb629ddc239dc71820c53812f80eea10b5",
+   "digest": "sha256:f66efc47a2f237e18fd738da15499dc828569308c5c363ac3ed61f43383ae6ae",
    "imports": [
     {
      "spec": "Exegra.Api.Basic",
@@ -3558,7 +3558,7 @@
   {
    "path": "formal/Exegra/Req/Json.lean",
    "language": "lean",
-   "digest": "sha256:c9c8b5f3e4997d0a68dbd04462cae3bd3164eb047300e53b446ad39f388da46d",
+   "digest": "sha256:5ffc6cae42ebf6d026d33525fea372f3a260575bba0cefd12c6a61c53eb5afb3",
    "imports": [
     {
      "spec": "Exegra.Req.Step",
@@ -3584,7 +3584,7 @@
   {
    "path": "formal/Exegra/Req/Step.lean",
    "language": "lean",
-   "digest": "sha256:984f2d00d9f95cc3c16a7c3306eb29fac9ceabd0beaaf3fa52bfb4785331f449",
+   "digest": "sha256:4aeecf1f845561d48672bef599d775946609c4df54698d9aab3be8c736ad58a8",
    "imports": [
     {
      "spec": "Exegra.Req.Query",
@@ -3597,7 +3597,7 @@
   {
    "path": "formal/Exegra/Req/Store.lean",
    "language": "lean",
-   "digest": "sha256:e5e42642da546092ca91ef7f4404d9ff686c97bb076d3d93bc40bb434314676f",
+   "digest": "sha256:a3d3306c999c7ce23b46e841fd0036e24a12b2611cb5312af8525e83f33cf581",
    "imports": [
     {
      "spec": "Exegra.Fn.Check",
@@ -4285,7 +4285,7 @@
   {
    "path": "src/core/change-set.js",
    "language": "js",
-   "digest": "sha256:22f7f2060595a6285b0bd02fad814ec854506e9bc9c7f4346b4c03cf02c4d8aa",
+   "digest": "sha256:7b0c8bc0721d27a91991f059b91d830a82163ae9d03bdbdf12aed93cb8928e65",
    "imports": [
     {
      "spec": "./query-term.js",
@@ -5431,6 +5431,19 @@
    ]
   },
   {
+   "path": "src/core/db-model.js",
+   "language": "js",
+   "digest": "sha256:3dc18d579851a4dfbb025c397667925a990a3ae659a83da7244da5b95313ff27",
+   "imports": [
+    {
+     "spec": "./engine.js",
+     "how": "static",
+     "resolved": "src/core/engine.js",
+     "external": false
+    }
+   ]
+  },
+  {
    "path": "src/core/decomposition.js",
    "language": "js",
    "digest": "sha256:959467c13f1b24ea8743f6c5a81bd80fc6ded0086439cfe65691b16926024cc5",
@@ -5513,7 +5526,7 @@
   {
    "path": "src/core/derivation.js",
    "language": "js",
-   "digest": "sha256:1a29cefb09d582279c45214ed823288f3eb1ddbf7b63ae90b248b59ba30008fb",
+   "digest": "sha256:ee425f2121c0dd7e1f7dcaf20dc14f961cb7296c1d8eb1797acef8072e447767",
    "imports": [
     {
      "spec": "./function.js",
@@ -6553,7 +6566,7 @@
   {
    "path": "src/core/metamodel.json",
    "language": "json",
-   "digest": "sha256:794a8534ed62c42fb5384010ae2df4992415c94feb738a2dc5c0cd09c5f4d231",
+   "digest": "sha256:b3c1863cbdef596e3a96134319816d307db149ef0b0a0155d6a442d514dcf7ee",
    "imports": []
   },
   {
@@ -6892,7 +6905,7 @@
   {
    "path": "src/core/query-term.js",
    "language": "js",
-   "digest": "sha256:80666b6840af208ff2c18fdbe28dc60febd7cc34dd471f61ffcc7f85a5c9b687",
+   "digest": "sha256:cc2e97661e415f6c6cfabd9f4a75420fd7d8cb59be149e0baa6fae923654c2b8",
    "imports": [
     {
      "spec": "./function.js",
@@ -7211,7 +7224,7 @@
   {
    "path": "src/core/request-sim.js",
    "language": "js",
-   "digest": "sha256:e76edeb1940dba5418e8f034ed279fd807cc81209275d67a1a6ff261fc077de8",
+   "digest": "sha256:f792bb8ff66bd35dc7e1e5c29beaca15cafb034180a48e92d926b315732f545b",
    "imports": [
     {
      "spec": "./lean.js",
@@ -7271,6 +7284,55 @@
      "spec": "./query-term.js",
      "how": "static",
      "resolved": "src/core/query-term.js",
+     "external": false
+    },
+    {
+     "spec": "./request-sql.js",
+     "how": "static",
+     "resolved": "src/core/request-sql.js",
+     "external": false
+    },
+    {
+     "spec": "./db-model.js",
+     "how": "static",
+     "resolved": "src/core/db-model.js",
+     "external": false
+    },
+    {
+     "spec": "./store-sql.js",
+     "how": "static",
+     "resolved": "src/core/store-sql.js",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "src/core/request-sql.js",
+   "language": "js",
+   "digest": "sha256:4e522a4b59033ad37a82760950e9d2d619a807a8d97dfb3930f255cb27ef7326",
+   "imports": [
+    {
+     "spec": "./lean.js",
+     "how": "static",
+     "resolved": "src/core/lean.js",
+     "external": false
+    },
+    {
+     "spec": "./function-core.js",
+     "how": "static",
+     "resolved": "src/core/function-core.js",
+     "external": false
+    },
+    {
+     "spec": "./query-term.js",
+     "how": "static",
+     "resolved": "src/core/query-term.js",
+     "external": false
+    },
+    {
+     "spec": "./store-sql.js",
+     "how": "static",
+     "resolved": "src/core/store-sql.js",
      "external": false
     }
    ]
@@ -7370,10 +7432,59 @@
    "imports": []
   },
   {
+   "path": "src/core/sql-capture.js",
+   "language": "js",
+   "digest": "sha256:879d790e21926a78ae4b9c5f2ca8b82d26d68bf08bda24b56efe3a8f923c5ad8",
+   "imports": []
+  },
+  {
    "path": "src/core/stable-json.js",
    "language": "js",
    "digest": "sha256:d75d013ea8edbe892c1daf9b03daf5212a401b5b4c5446df902ae597046ce33c",
    "imports": []
+  },
+  {
+   "path": "src/core/store-sql.js",
+   "language": "js",
+   "digest": "sha256:72426d41b3dd46ad77a214fd8f1813b2d09c9625998652cff6e8faba25f9f1f7",
+   "imports": [
+    {
+     "spec": "./function-core.js",
+     "how": "static",
+     "resolved": "src/core/function-core.js",
+     "external": false
+    },
+    {
+     "spec": "./function.js",
+     "how": "static",
+     "resolved": "src/core/function.js",
+     "external": false
+    },
+    {
+     "spec": "./function-value.js",
+     "how": "static",
+     "resolved": "src/core/function-value.js",
+     "external": false
+    },
+    {
+     "spec": "./relational-storage.js",
+     "how": "static",
+     "resolved": "src/core/relational-storage.js",
+     "external": false
+    },
+    {
+     "spec": "./world-state.js",
+     "how": "static",
+     "resolved": "src/core/world-state.js",
+     "external": false
+    },
+    {
+     "spec": "./query-term.js",
+     "how": "static",
+     "resolved": "src/core/query-term.js",
+     "external": false
+    }
+   ]
   },
   {
    "path": "src/core/supplied-inputs.js",
@@ -10799,7 +10910,7 @@
   {
    "path": "tools/pg-wire.js",
    "language": "js",
-   "digest": "sha256:edea12801ccf9f2ea000eebda8f793cb9c5e7dec4710c94c8273ba907b485bca",
+   "digest": "sha256:a14dd40f82b46774f57d5c72c73b30a323e1e246228f9bdafb1b56803acc5456",
    "imports": [
     {
      "spec": "node:net",
@@ -11146,6 +11257,232 @@
    "language": "js",
    "digest": "sha256:96e9503101cc2e5ae4e7b7f1f26b2be5152cc86633565a8cf1cb08f17c7fa275",
    "imports": []
+  },
+  {
+   "path": "tools/sql-capture.js",
+   "language": "js",
+   "digest": "sha256:42991d838190c8f69be25923bcab1689c49a1bc801ae8863422f8e7156c69e9d",
+   "imports": [
+    {
+     "spec": "node:fs",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "node:util",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "./workspace.js",
+     "how": "static",
+     "resolved": "tools/workspace.js",
+     "external": false
+    },
+    {
+     "spec": "../src/core/project.js",
+     "how": "static",
+     "resolved": "src/core/project.js",
+     "external": false
+    },
+    {
+     "spec": "../src/core/libraries.js",
+     "how": "static",
+     "resolved": "src/core/libraries.js",
+     "external": false
+    },
+    {
+     "spec": "../src/core/request-sim.js",
+     "how": "static",
+     "resolved": "src/core/request-sim.js",
+     "external": false
+    },
+    {
+     "spec": "../src/core/store-sql.js",
+     "how": "static",
+     "resolved": "src/core/store-sql.js",
+     "external": false
+    },
+    {
+     "spec": "../src/core/sql-capture.js",
+     "how": "static",
+     "resolved": "src/core/sql-capture.js",
+     "external": false
+    },
+    {
+     "spec": "./store-sql-engines.js",
+     "how": "static",
+     "resolved": "tools/store-sql-engines.js",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "tools/store-sql-differential.js",
+   "language": "js",
+   "digest": "sha256:2eb91bc12512a1f8674b2e9b42fec1bad8bed804474a554ecfbcb7d3a0d53053",
+   "imports": [
+    {
+     "spec": "node:fs",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "node:path",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "node:url",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "node:util",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "../src/core/libraries.js",
+     "how": "static",
+     "resolved": "src/core/libraries.js",
+     "external": false
+    },
+    {
+     "spec": "./workspace.js",
+     "how": "static",
+     "resolved": "tools/workspace.js",
+     "external": false
+    },
+    {
+     "spec": "../src/core/request-sim.js",
+     "how": "static",
+     "resolved": "src/core/request-sim.js",
+     "external": false
+    },
+    {
+     "spec": "../src/core/request-sql.js",
+     "how": "static",
+     "resolved": "src/core/request-sql.js",
+     "external": false
+    },
+    {
+     "spec": "../src/core/store-sql.js",
+     "how": "static",
+     "resolved": "src/core/store-sql.js",
+     "external": false
+    },
+    {
+     "spec": "../src/core/lean.js",
+     "how": "static",
+     "resolved": "src/core/lean.js",
+     "external": false
+    },
+    {
+     "spec": "./store-sql-engines.js",
+     "how": "static",
+     "resolved": "tools/store-sql-engines.js",
+     "external": false
+    }
+   ]
+  },
+  {
+   "path": "tools/store-sql-engines.js",
+   "language": "js",
+   "digest": "sha256:70e4b16987eafb02f3e98d76fbb16ea7917897197b3a2d6ea605f6f32b598c26",
+   "imports": [
+    {
+     "spec": "node:fs",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "node:os",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "node:path",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "./pg-wire.js",
+     "how": "static",
+     "resolved": "tools/pg-wire.js",
+     "external": false
+    },
+    {
+     "spec": "../src/core/store-sql.js",
+     "how": "static",
+     "resolved": "src/core/store-sql.js",
+     "external": false
+    },
+    {
+     "spec": "node:sqlite",
+     "how": "dynamic",
+     "resolved": null,
+     "external": true
+    }
+   ]
+  },
+  {
+   "path": "tools/store-sql-goldens.js",
+   "language": "js",
+   "digest": "sha256:3bc588a85afb24991289485150e0d179192630ceb58f238def8345787092b276",
+   "imports": [
+    {
+     "spec": "node:fs",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "node:path",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "node:url",
+     "how": "static",
+     "resolved": null,
+     "external": true
+    },
+    {
+     "spec": "./store-sql-differential.js",
+     "how": "static",
+     "resolved": "tools/store-sql-differential.js",
+     "external": false
+    },
+    {
+     "spec": "../src/core/store-sql.js",
+     "how": "static",
+     "resolved": "src/core/store-sql.js",
+     "external": false
+    },
+    {
+     "spec": "../src/core/request-sim.js",
+     "how": "static",
+     "resolved": "src/core/request-sim.js",
+     "external": false
+    },
+    {
+     "spec": "../src/core/lean.js",
+     "how": "static",
+     "resolved": "src/core/lean.js",
+     "external": false
+    }
+   ]
   },
   {
    "path": "tools/surface.js",
@@ -16609,7 +16946,7 @@
    "claim": "runtime-stores-modelled",
    "ref": "tests/core/runtime-data-complete.test.js",
    "file": "tests/core/runtime-data-complete.test.js",
-   "line": 161
+   "line": 163
   },
   {
    "claim": "faults-realisable-by-runtime",
@@ -17054,6 +17391,66 @@
    "ref": "tests/core/storage-columns.test.js#a row policy without a parameter its kind declares is reported once as record.row-policy",
    "file": "tests/core/storage-columns.test.js",
    "line": 48
+  },
+  {
+   "claim": "store-sql-lowered",
+   "ref": "tests/core/store-sql.test.js#every construct lowers to the golden SQL of both dialects",
+   "file": "tests/core/store-sql.test.js",
+   "line": 23
+  },
+  {
+   "claim": "store-sql-lowered",
+   "ref": "tests/core/store-sql.test.js#a lowered statement binds every value as a parameter and writes only term literals inline",
+   "file": "tests/core/store-sql.test.js",
+   "line": 31
+  },
+  {
+   "claim": "store-sql-lowered",
+   "ref": "tests/core/store-sql.test.js#a write to a record with no table is refused",
+   "file": "tests/core/store-sql.test.js",
+   "line": 42
+  },
+  {
+   "claim": "store-sql-differential",
+   "ref": "tests/core/store-sql.test.js#the lowered SQL gives on node sqlite the rows and tables the Lean evaluation gives",
+   "file": "tests/core/store-sql.test.js",
+   "line": 48
+  },
+  {
+   "claim": "store-sql-simulate",
+   "ref": "tests/core/store-sql.test.js#simulate with a backend lists each statement with its SQL and parameters and the model reaction",
+   "file": "tests/core/store-sql.test.js",
+   "line": 55
+  },
+  {
+   "claim": "store-sql-simulate",
+   "ref": "tests/core/store-sql.test.js#two concurrent requests on postgres show the lock wait and the serialization failure",
+   "file": "tests/core/store-sql.test.js",
+   "line": 70
+  },
+  {
+   "claim": "store-sql-simulate",
+   "ref": "tests/core/store-sql.test.js#two concurrent requests on sqlite wait for the write lock and go on after the first commit",
+   "file": "tests/core/store-sql.test.js",
+   "line": 78
+  },
+  {
+   "claim": "store-sql-capture",
+   "ref": "tests/core/store-sql.test.js#captures from real sqlite and postgres runs are what the specification predicts",
+   "file": "tests/core/store-sql.test.js",
+   "line": 86
+  },
+  {
+   "claim": "store-sql-capture",
+   "ref": "tests/core/store-sql.test.js#a sqlite trace with a changed value and a statement too many and one too few is refused",
+   "file": "tests/core/store-sql.test.js",
+   "line": 96
+  },
+  {
+   "claim": "store-sql-capture",
+   "ref": "tests/core/store-sql.test.js#a postgres log with a session setting and a changed parameter and a missing read is refused",
+   "file": "tests/core/store-sql.test.js",
+   "line": 106
   },
   {
    "claim": "telemetry-logging-rules",

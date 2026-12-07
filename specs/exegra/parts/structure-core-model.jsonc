@@ -1072,6 +1072,54 @@
       "unknowns": [
         "The bump policy compares top-level entities and event payloads only: renaming a state or transition inside a library behaviour is not detected as a breaking change, though an importer's claim may name one (follow-up of WG-6420)."
       ]
+    },
+    {
+      "id": "store-sql",
+      "name": "Store SQL",
+      "parent": "semantic-core",
+      "category": "computational",
+      "runsIn": "both",
+      "purpose": "States the exact SQL a simulated request sends to SQLite or PostgreSQL (docs/store-sql.md): lowers query terms, needs, writes and transaction control to each dialect with bound parameters, lists a request's statements from the Lean request step's result, and compares SQL captured from a real run with that prediction.",
+      "responsibilities": [
+        "Derive one table per record (a tenant column and composite keys for per-tenant records, deferred composite foreign keys, C collation on PostgreSQL) and lower every query term construct, need, insert, update, delete, upsert and BEGIN/COMMIT/ROLLBACK with an isolation level to SQLite and PostgreSQL, matching the core's semantics of absent values, enum order, empty sums and limit before grouping",
+        "Bind every value from the request as a parameter ($n or ?) with its kind, write only term literals inline, and give the parameters as text and the statement as sqlite3_expanded_sql writes it",
+        "List a request's statements in the order a backend receives them (begin, round-1 query loads, needs in the round they are first named, the change set, commit or rollback, per conflict attempt) with the rows each reads or writes",
+        "Parse a SQLite trace (prepared or expanded) and a PostgreSQL log written with log_statement all, align it in order with the predicted statements and report captured statements not predicted and predicted statements not seen, naming a statement with other values"
+      ],
+      "implementation": {
+        "status": "manual",
+        "language": "js",
+        "modules": [
+          "src/core/store-sql.js",
+          "src/core/request-sql.js",
+          "src/core/sql-capture.js"
+        ]
+      },
+      "unknowns": [
+        "Physical table and column names, row-level security instead of explicit predicates, declared session-setup statements and a check on limit over a non-total order are open (WG-6447); adoption by a real system is WG-6445."
+      ]
+    },
+    {
+      "id": "database-model-reactions",
+      "name": "Database model reactions",
+      "parent": "semantic-core",
+      "category": "computational",
+      "runsIn": "both",
+      "purpose": "Sends the statements of one or two simulated requests to the imported model library of the backend (postgres__mvcc; sqlite__writer-lock and sqlite__wal) as its events, runs its machines on the engine and reports what they answer beside each statement: a snapshot, a read, a lock wait, a commit, 40001, a deadlock, SQLITE_BUSY, a write lock granted after another commit.",
+      "responsibilities": [
+        "Translate BEGIN with its level, SELECT with or without a row lock, writes, COMMIT and ROLLBACK into the library's events for the rows the model holds, choosing those rows and saying which it does not model",
+        "Interleave two requests statement by statement or as a given schedule, attribute each answer to the statement that waited for it with what released it, fire the deadlock check or busy timeout when nobody can move, and end a failed request with an application rollback"
+      ],
+      "implementation": {
+        "status": "manual",
+        "language": "js",
+        "modules": [
+          "src/core/db-model.js"
+        ]
+      },
+      "unknowns": [
+        "The PostgreSQL library holds two rows and two transactions and has no unique index, so inserts are modeled as updates; growing it is WG-6447."
+      ]
     }
   ],
   "relationships": [
@@ -1418,6 +1466,27 @@
       "from": "model-libraries",
       "to": "expression-language",
       "description": "Parses library expressions to find the machines they read."
+    },
+    {
+      "id": "request-simulator-invokes-store-sql",
+      "kind": "invokes",
+      "from": "request-simulator",
+      "to": "store-sql",
+      "description": "Lists the statements of a request for simulate --backend."
+    },
+    {
+      "id": "request-simulator-invokes-database-model-reactions",
+      "kind": "invokes",
+      "from": "request-simulator",
+      "to": "database-model-reactions",
+      "description": "Shows the model library's reaction to each statement."
+    },
+    {
+      "id": "store-sql-invokes-lean-call-boundary",
+      "kind": "invokes",
+      "from": "store-sql",
+      "to": "lean-call-boundary",
+      "description": "Computes the rows each query load reads with req.query."
     }
   ]
 }

@@ -2176,6 +2176,73 @@
       "evaluate": {
         "method": "external-evidence"
       }
+    },
+    {
+      "id": "store-sql-lowered",
+      "kind": "invariant",
+      "statement": "Every query term construct, need, insert, update, delete, upsert and transaction control of the depot example, and every statement of its requests, lowers to the golden SQL of SQLite and of PostgreSQL, with every value from the request bound as a parameter.",
+      "subjects": [
+        "store-sql"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "rationale": "docs/store-sql.md sections 1 and 2; goldens in tests/fixtures/store-sql/goldens.json.",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "store-sql-differential",
+      "kind": "invariant",
+      "statement": "On the depot example the lowered SQL run on a real engine returns the rows the Lean evaluation of each query term returns, and a request's statements read the rows the request step loaded and leave the tables the step left.",
+      "subjects": [
+        "store-sql",
+        "store-sql-checks"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "rationale": "docs/store-sql.md section 5. The unit test runs node:sqlite; tools/store-sql-differential.js --engine postgres runs the same checks on a PostgreSQL server (32 of 32 agreed on PostgreSQL 17).",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "store-sql-simulate",
+      "kind": "invariant",
+      "statement": "exegra simulate --backend lists each statement of a request with its SQL and parameters and, when the backend's library is imported, the model's reaction: the snapshot, a lock wait and the 40001 it ends in for two PostgreSQL requests, the wait for the write lock and the grant after the first commit for two SQLite requests.",
+      "subjects": [
+        "request-simulator",
+        "database-model-reactions"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "rationale": "docs/store-sql.md sections 3 and 4.",
+      "evaluate": {
+        "method": "external-evidence"
+      }
+    },
+    {
+      "id": "store-sql-capture",
+      "kind": "invariant",
+      "statement": "SQL captured from real runs (node:sqlite expanded statements, the sqlite3 shell trace, PostgreSQL log_statement output) matches what the specification predicts for the same requests, and a capture with a changed value, an unpredicted statement or a missing statement is refused with each named.",
+      "subjects": [
+        "store-sql",
+        "store-sql-checks"
+      ],
+      "assumptions": [
+        "tests-exercise-shipped-modules",
+        "recorded-results-reflect-current-code"
+      ],
+      "rationale": "docs/store-sql.md section 5; fixtures in tests/fixtures/store-sql/capture.",
+      "evaluate": {
+        "method": "external-evidence"
+      }
     }
   ]
 }
