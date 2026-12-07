@@ -660,3 +660,40 @@ test('refines is violated when a timer stands in for a delayed emit of the model
 test('refines is violated when a delayed emit of the model is emitted at once', () => {
   assertDelayFails(result(delaySpec({ impl: 'emit' })), 'emits');
 });
+
+// A resource no behavior, fault or workload of the scenario names is not in its engine input, so the exploration covers the scenario.
+// @evidence refines-checks-machine-refinement
+test('a scenario that names no resource is explored fully although the model holds one', () => {
+  const spec = leaseSpec();
+  /** @type {any} */ (spec).resources = [{ id: 'unrelated-pool', kind: 'pool', capacity: 2 }];
+  const model = load(spec);
+  const x = exploreRefinement(model, /** @type {any} */ (model.entities.get('lease-impl')), 'lease-cycle');
+  assert.equal(x.status, 'complete', JSON.stringify(x));
+  assert.equal(evaluateClaim(model, 'impl-refines-model').status, 'verified');
+});
+
+// A resource a transition of the scenario uses stays in its engine input, and the explorer, which does not model resources, refuses it.
+// @evidence refines-checks-machine-refinement
+test('a scenario whose transition uses a resource is still not fully explored', () => {
+  const spec = leaseSpec();
+  /** @type {any} */ (spec).resources = [{ id: 'lease-pool', kind: 'pool', capacity: 2 }, { id: 'unrelated-pool', kind: 'pool', capacity: 2 }];
+  implTransition(spec, 'li-renew').effects.push({ use: 'lease-pool', demand: { kind: 'fixed', value: 1 }, then: 'renewed' });
+  const model = load(spec);
+  const x = exploreRefinement(model, /** @type {any} */ (model.entities.get('lease-impl')), 'lease-cycle');
+  assert.equal(x.status, 'incomplete');
+  assert.match(/** @type {any} */ (x).reason, /uses resources \(lease-pool\), which the explorer does not model/);
+});
+
+// A scenario with routes is refused, and the reason names each route.
+// @evidence refines-checks-machine-refinement
+test('a scenario with a route is not fully explored and the reason names the route', () => {
+  const model = load({
+    exegra: '0.1', system: { id: 'fleet-system', name: 'Fleet' }, components: [{ id: 'fleet', name: 'Fleet', category: 'computational' }],
+    events: [{ id: 'job', name: 'Job' }],
+    behaviors: [{ id: 'worker', name: 'Worker', subject: 'fleet', initial: 'idle', instances: { count: 2 }, states: [{ id: 'idle', name: 'Idle' }], transitions: [{ id: 'work', from: 'idle', to: 'idle', on: 'job' }] }],
+    scenarios: [{ id: 'fleet-run', name: 'Fleet run', behaviors: ['worker'], steps: [{ at: 0, event: 'job' }], routes: [{ event: 'job', behavior: 'worker', by: 'round-robin' }] }],
+  });
+  const x = exploreRefinement(model, /** @type {any} */ (model.entities.get('worker')), 'fleet-run');
+  assert.equal(x.status, 'incomplete');
+  assert.match(/** @type {any} */ (x).reason, /routes events \(job to worker by round-robin\)/);
+});

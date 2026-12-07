@@ -60,7 +60,23 @@ function loweringModel(model, scenarioId, faults) {
     if ((e.kind === 'state' || e.kind === 'transition') && !(e.owner !== null && behaviors.has(e.owner))) continue;
     entities.push({ id: e.id, kind: e.kind, owner: e.owner, data: loweredData(e.kind, e.data) });
   }
-  return { entities };
+  // A scenario carries only the resources it references (WG-6462): every resource entity of the model
+  // would otherwise reach every scenario's engine input.
+  const text = JSON.stringify(entities.filter((e) => e.kind !== 'resource').map((e) => e.data));
+  return { entities: entities.filter((e) => e.kind !== 'resource' || mentions(text, e.id)) };
+}
+
+/**
+ * Whether `text` mentions `id` as a whole name: not inside a longer name made of letters, digits, `_` or `-`.
+ * A resource is referenced by an effect (`use`, `acquire`, `release`), a fault, a route or a metric, which
+ * name it, or by an expression that reads `<resource>.inUse`; searching the lowered data of every other
+ * entity the scenario sends finds all of these, and keeps a resource that is only named in passing, never one
+ * that is referenced.
+ * @param {string} text @param {string} id
+ */
+function mentions(text, id) {
+  const escaped = id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`(?<![\\w-])${escaped}(?![\\w-])`).test(text);
 }
 
 /** Top-level members of an entity the lowering never reads (prose). */

@@ -5564,7 +5564,7 @@
   {
    "path": "src/core/engine.js",
    "language": "js",
-   "digest": "sha256:2f3e3fe4fcca8f70ef9b3b2d7ee4792e743e8c7f7455c44cdd513ffa2b2b5710",
+   "digest": "sha256:d02cf08644136f6601c1a0a70e2bddf65fc10a1d3d261ae02f00702239fd0c99",
    "imports": [
     {
      "spec": "./lean.js",
@@ -7098,7 +7098,7 @@
   {
    "path": "src/core/refinement-explore.js",
    "language": "js",
-   "digest": "sha256:706891c863687d5304d43b87f219845cc8f18c493d33de560afb975a3dfe7203",
+   "digest": "sha256:8144f3c1057e35111e93d32248b967b0a47e70ff4a59e36fa6e928dd68b395db",
    "imports": [
     {
      "spec": "./engine.js",
@@ -16431,6 +16431,24 @@
    "ref": "tests/core/refinement.test.js#refines is violated when a delayed emit of the model is emitted at once",
    "file": "tests/core/refinement.test.js",
    "line": 659
+  },
+  {
+   "claim": "refines-checks-machine-refinement",
+   "ref": "tests/core/refinement.test.js#a scenario that names no resource is explored fully although the model holds one",
+   "file": "tests/core/refinement.test.js",
+   "line": 665
+  },
+  {
+   "claim": "refines-checks-machine-refinement",
+   "ref": "tests/core/refinement.test.js#a scenario whose transition uses a resource is still not fully explored",
+   "file": "tests/core/refinement.test.js",
+   "line": 676
+  },
+  {
+   "claim": "refines-checks-machine-refinement",
+   "ref": "tests/core/refinement.test.js#a scenario with a route is not fully explored and the reason names the route",
+   "file": "tests/core/refinement.test.js",
+   "line": 688
   },
   {
    "claim": "relational-storage-rules",

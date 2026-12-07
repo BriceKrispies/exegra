@@ -34,6 +34,14 @@ const KNOWN_INPUT_KEYS = new Set(['format', 'version', 'scenario', 'behaviors', 
  * @returns {string|null}
  */
 export function unexplorable(input) {
+  // A route decides which instance of a counted or keyed behavior sees an event (a key hash, a counter, a draw, a
+  // load), and a key route whose payload lacks its field fails the step. The replay the explorer steps with
+  // (src/core/replay.js) has no instances and no route decision, so it cannot reproduce them (WG-6462).
+  if (Array.isArray(input.routes) && input.routes.length) {
+    const named = input.routes.map((/** @type {any} */ r) => `${r?.event ?? '?'} to ${r?.behavior ?? '?'} by ${r?.by ?? '?'}`).join('; ');
+    return `the scenario routes events (${named}), and the explorer does not model routes`;
+  }
+  if (Array.isArray(input.resources) && input.resources.length) return `the scenario uses resources (${input.resources.map((/** @type {any} */ r) => r.id).join(', ')}), which the explorer does not model`;
   const extra = Object.keys(input).filter((k) => !KNOWN_INPUT_KEYS.has(k) && input[k] && !(Array.isArray(input[k]) && !input[k].length) && !(typeof input[k] === 'object' && !Array.isArray(input[k]) && !Object.keys(input[k]).length));
   if (extra.length) return `the engine input has ${extra.join(', ')}, which the explorer does not model`;
   if (Array.isArray(input.scenario?.faults) && input.scenario.faults.length) return `the scenario runs faults (${input.scenario.faults.join(', ')}), whose masks the explorer does not enumerate`;
