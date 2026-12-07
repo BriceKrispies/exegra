@@ -1,0 +1,468 @@
+{
+  "query scan": {
+    "sqlite": [
+      "SELECT i.sku AS sku, i.title AS title FROM item AS i WHERE i.tenant = ?",
+      "  ?1 = 't-a'"
+    ],
+    "postgres": [
+      "SELECT i.sku AS sku, i.title AS title FROM item AS i WHERE i.tenant = $1",
+      "  $1 = 't-a'"
+    ]
+  },
+  "query scan-all-tenants": {
+    "sqlite": [
+      "SELECT i.sku AS sku, i.price AS price FROM item AS i"
+    ],
+    "postgres": [
+      "SELECT i.sku AS sku, i.price AS price FROM item AS i"
+    ]
+  },
+  "query join": {
+    "sqlite": [
+      "SELECT s.sku AS sku, item.title AS title, s.available AS available FROM stock AS s JOIN item ON item.sku = s.sku AND item.tenant = ? WHERE s.tenant = ?",
+      "  ?1 = 't-a', ?2 = 't-a'"
+    ],
+    "postgres": [
+      "SELECT s.sku AS sku, item.title AS title, s.available AS available FROM stock AS s JOIN item ON item.sku = s.sku AND item.tenant = $1 WHERE s.tenant = $2",
+      "  $1 = 't-a', $2 = 't-a'"
+    ]
+  },
+  "query join-all-tenants": {
+    "sqlite": [
+      "SELECT s.sku AS sku, item.price AS price FROM stock AS s JOIN item ON item.sku = s.sku"
+    ],
+    "postgres": [
+      "SELECT s.sku AS sku, item.price AS price FROM stock AS s JOIN item ON item.sku = s.sku"
+    ]
+  },
+  "query where-comparisons": {
+    "sqlite": [
+      "SELECT i.sku AS sku FROM item AS i WHERE (i.price > 5 AND i.price <= 40 AND i.sku <> 's-9') AND i.tenant = ?",
+      "  ?1 = 't-a'"
+    ],
+    "postgres": [
+      "SELECT i.sku AS sku FROM item AS i WHERE (i.price > 5 AND i.price <= 40 AND i.sku <> 's-9') AND i.tenant = $1",
+      "  $1 = 't-a'"
+    ]
+  },
+  "query where-or": {
+    "sqlite": [
+      "SELECT i.sku AS sku FROM item AS i WHERE (i.price < 10 OR i.title = 'Bolt') AND i.tenant = ?",
+      "  ?1 = 't-a'"
+    ],
+    "postgres": [
+      "SELECT i.sku AS sku FROM item AS i WHERE (i.price < 10 OR i.title = 'Bolt') AND i.tenant = $1",
+      "  $1 = 't-a'"
+    ]
+  },
+  "query where-not-nullable": {
+    "sqlite": [
+      "SELECT i.sku AS sku, i.note AS note FROM item AS i WHERE NOT ((i.note = 'hidden') IS TRUE) AND i.tenant = ?",
+      "  ?1 = 't-a'"
+    ],
+    "postgres": [
+      "SELECT i.sku AS sku, i.note AS note FROM item AS i WHERE NOT ((i.note = 'hidden') IS TRUE) AND i.tenant = $1",
+      "  $1 = 't-a'"
+    ]
+  },
+  "query where-is-null": {
+    "sqlite": [
+      "SELECT i.sku AS sku FROM item AS i WHERE i.note IS NULL AND i.tenant = ?",
+      "  ?1 = 't-a'"
+    ],
+    "postgres": [
+      "SELECT i.sku AS sku FROM item AS i WHERE i.note IS NULL AND i.tenant = $1",
+      "  $1 = 't-a'"
+    ]
+  },
+  "query where-not-is-null": {
+    "sqlite": [
+      "SELECT i.sku AS sku FROM item AS i WHERE NOT (i.note IS NULL) AND i.tenant = ?",
+      "  ?1 = 't-a'"
+    ],
+    "postgres": [
+      "SELECT i.sku AS sku FROM item AS i WHERE NOT (i.note IS NULL) AND i.tenant = $1",
+      "  $1 = 't-a'"
+    ]
+  },
+  "query where-enum-range": {
+    "sqlite": [
+      "SELECT i.sku AS sku, i.grade AS grade FROM item AS i WHERE CASE i.grade WHEN 'low' THEN 0 WHEN 'mid' THEN 1 WHEN 'high' THEN 2 END >= CASE 'mid' WHEN 'low' THEN 0 WHEN 'mid' THEN 1 WHEN 'high' THEN 2 END AND i.tenant = ?",
+      "  ?1 = 't-a'"
+    ],
+    "postgres": [
+      "SELECT i.sku AS sku, i.grade AS grade FROM item AS i WHERE CASE i.grade WHEN 'low' THEN 0 WHEN 'mid' THEN 1 WHEN 'high' THEN 2 END >= CASE 'mid' WHEN 'low' THEN 0 WHEN 'mid' THEN 1 WHEN 'high' THEN 2 END AND i.tenant = $1",
+      "  $1 = 't-a'"
+    ]
+  },
+  "query order-limit": {
+    "sqlite": [
+      "SELECT s.sku AS sku, s.available AS available FROM stock AS s WHERE s.tenant = ? ORDER BY s.available DESC, s.sku LIMIT 2",
+      "  ?1 = 't-a'"
+    ],
+    "postgres": [
+      "SELECT s.sku AS sku, s.available AS available FROM stock AS s WHERE s.tenant = $1 ORDER BY s.available DESC, s.sku LIMIT 2",
+      "  $1 = 't-a'"
+    ]
+  },
+  "query order-nullable-asc": {
+    "sqlite": [
+      "SELECT i.sku AS sku, i.note AS note FROM item AS i WHERE i.tenant = ? ORDER BY i.note, i.sku",
+      "  ?1 = 't-a'"
+    ],
+    "postgres": [
+      "SELECT i.sku AS sku, i.note AS note FROM item AS i WHERE i.tenant = $1 ORDER BY i.note NULLS FIRST, i.sku",
+      "  $1 = 't-a'"
+    ]
+  },
+  "query order-nullable-desc": {
+    "sqlite": [
+      "SELECT i.sku AS sku, i.note AS note FROM item AS i WHERE i.tenant = ? ORDER BY i.note DESC, i.sku",
+      "  ?1 = 't-a'"
+    ],
+    "postgres": [
+      "SELECT i.sku AS sku, i.note AS note FROM item AS i WHERE i.tenant = $1 ORDER BY i.note DESC NULLS LAST, i.sku",
+      "  $1 = 't-a'"
+    ]
+  },
+  "query order-enum": {
+    "sqlite": [
+      "SELECT i.sku AS sku, i.grade AS grade FROM item AS i WHERE i.tenant = ? ORDER BY CASE i.grade WHEN 'low' THEN 0 WHEN 'mid' THEN 1 WHEN 'high' THEN 2 END",
+      "  ?1 = 't-a'"
+    ],
+    "postgres": [
+      "SELECT i.sku AS sku, i.grade AS grade FROM item AS i WHERE i.tenant = $1 ORDER BY CASE i.grade WHEN 'low' THEN 0 WHEN 'mid' THEN 1 WHEN 'high' THEN 2 END",
+      "  $1 = 't-a'"
+    ]
+  },
+  "query row-policy": {
+    "sqlite": [
+      "SELECT r.id AS id, r.holder AS holder FROM reservation AS r WHERE r.tenant = ? AND r.holder = ?",
+      "  ?1 = 't-a', ?2 = 'ann'"
+    ],
+    "postgres": [
+      "SELECT r.id AS id, r.holder AS holder FROM reservation AS r WHERE r.tenant = $1 AND r.holder = $2",
+      "  $1 = 't-a', $2 = 'ann'"
+    ]
+  },
+  "query row-policy-join": {
+    "sqlite": [
+      "SELECT r.id AS id, item.title AS title FROM reservation AS r JOIN item ON item.sku = r.sku AND item.tenant = ? WHERE r.tenant = ? AND r.holder = ?",
+      "  ?1 = 't-a', ?2 = 't-a', ?3 = 'ben'"
+    ],
+    "postgres": [
+      "SELECT r.id AS id, item.title AS title FROM reservation AS r JOIN item ON item.sku = r.sku AND item.tenant = $1 WHERE r.tenant = $2 AND r.holder = $3",
+      "  $1 = 't-a', $2 = 't-a', $3 = 'ben'"
+    ]
+  },
+  "query lock-update": {
+    "sqlite": [
+      "SELECT s.sku AS sku, s.available AS available FROM stock AS s WHERE s.sku = 's-1' AND s.tenant = ?",
+      "  ?1 = 't-a'"
+    ],
+    "postgres": [
+      "SELECT s.sku AS sku, s.available AS available FROM stock AS s WHERE s.sku = 's-1' AND s.tenant = $1 FOR UPDATE",
+      "  $1 = 't-a'"
+    ]
+  },
+  "query lock-share": {
+    "sqlite": [
+      "SELECT s.sku AS sku, s.version AS version FROM stock AS s WHERE s.sku = 's-2' AND s.tenant = ?",
+      "  ?1 = 't-a'"
+    ],
+    "postgres": [
+      "SELECT s.sku AS sku, s.version AS version FROM stock AS s WHERE s.sku = 's-2' AND s.tenant = $1 FOR SHARE",
+      "  $1 = 't-a'"
+    ]
+  },
+  "query group-aggregates": {
+    "sqlite": [
+      "SELECT s.sku AS sku, COUNT(*) AS n, COALESCE(SUM(s.available), 0) AS units, MIN(item.price) AS cheapest, MAX(item.price) AS dearest FROM stock AS s JOIN item ON item.sku = s.sku GROUP BY s.sku ORDER BY s.sku"
+    ],
+    "postgres": [
+      "SELECT s.sku AS sku, COUNT(*) AS n, COALESCE(SUM(s.available), 0) AS units, MIN(item.price) AS cheapest, MAX(item.price) AS dearest FROM stock AS s JOIN item ON item.sku = s.sku GROUP BY s.sku ORDER BY s.sku"
+    ]
+  },
+  "query aggregates-empty": {
+    "sqlite": [
+      "SELECT COUNT(*) AS n, COALESCE(SUM(s.available), 0) AS units, MAX(s.available) AS most FROM stock AS s WHERE s.available > 100 AND s.tenant = ?",
+      "  ?1 = 't-a'"
+    ],
+    "postgres": [
+      "SELECT COUNT(*) AS n, COALESCE(SUM(s.available), 0) AS units, MAX(s.available) AS most FROM stock AS s WHERE s.available > 100 AND s.tenant = $1",
+      "  $1 = 't-a'"
+    ]
+  },
+  "query aggregates-after-limit": {
+    "sqlite": [
+      "SELECT COUNT(*) AS n, COALESCE(SUM(q.c0), 0) AS units FROM (SELECT s.available AS c0 FROM stock AS s WHERE s.tenant = ? ORDER BY s.available, s.sku LIMIT 2) AS q",
+      "  ?1 = 't-a'"
+    ],
+    "postgres": [
+      "SELECT COUNT(*) AS n, COALESCE(SUM(q.c0), 0) AS units FROM (SELECT s.available AS c0 FROM stock AS s WHERE s.tenant = $1 ORDER BY s.available, s.sku LIMIT 2) AS q",
+      "  $1 = 't-a'"
+    ]
+  },
+  "query load-all-columns": {
+    "sqlite": [
+      "SELECT s.sku, s.available, s.version, item.sku, item.title, item.price, item.note, item.grade FROM stock AS s JOIN item ON item.sku = s.sku AND item.tenant = ? WHERE s.tenant = ? ORDER BY s.sku",
+      "  ?1 = 't-a', ?2 = 't-a'"
+    ],
+    "postgres": [
+      "SELECT s.sku, s.available, s.version, item.sku, item.title, item.price, item.note, item.grade FROM stock AS s JOIN item ON item.sku = s.sku AND item.tenant = $1 WHERE s.tenant = $2 ORDER BY s.sku",
+      "  $1 = 't-a', $2 = 't-a'"
+    ]
+  },
+  "need": {
+    "sqlite": [
+      "SELECT reservation.id, reservation.sku, reservation.holder, reservation.quantity FROM reservation WHERE reservation.id = ? AND reservation.tenant = ? AND reservation.holder = ?",
+      "  ?1 = 'r-1', ?2 = 't-a', ?3 = 'ann'"
+    ],
+    "postgres": [
+      "SELECT reservation.id, reservation.sku, reservation.holder, reservation.quantity FROM reservation WHERE reservation.id = $1 AND reservation.tenant = $2 AND reservation.holder = $3",
+      "  $1 = 'r-1', $2 = 't-a', $3 = 'ann'"
+    ]
+  },
+  "write insert-version-default": {
+    "sqlite": [
+      "INSERT INTO stock (tenant, sku, available, version) VALUES (?, ?, ?, 1)",
+      "  ?1 = 't-a', ?2 = 's-9', ?3 = 1"
+    ],
+    "postgres": [
+      "INSERT INTO stock (tenant, sku, available, version) VALUES ($1, $2, $3, 1)",
+      "  $1 = 't-a', $2 = 's-9', $3 = 1"
+    ]
+  },
+  "write insert-optional-absent": {
+    "sqlite": [
+      "INSERT INTO item (tenant, sku, title, price, note, grade) VALUES (?, ?, ?, ?, ?, ?)",
+      "  ?1 = 't-a', ?2 = 's-9', ?3 = 'Pin', ?4 = 2, ?5 = NULL, ?6 = 'low'"
+    ],
+    "postgres": [
+      "INSERT INTO item (tenant, sku, title, price, note, grade) VALUES ($1, $2, $3, $4, $5, $6)",
+      "  $1 = 't-a', $2 = 's-9', $3 = 'Pin', $4 = 2, $5 = NULL, $6 = 'low'"
+    ]
+  },
+  "write update-with-version": {
+    "sqlite": [
+      "UPDATE stock SET available = ?, version = version + 1 WHERE tenant = ? AND sku = ? AND version = ?",
+      "  ?1 = 4, ?2 = 't-a', ?3 = 's-1', ?4 = 1"
+    ],
+    "postgres": [
+      "UPDATE stock SET available = $1, version = version + 1 WHERE tenant = $2 AND sku = $3 AND version = $4",
+      "  $1 = 4, $2 = 't-a', $3 = 's-1', $4 = 1"
+    ]
+  },
+  "write update-without-version": {
+    "sqlite": [
+      "UPDATE item SET price = ?, note = ? WHERE tenant = ? AND sku = ?",
+      "  ?1 = 41, ?2 = 'new', ?3 = 't-a', ?4 = 's-1'"
+    ],
+    "postgres": [
+      "UPDATE item SET price = $1, note = $2 WHERE tenant = $3 AND sku = $4",
+      "  $1 = 41, $2 = 'new', $3 = 't-a', $4 = 's-1'"
+    ]
+  },
+  "write delete": {
+    "sqlite": [
+      "DELETE FROM reservation WHERE tenant = ? AND id = ?",
+      "  ?1 = 't-a', ?2 = 'r-2'"
+    ],
+    "postgres": [
+      "DELETE FROM reservation WHERE tenant = $1 AND id = $2",
+      "  $1 = 't-a', $2 = 'r-2'"
+    ]
+  },
+  "write upsert": {
+    "sqlite": [
+      "INSERT INTO item_tally (tenant, sku, reserved) VALUES (?, ?, ?) ON CONFLICT (tenant, sku) DO UPDATE SET reserved = ?",
+      "  ?1 = 't-a', ?2 = 's-1', ?3 = 3, ?4 = 3"
+    ],
+    "postgres": [
+      "INSERT INTO item_tally (tenant, sku, reserved) VALUES ($1, $2, $3) ON CONFLICT (tenant, sku) DO UPDATE SET reserved = $4",
+      "  $1 = 't-a', $2 = 's-1', $3 = 3, $4 = 3"
+    ]
+  },
+  "write upsert-versioned": {
+    "sqlite": [
+      "INSERT INTO stock (tenant, sku, available, version) VALUES (?, ?, ?, 1) ON CONFLICT (tenant, sku) DO UPDATE SET available = ?, version = stock.version + 1",
+      "  ?1 = 't-a', ?2 = 's-1', ?3 = 8, ?4 = 8"
+    ],
+    "postgres": [
+      "INSERT INTO stock (tenant, sku, available, version) VALUES ($1, $2, $3, 1) ON CONFLICT (tenant, sku) DO UPDATE SET available = $4, version = stock.version + 1",
+      "  $1 = 't-a', $2 = 's-1', $3 = 8, $4 = 8"
+    ]
+  },
+  "write upsert-nothing-to-set": {
+    "sqlite": [
+      "INSERT INTO item_tally (tenant, sku, reserved) VALUES (?, ?, ?) ON CONFLICT (tenant, sku) DO NOTHING",
+      "  ?1 = 't-a', ?2 = 's-2', ?3 = 0"
+    ],
+    "postgres": [
+      "INSERT INTO item_tally (tenant, sku, reserved) VALUES ($1, $2, $3) ON CONFLICT (tenant, sku) DO NOTHING",
+      "  $1 = 't-a', $2 = 's-2', $3 = 0"
+    ]
+  },
+  "control begin-default": {
+    "sqlite": [
+      "BEGIN"
+    ],
+    "postgres": [
+      "BEGIN"
+    ]
+  },
+  "control begin-read-committed": {
+    "sqlite": [
+      "BEGIN IMMEDIATE"
+    ],
+    "postgres": [
+      "BEGIN ISOLATION LEVEL READ COMMITTED"
+    ]
+  },
+  "control begin-repeatable-read": {
+    "sqlite": [
+      "BEGIN IMMEDIATE"
+    ],
+    "postgres": [
+      "BEGIN ISOLATION LEVEL REPEATABLE READ"
+    ]
+  },
+  "control begin-serializable": {
+    "sqlite": [
+      "BEGIN"
+    ],
+    "postgres": [
+      "BEGIN ISOLATION LEVEL SERIALIZABLE"
+    ]
+  },
+  "control commit": {
+    "sqlite": [
+      "COMMIT"
+    ],
+    "postgres": [
+      "COMMIT"
+    ]
+  },
+  "control rollback": {
+    "sqlite": [
+      "ROLLBACK"
+    ],
+    "postgres": [
+      "ROLLBACK"
+    ]
+  },
+  "request reserve": {
+    "sqlite": [
+      "BEGIN IMMEDIATE",
+      "SELECT s.sku, s.available, s.version, item.sku, item.title, item.price, item.note, item.grade FROM stock AS s JOIN item ON item.sku = s.sku AND item.tenant = ? WHERE s.sku = ? AND s.tenant = ?",
+      "  ?1 = 't-a', ?2 = 's-1', ?3 = 't-a'",
+      "SELECT t.sku, t.reserved FROM item_tally AS t WHERE t.sku = ? AND t.tenant = ?",
+      "  ?1 = 's-1', ?2 = 't-a'",
+      "UPDATE stock SET available = ?, version = version + 1 WHERE tenant = ? AND sku = ? AND version = ?",
+      "  ?1 = 3, ?2 = 't-a', ?3 = 's-1', ?4 = 1",
+      "INSERT INTO reservation (tenant, id, sku, holder, quantity) VALUES (?, ?, ?, ?, ?)",
+      "  ?1 = 't-a', ?2 = 'r-3', ?3 = 's-1', ?4 = 'ann', ?5 = 2",
+      "INSERT INTO item_tally (tenant, sku, reserved) VALUES (?, ?, ?) ON CONFLICT (tenant, sku) DO UPDATE SET reserved = ?",
+      "  ?1 = 't-a', ?2 = 's-1', ?3 = 4, ?4 = 4",
+      "COMMIT"
+    ],
+    "postgres": [
+      "BEGIN ISOLATION LEVEL REPEATABLE READ",
+      "SELECT s.sku, s.available, s.version, item.sku, item.title, item.price, item.note, item.grade FROM stock AS s JOIN item ON item.sku = s.sku AND item.tenant = $1 WHERE s.sku = $2 AND s.tenant = $3 FOR UPDATE",
+      "  $1 = 't-a', $2 = 's-1', $3 = 't-a'",
+      "SELECT t.sku, t.reserved FROM item_tally AS t WHERE t.sku = $1 AND t.tenant = $2",
+      "  $1 = 's-1', $2 = 't-a'",
+      "UPDATE stock SET available = $1, version = version + 1 WHERE tenant = $2 AND sku = $3 AND version = $4",
+      "  $1 = 3, $2 = 't-a', $3 = 's-1', $4 = 1",
+      "INSERT INTO reservation (tenant, id, sku, holder, quantity) VALUES ($1, $2, $3, $4, $5)",
+      "  $1 = 't-a', $2 = 'r-3', $3 = 's-1', $4 = 'ann', $5 = 2",
+      "INSERT INTO item_tally (tenant, sku, reserved) VALUES ($1, $2, $3) ON CONFLICT (tenant, sku) DO UPDATE SET reserved = $4",
+      "  $1 = 't-a', $2 = 's-1', $3 = 4, $4 = 4",
+      "COMMIT"
+    ]
+  },
+  "request reserve-new-tally": {
+    "sqlite": [
+      "BEGIN IMMEDIATE",
+      "SELECT s.sku, s.available, s.version, item.sku, item.title, item.price, item.note, item.grade FROM stock AS s JOIN item ON item.sku = s.sku AND item.tenant = ? WHERE s.sku = ? AND s.tenant = ?",
+      "  ?1 = 't-a', ?2 = 's-3', ?3 = 't-a'",
+      "SELECT t.sku, t.reserved FROM item_tally AS t WHERE t.sku = ? AND t.tenant = ?",
+      "  ?1 = 's-3', ?2 = 't-a'",
+      "UPDATE stock SET available = ?, version = version + 1 WHERE tenant = ? AND sku = ? AND version = ?",
+      "  ?1 = 4, ?2 = 't-a', ?3 = 's-3', ?4 = 2",
+      "INSERT INTO reservation (tenant, id, sku, holder, quantity) VALUES (?, ?, ?, ?, ?)",
+      "  ?1 = 't-a', ?2 = 'r-4', ?3 = 's-3', ?4 = 'ben', ?5 = 1",
+      "INSERT INTO item_tally (tenant, sku, reserved) VALUES (?, ?, ?) ON CONFLICT (tenant, sku) DO UPDATE SET reserved = ?",
+      "  ?1 = 't-a', ?2 = 's-3', ?3 = 1, ?4 = 1",
+      "COMMIT"
+    ],
+    "postgres": [
+      "BEGIN ISOLATION LEVEL REPEATABLE READ",
+      "SELECT s.sku, s.available, s.version, item.sku, item.title, item.price, item.note, item.grade FROM stock AS s JOIN item ON item.sku = s.sku AND item.tenant = $1 WHERE s.sku = $2 AND s.tenant = $3 FOR UPDATE",
+      "  $1 = 't-a', $2 = 's-3', $3 = 't-a'",
+      "SELECT t.sku, t.reserved FROM item_tally AS t WHERE t.sku = $1 AND t.tenant = $2",
+      "  $1 = 's-3', $2 = 't-a'",
+      "UPDATE stock SET available = $1, version = version + 1 WHERE tenant = $2 AND sku = $3 AND version = $4",
+      "  $1 = 4, $2 = 't-a', $3 = 's-3', $4 = 2",
+      "INSERT INTO reservation (tenant, id, sku, holder, quantity) VALUES ($1, $2, $3, $4, $5)",
+      "  $1 = 't-a', $2 = 'r-4', $3 = 's-3', $4 = 'ben', $5 = 1",
+      "INSERT INTO item_tally (tenant, sku, reserved) VALUES ($1, $2, $3) ON CONFLICT (tenant, sku) DO UPDATE SET reserved = $4",
+      "  $1 = 't-a', $2 = 's-3', $3 = 1, $4 = 1",
+      "COMMIT"
+    ]
+  },
+  "request cancel": {
+    "sqlite": [
+      "BEGIN IMMEDIATE",
+      "SELECT reservation.id, reservation.sku, reservation.holder, reservation.quantity FROM reservation WHERE reservation.id = ? AND reservation.tenant = ? AND reservation.holder = ?",
+      "  ?1 = 'r-1', ?2 = 't-a', ?3 = 'ann'",
+      "SELECT stock.sku, stock.available, stock.version FROM stock WHERE stock.sku = ? AND stock.tenant = ?",
+      "  ?1 = 's-1', ?2 = 't-a'",
+      "DELETE FROM reservation WHERE tenant = ? AND id = ?",
+      "  ?1 = 't-a', ?2 = 'r-1'",
+      "UPDATE stock SET available = ?, version = version + 1 WHERE tenant = ? AND sku = ?",
+      "  ?1 = 7, ?2 = 't-a', ?3 = 's-1'",
+      "COMMIT"
+    ],
+    "postgres": [
+      "BEGIN",
+      "SELECT reservation.id, reservation.sku, reservation.holder, reservation.quantity FROM reservation WHERE reservation.id = $1 AND reservation.tenant = $2 AND reservation.holder = $3",
+      "  $1 = 'r-1', $2 = 't-a', $3 = 'ann'",
+      "SELECT stock.sku, stock.available, stock.version FROM stock WHERE stock.sku = $1 AND stock.tenant = $2",
+      "  $1 = 's-1', $2 = 't-a'",
+      "DELETE FROM reservation WHERE tenant = $1 AND id = $2",
+      "  $1 = 't-a', $2 = 'r-1'",
+      "UPDATE stock SET available = $1, version = version + 1 WHERE tenant = $2 AND sku = $3",
+      "  $1 = 7, $2 = 't-a', $3 = 's-1'",
+      "COMMIT"
+    ]
+  },
+  "request stock-report": {
+    "sqlite": [
+      "SELECT s.sku, s.available, s.version, item.sku, item.title, item.price, item.note, item.grade FROM stock AS s JOIN item ON item.sku = s.sku AND item.tenant = ? WHERE (s.available >= ? AND NOT ((item.note = 'hidden') IS TRUE)) AND s.tenant = ? ORDER BY s.available DESC, s.sku LIMIT 10",
+      "  ?1 = 't-a', ?2 = 1, ?3 = 't-a'"
+    ],
+    "postgres": [
+      "SELECT s.sku, s.available, s.version, item.sku, item.title, item.price, item.note, item.grade FROM stock AS s JOIN item ON item.sku = s.sku AND item.tenant = $1 WHERE (s.available >= $2 AND NOT ((item.note = 'hidden') IS TRUE)) AND s.tenant = $3 ORDER BY s.available DESC, s.sku LIMIT 10",
+      "  $1 = 't-a', $2 = 1, $3 = 't-a'"
+    ]
+  },
+  "request reserve-out-of-stock": {
+    "sqlite": [
+      "BEGIN IMMEDIATE",
+      "SELECT s.sku, s.available, s.version, item.sku, item.title, item.price, item.note, item.grade FROM stock AS s JOIN item ON item.sku = s.sku AND item.tenant = ? WHERE s.sku = ? AND s.tenant = ?",
+      "  ?1 = 't-a', ?2 = 's-1', ?3 = 't-a'",
+      "SELECT t.sku, t.reserved FROM item_tally AS t WHERE t.sku = ? AND t.tenant = ?",
+      "  ?1 = 's-1', ?2 = 't-a'",
+      "ROLLBACK"
+    ],
+    "postgres": [
+      "BEGIN ISOLATION LEVEL REPEATABLE READ",
+      "SELECT s.sku, s.available, s.version, item.sku, item.title, item.price, item.note, item.grade FROM stock AS s JOIN item ON item.sku = s.sku AND item.tenant = $1 WHERE s.sku = $2 AND s.tenant = $3 FOR UPDATE",
+      "  $1 = 't-a', $2 = 's-1', $3 = 't-a'",
+      "SELECT t.sku, t.reserved FROM item_tally AS t WHERE t.sku = $1 AND t.tenant = $2",
+      "  $1 = 's-1', $2 = 't-a'",
+      "ROLLBACK"
+    ]
+  }
+}

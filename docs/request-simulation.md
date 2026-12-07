@@ -478,6 +478,7 @@ cart, the join drops every line and no row is loaded.
 
 **Limits of query terms.** Inner joins only, along references to one-field keys; no `offset`, `having`,
 `distinct`, subqueries, pattern matching, `in` lists or set operations; `sum` is exact over numbers and
-`min`/`max` use the core's total order. Terms are evaluated naively over the store (no indexes). Compiling
-them to SQL is not built yet.
+`min`/`max` use the core's total order. Terms are evaluated naively over the store (no indexes). Their SQL
+for SQLite and PostgreSQL, `exegra simulate --backend`, and the checks against the real engines are in
+docs/store-sql.md.
 

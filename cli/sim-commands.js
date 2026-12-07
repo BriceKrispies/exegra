@@ -34,9 +34,22 @@ function simulateRequestCommand(model, v) {
     try { input = JSON.parse(v.input); } catch (err) { throw new CliError('simulate.request', `--input is not JSON: ${/** @type {Error} */ (err).message}`); }
     if (input === null || typeof input !== 'object' || Array.isArray(input)) throw new CliError('simulate.request', '--input is a JSON object of the inputs of the contract by name.');
   }
+  /** @type {any} */
+  let concurrent;
+  if (typeof v.concurrent === 'string') {
+    try { concurrent = JSON.parse(v.concurrent); } catch (err) { throw new CliError('simulate.request', `--concurrent is not JSON: ${/** @type {Error} */ (err).message}`); }
+    if (concurrent === null || typeof concurrent !== 'object' || typeof concurrent.contract !== 'string') throw new CliError('simulate.request', '--concurrent is a JSON object {contract, input?, as?, tenant?}: a second request against the same world state.');
+    if (v.backend === undefined) throw new CliError('simulate.request', '--concurrent needs --backend: the two requests meet in the database model.');
+  }
+  let schedule;
+  if (typeof v.interleave === 'string') {
+    schedule = v.interleave.split(',').map((x) => Number(x.trim()));
+    if (!schedule.every((x) => x === 1 || x === 2)) throw new CliError('simulate.request', '--interleave lists 1 and 2, separated by commas: which request sends its next statement, in turn.');
+  }
   let r;
   try {
-    r = simulateRequest(model, { contract: v.contract, input, as: v.as, tenant: v.tenant, state: v.state });
+    r = simulateRequest(model, { contract: v.contract, input, as: v.as, tenant: v.tenant, state: v.state },
+      { backend: v.backend, ...(concurrent ? { concurrent: { state: v.state, ...concurrent } } : {}), schedule });
   } catch (err) {
     if (err instanceof SimulationError) throw new CliError('simulate.request', err.message);
     throw err;
@@ -69,9 +82,9 @@ function simulateQueryCommand(model, v) {
 /** @type {Record<string, CommandDef>} */
 export const SIM_COMMANDS = {
   simulate: {
-    usage: 'simulate <scenarioId> [--faults a,b] [--level <abstraction>=abstract|members|finest,...] [--steps] | simulate --contract C --state WORLDSTATE [--input JSON] [--as PRINCIPAL] [--tenant T] | simulate --query JSON --state WORLDSTATE [--as PRINCIPAL] [--tenant T] [--contract C]',
-    summary: 'Run a scenario and check the invariant and temporal claims and the contract events that apply to its trace. Contract events are also listed as a request log. The result names the behavioural cut of the scenario and its environment report (events an omitted element would receive with no environment assumption: scenario.environment-unassumed). --level runs regions at another level than the scenario declares (docs/composition.md): the cut is always given on the command line or in the scenario, never taken from a view. With --contract it instead runs one request to a derived contract that loads from the store, as a principal in a tenant against a world state, on the Lean request step (docs/request-simulation.md), and prints its phases as a tree on stderr (result.tree). With --query it evaluates one relational query term (from, join, where, orderBy, limit, select or groupBy with aggregates; docs/request-simulation.md, section 14) on the Lean core against a world state, reading as the principal in the tenant through the visibility of the load phase (with --contract, the row access and tenant scope), and prints the rows.',
-    options: { faults: { type: 'string' }, level: { type: 'string' }, steps: { type: 'boolean' }, contract: { type: 'string' }, input: { type: 'string' }, as: { type: 'string' }, tenant: { type: 'string' }, state: { type: 'string' }, query: { type: 'string' }, ...INLINE_OPTIONS },
+    usage: 'simulate <scenarioId> [--faults a,b] [--level <abstraction>=abstract|members|finest,...] [--steps] | simulate --contract C --state WORLDSTATE [--input JSON] [--as PRINCIPAL] [--tenant T] [--backend sqlite|postgres [--concurrent JSON] [--interleave 1,2,...]] | simulate --query JSON --state WORLDSTATE [--as PRINCIPAL] [--tenant T] [--contract C]',
+    summary: 'Run a scenario and check the invariant and temporal claims and the contract events that apply to its trace. Contract events are also listed as a request log. The result names the behavioural cut of the scenario and its environment report (events an omitted element would receive with no environment assumption: scenario.environment-unassumed). --level runs regions at another level than the scenario declares (docs/composition.md): the cut is always given on the command line or in the scenario, never taken from a view. With --contract it instead runs one request to a derived contract that loads from the store, as a principal in a tenant against a world state, on the Lean request step (docs/request-simulation.md), and prints its phases as a tree on stderr (result.tree). With --backend it also prints the SQL each store operation sends on that backend, statement by statement with its bound parameters, and, when the specification imports that backend model library, what the model does with each statement (a lock wait, a snapshot, an error); --concurrent runs a second request {contract, input, as, tenant} against the same state and gives the model the statements of the two requests interleaved (--interleave, by default alternating; docs/store-sql.md). With --query it evaluates one relational query term (from, join, where, orderBy, limit, select or groupBy with aggregates; docs/request-simulation.md, section 14) on the Lean core against a world state, reading as the principal in the tenant through the visibility of the load phase (with --contract, the row access and tenant scope), and prints the rows.',
+    options: { faults: { type: 'string' }, level: { type: 'string' }, steps: { type: 'boolean' }, contract: { type: 'string' }, input: { type: 'string' }, as: { type: 'string' }, tenant: { type: 'string' }, state: { type: 'string' }, query: { type: 'string' }, backend: { type: 'string' }, concurrent: { type: 'string' }, interleave: { type: 'string' }, ...INLINE_OPTIONS },
     run: async (ctx) => {
       const { project } = await loadProject(ctx);
       const model = requireModel(project);

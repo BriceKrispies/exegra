@@ -1,0 +1,22 @@
+2026-12-07 02:42:45.066 UTC [322617] LOG:  execute <unnamed>: BEGIN ISOLATION LEVEL REPEATABLE READ
+2026-12-07 02:42:45.079 UTC [322617] LOG:  execute <unnamed>: SELECT s.sku, s.available, s.version, item.sku, item.title, item.price, item.note, item.grade FROM stock AS s JOIN item ON item.sku = s.sku AND item.tenant = $1 WHERE s.sku = $2 AND s.tenant = $3 FOR UPDATE
+2026-12-07 02:42:45.079 UTC [322617] DETAIL:  Parameters: $1 = 't-a', $2 = 's-1', $3 = 't-a'
+2026-12-07 02:42:45.080 UTC [322617] LOG:  execute <unnamed>: SELECT t.sku, t.reserved FROM item_tally AS t WHERE t.sku = $1 AND t.tenant = $2
+2026-12-07 02:42:45.080 UTC [322617] DETAIL:  Parameters: $1 = 's-1', $2 = 't-a'
+2026-12-07 02:42:45.081 UTC [322617] LOG:  execute <unnamed>: UPDATE stock SET available = $1, version = version + 1 WHERE tenant = $2 AND sku = $3 AND version = $4
+2026-12-07 02:42:45.081 UTC [322617] DETAIL:  Parameters: $1 = '3', $2 = 't-a', $3 = 's-1', $4 = '1'
+2026-12-07 02:42:45.082 UTC [322617] LOG:  execute <unnamed>: INSERT INTO reservation (tenant, id, sku, holder, quantity) VALUES ($1, $2, $3, $4, $5)
+2026-12-07 02:42:45.082 UTC [322617] DETAIL:  Parameters: $1 = 't-a', $2 = 'r-3', $3 = 's-1', $4 = 'ann', $5 = '2'
+2026-12-07 02:42:45.083 UTC [322617] LOG:  execute <unnamed>: INSERT INTO item_tally (tenant, sku, reserved) VALUES ($1, $2, $3) ON CONFLICT (tenant, sku) DO UPDATE SET reserved = $4
+2026-12-07 02:42:45.083 UTC [322617] DETAIL:  Parameters: $1 = 't-a', $2 = 's-1', $3 = '4', $4 = '4'
+2026-12-07 02:42:45.083 UTC [322617] LOG:  execute <unnamed>: COMMIT
+2026-12-07 02:42:45.086 UTC [322617] LOG:  execute <unnamed>: BEGIN
+2026-12-07 02:42:45.087 UTC [322617] LOG:  execute <unnamed>: SELECT reservation.id, reservation.sku, reservation.holder, reservation.quantity FROM reservation WHERE reservation.id = $1 AND reservation.tenant = $2 AND reservation.holder = $3
+2026-12-07 02:42:45.087 UTC [322617] DETAIL:  Parameters: $1 = 'r-1', $2 = 't-a', $3 = 'ann'
+2026-12-07 02:42:45.088 UTC [322617] LOG:  execute <unnamed>: SELECT stock.sku, stock.available, stock.version FROM stock WHERE stock.sku = $1 AND stock.tenant = $2
+2026-12-07 02:42:45.088 UTC [322617] DETAIL:  Parameters: $1 = 's-1', $2 = 't-a'
+2026-12-07 02:42:45.088 UTC [322617] LOG:  execute <unnamed>: DELETE FROM reservation WHERE tenant = $1 AND id = $2
+2026-12-07 02:42:45.088 UTC [322617] DETAIL:  Parameters: $1 = 't-a', $2 = 'r-1'
+2026-12-07 02:42:45.089 UTC [322617] LOG:  execute <unnamed>: UPDATE stock SET available = $1, version = version + 1 WHERE tenant = $2 AND sku = $3
+2026-12-07 02:42:45.089 UTC [322617] DETAIL:  Parameters: $1 = '7', $2 = 't-a', $3 = 's-1'
+2026-12-07 02:42:45.090 UTC [322617] LOG:  execute <unnamed>: COMMIT

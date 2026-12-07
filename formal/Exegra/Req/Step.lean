@@ -265,6 +265,8 @@ def writeOf : Val → Option Write
       | _ => Option.none
     return .update r k s v
   | .inj 2 (.rcd (.cons (.str r) (.cons key .nil))) => (fieldValues key).map (.delete r)
+  | .inj 3 (.rcd (.cons (.str r) (.cons row (.cons set .nil)))) => do
+    return .upsert r (← fieldValues row) (← fieldValues set)
   | _ => none
 
 def eventOf : Val → Option EventOut

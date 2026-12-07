@@ -13,6 +13,9 @@ import { wordsOf } from './derivation.js';
 import { isStoreDerivation } from './change-set.js';
 import { resolveWorldState, storeRecords, storeRows } from './world-state.js';
 import { checkQuery, queryText, QueryError } from './query-term.js';
+import { requestStatements } from './request-sql.js';
+import { databaseReactions } from './db-model.js';
+import { DIALECTS, paramsText, SqlError } from './store-sql.js';
 
 /** @typedef {import('./types.js').Model} Model */
 /** @typedef {import('./types.js').Entity} Entity */
@@ -183,16 +186,17 @@ const needText = (n) => `${n.record}.${n.field} = ${cellText(n.value)}`;
 /** @param {any} w */
 const writeText = (w) => (w.op === 'insert' ? `insert ${w.record} {${cellsText(w.row)}}`
   : w.op === 'update' ? `update ${w.record} [${cellsText(w.key)}] set {${cellsText(w.set)}}${w.version === null ? '' : ` at version ${w.version}`}`
+  : w.op === 'upsert' ? `upsert ${w.record} {${cellsText(w.row)}} else set {${cellsText(w.set)}}`
   : `delete ${w.record} [${cellsText(w.key)}]`);
 
-/**
- * Run one request on the Lean request step.
- * @param {Model} model @param {{contract: string, input?: Record<string, any>, as?: string, tenant?: string, state: string}} rq
- */
-export function simulateRequest(model, rq) {
-  const { input, notes, contract: c, tenant } = simulationInput(model, rq);
+/** @typedef {{contract: string, input?: Record<string, any>, as?: string, tenant?: string, state: string}} RequestSpec */
+
+/** One request on the Lean request step: its result, what the step was given and what it answered. @param {Model} model @param {RequestSpec} rq */
+function runRequest(model, rq) {
+  const sim = simulationInput(model, rq);
+  const { notes, contract: c, tenant } = sim;
   initLean();
-  const r = leanCall('req.run', input);
+  const r = leanCall('req.run', sim.input);
   if (!r.ok) throw new SimulationError(/** @type {any} */ (r).error);
   const out = /** @type {any} */ (r).value;
   const outputs = new Map(list(c.data.outputs).filter(isObj).map((o) => [o.name, o]));
@@ -223,6 +227,47 @@ export function simulateRequest(model, rq) {
     store: out.store,
     ...(notes.length ? { inputNotes: notes } : {}),
   };
+  return { result, sim, out };
+}
+
+/**
+ * Run one request on the Lean request step. With `opts.backend` (sqlite or postgres) the result also holds the SQL
+ * the request sends on that backend, statement by statement with its store operation (docs/store-sql.md), and, when
+ * the specification imports the backend's model library, what the library's model does with each statement. With
+ * `opts.concurrent`, a second request runs against the same world state and the model is given the two requests'
+ * statements interleaved (`opts.schedule`, by default alternating).
+ * @param {Model} model @param {RequestSpec} rq
+ * @param {{backend?: string, concurrent?: RequestSpec, schedule?: number[]}} [opts]
+ */
+export function simulateRequest(model, rq, opts = {}) {
+  const first = runRequest(model, rq);
+  /** @type {any} */
+  const result = first.result;
+  if (opts.backend !== undefined) {
+    const dialect = /** @type {import('./store-sql.js').Dialect} */ (opts.backend);
+    if (!DIALECTS.includes(dialect)) throw new SimulationError(`the backend is ${DIALECTS.join(' or ')}, not ${JSON.stringify(opts.backend)}`);
+    const runs = [first, ...(opts.concurrent ? [runRequest(model, opts.concurrent)] : [])];
+    const specs = [rq, ...(opts.concurrent ? [opts.concurrent] : [])];
+    let sqls;
+    try {
+      sqls = runs.map((x, i) => requestStatements(model, x.sim, x.out, isObj(specs[i].input) ? /** @type {any} */ (specs[i].input) : {}, dialect));
+    } catch (e) {
+      if (e instanceof SqlError) throw new SimulationError(`the SQL of the request: ${e.message}`);
+      throw e;
+    }
+    const reactions = databaseReactions(model, dialect, sqls.map((x, i) => ({ label: `request ${i + 1}`, statements: x.statements, wraps: x.transaction.wraps, isolation: x.transaction.isolation })), { schedule: opts.schedule });
+    result.sql = {
+      backend: dialect,
+      requests: sqls.map((x, i) => ({
+        contract: runs[i].result.contract, principal: runs[i].result.principal, tenant: runs[i].result.tenant, outcome: runs[i].result.outcome,
+        transaction: x.transaction,
+        statements: x.statements.map((st) => ({ n: st.n, phase: st.phase, operation: st.operation, sql: st.sql, params: st.params.map((p) => p.value === null ? null : typeof p.value === 'bigint' ? String(p.value) : p.value), paramsText: paramsText(st, dialect), rows: st.rows })),
+      })),
+      model: reactions,
+      ...(reactions ? {} : { modelNote: `the specification imports no ${dialect} model library, so no reaction is shown` }),
+    };
+    if (opts.concurrent) result.concurrent = runs[1].result;
+  }
   return { ...result, tree: renderTree(result) };
 }
 
@@ -318,5 +363,40 @@ export function renderTree(r) {
     top(`5 response: ok ${Object.entries(o.response).map(([n, v]) => `${n} ${JSON.stringify(v)}`).join(', ')}`, true);
     for (const q of r.queued) sub(`queued ${q} (not dispatched)`, true);
   } else top(`5 response: error ${o.error}: ${o.why}`, true);
+  if (r.sql) {
+    const last = lines.length - 1;
+    // The response is no longer the last branch: the SQL follows it.
+    lines[last] = lines[last].replace(/^`-/, '|-');
+    for (let i = lines.length - 1; i > 0 && lines[i].startsWith('    '); i--) lines[i] = `|${lines[i].slice(1)}`;
+    lines.push(...sqlTree(r.sql));
+  }
   return lines.join('\n');
+}
+
+/** The SQL of a simulated request as the last branch of its tree. @param {any} q */
+export function sqlTree(q) {
+  const out = [];
+  const m = q.model;
+  const two = q.requests.length > 1;
+  const n = q.requests.reduce((a, x) => a + x.statements.length, 0);
+  out.push(`\`- sql on ${q.backend}: ${n} statement${n === 1 ? '' : 's'}${m ? `; model ${m.library.namespace} (import ${m.library.id}) reacts` : `; ${q.modelNote}`}`);
+  const pad = '     ';
+  if (m && m.rows.length) out.push(`${pad}model rows: ${m.rows.map((x) => `${x.key} = ${x.row}`).join(', ')}`);
+  if (two) q.requests.forEach((x, i) => out.push(`${pad}request ${i + 1}: ${x.contract} as ${x.principal ?? 'anonymous'}${x.tenant ? ` in ${x.tenant}` : ''} -> ${x.outcome.kind}${x.outcome.error ? ` ${x.outcome.error}` : ''} when it runs alone`));
+  /** @param {any} st @param {number} ri @param {any} [rx] */
+  const one = (st, ri, rx) => {
+    out.push(`${pad}${two ? `${ri + 1}.` : ''}${st.n} ${st.operation}`);
+    out.push(`${pad}    ${st.sql}`);
+    if (st.paramsText) out.push(`${pad}    params ${st.paramsText}`);
+    if (rx) for (const t of rx.reaction.length ? rx.reaction : ['no answer from the model']) out.push(`${pad}    db: ${t}`);
+  };
+  if (m) {
+    for (const rx of m.reactions) {
+      const st = rx.n ? q.requests[rx.request - 1].statements[rx.n - 1] : { n: '-', operation: rx.operation, sql: rx.sql, paramsText: '' };
+      one(st, rx.request - 1, rx);
+    }
+    // Statements the interleaving never sent (their request failed first).
+    q.requests.forEach((x, ri) => { for (const st of x.statements) if (!m.reactions.some((/** @type {any} */ y) => y.request === ri + 1 && y.n === st.n)) { one(st, ri); out.push(`${pad}    db: not sent: the request failed before it`); } });
+  } else q.requests.forEach((x, ri) => x.statements.forEach((st) => one(st, ri)));
+  return out;
 }

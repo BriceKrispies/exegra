@@ -1,0 +1,169 @@
+{
+  // A small stock-reservation system, the example of docs/store-sql.md: the SQL each store operation of a
+  // simulated request sends, per backend, and what the SQLite and PostgreSQL model libraries do with it.
+  // reserve takes stock with a locking read and writes an update, an insert and an upsert in one
+  // repeatable-read transaction; cancel loads by needs and deletes; stock-report reads with a join, a filter on an
+  // optional column, an order and a limit, outside a transaction.
+  "exegra": "0.1",
+  "system": {
+    "id": "depot",
+    "name": "Depot",
+    "description": "Holders reserve stock of items; a reservation can be cancelled; a report lists what is in stock.",
+    "generation": {
+      "target": "rust",
+      "errorStatus": 409,
+      "partitions": [ { "name": "tenant", "perTenant": true } ],
+      "rowPolicyKinds": [
+        { "name": "owner", "using": "{column} = current_setting('app.principal_id')", "means": { "equals": "principal" } }
+      ]
+    }
+  },
+  "imports": [
+    { "id": "use-sqlite", "library": "sqlite", "versions": { "min": "2.0.0", "below": "3.0.0" }, "bind": [ { "element": "sqlite__database", "to": "db" } ] },
+    { "id": "use-postgres", "library": "postgres", "versions": { "min": "2.0.0", "below": "3.0.0" }, "bind": [ { "element": "postgres__cluster", "to": "db" } ] }
+  ],
+  "components": [
+    { "id": "desk", "name": "Reservation desk", "category": "computational", "purpose": "Takes and cancels reservations." },
+    { "id": "db", "name": "Database", "category": "storage", "purpose": "Holds the depot's records." }
+  ],
+  "relationships": [
+    { "id": "desk-stores-in-db", "from": "desk", "to": "db", "kind": "data-flow", "description": "The desk reads and writes its records in the database." }
+  ],
+  "capabilities": [
+    { "id": "stock-write", "name": "Reserve and cancel stock" },
+    { "id": "stock-read", "name": "Read stock" }
+  ],
+  "plans": [ { "id": "standard", "name": "Standard", "capabilities": ["stock-write", "stock-read"] } ],
+  "roles": [ { "id": "clerk", "level": "tenant", "holders": ["person"], "capabilities": ["stock-write", "stock-read"] } ],
+  "types": [
+    { "id": "cell", "name": "Cell", "kind": "union", "description": "A value a change set writes into a field.", "variants": [
+      { "name": "Text", "newtype": true, "fields": [ { "name": "value", "type": "string" } ] },
+      { "name": "Int", "newtype": true, "fields": [ { "name": "value", "type": "i64" } ] },
+      { "name": "Num", "newtype": true, "fields": [ { "name": "value", "type": "f64" } ] },
+      { "name": "Bool", "newtype": true, "fields": [ { "name": "value", "type": "bool" } ] },
+      { "name": "Absent", "fields": [] } ] },
+    { "id": "field-value", "name": "Field Value", "kind": "struct", "description": "One field of a row a change set writes.", "fields": [ { "name": "field", "type": "string" }, { "name": "value", "type": "cell" } ] },
+    { "id": "write", "name": "Write", "kind": "union", "description": "A write of a change set.", "variants": [
+      { "name": "Insert", "fields": [ { "name": "record", "type": "string" }, { "name": "row", "type": "list<field-value>" } ] },
+      { "name": "Update", "fields": [ { "name": "record", "type": "string" }, { "name": "key", "type": "list<field-value>" }, { "name": "set", "type": "list<field-value>" }, { "name": "version", "type": "option<i64>" } ] },
+      { "name": "Delete", "fields": [ { "name": "record", "type": "string" }, { "name": "key", "type": "list<field-value>" } ] },
+      { "name": "Upsert", "fields": [ { "name": "record", "type": "string" }, { "name": "row", "type": "list<field-value>" }, { "name": "set", "type": "list<field-value>" } ] } ] },
+    { "id": "event-out", "name": "Event Out", "kind": "struct", "description": "An event a change set raises.", "fields": [ { "name": "event", "type": "string" }, { "name": "payload", "type": "list<field-value>" } ] },
+    { "id": "call-out", "name": "Call Out", "kind": "struct", "description": "A contract a change set calls after its commit.", "fields": [ { "name": "contract", "type": "string" }, { "name": "inputs", "type": "list<field-value>" } ] },
+    { "id": "change-set", "name": "Change Set", "kind": "struct", "description": "What a decision changes, raises and starts.", "fields": [ { "name": "writes", "type": "list<write>" }, { "name": "events", "type": "list<event-out>" }, { "name": "calls", "type": "list<call-out>" } ] },
+    { "id": "need", "name": "Need", "kind": "struct", "description": "The rows of a record whose field has a value.", "fields": [ { "name": "record", "type": "string" }, { "name": "field", "type": "string" }, { "name": "value", "type": "cell" } ] },
+    { "id": "grade", "name": "Grade", "kind": "enum", "description": "How good an item is, in rising order (not alphabetical).", "values": ["low", "mid", "high"] },
+    { "id": "stock-row", "name": "Stock Row", "kind": "struct", "fields": [ { "name": "sku", "type": "string" }, { "name": "available", "type": "i64" }, { "name": "version", "type": "i64" } ] },
+    { "id": "tally-row", "name": "Tally Row", "kind": "struct", "fields": [ { "name": "sku", "type": "string" }, { "name": "reserved", "type": "i64" } ] },
+    { "id": "reservation-row", "name": "Reservation Row", "kind": "struct", "fields": [ { "name": "id", "type": "string" }, { "name": "sku", "type": "string" }, { "name": "quantity", "type": "i64" } ] },
+    { "id": "reserved", "name": "Reserved", "kind": "struct", "description": "What reserve decides.", "fields": [ { "name": "changes", "type": "change-set" }, { "name": "left", "type": "i64" } ] },
+    { "id": "reserve-error", "name": "Reserve Error", "kind": "union", "description": "Why stock is not reserved.", "variants": [ { "name": "UnknownItem", "fields": [] }, { "name": "OutOfStock", "fields": [] }, { "name": "NeedMore", "newtype": true, "fields": [ { "name": "need", "type": "need" } ] } ] },
+    { "id": "cancel-error", "name": "Cancel Error", "kind": "union", "description": "Why a reservation is not cancelled.", "variants": [ { "name": "NotFound", "fields": [] }, { "name": "NeedMore", "newtype": true, "fields": [ { "name": "need", "type": "need" } ] } ] }
+  ],
+  "functions": [
+    { "id": "text-value", "description": "A text field of a written row.", "params": [ { "name": "field", "type": "string" }, { "name": "value", "type": "string" } ], "returns": "field-value",
+      "body": "field-value{field: field, value: cell.Text(value)}",
+      "examples": [ { "args": { "field": "id", "value": "r-1" }, "result": { "field": "id", "value": { "Text": "r-1" } } } ] },
+    { "id": "int-value", "description": "An integer field of a written row.", "params": [ { "name": "field", "type": "string" }, { "name": "value", "type": "i64" } ], "returns": "field-value",
+      "body": "field-value{field: field, value: cell.Int(value)}",
+      "examples": [ { "args": { "field": "available", "value": 3 }, "result": { "field": "available", "value": { "Int": 3 } } } ] },
+    { "id": "reserve-decide", "description": "Take the quantity from the item's stock, record the reservation and add it to the item's tally.",
+      "params": [ { "name": "id", "type": "string" }, { "name": "sku", "type": "string" }, { "name": "holder", "type": "string" }, { "name": "quantity", "type": "i64" }, { "name": "stocks", "type": "list<stock-row>" }, { "name": "tallies", "type": "list<tally-row>" } ],
+      "returns": "reserved", "errors": "reserve-error",
+      "body": "match find(s in stocks, s.sku == sku) { None => fail(reserve-error.UnknownItem), Some(s) => if s.available < quantity then fail(reserve-error.OutOfStock) else let tally = fold(t in tallies, acc = 0, if t.sku == sku then t.reserved else acc) in reserved{changes: change-set{writes: [write.Update{record: 'stock', key: [call text-value('sku', sku)], set: [call int-value('available', s.available - quantity)], version: s.version}, write.Insert{record: 'reservation', row: [call text-value('id', id), call text-value('sku', sku), call text-value('holder', holder), call int-value('quantity', quantity)]}, write.Upsert{record: 'item-tally', row: [call text-value('sku', sku), call int-value('reserved', tally + quantity)], set: [call int-value('reserved', tally + quantity)]}], events: [], calls: []}, left: s.available - quantity} }",
+      "examples": [
+        { "args": { "id": "r-1", "sku": "s-1", "holder": "h", "quantity": 1, "stocks": [], "tallies": [] }, "error": "UnknownItem" },
+        { "args": { "id": "r-1", "sku": "s-1", "holder": "h", "quantity": 9, "stocks": [ { "sku": "s-1", "available": 2, "version": 1 } ], "tallies": [] }, "error": "OutOfStock" },
+        { "args": { "id": "r-1", "sku": "s-1", "holder": "h", "quantity": 2, "stocks": [ { "sku": "s-1", "available": 5, "version": 1 } ], "tallies": [] },
+          "result": { "changes": { "writes": [
+            { "Update": { "record": "stock", "key": [ { "field": "sku", "value": { "Text": "s-1" } } ], "set": [ { "field": "available", "value": { "Int": 3 } } ], "version": 1 } },
+            { "Insert": { "record": "reservation", "row": [ { "field": "id", "value": { "Text": "r-1" } }, { "field": "sku", "value": { "Text": "s-1" } }, { "field": "holder", "value": { "Text": "h" } }, { "field": "quantity", "value": { "Int": 2 } } ] } },
+            { "Upsert": { "record": "item-tally", "row": [ { "field": "sku", "value": { "Text": "s-1" } }, { "field": "reserved", "value": { "Int": 2 } } ], "set": [ { "field": "reserved", "value": { "Int": 2 } } ] } } ],
+            "events": [], "calls": [] }, "left": 3 } }
+      ] },
+    { "id": "cancel-needs", "description": "The reservation and the stock it took.", "params": [ { "name": "id", "type": "string" }, { "name": "sku", "type": "string" } ], "returns": "list<need>",
+      "body": "[need{record: 'reservation', field: 'id', value: cell.Text(id)}, need{record: 'stock', field: 'sku', value: cell.Text(sku)}]",
+      "examples": [ { "args": { "id": "r-1", "sku": "s-1" }, "result": [ { "record": "reservation", "field": "id", "value": { "Text": "r-1" } }, { "record": "stock", "field": "sku", "value": { "Text": "s-1" } } ] } ] },
+    { "id": "cancel-decide", "description": "Delete the reservation and give its quantity back to the stock.",
+      "params": [ { "name": "id", "type": "string" }, { "name": "sku", "type": "string" }, { "name": "reservations", "type": "list<reservation-row>" }, { "name": "stocks", "type": "list<stock-row>" } ],
+      "returns": "change-set", "errors": "cancel-error",
+      "body": "match find(r in reservations, r.id == id) { None => fail(cancel-error.NotFound), Some(r) => match find(s in stocks, s.sku == r.sku) { None => fail(cancel-error.NotFound), Some(s) => change-set{writes: [write.Delete{record: 'reservation', key: [call text-value('id', id)]}, write.Update{record: 'stock', key: [call text-value('sku', s.sku)], set: [call int-value('available', s.available + r.quantity)], version: null}], events: [], calls: []} } }",
+      "examples": [
+        { "args": { "id": "r-1", "sku": "s-1", "reservations": [], "stocks": [] }, "error": "NotFound" },
+        { "args": { "id": "r-1", "sku": "s-1", "reservations": [ { "id": "r-1", "sku": "s-1", "quantity": 2 } ], "stocks": [ { "sku": "s-1", "available": 3, "version": 2 } ] },
+          "result": { "writes": [
+            { "Delete": { "record": "reservation", "key": [ { "field": "id", "value": { "Text": "r-1" } } ] } },
+            { "Update": { "record": "stock", "key": [ { "field": "sku", "value": { "Text": "s-1" } } ], "set": [ { "field": "available", "value": { "Int": 5 } } ], "version": null } } ],
+            "events": [], "calls": [] } }
+      ] },
+    { "id": "report-decide", "description": "The units in stock over the rows the report reads.", "params": [ { "name": "min", "type": "i64" }, { "name": "stocks", "type": "list<stock-row>" } ], "returns": "i64",
+      "body": "fold(s in stocks, acc = 0, acc + s.available)",
+      "examples": [ { "args": { "min": 0, "stocks": [ { "sku": "s-1", "available": 2, "version": 1 } ] }, "result": 2 } ] }
+  ],
+  "records": [
+    { "id": "item", "name": "Item", "owner": "db", "key": ["sku"], "schemaVersion": 1, "storage": { "partition": "tenant" },
+      "fields": [ { "name": "sku", "type": "string" }, { "name": "title", "type": "string" }, { "name": "price", "type": "i64", "constraints": { "min": 0 } }, { "name": "note", "type": "string", "optional": true }, { "name": "grade", "type": "grade" } ] },
+    { "id": "stock", "name": "Stock", "owner": "db", "key": ["sku"], "version": "version", "schemaVersion": 1, "storage": { "partition": "tenant" },
+      "fields": [ { "name": "sku", "type": "string", "refersTo": "item", "onDelete": "restrict" }, { "name": "available", "type": "i64", "constraints": { "min": 0 } }, { "name": "version", "type": "i64" } ] },
+    { "id": "reservation", "name": "Reservation", "owner": "db", "key": ["id"], "schemaVersion": 1,
+      "storage": { "partition": "tenant", "rowPolicies": [ { "name": "own-reservation", "kind": "owner", "field": "holder", "for": "select" } ] },
+      "fields": [ { "name": "id", "type": "string", "constraints": { "minLength": 1 } }, { "name": "sku", "type": "string", "refersTo": "item", "onDelete": "restrict" }, { "name": "holder", "type": "string" }, { "name": "quantity", "type": "i64", "constraints": { "min": 1 } } ] },
+    { "id": "item-tally", "name": "Item tally", "owner": "db", "key": ["sku"], "schemaVersion": 1, "storage": { "partition": "tenant" },
+      "fields": [ { "name": "sku", "type": "string", "refersTo": "item", "onDelete": "restrict" }, { "name": "reserved", "type": "i64", "constraints": { "min": 0 } } ] }
+  ],
+  "contracts": [
+    { "id": "reserve", "name": "Reserve stock", "realisation": "derived", "implementedBy": "desk", "exposure": "internal", "tenantScope": "request", "tenantFrom": { "source": "session" },
+      "auth": { "scheme": "session", "membership": "tenant", "requires": ["stock-write"] },
+      "inputs": [ { "name": "id", "type": "string" }, { "name": "sku", "type": "string" }, { "name": "holder", "type": "string" }, { "name": "quantity", "type": "i64" } ],
+      "outputs": [ { "name": "left", "type": "i64" } ],
+      "errors": [ { "name": "unknown-item" }, { "name": "out-of-stock" }, { "name": "need-more", "type": "need" }, { "name": "conflict" }, { "name": "fault" } ],
+      "derivation": { "kind": "command", "decide": "reserve-decide", "rows": { "stocks": "stock", "tallies": "item-tally" },
+        "transaction": { "isolation": "repeatable-read" },
+        "loads": [
+          { "from": "stock", "as": "s", "join": [ { "as": "item", "along": "s.sku" } ], "where": [ ["s.sku", "=", { "input": "sku" }] ], "lock": "update" },
+          { "from": "item-tally", "as": "t", "where": [ ["t.sku", "=", { "input": "sku" }] ] }
+        ],
+        "conflict": "conflict", "insufficient": "NeedMore", "needRounds": 1, "retries": 1, "fault": "fault" } },
+    { "id": "cancel", "name": "Cancel a reservation", "realisation": "derived", "implementedBy": "desk", "exposure": "internal", "tenantScope": "request", "tenantFrom": { "source": "session" },
+      "auth": { "scheme": "session", "membership": "tenant", "requires": ["stock-write"] },
+      "inputs": [ { "name": "id", "type": "string" }, { "name": "sku", "type": "string" } ],
+      "outputs": [],
+      "errors": [ { "name": "not-found" }, { "name": "need-more", "type": "need" }, { "name": "conflict" }, { "name": "fault" } ],
+      "derivation": { "kind": "command", "needs": "cancel-needs", "decide": "cancel-decide", "rows": { "reservations": "reservation", "stocks": "stock" }, "conflict": "conflict", "insufficient": "NeedMore", "needRounds": 1, "retries": 1, "fault": "fault" } },
+    { "id": "stock-report", "name": "Stock report", "realisation": "derived", "implementedBy": "desk", "readOnly": true, "exposure": "internal", "tenantScope": "request", "tenantFrom": { "source": "session" },
+      "auth": { "scheme": "session", "membership": "tenant", "requires": ["stock-read"] },
+      "inputs": [ { "name": "min", "type": "i64" } ],
+      "outputs": [ { "name": "units", "type": "i64" } ],
+      "errors": [],
+      "derivation": { "kind": "read", "decide": "report-decide", "rows": { "stocks": "stock" },
+        "loads": [
+          { "from": "stock", "as": "s", "join": [ { "as": "item", "along": "s.sku" } ],
+            "where": [ ["s.available", ">=", { "input": "min" }], { "not": ["item.note", "=", { "value": "hidden" }] } ],
+            "orderBy": ["s.available desc", "s.sku"], "limit": 10 }
+        ] } }
+  ],
+  "worldStates": [
+    { "id": "opening", "description": "Tenant t-a with three items, their stock and one tally; tenant t-b with an item of the same sku.",
+      "tenants": [ { "id": "t-a", "plan": "standard" }, { "id": "t-b", "plan": "standard" } ],
+      "principals": [ { "id": "ann", "roles": [ { "role": "clerk", "tenant": "t-a" } ] }, { "id": "ben", "roles": [ { "role": "clerk", "tenant": "t-a" } ] }, { "id": "cy", "roles": [ { "role": "clerk", "tenant": "t-b" } ] } ],
+      "rows": {
+        "item": [
+          { "tenant": "t-a", "sku": "s-1", "title": "Bolt", "price": 40, "grade": "mid" },
+          { "tenant": "t-a", "sku": "s-2", "title": "Nut", "price": 15, "note": "hidden", "grade": "high" },
+          { "tenant": "t-a", "sku": "s-3", "title": "Washer", "price": 5, "note": "loose", "grade": "low" },
+          { "tenant": "t-b", "sku": "s-1", "title": "Bolt", "price": 45, "grade": "mid" }
+        ],
+        "stock": [
+          { "tenant": "t-a", "sku": "s-1", "available": 5, "version": 1 },
+          { "tenant": "t-a", "sku": "s-2", "available": 9, "version": 4 },
+          { "tenant": "t-a", "sku": "s-3", "available": 5, "version": 2 },
+          { "tenant": "t-b", "sku": "s-1", "available": 7, "version": 1 }
+        ],
+        "item-tally": [ { "tenant": "t-a", "sku": "s-1", "reserved": 2 } ],
+        "reservation": [
+          { "tenant": "t-a", "id": "r-1", "sku": "s-1", "holder": "ann", "quantity": 2 },
+          { "tenant": "t-a", "id": "r-2", "sku": "s-3", "holder": "ben", "quantity": 1 }
+        ]
+      } }
+  ]
+}

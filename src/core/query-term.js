@@ -6,6 +6,7 @@
 //     join: [{ as: "product", along: "line.sku" }],          // the record line.sku refers to, on its key
 //     where: [["line.cart", "=", { input: "cart" }]],        // a list is a conjunction; {and}, {or}, {not}, {isNull}
 //     orderBy: ["product.price desc", "line.id"], limit: 10,
+//     lock: "update",                                         // a locking read (docs/store-sql.md); no effect on rows
 //     select: { sku: "line.sku" } | groupBy: { sku: "line.sku" }, aggregates: { n: "count", total: "sum line.price" } }
 
 import { fnTypeOf } from './function.js';
@@ -30,7 +31,9 @@ export class QueryError extends Error {
 
 const OPS = /** @type {Record<string, string>} */ ({ '=': 'eq', '!=': 'ne', '<': 'lt', '<=': 'le', '>': 'gt', '>=': 'ge' });
 const AGGS = ['count', 'sum', 'min', 'max'];
-const KEYS = ['from', 'as', 'join', 'where', 'orderBy', 'limit', 'select', 'groupBy', 'aggregates'];
+const KEYS = ['from', 'as', 'join', 'where', 'orderBy', 'limit', 'lock', 'select', 'groupBy', 'aggregates'];
+/** The row locks a read may take (docs/store-sql.md): update (FOR UPDATE) and share (FOR SHARE). */
+export const LOCKS = Object.freeze(['update', 'share']);
 
 /** Whether values of two field types compare in the core: the same core type, or two integer types. */
 function comparable(/** @type {any} */ tt, /** @type {any} */ a, /** @type {any} */ b) {
@@ -147,11 +150,15 @@ export function checkQuery(model, q, opts) {
     if (!Number.isInteger(q.limit) || q.limit < 0) throw new QueryError('"limit" is a non-negative integer.', ['limit']);
     query = ['limit', query, q.limit];
   }
+  // A lock changes which rows a concurrent transaction may touch, never which rows this one reads: the Lean term
+  // has no lock, and the SQL lowering (src/core/store-sql.js) reads it from the term.
+  if (q.lock !== undefined && !LOCKS.includes(q.lock)) throw new QueryError(`"lock" is ${LOCKS.join(' or ')}.`, ['lock']);
   const out = { query, sources: sources.map((s) => ({ alias: s.alias, record: s.record.id })) };
   const outputs = q.select !== undefined || q.groupBy !== undefined || q.aggregates !== undefined;
   if (!outputs) return out;
   if (!opts.output) throw new QueryError('A load gives the rows it reads: it states no select, groupBy or aggregates.', [q.select !== undefined ? 'select' : q.groupBy !== undefined ? 'groupBy' : 'aggregates']);
   if (q.select !== undefined && (q.groupBy !== undefined || q.aggregates !== undefined)) throw new QueryError('A query selects columns, or groups and aggregates, not both.', ['select']);
+  if (q.lock !== undefined && q.select === undefined) throw new QueryError('A locking read locks rows it reads: it groups and aggregates nothing.', ['lock']);
   /** @type {{name: string, type: any}[]} */
   const columns = [];
   const named = (/** @type {any} */ m, /** @type {string} */ key) => {
@@ -195,5 +202,6 @@ export function queryText(q) {
   if (q.where !== undefined) parts.push(`where ${cond(q.where)}`);
   if (q.orderBy !== undefined) parts.push(`order by ${list(q.orderBy).join(', ')}`);
   if (q.limit !== undefined) parts.push(`limit ${q.limit}`);
+  if (q.lock !== undefined) parts.push(`for ${q.lock}`);
   return parts.join(' ');
 }

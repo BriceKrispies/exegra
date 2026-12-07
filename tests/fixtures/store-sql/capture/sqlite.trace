@@ -1,0 +1,13 @@
+BEGIN IMMEDIATE;
+SELECT s.sku, s.available, s.version, item.sku, item.title, item.price, item.note, item.grade FROM stock AS s JOIN item ON item.sku = s.sku AND item.tenant = 't-a' WHERE s.sku = 's-1' AND s.tenant = 't-a';
+SELECT t.sku, t.reserved FROM item_tally AS t WHERE t.sku = 's-1' AND t.tenant = 't-a';
+UPDATE stock SET available = 3, version = version + 1 WHERE tenant = 't-a' AND sku = 's-1' AND version = 1;
+INSERT INTO reservation (tenant, id, sku, holder, quantity) VALUES ('t-a', 'r-3', 's-1', 'ann', 2);
+INSERT INTO item_tally (tenant, sku, reserved) VALUES ('t-a', 's-1', 4) ON CONFLICT (tenant, sku) DO UPDATE SET reserved = 4;
+COMMIT;
+BEGIN IMMEDIATE;
+SELECT reservation.id, reservation.sku, reservation.holder, reservation.quantity FROM reservation WHERE reservation.id = 'r-1' AND reservation.tenant = 't-a' AND reservation.holder = 'ann';
+SELECT stock.sku, stock.available, stock.version FROM stock WHERE stock.sku = 's-1' AND stock.tenant = 't-a';
+DELETE FROM reservation WHERE tenant = 't-a' AND id = 'r-1';
+UPDATE stock SET available = 7, version = version + 1 WHERE tenant = 't-a' AND sku = 's-1';
+COMMIT;

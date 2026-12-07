@@ -1,0 +1,53 @@
+{
+  "about": "The constructs of docs/store-sql.md on the depot example (depot/spec.jsonc, world state opening). queries: query terms with output, each lowered and run on the engines and compared with the Lean evaluation (ordered: the term's order is total, so the order is compared too). requests: requests whose statements run on the engines; the rows each read loads and the tables after the commit are compared with the Lean request step. writes and controls: the write and transaction forms on their own, for the goldens.",
+  "state": "opening",
+  "queries": [
+    { "name": "scan", "as": "ann", "tenant": "t-a", "ordered": false, "term": { "from": "item", "as": "i", "select": { "sku": "i.sku", "title": "i.title" } } },
+    { "name": "scan-all-tenants", "as": "ann", "ordered": false, "term": { "from": "item", "as": "i", "select": { "sku": "i.sku", "price": "i.price" } } },
+    { "name": "join", "as": "ann", "tenant": "t-a", "ordered": false, "term": { "from": "stock", "as": "s", "join": [ { "as": "item", "along": "s.sku" } ], "select": { "sku": "s.sku", "title": "item.title", "available": "s.available" } } },
+    { "name": "join-all-tenants", "as": "ann", "ordered": false, "term": { "from": "stock", "as": "s", "join": [ { "as": "item", "along": "s.sku" } ], "select": { "sku": "s.sku", "price": "item.price" } } },
+    { "name": "where-comparisons", "as": "ann", "tenant": "t-a", "ordered": false, "term": { "from": "item", "as": "i", "where": [ ["i.price", ">", { "value": 5 }], ["i.price", "<=", { "value": 40 }], ["i.sku", "!=", { "value": "s-9" }] ], "select": { "sku": "i.sku" } } },
+    { "name": "where-or", "as": "ann", "tenant": "t-a", "ordered": false, "term": { "from": "item", "as": "i", "where": { "or": [ ["i.price", "<", { "value": 10 }], ["i.title", "=", { "value": "Bolt" }] ] }, "select": { "sku": "i.sku" } } },
+    { "name": "where-not-nullable", "as": "ann", "tenant": "t-a", "ordered": false, "term": { "from": "item", "as": "i", "where": { "not": ["i.note", "=", { "value": "hidden" }] }, "select": { "sku": "i.sku", "note": "i.note" } } },
+    { "name": "where-is-null", "as": "ann", "tenant": "t-a", "ordered": false, "term": { "from": "item", "as": "i", "where": { "isNull": "i.note" }, "select": { "sku": "i.sku" } } },
+    { "name": "where-not-is-null", "as": "ann", "tenant": "t-a", "ordered": false, "term": { "from": "item", "as": "i", "where": { "not": { "isNull": "i.note" } }, "select": { "sku": "i.sku" } } },
+    { "name": "where-enum-range", "as": "ann", "tenant": "t-a", "ordered": false, "term": { "from": "item", "as": "i", "where": [ ["i.grade", ">=", { "value": "mid" }] ], "select": { "sku": "i.sku", "grade": "i.grade" } } },
+    { "name": "order-limit", "as": "ann", "tenant": "t-a", "ordered": true, "term": { "from": "stock", "as": "s", "orderBy": ["s.available desc", "s.sku"], "limit": 2, "select": { "sku": "s.sku", "available": "s.available" } } },
+    { "name": "order-nullable-asc", "as": "ann", "tenant": "t-a", "ordered": true, "term": { "from": "item", "as": "i", "orderBy": ["i.note", "i.sku"], "select": { "sku": "i.sku", "note": "i.note" } } },
+    { "name": "order-nullable-desc", "as": "ann", "tenant": "t-a", "ordered": true, "term": { "from": "item", "as": "i", "orderBy": ["i.note desc", "i.sku"], "select": { "sku": "i.sku", "note": "i.note" } } },
+    { "name": "order-enum", "as": "ann", "tenant": "t-a", "ordered": true, "term": { "from": "item", "as": "i", "orderBy": ["i.grade"], "select": { "sku": "i.sku", "grade": "i.grade" } } },
+    { "name": "row-policy", "as": "ann", "tenant": "t-a", "ordered": false, "term": { "from": "reservation", "as": "r", "select": { "id": "r.id", "holder": "r.holder" } } },
+    { "name": "row-policy-join", "as": "ben", "tenant": "t-a", "ordered": false, "term": { "from": "reservation", "as": "r", "join": [ { "as": "item", "along": "r.sku" } ], "select": { "id": "r.id", "title": "item.title" } } },
+    { "name": "lock-update", "as": "ann", "tenant": "t-a", "ordered": false, "term": { "from": "stock", "as": "s", "where": [ ["s.sku", "=", { "value": "s-1" }] ], "lock": "update", "select": { "sku": "s.sku", "available": "s.available" } } },
+    { "name": "lock-share", "as": "ann", "tenant": "t-a", "ordered": false, "term": { "from": "stock", "as": "s", "where": [ ["s.sku", "=", { "value": "s-2" }] ], "lock": "share", "select": { "sku": "s.sku", "version": "s.version" } } },
+    { "name": "group-aggregates", "as": "ann", "ordered": true, "term": { "from": "stock", "as": "s", "join": [ { "as": "item", "along": "s.sku" } ], "groupBy": { "sku": "s.sku" }, "aggregates": { "n": "count", "units": "sum s.available", "cheapest": "min item.price", "dearest": "max item.price" }, "orderBy": ["s.sku"] } },
+    { "name": "aggregates-empty", "as": "ann", "tenant": "t-a", "ordered": true, "term": { "from": "stock", "as": "s", "where": [ ["s.available", ">", { "value": 100 }] ], "aggregates": { "n": "count", "units": "sum s.available", "most": "max s.available" } } },
+    { "name": "aggregates-after-limit", "as": "ann", "tenant": "t-a", "ordered": true, "term": { "from": "stock", "as": "s", "orderBy": ["s.available", "s.sku"], "limit": 2, "aggregates": { "n": "count", "units": "sum s.available" } } },
+    { "name": "load-all-columns", "as": "ann", "tenant": "t-a", "ordered": true, "term": { "from": "stock", "as": "s", "join": [ { "as": "item", "along": "s.sku" } ], "orderBy": ["s.sku"] } }
+  ],
+  "requests": [
+    { "name": "reserve", "contract": "reserve", "as": "ann", "tenant": "t-a", "input": { "id": "r-3", "sku": "s-1", "holder": "ann", "quantity": 2 } },
+    { "name": "reserve-new-tally", "contract": "reserve", "as": "ben", "tenant": "t-a", "input": { "id": "r-4", "sku": "s-3", "holder": "ben", "quantity": 1 } },
+    { "name": "cancel", "contract": "cancel", "as": "ann", "tenant": "t-a", "input": { "id": "r-1", "sku": "s-1" } },
+    { "name": "stock-report", "contract": "stock-report", "as": "ann", "tenant": "t-a", "input": { "min": 1 } },
+    { "name": "reserve-out-of-stock", "contract": "reserve", "as": "ann", "tenant": "t-a", "input": { "id": "r-5", "sku": "s-1", "holder": "ann", "quantity": 50 } }
+  ],
+  "writes": [
+    { "name": "insert-version-default", "tenant": "t-a", "write": { "op": "insert", "record": "stock", "row": [["sku", { "Text": "s-9" }], ["available", { "Int": 1 }]] } },
+    { "name": "insert-optional-absent", "tenant": "t-a", "write": { "op": "insert", "record": "item", "row": [["sku", { "Text": "s-9" }], ["title", { "Text": "Pin" }], ["price", { "Int": 2 }], ["note", "Absent"], ["grade", { "Text": "low" }]] } },
+    { "name": "update-with-version", "tenant": "t-a", "write": { "op": "update", "record": "stock", "key": [["sku", { "Text": "s-1" }]], "set": [["available", { "Int": 4 }]], "version": 1 } },
+    { "name": "update-without-version", "tenant": "t-a", "write": { "op": "update", "record": "item", "key": [["sku", { "Text": "s-1" }]], "set": [["price", { "Int": 41 }], ["note", { "Text": "new" }]], "version": null } },
+    { "name": "delete", "tenant": "t-a", "write": { "op": "delete", "record": "reservation", "key": [["id", { "Text": "r-2" }]] } },
+    { "name": "upsert", "tenant": "t-a", "write": { "op": "upsert", "record": "item-tally", "row": [["sku", { "Text": "s-1" }], ["reserved", { "Int": 3 }]], "set": [["reserved", { "Int": 3 }]] } },
+    { "name": "upsert-versioned", "tenant": "t-a", "write": { "op": "upsert", "record": "stock", "row": [["sku", { "Text": "s-1" }], ["available", { "Int": 8 }]], "set": [["available", { "Int": 8 }]] } },
+    { "name": "upsert-nothing-to-set", "tenant": "t-a", "write": { "op": "upsert", "record": "item-tally", "row": [["sku", { "Text": "s-2" }], ["reserved", { "Int": 0 }]], "set": [] } }
+  ],
+  "controls": [
+    { "name": "begin-default", "control": { "kind": "begin", "isolation": null, "writes": false } },
+    { "name": "begin-read-committed", "control": { "kind": "begin", "isolation": "read-committed", "writes": true } },
+    { "name": "begin-repeatable-read", "control": { "kind": "begin", "isolation": "repeatable-read", "writes": true } },
+    { "name": "begin-serializable", "control": { "kind": "begin", "isolation": "serializable", "writes": false } },
+    { "name": "commit", "control": { "kind": "commit" } },
+    { "name": "rollback", "control": { "kind": "rollback" } }
+  ]
+}

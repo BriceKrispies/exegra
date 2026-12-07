@@ -270,6 +270,7 @@ def jsonWrite : Write → Value
   | .update r k s v => .obj 0 [("op", .str "update"), ("record", .str r), ("key", jsonCells k), ("set", jsonCells s),
       ("version", match v with | some n => .num n | none => .null)]
   | .delete r k => .obj 0 [("op", .str "delete"), ("record", .str r), ("key", jsonCells k)]
+  | .upsert r row s => .obj 0 [("op", .str "upsert"), ("record", .str r), ("row", jsonCells row), ("set", jsonCells s)]
 
 def jsonChangeSet (cs : ChangeSet) : Value :=
   .obj 0 [("writes", .arr 0 (cs.writes.map jsonWrite)),
@@ -330,7 +331,10 @@ def queryValue (v : Value) : Except String String := do
   let sel ← parseSelect i.sys.prog.D (get fs "query")
   let ctx : Ctx := ⟨← jOptStr (get fs "principal"), ← jOptStr (get fs "tenant"), ← jBool (get fs "tenantScoped")⟩
   let ra ← (← arrOr fs "rowAccess").mapM parseRowAccess
-  let E : QEnv := qenv i.sys.schema ctx ra i.store []
+  -- The request's inputs a term compares with: their fields (as a contract's inputs) and values, checked alike.
+  let defs ← (← arrOr fs "inputs").mapM parseField
+  let ins ← checkInputs i.sys.prog.D defs (← arrOr fs "inputValues")
+  let E : QEnv := qenv i.sys.schema ctx ra i.store ins
   let opt : Option Val → Value := fun o => match o with
     | some x => encodeV x
     | none => .null

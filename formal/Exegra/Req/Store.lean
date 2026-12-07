@@ -287,6 +287,9 @@ inductive Write where
   | insert (record : String) (row : List (String × Cell))
   | update (record : String) (key : List (String × Cell)) (set : List (String × Cell)) (version : Option Int)
   | delete (record : String) (key : List (String × Cell))
+  /-- Insert `row`, or, when a row with its key is already there, set `set` on that row (an
+  insert with a conflict clause). The version is bumped and not checked. -/
+  | upsert (record : String) (row : List (String × Cell)) (set : List (String × Cell))
   deriving DecidableEq, Repr
 
 structure EventOut where
@@ -399,6 +402,13 @@ def updatedVals (S : Schema) (R : RecDef) (r : Row) (set : List (String × Cell)
     vals := setVals vals f v
   return bumpVersion R vals
 
+/-- The key of an upserted row: its key fields, as the row gives them. -/
+def rowKey (R : RecDef) (row : List (String × Cell)) : Except CommitErr (List (String × Cell)) :=
+  R.key.mapM fun k =>
+    match row.lookup k with
+    | some c => .ok (k, c)
+    | none => .error (.invalid s!"the upsert into {R.id} gives no value for the key field {k}")
+
 /-- Apply one write. -/
 def applyWrite (S : Schema) (t : Option String) (s : Store) : Write → Except CommitErr Store
   | .insert rec cells => do
@@ -419,6 +429,18 @@ def applyWrite (S : Schema) (t : Option String) (s : Store) : Write → Except C
     keyShape R key
     let _ ← target S R tw key s
     return s.filter fun x => !keyMatch S R tw key x
+  | .upsert rec row set => do
+    let R ← recOf S rec
+    let tw ← writeTenant R t
+    let key ← rowKey R row
+    match s.filter (keyMatch S R tw key) with
+    | [] =>
+      let vals ← buildRow S R row
+      return s ++ [{ record := rec, tenant := tw, vals }]
+    | [r] =>
+      let vals ← updatedVals S R r set none
+      return s.map fun x => if keyMatch S R tw key x then { r with vals } else x
+    | _ => throw (.conflict s!"several rows of {R.id} have the key {repr key}")
 
 /-- Apply the writes in order; the first that fails fails them all. -/
 def applyWrites (S : Schema) (t : Option String) : Store → List Write → Except CommitErr Store
@@ -586,6 +608,37 @@ theorem applyWrite_others {S : Schema} {x : String} {s s' : Store} {w : Write}
             have hx := writeTenant_some hw
             subst hx
             exact others_filter (fun y hy => keyMatch_tenant hy) s
+  | upsert rec row set =>
+    simp only [applyWrite, bind, Except.bind] at h
+    cases hR : recOf S rec with
+    | error e => simp [hR] at h
+    | ok R =>
+      cases hw : writeTenant R (some x) with
+      | error e => simp [hR, hw] at h
+      | ok tw =>
+        have hx := writeTenant_some hw
+        subst hx
+        cases hk : rowKey R row with
+        | error e => simp [hR, hw, hk] at h
+        | ok key =>
+          simp only [hR, hw, hk] at h
+          split at h
+          · cases hb : buildRow S R row with
+            | error e => simp [hb] at h
+            | ok vals =>
+              simp [hb, pure, Except.pure] at h
+              subst h
+              simp [others, List.filter_append]
+          · rename_i r heq
+            cases hv : updatedVals S R r set none with
+            | error e => simp [hv] at h
+            | ok vals =>
+              simp [hv, pure, Except.pure] at h
+              subst h
+              have hmem : r ∈ s.filter (keyMatch S R (some x) key) := by rw [heq]; simp
+              have hrt : r.tenant = some x := keyMatch_tenant (List.mem_filter.mp hmem).2
+              exact others_map (r' := { r with vals }) hrt (fun y hy => keyMatch_tenant hy) s
+          · simp [throw, throwThe, MonadExceptOf.throw] at h
 
 theorem applyWrites_others {S : Schema} {x : String} :
     ∀ {s s' : Store} {ws : List Write}, applyWrites S (some x) s ws = .ok s' → others x s' = others x s

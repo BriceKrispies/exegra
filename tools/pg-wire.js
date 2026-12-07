@@ -1,8 +1,12 @@
 // A minimal PostgreSQL client over the frontend/backend protocol (version 3.0), for the fidelity harness of the
-// model libraries (tools/library-fidelity.js). It speaks the simple query protocol only: startup, trust, cleartext,
-// MD5 or SCRAM-SHA-256 authentication, Query, and the replies (rows as text, the command tag, errors with their
-// SQLSTATE). One connection runs one query at a time; a query that blocks on a lock simply has not answered yet,
-// which is what the harness observes. Node-only (node:net, node:crypto); no dependency.
+// model libraries (tools/library-fidelity.js) and the SQL tools of docs/store-sql.md. It speaks the simple query
+// protocol (Query) and, for statements with bound parameters, the extended protocol with the unnamed statement and
+// portal (Parse, Bind, Describe, Execute, Sync; every parameter sent as text, its type inferred by the server, as a
+// driver does): startup, trust, cleartext, MD5 or SCRAM-SHA-256 authentication, and the replies (rows as text, the
+// command tag, errors with their SQLSTATE). Notices (NoticeResponse, a LOG message included when the session sets
+// client_min_messages to log) go to the `onNotice` callback with their fields. One connection runs one query at a
+// time; a query that blocks on a lock simply has not answered yet, which is what the harness observes. Node-only
+// (node:net, node:crypto); no dependency.
 
 import net from 'node:net';
 import { createHash, createHmac, pbkdf2Sync, randomBytes } from 'node:crypto';
@@ -33,7 +37,7 @@ const cstr = (/** @type {string} */ s) => Buffer.concat([Buffer.from(s, 'utf8'),
 /**
  * Open a connection. Resolves once the server is ready for a query; rejects with a PgError when it refuses
  * (too many connections, no such database, authentication).
- * @param {{host: string, port: number, user: string, password: string, database: string}} opts
+ * @param {{host: string, port: number, user: string, password: string, database: string, onNotice?: (fields: Record<string, string>) => void}} opts
  */
 export function connect(opts) {
   return new Promise((resolve, reject) => {
@@ -44,7 +48,7 @@ export function connect(opts) {
     let ready = false;
     /** @type {{resolve: (r: any) => void, reject: (e: any) => void, rows: string[][], fields: string[], tag: string, error: PgError|null}|null} */
     let current = null;
-    /** @type {{sql: string, resolve: (r: any) => void, reject: (e: any) => void}[]} */
+    /** @type {{sql: string, params?: (string|null)[], resolve: (r: any) => void, reject: (e: any) => void}[]} */
     const queue = [];
     let closed = false;
 
@@ -52,6 +56,14 @@ export function connect(opts) {
       /** Run one SQL text (it may hold several statements); resolves with the last result or rejects with the error. @param {string} sql */
       query(sql) {
         return new Promise((res, rej) => { queue.push({ sql, resolve: res, reject: rej }); pump(); });
+      },
+      /**
+       * Run one statement with bound parameters through the extended protocol (the unnamed statement and portal),
+       * each parameter as text or null; resolves with its result or rejects with the error.
+       * @param {string} sql @param {(string|null)[]} params
+       */
+      execute(sql, params) {
+        return new Promise((res, rej) => { queue.push({ sql, params, resolve: res, reject: rej }); pump(); });
       },
       close() {
         if (closed) return;
@@ -68,7 +80,16 @@ export function connect(opts) {
       if (!ready || current || !queue.length) return;
       const q = /** @type {any} */ (queue.shift());
       current = { resolve: q.resolve, reject: q.reject, rows: [], fields: [], tag: '', error: null };
-      socket.write(message('Q', cstr(q.sql)));
+      if (!q.params) { socket.write(message('Q', cstr(q.sql))); return; }
+      const int16 = (/** @type {number} */ n) => { const b = Buffer.alloc(2); b.writeInt16BE(n); return b; };
+      const values = q.params.map((v) => (v === null ? int32(-1) : Buffer.concat([int32(Buffer.byteLength(v, 'utf8')), Buffer.from(v, 'utf8')])));
+      socket.write(Buffer.concat([
+        message('P', Buffer.concat([cstr(''), cstr(q.sql), int16(0)])),
+        message('B', Buffer.concat([cstr(''), cstr(''), int16(0), int16(q.params.length), ...values, int16(0)])),
+        message('D', Buffer.concat([Buffer.from('P', 'ascii'), cstr('')])),
+        message('E', Buffer.concat([cstr(''), int32(0)])),
+        message('S', Buffer.alloc(0)),
+      ]));
     }
 
     socket.on('connect', () => {
@@ -192,7 +213,8 @@ export function connect(opts) {
         return;
       }
       if (type === 'C' && current) { current.tag = body.subarray(0, body.length - 1).toString('utf8'); return; }
-      // S (parameter status), K (backend key), N (notice), I (empty query): nothing to do.
+      if (type === 'N') { opts.onNotice?.(errorFields(body)); return; }
+      // S (parameter status), K (backend key), I (empty query), 1 2 n (parse, bind complete, no data): nothing to do.
     }
   });
 }

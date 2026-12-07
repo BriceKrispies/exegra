@@ -27,7 +27,8 @@ const f = (name, type) => ({ name, type });
 
 /**
  * The built-in types, in the order of their fields and variants: the Lean core decodes a change set by position.
- * A variant is [name, fields, newtype?].
+ * A variant is [name, fields, newtype?]. `write` may be declared without its last variant, Upsert (added for
+ * docs/store-sql.md), so a specification written before it keeps its shape.
  */
 export const CHANGE_SET_TYPES = Object.freeze({
   cell: { kind: 'union', variants: [['Text', [f('value', 'string')], true], ['Int', [f('value', 'i64')], true], ['Num', [f('value', 'f64')], true], ['Bool', [f('value', 'bool')], true], ['Absent', [], false]] },
@@ -35,7 +36,8 @@ export const CHANGE_SET_TYPES = Object.freeze({
   write: { kind: 'union', variants: [
     ['Insert', [f('record', 'string'), f('row', 'list<field-value>')], false],
     ['Update', [f('record', 'string'), f('key', 'list<field-value>'), f('set', 'list<field-value>'), f('version', 'option<i64>')], false],
-    ['Delete', [f('record', 'string'), f('key', 'list<field-value>')], false]] },
+    ['Delete', [f('record', 'string'), f('key', 'list<field-value>')], false],
+    ['Upsert', [f('record', 'string'), f('row', 'list<field-value>'), f('set', 'list<field-value>')], false]] },
   'event-out': { kind: 'struct', fields: [f('event', 'string'), f('payload', 'list<field-value>')] },
   'call-out': { kind: 'struct', fields: [f('contract', 'string'), f('inputs', 'list<field-value>')] },
   'change-set': { kind: 'struct', fields: [f('writes', 'list<write>'), f('events', 'list<event-out>'), f('calls', 'list<call-out>')] },
@@ -64,9 +66,12 @@ function shapeProblem(id, d) {
     return got === exp ? undefined : `has the fields {${got}}, the built-in ${id} has {${exp}} in that order`;
   }
   const vs = list(d.variants).filter(isObj);
-  const exp = want.variants.map(([n, fs, nt]) => `${n}${nt ? '(' : '{'}${fieldsText(fs)}${nt ? ')' : '}'}`).join(' | ');
+  /** @param {any[]} variants */
+  const text = (variants) => variants.map(([n, fs, nt]) => `${n}${nt ? '(' : '{'}${fieldsText(fs)}${nt ? ')' : '}'}`).join(' | ');
+  const exp = text(want.variants);
   const got = vs.map((v) => `${v.name}${v.newtype === true ? '(' : '{'}${fieldsText(v.fields)}${v.newtype === true ? ')' : '}'}`).join(' | ');
-  return got === exp ? undefined : `has the variants ${got}, the built-in ${id} has ${exp} in that order`;
+  if (got === exp || (id === 'write' && got === text(want.variants.slice(0, -1)))) return undefined;
+  return `has the variants ${got}, the built-in ${id} has ${exp} in that order${id === 'write' ? ' (Upsert may be left out)' : ''}`;
 }
 
 /**
@@ -119,6 +124,12 @@ export function storeDerivationProblem(model, c, d, h) {
         if (!(e instanceof QueryError)) throw e;
         return { code: 'derivation.query', message: `Load ${k} of contract "${c.id}": ${e.message}`, at: ['loads', k, ...e.at] };
       }
+    }
+  }
+  if (d.transaction !== undefined) {
+    const iso = ['read-committed', 'repeatable-read', 'serializable'];
+    if (!isObj(d.transaction) || Object.keys(d.transaction).some((k) => k !== 'isolation') || (d.transaction.isolation !== undefined && !iso.includes(d.transaction.isolation))) {
+      return { code: 'derivation.transaction', message: `"transaction" of the derivation of contract "${c.id}" is {isolation?}, the isolation one of ${iso.join(', ')}.`, at: ['transaction'] };
     }
   }
   if (d.needs === undefined && d.loads === undefined) return bad(`The derivation of contract "${c.id}" loads from the store, so it names needs, loads or both.`, ['needs']);

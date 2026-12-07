@@ -138,6 +138,12 @@ Claims (verified by exploration, each with a negative): `postgres__repeatable-re
 
 It does not model SQL beyond two keys, predicate locks on ranges, SSI with more than two transactions or a 40001 raised before `COMMIT`, lock modes other than ACCESS SHARE, ACCESS EXCLUSIVE and FOR UPDATE, real replication positions, quorum commit and failover timing, timelines and time-based recovery targets, or `superuser_reserved_connections`.
 
+## Statements as library events
+
+`exegra simulate --backend sqlite|postgres` sends a simulated request's SQL statements to these machines as their
+events and shows what they answer beside each statement (a lock wait, a snapshot, 40001, `SQLITE_BUSY`):
+docs/store-sql.md, section 4.
+
 ## Fidelity: replaying the real engines
 
 A model is only as good as its agreement with the engine. `tools/library-fidelity.js` runs scenarios on the real engines, records each run as a trace and replays it through the library's machines ([simulation.md](simulation.md#replaying-a-trace-recorded-outside-exegra)):

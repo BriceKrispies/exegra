@@ -229,7 +229,7 @@ function checkDerived(model, c, d) {
   const store = isStoreDerivation(d);
   // A store derivation loads from the store and commits generically: no load or commit contract, and "rows" instead.
   const takes = /** @type {readonly string[]} */ (DERIVATION_KINDS[/** @type {keyof typeof DERIVATION_KINDS} */ (kind)]).filter((k) => !store || (k !== 'load' && k !== 'commit' && (k !== 'needs' || d.loads === undefined)));
-  const optional = [.../** @type {readonly string[]} */ (OPTIONAL_DERIVATION_FIELDS[/** @type {keyof typeof DERIVATION_KINDS} */ (kind)]), ...(store ? ['rows', 'commit', 'loads', ...(d.loads === undefined ? [] : ['needs'])] : [])];
+  const optional = [.../** @type {readonly string[]} */ (OPTIONAL_DERIVATION_FIELDS[/** @type {keyof typeof DERIVATION_KINDS} */ (kind)]), ...(store ? ['rows', 'commit', 'loads', 'transaction', ...(d.loads === undefined ? [] : ['needs'])] : [])];
   for (const k of Object.keys(d)) {
     if (k !== 'kind' && k !== 'fault' && !takes.includes(k) && !optional.includes(k)) throw new Finding('derivation.kind', `A ${kind} derivation takes no "${k}" (contract "${c.id}"); it takes ${[...takes, ...optional].join(', ')}.`, [k]);
   }
