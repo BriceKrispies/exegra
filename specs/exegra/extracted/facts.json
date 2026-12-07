@@ -5433,7 +5433,7 @@
   {
    "path": "src/core/db-model.js",
    "language": "js",
-   "digest": "sha256:3dc18d579851a4dfbb025c397667925a990a3ae659a83da7244da5b95313ff27",
+   "digest": "sha256:3882946de1cf02e39b3d3222a8493497fe7a9880d703400bf8f12242b6fdaab4",
    "imports": [
     {
      "spec": "./engine.js",
@@ -7434,7 +7434,7 @@
   {
    "path": "src/core/sql-capture.js",
    "language": "js",
-   "digest": "sha256:879d790e21926a78ae4b9c5f2ca8b82d26d68bf08bda24b56efe3a8f923c5ad8",
+   "digest": "sha256:44f2467a068d23392d5f40ec990011a2831189d2d1fdb3262433eec61153b2d9",
    "imports": []
   },
   {
@@ -11395,7 +11395,7 @@
   {
    "path": "tools/store-sql-engines.js",
    "language": "js",
-   "digest": "sha256:70e4b16987eafb02f3e98d76fbb16ea7917897197b3a2d6ea605f6f32b598c26",
+   "digest": "sha256:717e29331b0a7baee56521b0134e48762012b3996eaa15da1e5b4b0f6b36b106",
    "imports": [
     {
      "spec": "node:fs",
