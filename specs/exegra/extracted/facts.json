@@ -16609,7 +16609,7 @@
    "claim": "runtime-stores-modelled",
    "ref": "tests/core/runtime-data-complete.test.js",
    "file": "tests/core/runtime-data-complete.test.js",
-   "line": 161
+   "line": 162
   },
   {
    "claim": "faults-realisable-by-runtime",
