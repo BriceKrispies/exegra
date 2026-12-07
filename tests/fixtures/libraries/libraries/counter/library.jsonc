@@ -3,7 +3,7 @@
   "components": [ { "id": "counter__counter", "name": "Counter", "category": "storage", "purpose": "Holds a count." } ],
   "events": [
     { "id": "counter__increment", "name": "Increment" },
-    { "id": "counter__incremented", "name": "Incremented", "payload": [{ "name": "value", "type": "number" }] }
+    { "id": "counter__incremented", "name": "Incremented", "payload": [{ "name": "value", "type": "i64" }] }
   ],
   "behaviors": [
     {

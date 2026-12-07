@@ -270,7 +270,7 @@ export const CLAIM_METHODS = {
       tolerance: { type: 'any', doc: 'How far, in recorded time units, an output may be recorded outside the delay the model predicts for it. Default 0.' },
       timeScale: { type: 'any', doc: 'Recorded time units per model tick. Default 1.' },
       untimed: { type: 'boolean', doc: 'true: do not check recorded times (a recording whose rows carry no time is never checked).' },
-      negatives: { type: 'any', doc: '[{mutate: {drop: i} | {swap: [i, j]} | {replace: {index, event?, payload?}} | {insert: {index, event, payload?, time?}} | {shift: {index, by}}, note?}]: the recording changed so that it must diverge. Verified needs at least one.' },
+      negatives: { type: 'any', doc: '[{mutate: {drop: i} | {swap: [i, j]} | {replace: {index, event?, payload?}} | {insert: {index, event, payload?, time?}} | {shift: {index, by}}, note?} | {faults: [enable-transition fault ids], note?}]: the recording changed so that it must diverge, or a wrong variant of the model (the recording as it is, replayed with those defects enabled) that must diverge. Verified needs at least one.' },
     },
   },
   liveness: {

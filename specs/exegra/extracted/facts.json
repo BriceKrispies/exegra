@@ -4304,7 +4304,7 @@
   {
    "path": "src/core/claim-methods.js",
    "language": "js",
-   "digest": "sha256:c901f29f015f1d6f95810e2f19945bc56c1ff29c29ccd7b69575f1ba942f9ff2",
+   "digest": "sha256:65d43135d68294245ef9fe17cf205814df776ecb9c33490037957420862a2bbf",
    "imports": []
   },
   {
@@ -5012,7 +5012,7 @@
   {
    "path": "src/core/claims/replays.js",
    "language": "js",
-   "digest": "sha256:bf98c32500722d090208aa4c0681fe692633dcf79b5c414530632e3ffde92784",
+   "digest": "sha256:6baa62d75dc2eae36018131165d5744b2659746c286d353ae3dbcdc856477905",
    "imports": [
     {
      "spec": "../recorded-trace.js",
@@ -6473,7 +6473,7 @@
   {
    "path": "src/core/libraries.js",
    "language": "js",
-   "digest": "sha256:6844a6bef32f695ab53dfa86e685138125df831925875cf402f934cca03c03c7",
+   "digest": "sha256:613d6cd237fd3a894ad66c29e1b39965b3697e1aa387a1fb395cc2a8bccaa54a",
    "imports": [
     {
      "spec": "jsonc-parser",
@@ -7192,7 +7192,7 @@
   {
    "path": "src/core/replay.js",
    "language": "js",
-   "digest": "sha256:54938b1064089b62d67b390e0969596a67b3fee6393fe930a3037f048e07e0a6",
+   "digest": "sha256:823dec5649990fef6c1dfc2e81a178a79059875d974c4984556d8aa679b57824",
    "imports": [
     {
      "spec": "./engine.js",
@@ -7523,7 +7523,7 @@
   {
    "path": "src/core/validate.js",
    "language": "js",
-   "digest": "sha256:80b8c662ecbdc3763b80c5e8d6c38711cb79d8708b471073f98496acf39d156d",
+   "digest": "sha256:e1f27717003aaf12926545f1a4dab7b172f12f895c577f279424e786ab18eaee",
    "imports": [
     {
      "spec": "./expr.js",
@@ -10547,7 +10547,7 @@
   {
    "path": "tools/library-fidelity.js",
    "language": "js",
-   "digest": "sha256:72617dfd8b24625f77a8f8927c46064461713df95bf7463c4aeaa12f54ab7d8f",
+   "digest": "sha256:55c0399f878a0e83ed3119c24df4776e9e9c96c71ed43181410561dcc7ad62d9",
    "imports": [
     {
      "spec": "node:fs",
@@ -14977,61 +14977,67 @@
    "claim": "model-library-imports-compose",
    "ref": "tests/core/libraries.test.js#an imported library joins the model and its machine runs beside the machines of the importer in one engine input",
    "file": "tests/core/libraries.test.js",
-   "line": 41
+   "line": 44
   },
   {
    "claim": "model-library-imports-compose",
    "ref": "tests/core/libraries.test.js#a specification without imports is analysed exactly as before",
    "file": "tests/core/libraries.test.js",
-   "line": 66
+   "line": 72
   },
   {
    "claim": "model-library-imports-validated",
    "ref": "tests/core/libraries.test.js#each refused import is refused with its own rule",
    "file": "tests/core/libraries.test.js",
-   "line": 74
+   "line": 80
   },
   {
    "claim": "model-library-instances",
    "ref": "tests/core/libraries.test.js#two aliased instances of one library hold their own namespaces and bindings and compose in one scenario",
    "file": "tests/core/libraries.test.js",
-   "line": 87
+   "line": 93
   },
   {
    "claim": "model-library-imports-validated",
    "ref": "tests/core/libraries.test.js#a transaction cannot edit an entity an imported library declares",
    "file": "tests/core/libraries.test.js",
-   "line": 108
+   "line": 114
   },
   {
    "claim": "model-library-imports-compose",
    "ref": "tests/core/libraries.test.js#the CLI resolves imports from the libraries directory of the repository",
    "file": "tests/core/libraries.test.js",
-   "line": 120
+   "line": 126
   },
   {
    "claim": "model-library-versions",
    "ref": "tests/core/libraries.test.js#the shipped libraries record their released versions and the current version keeps what they declared",
    "file": "tests/core/libraries.test.js",
-   "line": 130
+   "line": 136
+  },
+  {
+   "claim": "model-library-versions",
+   "ref": "tests/core/libraries.test.js#the shipped libraries type their event payloads with built-in types so an importer has no readiness gap",
+   "file": "tests/core/libraries.test.js",
+   "line": 149
   },
   {
    "claim": "model-library-fidelity-replayed",
-   "ref": "tests/core/libraries.test.js#every trace recorded on the real engines replays through the library and each wrong variant is refuted",
+   "ref": "tests/core/libraries.test.js#every trace recorded on the real engines replays through the library and each wrong variant its claim names diverges",
    "file": "tests/core/libraries.test.js",
-   "line": 149
+   "line": 163
   },
   {
    "claim": "model-library-claims-verified",
    "ref": "tests/core/libraries.test.js#every claim of the shipped libraries and of their fidelity checks is verified",
    "file": "tests/core/libraries.test.js",
-   "line": 173
+   "line": 190
   },
   {
    "claim": "model-library-fidelity-replayed",
    "ref": "tests/core/libraries.test.js#every claim of the shipped libraries and of their fidelity checks is verified",
    "file": "tests/core/libraries.test.js",
-   "line": 173
+   "line": 190
   },
   {
    "claim": "lowering-in-lean-reproduces-recorded-inputs",
@@ -15875,27 +15881,33 @@
   },
   {
    "claim": "recorded-trace-replays",
+   "ref": "tests/core/recorded-trace.test.js#a wrong variant of the model named by its faults must be refuted by the recording as it is",
+   "file": "tests/core/recorded-trace.test.js",
+   "line": 145
+  },
+  {
+   "claim": "recorded-trace-replays",
    "ref": "tests/core/recorded-trace.test.js#the parameters of a replays claim are checked",
    "file": "tests/core/recorded-trace.test.js",
-   "line": 131
+   "line": 161
   },
   {
    "claim": "recorded-trace-replays",
    "ref": "tests/core/recorded-trace.test.js#exegra replay prints the digest and the first divergence of a recording",
    "file": "tests/core/recorded-trace.test.js",
-   "line": 139
+   "line": 169
   },
   {
    "claim": "trace-workload-arrivals",
    "ref": "tests/core/recorded-trace.test.js#a trace workload delivers the recorded rows as arrivals, mapped, in the scenario unit, before the horizon",
    "file": "tests/core/recorded-trace.test.js",
-   "line": 178
+   "line": 208
   },
   {
    "claim": "trace-workload-arrivals",
    "ref": "tests/core/recorded-trace.test.js#a trace workload whose recording changed, or is missing, is refused before the engine runs",
    "file": "tests/core/recorded-trace.test.js",
-   "line": 187
+   "line": 217
   },
   {
    "claim": "refines-checks-machine-refinement",

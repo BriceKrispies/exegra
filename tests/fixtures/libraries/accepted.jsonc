@@ -5,7 +5,10 @@
   "system": { "id": "library-importer", "name": "Library importer" },
   "components": [
     { "id": "app", "name": "App", "category": "computational", "purpose": "Bumps a counter twice." },
-    { "id": "app-store", "name": "App store", "category": "storage", "purpose": "Where the counter lives." }
+    { "id": "app-store", "name": "App store", "category": "storage", "purpose": "Where the counter lives." },
+    // Shares its id with the counter's variable "value": a library expression that reads its own variable is no
+    // reference to this component (library.reference-outside counts only references of two or more names).
+    { "id": "value", "name": "Value display", "category": "computational", "purpose": "Shows the count." }
   ],
   "imports": [
     { "id": "use-counter", "library": "counter", "versions": { "min": "1.0.0", "below": "2.0.0" },

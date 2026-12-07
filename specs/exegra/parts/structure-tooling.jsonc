@@ -522,12 +522,14 @@
       "parent": "tooling",
       "category": "computational",
       "runsIn": "node",
-      "purpose": "Checks the shipped model libraries against the real engines (WG-6420): runs scenarios on SQLite (node:sqlite) and on a PostgreSQL server, records each run as a trace in the library's events, and replays it through the library's machines and through deliberately wrong variants.",
+      "purpose": "Checks the shipped model libraries against the real engines (WG-6420, WG-6438): runs scenarios on SQLite (node:sqlite) and on a PostgreSQL server, records each run as a trace in the library's events in the order things were observed, refuses a recording that contradicts what its scenario states about the engine, and evaluates the replays claims of the check specifications: each trace must replay through the library's machines and each wrong variant those claims name must diverge.",
       "responsibilities": [
-        "Record SQLite runs on node:sqlite: the writer lock with a busy timeout that expires and one that waits (worker thread), a read snapshot across commits and checkpoints, SQLITE_BUSY_SNAPSHOT, a process killed after commits, and backup shipping with a restore",
-        "Record PostgreSQL runs on a scratch database it creates and drops: visibility under read committed and repeatable read, the snapshot taken at the first statement, write skew under read committed against 40001 under serializable, the connection limit with a scratch role, creating and dropping a database, and a DDL lock queue with and without lock_timeout",
-        "Write each run as untimed JSON Lines rows in libraries/<id>/fidelity with recorded.json naming the engine version, the machines it replays through, its digest and what was observed",
-        "Replay every recorded trace through the library's machines and require it to replay; replay each wrong variant of the library's check specification and require it to diverge",
+        "Record SQLite runs on node:sqlite: the writer lock with a busy timeout that expires, a waiter that gets the lock on a busy-handler retry (worker thread), two waiters and a new writer that takes the released lock before them, the upgrade of a read transaction to a write (SQLITE_BUSY at once while another connection holds the lock, SQLITE_BUSY_SNAPSHOT when stale, success when free), a read snapshot across commits and checkpoints, a process killed after commits, and backup shipping with a restore",
+        "Record PostgreSQL runs on a scratch database it creates and drops: visibility under read committed and repeatable read, the snapshot taken at the first statement whether a read or a write, write skew under read committed against 40001 under serializable and two serializable transactions that did not overlap, row locks (SELECT ... FOR UPDATE and UPDATE waiting, 40001 after the holder commits, an update conflict at once), a deadlock (40P01, locks released before ROLLBACK), max_connections and a database's connection limit with a scratch role, creating an existing database (42P04), dropping a database, and a DDL lock queue whose readers stay blocked while the DDL holds its lock",
+        "Stamp every row with the time it was observed, on a clock shared with the worker threads, and write the rows in the order of those times, so an answer that arrives on another connection or thread takes its place by when it arrived; record a timer (busy timeout, busy-handler retry, lock_timeout, deadlock_timeout) as its own event just before the answer it caused",
+        "Refuse a recording when the engine contradicts its scenario: a statement that waited for a lock or answered at once against what the scenario states (pg_locks), a SQLite writer that did not wait or waited, or an error code other than the exact one stated (SQLITE_BUSY versus SQLITE_BUSY_SNAPSHOT, SQLSTATE 40001, 40P01, 55P03, 53300 with its scope, 42P04, 55006, 25001, 3D000); nothing is written for a refused trace",
+        "Write each run as JSON Lines rows {seq, event, payload} in libraries/<id>/fidelity, recorded.json with the engine version, each trace's digest and what was observed, and the new digest into the trace's replays claim of the check specification",
+        "Evaluate every replays claim of the check specifications: its trace must replay through the claim's machines, each negative naming library faults (a wrong variant) must diverge, every trace must belong to such a claim and every such claim must name a wrong variant; report where each variant diverges",
         "Speak the PostgreSQL wire protocol itself (simple query, trust, cleartext, MD5 and SCRAM-SHA-256 authentication with the server signature verified) so the harness has no dependency"
       ],
       "implementation": {
@@ -539,7 +541,7 @@
         ]
       },
       "unknowns": [
-        "Power loss, a volume moving between hosts and asynchronous-replica failover are not recorded on real engines: the harness cannot cut power, has one host, and the local PostgreSQL has no standby (WG-6420)."
+        "Power loss, volumes attached to hosts, replication and failover, continuous archiving and point-in-time recovery, and reaching the server-wide max_connections are not recorded on real engines: the harness cannot cut power, has one host, the local PostgreSQL has no standby and no archive, and a shared server cannot be exhausted (WG-6420, WG-6438)."
       ]
     },
     {

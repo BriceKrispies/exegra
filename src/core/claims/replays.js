@@ -50,7 +50,8 @@ export function replayTimingOpts(ev) {
  * A replays claim: a trace recorded outside Exegra, named by its digest, replayed through the behaviours
  * (src/core/replay.js), its times checked against the model's delays, and the state-invariant and temporal claims that
  * list the scenario evaluated on the replay. Verified only when it replays without a divergence or a violated claim and
- * each negative, the recording changed on purpose, diverges or violates one. A file that is missing or not the one the
+ * each negative diverges or violates one: the recording changed on purpose ({mutate}), or the recording as it is
+ * replayed through the model with defects enabled ({faults}: a wrong variant the recording refutes). A file that is missing or not the one the
  * digest names decides nothing.
  * @param {Model} model @param {any} ev
  */
@@ -102,20 +103,25 @@ export function evaluateReplaysClaim(model, ev) {
   const untimedNote = main.timing?.checked ? '' : ` Time was not checked: ${main.timing?.reason}.`;
   const negs = runNegativeRuns(Array.isArray(ev.negatives) ? ev.negatives : [], {
     prepare: (n) => {
+      // A wrong variant: the model with the named defects enabled must be refuted by the recording as it is.
+      if (n && typeof n === 'object' && Array.isArray(n.faults)) {
+        const faults = n.faults.filter((/** @type {any} */ f) => typeof f === 'string');
+        return { ok: { rows: mapped.rows, label: `the model with ${list(faults.map((f) => `"${f}"`))}`, faults } };
+      }
       const mt = mutateTrace(mapped.rows, n?.mutate);
       const label = mt.ok ? mt.text : 'an unusable mutation';
       if (!mt.ok) return { skip: { scenario: target.scenario ?? '', faults: [], violated: false, outcome: 'not-run', explanation: `${label}: ${mt.explanation}` } };
       return { ok: { rows: mt.rows, label } };
     },
-    run: (n, { rows }) => {
-      const nr = replayRecordedTrace(model, target, rows, opts);
+    run: (n, { rows, faults }) => {
+      const nr = replayRecordedTrace(model, target, rows, faults ? { ...opts, faults } : opts);
       return { ...nr, violations: !nr.first && target.scenario ? replayClaimViolations(model, nr.trace) : [] };
     },
     notRun: (n, { label }, e) => ({ scenario: target.scenario ?? '', faults: [], violated: false, outcome: 'not-run', explanation: `${label}: it could not be replayed: ${e.message}` }),
-    judge: (n, { rows, label }, nr) => {
+    judge: (n, { rows, label, faults }, nr) => {
       const broke = !!nr.first || nr.violations.length > 0;
       /** @type {NegativeRun} */
-      const neg = { scenario: target.scenario ?? '', faults: [], violated: broke, outcome: broke ? 'diverged' : 'replayed', explanation: nr.first ? `${label}: diverges at ${why(nr.first, rows)}` : nr.violations.length ? `${label}: replays, but ${violationText(nr.violations[0], rows)}` : `${label}: replays without a divergence` };
+      const neg = { scenario: target.scenario ?? '', faults: faults ?? [], violated: broke, outcome: broke ? 'diverged' : 'replayed', explanation: nr.first ? `${label}: diverges at ${why(nr.first, rows)}` : nr.violations.length ? `${label}: replays, but ${violationText(nr.violations[0], rows)}` : `${label}: replays without a divergence` };
       if (nr.first) neg.stepIndex = nr.first.stepIndex;
       return neg;
     },

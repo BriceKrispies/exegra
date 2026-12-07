@@ -128,6 +128,36 @@ test('a recording that is missing, changed, or replayed with no negative that di
   assert.equal(traceDigest(TEXT.replace(/\n/g, '\r\n')), traceDigest(TEXT));
 });
 
+/** The shop with a defect behind an enable-transition fault: it ships an order at once, without accepting it. */
+function defectModel(/** @type {any} */ evaluate, /** @type {any[]} */ extraFaults = []) {
+  const d = /** @type {any} */ (base());
+  d.behaviors[0].transitions.unshift({ id: 'ship-at-once', from: 'idle', to: 'done', on: 'order-placed', faultOnly: true });
+  d.behaviors[0].transitions.push({ id: 'reship', from: 'done', to: 'done', on: 'order-placed', faultOnly: true });
+  d.faults = [
+    { id: 'ships-at-once', name: 'Ships at once', kind: 'enable-transition', transition: 'ship-at-once' },
+    { id: 'reships', name: 'Ships again', kind: 'enable-transition', transition: 'reship' },
+    ...extraFaults,
+  ];
+  d.claims.push({ id: 'r', kind: 'temporal', statement: 'The recorded shop run replays through the shop.', evaluate });
+  return d;
+}
+
+// @evidence recorded-trace-replays
+test('a wrong variant of the model named by its faults must be refuted by the recording as it is', () => {
+  use({ 'runs/shop.jsonl': TEXT });
+  const good = evaluateClaim(load(defectModel({ ...GOOD, negatives: [{ faults: ['ships-at-once'] }] })), 'r');
+  assert.equal(good.status, 'verified', good.explanation);
+  assert.deepEqual(good.negatives?.map((n) => [n.faults, n.violated]), [[['ships-at-once'], true]]);
+  assert.match(String(good.negatives?.[0].explanation), /the model with "ships-at-once": diverges/);
+  // A defect the recording never reaches is not refuted, so the claim decides nothing.
+  const weak = evaluateClaim(load(defectModel({ ...GOOD, negatives: [{ faults: ['reships'] }] })), 'r');
+  assert.equal(weak.status, 'inconclusive');
+  // Only enable-transition faults name a wrong variant, and a negative is a mutation or a variant, not both.
+  const d = defectModel({ ...GOOD, negatives: [{ faults: ['lost'] }, { faults: ['nope'] }, { faults: [] }, { faults: ['ships-at-once'], mutate: { drop: 0 } }] }, [{ id: 'lost', name: 'Lost', kind: 'drop-event', event: 'order-shipped' }]);
+  const errors = analyzeSpec(JSON.stringify(d)).diagnostics.filter((x) => x.severity === 'error');
+  assert.deepEqual(errors.map((x) => [x.code, x.path?.[x.path.indexOf('negatives') + 1]]), [['claim.negative.faults', 0], ['claim.negative.faults', 1], ['claim.negative.faults', 2], ['claim.negative.mutate', 3]]);
+});
+
 // @evidence recorded-trace-replays
 test('the parameters of a replays claim are checked', () => {
   const d = base();

@@ -89,7 +89,11 @@ const scalar = (v) => v === null || typeof v === 'string' || typeof v === 'numbe
  * `timing` checks the recorded time of each matched output against the delay of the effect that emitted it
  * (recorded time units: `scale` per model tick; `tolerance` in recorded units either side); without it time is
  * not checked, as for a stream numbered by sequence.
- * @param {{scenarioId?: string, bound?: number, timing?: Timing|null}} [opts]
+ * `faults` names enable-transition faults of the model whose fault-only transitions take part, as a scenario's faults
+ * enable them in a run: the replay is then of the model with those defects, a deliberately wrong variant that a recording
+ * of the real system must refute (docs/claims-and-evidence.md, "Replay claims"). Other kinds of fault act on a run's
+ * deliveries, which a recorded stream already fixes, and are not accepted here.
+ * @param {{scenarioId?: string, bound?: number, timing?: Timing|null, faults?: string[]}} [opts]
  */
 export function createReplay(model, opts = {}) {
   const scenarioId = opts.scenarioId ?? REPLAY_SCENARIO;
@@ -100,11 +104,14 @@ export function createReplay(model, opts = {}) {
   /** @type {InputBehavior[]} */
   const behaviors = input.behaviors;
   const eventIds = new Set(input.events.map((e) => e.id));
+  const enabled = enabledTransitions(model, opts.faults ?? []);
+  /** Whether a transition takes part: a fault-only one only when a named fault enables it. @param {any} t */
+  const active = (t) => !t.faultOnly || enabled.has(t.id);
   /** Events some transition of the run emits (internal), and events some transition consumes. */
   const emitters = new Map();
   const consumers = new Map();
   for (const b of behaviors) for (const t of b.transitions) {
-    if (t.faultOnly) continue;
+    if (!active(t)) continue;
     if (!consumers.has(t.on)) consumers.set(t.on, new Set());
     consumers.get(t.on).add(b.id);
     for (const fx of t.effects) if (fx && typeof fx.emit === 'string') {
@@ -308,7 +315,7 @@ export function createReplay(model, opts = {}) {
         let won = null;
         let guardFalse = false;
         for (const t of b.transitions) {
-          if (t.from !== m.state || t.on !== ev.id || t.faultOnly) continue;
+          if (t.from !== m.state || t.on !== ev.id || !active(t)) continue;
           considered.push(t.id);
           if (t.guard !== null) {
             const g = evaluate(t.guard, resolver(before, b.id, payload), typesOf(b));
@@ -458,9 +465,26 @@ export function createReplay(model, opts = {}) {
 }
 
 /**
+ * The transitions the named enable-transition faults make available. A name that is not such a fault of the model is
+ * refused, so a wrong variant never silently replays as the model itself.
+ * @param {Model} model @param {string[]} faults
+ * @returns {Set<string>}
+ */
+export function enabledTransitions(model, faults) {
+  const out = new Set();
+  for (const id of faults) {
+    const f = model.entities.get(id);
+    if (!f || f.kind !== 'fault') throw new Error(`"${id}" is not a fault of the specification.`);
+    if (f.data?.kind !== 'enable-transition' || typeof f.data.transition !== 'string') throw new Error(`Fault "${id}" is a ${f.data?.kind ?? 'malformed'} fault; a replay takes only enable-transition faults, which make a defect's transition available.`);
+    out.add(f.data.transition);
+  }
+  return out;
+}
+
+/**
  * Replay a whole recorded stream. `closed` marks the stream as ended, so outstanding predictions are missing.
  * @param {Model} model @param {RecordedEvent[]} events
- * @param {{scenarioId?: string, bound?: number, closed?: boolean, timing?: Timing|null}} [opts]
+ * @param {{scenarioId?: string, bound?: number, closed?: boolean, timing?: Timing|null, faults?: string[]}} [opts]
  */
 export function replayStream(model, events, opts = {}) {
   const r = createReplay(model, opts);
@@ -488,10 +512,11 @@ export function replayChecks(model, divergences, stepCount) {
  * `open`. The first divergence is the one at the earliest recorded event (detection order on a tie); for a missing
  * output that is the event whose transition predicted it. Recorded times are checked against the model's delays
  * (`tolerance` recorded units either side, default 0; `timeScale` recorded units per model tick, default 1) unless
- * `untimed`, or some row carries no time of its own (`timing.checked` false, with the reason).
+ * `untimed`, or some row carries no time of its own (`timing.checked` false, with the reason). `faults` (enable-transition
+ * faults) replays the model with those defects (createReplay).
  * @param {Model} model @param {{scenario?: string, behaviors?: string[]}} target
  * @param {{index: number, time: number, event: string, payload: Record<string, any>, states?: Record<string, string>, untimed?: boolean}[]} rows
- * @param {{bound?: number, open?: boolean, tolerance?: number, timeScale?: number, untimed?: boolean}} [opts]
+ * @param {{bound?: number, open?: boolean, tolerance?: number, timeScale?: number, untimed?: boolean, faults?: string[]}} [opts]
  */
 export function replayRecordedTrace(model, target, rows, opts = {}) {
   let m = model;
@@ -508,7 +533,7 @@ export function replayRecordedTrace(model, target, rows, opts = {}) {
   const untimedRow = rows.find((r) => r.untimed);
   const reason = opts.untimed ? 'the replay was asked not to check time' : untimedRow ? `row ${untimedRow.index} carries no time of its own (time or t)` : null;
   const timing = reason ? null : { tolerance, scale };
-  const out = replayStream(m, events, { scenarioId, bound: opts.bound, closed: !opts.open, timing });
+  const out = replayStream(m, events, { scenarioId, bound: opts.bound, closed: !opts.open, timing, faults: opts.faults });
   /** @type {Divergence|null} */
   let first = null;
   for (const d of out.divergences) if (!first || d.stepIndex < first.stepIndex) first = d;

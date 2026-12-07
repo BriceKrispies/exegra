@@ -17,6 +17,9 @@ import { parseRecordedTrace } from '../../src/core/recorded-trace.js';
 import { replayRecordedTrace } from '../../src/core/replay.js';
 import { runCommand } from '../../cli/commands.js';
 import { readLibraryFile } from '../../tools/workspace.js';
+import { isBuiltinType } from '../../src/core/builtin-types.js';
+import { readinessGaps } from '../../src/core/readiness.js';
+import { parse as parseJsonc } from 'jsonc-parser';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, '..', '..');
@@ -48,6 +51,9 @@ test('an imported library joins the model and its machine runs beside the machin
   const store = model.entities.get('counter__store');
   assert.equal(store.loc.file, 'libraries/counter/library.jsonc');
   assert.equal(model.entities.get('app-client').loc.file, undefined);
+  // The importer's component "value" shares its name with the library machine's own variable "value", which the
+  // library's expressions read: that is not a reference outside the library.
+  assert.equal(model.entities.get('value').kind, 'component');
   assert.deepEqual(project.librarySummary.map((l) => [l.library, l.version]), [['counter', '1.2.0']]);
   // The element binding places the library's component under the importer's element.
   assert.equal(model.entities.get('counter__counter').data.parent, 'app-store');
@@ -140,31 +146,42 @@ test('the shipped libraries record their released versions and the current versi
   }
 });
 
-/** The traces each library's engine machines must replay, and the wrong variants each must be refuted by. */
-const FIDELITY = {
-  sqlite: { wrong: { 'sqlite-check-wrong-checkpoint-ignores-readers': ['sqlite-snapshot-checkpoint'] } },
-  postgres: { wrong: { 'postgres-check-wrong-readers-jump-queue': ['postgres-ddl-gets-lock'] } },
-};
+// @evidence model-library-versions
+test('the shipped libraries type their event payloads with built-in types so an importer has no readiness gap', () => {
+  for (const lib of ['sqlite', 'postgres']) {
+    const text = /** @type {any} */ (readLibraryFile(lib)).text;
+    const fields = (parseJsonc(text).events ?? []).flatMap((/** @type {any} */ e) => (e.payload ?? []).map((/** @type {any} */ f) => [e.id, f.name, f.type]));
+    assert.ok(fields.length > 20, lib);
+    assert.deepEqual(fields.filter(([, , type]) => !isBuiltinType(type)), [], lib);
+    setLibraryReader(readLibraryFile);
+    const project = new Project({ name: lib, specText: read(path.join(LIBRARIES, lib, 'spec.jsonc')) });
+    const gaps = readinessGaps(/** @type {any} */ (project.model)).filter((g) => g.code === 'ready.event-payload-type-undeclared');
+    assert.deepEqual(gaps, [], lib);
+  }
+});
 
 // @evidence model-library-fidelity-replayed
-test('every trace recorded on the real engines replays through the library and each wrong variant is refuted', () => {
+test('every trace recorded on the real engines replays through the library and each wrong variant its claim names diverges', () => {
   setLibraryReader(readLibraryFile);
-  for (const [lib, { wrong }] of Object.entries(FIDELITY)) {
+  for (const lib of ['sqlite', 'postgres']) {
     const project = new Project({ name: lib, specText: read(path.join(LIBRARIES, lib, 'spec.jsonc')) });
     const model = /** @type {any} */ (project.model);
     const meta = JSON.parse(read(path.join(LIBRARIES, lib, 'fidelity', 'recorded.json')));
-    const names = Object.keys(meta.traces);
-    assert.ok(names.length >= 6, lib);
-    /** @param {string} name */
-    const rows = (name) => parseRecordedTrace(read(path.join(LIBRARIES, lib, 'fidelity', `${name}.jsonl`))).rows;
-    for (const name of names) {
-      const r = replayRecordedTrace(model, { behaviors: meta.traces[name].behaviors }, rows(name), { untimed: true });
-      assert.equal(r.first, null, `${name}: ${JSON.stringify(r.first)}`);
-    }
-    for (const [variant, traces] of Object.entries(wrong)) {
-      for (const name of traces) {
-        const r = replayRecordedTrace(model, { behaviors: [variant] }, rows(name), { untimed: true });
-        assert.ok(r.first, `${variant} should diverge on ${name}`);
+    const claims = model.byKind.claim.filter((/** @type {any} */ c) => c.data.evaluate.method === 'replays');
+    // Every recorded trace is the trace of a replays claim, and every such claim names a wrong variant.
+    const named = claims.map((/** @type {any} */ c) => path.basename(c.data.evaluate.trace.file, '.jsonl'));
+    assert.deepEqual([...named].sort(), Object.keys(meta.traces).sort(), lib);
+    assert.ok(named.length >= 9, lib);
+    for (const c of claims) {
+      const ev = c.data.evaluate;
+      const rows = parseRecordedTrace(read(path.join(LIBRARIES, lib, ev.trace.file))).rows;
+      const r = replayRecordedTrace(model, { behaviors: ev.behaviors }, rows, { untimed: true });
+      assert.equal(r.first, null, `${c.id}: ${JSON.stringify(r.first)}`);
+      const variants = ev.negatives.filter((/** @type {any} */ n) => Array.isArray(n.faults));
+      assert.ok(variants.length >= 1 && variants.length === ev.negatives.length, `${c.id}: every negative is a wrong variant`);
+      for (const n of variants) {
+        const w = replayRecordedTrace(model, { behaviors: ev.behaviors }, rows, { untimed: true, faults: n.faults });
+        assert.ok(w.first, `${c.id}: ${n.faults.join(' + ')} should diverge`);
       }
     }
   }
@@ -176,7 +193,7 @@ test('every claim of the shipped libraries and of their fidelity checks is verif
     const r = await runCommand('claims', ['--specs', LIBRARIES, '--project', lib]);
     assert.equal(r.ok, true, JSON.stringify(r.error));
     const results = /** @type {any[]} */ (r.result);
-    assert.ok(results.length >= 15, `${lib}: ${results.length} claims`);
+    assert.ok(results.length >= 25, `${lib}: ${results.length} claims`);
     const notVerified = results.filter((c) => c.status !== 'verified').map((c) => `${c.claimId}: ${c.status} ${c.explanation}`);
     assert.deepEqual(notVerified, []);
     for (const c of results.filter((x) => x.method !== 'replays')) assert.ok((c.negatives ?? []).length >= 1 && c.negatives.every((/** @type {any} */ n) => n.violated), c.claimId);

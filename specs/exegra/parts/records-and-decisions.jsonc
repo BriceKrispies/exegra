@@ -1252,12 +1252,12 @@
         {
           "name": "rows",
           "type": "text",
-          "description": "Untimed JSON Lines rows {seq, event, payload} in the library's events, in the order the harness observed them."
+          "description": "Untimed JSON Lines rows {seq, event, payload} in the library's events, in the order of the times the harness observed them."
         },
         {
           "name": "recorded",
           "type": "text",
-          "description": "recorded.json beside the traces: the engine version, the machines each trace replays through, its digest and what the harness observed."
+          "description": "recorded.json beside the traces: the engine version, each trace's digest and what the harness observed (waits, which statements blocked, error codes, checkpoint counters, the order waiters got the lock)."
         }
       ],
       "retention": "libraries/<id>/fidelity/ (the traces and recorded.json), written by tools/library-fidelity.js --record only on purpose, committed; the check specifications pin each trace by digest.",

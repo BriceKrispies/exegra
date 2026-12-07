@@ -1,0 +1,11 @@
+{"seq":0,"event":"sqlite__begin-write","payload":{"conn":"w"}}
+{"seq":1,"event":"sqlite__write-granted","payload":{"conn":"w"}}
+{"seq":2,"event":"sqlite__read-begin"}
+{"seq":3,"event":"sqlite__read-result","payload":{"rows":0}}
+{"seq":4,"event":"sqlite__write-in-read","payload":{"conn":"r"}}
+{"seq":5,"event":"sqlite__busy","payload":{"conn":"r"}}
+{"seq":6,"event":"sqlite__commit","payload":{"conn":"w"}}
+{"seq":7,"event":"sqlite__committed","payload":{"conn":"w"}}
+{"seq":8,"event":"sqlite__write-in-read","payload":{"conn":"r"}}
+{"seq":9,"event":"sqlite__busy-snapshot"}
+{"seq":10,"event":"sqlite__read-end"}

@@ -495,12 +495,24 @@ export function validateModel(model, opts = {}) {
       if (ev.bound !== undefined && !(Number.isInteger(ev.bound) && ev.bound > 0)) report('error', 'claim.param.type', c, 'Parameter "bound" must be a positive whole number.', ['evaluate', 'bound']);
       if (ev.tolerance !== undefined && !(typeof ev.tolerance === 'number' && Number.isFinite(ev.tolerance) && ev.tolerance >= 0)) report('error', 'claim.param.type', c, 'Parameter "tolerance" must be a number of at least 0 (recorded time units).', ['evaluate', 'tolerance']);
       if (ev.timeScale !== undefined && !(typeof ev.timeScale === 'number' && Number.isFinite(ev.timeScale) && ev.timeScale > 0)) report('error', 'claim.param.type', c, 'Parameter "timeScale" must be a positive number (recorded time units per model tick).', ['evaluate', 'timeScale']);
-      if (ev.negatives !== undefined && !Array.isArray(ev.negatives)) report('error', 'claim.param.type', c, 'Parameter "negatives" must be a list of {"mutate": ...}.', ['evaluate', 'negatives']);
+      if (ev.negatives !== undefined && !Array.isArray(ev.negatives)) report('error', 'claim.param.type', c, 'Parameter "negatives" must be a list of {"mutate": ...} or {"faults": [...]}.', ['evaluate', 'negatives']);
       (Array.isArray(ev.negatives) ? ev.negatives : []).forEach((/** @type {any} */ n, /** @type {number} */ i) => {
-        const m = n && typeof n === 'object' ? n.mutate : undefined;
-        const kinds = m && typeof m === 'object' && !Array.isArray(m) ? Object.keys(m) : [];
-        if (kinds.length !== 1 || !['drop', 'swap', 'replace', 'insert', 'shift'].includes(kinds[0])) report('error', 'claim.negative.mutate', c, `Negative ${i} changes the recording with "mutate": one of {"drop": i}, {"swap": [i, j]}, {"replace": {index, event?, payload?}}, {"insert": {index, event, payload?, time?}}, {"shift": {index, by}}.`, ['evaluate', 'negatives', i]);
-        for (const k of Object.keys(n && typeof n === 'object' ? n : {})) if (k !== 'mutate' && k !== 'note') report('error', 'claim.negative.unknown', c, `Negative ${i} has no field "${k}" (fields: mutate, note).`, ['evaluate', 'negatives', i, k]);
+        const obj = n && typeof n === 'object' && !Array.isArray(n) ? n : {};
+        if (obj.faults !== undefined) {
+          // A wrong variant: the recording replayed through the model with these defects enabled must diverge.
+          if (obj.mutate !== undefined) report('error', 'claim.negative.mutate', c, `Negative ${i} is either a changed recording ("mutate") or a wrong variant of the model ("faults"), not both.`, ['evaluate', 'negatives', i]);
+          if (!Array.isArray(obj.faults) || !obj.faults.length) report('error', 'claim.negative.faults', c, `Negative ${i} names the enable-transition faults of its wrong variant as a non-empty list.`, ['evaluate', 'negatives', i, 'faults']);
+          else obj.faults.forEach((/** @type {any} */ f, /** @type {number} */ j) => {
+            const fe = typeof f === 'string' ? model.entities.get(f) : undefined;
+            if (!fe || fe.kind !== 'fault') report('error', 'claim.negative.faults', c, `Negative ${i} names ${JSON.stringify(f)}, which is not a fault of the specification.`, ['evaluate', 'negatives', i, 'faults', j]);
+            else if (fe.data?.kind !== 'enable-transition') report('error', 'claim.negative.faults', c, `Negative ${i} names fault "${f}", a ${fe.data?.kind} fault; a wrong variant of a replay enables defects, so it takes only enable-transition faults.`, ['evaluate', 'negatives', i, 'faults', j]);
+          });
+        } else {
+          const m = obj.mutate;
+          const kinds = m && typeof m === 'object' && !Array.isArray(m) ? Object.keys(m) : [];
+          if (kinds.length !== 1 || !['drop', 'swap', 'replace', 'insert', 'shift'].includes(kinds[0])) report('error', 'claim.negative.mutate', c, `Negative ${i} changes the recording with "mutate": one of {"drop": i}, {"swap": [i, j]}, {"replace": {index, event?, payload?}}, {"insert": {index, event, payload?, time?}}, {"shift": {index, by}}; or names a wrong variant of the model with "faults".`, ['evaluate', 'negatives', i]);
+        }
+        for (const k of Object.keys(obj)) if (k !== 'mutate' && k !== 'faults' && k !== 'note') report('error', 'claim.negative.unknown', c, `Negative ${i} has no field "${k}" (fields: mutate or faults, note).`, ['evaluate', 'negatives', i, k]);
       });
     }
     if (ev.method === 'data-model' && Array.isArray(ev.rules)) {

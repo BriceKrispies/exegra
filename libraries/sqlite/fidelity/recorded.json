@@ -3,33 +3,56 @@
   "version": "3.51.3",
   "node": "v24.15.0",
   "traces": {
+    "sqlite-backup-restore": {
+      "note": "Commits on a primary, shipped with the online backup API after two and after four; the primary is lost after the fifth and the replica restored.",
+      "rows": 17,
+      "digest": "sha256:4aecfb4dbc6f3d9ad6dc0b5ed97ffb4083e96dd5055b87281fcb0cc3c52a7732",
+      "observed": {}
+    },
+    "sqlite-busy-snapshot": {
+      "note": "A read transaction whose snapshot is stale tries to write while no one holds the lock: SQLITE_BUSY_SNAPSHOT at once, though its busy timeout is 2 s.",
+      "rows": 9,
+      "digest": "sha256:4d865cbf341f4a7758655b909e213e6fa0b3b5bf4fee3473456b7f23b13dd2fa",
+      "observed": {
+        "errcode": 517,
+        "failedAfterMs": 0
+      }
+    },
+    "sqlite-lock-barge": {
+      "note": "B and C (worker threads, busy timeout 5 s) wait while A holds the lock; A commits and D, asking at once with no busy timeout, gets the lock before either waiter; after D commits, B and C get it in the order their busy handlers retry.",
+      "rows": 18,
+      "digest": "sha256:3be5bb5894f3f3852a7296387215cf73ad828f160b40be6b361bc29a0be5bf92",
+      "observed": {
+        "waiterOrder": [
+          "c",
+          "b"
+        ]
+      }
+    },
     "sqlite-lock-busy": {
-      "note": "B begins a write while A holds the lock; B's busy timeout (200 ms) expires before A commits.",
-      "behaviors": [
-        "sqlite__writer-lock"
-      ],
+      "note": "B begins a write while A holds the lock; B waits until its busy timeout (200 ms) expires, before A commits, and gets SQLITE_BUSY.",
       "rows": 7,
       "digest": "sha256:5a2e73b215d98160f53360afe9b4e4f88492961b0a7c2b3ed039c80de670c626",
       "observed": {
-        "busyAfterMs": 317
+        "busyAfterMs": 309
       }
     },
     "sqlite-lock-wait": {
-      "note": "B (in a worker thread, busy timeout 5 s) begins a write while A holds the lock; A commits 300 ms later and B gets the lock.",
-      "behaviors": [
-        "sqlite__writer-lock"
-      ],
-      "rows": 8,
-      "digest": "sha256:a6bd66d8a06eb3710cf918bcb063353fe1bf8a64af982af8c6264c785a7d1945",
+      "note": "B (in a worker thread, busy timeout 5 s) begins a write while A holds the lock and waits; A commits 300 ms later and a retry of B's busy handler gets the lock.",
+      "rows": 9,
+      "digest": "sha256:439c55aff72719476d2a2e431763ce837eb06dd2bf7db97306676564fde8d289",
       "observed": {
-        "waitedMs": 339
+        "waitedMs": 344
       }
+    },
+    "sqlite-process-crash": {
+      "note": "A child process commits three rows with synchronous=OFF and is killed; the database is reopened.",
+      "rows": 9,
+      "digest": "sha256:ecd4d7ddbe67fa8e52b8cbc1b1bca12c17b1d3a41b4f632a8da7ab94650d8a05",
+      "observed": {}
     },
     "sqlite-snapshot-checkpoint": {
       "note": "A read transaction across commits; a PASSIVE checkpoint while it is open, and one after it ends.",
-      "behaviors": [
-        "sqlite__wal"
-      ],
       "rows": 19,
       "digest": "sha256:463c5e2137d9af98df8b6c0316bcc6925bc62121a8d0094290eca35cc6b20679",
       "observed": {
@@ -47,34 +70,18 @@
         ]
       }
     },
-    "sqlite-busy-snapshot": {
-      "note": "A read transaction whose snapshot is stale tries to write: SQLITE_BUSY_SNAPSHOT at once, though its busy timeout is 2 s.",
-      "behaviors": [
-        "sqlite__wal"
-      ],
-      "rows": 9,
-      "digest": "sha256:63a5c30fb63d9613613831929c81a59519a1b5703274c9a51ff8d357c1245355",
+    "sqlite-upgrade-busy": {
+      "note": "W holds the write lock; R (busy timeout 2 s) opens a read transaction and writes in it: SQLITE_BUSY at once. W commits; R writes again: SQLITE_BUSY_SNAPSHOT at once.",
+      "rows": 11,
+      "digest": "sha256:dfd92b46af9e98fdf95399428881e5ebe18f99cb1587d9ae2e29f36942a6f307",
       "observed": {
-        "errcode": 517,
-        "failedAfterMs": 0
+        "busyAfterMs": 0
       }
     },
-    "sqlite-process-crash": {
-      "note": "A child process commits three rows with synchronous=OFF and is killed; the database is reopened.",
-      "behaviors": [
-        "sqlite__wal"
-      ],
-      "rows": 9,
-      "digest": "sha256:ecd4d7ddbe67fa8e52b8cbc1b1bca12c17b1d3a41b4f632a8da7ab94650d8a05",
-      "observed": {}
-    },
-    "sqlite-backup-restore": {
-      "note": "Commits on a primary, shipped with the online backup API after two and after four; the primary is lost after the fifth and the replica restored.",
-      "behaviors": [
-        "sqlite__backup"
-      ],
-      "rows": 17,
-      "digest": "sha256:4aecfb4dbc6f3d9ad6dc0b5ed97ffb4083e96dd5055b87281fcb0cc3c52a7732",
+    "sqlite-upgrade-ok": {
+      "note": "W commits a row; R opens a read transaction, writes in it while no one holds the lock, and commits; a later read sees both rows.",
+      "rows": 10,
+      "digest": "sha256:f74dc0fa413b27d2865aaf52fe1d57be58fa25f423962fc08e3f0e10c038c1d7",
       "observed": {}
     }
   }

@@ -3,92 +3,204 @@
   "version": "17.12",
   "node": "v24.15.0",
   "traces": {
-    "postgres-visibility-rr": {
-      "note": "t1 (REPEATABLE READ) reads a, t2 (READ COMMITTED) sets a = 5 and commits, t1 reads a again.",
-      "behaviors": [
-        "postgres__mvcc"
-      ],
-      "rows": 12,
-      "digest": "sha256:1a7c1f5b5b2d3b65cff95a9339d5d901e64e874bbbb5ab6eaac332a6e43f860f",
-      "observed": {}
-    },
-    "postgres-snapshot-at-first-read": {
-      "note": "t1 begins REPEATABLE READ, then t2 sets a = 5 and commits, then t1 reads a for the first time: its snapshot is taken by that read, not by BEGIN.",
-      "behaviors": [
-        "postgres__mvcc"
-      ],
-      "rows": 10,
-      "digest": "sha256:1c1280beba688ceeba0be5bfe3f4df317a7d18455f6bfe2d03208c72f105d9a9",
-      "observed": {}
-    },
-    "postgres-visibility-rc": {
-      "note": "t1 (READ COMMITTED) reads a, t2 sets a = 5 and commits, t1 reads a again.",
-      "behaviors": [
-        "postgres__mvcc"
-      ],
-      "rows": 12,
-      "digest": "sha256:8a8a63c4e67646efb1625ba48e42f51ba453537f25146a258415a4401a8e9bc4",
-      "observed": {}
-    },
-    "postgres-write-skew-ser": {
-      "note": "Two SERIALIZABLE transactions each read a and b and set one of them to 0.",
-      "behaviors": [
-        "postgres__mvcc"
-      ],
-      "rows": 18,
-      "digest": "sha256:aef21e046b8cc5b28de37154aa5e69425fef6d2e04073247261f80b95ea7d3cc",
-      "observed": {
-        "t2-40001-at": "postgres__commit",
-        "final": {
-          "a": 0,
-          "b": 1
-        }
-      }
-    },
-    "postgres-write-skew-rc": {
-      "note": "Two READ COMMITTED transactions each read a and b and set one of them to 0.",
-      "behaviors": [
-        "postgres__mvcc"
-      ],
-      "rows": 18,
-      "digest": "sha256:dd0ec27eecb54e05d1fedecb8158f3f6c8839988cba58ab986c88f04847385e3",
-      "observed": {
-        "final": {
-          "a": 0,
-          "b": 0
-        }
-      }
-    },
     "postgres-connections-and-drop": {
-      "note": "CREATE DATABASE in a transaction block, then with CONNECTION LIMIT 2; three sessions of a non-superuser connect; one leaves and another connects; DROP DATABASE refused, then WITH (FORCE); a connection to the dropped database.",
-      "behaviors": [
-        "postgres__database"
-      ],
-      "rows": 19,
-      "digest": "sha256:f3bcd288d44cba2c347bfce447d332487ace053c71d07d8354fa3b0fcb39374b",
-      "observed": {}
+      "note": "max_connections as the server reports it; CREATE DATABASE in a transaction block, then with CONNECTION LIMIT 2, then again (42P04); sessions of a non-superuser connect until the limit; one closes and its backend exits; ALTER DATABASE raises the limit to 3; DROP DATABASE from the database itself and with sessions connected refused (55006), then WITH (FORCE); a connection to the dropped database (3D000).",
+      "rows": 29,
+      "digest": "sha256:02cb7c3f7468797488906bc7496e95e3e0cca69938de1713308486ae9a764497",
+      "observed": {
+        "maxConnections": 100
+      }
+    },
+    "postgres-ddl-gets-lock": {
+      "note": "r1 holds ACCESS SHARE; ALTER TABLE in a transaction waits; r2 queues; r1 commits, the DDL gets its lock while r2 stays queued, the DDL commits, and r2 is served.",
+      "rows": 12,
+      "digest": "sha256:5e58b52b1c2d9f671a4e841a42398f5a402099394feb8a5214cba27d5bbe97db",
+      "observed": {
+        "r2BlockedBehindDdl": true,
+        "r2StillBlockedWhileDdlHolds": true
+      }
+    },
+    "postgres-ddl-held": {
+      "note": "r1 holds ACCESS SHARE; ALTER TABLE in a transaction waits; r2 (lock_timeout 1 s) queues; r1 commits and the DDL gets its lock; r2 stays blocked while the DDL holds it until r2's lock_timeout fires (55P03); then the DDL commits.",
+      "rows": 11,
+      "digest": "sha256:a1ea41d414705d619fa8da9c8849316e728c66d23ef186250f824c0db92683be",
+      "observed": {
+        "r2BlockedBehindDdl": true,
+        "r2StillBlockedWhileDdlHolds": true,
+        "r2WaitedWhileDdlHeldMs": 999
+      }
     },
     "postgres-ddl-lock-timeout": {
-      "note": "r1 holds ACCESS SHARE in a transaction; ALTER TABLE (lock_timeout 1 s) waits; r2's SELECT queues behind it until the lock_timeout fires.",
-      "behaviors": [
-        "postgres__ddl-lock"
-      ],
+      "note": "r1 holds ACCESS SHARE in a transaction; ALTER TABLE (lock_timeout 1 s) waits; r2's SELECT queues behind it until the DDL's lock_timeout fires, and is then served.",
       "rows": 11,
       "digest": "sha256:685aabbd6e16bb2ccccbf546881ad45ad734a777b55addd942ecd1e17a4d0aa2",
       "observed": {
         "r2BlockedBehindDdl": true
       }
     },
-    "postgres-ddl-gets-lock": {
-      "note": "r1 holds ACCESS SHARE; ALTER TABLE in a transaction waits; r2 queues; r1 commits, the DDL gets its lock, commits, and r2 is served.",
-      "behaviors": [
-        "postgres__ddl-lock"
-      ],
-      "rows": 12,
-      "digest": "sha256:5e58b52b1c2d9f671a4e841a42398f5a402099394feb8a5214cba27d5bbe97db",
+    "postgres-deadlock": {
+      "note": "t1 locks a, t2 locks b (FOR UPDATE); t1 updates b and blocks, t2 updates a and blocks; t1's deadlock_timeout (1 s) finds the cycle: 40P01 to t1, whose locks are released at once, so t2's update returns before t1's ROLLBACK; t2 commits.",
+      "rows": 15,
+      "digest": "sha256:8265974353ddd2e58161a00efd5e65b223e41e13f73df4f7d840fa133880d872",
       "observed": {
-        "r2BlockedBehindDdl": true,
-        "r2StillBlockedWhileDdlHolds": true
+        "t1-begin-blocked": false,
+        "t2-begin-blocked": false,
+        "t1-locka-blocked": false,
+        "t2-lockb-blocked": false,
+        "t1-writeb-blocked": true,
+        "t2-writea-blocked": true,
+        "t1-write-error": "40P01",
+        "t1-rollback-blocked": false,
+        "t2-commit-blocked": false
+      }
+    },
+    "postgres-row-lock-rc": {
+      "note": "READ COMMITTED: t1 locks a with SELECT ... FOR UPDATE; t2's FOR UPDATE of a blocks; t1 sets a = 5 and commits; t2's FOR UPDATE returns 5.",
+      "rows": 12,
+      "digest": "sha256:fc65ac60ab64b4bdd0b91ced71ba0aaa11c45466cb274c79cb365f128f5ece75",
+      "observed": {
+        "t1-begin-blocked": false,
+        "t2-begin-blocked": false,
+        "t1-locka-blocked": false,
+        "t2-locka-blocked": true,
+        "t1-writea-blocked": false,
+        "t1-commit-blocked": false,
+        "t2-commit-blocked": false
+      }
+    },
+    "postgres-row-lock-rr": {
+      "note": "REPEATABLE READ: t1 sets a = 7; t2 (snapshot taken by reading b) updates a and blocks on t1's row lock; t1 commits; t2 fails with 40001 and rolls back.",
+      "rows": 12,
+      "digest": "sha256:7100eef7b5d066db24c28886b07f3a4eafe4a3cacedeb830413732669eb7c9ad",
+      "observed": {
+        "t1-begin-blocked": false,
+        "t2-begin-blocked": false,
+        "t1-writea-blocked": false,
+        "t2-readb-blocked": false,
+        "t2-writea-blocked": true,
+        "t1-commit-blocked": false,
+        "t2-write-error": "40001",
+        "t2-rollback-blocked": false
+      }
+    },
+    "postgres-rr-update-conflict": {
+      "note": "REPEATABLE READ: t1 reads a; t2 sets a = 5 and commits; t1's UPDATE of a fails with 40001 at once; t1 rolls back.",
+      "rows": 12,
+      "digest": "sha256:b516a43d4fce2d07f18b4d4a8fb3b6b1075f5090a5888fc7a028c1b89b4115cf",
+      "observed": {
+        "t1-begin-blocked": false,
+        "t2-begin-blocked": false,
+        "t1-reada-blocked": false,
+        "t2-writea-blocked": false,
+        "t2-commit-blocked": false,
+        "t1-writea-blocked": false,
+        "t1-write-error": "40001",
+        "t1-rollback-blocked": false
+      }
+    },
+    "postgres-snapshot-at-first-read": {
+      "note": "t1 begins REPEATABLE READ, then t2 sets a = 5 and commits, then t1 reads a for the first time: its snapshot is taken by that read, not by BEGIN.",
+      "rows": 10,
+      "digest": "sha256:1c1280beba688ceeba0be5bfe3f4df317a7d18455f6bfe2d03208c72f105d9a9",
+      "observed": {
+        "t1-begin-blocked": false,
+        "t2-begin-blocked": false,
+        "t2-writea-blocked": false,
+        "t2-commit-blocked": false,
+        "t1-reada-blocked": false,
+        "t1-commit-blocked": false
+      }
+    },
+    "postgres-snapshot-by-write": {
+      "note": "t1 (REPEATABLE READ) first updates b; then t2 sets a = 5 and commits; t1 reads a: the snapshot was taken by t1's first statement, the write.",
+      "rows": 12,
+      "digest": "sha256:ca831c6b2855b96a8f70385b901e81fa15d2c05ee2140f7285b50f0400fc48c8",
+      "observed": {
+        "t1-begin-blocked": false,
+        "t1-writeb-blocked": false,
+        "t2-begin-blocked": false,
+        "t2-writea-blocked": false,
+        "t2-commit-blocked": false,
+        "t1-reada-blocked": false,
+        "t1-commit-blocked": false
+      }
+    },
+    "postgres-ssi-no-overlap": {
+      "note": "Two SERIALIZABLE transactions begin together; t2 reads a and b, clears b and commits before t1's first statement; t1 then reads a and b and clears a, and commits: they did not overlap, so neither fails.",
+      "rows": 18,
+      "digest": "sha256:3aba08528a5b0746912527873b9ab176497bec8d612d82e102a2fb02d450a8b0",
+      "observed": {
+        "t1-begin-blocked": false,
+        "t2-begin-blocked": false,
+        "t2-reada-blocked": false,
+        "t2-readb-blocked": false,
+        "t2-writeb-blocked": false,
+        "t2-commit-blocked": false,
+        "t1-reada-blocked": false,
+        "t1-readb-blocked": false,
+        "t1-writea-blocked": false,
+        "t1-commit-blocked": false
+      }
+    },
+    "postgres-visibility-rc": {
+      "note": "t1 (READ COMMITTED) reads a, t2 sets a = 5 and commits, t1 reads a again.",
+      "rows": 12,
+      "digest": "sha256:8a8a63c4e67646efb1625ba48e42f51ba453537f25146a258415a4401a8e9bc4",
+      "observed": {
+        "t1-begin-blocked": false,
+        "t2-begin-blocked": false,
+        "t1-reada-blocked": false,
+        "t2-writea-blocked": false,
+        "t2-commit-blocked": false,
+        "t1-commit-blocked": false
+      }
+    },
+    "postgres-visibility-rr": {
+      "note": "t1 (REPEATABLE READ) reads a, t2 (READ COMMITTED) sets a = 5 and commits, t1 reads a again.",
+      "rows": 12,
+      "digest": "sha256:1a7c1f5b5b2d3b65cff95a9339d5d901e64e874bbbb5ab6eaac332a6e43f860f",
+      "observed": {
+        "t1-begin-blocked": false,
+        "t2-begin-blocked": false,
+        "t1-reada-blocked": false,
+        "t2-writea-blocked": false,
+        "t2-commit-blocked": false,
+        "t1-commit-blocked": false
+      }
+    },
+    "postgres-write-skew-rc": {
+      "note": "Two READ COMMITTED transactions each read a and b and set one of them to 0; both commit.",
+      "rows": 18,
+      "digest": "sha256:dd0ec27eecb54e05d1fedecb8158f3f6c8839988cba58ab986c88f04847385e3",
+      "observed": {
+        "t1-begin-blocked": false,
+        "t2-begin-blocked": false,
+        "t1-reada-blocked": false,
+        "t2-reada-blocked": false,
+        "t1-readb-blocked": false,
+        "t2-readb-blocked": false,
+        "t1-writea-blocked": false,
+        "t2-writeb-blocked": false,
+        "t1-commit-blocked": false,
+        "t2-commit-blocked": false
+      }
+    },
+    "postgres-write-skew-ser": {
+      "note": "Two overlapping SERIALIZABLE transactions each read a and b and set one of them to 0; the second COMMIT fails with 40001.",
+      "rows": 18,
+      "digest": "sha256:aef21e046b8cc5b28de37154aa5e69425fef6d2e04073247261f80b95ea7d3cc",
+      "observed": {
+        "t1-begin-blocked": false,
+        "t2-begin-blocked": false,
+        "t1-reada-blocked": false,
+        "t2-reada-blocked": false,
+        "t1-readb-blocked": false,
+        "t2-readb-blocked": false,
+        "t1-writea-blocked": false,
+        "t2-writeb-blocked": false,
+        "t1-commit-blocked": false,
+        "t2-commit-blocked": false,
+        "t2-commit-error": "40001"
       }
     }
   }

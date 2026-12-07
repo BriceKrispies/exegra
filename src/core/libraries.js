@@ -452,12 +452,15 @@ function libraryRules(model, states, imports, starts, libraryFiles) {
     out.push({ code: 'library.reference-outside', severity: 'error', message: `"${r.from}" in library "${st.library}" refers to ${target.kind} "${r.target}", which the library does not declare${target.loc?.file === undefined ? ' (the importing specification does)' : ` (${target.loc.file} does)`}. A library is self-contained: only the importer's bindings point out of it.`, entityId: r.from, loc: r.loc, path: r.path });
   }
   // An expression of a library reads only its own instance's machines (or the event, or the machine's own variables).
+  // A reference of one name is the machine's own variable (or time), never another entity, so only a reference of
+  // two or more names (<machine>.<variable>) can read outside: an importer entity that happens to share a variable's
+  // name (a state "queued" beside a lock machine's variable queued) is no reference out of the library.
   for (const x of model.exprs) {
     const st = instanceOf(libraryFiles, x.loc?.file, x.owner);
     if (!st || typeof x.src !== 'string') continue;
     const parsed = parseExpr(x.src);
     if (!parsed.ok) continue; // reported by validation
-    for (const head of new Set(exprRefs(parsed.ast).map((path) => path[0]))) {
+    for (const head of new Set(exprRefs(parsed.ast).filter((path) => path.length > 1 && path[0] !== 'event').map((path) => path[0]))) {
       const target = model.entities.get(head);
       if (!target || inInstance(st, target) || st.boundTargets.has(head)) continue;
       out.push({ code: 'library.reference-outside', severity: 'error', message: `The expression ${JSON.stringify(x.src)} of "${x.owner}" in library "${st.library}" reads ${target.kind} "${head}", which the library does not declare${target.loc?.file === undefined ? ' (the importing specification does)' : ` (${target.loc.file} does)`}. A library is self-contained: its expressions read its own machines only.`, entityId: x.owner, loc: x.loc, path: x.path });

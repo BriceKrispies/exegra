@@ -3,6 +3,7 @@
 {"seq":2,"event":"sqlite__begin-write","payload":{"conn":"b"}}
 {"seq":3,"event":"sqlite__commit","payload":{"conn":"a"}}
 {"seq":4,"event":"sqlite__committed","payload":{"conn":"a"}}
-{"seq":5,"event":"sqlite__write-granted","payload":{"conn":"b"}}
-{"seq":6,"event":"sqlite__commit","payload":{"conn":"b"}}
-{"seq":7,"event":"sqlite__committed","payload":{"conn":"b"}}
+{"seq":5,"event":"sqlite__busy-retry","payload":{"conn":"b"}}
+{"seq":6,"event":"sqlite__write-granted","payload":{"conn":"b"}}
+{"seq":7,"event":"sqlite__commit","payload":{"conn":"b"}}
+{"seq":8,"event":"sqlite__committed","payload":{"conn":"b"}}

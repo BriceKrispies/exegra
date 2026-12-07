@@ -1,0 +1,11 @@
+{"seq":0,"event":"postgres__lock-share","payload":{"who":"r1"}}
+{"seq":1,"event":"postgres__share-granted","payload":{"who":"r1"}}
+{"seq":2,"event":"postgres__lock-exclusive","payload":{"who":"d"}}
+{"seq":3,"event":"postgres__lock-share","payload":{"who":"r2"}}
+{"seq":4,"event":"postgres__release","payload":{"who":"r1"}}
+{"seq":5,"event":"postgres__released","payload":{"who":"r1"}}
+{"seq":6,"event":"postgres__exclusive-granted","payload":{"who":"d"}}
+{"seq":7,"event":"postgres__lock-timer","payload":{"who":"r2"}}
+{"seq":8,"event":"postgres__lock-timeout","payload":{"who":"r2"}}
+{"seq":9,"event":"postgres__release","payload":{"who":"d"}}
+{"seq":10,"event":"postgres__released","payload":{"who":"d"}}
