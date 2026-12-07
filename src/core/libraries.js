@@ -260,6 +260,9 @@ export function analyzeImports(text, analyze = /** @type {any} */ (analyzeSpec))
     const out = { ...d, ...(loc ? { loc } : {}) };
     if (d.path) out.path = remapPath(d.path, loc);
     const inLibrary = loc?.file !== undefined && libraryFiles.has(loc.file);
+    // A library's claims are the library's evidence, verified in its own check specification under its own assumptions
+    // (docs/model-libraries.md): the importer does not report them as its gaps, however many fault models it declares.
+    if (d.code === 'gap.no-fault-model' && inLibrary) continue;
     if (d.code === 'id.duplicate' && d.entityId) {
       const owner = ownerOf(d.entityId);
       if (owner) {

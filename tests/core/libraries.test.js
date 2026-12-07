@@ -112,6 +112,20 @@ test('two aliased instances of one library hold their own namespaces and binding
 });
 
 // @evidence model-library-imports-validated
+test('an importer that declares fault models reports no fault model gap for the claims of an imported library but still for its own', () => {
+  const text = read(path.join(FIXTURES, 'accepted.jsonc')).replace(/"claims": \[/, `"environments": [ { "id": "env", "name": "Cloud" } ],
+  "failureModes": [ { "id": "fm-crash", "name": "Host crash", "kind": "crash", "target": "app", "scope": "host" } ],
+  "faultModels": [ { "id": "fmod", "name": "Cloud faults", "environment": "env", "modes": ["fm-crash"], "bounds": [ { "scope": "host", "maxConcurrent": 1 } ] } ],
+  "claims": [`);
+  setLibraryReader(fixtureReader);
+  const project = new Project({ name: 'fixture', specText: text });
+  const model = /** @type {any} */ (project.model);
+  assert.equal(model.entities.get('counter__never-negative').data.faultModel, undefined);
+  const gaps = project.diagnostics.filter((d) => d.code === 'gap.no-fault-model').map((d) => d.entityId);
+  assert.deepEqual(gaps, ['app-sees-two']);
+});
+
+// @evidence model-library-imports-validated
 test('a transaction cannot edit an entity an imported library declares', () => {
   const project = fixtureProject(path.join(FIXTURES, 'accepted.jsonc'));
   const r = project.apply({ type: 'SetProperty', id: 'counter__store', property: 'name', value: 'Renamed' });

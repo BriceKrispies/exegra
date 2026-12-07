@@ -6486,7 +6486,7 @@
   {
    "path": "src/core/libraries.js",
    "language": "js",
-   "digest": "sha256:613d6cd237fd3a894ad66c29e1b39965b3697e1aa387a1fb395cc2a8bccaa54a",
+   "digest": "sha256:54c440ddd6c13b272f2f99e4fd2fbb881bff493b9910dc042e829834bb8ce005",
    "imports": [
     {
      "spec": "jsonc-parser",
@@ -15336,45 +15336,51 @@
   },
   {
    "claim": "model-library-imports-validated",
-   "ref": "tests/core/libraries.test.js#a transaction cannot edit an entity an imported library declares",
+   "ref": "tests/core/libraries.test.js#an importer that declares fault models reports no fault model gap for the claims of an imported library but still for its own",
    "file": "tests/core/libraries.test.js",
    "line": 114
+  },
+  {
+   "claim": "model-library-imports-validated",
+   "ref": "tests/core/libraries.test.js#a transaction cannot edit an entity an imported library declares",
+   "file": "tests/core/libraries.test.js",
+   "line": 128
   },
   {
    "claim": "model-library-imports-compose",
    "ref": "tests/core/libraries.test.js#the CLI resolves imports from the libraries directory of the repository",
    "file": "tests/core/libraries.test.js",
-   "line": 126
+   "line": 140
   },
   {
    "claim": "model-library-versions",
    "ref": "tests/core/libraries.test.js#the shipped libraries record their released versions and the current version keeps what they declared",
    "file": "tests/core/libraries.test.js",
-   "line": 136
+   "line": 150
   },
   {
    "claim": "model-library-versions",
    "ref": "tests/core/libraries.test.js#the shipped libraries type their event payloads with built-in types so an importer has no readiness gap",
    "file": "tests/core/libraries.test.js",
-   "line": 149
+   "line": 163
   },
   {
    "claim": "model-library-fidelity-replayed",
    "ref": "tests/core/libraries.test.js#every trace recorded on the real engines replays through the library and each wrong variant its claim names diverges",
    "file": "tests/core/libraries.test.js",
-   "line": 163
+   "line": 177
   },
   {
    "claim": "model-library-claims-verified",
    "ref": "tests/core/libraries.test.js#every claim of the shipped libraries and of their fidelity checks is verified",
    "file": "tests/core/libraries.test.js",
-   "line": 190
+   "line": 204
   },
   {
    "claim": "model-library-fidelity-replayed",
    "ref": "tests/core/libraries.test.js#every claim of the shipped libraries and of their fidelity checks is verified",
    "file": "tests/core/libraries.test.js",
-   "line": 190
+   "line": 204
   },
   {
    "claim": "lowering-in-lean-reproduces-recorded-inputs",
