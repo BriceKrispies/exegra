@@ -29,6 +29,26 @@ export const DEFAULT_STATE_CAP = 5000;
 const KNOWN_INPUT_KEYS = new Set(['format', 'version', 'scenario', 'behaviors', 'events', 'faults', 'time']);
 
 /**
+ * The ids of the resources an engine input names outside its `resources` list: whole-name matches (not inside a longer
+ * name of letters, digits, `_` or `-`) in the rest of the input. Over-reports, never under-reports.
+ * @param {any} input
+ * @returns {string[]}
+ */
+function namedResources(input) {
+  const list = Array.isArray(input.resources) ? input.resources : [];
+  if (!list.length) return [];
+  const { resources: _resources, ...rest } = input;
+  const text = JSON.stringify(rest);
+  return list.map((/** @type {any} */ r) => String(r?.id)).filter((/** @type {string} */ id) => {
+    const word = /[A-Za-z0-9_-]/;
+    for (let at = text.indexOf(id); at >= 0 && id; at = text.indexOf(id, at + 1)) {
+      if (!word.test(text[at - 1] ?? ' ') && !word.test(text[at + id.length] ?? ' ')) return true;
+    }
+    return false;
+  });
+}
+
+/**
  * What the explorer cannot enumerate in a scenario's engine input; null when it can enumerate everything.
  * @param {any} input
  * @returns {string|null}
@@ -41,8 +61,12 @@ export function unexplorable(input) {
     const named = input.routes.map((/** @type {any} */ r) => `${r?.event ?? '?'} to ${r?.behavior ?? '?'} by ${r?.by ?? '?'}`).join('; ');
     return `the scenario routes events (${named}), and the explorer does not model routes`;
   }
-  if (Array.isArray(input.resources) && input.resources.length) return `the scenario uses resources (${input.resources.map((/** @type {any} */ r) => r.id).join(', ')}), which the explorer does not model`;
-  const extra = Object.keys(input).filter((k) => !KNOWN_INPUT_KEYS.has(k) && input[k] && !(Array.isArray(input[k]) && !input[k].length) && !(typeof input[k] === 'object' && !Array.isArray(input[k]) && !Object.keys(input[k]).length));
+  // The lowering sends every resource of the model to every scenario (its output is the recorded engine input, and
+  // Lean reproduces it), so only the resources the rest of the input names count: an effect, fault, route, metric or
+  // expression that names one is what the explorer cannot model (WG-6462).
+  const used = namedResources(input);
+  if (used.length) return `the scenario uses resources (${used.join(', ')}), which the explorer does not model`;
+  const extra = Object.keys(input).filter((k) => k !== 'resources' && !KNOWN_INPUT_KEYS.has(k) && input[k] && !(Array.isArray(input[k]) && !input[k].length) && !(typeof input[k] === 'object' && !Array.isArray(input[k]) && !Object.keys(input[k]).length));
   if (extra.length) return `the engine input has ${extra.join(', ')}, which the explorer does not model`;
   if (Array.isArray(input.scenario?.faults) && input.scenario.faults.length) return `the scenario runs faults (${input.scenario.faults.join(', ')}), whose masks the explorer does not enumerate`;
   for (const b of input.behaviors ?? []) {
